@@ -85,7 +85,7 @@ function exportWeb(dir, origin, tempRoot) {
 }
 
 test(privatePhotoSmoke
-  ? "real web app: owner-only staging photo shows, revoked reload is denied, and no public photo URL is used"
+  ? "real web app: owner-only staging preview, bounded retry, and no public photo fallback"
   : sellerAccentSmoke
   ? "real web app: accent-aware seller lookup, fallback, search and categories"
   : searchBrowseSmoke
@@ -101,7 +101,8 @@ test(privatePhotoSmoke
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
   let finishing = false;
   let privateReads = 0;
-  let revoked = false;
+  let previewStatus = 200;
+  let photoCacheControl = "private, no-store";
   const failures = [];
   let browser;
   let page;
@@ -115,8 +116,8 @@ test(privatePhotoSmoke
         assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
         assert.equal(request.headers.apikey, "offline-test-only");
         privateReads++;
-        response.writeHead(revoked ? 401 : 200, { "Content-Type": "image/png", "Cache-Control": "private, no-store" });
-        response.end(revoked ? undefined : png);
+        response.writeHead(previewStatus, { "Content-Type": "image/png", "Cache-Control": photoCacheControl });
+        response.end(previewStatus === 200 ? png : undefined);
         return;
       }
       if (await handle(request, response, url)) return;
@@ -220,11 +221,42 @@ test(privatePhotoSmoke
       await visibleText("Private photo unavailable").waitFor();
       assert.equal(privateReads, 1, "only the owner card requests authenticated photo bytes");
 
-      revoked = true;
-      await page.goto(`${origin}/${productId}`);
-      await visibleText("Private photo unavailable").waitFor();
-      assert.equal(privateReads, 2, "fresh screen must re-request through the gateway");
-      assert.equal(await page.locator('img[src^="blob:"]').count(), 0);
+      const retryPhoto = page.getByRole("button", { name: "Retry photo", exact: true });
+      const placeholder = visibleText("Private photo unavailable");
+      const productPage = `${origin}/${productId}`;
+      previewStatus = 503;
+      await page.goto(productPage);
+      await placeholder.waitFor();
+      await retryPhoto.waitFor();
+      assert.equal(privateReads, 2, "temporary failure should not start an automatic retry");
+      previewStatus = 200;
+      await retryPhoto.click();
+      await page.waitForFunction(() =>
+        [...document.images].some((image) => image.src.startsWith("blob:") && image.naturalWidth === 1));
+      assert.equal(privateReads, 3, "one manual retry returns a fresh photo");
+      assert.equal(await retryPhoto.count(), 0);
+
+      previewStatus = 503;
+      await page.reload();
+      await retryPhoto.waitFor();
+      const failedRead = () => page.waitForResponse((response) =>
+        new URL(response.url()).pathname === "/functions/v1/private-listing-photo" && response.status() === 503);
+      await Promise.all([failedRead(), retryPhoto.click()]);
+      await retryPhoto.waitFor();
+      await Promise.all([failedRead(), retryPhoto.click()]);
+      await placeholder.waitFor();
+      await retryPhoto.waitFor({ state: "hidden" });
+      assert.equal(privateReads, 6, "a failed preview may only be retried twice per screen visit");
+
+      for (const status of [401, 403, 404, 429, 200]) {
+        previewStatus = status;
+        photoCacheControl = status === 200 ? "private, x-no-store" : "private, no-store";
+        await page.reload();
+        await placeholder.waitFor();
+        assert.equal(await retryPhoto.count(), 0, "denials, missing bytes and invalid 200 responses must not be retried");
+        assert.equal(await page.locator('img[src^="blob:"]').count(), 0);
+      }
+      assert.equal(privateReads, 11);
       assert.deepEqual(failures, []);
       return;
     }

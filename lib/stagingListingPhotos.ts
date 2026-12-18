@@ -7,6 +7,12 @@ const allowedOwnerIds = new Set([
 const photoFile = /^\d{13}-[a-f0-9]{1,32}\.(jpg|png|webp)$/;
 const types = new Set(["image/jpeg", "image/png", "image/webp"]);
 export const MAX_STAGING_LISTING_PHOTO_BYTES = 5 * 1024 * 1024;
+export const MAX_STAGING_LISTING_PHOTO_RETRIES = 2;
+
+export function canRetryStagingListingPhotoStatus(status: number): boolean {
+  // Keep auth denials, missing files, and rate limits fail-closed.
+  return [408, 500, 502, 503, 504].includes(status);
+}
 
 export function isPrivateStagingListingPhoto(uri?: string | null): boolean {
   try {
@@ -38,7 +44,7 @@ export function stagingListingPhotoRequest(
 export async function readStagingListingPhoto(response: Response) {
   const mime = response.headers.get("content-type")?.split(";")[0];
   if (response.status !== 200 || !mime || !types.has(mime) ||
-      !/\bno-store\b/i.test(response.headers.get("cache-control") ?? "")) return null;
+      !response.headers.get("cache-control")?.split(",").some((part) => part.trim().toLowerCase() === "no-store")) return null;
   const reader = response.body?.getReader();
   if (!reader) return null;
   const chunks: Uint8Array[] = [];

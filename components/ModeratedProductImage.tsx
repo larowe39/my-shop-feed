@@ -12,6 +12,7 @@ type Props = {
   productId?: string;
   sellerId?: string | null;
   allowReveal?: boolean;
+  allowPrivateRetry?: boolean;
   resizeMode?: "cover" | "contain" | "stretch" | "repeat" | "center";
   onError?: () => void;
 };
@@ -23,6 +24,7 @@ export function ModeratedProductImage({
   productId,
   sellerId,
   allowReveal = true,
+  allowPrivateRetry = false,
   resizeMode = "cover",
   onError,
 }: Props) {
@@ -31,7 +33,7 @@ export function ModeratedProductImage({
   const privateStaging = isPrivateStagingListingPhoto(uri);
   const image = !uri ? null : privateStaging
     ? (!shouldBlur || revealed) && (
-        <StagingListingPhoto uri={uri} sellerId={sellerId} style={style} resizeMode={resizeMode} />
+        <StagingListingPhoto uri={uri} sellerId={sellerId} style={style} resizeMode={resizeMode} allowRetry={allowPrivateRetry} />
       )
     : <Image source={{ uri }} style={style} resizeMode={resizeMode} onError={onError} />;
 

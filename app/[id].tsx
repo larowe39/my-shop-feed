@@ -102,6 +102,7 @@ export default function ProductDetailsScreen() {
             moderation={product.moderation}
             productId={product.id}
             sellerId={product.user_id}
+            allowPrivateRetry={isOwner}
           />
         ) : (
           <View style={styles.imagePlaceholder}>

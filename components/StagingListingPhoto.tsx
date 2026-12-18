@@ -1,31 +1,42 @@
 import { fetch as expoFetch } from "expo/fetch";
 import { Image } from "expo-image";
-import React, { useEffect, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
-import { readStagingListingPhoto, stagingListingPhotoRequest } from "../lib/stagingListingPhotos";
+import {
+  canRetryStagingListingPhotoStatus, MAX_STAGING_LISTING_PHOTO_RETRIES,
+  readStagingListingPhoto, stagingListingPhotoRequest,
+} from "../lib/stagingListingPhotos";
 
 type Props = {
   uri: string;
   sellerId?: string | null;
+  allowRetry?: boolean;
   style: object;
   resizeMode: "cover" | "contain" | "stretch" | "repeat" | "center";
 };
 
-export function StagingListingPhoto({ uri, sellerId, style, resizeMode }: Props) {
+type Attempt = { requestUrl: string; token: string; number: number };
+type Result = Attempt & { source: string | null; retryable: boolean };
+
+export function StagingListingPhoto({ uri, sellerId, style, resizeMode, allowRetry = false }: Props) {
   const { session } = useAuth();
   const token = session?.access_token;
   const requestUrl = stagingListingPhotoRequest(
     uri, sellerId, session?.user.id,
     process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS,
   )?.href;
-  const [result, setResult] = useState<{ requestUrl: string; token: string; source: string | null }>();
-  const [decodeFailed, setDecodeFailed] = useState<string>();
+  const apikey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+  const [selected, setSelected] = useState<Attempt>();
+  const attempt = selected && selected.requestUrl === requestUrl && selected.token === token ? selected.number : 0;
+  const [result, setResult] = useState<Result>();
+  const retryLockedFor = useRef<Result | null>(null);
+  const [decodeFailed, setDecodeFailed] = useState<Result>();
+  const presented = useRef<Result | null>(null);
 
   useEffect(() => {
     setResult(undefined);
     setDecodeFailed(undefined);
-    const apikey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
     if (!requestUrl || !token || !apikey) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12_000);
@@ -33,6 +44,8 @@ export function StagingListingPhoto({ uri, sellerId, style, resizeMode }: Props)
     let temporaryUrl: string | undefined;
     async function load() {
       let source: string | null = null;
+      let retryable = false;
+      let awaitingTransport = true;
       try {
         if (!requestUrl || !token || !apikey) return;
         const request = Platform.OS === "web" ? fetch : expoFetch;
@@ -41,7 +54,12 @@ export function StagingListingPhoto({ uri, sellerId, style, resizeMode }: Props)
           cache: "no-store", credentials: "omit", redirect: "error", signal: controller.signal,
         });
         if (response.url && response.url !== requestUrl) return;
+        if (response.status !== 200) {
+          retryable = canRetryStagingListingPhotoStatus(response.status);
+          return;
+        }
         const photo = await readStagingListingPhoto(response);
+        awaitingTransport = false;
         if (!disposed && photo) {
           if (Platform.OS === "web") {
             temporaryUrl = URL.createObjectURL(new Blob([photo.bytes], { type: photo.mime }));
@@ -56,10 +74,12 @@ export function StagingListingPhoto({ uri, sellerId, style, resizeMode }: Props)
           }
         }
       } catch {
-        // Never retry with the public URL or expose backend response details.
+        // A request/stream error can offer one manual action, never a public
+        // fallback. Decode/format issues aren't transport failures.
+        retryable = awaitingTransport;
       } finally {
         clearTimeout(timeout);
-        if (!disposed && requestUrl && token) setResult({ requestUrl, token, source });
+        if (!disposed && requestUrl && token) setResult({ requestUrl, token, number: attempt, source, retryable });
       }
     }
     void load();
@@ -69,27 +89,44 @@ export function StagingListingPhoto({ uri, sellerId, style, resizeMode }: Props)
       controller.abort();
       if (temporaryUrl) URL.revokeObjectURL(temporaryUrl);
     };
-  }, [requestUrl, token]);
+  }, [apikey, requestUrl, token, attempt]);
 
-  const current = result && result.requestUrl === requestUrl && result.token === token ? result : null;
-  if (current?.source && decodeFailed !== current.source) {
+  const current = result && result.requestUrl === requestUrl && result.token === token &&
+    result.number === attempt ? result : null;
+  const canRetry = Boolean(allowRetry && current?.retryable && attempt < MAX_STAGING_LISTING_PHOTO_RETRIES);
+  const retry = () => {
+    if (!canRetry || !current || retryLockedFor.current === current) return;
+    retryLockedFor.current = current;
+    setSelected({ requestUrl: current.requestUrl, token: current.token, number: attempt + 1 });
+  };
+  presented.current = current;
+  if (current?.source && decodeFailed !== current) {
     const source = current.source;
     return <Image
       accessibilityLabel="Private listing photo"
       source={{ uri: source }}
       cachePolicy="none"
       contentFit={resizeMode === "stretch" ? "fill" : resizeMode === "repeat" ? "cover" : resizeMode === "center" ? "scale-down" : resizeMode}
-      onError={() => setDecodeFailed(source)}
+      onError={() => { if (presented.current === current) setDecodeFailed(current); }}
       style={style}
     />;
   }
   return (
     <View style={[style, styles.placeholder]}>
-      <Text>{requestUrl && token && !current ? "Loading private photo…" : "Private photo unavailable"}</Text>
+      <Text accessibilityLiveRegion="polite">
+        {requestUrl && token && apikey && !current ? "Loading private photo…" : "Private photo unavailable"}
+      </Text>
+      {canRetry && (
+        <Pressable accessibilityRole="button" onPress={retry} style={styles.retry} hitSlop={6}>
+          <Text style={styles.retryText}>Retry photo</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   placeholder: { justifyContent: "center", alignItems: "center", backgroundColor: "#f3f3f3" },
+  retry: { paddingVertical: 8, paddingHorizontal: 12, marginTop: 6, borderRadius: 8, backgroundColor: "#222" },
+  retryText: { color: "#fff", fontWeight: "600" },
 });

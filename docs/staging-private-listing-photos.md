@@ -6,8 +6,14 @@ public Storage URL. It asks `private-listing-photo` for bytes for the
 signed-in owner's own listing instead. The response is private and
 uncached. Other viewers see a placeholder. Ordinary external/public
 listing images are unchanged. PNG, JPEG and WebP are supported by this
-preview; existing HEIC/HEIF uploads show a placeholder. There is no
-change to uploads, photo moderation, account deletion or production.
+preview; existing HEIC/HEIF uploads show a placeholder.
+
+On the owner’s detail screen, a connection error, timeout, or potentially
+temporary gateway error can be retried manually up to twice per visit.
+There is no automatic retry. Access denials, missing photos, rate limits
+and invalid successful responses stay on the placeholder. Retry uses the
+same private gateway and the active session, never a public fallback.
+There is no change to uploads, moderation, account deletion, or production.
 
 This feature requires both an explicit Expo client flag and a server
 flag, the **PENCHANT Staging** project
@@ -22,14 +28,16 @@ revocation enforcement on direct Storage paths.
 ## Pre-deployment checks
 
 ```sh
-node --test scripts/test-private-listing-photo.mjs
+node --test scripts/test-private-listing-photo.mjs scripts/test-staging-listing-photo-retry.mjs
 PENCHANT_SMOKE_STAGING_LISTING_PHOTOS=1 npm run beta:smoke:web
 npm run beta:smoke:web
 ```
 
 The staging-specific browser test routes the staging hostname to a
 loopback fixture. It exercises actual Expo web rendering without
-contacting any Supabase project.
+contacting any Supabase project, including recovery from HTTP 503,
+the retry cap, denied and missing photo responses, and rejection of
+bytes that do not have a real `no-store` directive.
 
 ## Staging acceptance after authorized CLI login
 
