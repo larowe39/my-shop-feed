@@ -1,0 +1,80 @@
+import { resolveStoreLink } from "./storeLink.ts";
+
+type Draft = {
+  hasPhoto: boolean;
+  title: string;
+  brand: string;
+  selectedCategory: string;
+  customCategory: string;
+  price: string;
+  url: string;
+};
+
+export function prepareListingDraft(draft: Draft) {
+  const errors: Record<string, string> = {};
+  const title = draft.title.trim();
+  const brand = draft.brand.trim();
+  const category = (draft.selectedCategory === "other" ? draft.customCategory : draft.selectedCategory).trim().toLowerCase();
+  const priceInput = draft.price.trim();
+  const urlInput = draft.url.trim();
+  const parsed = urlInput ? resolveStoreLink(urlInput) : null;
+  const validPrice = !priceInput || /^\$?\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(priceInput);
+  if (!draft.hasPhoto) errors.image = "Please select or take a product photo.";
+  if (!title) errors.title = "Product title is required.";
+  else if (title.length < 2) errors.title = "Title must be at least 2 characters long.";
+  if (!brand) errors.brand = "Brand name is required.";
+  if (!category) errors.category = "Please choose or specify a category.";
+  if (!validPrice) errors.price = "Enter a price like 29.99, or leave it blank.";
+  if (urlInput && (!parsed || !parsed.hostname.includes("."))) {
+    errors.url = "Enter an HTTP(S) store link, like brand.com/product.";
+  }
+  if (Object.keys(errors).length) return { errors, listing: null };
+  return {
+    errors,
+    listing: {
+      title,
+      brand,
+      category,
+      price: priceInput ? priceInput.replace(/[$,\s]/g, "") : null,
+      url: parsed?.toString() ?? null,
+    },
+  };
+}
+
+type Photo = { uri: string; fileName?: string | null; mimeType?: string | null };
+const FORMATS = {
+  "image/jpeg": ["jpg", "image/jpeg"],
+  "image/jpg": ["jpg", "image/jpeg"],
+  "image/png": ["png", "image/png"],
+  "image/webp": ["webp", "image/webp"],
+  "image/heic": ["heic", "image/heic"],
+  "image/heif": ["heif", "image/heif"],
+} as const;
+const EXTENSIONS: Record<string, keyof typeof FORMATS> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  heic: "image/heic",
+  heif: "image/heif",
+};
+
+export function getListingPhotoFormat(photo: Photo, responseType?: string | null) {
+  const dataType = /^data:([^;,]+)/i.exec(photo.uri)?.[1];
+  const mime = [dataType, photo.mimeType, responseType]
+    .map((type) => type?.split(";")[0].trim().toLowerCase())
+    .find((type) => type && type !== "application/octet-stream");
+  const filename = photo.fileName || photo.uri.split(/[?#]/, 1)[0];
+  const suffix = /\.([a-z0-9]+)$/i.exec(filename)?.[1].toLowerCase();
+  const type = mime ?? (suffix ? EXTENSIONS[suffix] : "image/jpeg");
+  if (!type || !Object.prototype.hasOwnProperty.call(FORMATS, type)) return null;
+  const [extension, contentType] = FORMATS[type as keyof typeof FORMATS];
+  return { extension, contentType };
+}
+
+export function listingInsertWasRejected(error: unknown): boolean {
+  // Explicit PostgreSQL data, constraint and privilege errors mean the
+  // insert did not commit. Transport errors do not tell us the outcome.
+  if (!error || typeof error !== "object" || !("code" in error)) return false;
+  return typeof error.code === "string" && /^(22|23|42)[A-Z0-9]{3}$/.test(error.code);
+}

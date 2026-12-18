@@ -1,0 +1,160 @@
+import assert from "node:assert/strict";
+
+const title = "Offline Seller Listing Fixture";
+const brand = "Offline Studio";
+const listingId = "00000000-0000-4000-8000-000000000006";
+const sellerId = "00000000-0000-4000-8000-000000000001";
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOQT1sAAAHNASZwADQdAAAAAElFTkSuQmCC", "base64");
+const storageRoot = "/storage/v1/object/product-images";
+const productRoot = "/rest/v1/products";
+const browserJson = (route, status, json) => route.fulfill({ status, json });
+
+export async function exerciseSellerListing({ page, origin }) {
+  const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
+  const stored = new Set();
+  let rejectedFile;
+  const successfulInserts = new Set();
+  let releaseUpload;
+  const holdFirstUpload = new Promise((resolve) => { releaseUpload = resolve; });
+  const routes = [];
+  const route = async (matchesPath, handler) => {
+    const match = (url) => url.origin === origin && matchesPath(url.pathname);
+    routes.push([match, handler]);
+    await page.route(match, handler);
+  };
+
+  await route((path) => path.startsWith("/rest/v1/catalog_"), (r) => browserJson(r, 200, []));
+  await route((path) => path === storageRoot || path.startsWith(storageRoot + "/"), async (r) => {
+    const request = r.request();
+    assert.equal(request.method(), "POST");
+    const file = decodeURIComponent(new URL(request.url()).pathname.slice(storageRoot.length + 1));
+    assert.match(file, new RegExp("^" + sellerId + "/[a-z0-9._-]+$"));
+    assert.deepEqual(request.postDataBuffer(), png, "the selected fixture bytes must reach Storage");
+    assert.ok(!stored.has(file), "upload paths cannot overwrite another stored fixture");
+    counts.uploads++;
+    if (counts.uploads === 1) {
+      await holdFirstUpload;
+      return browserJson(r, 400, { statusCode: "400", error: "Bad Request", message: "Fixture storage failure" });
+    }
+    stored.add(file);
+    return browserJson(r, 200, { Key: "product-images/" + file });
+  });
+  await route((path) => path === productRoot, async (r) => {
+    const request = r.request();
+    if (request.method() !== "POST") return r.fallback();
+    const product = request.postDataJSON();
+    const folder = origin + "/storage/v1/object/public/product-images/";
+    assert.ok(product.image_url.startsWith(folder));
+    const file = decodeURIComponent(product.image_url.slice(folder.length));
+    assert.ok(stored.has(file), "insert must reference this attempt’s stored photo");
+    assert.deepEqual(product, {
+      title, brand, price: "29.50", url: "https://fixture-store.example.invalid/item",
+      category: "fashion", image_url: product.image_url, user_id: sellerId,
+      catalog_product_id: null, catalog_variant_id: null,
+    });
+    counts.inserts++;
+    if (counts.inserts === 1) {
+      rejectedFile = file;
+      return browserJson(r, 403, { code: "42501", message: "Fixture listing rejected" });
+    }
+    assert.equal(file, rejectedFile, "the same stored photo must be reused after confirmed insert rejection");
+    successfulInserts.add(file);
+    counts.published++;
+    return browserJson(r, 201, { id: listingId, catalog_product_id: null, catalog_variant_id: null });
+  });
+  await route((path) => path === "/rest/v1/product_moderation", async (r) => {
+    assert.equal(r.request().method(), "POST");
+    assert.deepEqual(r.request().postDataJSON(),
+      { product_id: listingId, status: "pending", is_blurred: false, is_hidden: false });
+    counts.pending++;
+    return r.fulfill({ status: 201 });
+  });
+  await route((path) => path === "/functions/v1/moderate-product-image", async (r) => {
+    assert.equal(r.request().method(), "POST");
+    const payload = r.request().postDataJSON();
+    assert.equal(payload.productId, listingId);
+    assert.equal(payload.imageUrl, origin + "/storage/v1/object/public/product-images/" + [...successfulInserts][0]);
+    counts.moderate++;
+    return browserJson(r, 200, { ok: true });
+  });
+
+  const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+  const titleInput = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
+  const brandInput = page.getByPlaceholder("e.g. PENCHANT, Nike, Ami Paris");
+  const priceInput = page.getByPlaceholder("98", { exact: true });
+  const storeLink = page.getByPlaceholder("https://brand.com/item/...");
+  const publish = visibleText("Publish to Feed");
+  const waitPost = (path) => page.waitForResponse((res) =>
+    new URL(res.url()).origin === origin && path(new URL(res.url()).pathname) &&
+    res.request().method() === "POST");
+  const photoPost = () => waitPost((path) => path.startsWith(storageRoot + "/"));
+  const productPost = () => waitPost((path) => path === productRoot);
+  const assertDraft = async () => {
+    await publish.waitFor();
+    assert.equal(await titleInput.inputValue(), "  " + title + "  ");
+    assert.equal(await brandInput.inputValue(), "  " + brand + "  ");
+    await visibleText("Photo Ready").waitFor();
+  };
+
+  try {
+    await page.goto(origin + "/upload");
+    await visibleText("Upload Product").waitFor();
+    await publish.click();
+    await page.getByText(/Please select or take a product photo\./).filter({ visible: true }).waitFor();
+    await visibleText("Product title is required.").waitFor();
+    assert.deepEqual(counts, { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 });
+
+    await titleInput.fill("  " + title + "  ");
+    await brandInput.fill("  " + brand + "  ");
+    await priceInput.fill("29.50");
+    await storeLink.fill("fixture-store.example.invalid/item");
+    const [chooser] = await Promise.all([
+      page.waitForEvent("filechooser"), visibleText("Photo Library").click(),
+    ]);
+    await chooser.setFiles({ name: "listing.png", mimeType: "image/png", buffer: png });
+    await visibleText("Photo Ready").waitFor();
+    await priceInput.fill("-10");
+    await storeLink.fill("https://name@fixture-store.example.invalid/item");
+    await publish.click();
+    await visibleText("Enter a price like 29.99, or leave it blank.").waitFor();
+    await visibleText("Enter an HTTP(S) store link, like brand.com/product.").waitFor();
+    assert.deepEqual(counts, { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 });
+    await priceInput.fill("29.50");
+    await storeLink.fill("fixture-store.example.invalid/item");
+
+    // Deliver repeated presses in one browser turn, while the first Storage response is gated.
+    const failedUpload = photoPost();
+    await publish.evaluate((label) => {
+      const button = label.closest('[role="button"]') ?? label;
+      button.click();
+      button.click();
+    });
+    await visibleText("Uploading image to storage...").waitFor();
+    releaseUpload();
+    assert.equal((await failedUpload).status(), 400);
+    await visibleText("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.").waitFor();
+    await assertDraft();
+    assert.deepEqual(counts, { uploads: 1, inserts: 0, published: 0, pending: 0, moderate: 0 });
+
+    const [rejected] = await Promise.all([productPost(), publish.click()]);
+    assert.equal(rejected.status(), 403);
+    await visibleText("The listing wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.").waitFor();
+    await assertDraft();
+    assert.deepEqual(counts, { uploads: 2, inserts: 1, published: 0, pending: 0, moderate: 0 });
+
+    const [created, moderated] = await Promise.all([
+      productPost(), waitPost((path) => path === "/functions/v1/moderate-product-image"), publish.click(),
+    ]);
+    assert.equal(created.status(), 201);
+    assert.equal(moderated.status(), 200);
+    await publish.waitFor();
+    await visibleText("Listing saved.").waitFor();
+    assert.equal(await titleInput.inputValue(), "");
+    assert.equal(await brandInput.inputValue(), "PENCHANT");
+    await visibleText("Select a Product Photo").waitFor();
+    assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
+  } finally {
+    releaseUpload();
+    for (const [match, handler] of routes) await page.unroute(match, handler);
+  }
+}

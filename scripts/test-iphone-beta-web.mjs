@@ -8,6 +8,7 @@ import { extname, join, resolve, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { exerciseSellerListing } from "./fixtures/iphone-beta-seller-listing.mjs";
 import {
   fixtureReportDetails,
   fixtureTitle,
@@ -22,7 +23,7 @@ import {
 } from "./fixtures/iphone-beta-backend.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/sign-in", "/search", "/delete-account", `/${productId}`, `/seller/${sellerId}`]);
+const routes = new Set(["/", "/profile", "/sign-in", "/search", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -66,7 +67,7 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test("real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, and verify the deletion gate", {
+test("real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, publish with retry, and verify the deletion gate", {
   timeout: 180_000,
 }, async (testContext) => {
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
@@ -257,6 +258,9 @@ test("real web app: sign in, browse, save, reload, open a store, report, block o
     await page.goto(`${origin}/profile`);
     await listing.waitFor();
     assert.equal(state.saveWrites, 1, "blocking and unblocking must not change saved records");
+
+    await exerciseSellerListing({ page, origin });
+    await page.goto(`${origin}/profile`);
 
     const deleteLink = page.getByRole("button", { name: "Delete account", exact: true });
     const destructive = page.getByRole("button", { name: "Permanently delete my account", exact: true });

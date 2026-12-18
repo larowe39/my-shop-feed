@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { getListingPhotoFormat, listingInsertWasRejected, prepareListingDraft } from "../lib/listingDraft.ts";
+
+const draft = {
+  hasPhoto: true, title: "  Wood Desk Lamp  ", brand: "  Example Brand   ",
+  selectedCategory: "other", customCategory: " Lighting ", price: "$1,299.50", url: " shop.example/item ",
+};
+
+test("normalizes the data sent by a completed seller draft", () => {
+  assert.deepEqual(prepareListingDraft(draft), { errors: {}, listing: {
+    title: "Wood Desk Lamp", brand: "Example Brand", category: "lighting",
+    price: "1299.50", url: "https://shop.example/item",
+  } });
+  const optional = prepareListingDraft({ ...draft, price: " ", url: "" }).listing;
+  assert.equal(optional.price, null);
+  assert.equal(optional.url, null);
+});
+
+test("rejects incomplete drafts and does not turn malformed prices into different prices", () => {
+  const missing = prepareListingDraft({ ...draft, hasPhoto: false, title: "A", brand: "", customCategory: "" });
+  assert.deepEqual(Object.keys(missing.errors), ["image", "title", "brand", "category"]);
+  for (const price of ["-5", "2..5", "2.999", "12,3", "ten 20", "  $ ", "3e5"]) {
+    assert.ok(prepareListingDraft({ ...draft, price }).errors.price, price);
+  }
+  for (const price of ["0", "3", "3.5", "3.50", "$49.00", "1,000", "10,000.50"]) {
+    assert.equal(prepareListingDraft({ ...draft, price }).errors.price, undefined, price);
+  }
+});
+
+test("seller URLs match the shared external-store validation", () => {
+  for (const url of ["https://alice@shop.example/item", "javascript:alert(0)", "ftp://shop.example/item", "shop.example/ 123", " https://localhost/"]) {
+    assert.ok(prepareListingDraft({ ...draft, url }).errors.url, url);
+  }
+  assert.equal(prepareListingDraft({ ...draft, url: "https://shop.example/item?a=1" }).listing.url,
+    "https://shop.example/item?a=1");
+});
+
+test("detects Expo browser data URI, iOS asset metadata, and rejects unsupported file formats", () => {
+  assert.deepEqual(getListingPhotoFormat({ uri: "data:image/png;base64,AAAA", fileName: "something.jpg" }),
+    { contentType: "image/png", extension: "png" });
+  assert.deepEqual(getListingPhotoFormat({ uri: "blob:https://local/asset", mimeType: "image/webp" }),
+    { contentType: "image/webp", extension: "webp" });
+  assert.deepEqual(getListingPhotoFormat({ uri: "file:///tmp/capture.HEIC?x=1" }),
+    { contentType: "image/heic", extension: "heic" });
+  assert.deepEqual(getListingPhotoFormat({ uri: "file:///tmp/capture" }, "application/octet-stream"),
+    { contentType: "image/jpeg", extension: "jpg" });
+  assert.equal(getListingPhotoFormat({ uri: "file:///tmp/payload.svg" }), null);
+  assert.equal(getListingPhotoFormat({ uri: "file:///tmp/foo" }, "text/html"), null);
+});
+
+test("only explicit database rejection is eligible for a straightforward retry", () => {
+  for (const code of ["42501", "23514", "22023"]) assert.ok(listingInsertWasRejected({ code }));
+  for (const error of [null, new Error("Network down"), { code: "PGRST003" }, { code: "50000" }, { code: 403 }]) {
+    assert.equal(listingInsertWasRejected(error), false);
+  }
+});

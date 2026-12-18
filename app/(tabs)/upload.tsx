@@ -2,7 +2,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,43 +22,15 @@ import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
-import { supabase } from "../../lib/supabase";
+import { PRODUCT_BUCKET, supabase } from "../../lib/supabase";
+import { getListingPhotoFormat, listingInsertWasRejected, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
-
-function getExt(uri: string): string {
-  const clean = uri.split("?")[0];
-  const parts = clean.split(".");
-  const ext = parts.length > 1 ? parts[parts.length - 1].toLowerCase() : "jpg";
-  if (ext === "jpeg") return "jpg";
-  return ext;
-}
-
-function getContentType(ext: string): string {
-  switch (ext) {
-    case "png":
-      return "image/png";
-    case "webp":
-      return "image/webp";
-    case "heic":
-      return "image/heic";
-    case "jpg":
-    default:
-      return "image/jpeg";
-  }
-}
 
 function makeFileName(ext: string): string {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`;
 }
 
-function sanitizeUrl(rawUrl: string): string {
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return "";
-  if (/^https?:\/\//i.test(trimmed)) {
-    return trimmed;
-  }
-  return `https://${trimmed}`;
-}
+type PickedPhoto = Pick<ImagePicker.ImagePickerAsset, "uri" | "fileName" | "mimeType">;
 
 const POPULAR_BRANDS = [
   "PENCHANT",
@@ -77,7 +49,12 @@ export default function UploadScreen() {
   const { session } = useAuth();
   const { refresh } = useProducts();
 
-  const [imageUri, setImageUri] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<PickedPhoto | null>(null);
+  const imageUri = photo?.uri ?? null;
+  const submitLock = useRef(false);
+  const currentOwnerId = useRef(session?.user.id);
+  currentOwnerId.current = session?.user.id;
+  const uploadedPhoto = useRef<{ photo: PickedPhoto; ownerId: string; url: string } | null>(null);
   const [title, setTitle] = useState("");
   const [brand, setBrand] = useState("PENCHANT");
   const [selectedCategory, setSelectedCategory] = useState("fashion");
@@ -87,6 +64,8 @@ export default function UploadScreen() {
 
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [catalogConfirmation, setCatalogConfirmation] = useState<string | null>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
@@ -124,7 +103,9 @@ export default function UploadScreen() {
       });
 
       if (!result.canceled && result.assets && result.assets[0]?.uri) {
-        setImageUri(result.assets[0].uri);
+        uploadedPhoto.current = null;
+        setPhoto(result.assets[0]);
+        setSubmitSuccess(null);
         clearError("image");
       }
     } catch (err: any) {
@@ -152,7 +133,9 @@ export default function UploadScreen() {
       });
 
       if (!result.canceled && result.assets && result.assets[0]?.uri) {
-        setImageUri(result.assets[0].uri);
+        uploadedPhoto.current = null;
+        setPhoto(result.assets[0]);
+        setSubmitSuccess(null);
         clearError("image");
       }
     } catch (err: any) {
@@ -162,85 +145,38 @@ export default function UploadScreen() {
   };
 
   const handleRemoveImage = () => {
-    setImageUri(null);
+    uploadedPhoto.current = null;
+    setPhoto(null);
   };
 
-  const uploadToSupabaseStorage = async (localUri: string): Promise<string> => {
-    if (!session) throw new Error("Not signed in");
+  const uploadToSupabaseStorage = async (selected: PickedPhoto, ownerId: string): Promise<string> => {
+    const prior = uploadedPhoto.current;
+    if (prior?.photo === selected && prior.ownerId === ownerId) return prior.url;
 
-    const ext = getExt(localUri);
-    const fileName = makeFileName(ext);
-    const path = `${session.user.id}/${fileName}`;
+    const fileRes = await fetch(selected.uri);
+    if (!fileRes.ok && fileRes.status !== 0) throw new Error("Photo could not be opened");
+    const format = getListingPhotoFormat(selected, fileRes.headers.get("content-type"));
+    if (!format) throw new Error("Unsupported photo format");
+    const fileData = new Uint8Array(await fileRes.arrayBuffer());
+    if (!fileData.byteLength) throw new Error("Photo was empty");
 
-    // ArrayBuffer -> Uint8Array for Expo & RN compatibility
-    const fileRes = await fetch(localUri);
-    const arrayBuffer = await fileRes.arrayBuffer();
-    const fileData = new Uint8Array(arrayBuffer);
+    const path = `${ownerId}/${makeFileName(format.extension)}`;
+    const bucket = supabase.storage.from(PRODUCT_BUCKET);
+    const { error } = await bucket.upload(path, fileData, {
+      contentType: format.contentType,
+      cacheControl: "3600",
+      upsert: false,
+    });
+    if (error) throw error;
 
-    const contentType = getContentType(ext);
-
-    const { error: upErr } = await supabase.storage
-      .from("product-images")
-      .upload(path, fileData, {
-        contentType,
-        cacheControl: "3600",
-        upsert: false,
-      });
-
-    if (upErr) throw upErr;
-
-    const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+    const { data } = bucket.getPublicUrl(path);
+    if (!data.publicUrl) throw new Error("Photo URL was not available");
+    uploadedPhoto.current = { photo: selected, ownerId, url: data.publicUrl };
     return data.publicUrl;
   };
 
-  const validateForm = (): boolean => {
-    const errors: Record<string, string> = {};
-
-    if (!imageUri) {
-      errors.image = "Please select or take a product photo.";
-    }
-
-    if (!title.trim()) {
-      errors.title = "Product title is required.";
-    } else if (title.trim().length < 2) {
-      errors.title = "Title must be at least 2 characters long.";
-    }
-
-    if (!brand.trim()) {
-      errors.brand = "Brand name is required.";
-    }
-
-    const effectiveCategory =
-      selectedCategory === "other" ? customCategory.trim() : selectedCategory;
-    if (!effectiveCategory) {
-      errors.category = "Please choose or specify a category.";
-    }
-
-    if (price.trim()) {
-      const cleanPrice = price.replace(/[^\d.]/g, "");
-      const num = parseFloat(cleanPrice);
-      if (isNaN(num) || num < 0) {
-        errors.price = "Enter a valid positive price.";
-      }
-    }
-
-    if (url.trim()) {
-      const sanitized = sanitizeUrl(url);
-      try {
-        const parsed = new URL(sanitized);
-        if (!parsed.hostname.includes(".")) {
-          errors.url = "Enter a valid website URL (e.g. brand.com).";
-        }
-      } catch {
-        errors.url = "Enter a valid URL.";
-      }
-    }
-
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
   const onSubmit = async () => {
+    if (submitLock.current) return;
     if (!session) {
       Alert.alert(
         "Authentication Required",
@@ -253,25 +189,29 @@ export default function UploadScreen() {
       return;
     }
 
-    if (!validateForm()) {
-      Alert.alert(
-        "Incomplete Listing",
-        "Please resolve the highlighted fields before submitting."
-      );
+    const { errors, listing } = prepareListingDraft({
+      hasPhoto: !!photo, title, brand, selectedCategory, customCategory, price, url,
+    });
+    setFormErrors(errors);
+    setSubmitError(null);
+    setSubmitSuccess(null);
+    if (!listing || !photo) {
+      setSubmitError("Check the highlighted fields before publishing.");
+      return;
+    }
+    if (!getListingPhotoFormat(photo)) {
+      setFormErrors({ image: "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo." });
+      setSubmitError("Choose a supported photo before publishing.");
       return;
     }
 
+    submitLock.current = true;
+    let step: "prepare" | "photo" | "insert" | "saved" = "prepare";
     try {
       setSubmitting(true);
       setCatalogConfirmation(null);
 
-      const effectiveCategory =
-        selectedCategory === "other" ? customCategory.trim() : selectedCategory;
-      const matchInput = {
-        title: title.trim(),
-        brand: brand.trim(),
-        category: effectiveCategory.toLowerCase(),
-      };
+      const matchInput = { title: listing.title, brand: listing.brand, category: listing.category };
       let catalogProductId: string | null = null;
       let catalogVariantId: string | null = null;
       let catalogMatch: ResolvedCatalogMatch | null = null;
@@ -331,7 +271,7 @@ export default function UploadScreen() {
             variant_matched: Boolean(catalogMatch.variantId),
           },
         });
-        const accepted = await new Promise<boolean>((resolve) => {
+        const accepted = Platform.OS !== "web" && await new Promise<boolean>((resolve) => {
           Alert.alert(
             "Possible catalog match",
             `We think this is:\n${catalogMatch?.productName}`,
@@ -386,23 +326,22 @@ export default function UploadScreen() {
         });
       }
 
+      if (currentOwnerId.current !== session.user.id) {
+        setSubmitError("Your sign-in changed. Sign in again before publishing this draft.");
+        return;
+      }
+      step = "photo";
       setSubmitStatus("Uploading image to storage...");
+      const publicUrl = await uploadToSupabaseStorage(photo, session.user.id);
 
-      // 1) Upload image to Supabase Storage
-      const publicUrl = await uploadToSupabaseStorage(imageUri!);
-
+      if (currentOwnerId.current !== session.user.id) {
+        setSubmitError("Your sign-in changed. Sign in again before publishing this draft.");
+        return;
+      }
+      step = "insert";
       setSubmitStatus("Publishing product listing...");
-
-      // 2) Prepare clean payload
-      const cleanPrice = price.trim() ? price.replace(/[^\d.]/g, "") : null;
-      const cleanUrl = url.trim() ? sanitizeUrl(url) : null;
-
       const payload = {
-        title: title.trim(),
-        brand: brand.trim() || "PENCHANT",
-        price: cleanPrice,
-        url: cleanUrl,
-        category: effectiveCategory.toLowerCase(),
+        ...listing,
         image_url: publicUrl,
         user_id: session.user.id,
         catalog_product_id: catalogProductId,
@@ -416,24 +355,12 @@ export default function UploadScreen() {
         .single();
 
       if (insertErr) throw insertErr;
+      if (!product?.id) throw new Error("Listing result could not be confirmed");
+      step = "saved";
 
-      if (catalogProductId && product.catalog_product_id !== catalogProductId) {
-        throw new Error("The catalog association could not be saved. Please try again.");
-      }
-
-      // Publish first. Moderation is deliberately fire-and-forget so uploads stay immediate.
-      try {
-        await createPendingModeration(product.id);
-      } catch (moderationError) {
-        console.log("Could not create pending moderation row", moderationError);
-      }
-      moderateProductImage({ productId: product.id, imageUrl: publicUrl });
-
-      // 3) Synchronize state across all tabs
-      await refresh();
-
-      // 4) Reset form
-      setImageUri(null);
+      const associationMissing = Boolean(catalogProductId && product.catalog_product_id !== catalogProductId);
+      uploadedPhoto.current = null;
+      setPhoto(null);
       setTitle("");
       setBrand("PENCHANT");
       setSelectedCategory("fashion");
@@ -442,28 +369,36 @@ export default function UploadScreen() {
       setUrl("");
       setCatalogConfirmation(null);
       setFormErrors({});
+      setSubmitSuccess(associationMissing ? "Listing saved without the catalog match." : "Listing saved.");
 
-      Alert.alert(
-        "Product Published! 🎉",
-        "Your item is now live on the Feed, in Categories, and on your Seller Profile.",
-        [
-          {
-            text: "View in Feed",
-            onPress: () => router.navigate("/(tabs)"),
-          },
-          {
-            text: "Add Another",
-            style: "cancel",
-          },
-        ]
-      );
-    } catch (e: any) {
-      console.log("Upload error:", e);
-      Alert.alert(
-        "Upload Failed",
-        e?.message ?? "An error occurred while uploading. Please try again."
-      );
+      // A confirmed insert is success even if later services fail.
+      // Do not prompt a duplicate publish because refresh or moderation failed.
+      void createPendingModeration(product.id)
+        .catch((error: unknown) => {
+          if (__DEV__) console.warn("Pending moderation row unavailable", error);
+        })
+        .then(() => moderateProductImage({ productId: product.id, imageUrl: publicUrl }))
+        .catch((error: unknown) => {
+          if (__DEV__) console.warn("Moderation request unavailable", error);
+        });
+      void refresh().catch((error: unknown) => {
+        if (__DEV__) console.warn("Listings refresh unavailable after publishing", error);
+      });
+    } catch (error: unknown) {
+      if (__DEV__) console.warn("Listing publish interrupted", error);
+      if (step === "saved") {
+        setSubmitSuccess("Listing saved.");
+      } else if (step === "insert" && !listingInsertWasRejected(error)) {
+        setSubmitError("Couldn’t confirm whether your listing was saved. Check your seller profile before publishing again.");
+      } else if (step === "insert") {
+        setSubmitError("The listing wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
+      } else if (step === "photo") {
+        setSubmitError("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.");
+      } else {
+        setSubmitError("Couldn’t get the listing ready. Your draft is still here. Please try again.");
+      }
     } finally {
+      submitLock.current = false;
       setSubmitting(false);
       setSubmitStatus(null);
     }
@@ -832,6 +767,18 @@ export default function UploadScreen() {
             </View>
           </View>
 
+          {submitError ? (
+            <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
+          ) : null}
+          {submitSuccess ? (
+            <View style={styles.publishSuccess}>
+              <Text accessibilityLiveRegion="polite" style={styles.publishSuccessText}>{submitSuccess}</Text>
+              <TouchableOpacity accessibilityRole="button" onPress={() => router.navigate("/(tabs)")}>
+                <Text style={styles.publishSuccessText}>View feed</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
           {/* Submit Button */}
           <View style={styles.submitSection}>
             {!!catalogConfirmation && (
@@ -841,6 +788,8 @@ export default function UploadScreen() {
               </View>
             )}
             <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityState={{ busy: submitting, disabled: submitting || !session }}
               onPress={onSubmit}
               disabled={submitting || !session}
               style={[
@@ -877,6 +826,9 @@ export default function UploadScreen() {
 }
 
 const styles = StyleSheet.create({
+  publishError: { color: "#b00020", marginVertical: 8, lineHeight: 21 },
+  publishSuccess: { backgroundColor: "#eaf7ee", borderRadius: 8, padding: 12, gap: 6, marginVertical: 8 },
+  publishSuccessText: { color: "#07552a", fontWeight: "600" },
   safeArea: {
     flex: 1,
     backgroundColor: "#ffffff",
