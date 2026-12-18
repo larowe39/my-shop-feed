@@ -23,6 +23,10 @@ import { useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
 import { PRODUCT_BUCKET, supabase } from "../../lib/supabase";
+import {
+  isStagingPhotoUpload, MAX_SDK_HEIC_INPUT_BYTES,
+  prepareStagingListingPhoto, StagingHeicUploadError,
+} from "../../lib/stagingHeicUpload";
 import { getListingPhotoFormat, listingInsertWasRejected, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 
@@ -30,7 +34,7 @@ function makeFileName(ext: string): string {
   return `${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`;
 }
 
-type PickedPhoto = Pick<ImagePicker.ImagePickerAsset, "uri" | "fileName" | "mimeType">;
+type PickedPhoto = Pick<ImagePicker.ImagePickerAsset, "uri" | "fileName" | "mimeType" | "width" | "height" | "fileSize">;
 
 const POPULAR_BRANDS = [
   "PENCHANT",
@@ -153,12 +157,27 @@ export default function UploadScreen() {
     const prior = uploadedPhoto.current;
     if (prior?.photo === selected && prior.ownerId === ownerId) return prior.url;
 
+    const privateStage = isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL);
+    if (privateStage && (selected.fileSize ?? 0) > MAX_SDK_HEIC_INPUT_BYTES) {
+      throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
+    }
     const fileRes = await fetch(selected.uri);
     if (!fileRes.ok && fileRes.status !== 0) throw new Error("Photo could not be opened");
-    const format = getListingPhotoFormat(selected, fileRes.headers.get("content-type"));
+    if (privateStage && Number(fileRes.headers.get("content-length")) > MAX_SDK_HEIC_INPUT_BYTES) {
+      throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
+    }
+    const contentType = fileRes.headers.get("content-type");
+    const raw = new Uint8Array(await fileRes.arrayBuffer());
+    const prepared = privateStage
+      ? await prepareStagingListingPhoto(selected, raw, contentType, Platform.OS, async (uri) => {
+          const { convertIphoneListingPhotoToJpeg } = await import("../../lib/iphoneHeicConverter");
+          return convertIphoneListingPhotoToJpeg(uri);
+        })
+      : { bytes: raw, format: getListingPhotoFormat(selected, contentType) };
+    const { bytes: fileData, format } = prepared;
     if (!format) throw new Error("Unsupported photo format");
-    const fileData = new Uint8Array(await fileRes.arrayBuffer());
     if (!fileData.byteLength) throw new Error("Photo was empty");
+    if (currentOwnerId.current !== ownerId) throw new Error("Photo owner changed before upload");
 
     const path = `${ownerId}/${makeFileName(format.extension)}`;
     const bucket = supabase.storage.from(PRODUCT_BUCKET);
@@ -393,7 +412,12 @@ export default function UploadScreen() {
       } else if (step === "insert") {
         setSubmitError("The listing wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
       } else if (step === "photo") {
-        setSubmitError("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.");
+        if (error instanceof StagingHeicUploadError) {
+          setFormErrors({ image: error.message });
+          setSubmitError("The photo wasn’t uploaded. Your draft is still here.");
+        } else {
+          setSubmitError("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.");
+        }
       } else {
         setSubmitError("Couldn’t get the listing ready. Your draft is still here. Please try again.");
       }

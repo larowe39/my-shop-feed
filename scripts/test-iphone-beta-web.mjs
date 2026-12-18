@@ -257,6 +257,25 @@ test(privatePhotoSmoke
         assert.equal(await page.locator('img[src^="blob:"]').count(), 0);
       }
       assert.equal(privateReads, 11);
+
+      // Browser cannot decode a native HEIC selection. A staged upload with
+      // a HEIC container header must stop before any Storage request.
+      await page.route((url) => url.origin === origin && url.pathname.startsWith("/rest/v1/catalog_"),
+        (route) => route.fulfill({ status: 200, json: [] }));
+      await page.goto(`${origin}/upload`);
+      const draftTitle = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
+      await draftTitle.fill("Private HEIC upload fixture");
+      await page.getByPlaceholder("https://brand.com/item/...").fill("https://fixture-store.example.invalid/item");
+      const [chooser] = await Promise.all([page.waitForEvent("filechooser"), visibleText("Photo Library").click()]);
+      await chooser.setFiles({
+        name: "fixture.heic", mimeType: "image/heic",
+        buffer: Buffer.from("00000018667479706d69663100000000686569636d696166", "hex"),
+      });
+      await visibleText("Photo Ready").waitFor();
+      await visibleText("Publish to Feed").click();
+      await page.getByText(/To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy\./).filter({ visible: true }).waitFor();
+      await visibleText("The photo wasn’t uploaded. Your draft is still here.").waitFor();
+      assert.equal(await draftTitle.inputValue(), "Private HEIC upload fixture");
       assert.deepEqual(failures, []);
       return;
     }

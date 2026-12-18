@@ -6,7 +6,14 @@ public Storage URL. It asks `private-listing-photo` for bytes for the
 signed-in owner's own listing instead. The response is private and
 uncached. Other viewers see a placeholder. Ordinary external/public
 listing images are unchanged. PNG, JPEG and WebP are supported by this
-preview; existing HEIC/HEIF uploads show a placeholder.
+preview. New HEIC/HEIF selections in the staging iPhone app now use
+Expo ImageManipulator to make a bounded JPEG on the device before upload.
+The private gateway still serves JPEG, PNG and WebP only. The app removes
+its generated cache copy after reading it and never uploads the raw HEIC
+if conversion fails. A browser asks for a JPEG or PNG copy rather than
+attempting a conversion it cannot guarantee. Existing HEIC/HEIF listings
+still show a placeholder; this does not migrate existing files or give
+edit permission to replace their photo.
 
 On the owner’s detail screen, a connection error, timeout, or potentially
 temporary gateway error can be retried manually up to twice per visit.
@@ -28,7 +35,7 @@ revocation enforcement on direct Storage paths.
 ## Pre-deployment checks
 
 ```sh
-node --test scripts/test-private-listing-photo.mjs scripts/test-staging-listing-photo-retry.mjs
+node --test scripts/test-private-listing-photo.mjs scripts/test-staging-listing-photo-retry.mjs scripts/test-staging-heic-upload.mjs
 PENCHANT_SMOKE_STAGING_LISTING_PHOTOS=1 npm run beta:smoke:web
 npm run beta:smoke:web
 ```
@@ -66,3 +73,16 @@ bytes that do not have a real `no-store` directive.
 
 Hosted and iPhone verification are separate from local tests. A working
 browser mock does not mean this staging function is deployed.
+
+
+## Before declaring iPhone HEIC support verified
+
+Use a new native beta build that includes Expo ImageManipulator and
+FileSystem. On a physical iPhone, select an actual orientation-tagged
+HEIC photo with known test metadata and verify the preview orientation,
+dimensions, and JPEG size; verify the uploaded derivative does not
+retain any test location metadata. Check the normal camera/JPEG path,
+and that an upload retry doesn't duplicate listings or use the original
+HEIC bytes. Verify owner preview in iPhone and web, and denial for the
+other fixture and guests. A Linux iOS bundle export and injected encoder
+unit tests do not prove native conversion or rendering.
