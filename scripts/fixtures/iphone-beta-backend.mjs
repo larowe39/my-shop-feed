@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 export const testerEmail = "tester@example.invalid";
 export const testerPassword = "offline-fixture-only";
 export const fixtureTitle = "Fixture Trail Pack";
+export const fixtureReportDetails = "The listing has repeated text.";
 const userId = "00000000-0000-4000-8000-000000000001";
 const productId = "00000000-0000-4000-8000-000000000002";
 const sellerId = "00000000-0000-4000-8000-000000000003";
@@ -34,7 +35,10 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 
 export function makeBetaBackend() {
-  const state = { signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0 };
+  const state = {
+    signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
+    reportWrites: 0, reportEvents: 0,
+  };
   async function handle(request, response, url) {
     const method = request.method;
     const key = `${method} ${url.pathname}`;
@@ -102,12 +106,29 @@ export function makeBetaBackend() {
         response.writeHead(201).end();
         return true;
       }
+      case "POST /rest/v1/product_reports": {
+        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        const body = await readJson(request);
+        assert.deepEqual(body, {
+          product_id: productId,
+          reporter_id: userId,
+          reason: "spam",
+          details: fixtureReportDetails,
+        });
+        state.reportWrites++;
+        response.writeHead(201).end();
+        return true;
+      }
       case "POST /rest/v1/user_events": {
         assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
         const event = await readJson(request);
         if (event.event_type === "shop_click") {
           assert.equal(event.product_id, productId);
           state.shopClicks++;
+        } else if (event.event_type === "product_report") {
+          assert.equal(event.product_id, productId);
+          assert.deepEqual(event.metadata, { reason: "spam" });
+          state.reportEvents++;
         }
         response.writeHead(201).end();
         return true;

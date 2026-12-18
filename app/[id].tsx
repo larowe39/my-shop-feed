@@ -141,7 +141,7 @@ export default function ProductDetailsScreen() {
         ) : null}
 
         {!isOwner && user ? (
-          <Pressable style={styles.reportBtn} onPress={() => setReportVisible(true)}>
+          <Pressable accessibilityRole="button" style={styles.reportBtn} onPress={() => setReportVisible(true)}>
             <Text style={styles.reportBtnText}>Report</Text>
           </Pressable>
         ) : null}

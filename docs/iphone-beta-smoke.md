@@ -21,12 +21,15 @@ npm run beta:smoke:web
 If Chromium is already installed, set `PENCHANT_CHROMIUM_PATH` to its executable
 instead of downloading Playwright’s build. The test exports the real Expo web
 entry point with a temporary loopback Supabase URL, signs in with a fake account,
-saves a fixture product, reloads Profile → Saved, and follows its store link.
+saves a fixture product, reloads Profile → Saved, follows its store link, and
+cancels then submits a product report. The fixture checks one report insert
+with the signed-in fixture user ID and a separate analytics event with only
+the reason, not the report details.
 The fixture verifies authenticated writes and rejects unexpected API endpoints.
 The browser blocks non-loopback HTTP requests and unexpected WebSockets.
 The export ignores `.env` files and does not contact production. This is a
 Chromium integration check; it does not test native session storage, Safari,
-physical-device behavior, or release signing.
+physical-device behavior, backend moderation, or release signing.
 
 ## Acceptance on iPhone
 
@@ -34,4 +37,5 @@ physical-device behavior, or release signing.
 - Browse the For You feed, open a fixture product, and navigate back. Confirm returning to the feed still works after opening the store.
 - Save the fixture in the feed or detail view and find it in **Profile → Saved**. Relaunch and check it remains saved. Remove it and check it disappears from Saved.
 - Open the fixture’s store from both the feed and detail screen. Verify the destination, including any query parameters. A bare domain starts with HTTPS; a missing or non-web URL does not offer an active store link.
+- Report another seller’s fixture product. Cancel a draft and reopen to check it clears. Submit with a reason and verify the confirmation.
 - Repeat against the exact build you plan to hand to testers. Record iOS version, build/commit, and failures. An export alone is not an installed or distributed beta.

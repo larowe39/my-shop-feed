@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useAuth } from "../hooks/AuthContext";
 import { trackEvent } from "../lib/analytics";
 import { supabase } from "../lib/supabase";
 
@@ -16,52 +17,114 @@ const REASONS = [
 type Props = { visible: boolean; productId: string; onClose: () => void };
 
 export function ReportProductModal({ visible, productId, onClose }: Props) {
+  const { user } = useAuth();
+  const reporterId = user?.id;
   const [reason, setReason] = useState<(typeof REASONS)[number][0] | null>(null);
   const [details, setDetails] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<{ title: string; message: string } | null>(null);
 
-  const submit = async () => {
-    if (!reason || submitting) return;
-    setSubmitting(true);
-    const { error } = await supabase.from("product_reports").insert({
-      product_id: productId,
-      reason,
-      details: details.trim() || null,
-    });
-    setSubmitting(false);
-    if (error) {
-      if (error.code === "23505") Alert.alert("Already reported", "Thanks. You have already submitted this report.");
-      else Alert.alert("Report unavailable", "We couldn't submit your report right now.");
-      return;
-    }
-    trackEvent({ eventType: "product_report", productId, metadata: { reason } });
+  const close = () => {
+    if (submitting) return;
     setReason(null);
     setDetails("");
+    setFailure(null);
+    setConfirmation(null);
     onClose();
-    Alert.alert("Report submitted", "Thanks. We'll review this product.");
   };
 
+  const submit = async () => {
+    if (!reporterId || !reason || submitting) return;
+    setSubmitting(true);
+    setFailure(null);
+    try {
+      const { error } = await supabase.from("product_reports").insert({
+        product_id: productId,
+        reporter_id: reporterId,
+        reason,
+        details: details.trim() || null,
+      });
+      if (error?.code === "23505") {
+        setConfirmation({ title: "Already reported", message: "Thanks. You've already reported this product." });
+      } else if (error) {
+        setFailure("We couldn't submit your report right now. Please try again.");
+      } else {
+        trackEvent({ eventType: "product_report", productId, metadata: { reason } });
+        setConfirmation({ title: "Report submitted", message: "Thanks for letting us know." });
+      }
+    } catch {
+      setFailure("We couldn't submit your report right now. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const submitDisabled = !reporterId || !reason || submitting;
+
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
-          <Text style={styles.title}>Report product</Text>
-          {REASONS.map(([value, label]) => (
-            <Pressable key={value} style={styles.reason} onPress={() => setReason(value)}>
-              <Text style={[styles.reasonText, reason === value && styles.selected]}>{label}</Text>
-            </Pressable>
-          ))}
-          <TextInput
-            value={details}
-            onChangeText={setDetails}
-            placeholder="Add details (optional)"
-            multiline
-            style={styles.input}
-          />
-          <View style={styles.actions}>
-            <Pressable onPress={onClose} style={styles.cancel}><Text>Cancel</Text></Pressable>
-            <Pressable disabled={!reason || submitting} onPress={submit} style={[styles.submit, !reason && styles.disabled]}><Text style={styles.submitText}>Submit</Text></Pressable>
-          </View>
+          {confirmation ? (
+            <>
+              <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title}>
+                {confirmation.title}
+              </Text>
+              <Text>{confirmation.message}</Text>
+              <View style={styles.actions}>
+                <Pressable accessibilityRole="button" onPress={close} style={styles.submit}>
+                  <Text style={styles.submitText}>Done</Text>
+                </Pressable>
+              </View>
+            </>
+          ) : (
+            <>
+              <Text accessibilityRole="header" style={styles.title}>Report product</Text>
+              {REASONS.map(([value, label]) => (
+                <Pressable
+                  key={value}
+                  style={styles.reason}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: reason === value, disabled: submitting }}
+                  disabled={submitting}
+                  onPress={() => setReason(value)}
+                >
+                  <Text style={[styles.reasonText, reason === value && styles.selected]}>{label}</Text>
+                </Pressable>
+              ))}
+              <TextInput
+                value={details}
+                onChangeText={setDetails}
+                accessibilityLabel="Add details (optional)"
+                placeholder="Add details (optional)"
+                editable={!submitting}
+                multiline
+                style={styles.input}
+              />
+              {failure && <Text accessibilityRole="alert" style={styles.selected}>{failure}</Text>}
+              <View style={styles.actions}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: submitting }}
+                  disabled={submitting}
+                  onPress={close}
+                  style={styles.cancel}
+                >
+                  <Text>Cancel</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: submitDisabled, busy: submitting }}
+                  disabled={submitDisabled}
+                  onPress={submit}
+                  style={[styles.submit, submitDisabled && styles.disabled]}
+                >
+                  <Text style={styles.submitText}>{submitting ? "Submitting…" : "Submit"}</Text>
+                </Pressable>
+              </View>
+            </>
+          )}
         </View>
       </View>
     </Modal>

@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import {
+  fixtureReportDetails,
   fixtureTitle,
   makeBetaBackend,
   storePath,
@@ -59,7 +60,7 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test("real web app: sign in, browse, save, reload, and open a store", {
+test("real web app: sign in, browse, save, reload, open a store, and report", {
   timeout: 180_000,
 }, async (testContext) => {
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
@@ -164,6 +165,44 @@ test("real web app: sign in, browse, save, reload, and open a store", {
     assert.equal(popup.url(), origin + storePath);
     assert.equal(shopRecorded.status(), 201);
     assert.equal(state.shopClicks, 1);
+    await popup.close();
+
+    const report = page.getByRole("button", { name: "Report", exact: true });
+    const submit = page.getByRole("button", { name: "Submit", exact: true });
+    const details = page.getByRole("textbox", { name: "Add details (optional)", exact: true });
+    const spam = page.getByRole("radio", { name: "Spam", exact: true });
+    await report.click();
+    await visibleText("Report product").waitFor();
+    assert.equal(await submit.isDisabled(), true, "a report needs a reason");
+    await spam.click();
+    await details.fill("Discarded draft");
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await visibleText("Report product").waitFor({ state: "hidden" });
+    assert.equal(state.reportWrites, 0);
+
+    await report.click();
+    await visibleText("Report product").waitFor();
+    assert.equal(await submit.isDisabled(), true, "reopening should not restore a canceled reason");
+    assert.equal(await details.inputValue(), "");
+    await spam.click();
+    await details.fill(`  ${fixtureReportDetails}  `);
+    const [reportResponse, reportEvent] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.url() === `${origin}/rest/v1/product_reports` &&
+        response.request().method() === "POST"),
+      page.waitForResponse((response) =>
+        response.url() === `${origin}/rest/v1/user_events` &&
+        response.request().method() === "POST" &&
+        response.request().postDataJSON().event_type === "product_report"),
+      submit.click(),
+    ]);
+    assert.equal(reportResponse.status(), 201);
+    assert.equal(reportEvent.status(), 201);
+    await visibleText("Report submitted").waitFor();
+    assert.equal(state.reportWrites, 1);
+    assert.equal(state.reportEvents, 1);
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await visibleText("Report submitted").waitFor({ state: "hidden" });
     assert.deepEqual(failures, [], "fixture/browser failures or unexpected network activity");
   } catch (error) {
     if (failures.length) testContext.diagnostic(`Fixture/browser failures: ${failures.join(", ")}`);
