@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { trackEvent } from "../lib/analytics";
+import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
+import { StagingListingPhoto } from "./StagingListingPhoto";
 import type { ProductModeration } from "../lib/moderation";
 
 type Props = {
@@ -26,7 +28,12 @@ export function ModeratedProductImage({
 }: Props) {
   const [revealed, setRevealed] = useState(false);
   const shouldBlur = Boolean(moderation?.is_blurred || moderation?.status === "blurred");
-  const image = uri ? <Image source={{ uri }} style={style} resizeMode={resizeMode} onError={onError} /> : null;
+  const privateStaging = isPrivateStagingListingPhoto(uri);
+  const image = !uri ? null : privateStaging
+    ? (!shouldBlur || revealed) && (
+        <StagingListingPhoto uri={uri} sellerId={sellerId} style={style} resizeMode={resizeMode} />
+      )
+    : <Image source={{ uri }} style={style} resizeMode={resizeMode} onError={onError} />;
 
   if (!shouldBlur || revealed) return image;
 

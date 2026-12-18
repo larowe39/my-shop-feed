@@ -39,7 +39,9 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
-export function makeBetaBackend() {
+export function makeBetaBackend({ privatePhoto } = {}) {
+  const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
+  const userId = fixtureUser.id;
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
     reportWrites: 0, reportEvents: 0,
@@ -70,7 +72,7 @@ export function makeBetaBackend() {
           token_type: "bearer",
           refresh_token: "offline-fixture-refresh-token",
           expires_in: 3600,
-          user,
+          user: fixtureUser,
         });
         return true;
       }
@@ -114,15 +116,15 @@ export function makeBetaBackend() {
           price: "29.00",
           url: new URL(storePath, url.origin).href,
           category: "Bags",
-          image_url: null,
-          user_id: sellerId,
+          image_url: privatePhoto?.ownerUrl ?? null,
+          user_id: privatePhoto?.owner ?? sellerId,
           created_at: "2026-01-01T00:00:00.000Z",
           catalog_product_id: null,
           catalog_variant_id: null,
           product_moderation: null,
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
-          brand: "Fixture Supply", user_id: otherSellerId });
+          brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? null });
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)

@@ -1,0 +1,60 @@
+# Private listing photo previews in PENCHANT staging
+
+The staging `product-images` bucket stays private. The existing listing
+image URL is used only to identify its object: the app doesn't fetch that
+public Storage URL. It asks `private-listing-photo` for bytes for the
+signed-in owner's own listing instead. The response is private and
+uncached. Other viewers see a placeholder. Ordinary external/public
+listing images are unchanged. PNG, JPEG and WebP are supported by this
+preview; existing HEIC/HEIF uploads show a placeholder. There is no
+change to uploads, photo moderation, account deletion or production.
+
+This feature requires both an explicit Expo client flag and a server
+flag, the **PENCHANT Staging** project
+`vmyxehlsuxkgfebbbzmv`, and one of the two approved synthetic accounts.
+The function checks the caller's Auth session before and after reading
+through existing Storage ownership rules, with the caller's JWT. No
+service-role credential or signed download URL is used. Signing out or
+switching accounts drops the rendered image; already delivered bytes
+cannot be recalled. The endpoint is not a substitute for separate
+revocation enforcement on direct Storage paths.
+
+## Pre-deployment checks
+
+```sh
+node --test scripts/test-private-listing-photo.mjs
+PENCHANT_SMOKE_STAGING_LISTING_PHOTOS=1 npm run beta:smoke:web
+npm run beta:smoke:web
+```
+
+The staging-specific browser test routes the staging hostname to a
+loopback fixture. It exercises actual Expo web rendering without
+contacting any Supabase project.
+
+## Staging acceptance after authorized CLI login
+
+1. On a trusted computer, sign into the CLI with `supabase login`. Use
+   [PENCHANT Staging](https://supabase.com/dashboard/project/vmyxehlsuxkgfebbbzmv)
+   only. Check the exact project ref before touching any flags. Never put
+   tokens or passwords in chat, source files, or command-line arguments.
+2. Deploy only `private-listing-photo` from the reviewed beta commit:
+   `supabase functions deploy private-listing-photo --remote=vmyxehlsuxkgfebbbzmv --use-api --yes`.
+   Verify the function exists and returns no photo while the server flag
+   is unset. No production deploys or changes to gateway settings elsewhere.
+3. Enable `PENCHANT_STAGING_LISTING_PHOTOS=1` for the staging function.
+   Build Expo against the exact staging URL and its publishable key with
+   `EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS=1`. Leave both flags unset in
+   production. A client-only flag cannot give access.
+4. Using a synthetic PNG listing, open its feed card and detail page as its
+   owner. Confirm image bytes decode, the response is `private, no-store`,
+   and no request goes to a public or signed Storage URL.
+5. Confirm the second fixture user and a signed-out viewer cannot load
+   the first owner's photo. Sign the owner out globally. A new preview
+   request using the old session must yield no bytes; a fresh owner
+   session should render the same photo. Remove only the temporary test
+   listing and photo. Verify again on iPhone before declaring native
+   support tested. If any denial fails, set the staging function flag
+   back to 0 and stop.
+
+Hosted and iPhone verification are separate from local tests. A working
+browser mock does not mean this staging function is deployed.

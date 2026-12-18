@@ -23,6 +23,12 @@ import {
   testerPassword,
 } from "./fixtures/iphone-beta-backend.mjs";
 
+const stage = "https://vmyxehlsuxkgfebbbzmv.supabase.co";
+const owner = "d7915650-ffbf-4c8c-a7a7-1585f0f5f364";
+const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
+const photoName = "1797623000000-a1.png";
+const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/${uid}/${photoName}`;
+const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const routes = new Set(["/", "/profile", "/sign-in", "/search", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${ownedEditListingId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
@@ -54,6 +60,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+      ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(exerciseAccountDeletion ? { EXPO_PUBLIC_ENABLE_ACCOUNT_DELETION: "1" } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -68,12 +75,20 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test("real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, publish and edit with retry, and verify the deletion gate", {
+test(privatePhotoSmoke
+  ? "real web app: owner-only staging photo shows, revoked reload is denied, and no public photo URL is used"
+  : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, publish and edit with retry, and verify the deletion gate", {
   timeout: 180_000,
 }, async (testContext) => {
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
   const dist = join(tmp, "dist");
-  const { state, handle } = makeBetaBackend();
+  const { state, handle } = makeBetaBackend(privatePhotoSmoke ? {
+    privatePhoto: { owner, otherOwner, ownerUrl: stagingPath(owner), otherUrl: stagingPath(otherOwner) },
+  } : undefined);
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
+  let finishing = false;
+  let privateReads = 0;
+  let revoked = false;
   const failures = [];
   let browser;
   let page;
@@ -81,6 +96,16 @@ test("real web app: sign in, browse, save, reload, open a store, report, block o
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, origin);
+      if (privatePhotoSmoke && url.pathname === "/functions/v1/private-listing-photo") {
+        assert.equal(request.method, "GET");
+        assert.equal(url.searchParams.get("path"), `${owner}/${photoName}`);
+        assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
+        assert.equal(request.headers.apikey, "offline-test-only");
+        privateReads++;
+        response.writeHead(revoked ? 401 : 200, { "Content-Type": "image/png", "Cache-Control": "private, no-store" });
+        response.end(revoked ? undefined : png);
+        return;
+      }
       if (await handle(request, response, url)) return;
       if (request.method !== "GET" || /^\/(?:auth|rest|storage|realtime|functions)\//.test(url.pathname)) {
         throw new Error(`Unexpected fixture request: ${request.method} ${url.pathname}`);
@@ -99,7 +124,8 @@ test("real web app: sign in, browse, save, reload, open a store, report, block o
   try {
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
-    origin = `http://127.0.0.1:${server.address().port}`;
+    const local = `http://127.0.0.1:${server.address().port}`;
+    origin = privatePhotoSmoke ? stage : local;
     await exportWeb(dist, origin, tmp);
     browser = await chromium.launch({ executablePath: process.env.PENCHANT_CHROMIUM_PATH || undefined });
     const context = await browser.newContext({
@@ -110,7 +136,33 @@ test("real web app: sign in, browse, save, reload, open a store, report, block o
     // Guard network egress even if an accidental production URL reaches the bundle.
     await context.route("**/*", async (route) => {
       const url = new URL(route.request().url());
-      if (url.origin === origin) return route.continue();
+      if (privatePhotoSmoke && url.origin === stage) {
+        // The staging host is mocked at the browser boundary. Never send any
+        // test requests to Supabase, and fail on attempts to use raw Storage URLs.
+        if (url.pathname.startsWith("/storage/")) {
+          failures.push(`Unexpected direct Storage request: ${url.pathname}`);
+          return route.abort();
+        }
+        try {
+          const request = route.request();
+          const headers = new Headers(request.headers());
+          for (const name of ["host", "cookie", "accept-encoding", "connection", "content-length"]) headers.delete(name);
+          const response = await fetch(local + url.pathname + url.search, {
+            method: request.method(), headers, body: request.postDataBuffer() ?? undefined,
+            redirect: "error",
+          });
+          return await route.fulfill({
+            status: response.status,
+            headers: Object.fromEntries(response.headers.entries()),
+            body: Buffer.from(await response.arrayBuffer()),
+          });
+        } catch (error) {
+          if (!finishing) failures.push(error.message);
+          await route.abort().catch(() => {});
+          return;
+        }
+      }
+      if (!privatePhotoSmoke && url.origin === origin) return route.continue();
       failures.push(`Unexpected browser origin: ${url.origin}`);
       return route.abort();
     });
@@ -141,6 +193,21 @@ test("real web app: sign in, browse, save, reload, open a store, report, block o
     const fixtureFeedCard = page.getByRole("button", {
       name: `View details for ${fixtureTitle}`, exact: true,
     }).locator("..");
+    if (privatePhotoSmoke) {
+      await fixtureFeedCard.locator('img[src^="blob:"]').waitFor();
+      await page.waitForFunction(() =>
+        [...document.images].some((image) => image.src.startsWith("blob:") && image.naturalWidth === 1));
+      await visibleText("Private photo unavailable").waitFor();
+      assert.equal(privateReads, 1, "only the owner card requests authenticated photo bytes");
+
+      revoked = true;
+      await page.goto(`${origin}/${productId}`);
+      await visibleText("Private photo unavailable").waitFor();
+      assert.equal(privateReads, 2, "fresh screen must re-request through the gateway");
+      assert.equal(await page.locator('img[src^="blob:"]').count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     const [saveResponse] = await Promise.all([
       page.waitForResponse((response) =>
         response.url() === `${origin}/rest/v1/product_saves` &&
@@ -344,6 +411,7 @@ test("real web app: sign in, browse, save, reload, open a store, report, block o
     }
     throw error;
   } finally {
+    finishing = true;
     await browser?.close();
     server.closeAllConnections();
     await new Promise((done) => server.close(done));
