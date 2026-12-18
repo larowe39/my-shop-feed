@@ -297,18 +297,34 @@ test("real web app: sign in, browse, save, reload, open a store, report, block o
       assert.equal(state.localSignOuts, 0);
       assert.equal(await destructive.count(), 0, "do not offer a retry after an unconfirmed response");
 
-      // The user deliberately opens the form again and re-confirms.
-      await page.getByRole("button", { name: "Back to profile", exact: true }).click();
-      await deleteLink.click();
-      await phrase.fill("DELETE");
-      await passwordInput.fill(testerPassword);
-      await destructive.click();
+      const confirmAgain = async () => {
+        await page.getByRole("button", { name: "Back to profile", exact: true }).click();
+        await deleteLink.click();
+        await phrase.fill("DELETE");
+        await passwordInput.fill(testerPassword);
+        await destructive.click();
+      };
+      // A new request is always an explicit fresh login and confirmation.
+      await confirmAgain();
+      await visibleText("Deletion not confirmed").waitFor();
+      assert.equal(state.deletionAttempts, 2, "HTTP 202 is not deletion confirmation");
+      assert.equal(state.accountDeleted, false);
+      assert.equal(state.localSignOuts, 0);
+
+      await confirmAgain();
       await visibleText("Account deleted").waitFor();
-      assert.equal(state.signIns, 3);
-      assert.equal(state.deletionAttempts, 2);
+      await visibleText("This device couldn’t finish signing out. Try signing out again.").waitFor();
+      assert.equal(state.signIns, 4);
+      assert.equal(state.deletionAttempts, 3);
       assert.equal(state.accountDeleted, true);
       assert.equal(state.localSignOuts, 1);
-      await page.getByRole("button", { name: "Done", exact: true }).click();
+      await page.getByRole("button", { name: "Retry sign out", exact: true }).click();
+      const done = page.getByRole("button", { name: "Done", exact: true });
+      await done.waitFor();
+      assert.equal(state.localSignOuts, 2);
+      assert.equal(state.deletionAttempts, 3, "session cleanup must not send another delete request");
+      assert.equal(state.signIns, 4, "session cleanup must not sign in again");
+      await done.click();
       await visibleText("You’re not signed in.").waitFor();
       await page.reload();
       await visibleText("You’re not signed in.").waitFor();

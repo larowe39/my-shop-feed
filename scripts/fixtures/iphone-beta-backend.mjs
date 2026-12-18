@@ -37,10 +37,7 @@ const sendJson = (response, status, body) => {
 const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
   JSON.stringify({ sub: userId, role: "authenticated", exp: 4102444800 }),
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
-const reauthToken = accessToken + "-reauth";
-const expectSignedIn = (request) => {
-  assert.ok([`Bearer ${accessToken}`, `Bearer ${reauthToken}`].includes(request.headers.authorization));
-};
+const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
 export function makeBetaBackend() {
   const state = {
@@ -49,6 +46,8 @@ export function makeBetaBackend() {
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
   };
+  const issued = new Set();
+  const expectSignedIn = (request) => assert.ok(issued.has(request.headers.authorization));
   async function handle(request, response, url) {
     const method = request.method;
     const key = `${method} ${url.pathname}`;
@@ -64,8 +63,10 @@ export function makeBetaBackend() {
         }
         assert.equal(body.password, testerPassword);
         state.signIns++;
+        const signedInToken = tokenForSignIn(state.signIns);
+        issued.add(`Bearer ${signedInToken}`);
         sendJson(response, 200, {
-          access_token: state.signIns === 1 ? accessToken : reauthToken,
+          access_token: signedInToken,
           token_type: "bearer",
           refresh_token: "offline-fixture-refresh-token",
           expires_in: 3600,
@@ -78,18 +79,27 @@ export function makeBetaBackend() {
         if (state.accountDeleted) {
           assert.equal(url.searchParams.get("scope"), "local");
           state.localSignOuts++;
-          sendJson(response, 404, { error_code: "user_not_found", msg: "Account is gone." });
+          if (state.localSignOuts === 1) {
+            sendJson(response, 503, { error_code: "temporarily_unavailable", msg: "Try again." });
+          } else {
+            sendJson(response, 404, { error_code: "user_not_found", msg: "Account is gone." });
+          }
           return true;
         }
         response.writeHead(204).end();
         return true;
       case "POST /functions/v1/delete-account": {
-        assert.equal(request.headers.authorization, `Bearer ${reauthToken}`);
+        assert.equal(request.headers.authorization, `Bearer ${tokenForSignIn(state.signIns)}`);
         assert.deepEqual(await readJson(request), { confirmation: "DELETE" });
         state.deletionAttempts++;
         assert.equal(state.signIns, 1 + state.deletionAttempts, "each deletion request needs fresh sign-in");
         if (state.deletionAttempts === 1) {
           sendJson(response, 503, { error: "fixture temporarily unavailable" });
+          return true;
+        }
+        if (state.deletionAttempts === 2) {
+          // An in-progress HTTP response must never be treated as completion.
+          sendJson(response, 202, { deleted: true });
           return true;
         }
         state.accountDeleted = true;
