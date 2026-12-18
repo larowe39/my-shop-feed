@@ -15,6 +15,7 @@ import {
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
 import { trackEvent } from "../lib/analytics";
+import { relatedListings } from "../lib/relatedListings";
 import { resolveStoreLink } from "../lib/storeLink";
 import { ownsListing } from "../lib/listingDraft";
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
@@ -41,8 +42,11 @@ export default function ProductDetailsScreen() {
   const [reportVisible, setReportVisible] = React.useState(false);
 
   const product = useMemo(() => {
-    return products.find((p: any) => String(p.id) === String(id));
+    return products.find((p) => String(p.id) === String(id));
   }, [products, id]);
+
+  const suggestions = useMemo(() => product && (blocksStatus === "ready" || blocksStatus === "signed_out")
+    ? relatedListings(product, products) : [], [product, products, blocksStatus]);
 
   // Record a single dwell event with elapsed time when leaving this screen,
   // rather than pinging the database on an interval.
@@ -239,6 +243,23 @@ export default function ProductDetailsScreen() {
               </Text>
             </Pressable>
           </View>
+          {suggestions.length > 0 && (
+            <View style={styles.related}>
+              <Text accessibilityRole="header" style={styles.relatedHeading}>You might also like</Text>
+              {suggestions.map((item) => (
+                <Pressable key={item.id} accessibilityRole="button"
+                  accessibilityLabel={`Open related listing: ${item.title}`}
+                  style={styles.relatedRow}
+                  onPress={() => router.push(`/${encodeURIComponent(item.id)}`)}>
+                  <View style={styles.relatedCopy}>
+                    <Text style={styles.relatedTitle}>{item.title}</Text>
+                    {!!item.brand && <Text style={styles.relatedBrand}>{item.brand}</Text>}
+                  </View>
+                  <Text accessible={false} style={styles.relatedArrow}>›</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
         </View>
       </ScrollView>
       <ReportProductModal visible={reportVisible} productId={product.id} onClose={() => setReportVisible(false)} />
@@ -322,5 +343,15 @@ const styles = StyleSheet.create({
   saveTextActive: { color: "#111" },
   reportBtn: { marginTop: 18, alignSelf: "flex-start", paddingVertical: 6 },
   reportBtnText: { color: "#b00020", fontWeight: "700" },
+  related: { marginTop: 26 },
+  relatedHeading: { fontSize: 18, fontWeight: "800", color: "#111", marginBottom: 8 },
+  relatedRow: {
+    flexDirection: "row", alignItems: "center", minHeight: 52, gap: 10,
+    paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ddd",
+  },
+  relatedCopy: { flex: 1 },
+  relatedTitle: { color: "#111", fontWeight: "700", fontSize: 15 },
+  relatedBrand: { color: "#555", marginTop: 2, fontSize: 13 },
+  relatedArrow: { color: "#555", fontSize: 24 },
   moderationNotice: { marginTop: 12, color: "#7a3d00", fontSize: 13 },
 });

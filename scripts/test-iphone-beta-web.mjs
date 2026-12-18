@@ -44,7 +44,7 @@ const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEME
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -224,8 +224,9 @@ test(savedActionsSmoke
       hasTouch: true,
       serviceWorkers: "block",
     });
-    // Guard network egress even if an accidental production URL reaches the bundle.
-    await context.route("**/*", async (route) => {
+    // Leave the single loopback origin alone in local runs. Intercept all
+    // other destinations, including fake staging requests that need replay.
+    await context.route((url) => mockStagingHost || url.origin !== origin, async (route) => {
       const url = new URL(route.request().url());
       if (mockStagingHost && url.origin === stage) {
         // The staging host is mocked at the browser boundary. Never send any
@@ -255,7 +256,6 @@ test(savedActionsSmoke
           return;
         }
       }
-      if (!mockStagingHost && url.origin === origin) return route.continue();
       // Screenshot tiles are synthetic here. No requests leave the test host.
       if ((searchBrowseSmoke || guestOnboardingReturnSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
@@ -278,6 +278,7 @@ test(savedActionsSmoke
       const save = page.getByRole("button", { name: "Save product", exact: true });
       await page.goto(origin + "/" + productId);
       await visibleText(fixtureTitle).waitFor();
+      await page.getByRole("button", { name: `Open related listing: ${otherFixtureTitle}`, exact: true }).waitFor();
       await save.evaluate((button) => button.scrollIntoView({ block: "center", inline: "nearest" }));
       const box = await save.boundingBox();
       assert.ok(box && box.y >= 0 && box.y + box.height <= 320, "Save must scroll fully into the viewport");
@@ -734,6 +735,11 @@ test(savedActionsSmoke
     assert.equal(await editableName.inputValue(), "Fixture Tester", "reopening restores only the saved profile");
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await savedProduct.click();
+    await page.getByRole("button", { name: `Open related listing: ${otherFixtureTitle}`, exact: true }).click();
+    await page.waitForURL(`${origin}/${otherProductId}`);
+    await visibleText(otherFixtureTitle).waitFor();
+    await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+    await page.waitForURL(`${origin}/${productId}`);
     const [popup, shopRecorded] = await Promise.all([
       context.waitForEvent("page", { timeout: 12_000 }),
       page.waitForResponse((response) =>
@@ -816,6 +822,10 @@ test(savedActionsSmoke
     await page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true }).waitFor();
     await listing.waitFor({ state: "hidden" });
 
+    await page.goto(`${origin}/${otherProductId}`);
+    await visibleText(otherFixtureTitle).waitFor();
+    assert.equal(await page.getByRole("button", { name: `Open related listing: ${fixtureTitle}`, exact: true }).count(), 0,
+      "a blocked seller cannot reappear through a recommendation");
     await page.goto(`${origin}/${productId}`);
     await visibleText("Product unavailable").waitFor();
     await visibleText(fixtureTitle).waitFor({ state: "hidden" });

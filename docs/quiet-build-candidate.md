@@ -6,6 +6,10 @@ quick removal and undo in Profile → Saved. Guest sign-in still returns to
 the same listing after onboarding without performing a save automatically.
 
 Start a physical iPhone test with the [staging-only pilot instructions](iphone-expo-go-pilot.md).
+Product details can also show up to three visible items that share a category,
+department, or brand. Recommendations use already-loaded listings; blocked
+sellers and listings marked hidden or blurred do not appear here.
+
 On the device, also check that:
 
 - A listing opened from Search goes back to Search.
@@ -22,7 +26,8 @@ browser runs use a loopback fixture backend, not the real staging project:
 ```sh
 npm run lint
 npx tsc --noEmit
-node --test scripts/test-saved-collection.mjs scripts/test-ios-staging-pilot.mjs scripts/test-listing-sign-in-return.mjs scripts/test-search-ranking.mjs
+node --test scripts/test-saved-collection.mjs scripts/test-ios-staging-pilot.mjs scripts/test-listing-sign-in-return.mjs scripts/test-search-ranking.mjs scripts/test-related-listings.mjs
+npm run beta:smoke:web
 PENCHANT_SMOKE_SAVED_ACTIONS=1 npm run beta:smoke:web
 PENCHANT_SMOKE_SEARCH_BROWSE=1 npm run beta:smoke:web
 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
