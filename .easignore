@@ -1,0 +1,56 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Catalog acquisition local staging ledger (never committed; local-only proof of writes)
+.catalog-staging/
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+# supabase temp
+supabase/.temp/
+
+app-example
+
+# generated native folders
+/ios
+/android
+
+# EAS uses this file instead of .gitignore. Never upload local environment
+# files (including the legacy tracked .env) or local signing credentials.
+.git/
+.env
+.env.*
+credentials.json
