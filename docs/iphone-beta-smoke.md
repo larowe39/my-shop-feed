@@ -36,7 +36,7 @@ physical-device behavior, backend moderation, or release signing.
 ## Search and category regression checks
 
 ```sh
-node --test scripts/test-category-matching.mjs
+node --test scripts/test-category-matching.mjs scripts/test-search-ranking.mjs
 PENCHANT_SMOKE_SEARCH_BROWSE=1 npm run beta:smoke:web
 ```
 
@@ -45,7 +45,11 @@ photos. It checks case and spacing, product ranking, brand and seller results,
 no-results and clear behavior, category discovery by keyword, and combined
 brand and text filters. It also checks that named departments do not match
 partial words (for example, "car" in "carpet"), and that View All includes
-uncategorized listings.
+uncategorized listings. Latin accents fold in product search, and a one-edit
+fallback can recover common typos when no product matches every query word
+literally. This is not fuzzy seller discovery: seller candidates still come
+from a literal backend filter, and a matching name must first be returned by
+that filter.
 
 ## Acceptance on iPhone
 

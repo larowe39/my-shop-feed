@@ -132,6 +132,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false } = {}) {
             ["00000000-0000-4000-8000-000000000062", "Fixture Lounge Carpet", "carpet"],
             ["00000000-0000-4000-8000-000000000063", "Fixture Unsorted Plate", null],
             ["00000000-0000-4000-8000-000000000064", "Fixture Blank Label", "   "],
+            ["00000000-0000-4000-8000-000000000065", "Crème Brûlée Dish", "Serveware"],
           ];
           for (const [id, title, category] of extra) {
             products.push({ ...products[0], id, title, category, user_id: null });

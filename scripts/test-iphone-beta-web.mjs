@@ -230,6 +230,23 @@ test(privatePhotoSmoke
       await page.waitForURL(`${origin}/${productId}`);
 
       await page.goto(`${origin}/search`);
+      const accentListing = listing("Crème Brûlée Dish");
+      await search.fill("creme brulee");
+      await accentListing.waitFor();
+      await listing(fixtureTitle).waitFor({ state: "hidden" });
+      await Promise.all([
+        page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return url.origin === origin && url.pathname === "/rest/v1/user_profiles" &&
+            Boolean(url.searchParams.get("or")?.includes("burlee"));
+        }),
+        search.fill("burlée"),
+      ]);
+      await accentListing.waitFor();
+      await search.fill("brxxee");
+      await visibleText("No results for “brxxee”").waitFor();
+      await accentListing.waitFor({ state: "hidden" });
+
       await search.fill("outFITters");
       await visibleText("BRANDS").waitFor();
       await visibleText("SELLERS").waitFor();
