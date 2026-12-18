@@ -85,7 +85,13 @@ export default function SignInScreen() {
           onChangeText={setPassword}
         />
 
-        <TouchableOpacity style={styles.button} onPress={onSubmit} disabled={busy}>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={onSubmit}
+          disabled={busy}
+          accessibilityRole="button"
+          accessibilityState={{ busy, disabled: busy }}
+        >
           <Text style={styles.buttonText}>
             {busy ? "..." : mode === "signin" ? "Sign in" : "Sign up"}
           </Text>

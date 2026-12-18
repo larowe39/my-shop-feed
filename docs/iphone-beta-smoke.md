@@ -8,6 +8,26 @@ Use a non-production Supabase project with the repository migrations applied, a 
 2. From a Mac with an iOS simulator configured, run `npm run ios`. On a physical iPhone, use Expo Go compatible with the repository’s Expo SDK and open the QR code from `npx expo start` on the same network. For an installable beta independent of the development server, prepare a signed build with the account owner separately.
 3. Run `node --test scripts/test-store-link.mjs` for the shared store-link parser. `npx expo export --platform ios` checks Metro bundling, not sign-in, Safari, or native UI behavior.
 
+## Automated web smoke test (no Supabase account needed)
+
+From the repository root, run:
+
+```sh
+npm ci
+npx playwright-core install chromium --only-shell
+npm run beta:smoke:web
+```
+
+If Chromium is already installed, set `PENCHANT_CHROMIUM_PATH` to its executable
+instead of downloading Playwright’s build. The test exports the real Expo web
+entry point with a temporary loopback Supabase URL, signs in with a fake account,
+saves a fixture product, reloads Profile → Saved, and follows its store link.
+The fixture verifies authenticated writes and rejects unexpected API endpoints.
+The browser blocks non-loopback HTTP requests and unexpected WebSockets.
+The export ignores `.env` files and does not contact production. This is a
+Chromium integration check; it does not test native session storage, Safari,
+physical-device behavior, or release signing.
+
 ## Acceptance on iPhone
 
 - Sign in with the test account. Verify the app lands on the Home feed (finish onboarding first if prompted). Force quit and reopen; the existing sign-in should restore. Sign out, reopen, and confirm it remains signed out.

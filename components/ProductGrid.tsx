@@ -66,7 +66,12 @@ export function ProductGrid({
         }
 
         return (
-          <Pressable style={styles.card} onPress={() => onPressProduct(item)}>
+          <Pressable
+            style={styles.card}
+            accessibilityRole="button"
+            accessibilityLabel={`Open ${item.title}`}
+            onPress={() => onPressProduct(item)}
+          >
             {imageUri ? (
               <ModeratedProductImage
                 uri={imageUri}

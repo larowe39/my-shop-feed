@@ -1,0 +1,181 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { readFile, mkdtemp, rm } from "node:fs/promises";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { extname, join, resolve, sep } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+import {
+  fixtureTitle,
+  makeBetaBackend,
+  storePath,
+  testerEmail,
+  testerPassword,
+} from "./fixtures/iphone-beta-backend.mjs";
+
+const repo = fileURLToPath(new URL("..", import.meta.url));
+const routes = new Set(["/", "/profile", "/sign-in"]);
+const mimeTypes = {
+  ".css": "text/css",
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
+};
+
+function exportWeb(dir, origin, tempRoot) {
+  const child = spawn(process.execPath, [
+    join(repo, "node_modules/expo/bin/cli"), "export", "--platform", "web",
+    "--output-dir", dir, "--max-workers", "2", "--clear",
+  ], {
+    cwd: repo,
+    env: {
+      ...Object.fromEntries(Object.entries(process.env).filter(([name]) =>
+        !name.startsWith("EXPO_PUBLIC_") && !name.startsWith("SUPABASE_"))),
+      TMPDIR: tempRoot,
+      TEMP: tempRoot,
+      TMP: tempRoot,
+      CI: "1",
+      EXPO_OFFLINE: "1",
+      EXPO_NO_TELEMETRY: "1",
+      EXPO_NO_DOTENV: "1",
+      EXPO_PUBLIC_SUPABASE_URL: origin,
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let output = "";
+  for (const stream of [child.stdout, child.stderr]) {
+    stream.setEncoding("utf8").on("data", (chunk) => { output += chunk; });
+  }
+  const timer = setTimeout(() => child.kill(), 150_000);
+  return once(child, "close").then(([code]) => {
+    assert.equal(code, 0, output);
+  }).finally(() => clearTimeout(timer));
+}
+
+test("real web app: sign in, browse, save, reload, and open a store", {
+  timeout: 180_000,
+}, async (testContext) => {
+  const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
+  const dist = join(tmp, "dist");
+  const { state, handle } = makeBetaBackend();
+  const failures = [];
+  let browser;
+  let page;
+  let origin;
+  const server = createServer(async (request, response) => {
+    try {
+      const url = new URL(request.url, origin);
+      if (await handle(request, response, url)) return;
+      if (request.method !== "GET" || /^\/(?:auth|rest|storage|realtime|functions)\//.test(url.pathname)) {
+        throw new Error(`Unexpected fixture request: ${request.method} ${url.pathname}`);
+      }
+      const file = routes.has(url.pathname)
+        ? join(dist, "index.html") : resolve(dist, "." + decodeURIComponent(url.pathname));
+      assert.ok(file.startsWith(dist + sep));
+      const data = await readFile(file);
+      response.writeHead(200, { "Content-Type": mimeTypes[extname(file)] ?? "application/octet-stream" });
+      response.end(data);
+    } catch (error) {
+      if (request.url !== "/favicon.ico") failures.push(error.message);
+      response.writeHead(404).end();
+    }
+  });
+  try {
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    origin = `http://127.0.0.1:${server.address().port}`;
+    await exportWeb(dist, origin, tmp);
+    browser = await chromium.launch({ executablePath: process.env.PENCHANT_CHROMIUM_PATH || undefined });
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      serviceWorkers: "block",
+    });
+    // Guard network egress even if an accidental production URL reaches the bundle.
+    await context.route("**/*", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin === origin) return route.continue();
+      failures.push(`Unexpected browser origin: ${url.origin}`);
+      return route.abort();
+    });
+    await context.routeWebSocket(/.*/, (socket) => {
+      failures.push(`Unexpected WebSocket: ${new URL(socket.url()).origin}`);
+      socket.close();
+    });
+
+    page = await context.newPage();
+    page.setDefaultTimeout(12_000);
+    page.on("pageerror", (error) => failures.push(error.message));
+    const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    await page.goto(`${origin}/profile`);
+    await page.getByText("You’re not signed in.", { exact: true }).waitFor();
+    await page.getByText("Sign In", { exact: true }).click();
+    await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+    await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+    const [signInResponse] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.url() === `${origin}/auth/v1/token?grant_type=password` &&
+        response.request().method() === "POST"),
+      page.getByRole("button", { name: "Sign in", exact: true }).click(),
+    ]);
+    assert.equal(signInResponse.status(), 200);
+    await page.waitForURL(`${origin}/`);
+    await page.getByLabel("For You feed", { exact: true }).waitFor();
+    await visibleText(fixtureTitle).waitFor();
+    const [saveResponse] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.url() === `${origin}/rest/v1/product_saves` &&
+        response.request().method() === "POST"),
+      page.getByRole("button", { name: "Save product", exact: true }).click(),
+    ]);
+    assert.equal(saveResponse.status(), 201);
+    await page.getByRole("button", { name: "Remove from saved", exact: true }).waitFor();
+
+    await page.getByRole("tab", { name: /Profile$/ }).click();
+    await page.waitForURL(`${origin}/profile`);
+    await visibleText("Saved").waitFor();
+    const savedProduct = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+    await savedProduct.waitFor();
+    const readsBeforeReload = state.savedReads;
+    await page.reload();
+    await visibleText(testerEmail).waitFor();
+    await savedProduct.waitFor();
+    assert.equal(state.signIns, 1, "persisted auth should not repeat password login");
+    assert.equal(state.saveWrites, 1, "save must be recorded by the fixture backend");
+    assert.ok(state.savedReads > readsBeforeReload, "reload must hydrate saves from the backend");
+
+    await savedProduct.click();
+    const [popup, shopRecorded] = await Promise.all([
+      context.waitForEvent("page", { timeout: 12_000 }),
+      page.waitForResponse((response) =>
+        response.url() === `${origin}/rest/v1/user_events` &&
+        response.request().method() === "POST" &&
+        response.request().postDataJSON().event_type === "shop_click"),
+      page.getByRole("button", { name: "Open Link", exact: true }).click(),
+    ]);
+    await popup.getByRole("heading", { name: "Fixture Store", exact: true }).waitFor();
+    assert.equal(popup.url(), origin + storePath);
+    assert.equal(shopRecorded.status(), 201);
+    assert.equal(state.shopClicks, 1);
+    assert.deepEqual(failures, [], "fixture/browser failures or unexpected network activity");
+  } catch (error) {
+    if (failures.length) testContext.diagnostic(`Fixture/browser failures: ${failures.join(", ")}`);
+    if (page && !page.isClosed()) {
+      const body = await page.locator("body").innerText({ timeout: 1000 }).catch(() => "");
+      testContext.diagnostic(`Fixture state: ${JSON.stringify(state)}; page: ${page.url()}; body: ${body.slice(0, 450)}`);
+    }
+    throw error;
+  } finally {
+    await browser?.close();
+    server.closeAllConnections();
+    await new Promise((done) => server.close(done));
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
