@@ -1,15 +1,20 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 
 const args = process.argv.slice(2);
-if (args.length > 1 || args.some((arg) => arg !== "--quick")) {
-  throw new Error("Usage: node scripts/benchmark-staging-seller-search.mjs [--quick]");
+if (new Set(args).size !== args.length || args.some((arg) => !["--quick", "--compare-index"].includes(arg))) {
+  throw new Error("Usage: node scripts/benchmark-staging-seller-search.mjs [--quick] [--compare-index]");
 }
+const compare = args.includes("--compare-index");
+const quick = args.includes("--quick");
 // No database URL, network calls, or real user data: this always runs in memory.
-const db = new PGlite("memory://");
-const sizes = args.length ? [1000, 10000] : [1000, 10000, 50000, 100000];
-const runs = args.length ? 3 : 12;
+const db = new PGlite("memory://", compare ? { extensions: { pg_trgm } } : undefined);
+const sizes = quick ? [1000, 10000] : compare ? [10000, 100000] : [1000, 10000, 50000, 100000];
+const runs = quick ? 3 : 12;
+const referenceQuery = "select * from public.search_sellers_by_name($1)";
+const indexedQuery = "select * from public.search_sellers_by_name_indexed($1)";
 const viewer = "20000000-0000-4000-8000-000000000001";
 const anchor = "20000000-0000-4000-8000-000000000002";
 const blocked = "20000000-0000-4000-8000-000000000003";
@@ -47,10 +52,16 @@ try {
   `);
   const install = await readFile(new URL("./staging/search-sellers-by-name.sql", import.meta.url), "utf8");
   await db.exec(install.replace("REPLACE_WITH_STAGING_ACK", "PENCHANT-SELLER-SEARCH:vmyxehlsuxkgfebbbzmv"));
-  const query = "select * from public.search_sellers_by_name($1)";
+  let prototype;
+  if (compare) {
+    prototype = await readFile(new URL("./staging/prototype-seller-search-index.sql", import.meta.url), "utf8");
+    await db.exec("set penchant.seller_search_prototype = 'disposable-local-only'");
+    await db.exec(prototype);
+  }
   let previous = 2;
   let lastPlan;
-  const metrics = [];
+  let indexedPlan;
+
   for (const size of sizes) {
     // Build rows in a single set-based statement; setup is outside timed queries.
     await db.query(`
@@ -70,25 +81,32 @@ try {
       from seed s join users u using (id)
     `, [previous + 1,size]);
     previous = size;
+    // Flush the GIN pending list after bulk setup, outside timed calls.
+    if (compare) await db.exec("vacuum (analyze) public.user_profiles");
     await db.exec("analyze public.user_profiles; analyze public.seller_blocks; set role authenticated");
     await db.query("select set_config('request.jwt.claim.sub',$1,false)",[viewer]);
-    const samples = new Map(cases.map(([label]) => [label, []]));
+    const variants = compare ? [["baseline",referenceQuery],["indexed",indexedQuery]] : [["baseline",referenceQuery]];
+    const samples = new Map(cases.flatMap(([label]) => variants.map(([variant]) => [`${label}:${variant}`, []])));
     for (let i=-1;i<runs;i++) {
-      // One warmup, followed by interleaved samples so one query is not favored.
       for (const [label,search,expected] of cases) {
-        const start = performance.now();
-        const { rows } = await db.query(query,[search]);
-        const elapsed = performance.now() - start;
-        assert.ok(expected(rows), label);
-        assert.ok(rows.length <= 20 && !rows.some((row) => row.user_id === blocked));
-        if (i >= 0) samples.get(label).push(elapsed);
+        const rowsByVariant = new Map();
+        // Warm each combination, then alternate which variant goes first.
+        for (const [variant,statement] of i % 2 === 0 ? [...variants].reverse() : variants) {
+          const start = performance.now();
+          const { rows } = await db.query(statement,[search]);
+          const elapsed = performance.now() - start;
+          assert.ok(expected(rows), label);
+          assert.ok(rows.length <= 20 && !rows.some((row) => row.user_id === blocked));
+          rowsByVariant.set(variant,rows);
+          if (i >= 0) samples.get(`${label}:${variant}`).push(elapsed);
+        }
+        if (compare) assert.deepEqual(rowsByVariant.get("indexed"),rowsByVariant.get("baseline"),label);
       }
     }
-    for (const [name,values] of samples) {
-      const row = { sellers:size, query:name, samples:runs, median_ms:quantile(values,0.5),
-        p90_ms:quantile(values,0.9) };
-      metrics.push(row);
-      console.log(JSON.stringify(row));
+    for (const [label] of cases) for (const [variant] of variants) {
+      const values = samples.get(`${label}:${variant}`);
+      console.log(JSON.stringify({ sellers:size, query:label, variant, samples:runs, median_ms:quantile(values,0.5),
+        p90_ms:quantile(values,0.9) }));
     }
     // PL/pgSQL EXPLAIN exposes only its outer Function Scan. Run the same
     // query body separately for useful plan evidence, not a second timing.
@@ -98,11 +116,19 @@ try {
         .replace(/\bviewer\b/g, `'${viewer}'::uuid`)
         .replace(/\bneedle\b/g, "'cafe noel'");
       lastPlan = (await db.query("explain (costs off) " + inner)).rows;
+      if (compare) {
+        const indexBody = prototype.split("  with normalized_profiles as (")[1].split("  limit 20;")[0];
+        const indexInner = ("with normalized_profiles as (" + indexBody + " limit 20")
+          .replace(/\bviewer\b/g, `'${viewer}'::uuid`)
+          .replace(/\bneedle\b/g, "'cafe noel'")
+          .replace(/\bpattern\b/g, "'%cafe noel%'");
+        indexedPlan = (await db.query("explain (costs off) " + indexInner)).rows;
+      }
     }
     await db.exec("reset role");
   }
   console.log(JSON.stringify({ postgres: (await db.query("show server_version")).rows[0].server_version,
-    runtime:"PGlite in-memory, one authenticated connection", plan:lastPlan }));
+    runtime:"PGlite in-memory, one authenticated connection", plan:lastPlan, indexed_plan:indexedPlan }));
 } finally {
   await db.close();
 }

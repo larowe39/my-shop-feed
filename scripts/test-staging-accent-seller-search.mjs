@@ -2,14 +2,18 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
+
+const compare = process.env.PENCHANT_TEST_SELLER_INDEX === "1";
 
 const id = i => `10000000-0000-4000-8000-${String(i).padStart(12,"0")}`;
 const names = [
   "Café Noël", "Cafe\u0301 Noe\u0308l Studio", "At Café Noël", "Café Noël Secret",
   "100% East", "100 Percent", "AC_Market", "AC Market", "Only \\ Shop",
+  "ACME_Market", "ACME Market", "Only Plain Shop", "Élan Design", "São Paulo",
 ];
 test("literal accent-folded seller search uses invoker RLS and viewer block preference", async (t) => {
-  const db = new PGlite("memory://");
+  const db = new PGlite("memory://", compare ? { extensions: { pg_trgm } } : undefined);
   t.after(() => db.close());
   await db.exec(`
     create role authenticated nologin; create role anon nologin;
@@ -38,9 +42,23 @@ test("literal accent-folded seller search uses invoker RLS and viewer block pref
   await assert.rejects(db.exec(sql), /Confirm exact/);
   await db.exec("rollback");
   await db.exec(sql.replace("REPLACE_WITH_STAGING_ACK", "PENCHANT-SELLER-SEARCH:vmyxehlsuxkgfebbbzmv"));
+  if (compare) {
+    const prototype = await readFile(new URL("./staging/prototype-seller-search-index.sql", import.meta.url), "utf8");
+    await assert.rejects(db.exec(prototype), /disposable/i);
+    await db.exec("rollback");
+    await db.exec("set penchant.seller_search_prototype = 'disposable-local-only'");
+    await db.exec(prototype);
+  }
   await db.exec("set role authenticated");
   const as = async i => db.query("select set_config('request.jwt.claim.sub',$1,false)", [id(i)]);
-  const search = async q => (await db.query("select * from public.search_sellers_by_name($1)", [q])).rows;
+  const search = async q => {
+    const base = (await db.query("select * from public.search_sellers_by_name($1)", [q])).rows;
+    if (compare) {
+      const indexed = (await db.query("select * from public.search_sellers_by_name_indexed($1)", [q])).rows;
+      assert.deepEqual(indexed, base, `indexed differs for ${String(q)}`);
+    }
+    return base;
+  };
   const display = async q => (await search(q)).map(r => r.display_name);
   await as(102); // unblocked authenticated fixture claim
   assert.deepEqual(await display("  CAFE NOEL  "), names.slice(0, 3));
@@ -57,10 +75,20 @@ test("literal accent-folded seller search uses invoker RLS and viewer block pref
   assert.deepEqual(await display(null), []);
   assert.deepEqual(await display("crowd"), all.slice(names.length, names.length + 20));
 
+  if (compare) {
+    // Three or more ASCII letters select the indexed path. These specifically
+    // exercise escaping rather than only the original short-query fallback.
+    assert.deepEqual(await display("acme_market"), ["ACME_Market"]);
+    assert.deepEqual(await display("only " + String.fromCharCode(92)), ["Only " + String.fromCharCode(92) + " Shop"]);
+    assert.deepEqual(await display("elan design"), ["Élan Design"]);
+    for (const input of ["%%", "__", "São", "sao paulo", "äç", "no-seller", null]) await search(input);
+  }
+
   await as(100);
   assert.deepEqual(await display("cafe noel"), [names[0], names[2]]);
   await as(101);
   assert.deepEqual(await display("cafe noel"), [names[0], names[1]]);
   await db.exec("reset role; set role anon");
   await assert.rejects(search("cafe"), /permission denied for function/);
+  if (compare) await assert.rejects(db.query("select * from public.search_sellers_by_name_indexed($1)", ["cafe"]), /permission denied for function/);
 });
