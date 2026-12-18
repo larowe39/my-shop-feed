@@ -34,7 +34,8 @@ const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === 
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
-const savedCollectionSmoke = process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
+const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
@@ -92,7 +93,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(savedCollectionSmoke
+test(savedActionsSmoke
+  ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
+  : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
   : guestOnboardingReturnSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
@@ -117,7 +120,7 @@ test(savedCollectionSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke });
+  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -351,6 +354,33 @@ test(savedCollectionSmoke
       await first.waitFor();
       await second.waitFor();
       assert.equal(await unsaved.count(), 0);
+      if (savedActionsSmoke) {
+        const remove = page.getByRole("button", { name: "Remove Café Trail Pack from Saved", exact: true });
+        await remove.click();
+        await visibleText("Couldn’t remove that item from Saved. Try again.").waitFor();
+        await first.waitFor();
+        await second.waitFor();
+        assert.equal(state.savedDeleteAttempts, 1);
+        assert.equal(state.savedDeletes, 0);
+        assert.equal(state.saveWrites, 0);
+        await remove.click();
+        await visibleText("Removed from Saved.").waitFor();
+        await first.waitFor({ state: "hidden" });
+        await second.waitFor();
+        assert.equal(state.savedDeletes, 1);
+        const undo = page.getByRole("button", { name: "Undo", exact: true });
+        await undo.click();
+        await visibleText("Added back to Saved.").waitFor();
+        await first.waitFor();
+        await second.waitFor();
+        await undo.waitFor({ state: "hidden" });
+        assert.equal(state.restores, 1);
+        assert.equal(state.savedDeleteAttempts, 2);
+        assert.deepEqual(new Set(state.savedActionIds), new Set([productId, otherProductId]));
+        assert.equal(state.saveWrites, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       await search.fill("cafe trail");
       await first.waitFor();
       await second.waitFor({ state: "hidden" });

@@ -7,6 +7,7 @@ type ProductGridProps = {
   products: Product[];
   onPressProduct: (product: Product) => void;
   onImpression?: (product: Product) => void;
+  renderItemAction?: (product: Product) => React.ReactNode;
   emptyTitle: string;
   emptyDescription: string;
   emptyActionLabel?: string;
@@ -27,6 +28,7 @@ export function ProductGrid({
   products,
   onPressProduct,
   onImpression,
+  renderItemAction,
   emptyTitle,
   emptyDescription,
   emptyActionLabel,
@@ -66,35 +68,37 @@ export function ProductGrid({
         }
 
         return (
-          <Pressable
-            style={styles.card}
-            accessibilityRole="button"
-            accessibilityLabel={`Open ${item.title}`}
-            onPress={() => onPressProduct(item)}
-          >
-            {imageUri ? (
-              <ModeratedProductImage
-                uri={imageUri}
-                style={styles.image}
-                moderation={item.moderation}
-                productId={item.id}
-                sellerId={item.user_id}
-              />
-            ) : (
-              <View style={[styles.image, styles.imagePlaceholder]}>
-                <Text style={styles.imagePlaceholderText}>No Image</Text>
+          <View style={styles.card}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${item.title}`}
+              onPress={() => onPressProduct(item)}
+            >
+              {imageUri ? (
+                <ModeratedProductImage
+                  uri={imageUri}
+                  style={styles.image}
+                  moderation={item.moderation}
+                  productId={item.id}
+                  sellerId={item.user_id}
+                />
+              ) : (
+                <View style={[styles.image, styles.imagePlaceholder]}>
+                  <Text style={styles.imagePlaceholderText}>No Image</Text>
+                </View>
+              )}
+              <View style={styles.meta}>
+                <Text style={styles.brand} numberOfLines={1}>
+                  {item.brand || "PENCHANT"}
+                </Text>
+                <Text style={styles.title} numberOfLines={2}>
+                  {item.title}
+                </Text>
+                {!!item.price && <Text style={styles.price}>${item.price}</Text>}
               </View>
-            )}
-            <View style={styles.meta}>
-              <Text style={styles.brand} numberOfLines={1}>
-                {item.brand || "PENCHANT"}
-              </Text>
-              <Text style={styles.title} numberOfLines={2}>
-                {item.title}
-              </Text>
-              {!!item.price && <Text style={styles.price}>${item.price}</Text>}
-            </View>
-          </Pressable>
+            </Pressable>
+            {renderItemAction?.(item)}
+          </View>
         );
       }}
     />

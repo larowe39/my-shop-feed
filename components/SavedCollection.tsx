@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Product } from "../hooks/ProductsContext";
 import type { SellerBlockStatus } from "../lib/sellerListingVisibility";
@@ -15,12 +15,34 @@ type Props = {
   reactionError?: string | null;
   onOpen: (product: Product) => void;
   onImpression: (product: Product) => void;
+  onSetSaved: (productId: string, saved: boolean) => Promise<boolean>;
 };
 
 export function SavedCollection({
-  products, loading, listingStatus, searchError, reactionError, onOpen, onImpression,
+  products, loading, listingStatus, searchError, reactionError, onOpen, onImpression, onSetSaved,
 }: Props) {
   const [query, setQuery] = useState("");
+  const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean }>();
+  const [busy, setBusy] = useState(false);
+  const undoId = notice?.undoId;
+  const mutation = useRef(false);
+  const setItemSaved = async (id: string, saved: boolean) => {
+    if (mutation.current) return;
+    mutation.current = true;
+    setBusy(true);
+    try {
+      const ok = await onSetSaved(id, saved);
+      if (!ok) throw new Error("Save change not confirmed");
+      setNotice(saved ? { message: "Added back to Saved." } :
+        { message: "Removed from Saved.", undoId: id });
+    } catch {
+      setNotice(saved ? { message: "Couldn’t undo the removal. Try again.", undoId: id, error: true } :
+        { message: "Couldn’t remove that item from Saved. Try again.", error: true });
+    } finally {
+      mutation.current = false;
+      setBusy(false);
+    }
+  };
   const [selectedCategory, setSelectedCategory] = useState(ALL_SAVED_CATEGORIES);
   const categories = useMemo(() => savedCollectionCategories(products), [products]);
   const category = categories.some((item) => item.id === selectedCategory)
@@ -89,6 +111,18 @@ export function SavedCollection({
           )}
         </>
       )}
+      {!!notice && (
+        <View style={styles.notice}>
+          <Text accessibilityRole={notice.error ? "alert" : undefined} accessibilityLiveRegion="polite"
+            style={notice.error ? styles.error : styles.muted}>{notice.message}</Text>
+          {!!undoId && (
+            <Pressable accessibilityRole="button" disabled={busy}
+              style={styles.noticeAction} onPress={() => void setItemSaved(undoId, true)}>
+              <Text style={styles.clearText}>Undo</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
       {waiting ? (
         <View style={styles.loading}>
           <ActivityIndicator size="small" color="#111" />
@@ -99,6 +133,13 @@ export function SavedCollection({
           products={showControls ? matches : products}
           onPressProduct={onOpen}
           onImpression={onImpression}
+          renderItemAction={listingStatus === "ready" ? (product) => (
+            <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${product.title} from Saved`}
+              disabled={busy} onPress={() => void setItemSaved(product.id, false)} style={styles.remove}>
+              <Ionicons name="bookmark-outline" size={15} color="#555" accessible={false} />
+              <Text style={styles.removeText}>Remove</Text>
+            </Pressable>
+          ) : undefined}
           emptyTitle={showControls && hasFilters ? "No matches in Saved" : "No saved products yet"}
           emptyDescription={showControls && hasFilters
             ? "Try a different search or category."
@@ -138,4 +179,11 @@ const styles = StyleSheet.create({
   error: { color: "#b00020", fontSize: 12 },
   clearAll: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: 2 },
   clearText: { color: "#07599b", fontWeight: "700" },
+  remove: {
+    minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ddd",
+  },
+  removeText: { color: "#454545", fontWeight: "600", fontSize: 13 },
+  notice: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center" },
+  noticeAction: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
 });

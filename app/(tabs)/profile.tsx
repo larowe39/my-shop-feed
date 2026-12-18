@@ -40,7 +40,7 @@ function safeImageUri(uri?: string | null) {
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
-  const { products, sellerProfiles, savedIds, loading: productsLoading, error, reactionError } = useProducts();
+  const { products, sellerProfiles, savedIds, setProductSaved, loading: productsLoading, error, reactionError } = useProducts();
   const { blockedSellerIds, status: blocksStatus } = useSellerBlocks();
   const [profileResult, setProfileResult] = useState<{ userId: string; profile: UserProfile | null }>();
   const viewerId = user?.id;
@@ -197,6 +197,7 @@ export default function ProfileScreen() {
           listingStatus={blocksStatus}
           searchError={error}
           reactionError={reactionError}
+          onSetSaved={async (id, saved) => (await setProductSaved(id, saved)) === "updated"}
           onOpen={(product) => {
             trackEvent({
               eventType: "product_open",

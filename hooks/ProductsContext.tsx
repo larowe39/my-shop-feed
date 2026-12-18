@@ -65,6 +65,7 @@ type ProductsContextType = {
   isFollowPending: (sellerId: string) => boolean;
   toggleLike: (id: string) => Promise<ToggleReactionResult>;
   toggleSave: (id: string) => Promise<ToggleReactionResult>;
+  setProductSaved: (id: string, saved: boolean) => Promise<ToggleReactionResult>;
   toggleFollow: (sellerId: string) => Promise<ToggleReactionResult>;
   addProduct: (input: Omit<Product, "id" | "created_at">) => Promise<void>;
   updateProduct: (
@@ -496,7 +497,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const toggleReaction = useCallback(
     async (
       productId: string,
-      reaction: ProductReaction
+      reaction: ProductReaction,
+      desiredActive?: boolean,
     ): Promise<ToggleReactionResult> => {
       if (!user?.id) {
         return "auth_required";
@@ -509,14 +511,14 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       const table = reaction === "like" ? "product_likes" : "product_saves";
       const idsRef = reaction === "like" ? likedIdsRef : savedIdsRef;
       const wasActive = idsRef.current.includes(productId);
-      const nextActive = !wasActive;
+      const nextActive = desiredActive ?? !wasActive;
 
       setPending(reaction, productId, true);
       pendingReactionValuesRef.current[reaction].set(productId, nextActive);
       setReactionActive(reaction, productId, nextActive);
 
       try {
-        if (wasActive) {
+        if (!nextActive) {
           const { error: deleteError } = await supabase
             .from(table)
             .delete()
@@ -525,10 +527,12 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
           if (deleteError) throw deleteError;
         } else {
-          const { error: insertError } = await supabase.from(table).insert({
-            user_id: user.id,
-            product_id: productId,
-          });
+          const record = { user_id: user.id, product_id: productId };
+          // Restoring a saved item is an explicit, idempotent add. In
+          // particular, an item saved on another device is not toggled off.
+          const { error: insertError } = desiredActive === true
+            ? await supabase.from(table).upsert(record, { onConflict: "user_id,product_id", ignoreDuplicates: true })
+            : await supabase.from(table).insert(record);
 
           if (insertError) throw insertError;
         }
@@ -559,6 +563,11 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   const toggleSave = useCallback(
     (id: string) => toggleReaction(id, "save"),
+    [toggleReaction]
+  );
+
+  const setProductSaved = useCallback(
+    (id: string, saved: boolean) => toggleReaction(id, "save", saved),
     [toggleReaction]
   );
 
@@ -716,6 +725,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       isFollowPending: (sellerId: string) => pendingFollows.has(sellerId),
       toggleLike,
       toggleSave,
+      setProductSaved,
       toggleFollow,
       addProduct,
       updateProduct,
@@ -737,6 +747,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       pendingFollows,
       toggleLike,
       toggleSave,
+      setProductSaved,
       toggleFollow,
       addProduct,
       updateProduct,
