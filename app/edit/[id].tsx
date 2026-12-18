@@ -12,6 +12,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { StagingListingPhotoReplacement } from "../../components/StagingListingPhotoReplacement";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts, type Product } from "../../hooks/ProductsContext";
 import { ownsListing, prepareListingFields } from "../../lib/listingDraft";
@@ -38,6 +39,7 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [photoSaving, setPhotoSaving] = useState(false);
   const savingRef = useRef(false);
   const mounted = useRef(false);
   useEffect(() => {
@@ -46,7 +48,7 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
   }, []);
 
   const handleSave = async () => {
-    if (savingRef.current) return;
+    if (savingRef.current || photoSaving) return;
     const checked = prepareListingFields(draft);
     setErrors(checked.errors);
     setSaveError(null);
@@ -68,7 +70,7 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
 
   return (
     <SafeAreaView style={styles.container}>
-      <Pressable accessibilityRole="button" onPress={onFinish} disabled={saving} style={styles.topBack}>
+      <Pressable accessibilityRole="button" onPress={onFinish} disabled={saving || photoSaving} style={styles.topBack}>
         <Text style={styles.topBackText}>← Back</Text>
       </Pressable>
 
@@ -97,13 +99,14 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
             </View>
           ))}
           {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
+          <StagingListingPhotoReplacement product={product} disabled={saving} onBusy={setPhotoSaving} />
 
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ disabled: saving, busy: saving }}
+            accessibilityState={{ disabled: saving || photoSaving, busy: saving }}
             style={[styles.saveBtn, saving && { opacity: 0.6 }]}
             onPress={handleSave}
-            disabled={saving}
+            disabled={saving || photoSaving}
           >
             {saving ? <ActivityIndicator /> : <Text style={styles.saveText}>Save changes</Text>}
           </Pressable>

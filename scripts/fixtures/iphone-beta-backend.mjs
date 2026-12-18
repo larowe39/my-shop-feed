@@ -8,7 +8,7 @@ const userId = "00000000-0000-4000-8000-000000000001";
 export const productId = "00000000-0000-4000-8000-000000000002";
 export const sellerId = "00000000-0000-4000-8000-000000000003";
 export const otherFixtureTitle = "Fixture Trail Hat";
-const otherProductId = "00000000-0000-4000-8000-000000000004";
+export const otherProductId ="00000000-0000-4000-8000-000000000004";
 const otherSellerId = "00000000-0000-4000-8000-000000000005";
 export const sellerName = "Fixture Outfitters";
 export const storePath = "/fixture-store/item?ref=penchant&campaign=smoke";

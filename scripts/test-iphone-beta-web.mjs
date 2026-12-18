@@ -14,6 +14,7 @@ import {
   fixtureReportDetails,
   fixtureTitle,
   otherFixtureTitle,
+  otherProductId,
   productId,
   sellerId,
   sellerName,
@@ -32,9 +33,10 @@ const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === 
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
-const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke;
+const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
+const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set(["/", "/profile", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -65,6 +67,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
+      ...(photoReplacementSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
       ...(sellerAccentSmoke ? { EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1" } : {}),
       ...(sellerIndexTrialSmoke ? {
         EXPO_PUBLIC_ENABLE_STAGING_SELLER_INDEX_TRIAL: "1",
@@ -84,7 +87,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(privatePhotoSmoke
+test(photoReplacementSmoke
+  ? "real web app: owner-only private photo replacement, retry and stale-write guard"
+  : privatePhotoSmoke
   ? "real web app: owner-only staging preview, bounded retry, and no public photo fallback"
   : sellerAccentSmoke
   ? "real web app: accent-aware seller lookup, fallback, search and categories"
@@ -95,9 +100,15 @@ test(privatePhotoSmoke
 }, async (testContext) => {
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
   const dist = join(tmp, "dist");
-  const { state, handle } = makeBetaBackend(privatePhotoSmoke ? {
-    privatePhoto: { owner, otherOwner, ownerUrl: stagingPath(owner), otherUrl: stagingPath(otherOwner) },
+  const oldPhoto = stagingPath(owner).replace(/\.png$/, ".heic");
+  const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
+  const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
+    privatePhoto: photoFixture,
   } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke });
+  const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
+  const replacementUpload = "/storage/v1/object/product-images/";
+  const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
+  const storedReplacement = new Set();
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
   let finishing = false;
   let privateReads = 0;
@@ -110,6 +121,44 @@ test(privatePhotoSmoke
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, origin);
+      if (photoReplacementSmoke && url.pathname.startsWith(replacementUpload) && request.method === "POST") {
+        assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
+        assert.equal(request.headers["content-type"], "image/png");
+        const path = url.pathname.slice(replacementUpload.length);
+        assert.match(path, new RegExp(`^${owner}/[0-9]{13}-[a-f0-9]+[.]png$`));
+        const chunks = [];
+        for await (const chunk of request) chunks.push(chunk);
+        assert.deepEqual(Buffer.concat(chunks), png);
+        replacementCounts.uploads++;
+        if (replacementCounts.uploads === 1) {
+          response.writeHead(503, { "Content-Type": "application/json" });
+          response.end(JSON.stringify({ error: "synthetic upload interruption" }));
+          return;
+        }
+        storedReplacement.add(path);
+        response.writeHead(200, { "Content-Type": "application/json" });
+        response.end(JSON.stringify({ Key: "product-images/" + path }));
+        return;
+      }
+      if (photoReplacementSmoke && url.pathname === replacementRpc && request.method === "POST") {
+        const chunks = [];
+        for await (const chunk of request) chunks.push(chunk);
+        const args = JSON.parse(Buffer.concat(chunks).toString());
+        assert.equal(args.listing_id, productId);
+        assert.equal(storedReplacement.has(args.new_object_path), true);
+        assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
+        replacementCounts.requests++;
+        if (args.expected_image_url !== photoFixture.ownerUrl) {
+          response.writeHead(409, { "Content-Type": "application/json" });
+          response.end(JSON.stringify({ code: "40001", message: "synthetic concurrent replacement" }));
+          return;
+        }
+        photoFixture.ownerUrl = stage + "/storage/v1/object/public/product-images/" + args.new_object_path;
+        replacementCounts.commits++;
+        response.writeHead(200, { "Content-Type": "application/json" });
+        response.end(JSON.stringify([{ id: productId, image_url: photoFixture.ownerUrl }]));
+        return;
+      }
       if (privatePhotoSmoke && url.pathname === "/functions/v1/private-listing-photo") {
         assert.equal(request.method, "GET");
         assert.equal(url.searchParams.get("path"), `${owner}/${photoName}`);
@@ -153,7 +202,9 @@ test(privatePhotoSmoke
       if (mockStagingHost && url.origin === stage) {
         // The staging host is mocked at the browser boundary. Never send any
         // test requests to Supabase, and fail on attempts to use raw Storage URLs.
-        if (url.pathname.startsWith("/storage/")) {
+        const fixtureUpload = photoReplacementSmoke && route.request().method() === "POST" &&
+          url.pathname.startsWith(replacementUpload + owner + "/");
+        if (url.pathname.startsWith("/storage/") && !fixtureUpload) {
           failures.push(`Unexpected direct Storage request: ${url.pathname}`);
           return route.abort();
         }
@@ -214,6 +265,44 @@ test(privatePhotoSmoke
     const fixtureFeedCard = page.getByRole("button", {
       name: `View details for ${fixtureTitle}`, exact: true,
     }).locator("..");
+    if (photoReplacementSmoke) {
+      await page.goto(`${origin}/edit/${otherProductId}`);
+      await visibleText("Not allowed").waitFor();
+      assert.equal(await page.getByRole("button", { name: "Choose replacement photo", exact: true }).count(), 0);
+      await page.goto(`${origin}/edit/${productId}`);
+      await visibleText("Replace listing photo").waitFor();
+      const titleField = page.getByLabel("Title", { exact: true });
+      await titleField.fill("Unsaved text edits");
+      const choose = async (name) => {
+        const [picker] = await Promise.all([
+          page.waitForEvent("filechooser"), page.getByRole("button", { name, exact: true }).click(),
+        ]);
+        await picker.setFiles({ name: "replacement.png", mimeType: "image/png", buffer: png });
+        await visibleText("Replacement selected, not yet saved.").waitFor();
+      };
+      await choose("Choose replacement photo");
+      const savePhoto = page.getByRole("button", { name: "Save replacement photo", exact: true });
+      await savePhoto.click();
+      await visibleText("Couldn’t upload the replacement. The old photo is still in place. Try again.").waitFor();
+      assert.deepEqual(replacementCounts, { uploads: 1, requests: 0, commits: 0 });
+      assert.equal(photoFixture.ownerUrl, oldPhoto);
+      await savePhoto.evaluate((button) => { button.click(); button.click(); });
+      await visibleText("Replacement photo saved.").waitFor();
+      assert.deepEqual(replacementCounts, { uploads: 2, requests: 1, commits: 1 });
+      assert.notEqual(photoFixture.ownerUrl, oldPhoto);
+      assert.equal(await titleField.inputValue(), "Unsaved text edits");
+
+      await choose("Choose replacement photo");
+      const concurrent = stagingPath(owner).replace("a1.png", "b2.png");
+      photoFixture.ownerUrl = concurrent; // simulate a changed photo in another session
+      await savePhoto.click();
+      await visibleText("The listing photo changed elsewhere. Reopen this listing and check the current photo before trying again.").waitFor();
+      assert.equal(photoFixture.ownerUrl, concurrent);
+      assert.equal(await savePhoto.count(), 0);
+      assert.deepEqual(replacementCounts, { uploads: 3, requests: 2, commits: 1 });
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (privatePhotoSmoke) {
       await fixtureFeedCard.locator('img[src^="blob:"]').waitFor();
       await page.waitForFunction(() =>

@@ -22,19 +22,11 @@ import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
-import { PRODUCT_BUCKET, supabase } from "../../lib/supabase";
-import {
-  isStagingPhotoUpload, MAX_SDK_HEIC_INPUT_BYTES,
-  prepareStagingListingPhoto, StagingHeicUploadError,
-} from "../../lib/stagingHeicUpload";
+import { supabase } from "../../lib/supabase";
+import { StagingHeicUploadError } from "../../lib/stagingHeicUpload";
+import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
 import { getListingPhotoFormat, listingInsertWasRejected, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
-
-function makeFileName(ext: string): string {
-  return `${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`;
-}
-
-type PickedPhoto = Pick<ImagePicker.ImagePickerAsset, "uri" | "fileName" | "mimeType" | "width" | "height" | "fileSize">;
 
 const POPULAR_BRANDS = [
   "PENCHANT",
@@ -157,41 +149,9 @@ export default function UploadScreen() {
     const prior = uploadedPhoto.current;
     if (prior?.photo === selected && prior.ownerId === ownerId) return prior.url;
 
-    const privateStage = isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL);
-    if (privateStage && (selected.fileSize ?? 0) > MAX_SDK_HEIC_INPUT_BYTES) {
-      throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
-    }
-    const fileRes = await fetch(selected.uri);
-    if (!fileRes.ok && fileRes.status !== 0) throw new Error("Photo could not be opened");
-    if (privateStage && Number(fileRes.headers.get("content-length")) > MAX_SDK_HEIC_INPUT_BYTES) {
-      throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
-    }
-    const contentType = fileRes.headers.get("content-type");
-    const raw = new Uint8Array(await fileRes.arrayBuffer());
-    const prepared = privateStage
-      ? await prepareStagingListingPhoto(selected, raw, contentType, Platform.OS, async (uri) => {
-          const { convertIphoneListingPhotoToJpeg } = await import("../../lib/iphoneHeicConverter");
-          return convertIphoneListingPhotoToJpeg(uri);
-        })
-      : { bytes: raw, format: getListingPhotoFormat(selected, contentType) };
-    const { bytes: fileData, format } = prepared;
-    if (!format) throw new Error("Unsupported photo format");
-    if (!fileData.byteLength) throw new Error("Photo was empty");
-    if (currentOwnerId.current !== ownerId) throw new Error("Photo owner changed before upload");
-
-    const path = `${ownerId}/${makeFileName(format.extension)}`;
-    const bucket = supabase.storage.from(PRODUCT_BUCKET);
-    const { error } = await bucket.upload(path, fileData, {
-      contentType: format.contentType,
-      cacheControl: "3600",
-      upsert: false,
-    });
-    if (error) throw error;
-
-    const { data } = bucket.getPublicUrl(path);
-    if (!data.publicUrl) throw new Error("Photo URL was not available");
-    uploadedPhoto.current = { photo: selected, ownerId, url: data.publicUrl };
-    return data.publicUrl;
+    const stored = await storeListingPhoto(selected, ownerId, () => currentOwnerId.current === ownerId);
+    uploadedPhoto.current = { photo: selected, ownerId, url: stored.locator };
+    return stored.locator;
   };
 
   const onSubmit = async () => {
