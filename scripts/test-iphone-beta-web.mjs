@@ -29,8 +29,9 @@ const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
 const photoName = "1797623000000-a1.png";
 const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/${uid}/${photoName}`;
 const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
+const searchBrowseSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/sign-in", "/search", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set(["/", "/profile", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${ownedEditListingId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -77,6 +78,8 @@ function exportWeb(dir, origin, tempRoot) {
 
 test(privatePhotoSmoke
   ? "real web app: owner-only staging photo shows, revoked reload is denied, and no public photo URL is used"
+  : searchBrowseSmoke
+  ? "real web app: search, category discovery, combined filters, and View All"
   : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, follow or unfollow, publish and edit with retry, and verify the deletion gate", {
   timeout: 180_000,
 }, async (testContext) => {
@@ -84,7 +87,7 @@ test(privatePhotoSmoke
   const dist = join(tmp, "dist");
   const { state, handle } = makeBetaBackend(privatePhotoSmoke ? {
     privatePhoto: { owner, otherOwner, ownerUrl: stagingPath(owner), otherUrl: stagingPath(otherOwner) },
-  } : undefined);
+  } : { searchBrowse: searchBrowseSmoke });
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
   let finishing = false;
   let privateReads = 0;
@@ -163,6 +166,11 @@ test(privatePhotoSmoke
         }
       }
       if (!privatePhotoSmoke && url.origin === origin) return route.continue();
+      // Screenshot tiles are synthetic here. No requests leave the test host.
+      if (searchBrowseSmoke && url.origin === "https://images.unsplash.com" &&
+          route.request().resourceType() === "image") {
+        return route.fulfill({ status: 200, contentType: "image/png", body: png });
+      }
       failures.push(`Unexpected browser origin: ${url.origin}`);
       return route.abort();
     });
@@ -205,6 +213,73 @@ test(privatePhotoSmoke
       await visibleText("Private photo unavailable").waitFor();
       assert.equal(privateReads, 2, "fresh screen must re-request through the gateway");
       assert.equal(await page.locator('img[src^="blob:"]').count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (searchBrowseSmoke) {
+      const listing = (label) => page.getByRole("button", { name: `Open ${label}`, exact: true });
+      const category = (label) => page.getByRole("button", { name: `Browse ${label} category`, exact: true });
+      await page.goto(`${origin}/search`);
+      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await search.fill("  FiXtUrE    TrAiL   PaCk ");
+      await visibleText("PRODUCTS").waitFor();
+      await listing(fixtureTitle).waitFor();
+      const matches = await page.getByRole("button", { name: /^Open / }).all();
+      assert.equal(await matches[0].getAttribute("aria-label"), `Open ${fixtureTitle}`);
+      await listing(fixtureTitle).click();
+      await page.waitForURL(`${origin}/${productId}`);
+
+      await page.goto(`${origin}/search`);
+      await search.fill("outFITters");
+      await visibleText("BRANDS").waitFor();
+      await visibleText("SELLERS").waitFor();
+      await listing(fixtureTitle).waitFor();
+      await listing(otherFixtureTitle).waitFor({ state: "hidden" });
+      await search.fill("nothing-matches-472");
+      await visibleText("No results for “nothing matches 472”").waitFor();
+      await page.getByLabel("Clear search", { exact: true }).click();
+      await visibleText("EXPLORE").waitFor();
+      await search.fill("jewelry");
+      await visibleText("Accessories").click();
+      await page.waitForURL(`${origin}/category/accessories`);
+      await listing(fixtureTitle).waitFor();
+      await listing(otherFixtureTitle).waitFor();
+
+      await page.goto(`${origin}/categories`);
+      const departments = page.getByPlaceholder("Search categories & departments...", { exact: true });
+      await departments.fill("not-a-category");
+      await visibleText("No categories match “not-a-category”").waitFor();
+      await visibleText("Clear Filter").click();
+      await category("Electronics").waitFor();
+      await departments.fill("   jewelry  ");
+      await category("Electronics").waitFor({ state: "hidden" });
+      await category("Accessories").click();
+      await page.waitForURL(`${origin}/category/accessories`);
+      await listing(fixtureTitle).waitFor();
+      await listing(otherFixtureTitle).waitFor();
+      await listing("Fixture Blank Label").waitFor({ state: "hidden" });
+
+      await page.getByRole("button", { name: "Filter by brand Fixture Outfitters", exact: true }).click();
+      await listing(otherFixtureTitle).waitFor({ state: "hidden" });
+      await listing(fixtureTitle).waitFor();
+      await page.getByPlaceholder("Search in Accessories...", { exact: true }).fill("  hAT ");
+      await visibleText("No matching products found").waitFor();
+      await page.getByRole("button", { name: "Clear all filters", exact: true }).click();
+      await listing(fixtureTitle).waitFor();
+      await listing(otherFixtureTitle).waitFor();
+
+      for (const [slug, label] of [["home", "Home"], ["automotive", "Automotive"]]) {
+        await page.goto(`${origin}/category/${slug}`);
+        await visibleText(`No ${label} products yet`).waitFor();
+      }
+      await page.goto(`${origin}/category/electronics`);
+      await listing("Fixture Pocket Phone").waitFor();
+      await page.goto(`${origin}/categories`);
+      await page.getByRole("button", { name: "View all products", exact: true }).click();
+      await page.waitForURL(`${origin}/category/all`);
+      await listing("Fixture Unsorted Plate").waitFor();
+      await listing("Fixture Lounge Carpet").waitFor();
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }
@@ -331,9 +406,8 @@ test(privatePhotoSmoke
     const followingFeed = page.getByLabel("Following feed", { exact: true });
     const sellerUrl = `${origin}/seller/${sellerId}`;
     const emptyFollowing = visibleText("You're not following anyone yet");
-    const follow = visibleText("Follow");
-    // The stat also says “Following”; its separate role is used for counts below.
-    const unfollow = visibleText("Following").last();
+    const follow = page.getByRole("button", { name: "Follow seller", exact: true });
+    const unfollow = page.getByRole("button", { name: "Unfollow seller", exact: true });
     const followers = (count) => page.getByRole("button", { name: `View ${count} followers`, exact: true });
     const toggleFollow = async (control, method, status) => {
       const [reply] = await Promise.all([

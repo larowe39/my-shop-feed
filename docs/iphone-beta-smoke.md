@@ -33,6 +33,20 @@ The export ignores `.env` files and does not contact production. This is a
 Chromium integration check; it does not test native session storage, Safari,
 physical-device behavior, backend moderation, or release signing.
 
+## Search and category regression checks
+
+```sh
+node --test scripts/test-category-matching.mjs
+PENCHANT_SMOKE_SEARCH_BROWSE=1 npm run beta:smoke:web
+```
+
+The search run uses isolated sample listings and local stand-ins for category
+photos. It checks case and spacing, product ranking, brand and seller results,
+no-results and clear behavior, category discovery by keyword, and combined
+brand and text filters. It also checks that named departments do not match
+partial words (for example, "car" in "carpet"), and that View All includes
+uncategorized listings.
+
 ## Acceptance on iPhone
 
 - Sign in with the test account. Verify the app lands on the Home feed (finish onboarding first if prompted). Force quit and reopen; the existing sign-in should restore. Sign out, reopen, and confirm it remains signed out.

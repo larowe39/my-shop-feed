@@ -39,7 +39,7 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
-export function makeBetaBackend({ privatePhoto } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const userId = fixtureUser.id;
   const state = {
@@ -126,6 +126,17 @@ export function makeBetaBackend({ privatePhoto } = {}) {
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
           brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? null });
+        if (searchBrowse) {
+          const extra = [
+            ["00000000-0000-4000-8000-000000000061", "Fixture Pocket Phone", "smartphones"],
+            ["00000000-0000-4000-8000-000000000062", "Fixture Lounge Carpet", "carpet"],
+            ["00000000-0000-4000-8000-000000000063", "Fixture Unsorted Plate", null],
+            ["00000000-0000-4000-8000-000000000064", "Fixture Blank Label", "   "],
+          ];
+          for (const [id, title, category] of extra) {
+            products.push({ ...products[0], id, title, category, user_id: null });
+          }
+        }
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)
@@ -145,6 +156,12 @@ export function makeBetaBackend({ privatePhoto } = {}) {
           { ...profile, user_id: sellerId, display_name: sellerName },
           { ...profile, user_id: otherSellerId, display_name: "Fixture Supply" },
         ];
+        const search = url.searchParams.get("or");
+        if (searchBrowse && search) {
+          const query = /display_name\.ilike\.%([^%]*)%/.exec(search)?.[1];
+          sendJson(response, 200, profiles.filter((row) => query && row.display_name.toLowerCase().includes(query)));
+          return true;
+        }
         const filter = url.searchParams.get("user_id") ?? "";
         const requestedIds = filter.startsWith("in.(") ? filter.slice(4, -1).split(",") : [];
         sendJson(response, 200, profiles.filter((row) =>

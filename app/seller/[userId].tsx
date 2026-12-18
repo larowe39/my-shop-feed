@@ -326,6 +326,9 @@ export default function SellerProfileScreen() {
               followPending && styles.buttonDisabled,
             ]}
             disabled={followPending}
+            accessibilityRole="button"
+            accessibilityLabel={isFollowing ? "Unfollow seller" : "Follow seller"}
+            accessibilityState={{ disabled: followPending, busy: followPending }}
             onPress={onToggleFollow}
           >
             {followPending ? (

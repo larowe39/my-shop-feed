@@ -135,6 +135,9 @@ export const CATEGORIES: CategoryItem[] = [
       "keyboard",
       "computer",
       "phone",
+      "phones",
+      "smartphone",
+      "smartphones",
     ],
   },
   {
@@ -222,41 +225,32 @@ export const CATEGORIES: CategoryItem[] = [
   },
 ];
 
+function normalizeCategoryLabel(value: string | null | undefined): string {
+  return (value ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
 export function matchProductCategory(
   productCategory: string | undefined | null,
   targetCategorySlugOrName: string
 ): boolean {
-  if (!productCategory) return false;
-  const prodCatNorm = productCategory.trim().toLowerCase();
-  const targetNorm = targetCategorySlugOrName.trim().toLowerCase();
+  const target = normalizeCategoryLabel(targetCategorySlugOrName);
+  // View All is not a named department; include uncategorized listings too.
+  if (target === "all") return true;
+  const label = normalizeCategoryLabel(productCategory);
+  if (!label || !target) return false;
+  if (label === target) return true;
 
-  if (targetNorm === "all") {
-    return true;
-  }
-
-  // 1. Exact match
-  if (prodCatNorm === targetNorm) {
-    return true;
-  }
-
-  // 2. Curated category alias match
-  const curated = CATEGORIES.find(
-    (c) =>
-      c.id.toLowerCase() === targetNorm || c.name.toLowerCase() === targetNorm
+  const curated = CATEGORIES.find((category) =>
+    normalizeCategoryLabel(category.id) === target || normalizeCategoryLabel(category.name) === target
   );
+  if (!curated) return false;
 
-  if (curated) {
-    if (
-      curated.keywords.some(
-        (kw) => prodCatNorm === kw || prodCatNorm.includes(kw) || kw.includes(prodCatNorm)
-      )
-    ) {
-      return true;
-    }
-  }
-
-  // 3. Fallback substring match
-  return prodCatNorm.includes(targetNorm) || targetNorm.includes(prodCatNorm);
+  // Compare complete normalized words/phrases: "car" must not match
+  // "carpet", and "art" must not match "smartphones".
+  const padded = ` ${label} `;
+  return [curated.id, curated.name, ...curated.keywords].some((alias) =>
+    padded.includes(` ${normalizeCategoryLabel(alias)} `)
+  );
 }
 
 export function getCategoryInfo(slugOrName: string): CategoryItem {
