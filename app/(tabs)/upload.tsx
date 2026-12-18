@@ -2,7 +2,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -48,8 +48,12 @@ export default function UploadScreen() {
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const imageUri = photo?.uri ?? null;
   const submitLock = useRef(false);
-  const currentOwnerId = useRef(session?.user.id);
-  currentOwnerId.current = session?.user.id;
+  const ownerId = session?.user.id;
+  const currentOwnerId = useRef(ownerId);
+  useLayoutEffect(() => {
+    currentOwnerId.current = ownerId;
+    return () => { currentOwnerId.current = undefined; };
+  }, [ownerId]);
   const uploadedPhoto = useRef<{ photo: PickedPhoto; ownerId: string; url: string } | null>(null);
   const [title, setTitle] = useState("");
   const [brand, setBrand] = useState("PENCHANT");

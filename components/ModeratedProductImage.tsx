@@ -66,7 +66,7 @@ export function ModeratedProductImage({
 
 const styles = StyleSheet.create({
   cover: { overflow: "hidden", backgroundColor: "#222" },
-  overlay: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(20,20,20,0.68)", padding: 12 },
+  overlay: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(20,20,20,0.68)", padding: 12 },
   warning: { color: "#fff", fontWeight: "700", marginBottom: 8 },
   revealButton: { borderWidth: 1, borderColor: "rgba(255,255,255,0.8)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
   revealText: { color: "#fff", fontWeight: "600", fontSize: 12 },

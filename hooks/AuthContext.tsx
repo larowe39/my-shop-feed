@@ -1,6 +1,6 @@
 // hooks/AuthContext.tsx
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { AppState, Platform, type AppStateStatus } from "react-native";
+import { AppState, Platform } from "react-native";
 import { supabase } from "../lib/supabase";
 import type { Session, User } from "@supabase/supabase-js";
 
@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // Supabase handles browser visibility itself. On native, refresh while
     // foregrounded and stop the refresh timer when the app goes into background.
-    const updateRefresh = (state: AppStateStatus | null) => {
+    const updateRefresh = (state: string | null | undefined) => {
       const refresh =
         state === "active" ? supabase.auth.startAutoRefresh() : supabase.auth.stopAutoRefresh();
       refresh.catch(() => console.warn("Could not update native auth refresh."));

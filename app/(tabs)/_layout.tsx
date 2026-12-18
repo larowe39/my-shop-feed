@@ -19,7 +19,7 @@ export default function TabsLayout() {
         options={{
           title: "Search",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="search-outline" color={color} size={size} />
+            <Ionicons name="search-outline" color={typeof color === "number" ? undefined : color ?? undefined} size={size} />
           ),
         }}
       />

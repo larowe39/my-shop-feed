@@ -417,9 +417,9 @@ const styles = StyleSheet.create({
     borderColor: "transparent",
   },
   tileSelected: { borderColor: "#111" },
-  tileImage: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
+  tileImage: { ...StyleSheet.absoluteFill, width: "100%", height: "100%" },
   tileOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.38)",
   },
   tileOverlaySelected: { backgroundColor: "rgba(0,0,0,0.18)" },

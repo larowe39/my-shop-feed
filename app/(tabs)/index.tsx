@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import { ProductFeedCard } from "../../components/ProductFeedCard";
+import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
 import { useAuth } from "../../hooks/AuthContext";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { rankForYouFeed } from "../../lib/feedRanking";
@@ -29,6 +30,8 @@ export default function FeedScreen() {
   const router = useRouter();
   const { status: blocksStatus } = useSellerBlocks();
   const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const rankingTime = useFeedRankingClock();
   const {
     products,
     sellerProfiles,
@@ -99,17 +102,17 @@ export default function FeedScreen() {
         likedIds,
         savedIds,
         followingIds,
-        currentUserId: user?.id ?? null,
-        nowMs: Date.now(),
+        currentUserId: userId,
+        nowMs: rankingTime,
       });
     }
     return rankForYouFeed(products, {
       likedIds,
       savedIds,
       followingIds,
-      currentUserId: user?.id ?? null,
+      currentUserId: userId,
     });
-  }, [products, affinityLookup, likedIds, savedIds, followingIds, user?.id]);
+  }, [products, affinityLookup, likedIds, savedIds, followingIds, userId, rankingTime]);
 
   // Chronological newest-first feed of followed sellers for "FOLLOWING" feed
   const followingProducts = useMemo(() => {
@@ -399,7 +402,7 @@ export default function FeedScreen() {
             colors={["#18181b"]}
           />
         }
-        ListEmptyComponent={blocksStatus === "loading" || blocksStatus === "error" ? null : renderEmptyState}
+        ListEmptyComponent={blocksStatus === "loading" || blocksStatus === "error" ? undefined : renderEmptyState}
       />
     </SafeAreaView>
   );

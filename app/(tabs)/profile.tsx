@@ -42,30 +42,31 @@ export default function ProfileScreen() {
   const { user, loading, signOut } = useAuth();
   const { products, sellerProfiles, savedIds, loading: productsLoading, error, reactionError } = useProducts();
   const { blockedSellerIds, status: blocksStatus } = useSellerBlocks();
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [profileResult, setProfileResult] = useState<{ userId: string; profile: UserProfile | null }>();
+  const viewerId = user?.id;
+  const profile = profileResult?.userId === viewerId ? profileResult?.profile : null;
 
-  const fetchProfile = useCallback(async () => {
-    if (!user?.id) return;
-    try {
-      const { data } = await supabase
-        .from("user_profiles")
-        .select("display_name, avatar_url, bio")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (data) {
-        setProfile(data);
+  useFocusEffect(useCallback(() => {
+    if (!viewerId) return;
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const { data, error: profileError } = await supabase
+          .from("user_profiles")
+          .select("display_name, avatar_url, bio")
+          .eq("user_id", viewerId)
+          .abortSignal(controller.signal)
+          .maybeSingle();
+        if (controller.signal.aborted) return;
+        if (profileError) throw profileError;
+        setProfileResult({ userId: viewerId, profile: data });
+      } catch (err) {
+        if (!controller.signal.aborted) console.log("Error loading user profile in profile tab", err);
       }
-    } catch (err) {
-      console.log("Error loading user profile in profile tab", err);
-    }
-  }, [user?.id]);
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchProfile();
-    }, [fetchProfile])
-  );
+    };
+    void load();
+    return () => controller.abort();
+  }, [viewerId]));
 
   const savedProducts = useMemo(() => {
     const savedSet = new Set(savedIds);

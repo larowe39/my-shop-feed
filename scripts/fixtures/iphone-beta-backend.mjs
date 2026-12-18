@@ -227,9 +227,15 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       }
       case "GET /rest/v1/user_follows":
         expectSignedIn(request);
-        assert.equal(url.searchParams.get("follower_id"), `eq.${userId}`);
-        state.followReads++;
-        sendJson(response, 200, state.followingSeller ? [{ following_id: sellerId }] : []);
+        if (url.searchParams.get("following_id") === `eq.${sellerId}`) {
+          sendJson(response, 200, state.followingSeller ? [{ follower_id: userId }] : []);
+        } else if (url.searchParams.get("follower_id") === `eq.${sellerId}`) {
+          sendJson(response, 200, []);
+        } else {
+          assert.equal(url.searchParams.get("follower_id"), `eq.${userId}`);
+          state.followReads++;
+          sendJson(response, 200, state.followingSeller ? [{ following_id: sellerId }] : []);
+        }
         return true;
       case "POST /rest/v1/user_follows":
         expectSignedIn(request);

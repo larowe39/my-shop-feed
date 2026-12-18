@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
     transform: [{ scale: 0.985 }],
   },
   image: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     width: "100%",
     height: "100%",
   },
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#222",
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0, 0, 0, 0.42)",
   },
   content: {

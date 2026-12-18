@@ -1,5 +1,5 @@
 import * as ImagePicker from "expo-image-picker";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts, type Product } from "../hooks/ProductsContext";
@@ -18,7 +18,10 @@ export function StagingListingPhotoReplacement({
   const viewerId = session?.user.id;
   const token = session?.access_token;
   const liveToken = useRef(token);
-  liveToken.current = token;
+  useLayoutEffect(() => {
+    liveToken.current = token;
+    return () => { liveToken.current = undefined; };
+  }, [token]);
   const eligible = photoReplacementEnabled(
     process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT,
     product.user_id, viewerId,

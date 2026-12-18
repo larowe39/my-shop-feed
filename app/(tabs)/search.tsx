@@ -1,4 +1,5 @@
 import { SellerListingStatus } from "../../components/SellerListingStatus";
+import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
 import { useAuth } from "../../hooks/AuthContext";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { Ionicons } from "@expo/vector-icons";
@@ -34,6 +35,7 @@ function imageUri(value?: string | null) {
 
 export default function SearchScreen() {
   const router = useRouter();
+  const rankingTime = useFeedRankingClock();
   const viewer = useAuth().user;
   const viewerId = viewer?.id;
   const accentSellerRpc = sellerSearchRpc({
@@ -96,11 +98,11 @@ export default function SearchScreen() {
             likedIds,
             savedIds,
             followingIds,
-            nowMs: Date.now(),
+            nowMs: rankingTime,
           })
         : rankForYouFeed(products, { likedIds, savedIds, followingIds })
       ).slice(0, 6),
-    [products, affinityLookup, likedIds, savedIds, followingIds]
+    [products, affinityLookup, likedIds, savedIds, followingIds, rankingTime]
   );
   const suggestedBrands = useMemo(
     () => Array.from(new Set(products.map((product) => product.brand.trim()).filter(Boolean))).slice(0, 6),

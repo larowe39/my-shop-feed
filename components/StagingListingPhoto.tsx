@@ -1,6 +1,6 @@
 import { fetch as expoFetch } from "expo/fetch";
 import { Image } from "expo-image";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import {
@@ -16,8 +16,7 @@ type Props = {
   resizeMode: "cover" | "contain" | "stretch" | "repeat" | "center";
 };
 
-type Attempt = { requestUrl: string; token: string; number: number };
-type Result = Attempt & { source: string | null; retryable: boolean };
+type Result = { number: number; source: string | null; retryable: boolean };
 
 export function StagingListingPhoto({ uri, sellerId, style, resizeMode, allowRetry = false }: Props) {
   const { session } = useAuth();
@@ -27,17 +26,32 @@ export function StagingListingPhoto({ uri, sellerId, style, resizeMode, allowRet
     process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS,
   )?.href;
   const apikey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
-  const [selected, setSelected] = useState<Attempt>();
-  const attempt = selected && selected.requestUrl === requestUrl && selected.token === token ? selected.number : 0;
+  // Rotate the instance when the authorized request changes, without putting
+  // an access token in the React key. This drops old bytes and retry state.
+  const [binding, setBinding] = useState({ requestUrl, token, apikey, generation: 0 });
+  if (binding.requestUrl !== requestUrl || binding.token !== token || binding.apikey !== apikey) {
+    setBinding({ requestUrl, token, apikey, generation: binding.generation + 1 });
+    return null;
+  }
+  if (!requestUrl || !token || !apikey) {
+    return (
+      <View style={[style, styles.placeholder]}>
+        <Text accessibilityLiveRegion="polite">Private photo unavailable</Text>
+      </View>
+    );
+  }
+  return <BoundListingPhoto key={binding.generation} {...{ requestUrl, token, apikey, style, resizeMode, allowRetry }} />;
+}
+
+function BoundListingPhoto({ requestUrl, token, apikey, style, resizeMode, allowRetry }:
+  Pick<Props, "style" | "resizeMode"> & { requestUrl: string; token: string; apikey: string; allowRetry: boolean }) {
+  const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result>();
   const retryLockedFor = useRef<Result | null>(null);
   const [decodeFailed, setDecodeFailed] = useState<Result>();
   const presented = useRef<Result | null>(null);
 
   useEffect(() => {
-    setResult(undefined);
-    setDecodeFailed(undefined);
-    if (!requestUrl || !token || !apikey) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12_000);
     let disposed = false;
@@ -47,7 +61,6 @@ export function StagingListingPhoto({ uri, sellerId, style, resizeMode, allowRet
       let retryable = false;
       let awaitingTransport = true;
       try {
-        if (!requestUrl || !token || !apikey) return;
         const request = Platform.OS === "web" ? fetch : expoFetch;
         const response = await request(requestUrl, {
           method: "GET", headers: { apikey, Authorization: `Bearer ${token}` },
@@ -79,7 +92,7 @@ export function StagingListingPhoto({ uri, sellerId, style, resizeMode, allowRet
         retryable = awaitingTransport;
       } finally {
         clearTimeout(timeout);
-        if (!disposed && requestUrl && token) setResult({ requestUrl, token, number: attempt, source, retryable });
+        if (!disposed) setResult({ number: attempt, source, retryable });
       }
     }
     void load();
@@ -91,15 +104,17 @@ export function StagingListingPhoto({ uri, sellerId, style, resizeMode, allowRet
     };
   }, [apikey, requestUrl, token, attempt]);
 
-  const current = result && result.requestUrl === requestUrl && result.token === token &&
-    result.number === attempt ? result : null;
+  const current = result?.number === attempt ? result : null;
+  useLayoutEffect(() => {
+    presented.current = current;
+    return () => { presented.current = null; };
+  }, [current]);
   const canRetry = Boolean(allowRetry && current?.retryable && attempt < MAX_STAGING_LISTING_PHOTO_RETRIES);
   const retry = () => {
     if (!canRetry || !current || retryLockedFor.current === current) return;
     retryLockedFor.current = current;
-    setSelected({ requestUrl: current.requestUrl, token: current.token, number: attempt + 1 });
+    setAttempt(attempt + 1);
   };
-  presented.current = current;
   if (current?.source && decodeFailed !== current) {
     const source = current.source;
     return <Image
@@ -114,7 +129,7 @@ export function StagingListingPhoto({ uri, sellerId, style, resizeMode, allowRet
   return (
     <View style={[style, styles.placeholder]}>
       <Text accessibilityLiveRegion="polite">
-        {requestUrl && token && apikey && !current ? "Loading private photo…" : "Private photo unavailable"}
+        {!current ? "Loading private photo…" : "Private photo unavailable"}
       </Text>
       {canRetry && (
         <Pressable accessibilityRole="button" onPress={retry} style={styles.retry} hitSlop={6}>

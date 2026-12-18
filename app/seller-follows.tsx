@@ -1,7 +1,7 @@
 // app/seller-follows.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -32,137 +32,82 @@ function safeImageUri(uri?: string | null) {
   }
 }
 
+type FollowTab = "followers" | "following";
+
 export default function SellerFollowsScreen() {
+  const { userId, type } = useLocalSearchParams<{ userId?: string | string[]; type?: string | string[] }>();
+  const sellerId = String((Array.isArray(userId) ? userId[0] : userId) ?? "").trim();
+  const initialTab = (Array.isArray(type) ? type[0] : type) === "following" ? "following" : "followers";
+  return <SellerFollowsList key={JSON.stringify([sellerId, initialTab])} sellerId={sellerId} initialTab={initialTab} />;
+}
+
+async function readFollows(sellerId: string, signal: AbortSignal) {
+  const [seller, followers, following] = await Promise.all([
+    supabase.from("user_profiles").select("display_name").eq("user_id", sellerId).abortSignal(signal).maybeSingle(),
+    supabase.from("user_follows").select("follower_id").eq("following_id", sellerId).abortSignal(signal),
+    supabase.from("user_follows").select("following_id").eq("follower_id", sellerId).abortSignal(signal),
+  ]);
+  if (followers.error) throw followers.error;
+  if (following.error) throw following.error;
+  const followerIds = (followers.data ?? []).map((row) => row.follower_id).filter(Boolean);
+  const followingIds = (following.data ?? []).map((row) => row.following_id).filter(Boolean);
+  const ids = [...new Set([...followerIds, ...followingIds])];
+  const profiles = new Map<string, FollowUser>();
+  if (ids.length && !signal.aborted) {
+    const { data, error } = await supabase.from("user_profiles")
+      .select("user_id, display_name, avatar_url, bio").in("user_id", ids).abortSignal(signal);
+    if (error) throw error;
+    for (const profile of data ?? []) profiles.set(profile.user_id, {
+      ...profile,
+      display_name: profile.display_name || "Seller",
+    });
+  }
+  const toProfile = (id: string): FollowUser =>
+    profiles.get(id) ?? { user_id: id, display_name: "Seller", avatar_url: null, bio: null };
+  return {
+    sellerName: seller.data?.display_name || "Seller",
+    followers: followerIds.map(toProfile),
+    following: followingIds.map(toProfile),
+  };
+}
+
+function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initialTab: FollowTab }) {
   const router = useRouter();
-  const { userId, type } = useLocalSearchParams<{
-    userId?: string | string[];
-    type?: string | string[];
-  }>();
-
-  const sellerId = useMemo(() => {
-    const raw = Array.isArray(userId) ? userId[0] : userId;
-    return String(raw ?? "").trim();
-  }, [userId]);
-
-  const initialTab = useMemo(() => {
-    const raw = Array.isArray(type) ? type[0] : type;
-    return raw === "following" ? "following" : "followers";
-  }, [type]);
-
-  const [activeTab, setActiveTab] = useState<"followers" | "following">(initialTab);
-  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<FollowTab>(initialTab);
+  const [loading, setLoading] = useState(Boolean(sellerId));
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [sellerName, setSellerName] = useState<string>("Seller");
-
-  const [followers, setFollowers] = useState<FollowUser[]>([]);
-  const [following, setFollowing] = useState<FollowUser[]>([]);
-
-  const loadData = useCallback(async () => {
-    if (!sellerId) {
-      setError("Missing user ID");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      setError(null);
-
-      // Fetch seller profile to show their name in header
-      const { data: sellerProf } = await supabase
-        .from("user_profiles")
-        .select("display_name")
-        .eq("user_id", sellerId)
-        .maybeSingle();
-
-      if (sellerProf?.display_name) {
-        setSellerName(sellerProf.display_name);
-      }
-
-      // Fetch followers and following IDs in parallel
-      const [
-        { data: followerRows, error: followerErr },
-        { data: followingRows, error: followingErr },
-      ] = await Promise.all([
-        supabase
-          .from("user_follows")
-          .select("follower_id")
-          .eq("following_id", sellerId),
-        supabase
-          .from("user_follows")
-          .select("following_id")
-          .eq("follower_id", sellerId),
-      ]);
-
-      if (followerErr) throw followerErr;
-      if (followingErr) throw followingErr;
-
-      const followerIds = (followerRows ?? []).map((r) => r.follower_id).filter(Boolean);
-      const followingIds = (followingRows ?? []).map((r) => r.following_id).filter(Boolean);
-
-      const allUserIds = Array.from(new Set([...followerIds, ...followingIds]));
-
-      let profilesMap: Record<string, FollowUser> = {};
-
-      if (allUserIds.length > 0) {
-        const { data: profilesData, error: profilesErr } = await supabase
-          .from("user_profiles")
-          .select("user_id, display_name, avatar_url, bio")
-          .in("user_id", allUserIds);
-
-        if (profilesErr) throw profilesErr;
-
-        for (const p of profilesData ?? []) {
-          profilesMap[p.user_id] = {
-            user_id: p.user_id,
-            display_name: p.display_name || "Seller",
-            avatar_url: p.avatar_url,
-            bio: p.bio,
-          };
-        }
-      }
-
-      const mappedFollowers: FollowUser[] = followerIds.map((id) => {
-        return (
-          profilesMap[id] ?? {
-            user_id: id,
-            display_name: "Seller",
-            avatar_url: null,
-            bio: null,
-          }
-        );
-      });
-
-      const mappedFollowing: FollowUser[] = followingIds.map((id) => {
-        return (
-          profilesMap[id] ?? {
-            user_id: id,
-            display_name: "Seller",
-            avatar_url: null,
-            bio: null,
-          }
-        );
-      });
-
-      setFollowers(mappedFollowers);
-      setFollowing(mappedFollowing);
-    } catch (err: any) {
-      console.log("Error loading follows data", err);
-      setError(err?.message ?? "Failed to load follows list.");
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [sellerId]);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  const [error, setError] = useState<string | null>(sellerId ? null : "Missing user ID");
+  const [snapshot, setSnapshot] = useState<Awaited<ReturnType<typeof readFollows>>>();
+  const { sellerName = "Seller", followers = [], following = [] } = snapshot ?? {};
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (!sellerId) return;
+    const controller = new AbortController();
+    void readFollows(sellerId, controller.signal).then((data) => {
+      if (controller.signal.aborted) return;
+      setSnapshot(data);
+      setError(null);
+    }).catch((err: unknown) => {
+      if (controller.signal.aborted) return;
+      console.log("Error loading follows data", err);
+      setError(err && typeof err === "object" && "message" in err && typeof err.message === "string"
+        ? err.message : "Failed to load follows list.");
+    }).finally(() => {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    });
+    return () => controller.abort();
+  }, [sellerId, refreshVersion]);
 
-  const onRefresh = useCallback(() => {
+  const onRefresh = () => {
+    if (!sellerId) return;
+    setError(null);
     setRefreshing(true);
-    loadData();
-  }, [loadData]);
+    setRefreshVersion((version) => version + 1);
+  };
 
   const currentList = activeTab === "followers" ? followers : following;
 
@@ -219,7 +164,7 @@ export default function SellerFollowsScreen() {
       ) : error ? (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
-          <Pressable style={styles.retryBtn} onPress={loadData}>
+          <Pressable style={styles.retryBtn} onPress={onRefresh}>
             <Text style={styles.retryBtnText}>Retry</Text>
           </Pressable>
         </View>

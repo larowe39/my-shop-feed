@@ -2,6 +2,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
+import type { User } from "@supabase/supabase-js";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -60,8 +61,35 @@ function makeFileName(ext: string) {
 export default function EditProfileScreen() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const { refresh } = useProducts();
+  if (authLoading) return <ProfileLoading />;
+  if (!user) {
+    return (
+      <SafeAreaView style={styles.center}>
+        <Text style={styles.title}>Sign in required</Text>
+        <Text style={styles.muted}>You must be signed in to edit your profile.</Text>
+        <Pressable style={styles.btnPrimary} onPress={() => router.push("/sign-in")}>
+          <Text style={styles.btnPrimaryText}>Sign In</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
+  return <OwnedProfileEditor key={user.id} user={user} />;
+}
 
+function ProfileLoading() {
+  return (
+    <SafeAreaView style={styles.center}>
+      <ActivityIndicator size="large" color="#111" />
+      <Text style={styles.muted}>Loading profile…</Text>
+    </SafeAreaView>
+  );
+}
+
+function OwnedProfileEditor({ user }: { user: User }) {
+  const router = useRouter();
+  const { refresh } = useProducts();
+  const userId = user.id;
+  const fallbackName = user.user_metadata?.full_name ?? user.email?.split("@")[0] ?? "Seller";
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -70,50 +98,29 @@ export default function EditProfileScreen() {
   const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
-    if (!user) {
-      if (!authLoading) {
-        setLoading(false);
-      }
-      return;
-    }
-
-    let isMounted = true;
+    const controller = new AbortController();
     const fetchProfile = async () => {
       try {
-        setLoading(true);
         const { data, error } = await supabase
           .from("user_profiles")
           .select("display_name, avatar_url, bio")
-          .eq("user_id", user.id)
+          .eq("user_id", userId)
+          .abortSignal(controller.signal)
           .maybeSingle();
-
         if (error) throw error;
-
-        if (isMounted) {
-          if (data) {
-            setDisplayName(data.display_name ?? "");
-            setBio(data.bio ?? "");
-            setAvatarUrl(data.avatar_url ?? "");
-          } else {
-            const fallbackName =
-              user.user_metadata?.full_name ??
-              user.email?.split("@")[0] ??
-              "Seller";
-            setDisplayName(fallbackName);
-          }
-        }
-      } catch (err: any) {
-        console.log("Error loading profile to edit", err);
+        if (controller.signal.aborted) return;
+        setDisplayName(data ? data.display_name ?? "" : fallbackName);
+        setBio(data?.bio ?? "");
+        setAvatarUrl(data?.avatar_url ?? "");
+      } catch (err) {
+        if (!controller.signal.aborted) console.log("Error loading profile to edit", err);
       } finally {
-        if (isMounted) setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
-
-    fetchProfile();
-    return () => {
-      isMounted = false;
-    };
-  }, [user, authLoading]);
+    void fetchProfile();
+    return () => controller.abort();
+  }, [userId, fallbackName]);
 
   const handlePickImage = async () => {
     try {
@@ -133,7 +140,7 @@ export default function EditProfileScreen() {
         aspect: [1, 1],
       });
 
-      if (result.canceled || !result.assets[0]?.uri || !user) return;
+      if (result.canceled || !result.assets[0]?.uri) return;
 
       const localUri = result.assets[0].uri;
       setUploadingImage(true);
@@ -227,26 +234,7 @@ export default function EditProfileScreen() {
     }
   };
 
-  if (authLoading || loading) {
-    return (
-      <SafeAreaView style={styles.center}>
-        <ActivityIndicator size="large" color="#111" />
-        <Text style={styles.muted}>Loading profile…</Text>
-      </SafeAreaView>
-    );
-  }
-
-  if (!user) {
-    return (
-      <SafeAreaView style={styles.center}>
-        <Text style={styles.title}>Sign in required</Text>
-        <Text style={styles.muted}>You must be signed in to edit your profile.</Text>
-        <Pressable style={styles.btnPrimary} onPress={() => router.push("/sign-in")}>
-          <Text style={styles.btnPrimaryText}>Sign In</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
-  }
+  if (loading) return <ProfileLoading />;
 
   const previewAvatarUri = safeImageUri(avatarUrl);
 
@@ -257,7 +245,7 @@ export default function EditProfileScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <View style={styles.navBar}>
-          <Pressable style={styles.backBtn} onPress={() => router.back()}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={22} color="#111" />
             <Text style={styles.backText}>Back</Text>
           </Pressable>
@@ -461,7 +449,7 @@ const styles = StyleSheet.create({
     color: "#888",
   },
   avatarLoadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.45)",
     alignItems: "center",
     justifyContent: "center",

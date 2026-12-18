@@ -38,7 +38,7 @@ const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEME
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -537,6 +537,18 @@ test(combinedPhotoSmoke
     assert.equal(state.saveWrites, 1, "save must be recorded by the fixture backend");
     assert.ok(state.savedReads > readsBeforeReload, "reload must hydrate saves from the backend");
 
+    await visibleText("Edit Profile").click();
+    await page.waitForURL(`${origin}/edit-profile`);
+    const editableName = page.getByPlaceholder("e.g. Vintage Vault", { exact: true });
+    await editableName.waitFor();
+    assert.equal(await editableName.inputValue(), "Fixture Tester");
+    await editableName.fill("Unsaved profile draft");
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.waitForURL(`${origin}/profile`);
+    await visibleText("Edit Profile").click();
+    await editableName.waitFor();
+    assert.equal(await editableName.inputValue(), "Fixture Tester", "reopening restores only the saved profile");
+    await page.getByRole("button", { name: "Back", exact: true }).click();
     await savedProduct.click();
     const [popup, shopRecorded] = await Promise.all([
       context.waitForEvent("page", { timeout: 12_000 }),
@@ -670,6 +682,13 @@ test(combinedPhotoSmoke
     await unfollow.waitFor();
     assert.equal(state.followAttempts, 2);
     assert.equal(state.followWrites, 1);
+    await followers(1).click();
+    await page.waitForURL((url) => url.pathname === "/seller-follows" && url.searchParams.get("userId") === sellerId);
+    await visibleText("Fixture Tester").waitFor();
+    await visibleText("Following (0)").click();
+    await visibleText("Not following anyone yet").waitFor();
+    await visibleText("Followers (1)").click();
+    await visibleText("Fixture Tester").waitFor();
     const readsBeforeFollowingHome = state.followReads;
     await page.goto(origin);
     await followingFeed.click();
