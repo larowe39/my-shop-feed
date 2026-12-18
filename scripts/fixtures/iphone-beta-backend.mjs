@@ -39,7 +39,7 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const userId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -52,6 +52,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   };
   const cafeSeller = { user_id: "00000000-0000-4000-8000-000000000071", display_name: "Café Noël", avatar_url: null, bio: "Seasonal goods" };
   const cafeImports = { user_id: "00000000-0000-4000-8000-000000000072", display_name: "Cafe Imports", avatar_url: null, bio: null };
+  if (savedActions) Object.assign(state, { savedActionIds: [productId, otherProductId], savedDeleteAttempts: 0, savedDeletes: 0, restores: 0 });
   if (guestOnboarding) Object.assign(state, { onboardingProgress: null, onboardingCompletions: 0 });
   if (sellerAccent) Object.assign(state, { accentReads: [], failAccentRead: false });
   const issued = new Set();
@@ -117,7 +118,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       case "GET /rest/v1/products": {
         const products = [{
           id: productId,
-          title: fixtureTitle,
+          title: savedCollection ? "Café Trail Pack" : fixtureTitle,
           brand: sellerName,
           price: "29.00",
           url: new URL(storePath, url.origin).href,
@@ -131,6 +132,16 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
           brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null) });
+        if (savedCollection) {
+          products[1].title = "Fixture Reading Lamp";
+          products[1].category = "Home";
+          products.push({
+            ...products[0],
+            id: "00000000-0000-4000-8000-000000000082",
+            title: "Unsaved Trail Pack",
+            brand: "Fixture Unsaved",
+          });
+        }
         if (searchBrowse) {
           const extra = [
             ["00000000-0000-4000-8000-000000000061", "Fixture Pocket Phone", "smartphones"],
@@ -264,15 +275,37 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         expectSignedIn(request);
         assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
         state.savedReads++;
-        sendJson(response, 200, state.saved ? [{ product_id: productId }] : []);
+        sendJson(response, 200, savedActions ? state.savedActionIds.map((id) => ({ product_id: id })) : savedCollection ? [{ product_id: productId }, { product_id: otherProductId }] : state.saved ? [{ product_id: productId }] : []);
         return true;
       case "POST /rest/v1/product_saves": {
         expectSignedIn(request);
         const body = await readJson(request);
         assert.deepEqual(body, { user_id: userId, product_id: productId });
-        state.saveWrites++;
-        state.saved = true;
+        if (savedActions) {
+          assert.equal(url.searchParams.get("on_conflict"), "user_id,product_id");
+          assert.match(request.headers.prefer ?? "", /resolution=ignore-duplicates/);
+          state.restores++;
+          if (!state.savedActionIds.includes(productId)) state.savedActionIds.push(productId);
+        } else {
+          state.saveWrites++;
+          state.saved = true;
+        }
         response.writeHead(201).end();
+        return true;
+      }
+      case "DELETE /rest/v1/product_saves": {
+        expectSignedIn(request);
+        assert.ok(savedActions);
+        assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
+        assert.equal(url.searchParams.get("product_id"), `eq.${productId}`);
+        assert.equal(url.searchParams.size, 2);
+        if (++state.savedDeleteAttempts === 1) {
+          sendJson(response, 503, { code: "fixture_unavailable" });
+          return true;
+        }
+        state.savedActionIds = state.savedActionIds.filter((id) => id !== productId);
+        state.savedDeletes++;
+        response.writeHead(204).end();
         return true;
       }
       case "POST /rest/v1/product_reports": {

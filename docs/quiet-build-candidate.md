@@ -1,0 +1,33 @@
+# Combined PENCHANT pilot candidate
+
+This branch brings the SDK 58 iPhone candidate together with small-screen
+listing fixes, result-type filters in Search, and search, category filters,
+quick removal and undo in Profile → Saved. Guest sign-in still returns to
+the same listing after onboarding without performing a save automatically.
+
+Start a physical iPhone test with the [staging-only pilot instructions](iphone-expo-go-pilot.md).
+On the device, also check that:
+
+- A listing opened from Search goes back to Search.
+- Search can narrow one query to Products, Sellers, Brands, or Categories.
+  Clearing it returns to Explore and resets the result filter.
+- Saved can find a saved item; Remove changes only the save, and Undo brings
+  that item back without creating an additional save.
+
+## Checks that do not require hosted staging
+
+Run these from the repository root after installing the dependencies. The
+browser runs use a loopback fixture backend, not the real staging project:
+
+```sh
+npm run lint
+npx tsc --noEmit
+node --test scripts/test-saved-collection.mjs scripts/test-ios-staging-pilot.mjs scripts/test-listing-sign-in-return.mjs scripts/test-search-ranking.mjs
+PENCHANT_SMOKE_SAVED_ACTIONS=1 npm run beta:smoke:web
+PENCHANT_SMOKE_SEARCH_BROWSE=1 npm run beta:smoke:web
+PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
+PENCHANT_SMOKE_LISTING_MOBILE=1 npm run beta:smoke:web
+```
+
+These runs and an iOS bundle export are not a real iPhone test. This
+candidate does not deploy anything or turn on hosted private-photo preview.
