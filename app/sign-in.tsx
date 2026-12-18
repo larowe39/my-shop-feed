@@ -9,22 +9,27 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../hooks/AuthContext";
+import { afterListingSignInHref, listingSignInReturnId } from "../lib/listingSignInReturn";
 
 export default function SignInScreen() {
   const router = useRouter();
+  const { listing } = useLocalSearchParams<{ listing?: string | string[] }>();
+  const returnListingId = listingSignInReturnId(listing);
   const { signInWithEmail, signUpWithEmail } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const onSubmit = async () => {
     try {
       setBusy(true);
+      setAuthError(null);
 
       const e = email.trim();
       if (!e || !password) {
@@ -34,9 +39,9 @@ export default function SignInScreen() {
 
       if (mode === "signin") {
         await signInWithEmail(e, password);
-        // The centralized gate (app/_layout.tsx) owns the onboarding
-        // decision: land on the app root and let it route.
-        router.replace("/");
+        // Onboarding still runs at the root. Returning to the listing never
+        // performs the like or save that led here.
+        router.replace(afterListingSignInHref(returnListingId));
         return;
       }
 
@@ -54,9 +59,11 @@ export default function SignInScreen() {
         return;
       }
 
-      router.replace("/");
-    } catch (err: any) {
-      Alert.alert("Auth error", err?.message ?? "Something went wrong");
+      router.replace(afterListingSignInHref(returnListingId));
+    } catch {
+      setAuthError(mode === "signin"
+        ? "Couldn’t sign in. Check your email and password, then try again."
+        : "Couldn’t create your account. Check your information and try again.");
     } finally {
       setBusy(false);
     }
@@ -68,6 +75,8 @@ export default function SignInScreen() {
         <Text style={styles.title}>
           {mode === "signin" ? "Sign in" : "Create account"}
         </Text>
+        {returnListingId && <Text style={styles.hint}>After signing in, you’ll return to this listing.</Text>}
+        {authError && <Text accessibilityRole="alert" style={styles.error}>{authError}</Text>}
 
         <TextInput
           style={styles.input}
@@ -98,7 +107,10 @@ export default function SignInScreen() {
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={() => setMode((m) => (m === "signin" ? "signup" : "signin"))}
+          onPress={() => {
+            setAuthError(null);
+            setMode((m) => (m === "signin" ? "signup" : "signin"));
+          }}
           style={{ marginTop: 14 }}
         >
           <Text style={styles.link}>
@@ -114,6 +126,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#fff", justifyContent: "center", padding: 18 },
   card: { borderWidth: 1, borderColor: "#eee", borderRadius: 12, padding: 16 },
   title: { fontSize: 22, fontWeight: "800", marginBottom: 14 },
+  hint: { color: "#444", marginBottom: 12 },
+  error: { color: "#a61b1b", marginBottom: 12 },
   input: {
     borderWidth: 1,
     borderColor: "#ddd",

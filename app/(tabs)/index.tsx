@@ -1,3 +1,4 @@
+import { listingSignInHref } from "../../lib/listingSignInReturn";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 // app/(tabs)/index.tsx
@@ -59,15 +60,15 @@ export default function FeedScreen() {
     }
   }, [refresh]);
 
-  const requireAuth = useCallback(() => {
+  const requireAuth = useCallback((productId: string) => {
     if (user) return true;
-    Alert.alert("Sign in required", "Please sign in to like or save products.");
+    router.navigate(listingSignInHref(productId));
     return false;
-  }, [user]);
+  }, [router, user]);
 
   const handleLike = useCallback(
     async (productId: string) => {
-      if (!requireAuth()) return;
+      if (!requireAuth(productId)) return;
       const result = await toggleLike(productId);
       if (result === "error") {
         Alert.alert("Like failed", "We couldn't update your like just now.");
@@ -78,7 +79,7 @@ export default function FeedScreen() {
 
   const handleSave = useCallback(
     async (productId: string) => {
-      if (!requireAuth()) return;
+      if (!requireAuth(productId)) return;
       const result = await toggleSave(productId);
       if (result === "error") {
         Alert.alert("Save failed", "We couldn't update your save just now.");
