@@ -36,11 +36,13 @@ const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_AC
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
+const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
+const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -95,6 +97,8 @@ test(guestOnboardingReturnSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
+  : listingMobileSmoke
+  ? "listing actions remain reachable on short screens and detail links have a way home"
   : combinedPhotoSmoke
   ? "staging web rehearsal: JPEG replacement and independent private preview"
   : photoReplacementSmoke
@@ -263,6 +267,34 @@ test(guestOnboardingReturnSmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    if (listingMobileSmoke) {
+      await page.setViewportSize({ width: 320, height: 320 });
+      const save = page.getByRole("button", { name: "Save product", exact: true });
+      await page.goto(origin + "/" + productId);
+      await visibleText(fixtureTitle).waitFor();
+      await save.evaluate((button) => button.scrollIntoView({ block: "center", inline: "nearest" }));
+      const box = await save.boundingBox();
+      assert.ok(box && box.y >= 0 && box.y + box.height <= 320, "Save must scroll fully into the viewport");
+      assert.ok(box.x >= 0 && box.x + box.width <= 320, "Save must fit across the viewport");
+      await page.getByRole("button", { name: "Back from listing" }).click();
+      await page.waitForURL(origin + "/");
+      await page.goto(origin + "/search");
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click();
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing" }).click();
+      await page.waitForURL(origin + "/search");
+
+      // Repeat in a new tab so no previously loaded route can supply back history.
+      const coldPage = await context.newPage();
+      coldPage.on("pageerror", (error) => failures.push(error.message));
+      await coldPage.goto(origin + "/" + missingListingId);
+      await coldPage.getByText("Product unavailable", { exact: true }).waitFor();
+      await coldPage.getByRole("button", { name: "Back from listing" }).click();
+      await coldPage.waitForURL(origin + "/");
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (guestListingReturnSmoke) {
       const signInForListing = (url) =>
         url.pathname === "/sign-in" && url.searchParams.get("listing") === productId;

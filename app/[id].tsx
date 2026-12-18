@@ -7,6 +7,7 @@ import {
   Linking,
   Pressable,
   SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -63,13 +64,21 @@ export default function ProductDetailsScreen() {
     }, [product])
   );
 
+  const leaveListing = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
+  };
+
   if (!product) {
     return (
       <SafeAreaView style={styles.container}>
         {blocksStatus === "loading" || blocksStatus === "error" ? <SellerListingStatus /> : (
           <Text style={styles.header}>{productsLoading ? "Loading product…" : "Product unavailable"}</Text>
         )}
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
+        <Pressable style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from listing" onPress={leaveListing}>
           <Text style={styles.backText}>Go back</Text>
         </Pressable>
       </SafeAreaView>
@@ -91,145 +100,147 @@ export default function ProductDetailsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Pressable style={styles.backBtn} onPress={() => router.back()}>
+      <Pressable style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from listing" onPress={leaveListing}>
         <Text style={styles.backText}>← Back</Text>
       </Pressable>
 
-      <View style={styles.imageWrap}>
-        {product.image_url ? (
-          <ModeratedProductImage
-            uri={product.image_url}
-            style={styles.image}
-            moderation={product.moderation}
-            productId={product.id}
-            sellerId={product.user_id}
-            allowPrivateRetry={isOwner}
-          />
-        ) : (
-          <View style={styles.imagePlaceholder}>
-            <Text style={styles.imagePlaceholderText}>No Image</Text>
-          </View>
-        )}
-      </View>
-
-      <View style={styles.content}>
-        <Text style={styles.brand}>{product.brand}</Text>
-        {!!product.user_id && (
-          <Pressable
-            style={styles.backBtn}
-            accessibilityRole="button"
-            onPress={() => router.push(`/seller/${encodeURIComponent(String(product.user_id))}`)}
-          >
-            <Text style={styles.backText}>View seller profile</Text>
-          </Pressable>
-        )}
-        <Text style={styles.title}>{product.title}</Text>
-
-        {!!product.category && (
-          <Text style={styles.meta}>Category: {product.category}</Text>
-        )}
-
-        {!!product.catalog_product_id && (
-          <View style={styles.catalogBadge}>
-            <Text style={styles.catalogBadgeText}>✓ Verified product</Text>
-          </View>
-        )}
-
-        {!!product.price && (
-          <Text style={styles.price}>
-            {String(product.price)}
-          </Text>
-        )}
-
-        {!!reactionError && <Text style={styles.reactionError}>{reactionError}</Text>}
-
-        {isOwner && (product.moderation?.is_hidden || product.moderation?.is_blurred) ? (
-          <Text style={styles.moderationNotice}>
-            This product is limited due to automated moderation.
-          </Text>
-        ) : null}
-
-        {isOwner ? (
-          <Pressable
-            style={styles.editBtn}
-            accessibilityRole="button"
-            onPress={() => router.push(`/edit/${encodeURIComponent(String(product.id))}`)}
-          >
-            <Text style={styles.editBtnText}>Edit Product</Text>
-          </Pressable>
-        ) : null}
-
-        {!isOwner && user ? (
-          <Pressable accessibilityRole="button" style={styles.reportBtn} onPress={() => setReportVisible(true)}>
-            <Text style={styles.reportBtnText}>Report</Text>
-          </Pressable>
-        ) : null}
-
-        <View style={styles.row}>
-          <Pressable
-            style={[styles.btn, !storeLink && styles.btnDisabled]}
-            disabled={!storeLink}
-            accessibilityRole="button"
-            onPress={async () => {
-              if (!storeLink) return;
-              trackEvent({
-                eventType: "shop_click",
-                productId: product.id,
-                sellerId: product.user_id ?? null,
-                category: product.category ?? null,
-                metadata: { source: "product_detail" },
-              });
-              try {
-                await Linking.openURL(storeLink.href);
-              } catch {
-                Alert.alert("Link error", "Unable to open this store link.");
-              }
-            }}
-          >
-            <Text style={styles.btnText}>
-              {storeLink ? "Open Link" : "No Link"}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            style={[styles.reactionBtn, likePending && styles.btnDisabled]}
-            disabled={likePending}
-            accessibilityRole="button"
-            accessibilityLabel={liked ? "Unlike product" : "Like product"}
-            accessibilityState={{ disabled: likePending, selected: liked }}
-            onPress={async () => {
-              if (!requireAuth()) return;
-              const result = await toggleLike(product.id);
-              if (result === "error") {
-                Alert.alert("Like failed", "We couldn't update your like just now.");
-              }
-            }}
-          >
-            <Text style={[styles.reactionText, liked && styles.likeTextLiked]}>
-              {liked ? "♥ Liked" : "♡ Like"}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            style={[styles.reactionBtn, savePending && styles.btnDisabled]}
-            disabled={savePending}
-            accessibilityRole="button"
-            accessibilityLabel={saved ? "Remove saved product" : "Save product"}
-            accessibilityState={{ disabled: savePending, selected: saved }}
-            onPress={async () => {
-              if (!requireAuth()) return;
-              const result = await toggleSave(product.id);
-              if (result === "error") {
-                Alert.alert("Save failed", "We couldn't update your save just now.");
-              }
-            }}
-          >
-            <Text style={[styles.reactionText, saved && styles.saveTextActive]}>
-              {saved ? "★ Saved" : "☆ Save"}
-            </Text>
-          </Pressable>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+        <View style={styles.imageWrap}>
+          {product.image_url ? (
+            <ModeratedProductImage
+              uri={product.image_url}
+              style={styles.image}
+              moderation={product.moderation}
+              productId={product.id}
+              sellerId={product.user_id}
+              allowPrivateRetry={isOwner}
+            />
+          ) : (
+            <View style={styles.imagePlaceholder}>
+              <Text style={styles.imagePlaceholderText}>No Image</Text>
+            </View>
+          )}
         </View>
-      </View>
+
+        <View style={styles.content}>
+          <Text style={styles.brand}>{product.brand}</Text>
+          {!!product.user_id && (
+            <Pressable
+              style={styles.backBtn}
+              accessibilityRole="button"
+              onPress={() => router.push(`/seller/${encodeURIComponent(String(product.user_id))}`)}
+            >
+              <Text style={styles.backText}>View seller profile</Text>
+            </Pressable>
+          )}
+          <Text style={styles.title}>{product.title}</Text>
+
+          {!!product.category && (
+            <Text style={styles.meta}>Category: {product.category}</Text>
+          )}
+
+          {!!product.catalog_product_id && (
+            <View style={styles.catalogBadge}>
+              <Text style={styles.catalogBadgeText}>✓ Verified product</Text>
+            </View>
+          )}
+
+          {!!product.price && (
+            <Text style={styles.price}>
+              {String(product.price)}
+            </Text>
+          )}
+
+          {!!reactionError && <Text style={styles.reactionError}>{reactionError}</Text>}
+
+          {isOwner && (product.moderation?.is_hidden || product.moderation?.is_blurred) ? (
+            <Text style={styles.moderationNotice}>
+              This product is limited due to automated moderation.
+            </Text>
+          ) : null}
+
+          {isOwner ? (
+            <Pressable
+              style={styles.editBtn}
+              accessibilityRole="button"
+              onPress={() => router.push(`/edit/${encodeURIComponent(String(product.id))}`)}
+            >
+              <Text style={styles.editBtnText}>Edit Product</Text>
+            </Pressable>
+          ) : null}
+
+          {!isOwner && user ? (
+            <Pressable accessibilityRole="button" style={styles.reportBtn} onPress={() => setReportVisible(true)}>
+              <Text style={styles.reportBtnText}>Report</Text>
+            </Pressable>
+          ) : null}
+
+          <View style={styles.row}>
+            <Pressable
+              style={[styles.btn, !storeLink && styles.btnDisabled]}
+              disabled={!storeLink}
+              accessibilityRole="button"
+              onPress={async () => {
+                if (!storeLink) return;
+                trackEvent({
+                  eventType: "shop_click",
+                  productId: product.id,
+                  sellerId: product.user_id ?? null,
+                  category: product.category ?? null,
+                  metadata: { source: "product_detail" },
+                });
+                try {
+                  await Linking.openURL(storeLink.href);
+                } catch {
+                  Alert.alert("Link error", "Unable to open this store link.");
+                }
+              }}
+            >
+              <Text style={styles.btnText}>
+                {storeLink ? "Open Link" : "No Link"}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={[styles.reactionBtn, likePending && styles.btnDisabled]}
+              disabled={likePending}
+              accessibilityRole="button"
+              accessibilityLabel={liked ? "Unlike product" : "Like product"}
+              accessibilityState={{ disabled: likePending, selected: liked }}
+              onPress={async () => {
+                if (!requireAuth()) return;
+                const result = await toggleLike(product.id);
+                if (result === "error") {
+                  Alert.alert("Like failed", "We couldn't update your like just now.");
+                }
+              }}
+            >
+              <Text style={[styles.reactionText, liked && styles.likeTextLiked]}>
+                {liked ? "♥ Liked" : "♡ Like"}
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={[styles.reactionBtn, savePending && styles.btnDisabled]}
+              disabled={savePending}
+              accessibilityRole="button"
+              accessibilityLabel={saved ? "Remove saved product" : "Save product"}
+              accessibilityState={{ disabled: savePending, selected: saved }}
+              onPress={async () => {
+                if (!requireAuth()) return;
+                const result = await toggleSave(product.id);
+                if (result === "error") {
+                  Alert.alert("Save failed", "We couldn't update your save just now.");
+                }
+              }}
+            >
+              <Text style={[styles.reactionText, saved && styles.saveTextActive]}>
+                {saved ? "★ Saved" : "☆ Save"}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </ScrollView>
       <ReportProductModal visible={reportVisible} productId={product.id} onClose={() => setReportVisible(false)} />
     </SafeAreaView>
   );
@@ -238,6 +249,9 @@ export default function ProductDetailsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
   header: { fontSize: 18, fontWeight: "700", marginTop: 16, textAlign: "center" },
+
+  scroll: { flex: 1 },
+  scrollContent: { paddingBottom: 24 },
 
   backBtn: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
   backText: { fontSize: 16, color: "#111", fontWeight: "600" },
@@ -279,10 +293,11 @@ const styles = StyleSheet.create({
   },
   editBtnText: { color: "#111", fontWeight: "700" },
 
-  row: { flexDirection: "row", alignItems: "center", marginTop: 16, gap: 12 },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", marginTop: 16, gap: 12 },
 
   btn: {
-    flex: 1,
+    flexGrow: 1,
+    minWidth: 80,
     backgroundColor: "#111",
     paddingVertical: 12,
     borderRadius: 999,
@@ -294,7 +309,7 @@ const styles = StyleSheet.create({
 
   reactionBtn: {
     minWidth: 92,
-    height: 44,
+    minHeight: 44,
     borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",

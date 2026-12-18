@@ -51,6 +51,16 @@ literally. This is not fuzzy seller discovery: seller candidates still come
 from a literal backend filter, and a matching name must first be returned by
 that filter.
 
+## Small-screen listing regression
+
+```sh
+PENCHANT_SMOKE_LISTING_MOBILE=1 npm run beta:smoke:web
+```
+
+Uses mocked listings and a 320 × 320 viewport. Checks that Save scrolls into
+view, a listing opened from Search goes back to Search, and a listing link
+opened directly (even if unavailable) can return to the feed. This does not substitute for testing on a physical iPhone.
+
 ## Acceptance on iPhone
 
 - Sign in with the test account. Verify the app lands on the Home feed (finish onboarding first if prompted). Force quit and reopen; the existing sign-in should restore. Sign out, reopen, and confirm it remains signed out.
