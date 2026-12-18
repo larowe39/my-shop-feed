@@ -29,7 +29,8 @@ const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
 const photoName = "1797623000000-a1.png";
 const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/${uid}/${photoName}`;
 const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
-const sellerAccentSmoke = process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
+const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
+const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
@@ -65,6 +66,10 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(sellerAccentSmoke ? { EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1" } : {}),
+      ...(sellerIndexTrialSmoke ? {
+        EXPO_PUBLIC_ENABLE_STAGING_SELLER_INDEX_TRIAL: "1",
+        EXPO_PUBLIC_STAGING_SELLER_INDEX_TRIAL_VIEWER_ID: "00000000-0000-4000-8000-000000000001",
+      } : {}),
       ...(exerciseAccountDeletion ? { EXPO_PUBLIC_ENABLE_ACCOUNT_DELETION: "1" } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -92,7 +97,7 @@ test(privatePhotoSmoke
   const dist = join(tmp, "dist");
   const { state, handle } = makeBetaBackend(privatePhotoSmoke ? {
     privatePhoto: { owner, otherOwner, ownerUrl: stagingPath(owner), otherUrl: stagingPath(otherOwner) },
-  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke });
+  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke });
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
   let finishing = false;
   let privateReads = 0;
@@ -191,7 +196,9 @@ test(privatePhotoSmoke
     await page.goto(`${origin}/profile`);
     await page.getByText("You’re not signed in.", { exact: true }).waitFor();
     await page.getByText("Sign In", { exact: true }).click();
-    await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+    await page.getByPlaceholder("Email", { exact: true }).fill(
+      sellerIndexTrialSmoke ? "penchant-staging-search-viewer@example.com" : testerEmail
+    );
     await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
     const [signInResponse] = await Promise.all([
       page.waitForResponse((response) =>
@@ -255,7 +262,8 @@ test(privatePhotoSmoke
       if (sellerAccentSmoke) {
         const waitForSellerRpc = (query) => page.waitForResponse((response) => {
           const url = new URL(response.url());
-          return url.origin === origin && url.pathname === "/rest/v1/rpc/search_sellers_by_name" &&
+          const expectedRpc = "/rest/v1/rpc/search_sellers_by_name" + (sellerIndexTrialSmoke ? "_index_trial" : "");
+          return url.origin === origin && url.pathname === expectedRpc &&
             url.searchParams.get("search_query") === query;
         });
 

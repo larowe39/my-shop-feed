@@ -23,6 +23,7 @@ import { loadRecentSearches, removeRecentSearch, saveRecentSearch, clearRecentSe
 import { normalizeSearchQuery, rankSearchProducts, rankSearchSellers } from "../../lib/searchRanking";
 import { rankForYouFeed } from "../../lib/feedRanking";
 import { hasUsableTasteAffinities, rankForYouFeedV2 } from "../../lib/forYouV2";
+import { sellerSearchRpc } from "../../lib/sellerSearchMode";
 import { supabase } from "../../lib/supabase";
 import { ProductGrid } from "../../components/ProductGrid";
 
@@ -31,13 +32,18 @@ function imageUri(value?: string | null) {
   return trimmed ? encodeURI(trimmed) : null;
 }
 
-const sellerSearchStage = "https://vmyxehlsuxkgfebbbzmv.supabase.co";
-
 export default function SearchScreen() {
   const router = useRouter();
-  const viewerId = useAuth().user?.id;
-  const accentSellerSearch = !!viewerId && process.env.EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH === "1" &&
-    [sellerSearchStage, sellerSearchStage + "/"].includes(process.env.EXPO_PUBLIC_SUPABASE_URL ?? "");
+  const viewer = useAuth().user;
+  const viewerId = viewer?.id;
+  const accentSellerRpc = sellerSearchRpc({
+    projectUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
+    accentEnabled: process.env.EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH,
+    trialEnabled: process.env.EXPO_PUBLIC_ENABLE_STAGING_SELLER_INDEX_TRIAL,
+    trialViewerId: process.env.EXPO_PUBLIC_STAGING_SELLER_INDEX_TRIAL_VIEWER_ID,
+    viewerEmail: viewer?.email,
+    viewerId,
+  });
   const { canShowSeller, status: blocksStatus } = useSellerBlocks();
   const { products, sellerProfiles, followingIds, toggleFollow, isFollowPending, likedIds, savedIds, affinityLookup } = useProducts();
   const [input, setInput] = useState("");
@@ -119,8 +125,8 @@ export default function SearchScreen() {
       // Keep literal/bio search available, including when the staging RPC
       // hasn't been installed yet. Do not query it for a guest or production.
       const count = Array.from(query).length;
-      const accent = accentSellerSearch && count >= 2 && count <= 80
-        ? supabase.rpc("search_sellers_by_name", { search_query: query }, { get: true })
+      const accent = accentSellerRpc && count >= 2 && count <= 80
+        ? supabase.rpc(accentSellerRpc, { search_query: query }, { get: true })
             .abortSignal(abort.signal)
         : null;
       const [oldMatches, newMatches] = await Promise.all([literal, accent]);
@@ -156,7 +162,7 @@ export default function SearchScreen() {
     };
     fetchSellers();
     return () => abort.abort();
-  }, [accentSellerSearch, viewerId, brandResults.length, canShowSeller, categoryResults.length, productResults.length, query]);
+  }, [accentSellerRpc, viewerId, brandResults.length, canShowSeller, categoryResults.length, productResults.length, query]);
 
   const submitSearch = async () => {
     const normalized = normalizeSearchQuery(input);

@@ -9,13 +9,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const STAGE = "https://vmyxehlsuxkgfebbbzmv.supabase.co";
 const FIXTURE_LOGIN = "penchant-staging-search-viewer@example.com";
 const RPC = "/rest/v1/rpc/search_sellers_by_name";
+const INDEX_RPC = "/rest/v1/rpc/search_sellers_by_name_index_trial";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const READ = new Set(["/auth/v1/user", RPC, ...["products", "user_profiles", "seller_blocks", "product_likes",
+const READ = new Set(["/auth/v1/user", ...["products", "user_profiles", "seller_blocks", "product_likes",
   "product_saves", "user_follows", "user_taste_onboarding", "user_taste_affinities", "catalog_products", "catalog_aliases", "taste_entities"]
   .map((name) => "/rest/v1/" + name)]);
 const NO_WRITE = new Set(["/rest/v1/user_profiles", "/rest/v1/user_events"]);
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const plan = "Plan only: isolated Expo web browser, synthetic sign-in, accented/plain seller search, verify same GET RPC identity and visible result; no network started.";
+const plan = "Plan only: no network started. --staging checks the current search; --index-trial compares current and indexed staging app builds with an explicitly pinned synthetic viewer.";
 const normalize = (value) => value.normalize("NFKD").toLowerCase().replace(/\p{M}+/gu, "")
   .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 const check = (ok) => { if (!ok) throw new Error("Acceptance check failed."); };
@@ -41,12 +42,22 @@ export function stagingInputs(env) {
   return { email, password, key, name, sellerId, plain };
 }
 
+export function indexTrialInputs(env, fixture) {
+  const viewerId = env.PENCHANT_SELLER_INDEX_TRIAL_VIEWER_ID;
+  check(env.PENCHANT_SELLER_INDEX_TRIAL_ACK === "COMPARE-APP-INDEX-STAGING" &&
+    UUID.test(viewerId ?? "") && fixture.sellerId !== viewerId);
+  return { ...fixture, viewerId };
+}
+
 export function requestDecision({ url, method, body, redirected }, local, fixture) {
   if (redirected) return "deny";
   if (url.origin === local) return ["GET", "HEAD"].includes(method) ? "allow" : "deny";
   if (url.origin !== STAGE) return "deny";
-  if (["GET", "HEAD"].includes(method) && READ.has(url.pathname)) return "allow";
-  if (method === "OPTIONS" && (READ.has(url.pathname) || NO_WRITE.has(url.pathname) ||
+  const selectedRpc = fixture.indexed ? INDEX_RPC : RPC;
+  const isRead = READ.has(url.pathname) || (url.pathname === selectedRpc &&
+    url.searchParams.size === 1 && url.searchParams.get("search_query") === fixture.plain);
+  if (["GET", "HEAD"].includes(method) && isRead) return "allow";
+  if (method === "OPTIONS" && (isRead || NO_WRITE.has(url.pathname) ||
     url.pathname === "/auth/v1/token")) return "preflight";
   if (method === "POST" && NO_WRITE.has(url.pathname)) return "simulate";
   if (method === "POST" && url.pathname === "/auth/v1/token" && url.search === "?grant_type=password" &&
@@ -61,6 +72,7 @@ async function verify(fixture, browserPath, report) {
   let browser;
   let local;
   let fail = false;
+  const selectedRpc = fixture.indexed ? INDEX_RPC : RPC;
   let step = "bundling the web app";
   const problems = new Set();
   const server = createServer(async (req, res) => {
@@ -83,6 +95,10 @@ async function verify(fixture, browserPath, report) {
         PATH: process.env.PATH, HOME: work, TMPDIR: work, CI: "1", EXPO_OFFLINE: "1", EXPO_NO_TELEMETRY: "1",
         EXPO_NO_DOTENV: "1", EXPO_PUBLIC_SUPABASE_URL: STAGE, EXPO_PUBLIC_SUPABASE_ANON_KEY: fixture.key,
         EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1",
+        ...(fixture.indexed ? {
+          EXPO_PUBLIC_ENABLE_STAGING_SELLER_INDEX_TRIAL: "1",
+          EXPO_PUBLIC_STAGING_SELLER_INDEX_TRIAL_VIEWER_ID: fixture.viewerId,
+        } : {}),
       },
     });
     const timer = setTimeout(() => child.kill(), 150_000);
@@ -157,31 +173,45 @@ async function verify(fixture, browserPath, report) {
     if (auth.status() !== 200) problems.add("Staging auth HTTP " + auth.status());
     check(auth.status() === 200);
     const authResult = await auth.json();
-    check(authResult.user?.email === fixture.email && authResult.user?.email_confirmed_at);
+    check(authResult.user?.email === fixture.email && authResult.user?.email_confirmed_at &&
+      (!fixture.viewerId || authResult.user?.id === fixture.viewerId));
     step = "waiting for the app to open after sign-in";
     await page.waitForURL(local + "/");
     await page.getByLabel("For You feed", { exact: true }).waitFor();
     report("Verified synthetic staging sign-in.");
 
     step = "checking the staging RPC and visible seller";
-    for (const input of [fixture.name, fixture.plain]) {
-      await page.goto(local + "/search");
-      const search = page.getByPlaceholder("Products, brands, sellers, categories");
+    const spellings = [fixture.name, fixture.plain];
+    const times = [];
+    let orderedIds;
+    const loops = fixture.viewerId ? 4 : 1; // one warmup per spelling, three timed passes
+    await page.goto(local + "/search");
+    const search = page.getByPlaceholder("Products, brands, sellers, categories");
+    const visible = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    for (let i=0; i<loops; ++i) for (const input of spellings) {
+      await search.fill("");
+      await visible("EXPLORE").waitFor();
+      const start = performance.now();
       const [res] = await Promise.all([page.waitForResponse((response) => {
         const url = new URL(response.url());
-        return url.origin === STAGE && url.pathname === RPC && url.searchParams.get("search_query") === fixture.plain &&
+        return url.origin === STAGE && url.pathname === selectedRpc && url.searchParams.get("search_query") === fixture.plain &&
           response.request().method() === "GET";
       }), search.fill(input)]);
       if (res.status() !== 200) problems.add("Staging seller RPC HTTP " + res.status());
       check(res.status() === 200);
       const rows = await res.json();
-      check(Array.isArray(rows) && rows.some((row) => row.user_id === fixture.sellerId && row.display_name === fixture.name));
-      const visible = (text) => page.getByText(text, { exact: true }).filter({ visible: true });
+      check(Array.isArray(rows) && rows.length <= 20 &&
+        rows.some((row) => row.user_id === fixture.sellerId && row.display_name === fixture.name));
+      const ids = rows.map((row) => row.user_id).join(",");
+      check(orderedIds === undefined || orderedIds === ids);
+      orderedIds = ids;
       await visible("SELLERS").waitFor();
       await visible(fixture.name).waitFor();
+      if (i > 0) times.push(Math.round(performance.now() - start));
     }
     check(!fail);
-    report("Verified both spellings return HTTP 200, the same synthetic seller ID, and the visible seller result. No app data written.");
+    report(`Verified both spellings return HTTP 200 and render the expected synthetic seller (${fixture.indexed ? "indexed" : "current"}). No app data written.`);
+    return { orderedIds, times };
   } catch (err) {
     const line = String(err?.stack).match(/seller-search-app-acceptance\.mjs:\d+/)?.[0];
     report(`Stopped while ${step}.${line ? " " + line : ""}`);
@@ -197,15 +227,38 @@ async function verify(fixture, browserPath, report) {
 
 export async function main(args, env, report = console.log) {
   if (!args.length || (args.length === 1 && args[0] === "--plan")) { report(plan); return 0; }
-  if (args.length !== 1 || args[0] !== "--staging" || env.PENCHANT_SELLER_SEARCH_ACK !== "DISPOSABLE-STAGING-READS") {
+  const trial = args[0] === "--index-trial";
+  if (args.length !== 1 || (!trial && args[0] !== "--staging") || env.PENCHANT_SELLER_SEARCH_ACK !== "DISPOSABLE-STAGING-READS") {
     report("Blocked: exact staging mode and acknowledgement are required. No requests sent.");
     return 1;
   }
   let fixture;
-  try { fixture = stagingInputs(env); }
+  try {
+    fixture = stagingInputs(env);
+    if (trial) fixture = indexTrialInputs(env, fixture);
+  }
   catch { report("Blocked: invalid staging or synthetic fixture configuration. No requests sent."); return 1; }
-  try { await verify(fixture, env.PENCHANT_CHROMIUM_PATH, report); return 0; }
-  catch { report("Not verified: Expo export, synthetic sign-in, restricted browser traffic, or seller results check failed."); return 1; }
+  try {
+    const current = await verify(fixture, env.PENCHANT_CHROMIUM_PATH, report);
+    if (trial) {
+      const indexed = await verify({ ...fixture, indexed: true }, env.PENCHANT_CHROMIUM_PATH, report);
+      if (current.orderedIds !== indexed.orderedIds) {
+        report("FAIL: staging RPCs returned different seller IDs or order. Do not switch traffic.");
+        return 1;
+      }
+      const summarize = (values) => {
+        check(values.length === 6);
+        const sorted = [...values].sort((a,b) => a-b);
+        return { samples: values.length, median_ms: Math.round((sorted[2] + sorted[3]) / 2), slowest_ms: sorted[5] };
+      };
+      report(JSON.stringify({ sameOrderedSellerIds: true, current: summarize(current.times), indexed: summarize(indexed.times),
+        scope: "typing to visible seller; one fixture and two spellings; not a load test" }));
+    }
+    return 0;
+  } catch {
+    report("Not verified: Expo export, synthetic sign-in, restricted browser traffic, or seller results check failed.");
+    return 1;
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

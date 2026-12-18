@@ -39,9 +39,10 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const userId = fixtureUser.id;
+  const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
     reportWrites: 0, reportEvents: 0,
@@ -61,7 +62,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       case "POST /auth/v1/token": {
         assert.equal(url.searchParams.get("grant_type"), "password");
         const body = await readJson(request);
-        assert.equal(body.email, testerEmail);
+        assert.equal(body.email, fixtureEmail);
         if (body.password === "offline-wrong-password") {
           state.invalidPasswords++;
           sendJson(response, 400, { error_code: "invalid_credentials", msg: "Invalid login credentials" });
@@ -76,7 +77,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           token_type: "bearer",
           refresh_token: "offline-fixture-refresh-token",
           expires_in: 3600,
-          user: fixtureUser,
+          user: { ...fixtureUser, email: fixtureEmail },
         });
         return true;
       }
@@ -147,8 +148,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           : products);
         return true;
       }
-      case "GET /rest/v1/rpc/search_sellers_by_name": {
+      case "GET /rest/v1/rpc/search_sellers_by_name":
+      case "GET /rest/v1/rpc/search_sellers_by_name_index_trial": {
         assert.ok(sellerAccent, "seller accent RPC should only run with explicit opt-in");
+        assert.equal(url.pathname.endsWith("_index_trial"), sellerIndexTrial, "unexpected RPC variant");
         expectSignedIn(request);
         const query = url.searchParams.get("search_query");
         assert.ok(query && query.length >= 2 && query.length <= 80);
