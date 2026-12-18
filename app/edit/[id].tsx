@@ -1,8 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -10,111 +9,66 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput
+  TextInput,
+  View,
 } from "react-native";
 import { useAuth } from "../../hooks/AuthContext";
-import { useProducts } from "../../hooks/ProductsContext";
+import { useProducts, type Product } from "../../hooks/ProductsContext";
+import { ownsListing, prepareListingFields } from "../../lib/listingDraft";
 
-export default function EditProductScreen() {
-  const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+type EditValues = { title: string; brand: string; price: string; category: string; url: string };
+const fields = [
+  { name: "title", placeholder: "Title" },
+  { name: "brand", placeholder: "Brand" },
+  { name: "price", placeholder: "Price (optional)" },
+  { name: "category", placeholder: "Category" },
+  { name: "url", placeholder: "URL (optional)" },
+] as const;
 
-  const { products, updateProduct } = useProducts();
-
-  const product = useMemo(() => {
-    return products.find((p: any) => String(p.id) === String(id));
-  }, [products, id]);
-
-  const { user } = useAuth();
-
-  const [title, setTitle] = useState("");
-  const [brand, setBrand] = useState("");
-  const [price, setPrice] = useState("");
-  const [category, setCategory] = useState("shoes");
-  const [url, setUrl] = useState("");
-
+function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: () => void }) {
+  const { updateProduct } = useProducts();
+  // Remount on a listing or owner change, not on a feed refresh for this row.
+  const [draft, setDraft] = useState<EditValues>(() => ({
+    title: product.title ?? "",
+    brand: product.brand ?? "",
+    price: product.price == null ? "" : String(product.price),
+    category: product.category ?? "",
+    url: product.url ?? "",
+  }));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
+  const savingRef = useRef(false);
+  const mounted = useRef(false);
   useEffect(() => {
-    if (!product) return;
-    setTitle(String(product.title ?? ""));
-    setBrand(String(product.brand ?? ""));
-    setPrice(product.price ? String(product.price) : "");
-    setCategory(String(product.category ?? "shoes"));
-    setUrl(String(product.url ?? ""));
-  }, [product]);
-
-  const isOwner = useMemo(() => {
-    if (!product) return false;
-    return String(product.user_id ?? "") === String(user?.id ?? "");
-  }, [product, user?.id]);
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   const handleSave = async () => {
-    if (!product) return;
+    if (savingRef.current) return;
+    const checked = prepareListingFields(draft);
+    setErrors(checked.errors);
+    setSaveError(null);
+    if (!checked.listing) return;
 
-    if (!isOwner) {
-      Alert.alert("Not allowed", "Only the owner can edit this product.");
-      return;
-    }
-
-    if (!title.trim() || !brand.trim() || !category.trim()) {
-      Alert.alert("Missing fields", "Title, brand, and category are required.");
-      return;
-    }
-
+    savingRef.current = true;
+    setSaving(true);
     try {
-      setSaving(true);
-
-      const cleanUrl = url.trim();
-      const finalUrl = cleanUrl.length ? cleanUrl : null; // URL optional
-
-      const finalPrice = price.trim().length ? price.trim() : null; // price optional
-
-      await updateProduct(product.id, {
-          title: title.trim(),
-          brand: brand.trim(),
-          category: category.trim(),
-          price: finalPrice,
-          url: finalUrl,
-        });
-
-      Alert.alert("Saved!");
-      router.back();
-    } catch (error: any) {
-      Alert.alert("Update failed", error?.message ?? "Unknown error");
+      await updateProduct(product.id, checked.listing);
+    } catch {
+      if (mounted.current) setSaveError("Couldn’t save those changes. Your edits are still here. Try again.");
+      return;
     } finally {
-      setSaving(false);
+      savingRef.current = false;
+      if (mounted.current) setSaving(false);
     }
+    if (mounted.current) onFinish();
   };
-
-  if (!product) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.header}>Product not found</Text>
-        <Pressable style={styles.btn} onPress={() => router.back()}>
-          <Text style={styles.btnText}>Back</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
-  }
-
-  if (!isOwner) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.header}>Not allowed</Text>
-        <Text style={styles.note}>
-          Only the person who posted this item can edit it.
-        </Text>
-        <Pressable style={styles.btn} onPress={() => router.back()}>
-          <Text style={styles.btnText}>Back</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView style={styles.container}>
-      <Pressable onPress={() => router.back()} style={styles.topBack}>
+      <Pressable accessibilityRole="button" onPress={onFinish} disabled={saving} style={styles.topBack}>
         <Text style={styles.topBackText}>← Back</Text>
       </Pressable>
 
@@ -122,56 +76,36 @@ export default function EditProductScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.title}>Edit product</Text>
-
-          <TextInput
-            style={styles.input}
-            value={title}
-            onChangeText={setTitle}
-            placeholder="Title"
-          />
-
-          <TextInput
-            style={styles.input}
-            value={brand}
-            onChangeText={setBrand}
-            placeholder="Brand"
-          />
-
-          <TextInput
-            style={styles.input}
-            value={price}
-            onChangeText={setPrice}
-            placeholder="Price (optional)"
-            keyboardType="numeric"
-          />
-
-          <TextInput
-            style={styles.input}
-            value={category}
-            onChangeText={setCategory}
-            placeholder="Category"
-          />
-
-          <TextInput
-            style={styles.input}
-            value={url}
-            onChangeText={setUrl}
-            placeholder="URL (optional)"
-            autoCapitalize="none"
-          />
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <Text accessibilityRole="header" style={styles.title}>Edit product</Text>
+          {fields.map(({ name, placeholder }) => (
+            <View key={name} style={styles.field}>
+              <TextInput
+                style={[styles.input, errors[name] && styles.inputError]}
+                value={draft[name]}
+                onChangeText={(value) => {
+                  setDraft((previous) => ({ ...previous, [name]: value }));
+                  setErrors((previous) => ({ ...previous, [name]: "" }));
+                }}
+                accessibilityLabel={placeholder}
+                placeholder={placeholder}
+                editable={!saving}
+                keyboardType={name === "price" ? "decimal-pad" : name === "url" ? "url" : "default"}
+                autoCapitalize={name === "url" ? "none" : "sentences"}
+              />
+              {errors[name] ? <Text accessibilityRole="alert" style={styles.error}>{errors[name]}</Text> : null}
+            </View>
+          ))}
+          {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: saving, busy: saving }}
             style={[styles.saveBtn, saving && { opacity: 0.6 }]}
             onPress={handleSave}
             disabled={saving}
           >
-            {saving ? (
-              <ActivityIndicator />
-            ) : (
-              <Text style={styles.saveText}>Save changes</Text>
-            )}
+            {saving ? <ActivityIndicator /> : <Text style={styles.saveText}>Save changes</Text>}
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -179,10 +113,49 @@ export default function EditProductScreen() {
   );
 }
 
+export default function EditProductScreen() {
+  const router = useRouter();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { products, loading: productsLoading } = useProducts();
+  const { user, loading: authLoading } = useAuth();
+  const product = typeof id === "string" ? products.find((row) => row.id === id) : undefined;
+  const onFinish = () => {
+    if (router.canGoBack()) router.back();
+    else if (product) router.replace(`/${encodeURIComponent(product.id)}`);
+    else router.replace("/(tabs)");
+  };
+
+  if (authLoading || (!product && productsLoading)) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.header}>Loading listing…</Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (!product || !ownsListing(product.user_id, user?.id)) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text accessibilityRole="header" style={styles.header}>{product ? "Not allowed" : "Product not found"}</Text>
+        {product ? <Text style={styles.note}>Only the person who posted this item can edit it.</Text> : null}
+        <Pressable accessibilityRole="button" style={styles.btn} onPress={onFinish}>
+          <Text style={styles.btnText}>Back</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
+
+  return <EditOwnedListing key={`${user?.id}:${product.id}`} product={product} onFinish={onFinish} />;
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
   topBack: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
   topBackText: { fontSize: 16, fontWeight: "600" },
+
+  field: { gap: 4 },
+  error: { color: "#b00020", lineHeight: 20 },
+  inputError: { borderColor: "#b00020" },
 
   content: {
     paddingHorizontal: 16,

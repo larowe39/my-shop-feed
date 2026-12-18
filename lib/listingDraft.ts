@@ -10,16 +10,21 @@ type Draft = {
   url: string;
 };
 
-export function prepareListingDraft(draft: Draft) {
+type Fields = Pick<Draft, "title" | "brand" | "price" | "url"> & { category: string };
+
+export function ownsListing(ownerId: string | null | undefined, viewerId: string | null | undefined): boolean {
+  return Boolean(ownerId && viewerId && ownerId === viewerId);
+}
+
+export function prepareListingFields(draft: Fields) {
   const errors: Record<string, string> = {};
   const title = draft.title.trim();
   const brand = draft.brand.trim();
-  const category = (draft.selectedCategory === "other" ? draft.customCategory : draft.selectedCategory).trim().toLowerCase();
+  const category = draft.category.trim().toLowerCase();
   const priceInput = draft.price.trim();
   const urlInput = draft.url.trim();
   const parsed = urlInput ? resolveStoreLink(urlInput) : null;
   const validPrice = !priceInput || /^\$?\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(priceInput);
-  if (!draft.hasPhoto) errors.image = "Please select or take a product photo.";
   if (!title) errors.title = "Product title is required.";
   else if (title.length < 2) errors.title = "Title must be at least 2 characters long.";
   if (!brand) errors.brand = "Brand name is required.";
@@ -39,6 +44,17 @@ export function prepareListingDraft(draft: Draft) {
       url: parsed?.toString() ?? null,
     },
   };
+}
+
+export function prepareListingDraft(draft: Draft) {
+  const checked = prepareListingFields({
+    title: draft.title, brand: draft.brand, price: draft.price, url: draft.url,
+    category: draft.selectedCategory === "other" ? draft.customCategory : draft.selectedCategory,
+  });
+  if (!draft.hasPhoto) {
+    return { errors: { image: "Please select or take a product photo.", ...checked.errors }, listing: null };
+  }
+  return checked;
 }
 
 type Photo = { uri: string; fileName?: string | null; mimeType?: string | null };

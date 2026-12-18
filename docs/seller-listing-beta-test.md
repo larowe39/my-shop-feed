@@ -21,3 +21,19 @@ flow verifies required fields, real file selection, repeated presses,
 one failed upload, a rejected insert with photo reuse, and successful
 publication. No hosted photos or products are used. iPhone camera/library
 behavior and real hosted seller write permissions are still separate checks.
+
+## Editing an existing listing
+
+The same price and store-link checks run when a seller edits an existing
+listing; they don't have to supply a replacement photo. The editor keeps the
+unsaved draft if a feed refresh updates the same product or if a normal save
+fails. It waits for a confirmed update, and repeat presses during a pending
+request do not send additional updates. It only sends title, brand, category,
+price, and store URL, filtered by the listing ID and signed-in owner.
+
+The Expo web fixture checks prefilled fields, rejects invalid input without an
+update, simulates a save error followed by one committed retry, and checks
+saved fields after reloading. A different seller's listing has no ordinary
+edit action or editable form. This exercises app behavior with an isolated
+backend fixture; it does not certify a hosted database's authorization
+policies or an iPhone build.

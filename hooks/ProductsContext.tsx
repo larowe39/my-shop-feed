@@ -34,6 +34,8 @@ export type Product = {
   moderation?: ProductModeration | null;
 };
 
+type EditableListing = Pick<Product, "title" | "brand" | "category" | "price" | "url">;
+
 export type SellerProfile = {
   user_id: string;
   display_name: string;
@@ -67,7 +69,7 @@ type ProductsContextType = {
   addProduct: (input: Omit<Product, "id" | "created_at">) => Promise<void>;
   updateProduct: (
     id: string,
-    input: Partial<Omit<Product, "id" | "created_at">>
+    input: EditableListing
   ) => Promise<void>;
   loading: boolean;
   error: string | null;
@@ -663,7 +665,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   const updateProduct = async (
     id: string,
-    input: Partial<Omit<Product, "id" | "created_at">>
+    input: EditableListing
   ): Promise<void> => {
     if (!user?.id) {
       throw new Error("Not signed in");
@@ -671,7 +673,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
     const { data, error: updateError } = await supabase
       .from("products")
-      .update(input)
+      .update({
+        title: input.title,
+        brand: input.brand,
+        category: input.category,
+        price: input.price,
+        url: input.url,
+      })
       .eq("id", id)
       .eq("user_id", user.id)
       .select()
@@ -681,13 +689,14 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       throw updateError;
     }
 
-    if (data) {
-      setProducts((prev) =>
-        prev.map((product) =>
-          product.id === id ? ({ ...product, ...(data as Product) } as Product) : product
-        )
-      );
+    if (data?.id !== id || data.user_id !== user.id) {
+      throw new Error("Could not confirm the updated listing");
     }
+    setProducts((prev) =>
+      prev.map((product) =>
+        product.id === id ? ({ ...product, ...(data as Product) } as Product) : product
+      )
+    );
   };
 
   const visibleProducts = useMemo(() =>

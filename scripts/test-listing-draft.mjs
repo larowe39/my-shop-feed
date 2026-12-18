@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getListingPhotoFormat, listingInsertWasRejected, prepareListingDraft } from "../lib/listingDraft.ts";
+import { getListingPhotoFormat, listingInsertWasRejected, ownsListing, prepareListingDraft, prepareListingFields } from "../lib/listingDraft.ts";
 
 const draft = {
   hasPhoto: true, title: "  Wood Desk Lamp  ", brand: "  Example Brand   ",
@@ -54,4 +54,18 @@ test("only explicit database rejection is eligible for a straightforward retry",
   for (const error of [null, new Error("Network down"), { code: "PGRST003" }, { code: "50000" }, { code: 403 }]) {
     assert.equal(listingInsertWasRejected(error), false);
   }
+});
+
+test("the details editor requires a real owner and does not require a replacement photo", () => {
+  assert.equal(ownsListing("owner", "owner"), true);
+  assert.equal(ownsListing("owner", "somebody-else"), false);
+  assert.equal(ownsListing("owner", undefined), false);
+  assert.equal(ownsListing(null, undefined), false);
+  assert.equal(ownsListing("", ""), false);
+  const edited = prepareListingFields({
+    title: " Desk lamp ", brand: " Studio ", category: " HOME ", url: "shop.example/lamp", price: "",
+  });
+  assert.deepEqual(edited.listing, {
+    title: "Desk lamp", brand: "Studio", category: "home", url: "https://shop.example/lamp", price: null,
+  });
 });

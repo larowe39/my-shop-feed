@@ -14,6 +14,7 @@ import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
 import { trackEvent } from "../lib/analytics";
 import { resolveStoreLink } from "../lib/storeLink";
+import { ownsListing } from "../lib/listingDraft";
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
 import { ReportProductModal } from "../components/ReportProductModal";
 import { SellerListingStatus } from "../components/SellerListingStatus";
@@ -77,7 +78,7 @@ export default function ProductDetailsScreen() {
   const storeLink = resolveStoreLink(product.url);
   const liked = likedIds.includes(product.id);
   const saved = savedIds.includes(product.id);
-  const isOwner = String(product.user_id ?? "") === String(user?.id ?? "");
+  const isOwner = ownsListing(product.user_id, user?.id);
   const likePending = isLikePending(product.id);
   const savePending = isSavePending(product.id);
 
@@ -149,6 +150,7 @@ export default function ProductDetailsScreen() {
         {isOwner ? (
           <Pressable
             style={styles.editBtn}
+            accessibilityRole="button"
             onPress={() => router.push(`/edit/${encodeURIComponent(String(product.id))}`)}
           >
             <Text style={styles.editBtnText}>Edit Product</Text>
