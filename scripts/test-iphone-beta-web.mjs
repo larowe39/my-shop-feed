@@ -8,6 +8,7 @@ import { extname, join, resolve, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { exerciseSellerListing } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
@@ -34,6 +35,7 @@ const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === 
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
+const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const routes = new Set(["/", "/profile", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
@@ -87,7 +89,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(photoReplacementSmoke
+test(combinedPhotoSmoke
+  ? "staging web rehearsal: JPEG replacement and independent private preview"
+  : photoReplacementSmoke
   ? "real web app: owner-only private photo replacement, retry and stale-write guard"
   : privatePhotoSmoke
   ? "real web app: owner-only staging preview, bounded retry, and no public photo fallback"
@@ -112,6 +116,7 @@ test(photoReplacementSmoke
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
   let finishing = false;
   let privateReads = 0;
+  const replacementPreviewPaths = [];
   let previewStatus = 200;
   let photoCacheControl = "private, no-store";
   const failures = [];
@@ -123,12 +128,12 @@ test(photoReplacementSmoke
       const url = new URL(request.url, origin);
       if (photoReplacementSmoke && url.pathname.startsWith(replacementUpload) && request.method === "POST") {
         assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
-        assert.equal(request.headers["content-type"], "image/png");
+        assert.equal(request.headers["content-type"], combinedPhotoSmoke ? "image/jpeg" : "image/png");
         const path = url.pathname.slice(replacementUpload.length);
-        assert.match(path, new RegExp(`^${owner}/[0-9]{13}-[a-f0-9]+[.]png$`));
+        assert.match(path, new RegExp(`^${owner}/[0-9]{13}-[a-f0-9]+[.]${combinedPhotoSmoke ? "jpg" : "png"}$`));
         const chunks = [];
         for await (const chunk of request) chunks.push(chunk);
-        assert.deepEqual(Buffer.concat(chunks), png);
+        assert.deepEqual(Buffer.concat(chunks), combinedPhotoSmoke ? replacementJpeg : png);
         replacementCounts.uploads++;
         if (replacementCounts.uploads === 1) {
           response.writeHead(503, { "Content-Type": "application/json" });
@@ -161,12 +166,19 @@ test(photoReplacementSmoke
       }
       if (privatePhotoSmoke && url.pathname === "/functions/v1/private-listing-photo") {
         assert.equal(request.method, "GET");
-        assert.equal(url.searchParams.get("path"), `${owner}/${photoName}`);
+        const photoPath = url.searchParams.get("path");
+        if (combinedPhotoSmoke) {
+          assert.ok(storedReplacement.has(photoPath), "preview must request a JPEG actually uploaded by this run");
+          assert.equal(photoFixture.ownerUrl, stage + "/storage/v1/object/public/product-images/" + photoPath);
+          replacementPreviewPaths.push(photoPath);
+        } else {
+          assert.equal(photoPath, `${owner}/${photoName}`);
+        }
         assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
         assert.equal(request.headers.apikey, "offline-test-only");
         privateReads++;
-        response.writeHead(previewStatus, { "Content-Type": "image/png", "Cache-Control": photoCacheControl });
-        response.end(previewStatus === 200 ? png : undefined);
+        response.writeHead(previewStatus, { "Content-Type": combinedPhotoSmoke ? "image/jpeg" : "image/png", "Cache-Control": photoCacheControl });
+        response.end(previewStatus === 200 ? (combinedPhotoSmoke ? replacementJpeg : png) : undefined);
         return;
       }
       if (await handle(request, response, url)) return;
@@ -277,7 +289,9 @@ test(photoReplacementSmoke
         const [picker] = await Promise.all([
           page.waitForEvent("filechooser"), page.getByRole("button", { name, exact: true }).click(),
         ]);
-        await picker.setFiles({ name: "replacement.png", mimeType: "image/png", buffer: png });
+        await picker.setFiles(combinedPhotoSmoke
+          ? { name: "replacement.jpg", mimeType: "image/jpeg", buffer: replacementJpeg }
+          : { name: "replacement.png", mimeType: "image/png", buffer: png });
         await visibleText("Replacement selected, not yet saved.").waitFor();
       };
       await choose("Choose replacement photo");
@@ -291,6 +305,33 @@ test(photoReplacementSmoke
       assert.deepEqual(replacementCounts, { uploads: 2, requests: 1, commits: 1 });
       assert.notEqual(photoFixture.ownerUrl, oldPhoto);
       assert.equal(await titleField.inputValue(), "Unsaved text edits");
+
+      if (combinedPhotoSmoke) {
+        const savedUrl = photoFixture.ownerUrl;
+        const savedPath = new URL(savedUrl).pathname.split("/product-images/")[1];
+        assert.ok(savedPath.endsWith(".jpg"));
+        previewStatus = 503;
+        const productPage = `${origin}/${productId}`;
+        await page.goto(productPage);
+        await visibleText("Private photo unavailable").waitFor();
+        assert.equal(await page.locator('img[src^="blob:"]').count(), 0);
+        assert.equal(photoFixture.ownerUrl, savedUrl, "preview outage must not undo the save");
+        assert.equal(replacementCounts.commits, 1);
+        previewStatus = 200;
+        await page.getByRole("button", { name: "Retry photo", exact: true }).click();
+        const renderedJpeg = () => page.waitForFunction(() =>
+          Array.from(document.images).some((image) =>
+            image.src.startsWith("blob:") && image.naturalWidth === 24 && image.naturalHeight === 18));
+        await renderedJpeg();
+        await page.reload();
+        await renderedJpeg();
+        assert.ok(replacementPreviewPaths.length >= 3);
+        assert.ok(replacementPreviewPaths.every((path) => path === savedPath));
+        assert.equal(replacementCounts.commits, 1, "reopening or retrying preview must not resave");
+        await page.goto(`${origin}/edit/${productId}`);
+        await visibleText("Replace listing photo").waitFor();
+        assert.equal(await titleField.inputValue(), fixtureTitle, "saving a photo must not save the draft title");
+      }
 
       await choose("Choose replacement photo");
       const concurrent = stagingPath(owner).replace("a1.png", "b2.png");
