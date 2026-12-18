@@ -53,7 +53,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "beta:test-db": "node --test scripts/test-beta-db.mjs"
+    "beta:test-db": "node --test scripts/test-beta-db.mjs",
+    "pilot:iphone": "node scripts/start-ios-staging-pilot.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

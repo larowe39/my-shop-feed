@@ -1,3 +1,4 @@
+import { listingSignInHref } from "../lib/listingSignInReturn";
 // app/[id].tsx
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useMemo } from "react";
@@ -84,7 +85,7 @@ export default function ProductDetailsScreen() {
 
   const requireAuth = () => {
     if (user) return true;
-    Alert.alert("Sign in required", "Please sign in to like or save products.");
+    router.navigate(listingSignInHref(product.id));
     return false;
   };
 

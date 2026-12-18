@@ -39,7 +39,7 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const userId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -52,6 +52,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   };
   const cafeSeller = { user_id: "00000000-0000-4000-8000-000000000071", display_name: "Café Noël", avatar_url: null, bio: "Seasonal goods" };
   const cafeImports = { user_id: "00000000-0000-4000-8000-000000000072", display_name: "Cafe Imports", avatar_url: null, bio: null };
+  if (guestOnboarding) Object.assign(state, { onboardingProgress: null, onboardingCompletions: 0 });
   if (sellerAccent) Object.assign(state, { accentReads: [], failAccentRead: false });
   const issued = new Set();
   const expectSignedIn = (request) => assert.ok(issued.has(request.headers.authorization));
@@ -121,7 +122,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           price: "29.00",
           url: new URL(storePath, url.origin).href,
           category: "Bags",
-          image_url: privatePhoto?.ownerUrl ?? null,
+          image_url: privatePhoto?.ownerUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null),
           user_id: privatePhoto?.owner ?? sellerId,
           created_at: "2026-01-01T00:00:00.000Z",
           catalog_product_id: null,
@@ -129,7 +130,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           product_moderation: null,
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
-          brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? null });
+          brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null) });
         if (searchBrowse) {
           const extra = [
             ["00000000-0000-4000-8000-000000000061", "Fixture Pocket Phone", "smartphones"],
@@ -173,7 +174,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           display_name: "Fixture Tester",
           avatar_url: null,
           bio: null,
-          taste_onboarding_version: null,
+          taste_onboarding_version: guestOnboarding ? 1 : null,
         };
         const profiles = [
           profile,
@@ -306,6 +307,36 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         response.writeHead(201).end();
         return true;
       case "GET /rest/v1/user_taste_onboarding":
+        expectSignedIn(request);
+        sendJson(response, 200, state.onboardingProgress ? [state.onboardingProgress] : []);
+        return true;
+      case "POST /rest/v1/user_taste_onboarding": {
+        expectSignedIn(request);
+        assert.ok(guestOnboarding);
+        const row = await readJson(request);
+        assert.equal(row.user_id, userId);
+        assert.equal(row.status, "in_progress");
+        state.onboardingProgress = row;
+        response.writeHead(201).end();
+        return true;
+      }
+      case "POST /rest/v1/rpc/complete_taste_onboarding": {
+        expectSignedIn(request);
+        assert.ok(guestOnboarding);
+        const args = await readJson(request);
+        assert.equal(args.p_user_id, userId);
+        assert.equal(args.p_categories.length, 3);
+        assert.deepEqual(new Set(args.p_product_ids), new Set([productId, otherProductId]));
+        assert.equal(state.onboardingCompletions++, 0);
+        state.onboardingProgress = { ...state.onboardingProgress, status: "completed" };
+        sendJson(response, 200, { completed: true });
+        return true;
+      }
+      case "GET /fixture-onboarding.png":
+        assert.ok(guestOnboarding);
+        response.writeHead(200, { "Content-Type": "image/png" });
+        response.end(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64"));
+        return true;
       case "GET /rest/v1/product_likes":
       case "GET /rest/v1/user_taste_affinities":
         expectSignedIn(request);

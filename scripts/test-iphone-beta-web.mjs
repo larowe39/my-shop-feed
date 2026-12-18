@@ -34,11 +34,13 @@ const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === 
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
+const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
+const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -89,7 +91,11 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(combinedPhotoSmoke
+test(guestOnboardingReturnSmoke
+  ? "new buyer completes required onboarding and returns to the same listing"
+  : guestListingReturnSmoke
+  ? "guest signing in from Save returns to one listing without automatically saving"
+  : combinedPhotoSmoke
   ? "staging web rehearsal: JPEG replacement and independent private preview"
   : photoReplacementSmoke
   ? "real web app: owner-only private photo replacement, retry and stale-write guard"
@@ -108,7 +114,7 @@ test(combinedPhotoSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke });
+  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -241,7 +247,7 @@ test(combinedPhotoSmoke
       }
       if (!mockStagingHost && url.origin === origin) return route.continue();
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if (searchBrowseSmoke && url.origin === "https://images.unsplash.com" &&
+      if ((searchBrowseSmoke || guestOnboardingReturnSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -257,6 +263,65 @@ test(combinedPhotoSmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    if (guestListingReturnSmoke) {
+      const signInForListing = (url) =>
+        url.pathname === "/sign-in" && url.searchParams.get("listing") === productId;
+      await page.goto(origin);
+      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).locator("..");
+      await card.getByRole("button", { name: "Save product", exact: true }).click();
+      await page.waitForURL(signInForListing);
+      await visibleText("After signing in, you’ll return to this listing.").waitFor();
+      assert.equal(state.saveWrites, 0);
+
+      await page.goto(origin + "/" + productId);
+      await page.getByRole("button", { name: "Save product", exact: true }).click();
+      await page.waitForURL(signInForListing);
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      const password = page.getByPlaceholder("Password", { exact: true });
+      const submit = page.getByRole("button", { name: "Sign in", exact: true });
+      await password.fill("offline-wrong-password");
+      const authReply = () => page.waitForResponse((r) =>
+        r.url() === origin + "/auth/v1/token?grant_type=password" && r.request().method() === "POST");
+      const [denied] = await Promise.all([authReply(), submit.click()]);
+      assert.equal(denied.status(), 400);
+      await page.getByRole("alert").filter({ hasText: "Couldn’t sign in. Check your email and password, then try again." }).waitFor();
+      assert.ok(signInForListing(new URL(page.url())));
+      assert.equal(state.saveWrites, 0);
+      await password.fill(testerPassword);
+      const [accepted] = await Promise.all([authReply(), submit.click()]);
+      assert.equal(accepted.status(), 200);
+      if (guestOnboardingReturnSmoke) {
+        const isOnboardingForListing = (url) =>
+          url.pathname === "/onboarding" && url.searchParams.get("listing") === productId;
+        await page.waitForURL(isOnboardingForListing);
+        await page.reload();
+        await page.waitForURL(isOnboardingForListing);
+        await visibleText("What are you into?").waitFor();
+        assert.equal(state.saveWrites, 0);
+        for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+        await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+        await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+        await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+        await page.waitForURL(origin + "/" + productId);
+        assert.equal(state.onboardingCompletions, 1);
+        assert.equal(state.saveWrites, 0, "onboarding must not save the listing");
+      }
+      await page.waitForURL(origin + "/" + productId);
+      assert.equal(state.signIns, 1);
+      assert.equal(state.saveWrites, 0, "sign-in must not resume an implicit write");
+
+      const [saved] = await Promise.all([
+        page.waitForResponse((r) => r.url() === origin + "/rest/v1/product_saves" && r.request().method() === "POST"),
+        page.getByRole("button", { name: "Save product", exact: true }).click(),
+      ]);
+      assert.equal(saved.status(), 201);
+      await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+      assert.equal(state.saveWrites, 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
     await page.goto(`${origin}/profile`);
     await page.getByText("You’re not signed in.", { exact: true }).waitFor();
     await page.getByText("Sign In", { exact: true }).click();

@@ -16,14 +16,12 @@ native behavior. Keep the production project and live app unchanged.
 
 ```powershell
 npm ci --no-audit --no-fund
-$env:EXPO_NO_DOTENV = "1"
-$env:EXPO_PUBLIC_SUPABASE_URL = "https://vmyxehlsuxkgfebbbzmv.supabase.co"
-$env:EXPO_PUBLIC_SUPABASE_ANON_KEY = Read-Host "PENCHANT Staging publishable key"
-Remove-Item Env:EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS -ErrorAction SilentlyContinue
-Remove-Item Env:EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT -ErrorAction SilentlyContinue
-Remove-Item Env:EXPO_PUBLIC_ENABLE_ACCOUNT_DELETION -ErrorAction SilentlyContinue
-npx expo start --go --lan
+$env:PENCHANT_STAGING_PUBLIC_KEY = Read-Host "PENCHANT Staging publishable key"
+npm run pilot:iphone
 ```
+
+To validate the setup without starting the server, run `npm run pilot:iphone -- --check`.
+The launcher ignores repo dotenv files and leaves preview, replacement, and deletion off.
 
 Scan the QR code with the iPhone and open it in Expo Go. Leave the terminal
 running until the checks finish. Use an approved staging test account, not
@@ -35,6 +33,9 @@ it isn't the user's password.
 - Cold start and sign in; background, reopen, and verify the session survives.
 - Open the Feed and Search tabs. Find the synthetic listing, save it, check
   it under Profile → Saved after a restart, then unsave it.
+- From that listing while signed out, tap Save. Sign in and check you return
+  to the same listing without it being saved automatically. If the test
+  account requires onboarding, finish that first and check the same return.
 - Verify Open Link shows the expected test destination.
 - In a separately authorized seller fixture run, choose a genuine iPhone HEIC.
   Confirm portrait/landscape orientation, then confirm staging receives a JPEG

@@ -1,7 +1,7 @@
 // app/_layout.tsx
 import React, { useEffect } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
-import { Stack, useRouter, useSegments } from "expo-router";
+import { Stack, useGlobalSearchParams, useRouter, useSegments } from "expo-router";
 import { AuthProvider, useAuth } from "../hooks/AuthContext";
 import { ProductsProvider } from "../hooks/ProductsContext";
 import { SellerBlocksProvider } from "../hooks/SellerBlocksContext";
@@ -10,6 +10,11 @@ import {
   useTasteOnboarding,
 } from "../hooks/TasteOnboardingContext";
 import { resolveOnboardingGate } from "../lib/tasteOnboarding";
+import {
+  afterListingSignInHref,
+  listingAwareOnboardingHref,
+  listingIdForOnboardingRoute,
+} from "../lib/listingSignInReturn";
 
 // The ONE centralized onboarding/auth routing decision (PR #35). Evaluated
 // at the root navigation boundary so individual tabs never duplicate
@@ -22,16 +27,19 @@ function OnboardingGate() {
   const segments = useSegments();
   const router = useRouter();
 
+  const params = useGlobalSearchParams<{ id?: string | string[]; listing?: string | string[] }>();
   const inOnboarding = segments[0] === "onboarding";
+  const listingId = listingIdForOnboardingRoute(segments[0], params);
   const decision = resolveOnboardingGate({ authLoading, status, inOnboarding });
 
   useEffect(() => {
     if (decision === "to_onboarding") {
-      router.replace("/onboarding");
+      router.replace(listingAwareOnboardingHref(listingId));
     } else if (decision === "to_app") {
-      router.replace("/");
+      // A signed-out or unenrolled session must not inherit a pending return.
+      router.replace(status === "completed" ? afterListingSignInHref(listingId) : "/");
     }
-  }, [decision, router]);
+  }, [decision, listingId, router, status]);
 
   if (decision === "loading" || decision === "to_onboarding" || decision === "to_app") {
     return (
