@@ -29,7 +29,9 @@ const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
 const photoName = "1797623000000-a1.png";
 const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/${uid}/${photoName}`;
 const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
-const searchBrowseSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
+const sellerAccentSmoke = process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
+const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
+const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const routes = new Set(["/", "/profile", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", `/${productId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${ownedEditListingId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
@@ -62,6 +64,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
+      ...(sellerAccentSmoke ? { EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1" } : {}),
       ...(exerciseAccountDeletion ? { EXPO_PUBLIC_ENABLE_ACCOUNT_DELETION: "1" } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -78,6 +81,8 @@ function exportWeb(dir, origin, tempRoot) {
 
 test(privatePhotoSmoke
   ? "real web app: owner-only staging photo shows, revoked reload is denied, and no public photo URL is used"
+  : sellerAccentSmoke
+  ? "real web app: accent-aware seller lookup, fallback, search and categories"
   : searchBrowseSmoke
   ? "real web app: search, category discovery, combined filters, and View All"
   : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, follow or unfollow, publish and edit with retry, and verify the deletion gate", {
@@ -87,7 +92,7 @@ test(privatePhotoSmoke
   const dist = join(tmp, "dist");
   const { state, handle } = makeBetaBackend(privatePhotoSmoke ? {
     privatePhoto: { owner, otherOwner, ownerUrl: stagingPath(owner), otherUrl: stagingPath(otherOwner) },
-  } : { searchBrowse: searchBrowseSmoke });
+  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke });
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
   let finishing = false;
   let privateReads = 0;
@@ -128,7 +133,7 @@ test(privatePhotoSmoke
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
     const local = `http://127.0.0.1:${server.address().port}`;
-    origin = privatePhotoSmoke ? stage : local;
+    origin = mockStagingHost ? stage : local;
     await exportWeb(dist, origin, tmp);
     browser = await chromium.launch({ executablePath: process.env.PENCHANT_CHROMIUM_PATH || undefined });
     const context = await browser.newContext({
@@ -139,7 +144,7 @@ test(privatePhotoSmoke
     // Guard network egress even if an accidental production URL reaches the bundle.
     await context.route("**/*", async (route) => {
       const url = new URL(route.request().url());
-      if (privatePhotoSmoke && url.origin === stage) {
+      if (mockStagingHost && url.origin === stage) {
         // The staging host is mocked at the browser boundary. Never send any
         // test requests to Supabase, and fail on attempts to use raw Storage URLs.
         if (url.pathname.startsWith("/storage/")) {
@@ -165,7 +170,7 @@ test(privatePhotoSmoke
           return;
         }
       }
-      if (!privatePhotoSmoke && url.origin === origin) return route.continue();
+      if (!mockStagingHost && url.origin === origin) return route.continue();
       // Screenshot tiles are synthetic here. No requests leave the test host.
       if (searchBrowseSmoke && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
@@ -247,7 +252,28 @@ test(privatePhotoSmoke
       await visibleText("No results for “brxxee”").waitFor();
       await accentListing.waitFor({ state: "hidden" });
 
-      await search.fill("outFITters");
+      if (sellerAccentSmoke) {
+        const waitForSellerRpc = (query) => page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return url.origin === origin && url.pathname === "/rest/v1/rpc/search_sellers_by_name" &&
+            url.searchParams.get("search_query") === query;
+        });
+
+        await Promise.all([waitForSellerRpc("cafe noel"), search.fill("cafe noel")]);
+        await visibleText("Café Noël").waitFor();
+        await search.fill("zzzz917q");
+        await visibleText("No results for “zzzz917q”").waitFor();
+        await Promise.all([waitForSellerRpc("cafe noel"), search.fill("Café Noël")]);
+        await visibleText("Café Noël").waitFor();
+        await Promise.all([waitForSellerRpc("cafe"), search.fill("cafe")]);
+        await visibleText("Cafe Imports").waitFor();
+        assert.equal(await visibleText("Cafe Imports").count(), 1, "merge should deduplicate seller IDs");
+        state.failAccentRead = true;
+        const [missingRpc] = await Promise.all([waitForSellerRpc("outfitters"), search.fill("outFITters")]);
+        assert.equal(missingRpc.status(), 404);
+      } else {
+        await search.fill("outFITters");
+      }
       await visibleText("BRANDS").waitFor();
       await visibleText("SELLERS").waitFor();
       await listing(fixtureTitle).waitFor();

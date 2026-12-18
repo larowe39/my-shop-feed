@@ -39,7 +39,7 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const userId = fixtureUser.id;
   const state = {
@@ -49,6 +49,9 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false } = {}) {
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
   };
+  const cafeSeller = { user_id: "00000000-0000-4000-8000-000000000071", display_name: "Café Noël", avatar_url: null, bio: "Seasonal goods" };
+  const cafeImports = { user_id: "00000000-0000-4000-8000-000000000072", display_name: "Cafe Imports", avatar_url: null, bio: null };
+  if (sellerAccent) Object.assign(state, { accentReads: [], failAccentRead: false });
   const issued = new Set();
   const expectSignedIn = (request) => assert.ok(issued.has(request.headers.authorization));
   async function handle(request, response, url) {
@@ -144,6 +147,23 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false } = {}) {
           : products);
         return true;
       }
+      case "GET /rest/v1/rpc/search_sellers_by_name": {
+        assert.ok(sellerAccent, "seller accent RPC should only run with explicit opt-in");
+        expectSignedIn(request);
+        const query = url.searchParams.get("search_query");
+        assert.ok(query && query.length >= 2 && query.length <= 80);
+        state.accentReads.push(query);
+        if (state.failAccentRead) {
+          sendJson(response, 404, { code: "PGRST202", message: "Fixture accent RPC not installed" });
+        } else {
+          const sellers = [
+            { ...cafeSeller, search: "cafe noel" },
+            { ...cafeImports, search: "cafe imports" },
+          ].filter((row) => row.search.includes(query)).map(({ search, ...row }) => row);
+          sendJson(response, 200, sellers);
+        }
+        return true;
+      }
       case "GET /rest/v1/user_profiles": {
         const profile = {
           user_id: userId,
@@ -157,6 +177,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false } = {}) {
           { ...profile, user_id: sellerId, display_name: sellerName },
           { ...profile, user_id: otherSellerId, display_name: "Fixture Supply" },
         ];
+        if (sellerAccent) profiles.push(cafeSeller, cafeImports);
         const search = url.searchParams.get("or");
         if (searchBrowse && search) {
           const query = /display_name\.ilike\.%([^%]*)%/.exec(search)?.[1];
