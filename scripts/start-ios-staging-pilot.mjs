@@ -52,7 +52,7 @@ async function start(args, env) {
 
   const childEnv = pilotEnvironment(env);
   if (args[0] === "--check") {
-    console.log("Ready for the staging Expo Go pilot. Photo preview, photo replacement, and deletion flags are off. No server started.");
+    console.log("Local config checks passed. Photo preview, photo replacement, and deletion flags are off. No server started. Expo sign-in, network reachability, and staging credentials were not verified.");
     return 0;
   }
   return await new Promise((resolve, reject) => {

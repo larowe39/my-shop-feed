@@ -6,27 +6,46 @@ native behavior. Keep the production project and live app unchanged.
 
 ## Start the pilot on Windows
 
-1. Use the candidate branch, Node.js 22.13 or newer (the candidate was checked
-   on Node 24), and the App Store version of Expo Go that supports SDK 58.
-2. Connect the Windows PC and iPhone to the same trusted Wi-Fi. Use the same
-   Expo account on the CLI and Expo Go if it asks you to sign in. Don't paste
-   Expo credentials or Supabase test credentials into chat.
-3. In PowerShell at the repo root, supply the **PENCHANT Staging publishable
-   key** from that project's dashboard, never a service-role or secret key:
+1. Use the candidate branch, Node.js 24 LTS (24.3 or newer on that release
+   line), and an App Store version of Expo Go that supports SDK 58.
+2. Have an approved, disposable PENCHANT Staging buyer account and a visible
+   synthetic listing with a known test store link before starting. Use a
+   listing the buyer does not own. Do not assume that an earlier test account
+   or sample listing still exists. If either is missing, pause the device
+   trial rather than using production data or changing staging permissions.
+3. Connect the Windows PC and iPhone to the same trusted Wi-Fi. Install the
+   repo dependencies, then check the Expo CLI identity:
 
 ```powershell
 npm ci --no-audit --no-fund
+npx expo whoami
+```
+
+   If signed out, run `npx expo login`. Sign in to Expo Go on the iPhone with
+   the **same Expo account** before scanning. That account is separate from
+   the PENCHANT Staging buyer account. See [Expo's iOS sign-in requirement](https://docs.expo.dev/get-started/start-developing/#open-the-app-on-your-device).
+
+4. In the same PowerShell window, provide the **PENCHANT Staging publishable
+   key** from the staging dashboard. Never use a server key or share
+   credentials in chat:
+
+```powershell
 $env:PENCHANT_STAGING_PUBLIC_KEY = Read-Host "PENCHANT Staging publishable key"
+npm run pilot:iphone -- --check
 npm run pilot:iphone
 ```
 
-To validate the setup without starting the server, run `npm run pilot:iphone -- --check`.
-The launcher ignores repo dotenv files and leaves preview, replacement, and deletion off.
+   `--check` validates the installed SDK and local key configuration only. It
+   does not verify the Expo login, iPhone network reachability, hosted staging
+   key, or buyer sign-in. The launcher ignores repo dotenv files and leaves
+   preview, replacement, and deletion off.
 
-Scan the QR code with the iPhone and open it in Expo Go. Leave the terminal
-running until the checks finish. Use an approved staging test account, not
-a production account. The dashboard's publishable key identifies the project;
-it isn't the user's password.
+5. Scan the QR code with the iPhone and open it in Expo Go. Leave PowerShell
+   running. If the QR code opens but the bundle never loads, check that both
+   devices are on the same Wi-Fi and that the network permits devices to
+   reach one another. Do not disable the firewall or expose the pilot on a
+   public network. If Expo Go reports a login mismatch, compare its account
+   with `npx expo whoami` before retrying.
 
 ## Device checks in order
 
@@ -36,7 +55,10 @@ it isn't the user's password.
 - From that listing while signed out, tap Save. Sign in and check you return
   to the same listing without it being saved automatically. If the test
   account requires onboarding, finish that first and check the same return.
-- Verify Open Link shows the expected test destination.
+- Verify Open Link shows the expected test destination. On the candidate with
+  the small-screen listing fix, also scroll down to reach Save on a small
+  display or with larger text, and confirm Back returns to Search if opened
+  there.
 - In a separately authorized seller fixture run, choose a genuine iPhone HEIC.
   Confirm portrait/landscape orientation, then confirm staging receives a JPEG
   without GPS metadata. A browser rehearsal or iOS bundle alone does not prove

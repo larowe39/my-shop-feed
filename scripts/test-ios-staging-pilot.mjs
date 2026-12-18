@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { pilotEnvironment, stagingUrl } from "./start-ios-staging-pilot.mjs";
 
@@ -32,4 +34,23 @@ test("pilot rejects other projects and server-only keys", () => {
   const make = (role, ref) => "e30." + Buffer.from(JSON.stringify({ role, ref })).toString("base64url") + ".fixture";
   assert.throws(() => pilotEnvironment({ PENCHANT_STAGING_PUBLIC_KEY: make("service_role", "vmyxehlsuxkgfebbbzmv") }), /publishable key/);
   assert.throws(() => pilotEnvironment({ PENCHANT_STAGING_PUBLIC_KEY: make("anon", "wrong-ref") }), /publishable key/);
+});
+
+test("command-line check validates local setup without claiming a successful device connection", () => {
+  const launcher = fileURLToPath(new URL("./start-ios-staging-pilot.mjs", import.meta.url));
+  const run = (key) => spawnSync(process.execPath, [launcher, "--check"], {
+    encoding: "utf8",
+    env: { PENCHANT_STAGING_PUBLIC_KEY: key },
+    timeout: 5_000,
+  });
+  const accepted = run(publicFixtureKey);
+  assert.equal(accepted.status, 0, accepted.stderr);
+  assert.match(accepted.stdout, /No server started/);
+  assert.match(accepted.stdout, /Expo sign-in, network reachability, and staging credentials were not verified/);
+  assert.ok(!accepted.stdout.includes(publicFixtureKey), "the key must not be printed");
+
+  const rejected = run("not-a-publishable-key");
+  assert.equal(rejected.status, 1);
+  assert.match(rejected.stderr, /publishable key/);
+  assert.equal(rejected.stdout, "");
 });
