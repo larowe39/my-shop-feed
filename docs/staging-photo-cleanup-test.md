@@ -66,3 +66,21 @@ unrelated-bucket behavior, row rollback, idempotent removal and control
 retention. Do not delete Storage metadata in SQL outside this disposable
 fixture. It does not simulate Supabase Storage's protocol, underlying bytes,
 retry mechanics, CDN behavior, signed URLs, or service/account cleanup.
+
+## Hosted staging verification
+
+On December 18, 2026, the two reserved disposable accounts uploaded only the
+generated PNGs to the private, 4 KiB fixture bucket. Normal authenticated
+Storage requests verified that an unrelated account could not read or remove a
+control PNG, and an anonymous read was denied. The second cleanup run checked
+the list immediately after the first removal, resumed with one already-missing
+target, verified both target objects absent, and confirmed both control PNGs
+were byte-for-byte unchanged. The control fixtures were then removed under
+the control identity and both fixture prefixes were verified empty.
+
+An earlier repeat read of the same URL returned a 200 after removal; its cause
+was not established. The passing run checked the Storage list and used fresh,
+cache-bypassing read requests. This does not certify revocation of cached
+copies, previously-issued signed URLs, live account sessions, or the in-app
+end-to-end deletion flow. No real photos, production resources, or app
+account-deletion settings were changed.
