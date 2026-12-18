@@ -30,6 +30,7 @@ node --test scripts/test-saved-collection.mjs scripts/test-ios-staging-pilot.mjs
 npm run beta:smoke:web
 PENCHANT_SMOKE_SAVED_ACTIONS=1 npm run beta:smoke:web
 PENCHANT_SMOKE_SEARCH_BROWSE=1 npm run beta:smoke:web
+PENCHANT_SMOKE_SEARCH_RECOVERY=1 npm run beta:smoke:web
 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
 PENCHANT_SMOKE_LISTING_MOBILE=1 npm run beta:smoke:web
 ```

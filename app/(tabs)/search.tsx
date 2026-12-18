@@ -57,7 +57,14 @@ export default function SearchScreen() {
     viewerId,
   });
   const { canShowSeller, status: blocksStatus } = useSellerBlocks();
-  const { products, sellerProfiles, followingIds, toggleFollow, isFollowPending, likedIds, savedIds, affinityLookup, loading: productsLoading } = useProducts();
+  const {
+    products, sellerProfiles, followingIds, toggleFollow, isFollowPending,
+    likedIds, savedIds, affinityLookup, loading: productsLoading, error: catalogError, refresh,
+  } = useProducts();
+  // The feed can fall back to a demo product when the catalog fails. Search
+  // must not present that placeholder as a result or announce a false miss.
+  const catalogUnavailable = !!catalogError;
+  const catalogPending = catalogUnavailable || productsLoading;
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
@@ -82,14 +89,14 @@ export default function SearchScreen() {
     return () => clearTimeout(timer);
   }, [input]);
 
-  const productResults = useMemo(() => rankSearchProducts(products, query), [products, query]);
+  const productResults = useMemo(() => catalogPending ? [] : rankSearchProducts(products, query), [catalogPending, products, query]);
   const brandResults = useMemo(() => {
-    if (!query) return [];
+    if (!query || catalogPending) return [];
     const brands = Array.from(new Set(products.map((product) => product.brand.trim()).filter(Boolean)));
     return brands
       .filter((brand) => normalizeSearchQuery(brand).includes(query))
       .sort((a, b) => (normalizeSearchQuery(a).startsWith(query) ? -1 : 1) - (normalizeSearchQuery(b).startsWith(query) ? -1 : 1));
-  }, [products, query]);
+  }, [catalogPending, products, query]);
   const categoryResults = useMemo(() => {
     if (!query) return [];
     return CATEGORIES.filter((category) =>
@@ -236,6 +243,7 @@ export default function SearchScreen() {
   const shows = (type: Exclude<ResultFilter, "all">) => resultFilter === "all" || resultFilter === type;
   const waitingForResults = (shows("sellers") && sellerLoading) ||
     ((shows("products") || shows("brands")) && productsLoading);
+  const catalogRelevant = !query || shows("products") || shows("brands");
   const updateInput = (value: string) => {
     setInput(value);
     if (!normalizeSearchQuery(value)) {
@@ -256,12 +264,22 @@ export default function SearchScreen() {
         </View>
 
         <SellerListingStatus />
+        {catalogRelevant && catalogUnavailable && (
+          <View style={styles.catalogNotice}>
+            <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load products right now.</Text>
+            <Text style={styles.emptyText}>You can still browse categories and search for sellers.</Text>
+            <Pressable accessibilityRole="button" onPress={() => void refresh()} style={styles.emptyButton}>
+              <Text style={styles.emptyButtonText}>Retry product search</Text>
+            </Pressable>
+          </View>
+        )}
+        {catalogRelevant && !query && productsLoading && <ActivityIndicator color="#111" style={styles.loader} />}
         {!query ? (
           <>
             {!!recentSearches.length && <View style={styles.section}><View style={styles.sectionHeader}><Text style={styles.sectionLabel}>RECENT SEARCHES</Text><Pressable onPress={async () => { await clearRecentSearches(); setRecentSearches([]); }}><Text style={styles.clearText}>Clear All</Text></Pressable></View>{recentSearches.map((recent) => <View style={styles.recentRow} key={recent}><Pressable style={styles.recentValue} onPress={() => selectRecentSearch(recent)}><Ionicons name="time-outline" size={16} color="#999" /><Text style={styles.recentText}>{recent}</Text></Pressable><Pressable onPress={async () => setRecentSearches(await removeRecentSearch(recent))} accessibilityLabel={`Remove ${recent}`}><Ionicons name="close" size={16} color="#999" /></Pressable></View>)}</View>}
-            {(!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
-            {!!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
-            {!!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>{suggestedSellers.map(renderSeller)}</View>}
+            {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
+            {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
+            {!catalogUnavailable && !!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>{suggestedSellers.map(renderSeller)}</View>}
             <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
           </>
         ) : (
@@ -283,7 +301,7 @@ export default function SearchScreen() {
             {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text>{visibleSellers.map(renderSeller)}</View>}
             {waitingForResults && <ActivityIndicator color="#111" style={styles.loader} />}
             {shows("products") && !!productResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>PRODUCTS</Text><ProductGrid products={productResults} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search", query } })} emptyTitle="No products" emptyDescription="" /></View>}
-            {counts[resultFilter] === 0 && !waitingForResults && !blockedListingsPending && (
+            {counts[resultFilter] === 0 && !waitingForResults && !blockedListingsPending && !(catalogRelevant && catalogUnavailable) && (
               <View style={styles.empty}>
                 <Ionicons name="search-outline" size={34} color="#999" />
                 <Text style={styles.emptyTitle}>
@@ -344,6 +362,8 @@ const styles = StyleSheet.create({
   resultRow: { flexDirection: "row", alignItems: "center", gap: 13, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#eee" },
   resultTitle: { color: "#111", fontWeight: "700", fontSize: 15 },
   resultSubtitle: { color: "#777", fontSize: 12, marginTop: 3 },
+  catalogNotice: { alignItems: "center", padding: 16, marginTop: 22, backgroundColor: "#f7f7f5", borderRadius: 12 },
+  catalogNoticeTitle: { color: "#111", fontWeight: "700", fontSize: 16, textAlign: "center" },
   loader: { marginTop: 18 },
   empty: { alignItems: "center", paddingVertical: 70, paddingHorizontal: 20 },
   emptyTitle: { color: "#111", fontSize: 19, fontWeight: "700", marginTop: 14, textAlign: "center" },

@@ -46,6 +46,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
     reportWrites: 0, reportEvents: 0,
+    failCatalog: false, catalogReads: 0,
     followingSeller: false, followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
@@ -116,6 +117,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         return true;
       }
       case "GET /rest/v1/products": {
+        state.catalogReads++;
+        if (state.failCatalog) {
+          sendJson(response, 503, { message: "Synthetic catalog outage" });
+          return true;
+        }
         const products = [{
           id: productId,
           title: savedCollection ? "Café Trail Pack" : fixtureTitle,

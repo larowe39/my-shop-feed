@@ -38,6 +38,7 @@ const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
+const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
@@ -103,6 +104,8 @@ test(savedActionsSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
+  : searchRecoverySmoke
+  ? "Search explains a catalog outage and retries without losing the query"
   : listingMobileSmoke
   ? "listing actions remain reachable on short screens and detail links have a way home"
   : combinedPhotoSmoke
@@ -273,6 +276,32 @@ test(savedActionsSmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    if (searchRecoverySmoke) {
+      state.failCatalog = true;
+      await page.goto(origin + "/search");
+      const unavailable = page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." });
+      await unavailable.waitFor();
+      await visibleText("EXPLORE").waitFor({ state: "hidden" });
+      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await search.fill("jewelry");
+      await page.getByRole("button", { name: "Filter results to categories", exact: true }).click();
+      await visibleText("Accessories").waitFor();
+      await unavailable.waitFor({ state: "hidden" });
+
+      await search.fill("Fixture Trail Pack");
+      await page.getByRole("button", { name: "Filter results to products", exact: true }).click();
+      await unavailable.waitFor();
+      assert.equal(await visibleText("No products match “fixture trail pack”").count(), 0);
+      state.failCatalog = false;
+      const readsBeforeRetry = state.catalogReads;
+      await page.getByRole("button", { name: "Retry product search", exact: true }).click();
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      await unavailable.waitFor({ state: "hidden" });
+      assert.equal(await search.inputValue(), "Fixture Trail Pack");
+      assert.ok(state.catalogReads > readsBeforeRetry);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (listingMobileSmoke) {
       await page.setViewportSize({ width: 320, height: 320 });
       const save = page.getByRole("button", { name: "Save product", exact: true });
