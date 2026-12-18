@@ -77,7 +77,7 @@ function exportWeb(dir, origin, tempRoot) {
 
 test(privatePhotoSmoke
   ? "real web app: owner-only staging photo shows, revoked reload is denied, and no public photo URL is used"
-  : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, publish and edit with retry, and verify the deletion gate", {
+  : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, follow or unfollow, publish and edit with retry, and verify the deletion gate", {
   timeout: 180_000,
 }, async (testContext) => {
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
@@ -326,6 +326,70 @@ test(privatePhotoSmoke
     await page.goto(`${origin}/profile`);
     await listing.waitFor();
     assert.equal(state.saveWrites, 1, "blocking and unblocking must not change saved records");
+
+    // Normal buyer action: follow from the seller page, then use the Following tab.
+    const followingFeed = page.getByLabel("Following feed", { exact: true });
+    const sellerUrl = `${origin}/seller/${sellerId}`;
+    const emptyFollowing = visibleText("You're not following anyone yet");
+    const follow = visibleText("Follow");
+    // The stat also says “Following”; its separate role is used for counts below.
+    const unfollow = visibleText("Following").last();
+    const followers = (count) => page.getByRole("button", { name: `View ${count} followers`, exact: true });
+    const toggleFollow = async (control, method, status) => {
+      const [reply] = await Promise.all([
+        page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return url.origin === origin && url.pathname === "/rest/v1/user_follows" &&
+            response.request().method() === method;
+        }),
+        control.click(),
+      ]);
+      assert.equal(reply.status(), status);
+    };
+
+    await page.goto(origin);
+    await followingFeed.click();
+    await emptyFollowing.waitFor();
+    await page.goto(sellerUrl);
+    await follow.waitFor();
+    await followers(0).waitFor();
+    await toggleFollow(follow, "POST", 503);
+    await follow.waitFor();
+    await followers(0).waitFor();
+    assert.equal(state.followAttempts, 1);
+    assert.equal(state.followWrites, 0);
+
+    await toggleFollow(follow, "POST", 201);
+    await followers(1).waitFor();
+    await unfollow.waitFor();
+    assert.equal(state.followAttempts, 2);
+    assert.equal(state.followWrites, 1);
+    const readsBeforeFollowingHome = state.followReads;
+    await page.goto(origin);
+    await followingFeed.click();
+    await visibleText(fixtureTitle).waitFor();
+    await visibleText(otherFixtureTitle).waitFor({ state: "hidden" });
+    assert.ok(state.followReads > readsBeforeFollowingHome);
+
+    const readsBeforeFollowingReload = state.followReads;
+    await page.reload();
+    await followingFeed.click();
+    await visibleText(fixtureTitle).waitFor();
+    await visibleText(otherFixtureTitle).waitFor({ state: "hidden" });
+    assert.ok(state.followReads > readsBeforeFollowingReload);
+    assert.equal(state.signIns, 1, "follow state should reload without requiring sign-in again");
+
+    await page.goto(sellerUrl);
+    await followers(1).waitFor();
+    await toggleFollow(unfollow, "DELETE", 204);
+    await follow.waitFor();
+    await followers(0).waitFor();
+    assert.equal(state.unfollowWrites, 1);
+    await page.goto(origin);
+    await followingFeed.click();
+    await emptyFollowing.waitFor();
+    await visibleText(fixtureTitle).waitFor({ state: "hidden" });
+    assert.equal(state.saveWrites, 1, "following and unfollowing must not alter saves");
 
     await exerciseSellerListing({ page, origin });
     await exerciseSellerEdit({ page, origin });

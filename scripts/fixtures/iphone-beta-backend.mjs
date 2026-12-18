@@ -45,6 +45,7 @@ export function makeBetaBackend({ privatePhoto } = {}) {
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
     reportWrites: 0, reportEvents: 0,
+    followingSeller: false, followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
   };
@@ -175,8 +176,40 @@ export function makeBetaBackend({ privatePhoto } = {}) {
         state.unblockWrites++;
         response.writeHead(204).end();
         return true;
-      case "HEAD /rest/v1/user_follows":
-        response.writeHead(200, { "Content-Range": "*/0" }).end();
+      case "HEAD /rest/v1/user_follows": {
+        const followsTarget = url.searchParams.get("following_id") === `eq.${sellerId}`;
+        const followsFromViewer = url.searchParams.get("follower_id") === `eq.${userId}`;
+        const count = state.followingSeller && (followsTarget || followsFromViewer) ? 1 : 0;
+        response.writeHead(200, { "Content-Range": `*/${count}` }).end();
+        return true;
+      }
+      case "GET /rest/v1/user_follows":
+        expectSignedIn(request);
+        assert.equal(url.searchParams.get("follower_id"), `eq.${userId}`);
+        state.followReads++;
+        sendJson(response, 200, state.followingSeller ? [{ following_id: sellerId }] : []);
+        return true;
+      case "POST /rest/v1/user_follows":
+        expectSignedIn(request);
+        assert.deepEqual(await readJson(request), { follower_id: userId, following_id: sellerId });
+        assert.equal(state.followingSeller, false);
+        state.followAttempts++;
+        if (state.followAttempts === 1) {
+          sendJson(response, 503, { code: "fixture_follow_unavailable", message: "Try again." });
+          return true;
+        }
+        state.followingSeller = true;
+        state.followWrites++;
+        response.writeHead(201).end();
+        return true;
+      case "DELETE /rest/v1/user_follows":
+        expectSignedIn(request);
+        assert.equal(url.searchParams.get("follower_id"), `eq.${userId}`);
+        assert.equal(url.searchParams.get("following_id"), `eq.${sellerId}`);
+        assert.equal(state.followingSeller, true);
+        state.followingSeller = false;
+        state.unfollowWrites++;
+        response.writeHead(204).end();
         return true;
       case "GET /rest/v1/product_saves":
         expectSignedIn(request);
@@ -226,7 +259,6 @@ export function makeBetaBackend({ privatePhoto } = {}) {
         return true;
       case "GET /rest/v1/user_taste_onboarding":
       case "GET /rest/v1/product_likes":
-      case "GET /rest/v1/user_follows":
       case "GET /rest/v1/user_taste_affinities":
         expectSignedIn(request);
         sendJson(response, 200, []);
