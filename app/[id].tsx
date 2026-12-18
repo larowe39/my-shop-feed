@@ -13,6 +13,7 @@ import {
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
 import { trackEvent } from "../lib/analytics";
+import { resolveStoreLink } from "../lib/storeLink";
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
 import { ReportProductModal } from "../components/ReportProductModal";
 
@@ -67,6 +68,7 @@ export default function ProductDetailsScreen() {
     );
   }
 
+  const storeLink = resolveStoreLink(product.url);
   const liked = likedIds.includes(product.id);
   const saved = savedIds.includes(product.id);
   const isOwner = String(product.user_id ?? "") === String(user?.id ?? "");
@@ -146,10 +148,11 @@ export default function ProductDetailsScreen() {
 
         <View style={styles.row}>
           <Pressable
-            style={[styles.btn, !product.url && styles.btnDisabled]}
-            disabled={!product.url}
-            onPress={() => {
-              if (!product.url) return;
+            style={[styles.btn, !storeLink && styles.btnDisabled]}
+            disabled={!storeLink}
+            accessibilityRole="button"
+            onPress={async () => {
+              if (!storeLink) return;
               trackEvent({
                 eventType: "shop_click",
                 productId: product.id,
@@ -157,11 +160,15 @@ export default function ProductDetailsScreen() {
                 category: product.category ?? null,
                 metadata: { source: "product_detail" },
               });
-              Linking.openURL(product.url);
+              try {
+                await Linking.openURL(storeLink.href);
+              } catch {
+                Alert.alert("Link error", "Unable to open this store link.");
+              }
             }}
           >
             <Text style={styles.btnText}>
-              {product.url ? "Open Link" : "No Link"}
+              {storeLink ? "Open Link" : "No Link"}
             </Text>
           </Pressable>
 

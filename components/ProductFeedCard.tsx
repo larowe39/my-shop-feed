@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import type { Product, SellerProfile } from "../hooks/ProductsContext";
 import { trackEvent } from "../lib/analytics";
+import { resolveStoreLink } from "../lib/storeLink";
 import { ModeratedProductImage } from "./ModeratedProductImage";
 
 export type ProductFeedCardProps = {
@@ -36,16 +37,6 @@ export function safeImageUri(uri?: string | null): string | null {
   }
 }
 
-function formatUrlDomain(url: string): string {
-  try {
-    const formatted = url.startsWith("http://") || url.startsWith("https://") ? url : `https://${url}`;
-    const parsed = new URL(formatted);
-    return parsed.hostname.replace(/^www\./, "");
-  } catch {
-    return "store";
-  }
-}
-
 export function ProductFeedCard({
   product,
   sellerProfile,
@@ -63,11 +54,11 @@ export function ProductFeedCard({
   const rawImageUri = safeImageUri(product.image_url);
   const sellerName = sellerProfile?.display_name?.trim() || product.brand || "Seller";
   const sellerAvatarUri = safeImageUri(sellerProfile?.avatar_url);
-  const rawUrl = (product.url ?? "").trim();
+  const storeLink = resolveStoreLink(product.url);
   const canOpenSeller = Boolean(product.user_id && onSellerPress);
 
   const handleOpenLink = async () => {
-    if (!rawUrl) return;
+    if (!storeLink) return;
     trackEvent({
       eventType: "shop_click",
       productId: product.id,
@@ -76,20 +67,13 @@ export function ProductFeedCard({
       metadata: { source: "feed" },
     });
     try {
-      const targetUrl = rawUrl.startsWith("http://") || rawUrl.startsWith("https://") ? rawUrl : `https://${rawUrl}`;
-      const ok = await Linking.canOpenURL(targetUrl);
-      if (ok) {
-        await Linking.openURL(targetUrl);
-      } else {
-        Alert.alert("Link error", "Cannot open the provided product link.");
-      }
-    } catch (err) {
-      console.log("Failed to open product URL:", err);
-      Alert.alert("Link error", "Unable to open this link.");
+      await Linking.openURL(storeLink.href);
+    } catch {
+      Alert.alert("Link error", "Unable to open this store link.");
     }
   };
 
-  const domainLabel = rawUrl ? formatUrlDomain(rawUrl) : "";
+  const domainLabel = storeLink?.hostname.replace(/^www\./, "") ?? "";
 
   return (
     <View style={styles.card}>
@@ -195,7 +179,7 @@ export function ProductFeedCard({
             />
           </Pressable>
 
-          {!!rawUrl && (
+          {storeLink && (
             <Pressable
               style={styles.actionBtn}
               hitSlop={8}
@@ -208,7 +192,7 @@ export function ProductFeedCard({
           )}
         </View>
 
-        {!!rawUrl && (
+        {storeLink && (
           <Pressable
             style={styles.shopPill}
             onPress={handleOpenLink}
@@ -252,7 +236,7 @@ export function ProductFeedCard({
           </View>
         </Pressable>
 
-        {!!rawUrl && (
+        {storeLink && (
           <Pressable
             style={styles.externalLinkButton}
             onPress={handleOpenLink}

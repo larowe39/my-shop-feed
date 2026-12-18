@@ -1,5 +1,6 @@
 // hooks/AuthContext.tsx
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { AppState, Platform, type AppStateStatus } from "react-native";
 import { supabase } from "../lib/supabase";
 import type { Session, User } from "@supabase/supabase-js";
 
@@ -35,17 +36,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // load existing session
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session ?? null);
-      setLoading(false);
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    // INITIAL_SESSION runs after the client restores its stored session.
+    // Keep state updates in one subscription so startup can't overwrite a
+    // newer sign-in or sign-out with an earlier getSession response.
+    const { data: sub } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession ?? null);
+      if (event === "INITIAL_SESSION") setLoading(false);
     });
 
     return () => sub.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+
+    // Supabase handles browser visibility itself. On native, refresh while
+    // foregrounded and stop the refresh timer when the app goes into background.
+    const updateRefresh = (state: AppStateStatus | null) => {
+      const refresh =
+        state === "active" ? supabase.auth.startAutoRefresh() : supabase.auth.stopAutoRefresh();
+      refresh.catch(() => console.warn("Could not update native auth refresh."));
+    };
+    const subscription = AppState.addEventListener("change", updateRefresh);
+    updateRefresh(AppState.currentState);
+    return () => {
+      subscription.remove();
+      updateRefresh(null);
+    };
   }, []);
 
   useEffect(() => {
