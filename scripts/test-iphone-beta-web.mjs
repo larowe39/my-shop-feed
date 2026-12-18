@@ -22,7 +22,8 @@ import {
 } from "./fixtures/iphone-beta-backend.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/sign-in", "/search", `/${productId}`, `/seller/${sellerId}`]);
+const routes = new Set(["/", "/profile", "/sign-in", "/search", "/delete-account", `/${productId}`, `/seller/${sellerId}`]);
+const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
   ".html": "text/html",
@@ -51,6 +52,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+      ...(exerciseAccountDeletion ? { EXPO_PUBLIC_ENABLE_ACCOUNT_DELETION: "1" } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -64,7 +66,7 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test("real web app: sign in, browse, save, reload, open a store, report, and block or unblock a seller", {
+test("real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, and verify the deletion gate", {
   timeout: 180_000,
 }, async (testContext) => {
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
@@ -255,6 +257,62 @@ test("real web app: sign in, browse, save, reload, open a store, report, and blo
     await page.goto(`${origin}/profile`);
     await listing.waitFor();
     assert.equal(state.saveWrites, 1, "blocking and unblocking must not change saved records");
+
+    const deleteLink = page.getByRole("button", { name: "Delete account", exact: true });
+    const destructive = page.getByRole("button", { name: "Permanently delete my account", exact: true });
+    if (!exerciseAccountDeletion) {
+      assert.equal(await deleteLink.count(), 0);
+      await page.goto(`${origin}/delete-account`);
+      await visibleText("Account deletion isn’t available in this build.").waitFor();
+      assert.equal(await destructive.count(), 0);
+      assert.equal(state.deletionAttempts, 0);
+      assert.equal(state.localSignOuts, 0);
+    } else {
+      const phrase = page.getByPlaceholder("DELETE", { exact: true });
+      const passwordInput = page.getByPlaceholder("Account password", { exact: true });
+      await deleteLink.click();
+      await visibleText("This permanently deletes your PENCHANT account. You can’t undo it.").waitFor();
+      assert.equal(await destructive.isDisabled(), true);
+      await passwordInput.fill(testerPassword);
+      await phrase.fill("delete");
+      assert.equal(await destructive.isDisabled(), true, "the explicit confirmation must match");
+      await page.getByRole("button", { name: "Cancel", exact: true }).click();
+      await deleteLink.waitFor();
+      assert.equal(state.deletionAttempts, 0);
+
+      await deleteLink.click();
+      assert.equal(await phrase.inputValue(), "", "canceled confirmation must be cleared");
+      assert.equal(await passwordInput.inputValue(), "", "canceled password must be cleared");
+      await phrase.fill("DELETE");
+      await passwordInput.fill("offline-wrong-password");
+      await destructive.click();
+      await visibleText("Couldn’t verify your password. Check it and try again.").waitFor();
+      assert.equal(state.invalidPasswords, 1);
+      assert.equal(state.deletionAttempts, 0, "failed reauth must not send a deletion request");
+      assert.equal(await passwordInput.inputValue(), "");
+      await passwordInput.fill(testerPassword);
+      await destructive.click();
+      await visibleText("Deletion not confirmed").waitFor();
+      assert.equal(state.deletionAttempts, 1);
+      assert.equal(state.localSignOuts, 0);
+      assert.equal(await destructive.count(), 0, "do not offer a retry after an unconfirmed response");
+
+      // The user deliberately opens the form again and re-confirms.
+      await page.getByRole("button", { name: "Back to profile", exact: true }).click();
+      await deleteLink.click();
+      await phrase.fill("DELETE");
+      await passwordInput.fill(testerPassword);
+      await destructive.click();
+      await visibleText("Account deleted").waitFor();
+      assert.equal(state.signIns, 3);
+      assert.equal(state.deletionAttempts, 2);
+      assert.equal(state.accountDeleted, true);
+      assert.equal(state.localSignOuts, 1);
+      await page.getByRole("button", { name: "Done", exact: true }).click();
+      await visibleText("You’re not signed in.").waitFor();
+      await page.reload();
+      await visibleText("You’re not signed in.").waitFor();
+    }
     assert.deepEqual(failures, [], "fixture/browser failures or unexpected network activity");
   } catch (error) {
     if (failures.length) testContext.diagnostic(`Fixture/browser failures: ${failures.join(", ")}`);

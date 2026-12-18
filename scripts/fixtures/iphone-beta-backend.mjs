@@ -37,12 +37,17 @@ const sendJson = (response, status, body) => {
 const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
   JSON.stringify({ sub: userId, role: "authenticated", exp: 4102444800 }),
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
+const reauthToken = accessToken + "-reauth";
+const expectSignedIn = (request) => {
+  assert.ok([`Bearer ${accessToken}`, `Bearer ${reauthToken}`].includes(request.headers.authorization));
+};
 
 export function makeBetaBackend() {
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
     reportWrites: 0, reportEvents: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
+    invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
   };
   async function handle(request, response, url) {
     const method = request.method;
@@ -52,10 +57,15 @@ export function makeBetaBackend() {
         assert.equal(url.searchParams.get("grant_type"), "password");
         const body = await readJson(request);
         assert.equal(body.email, testerEmail);
+        if (body.password === "offline-wrong-password") {
+          state.invalidPasswords++;
+          sendJson(response, 400, { error_code: "invalid_credentials", msg: "Invalid login credentials" });
+          return true;
+        }
         assert.equal(body.password, testerPassword);
         state.signIns++;
         sendJson(response, 200, {
-          access_token: accessToken,
+          access_token: state.signIns === 1 ? accessToken : reauthToken,
           token_type: "bearer",
           refresh_token: "offline-fixture-refresh-token",
           expires_in: 3600,
@@ -64,9 +74,28 @@ export function makeBetaBackend() {
         return true;
       }
       case "POST /auth/v1/logout":
-        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        expectSignedIn(request);
+        if (state.accountDeleted) {
+          assert.equal(url.searchParams.get("scope"), "local");
+          state.localSignOuts++;
+          sendJson(response, 404, { error_code: "user_not_found", msg: "Account is gone." });
+          return true;
+        }
         response.writeHead(204).end();
         return true;
+      case "POST /functions/v1/delete-account": {
+        assert.equal(request.headers.authorization, `Bearer ${reauthToken}`);
+        assert.deepEqual(await readJson(request), { confirmation: "DELETE" });
+        state.deletionAttempts++;
+        assert.equal(state.signIns, 1 + state.deletionAttempts, "each deletion request needs fresh sign-in");
+        if (state.deletionAttempts === 1) {
+          sendJson(response, 503, { error: "fixture temporarily unavailable" });
+          return true;
+        }
+        state.accountDeleted = true;
+        sendJson(response, 200, { deleted: true });
+        return true;
+      }
       case "GET /rest/v1/products": {
         const products = [{
           id: productId,
@@ -110,7 +139,7 @@ export function makeBetaBackend() {
         return true;
       }
       case "GET /rest/v1/seller_blocks":
-        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        expectSignedIn(request);
         assert.equal(url.searchParams.get("viewer_id"), `eq.${userId}`);
         state.blockReads++;
         if (state.failBlockReads) {
@@ -120,14 +149,14 @@ export function makeBetaBackend() {
         }
         return true;
       case "POST /rest/v1/seller_blocks":
-        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        expectSignedIn(request);
         assert.deepEqual(await readJson(request), { viewer_id: userId, seller_id: sellerId });
         state.blocked = true;
         state.blockWrites++;
         response.writeHead(201).end();
         return true;
       case "DELETE /rest/v1/seller_blocks":
-        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        expectSignedIn(request);
         assert.equal(url.searchParams.get("viewer_id"), `eq.${userId}`);
         assert.equal(url.searchParams.get("seller_id"), `eq.${sellerId}`);
         state.blocked = false;
@@ -138,13 +167,13 @@ export function makeBetaBackend() {
         response.writeHead(200, { "Content-Range": "*/0" }).end();
         return true;
       case "GET /rest/v1/product_saves":
-        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        expectSignedIn(request);
         assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
         state.savedReads++;
         sendJson(response, 200, state.saved ? [{ product_id: productId }] : []);
         return true;
       case "POST /rest/v1/product_saves": {
-        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        expectSignedIn(request);
         const body = await readJson(request);
         assert.deepEqual(body, { user_id: userId, product_id: productId });
         state.saveWrites++;
@@ -153,7 +182,7 @@ export function makeBetaBackend() {
         return true;
       }
       case "POST /rest/v1/product_reports": {
-        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        expectSignedIn(request);
         const body = await readJson(request);
         assert.deepEqual(body, {
           product_id: productId,
@@ -166,7 +195,7 @@ export function makeBetaBackend() {
         return true;
       }
       case "POST /rest/v1/user_events": {
-        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        expectSignedIn(request);
         const event = await readJson(request);
         if (event.event_type === "shop_click") {
           assert.equal(event.product_id, productId);
@@ -180,14 +209,14 @@ export function makeBetaBackend() {
         return true;
       }
       case "POST /rest/v1/user_profiles":
-        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        expectSignedIn(request);
         response.writeHead(201).end();
         return true;
       case "GET /rest/v1/user_taste_onboarding":
       case "GET /rest/v1/product_likes":
       case "GET /rest/v1/user_follows":
       case "GET /rest/v1/user_taste_affinities":
-        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        expectSignedIn(request);
         sendJson(response, 200, []);
         return true;
       case "GET /fixture-store/item":

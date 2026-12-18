@@ -1,3 +1,4 @@
+import { accountDeletionEnabled } from "../../lib/accountDeletion";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 // app/(tabs)/profile.tsx
@@ -155,6 +156,16 @@ export default function ProfileScreen() {
             <Text style={styles.signOutActionText}>Sign Out</Text>
           </TouchableOpacity>
         </View>
+
+        {accountDeletionEnabled && (
+          <TouchableOpacity
+            style={[styles.actionButton, styles.signOutActionBtn]}
+            accessibilityRole="button"
+            onPress={() => router.push("/delete-account")}
+          >
+            <Text style={styles.signOutActionText}>Delete account</Text>
+          </TouchableOpacity>
+        )}
 
         <SellerListingStatus />
         {blocksStatus === "ready" && blockedSellerIds.size > 0 && (
