@@ -34,6 +34,7 @@ const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === 
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
+const savedCollectionSmoke = process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
@@ -91,7 +92,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(guestOnboardingReturnSmoke
+test(savedCollectionSmoke
+  ? "Saved searches only visible saved listings with accents and category filters"
+  : guestOnboardingReturnSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
@@ -114,7 +117,7 @@ test(guestOnboardingReturnSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke });
+  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -338,6 +341,44 @@ test(guestOnboardingReturnSmoke
     assert.equal(signInResponse.status(), 200);
     await page.waitForURL(`${origin}/`);
     await page.getByLabel("For You feed", { exact: true }).waitFor();
+    if (savedCollectionSmoke) {
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      await page.waitForURL(`${origin}/profile`);
+      const search = page.getByRole("textbox", { name: "Search saved products", exact: true });
+      const first = page.getByRole("button", { name: "Open Café Trail Pack", exact: true });
+      const second = page.getByRole("button", { name: "Open Fixture Reading Lamp", exact: true });
+      const unsaved = page.getByRole("button", { name: "Open Unsaved Trail Pack", exact: true });
+      await first.waitFor();
+      await second.waitFor();
+      assert.equal(await unsaved.count(), 0);
+      await search.fill("cafe trail");
+      await first.waitFor();
+      await second.waitFor({ state: "hidden" });
+      await visibleText("1 of 2").waitFor();
+      const home = page.getByRole("button", { name: "Saved category: Home", exact: true });
+      await home.click();
+      await visibleText("No matches in Saved").waitFor();
+      await page.getByRole("button", { name: "Clear saved search", exact: true }).click();
+      await second.waitFor();
+      await first.waitFor({ state: "hidden" });
+      await page.getByRole("button", { name: "Clear saved filters", exact: true }).click();
+      await first.waitFor();
+      await second.waitFor();
+
+      // In a new render after the seller is blocked, even an exact query
+      // cannot recover their saved card or expose its category.
+      state.blocked = true;
+      await page.reload();
+      await second.waitFor();
+      assert.equal(await page.getByRole("button", { name: "Saved category: Accessories", exact: true }).count(), 0);
+      await search.fill("cafe trail");
+      await visibleText("No matches in Saved").waitFor();
+      assert.equal(await first.count(), 0);
+      assert.equal(await unsaved.count(), 0);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     await visibleText(fixtureTitle).waitFor();
     const fixtureFeedCard = page.getByRole("button", {
       name: `View details for ${fixtureTitle}`, exact: true,

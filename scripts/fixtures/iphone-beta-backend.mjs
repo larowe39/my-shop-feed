@@ -39,7 +39,7 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const userId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -117,7 +117,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       case "GET /rest/v1/products": {
         const products = [{
           id: productId,
-          title: fixtureTitle,
+          title: savedCollection ? "Café Trail Pack" : fixtureTitle,
           brand: sellerName,
           price: "29.00",
           url: new URL(storePath, url.origin).href,
@@ -131,6 +131,16 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
           brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null) });
+        if (savedCollection) {
+          products[1].title = "Fixture Reading Lamp";
+          products[1].category = "Home";
+          products.push({
+            ...products[0],
+            id: "00000000-0000-4000-8000-000000000082",
+            title: "Unsaved Trail Pack",
+            brand: "Fixture Unsaved",
+          });
+        }
         if (searchBrowse) {
           const extra = [
             ["00000000-0000-4000-8000-000000000061", "Fixture Pocket Phone", "smartphones"],
@@ -264,7 +274,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         expectSignedIn(request);
         assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
         state.savedReads++;
-        sendJson(response, 200, state.saved ? [{ product_id: productId }] : []);
+        sendJson(response, 200, savedCollection ? [{ product_id: productId }, { product_id: otherProductId }] : state.saved ? [{ product_id: productId }] : []);
         return true;
       case "POST /rest/v1/product_saves": {
         expectSignedIn(request);
