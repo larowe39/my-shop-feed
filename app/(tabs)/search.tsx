@@ -28,6 +28,16 @@ import { sellerSearchRpc } from "../../lib/sellerSearchMode";
 import { supabase } from "../../lib/supabase";
 import { ProductGrid } from "../../components/ProductGrid";
 
+const RESULT_FILTERS = [
+  { id: "all", label: "All" },
+  { id: "products", label: "Products" },
+  { id: "sellers", label: "Sellers" },
+  { id: "brands", label: "Brands" },
+  { id: "categories", label: "Categories" },
+] as const;
+
+type ResultFilter = typeof RESULT_FILTERS[number]["id"];
+
 function imageUri(value?: string | null) {
   const trimmed = (value ?? "").trim();
   return trimmed ? encodeURI(trimmed) : null;
@@ -47,12 +57,12 @@ export default function SearchScreen() {
     viewerId,
   });
   const { canShowSeller, status: blocksStatus } = useSellerBlocks();
-  const { products, sellerProfiles, followingIds, toggleFollow, isFollowPending, likedIds, savedIds, affinityLookup } = useProducts();
+  const { products, sellerProfiles, followingIds, toggleFollow, isFollowPending, likedIds, savedIds, affinityLookup, loading: productsLoading } = useProducts();
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
-  const [sellers, setSellers] = useState<SellerProfile[]>([]);
+  const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
+  const [sellerResults, setSellerResults] = useState<{ query: string; matches: SellerProfile[] }>({ query: "", matches: [] });
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const [sellerLoading, setSellerLoading] = useState(false);
   const lastTrackedQuery = useRef("");
 
   useEffect(() => {
@@ -64,7 +74,7 @@ export default function SearchScreen() {
       const normalized = normalizeSearchQuery(input);
       if (!normalized) {
         setQuery("");
-        setSellers([]);
+        setSellerResults({ query: "", matches: [] });
         return;
       }
       setQuery(normalized);
@@ -116,7 +126,6 @@ export default function SearchScreen() {
     if (!query) return;
     const abort = new AbortController();
     const fetchSellers = async () => {
-      setSellerLoading(true);
       const safeQuery = query.replace(/[%,]/g, " ");
       const literal = supabase
         .from("user_profiles")
@@ -144,8 +153,7 @@ export default function SearchScreen() {
         }
       }
       const nextSellers = rankSearchSellers([...merged.values()], query).slice(0, 20);
-      setSellers(nextSellers);
-      setSellerLoading(false);
+      setSellerResults({ query, matches: nextSellers });
       if (lastTrackedQuery.current !== query) {
         lastTrackedQuery.current = query;
         trackEvent({
@@ -215,9 +223,26 @@ export default function SearchScreen() {
     );
   };
 
-  const visibleSellers = sellers.filter((seller) => canShowSeller(seller.user_id));
+  const sellerLoading = !!query && sellerResults.query !== query;
+  const visibleSellers = sellerLoading ? [] : sellerResults.matches.filter((seller) => canShowSeller(seller.user_id));
   const blockedListingsPending = blocksStatus === "loading" || blocksStatus === "error";
-  const hasResults = productResults.length + visibleSellers.length + brandResults.length + categoryResults.length > 0;
+  const counts: Record<ResultFilter, number> = {
+    all: productResults.length + visibleSellers.length + brandResults.length + categoryResults.length,
+    categories: categoryResults.length,
+    brands: brandResults.length,
+    sellers: visibleSellers.length,
+    products: productResults.length,
+  };
+  const shows = (type: Exclude<ResultFilter, "all">) => resultFilter === "all" || resultFilter === type;
+  const waitingForResults = (shows("sellers") && sellerLoading) ||
+    ((shows("products") || shows("brands")) && productsLoading);
+  const updateInput = (value: string) => {
+    setInput(value);
+    if (!normalizeSearchQuery(value)) {
+      setQuery("");
+      setResultFilter("all");
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -226,8 +251,8 @@ export default function SearchScreen() {
         <Text style={styles.title}>SEARCH & DISCOVER</Text>
         <View style={styles.searchBox}>
           <Ionicons name="search-outline" size={20} color="#777" />
-          <TextInput value={input} onChangeText={setInput} onSubmitEditing={submitSearch} returnKeyType="search" placeholder="Products, brands, sellers, categories" placeholderTextColor="#929292" style={styles.input} />
-          {!!input && <Pressable onPress={() => setInput("")} accessibilityLabel="Clear search"><Ionicons name="close-circle" size={18} color="#777" /></Pressable>}
+          <TextInput value={input} onChangeText={updateInput} onSubmitEditing={submitSearch} returnKeyType="search" placeholder="Products, brands, sellers, categories" placeholderTextColor="#929292" style={styles.input} />
+          {!!input && <Pressable onPress={() => updateInput("")} accessibilityRole="button" accessibilityLabel="Clear search"><Ionicons name="close-circle" size={18} color="#777" /></Pressable>}
         </View>
 
         <SellerListingStatus />
@@ -241,12 +266,40 @@ export default function SearchScreen() {
           </>
         ) : (
           <>
-            {!!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
-            {!!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
-            {!!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text>{visibleSellers.map(renderSeller)}</View>}
-            {sellerLoading && <ActivityIndicator color="#111" style={styles.loader} />}
-            {!!productResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>PRODUCTS</Text><ProductGrid products={productResults} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search", query } })} emptyTitle="No products" emptyDescription="" /></View>}
-            {!hasResults && !sellerLoading && !blockedListingsPending && <View style={styles.empty}><Ionicons name="search-outline" size={34} color="#999" /><Text style={styles.emptyTitle}>No results for “{query}”</Text><Text style={styles.emptyText}>Try a broader term, or explore categories and popular products.</Text><Pressable style={styles.emptyButton} onPress={() => setInput("")}><Text style={styles.emptyButtonText}>Explore</Text></Pressable></View>}
+            <View style={styles.resultFilters}>
+              {RESULT_FILTERS.map(({ id, label }) => {
+                const checked = resultFilter === id;
+                return (
+                  <Pressable key={id} accessibilityRole="button" accessibilityLabel={id === "all" ? "All result types" : `Filter results to ${label.toLowerCase()}`}
+                    accessibilityState={{ selected: checked }} onPress={() => setResultFilter(id)}
+                    style={[styles.resultFilter, checked && styles.resultFilterActive]}>
+                    <Text style={[styles.chipText, checked && styles.resultFilterTextActive]}>{label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
+            {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
+            {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text>{visibleSellers.map(renderSeller)}</View>}
+            {waitingForResults && <ActivityIndicator color="#111" style={styles.loader} />}
+            {shows("products") && !!productResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>PRODUCTS</Text><ProductGrid products={productResults} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search", query } })} emptyTitle="No products" emptyDescription="" /></View>}
+            {counts[resultFilter] === 0 && !waitingForResults && !blockedListingsPending && (
+              <View style={styles.empty}>
+                <Ionicons name="search-outline" size={34} color="#999" />
+                <Text style={styles.emptyTitle}>
+                  {resultFilter === "all" ? `No results for “${query}”` : `No ${resultFilter} match “${query}”`}
+                </Text>
+                <Text style={styles.emptyText}>
+                  {resultFilter === "all"
+                    ? "Try a broader term, or explore categories and popular products."
+                    : "Check other result types or try a broader search."}
+                </Text>
+                <Pressable accessibilityRole="button" style={styles.emptyButton}
+                  onPress={() => resultFilter === "all" ? updateInput("") : setResultFilter("all")}>
+                  <Text style={styles.emptyButtonText}>{resultFilter === "all" ? "Explore" : "Show all results"}</Text>
+                </Pressable>
+              </View>
+            )}
           </>
         )}
       </ScrollView>
@@ -273,6 +326,10 @@ const styles = StyleSheet.create({
   chip: { borderWidth: 1, borderColor: "#ddd", paddingHorizontal: 13, paddingVertical: 10, borderRadius: 20 },
   categoryChip: { backgroundColor: "#f1f1ef", paddingHorizontal: 13, paddingVertical: 10, borderRadius: 20 },
   chipText: { color: "#222", fontSize: 13, fontWeight: "600" },
+  resultFilters: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 },
+  resultFilter: { minHeight: 44, paddingHorizontal: 13, justifyContent: "center", borderRadius: 22, borderWidth: 1, borderColor: "#ddd" },
+  resultFilterActive: { backgroundColor: "#111", borderColor: "#111" },
+  resultFilterTextActive: { color: "#fff" },
   sellerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 10 },
   sellerIdentity: { flex: 1, flexDirection: "row", alignItems: "center", gap: 11 },
   avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#eee" },

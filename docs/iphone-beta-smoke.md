@@ -42,7 +42,8 @@ PENCHANT_SMOKE_SEARCH_BROWSE=1 npm run beta:smoke:web
 
 The search run uses isolated sample listings and local stand-ins for category
 photos. It checks case and spacing, product ranking, brand and seller results,
-no-results and clear behavior, category discovery by keyword, and combined
+no-results and clear behavior, result-type filters and returning to All,
+category discovery by keyword, and combined
 brand and text filters. It also checks that named departments do not match
 partial words (for example, "car" in "carpet"), and that View All includes
 uncategorized listings. Latin accents fold in product search, and a one-edit
