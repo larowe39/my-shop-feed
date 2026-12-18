@@ -52,7 +52,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "beta:test-db": "node --test scripts/test-beta-db.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -90,6 +91,7 @@
     "saxes": "^6.0.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@types/react": "~19.1.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~10.0.0",
