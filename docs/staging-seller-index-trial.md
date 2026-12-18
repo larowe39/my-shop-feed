@@ -80,3 +80,28 @@ node scripts/staging/seller-search-app-acceptance.mjs
 node --test scripts/test-seller-search-mode.mjs scripts/test-staging-seller-index-trial-runner.mjs scripts/test-staging-seller-search-index-trial.mjs
 PENCHANT_SMOKE_SELLER_INDEX_TRIAL=1 npm run beta:smoke:web
 ```
+
+## Hosted trial completed 2026-12-18
+
+Enabled `pg_trgm` in PENCHANT Staging with approval and installed the
+temporary index and fixture-only RPC. The hosted API denied a guest
+(HTTP 401) and the separate signed-in synthetic seller (HTTP 403).
+Both isolated Expo web builds returned HTTP 200 for plain and accented
+spelling, yielded identical ordered seller IDs, and rendered the same
+synthetic seller.
+
+| Typing to visible seller | Current | Indexed trial |
+| --- | ---: | ---: |
+| Timed samples | 6 | 6 |
+| Median | 513 ms | 481 ms |
+| Slowest | 572 ms | 544 ms |
+
+The 32 ms median difference is not a rollout or load-test result: the
+two builds were run sequentially, the catalog was tiny (three profiles
+remained after cleanup), and both paths include typing debounce, network,
+and the existing literal/bio lookup. A larger disposable benchmark
+remains the evidence for potential selective lookup gains.
+
+Verified cleanup: removed both disposable accounts and the test profile,
+removed the trial RPC and index, retained `pg_trgm` and the active staging
+lookup. Production and native iPhone behavior were not tested or changed.
