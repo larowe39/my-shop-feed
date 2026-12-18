@@ -1,3 +1,5 @@
+import { SellerListingStatus } from "../../components/SellerListingStatus";
+import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 // app/(tabs)/profile.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -37,7 +39,8 @@ function safeImageUri(uri?: string | null) {
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
-  const { products, savedIds, loading: productsLoading, error, reactionError } = useProducts();
+  const { products, sellerProfiles, savedIds, loading: productsLoading, error, reactionError } = useProducts();
+  const { blockedSellerIds, status: blocksStatus } = useSellerBlocks();
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
   const fetchProfile = useCallback(async () => {
@@ -153,6 +156,27 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
+        <SellerListingStatus />
+        {blocksStatus === "ready" && blockedSellerIds.size > 0 && (
+          <View>
+            <Text style={styles.savedTitle}>Blocked sellers</Text>
+            {[...blockedSellerIds].map((sellerId) => {
+              const name = sellerProfiles[sellerId]?.display_name || `Seller • ${sellerId.slice(-6)}`;
+              return (
+                <TouchableOpacity
+                  key={sellerId}
+                  style={styles.actionButton}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Manage block for ${name}`}
+                  onPress={() => router.push(`/seller/${encodeURIComponent(sellerId)}`)}
+                >
+                  <Text style={styles.actionButtonText}>{name}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
+
         {/* Saved Section */}
         <View style={styles.savedHeader}>
           <Text style={styles.savedTitle}>Saved</Text>
@@ -162,12 +186,12 @@ export default function ProfileScreen() {
         {!!reactionError && <Text style={styles.errorText}>{reactionError}</Text>}
         {!!error && <Text style={styles.errorText}>{error}</Text>}
 
-        {productsLoading ? (
+        {productsLoading || blocksStatus === "loading" ? (
           <View style={styles.loadingBox}>
             <ActivityIndicator size="small" color="#111" />
             <Text style={styles.muted}>Loading saved products…</Text>
           </View>
-        ) : (
+        ) : blocksStatus === "error" && savedProducts.length === 0 ? null : (
           <ProductGrid
             products={savedProducts}
             onPressProduct={(product) => {

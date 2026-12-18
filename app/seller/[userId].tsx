@@ -14,6 +14,8 @@ import {
   View,
 } from "react-native";
 import { ProductGrid } from "../../components/ProductGrid";
+import { SellerListingStatus } from "../../components/SellerListingStatus";
+import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { useAuth } from "../../hooks/AuthContext";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
@@ -40,6 +42,7 @@ export default function SellerProfileScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { followingIds, toggleFollow, isFollowPending } = useProducts();
+  const { status, blockedSellerIds, pendingSellerId, canShowSeller, setSellerBlocked } = useSellerBlocks();
   const { userId } = useLocalSearchParams<{ userId?: string | string[] }>();
   const sellerId = useMemo(() => {
     const raw = Array.isArray(userId) ? userId[0] : userId;
@@ -53,6 +56,7 @@ export default function SellerProfileScreen() {
   const [products, setProducts] = useState<Product[]>([]);
   const [followerCount, setFollowerCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
+  const [blockError, setBlockError] = useState<string | null>(null);
 
   const isFollowing = useMemo(() => {
     return Boolean(sellerId && followingIds.includes(sellerId));
@@ -61,6 +65,19 @@ export default function SellerProfileScreen() {
   const followPending = isFollowPending(sellerId);
 
   const isOwnProfile = Boolean(user?.id && sellerId && user.id === sellerId);
+  const isBlocked = blockedSellerIds.has(sellerId);
+  const showListings = canShowSeller(sellerId);
+  const visibleProducts = showListings
+    ? products.filter((product) => product.user_id === sellerId && canShowSeller(product.user_id))
+    : [];
+
+  const toggleBlock = async () => {
+    setBlockError(null);
+    const result = await setSellerBlocked(sellerId, !isBlocked);
+    if (result === "error") {
+      setBlockError(isBlocked ? "Couldn’t unblock this seller. Try again." : "Couldn’t block this seller. Try again.");
+    }
+  };
 
   const loadSeller = useCallback(
     async (isPullToRefresh = false) => {
@@ -245,7 +262,7 @@ export default function SellerProfileScreen() {
         {/* Horizontal Stats Row */}
         <View style={styles.statsCard}>
           <View style={styles.statItem}>
-            <Text style={styles.statNumber}>{products.length}</Text>
+            <Text style={styles.statNumber}>{visibleProducts.length}</Text>
             <Text style={styles.statLabel}>Products</Text>
           </View>
 
@@ -301,7 +318,7 @@ export default function SellerProfileScreen() {
             <Ionicons name="pencil-outline" size={16} color="#111" />
             <Text style={styles.editProfileButtonText}>Edit Profile</Text>
           </Pressable>
-        ) : (
+        ) : showListings ? (
           <Pressable
             style={[
               styles.followButton,
@@ -337,17 +354,35 @@ export default function SellerProfileScreen() {
               </>
             )}
           </Pressable>
+        ) : null}
+
+        <SellerListingStatus />
+        {!!user && !isOwnProfile && !!sellerId && status === "ready" && (
+          <View style={styles.blockActions}>
+            {isBlocked && <Text accessibilityLiveRegion="polite">Seller blocked. Their listings are hidden for you.</Text>}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: pendingSellerId != null, busy: pendingSellerId === sellerId }}
+              disabled={pendingSellerId != null}
+              style={[styles.editProfileButton, pendingSellerId != null && styles.buttonDisabled]}
+              onPress={toggleBlock}
+            >
+              <Text style={styles.editProfileButtonText}>{isBlocked ? "Unblock seller" : "Block seller"}</Text>
+            </Pressable>
+            {!!blockError && <Text accessibilityRole="alert" style={styles.errorText}>{blockError}</Text>}
+          </View>
         )}
 
         {/* Products Section Header */}
+        {showListings && <>
         <View style={styles.productsHeader}>
           <Text style={styles.productsTitle}>Products</Text>
-          <Text style={styles.productsCount}>{products.length}</Text>
+          <Text style={styles.productsCount}>{visibleProducts.length}</Text>
         </View>
 
         {/* 2-Column Product Grid */}
         <ProductGrid
-          products={products}
+          products={visibleProducts}
           onPressProduct={(product) => {
             trackEvent({
               eventType: "product_open",
@@ -370,12 +405,14 @@ export default function SellerProfileScreen() {
           emptyTitle="No products yet"
           emptyDescription="This seller hasn’t uploaded any products yet."
         />
+        </>}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  blockActions: { gap: 8 },
   container: {
     flex: 1,
     backgroundColor: "#fff",

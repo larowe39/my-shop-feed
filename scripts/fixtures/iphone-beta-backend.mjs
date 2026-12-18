@@ -5,8 +5,12 @@ export const testerPassword = "offline-fixture-only";
 export const fixtureTitle = "Fixture Trail Pack";
 export const fixtureReportDetails = "The listing has repeated text.";
 const userId = "00000000-0000-4000-8000-000000000001";
-const productId = "00000000-0000-4000-8000-000000000002";
-const sellerId = "00000000-0000-4000-8000-000000000003";
+export const productId = "00000000-0000-4000-8000-000000000002";
+export const sellerId = "00000000-0000-4000-8000-000000000003";
+export const otherFixtureTitle = "Fixture Trail Hat";
+const otherProductId = "00000000-0000-4000-8000-000000000004";
+const otherSellerId = "00000000-0000-4000-8000-000000000005";
+export const sellerName = "Fixture Outfitters";
 export const storePath = "/fixture-store/item?ref=penchant&campaign=smoke";
 
 const user = {
@@ -38,6 +42,7 @@ export function makeBetaBackend() {
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
     reportWrites: 0, reportEvents: 0,
+    blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
   };
   async function handle(request, response, url) {
     const method = request.method;
@@ -62,11 +67,11 @@ export function makeBetaBackend() {
         assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
         response.writeHead(204).end();
         return true;
-      case "GET /rest/v1/products":
-        sendJson(response, 200, [{
+      case "GET /rest/v1/products": {
+        const products = [{
           id: productId,
           title: fixtureTitle,
-          brand: "Fixture Outfitters",
+          brand: sellerName,
           price: "29.00",
           url: new URL(storePath, url.origin).href,
           category: "Bags",
@@ -76,8 +81,15 @@ export function makeBetaBackend() {
           catalog_product_id: null,
           catalog_variant_id: null,
           product_moderation: null,
-        }]);
+        }];
+        products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
+          brand: "Fixture Supply", user_id: otherSellerId });
+        const sellerFilter = url.searchParams.get("user_id");
+        sendJson(response, 200, sellerFilter
+          ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)
+          : products);
         return true;
+      }
       case "GET /rest/v1/user_profiles": {
         const profile = {
           user_id: userId,
@@ -86,11 +98,45 @@ export function makeBetaBackend() {
           bio: null,
           taste_onboarding_version: null,
         };
-        sendJson(response, 200,
-          url.searchParams.has("user_id") && url.searchParams.get("user_id") === `eq.${userId}`
-            ? [profile] : []);
+        const profiles = [
+          profile,
+          { ...profile, user_id: sellerId, display_name: sellerName },
+          { ...profile, user_id: otherSellerId, display_name: "Fixture Supply" },
+        ];
+        const filter = url.searchParams.get("user_id") ?? "";
+        const requestedIds = filter.startsWith("in.(") ? filter.slice(4, -1).split(",") : [];
+        sendJson(response, 200, profiles.filter((row) =>
+          filter === `eq.${row.user_id}` || requestedIds.includes(row.user_id)));
         return true;
       }
+      case "GET /rest/v1/seller_blocks":
+        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        assert.equal(url.searchParams.get("viewer_id"), `eq.${userId}`);
+        state.blockReads++;
+        if (state.failBlockReads) {
+          sendJson(response, 400, { code: "fixture_read_error", message: "Try again." });
+        } else {
+          sendJson(response, 200, state.blocked ? [{ seller_id: sellerId }] : []);
+        }
+        return true;
+      case "POST /rest/v1/seller_blocks":
+        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        assert.deepEqual(await readJson(request), { viewer_id: userId, seller_id: sellerId });
+        state.blocked = true;
+        state.blockWrites++;
+        response.writeHead(201).end();
+        return true;
+      case "DELETE /rest/v1/seller_blocks":
+        assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
+        assert.equal(url.searchParams.get("viewer_id"), `eq.${userId}`);
+        assert.equal(url.searchParams.get("seller_id"), `eq.${sellerId}`);
+        state.blocked = false;
+        state.unblockWrites++;
+        response.writeHead(204).end();
+        return true;
+      case "HEAD /rest/v1/user_follows":
+        response.writeHead(200, { "Content-Range": "*/0" }).end();
+        return true;
       case "GET /rest/v1/product_saves":
         assert.equal(request.headers.authorization, `Bearer ${accessToken}`);
         assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);

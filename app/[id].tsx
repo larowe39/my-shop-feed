@@ -16,11 +16,14 @@ import { trackEvent } from "../lib/analytics";
 import { resolveStoreLink } from "../lib/storeLink";
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
 import { ReportProductModal } from "../components/ReportProductModal";
+import { SellerListingStatus } from "../components/SellerListingStatus";
+import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 
 export default function ProductDetailsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const { status: blocksStatus } = useSellerBlocks();
   const {
     products,
     likedIds,
@@ -30,6 +33,7 @@ export default function ProductDetailsScreen() {
     toggleLike,
     toggleSave,
     reactionError,
+    loading: productsLoading,
   } = useProducts();
   const [reportVisible, setReportVisible] = React.useState(false);
 
@@ -60,7 +64,9 @@ export default function ProductDetailsScreen() {
   if (!product) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text style={styles.header}>Not found</Text>
+        {blocksStatus === "loading" || blocksStatus === "error" ? <SellerListingStatus /> : (
+          <Text style={styles.header}>{productsLoading ? "Loading product…" : "Product unavailable"}</Text>
+        )}
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
           <Text style={styles.backText}>Go back</Text>
         </Pressable>
@@ -105,6 +111,15 @@ export default function ProductDetailsScreen() {
 
       <View style={styles.content}>
         <Text style={styles.brand}>{product.brand}</Text>
+        {!!product.user_id && (
+          <Pressable
+            style={styles.backBtn}
+            accessibilityRole="button"
+            onPress={() => router.push(`/seller/${encodeURIComponent(String(product.user_id))}`)}
+          >
+            <Text style={styles.backText}>View seller profile</Text>
+          </Pressable>
+        )}
         <Text style={styles.title}>{product.title}</Text>
 
         {!!product.category && (

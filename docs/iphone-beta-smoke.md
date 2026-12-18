@@ -24,7 +24,9 @@ entry point with a temporary loopback Supabase URL, signs in with a fake account
 saves a fixture product, reloads Profile → Saved, follows its store link, and
 cancels then submits a product report. The fixture checks one report insert
 with the signed-in fixture user ID and a separate analytics event with only
-the reason, not the report details.
+the reason, not the report details. It also blocks and unblocks another seller,
+checks listing visibility across the app and after reload, retries a failed
+block-list read, and confirms an existing save returns after unblocking.
 The fixture verifies authenticated writes and rejects unexpected API endpoints.
 The browser blocks non-loopback HTTP requests and unexpected WebSockets.
 The export ignores `.env` files and does not contact production. This is a

@@ -1,3 +1,5 @@
+import { SellerListingStatus } from "../../components/SellerListingStatus";
+import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -30,6 +32,7 @@ function imageUri(value?: string | null) {
 
 export default function SearchScreen() {
   const router = useRouter();
+  const { canShowSeller, status: blocksStatus } = useSellerBlocks();
   const { products, sellerProfiles, followingIds, toggleFollow, isFollowPending, likedIds, savedIds, affinityLookup } = useProducts();
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
@@ -91,7 +94,9 @@ export default function SearchScreen() {
     () => Array.from(new Set(products.map((product) => product.brand.trim()).filter(Boolean))).slice(0, 6),
     [products]
   );
-  const suggestedSellers = useMemo(() => Object.values(sellerProfiles).slice(0, 6), [sellerProfiles]);
+  const suggestedSellers = useMemo(() =>
+    Object.values(sellerProfiles).filter((seller) => canShowSeller(seller.user_id)).slice(0, 6),
+  [sellerProfiles, canShowSeller]);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,7 +110,7 @@ export default function SearchScreen() {
         .or(`display_name.ilike.%${safeQuery}%,bio.ilike.%${safeQuery}%`)
         .limit(20);
       if (cancelled) return;
-      const nextSellers = rankSearchSellers((data as SellerProfile[] | null) ?? [], query);
+      const nextSellers = rankSearchSellers(((data as SellerProfile[] | null) ?? []).filter((seller) => canShowSeller(seller.user_id)), query);
       setSellers(nextSellers);
       setSellerLoading(false);
       if (lastTrackedQuery.current !== query) {
@@ -128,7 +133,7 @@ export default function SearchScreen() {
     return () => {
       cancelled = true;
     };
-  }, [brandResults.length, categoryResults.length, productResults.length, query]);
+  }, [brandResults.length, canShowSeller, categoryResults.length, productResults.length, query]);
 
   const submitSearch = async () => {
     const normalized = normalizeSearchQuery(input);
@@ -179,7 +184,9 @@ export default function SearchScreen() {
     );
   };
 
-  const hasResults = productResults.length + sellers.length + brandResults.length + categoryResults.length > 0;
+  const visibleSellers = sellers.filter((seller) => canShowSeller(seller.user_id));
+  const blockedListingsPending = blocksStatus === "loading" || blocksStatus === "error";
+  const hasResults = productResults.length + visibleSellers.length + brandResults.length + categoryResults.length > 0;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -192,10 +199,11 @@ export default function SearchScreen() {
           {!!input && <Pressable onPress={() => setInput("")} accessibilityLabel="Clear search"><Ionicons name="close-circle" size={18} color="#777" /></Pressable>}
         </View>
 
+        <SellerListingStatus />
         {!query ? (
           <>
             {!!recentSearches.length && <View style={styles.section}><View style={styles.sectionHeader}><Text style={styles.sectionLabel}>RECENT SEARCHES</Text><Pressable onPress={async () => { await clearRecentSearches(); setRecentSearches([]); }}><Text style={styles.clearText}>Clear All</Text></Pressable></View>{recentSearches.map((recent) => <View style={styles.recentRow} key={recent}><Pressable style={styles.recentValue} onPress={() => selectRecentSearch(recent)}><Ionicons name="time-outline" size={16} color="#999" /><Text style={styles.recentText}>{recent}</Text></Pressable><Pressable onPress={async () => setRecentSearches(await removeRecentSearch(recent))} accessibilityLabel={`Remove ${recent}`}><Ionicons name="close" size={16} color="#999" /></Pressable></View>)}</View>}
-            <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>
+            {(!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
             {!!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
             {!!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>{suggestedSellers.map(renderSeller)}</View>}
             <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
@@ -204,10 +212,10 @@ export default function SearchScreen() {
           <>
             {!!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
             {!!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
-            {!!sellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text>{sellers.map(renderSeller)}</View>}
+            {!!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text>{visibleSellers.map(renderSeller)}</View>}
             {sellerLoading && <ActivityIndicator color="#111" style={styles.loader} />}
             {!!productResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>PRODUCTS</Text><ProductGrid products={productResults} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search", query } })} emptyTitle="No products" emptyDescription="" /></View>}
-            {!hasResults && !sellerLoading && <View style={styles.empty}><Ionicons name="search-outline" size={34} color="#999" /><Text style={styles.emptyTitle}>No results for “{query}”</Text><Text style={styles.emptyText}>Try a broader term, or explore categories and popular products.</Text><Pressable style={styles.emptyButton} onPress={() => setInput("")}><Text style={styles.emptyButtonText}>Explore</Text></Pressable></View>}
+            {!hasResults && !sellerLoading && !blockedListingsPending && <View style={styles.empty}><Ionicons name="search-outline" size={34} color="#999" /><Text style={styles.emptyTitle}>No results for “{query}”</Text><Text style={styles.emptyText}>Try a broader term, or explore categories and popular products.</Text><Pressable style={styles.emptyButton} onPress={() => setInput("")}><Text style={styles.emptyButtonText}>Explore</Text></Pressable></View>}
           </>
         )}
       </ScrollView>

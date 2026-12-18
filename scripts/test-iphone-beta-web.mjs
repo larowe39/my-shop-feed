@@ -11,6 +11,10 @@ import { chromium } from "playwright-core";
 import {
   fixtureReportDetails,
   fixtureTitle,
+  otherFixtureTitle,
+  productId,
+  sellerId,
+  sellerName,
   makeBetaBackend,
   storePath,
   testerEmail,
@@ -18,7 +22,7 @@ import {
 } from "./fixtures/iphone-beta-backend.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/sign-in"]);
+const routes = new Set(["/", "/profile", "/sign-in", "/search", `/${productId}`, `/seller/${sellerId}`]);
 const mimeTypes = {
   ".css": "text/css",
   ".html": "text/html",
@@ -60,7 +64,7 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test("real web app: sign in, browse, save, reload, open a store, and report", {
+test("real web app: sign in, browse, save, reload, open a store, report, and block or unblock a seller", {
   timeout: 180_000,
 }, async (testContext) => {
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
@@ -130,11 +134,14 @@ test("real web app: sign in, browse, save, reload, open a store, and report", {
     await page.waitForURL(`${origin}/`);
     await page.getByLabel("For You feed", { exact: true }).waitFor();
     await visibleText(fixtureTitle).waitFor();
+    const fixtureFeedCard = page.getByRole("button", {
+      name: `View details for ${fixtureTitle}`, exact: true,
+    }).locator("..");
     const [saveResponse] = await Promise.all([
       page.waitForResponse((response) =>
         response.url() === `${origin}/rest/v1/product_saves` &&
         response.request().method() === "POST"),
-      page.getByRole("button", { name: "Save product", exact: true }).click(),
+      fixtureFeedCard.getByRole("button", { name: "Save product", exact: true }).click(),
     ]);
     assert.equal(saveResponse.status(), 201);
     await page.getByRole("button", { name: "Remove from saved", exact: true }).waitFor();
@@ -203,6 +210,51 @@ test("real web app: sign in, browse, save, reload, open a store, and report", {
     assert.equal(state.reportEvents, 1);
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await visibleText("Report submitted").waitFor({ state: "hidden" });
+
+    await page.getByRole("button", { name: "View seller profile", exact: true }).click();
+    const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+    await listing.waitFor();
+    const block = page.getByRole("button", { name: "Block seller", exact: true });
+    await block.click();
+    await visibleText("Seller blocked. Their listings are hidden for you.").waitFor();
+    await listing.waitFor({ state: "hidden" });
+    assert.equal(state.blockWrites, 1);
+
+    const readsBeforeBlockedReload = state.blockReads;
+    state.failBlockReads = true;
+    await page.goto(origin);
+    const paused = visibleText("Couldn’t check blocked sellers. Other sellers’ listings are paused.");
+    await paused.waitFor();
+    await visibleText(fixtureTitle).waitFor({ state: "hidden" });
+    assert.equal(state.blocked, true);
+    state.failBlockReads = false;
+    await page.getByRole("button", { name: "Retry blocked sellers", exact: true }).click();
+    await visibleText(otherFixtureTitle).waitFor();
+    await paused.waitFor({ state: "hidden" });
+    await visibleText(fixtureTitle).waitFor({ state: "hidden" });
+    assert.ok(state.blockReads > readsBeforeBlockedReload, "block state must load again after reload");
+
+    await page.goto(`${origin}/search`);
+    const search = page.getByPlaceholder("Products, brands, sellers, categories");
+    await search.fill("fixture trail");
+    await search.press("Enter");
+    await page.getByText("PRODUCTS", { exact: true }).waitFor();
+    await page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true }).waitFor();
+    await listing.waitFor({ state: "hidden" });
+
+    await page.goto(`${origin}/${productId}`);
+    await visibleText("Product unavailable").waitFor();
+    await visibleText(fixtureTitle).waitFor({ state: "hidden" });
+    await page.goto(`${origin}/profile`);
+    await page.getByText("Blocked sellers", { exact: true }).waitFor();
+    await listing.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: `Manage block for ${sellerName}`, exact: true }).click();
+    await page.getByRole("button", { name: "Unblock seller", exact: true }).click();
+    await listing.waitFor();
+    assert.equal(state.unblockWrites, 1);
+    await page.goto(`${origin}/profile`);
+    await listing.waitFor();
+    assert.equal(state.saveWrites, 1, "blocking and unblocking must not change saved records");
     assert.deepEqual(failures, [], "fixture/browser failures or unexpected network activity");
   } catch (error) {
     if (failures.length) testContext.diagnostic(`Fixture/browser failures: ${failures.join(", ")}`);

@@ -9,6 +9,7 @@ import React, {
   useState,
 } from "react";
 import { useAuth } from "./AuthContext";
+import { useSellerBlocks } from "./SellerBlocksContext";
 import { supabase } from "../lib/supabase";
 import type { ProductModeration } from "../lib/moderation";
 import {
@@ -135,6 +136,7 @@ function makePendingReactionValues(): PendingReactionValues {
 
 export function ProductsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const { canShowSeller } = useSellerBlocks();
   const [products, setProducts] = useState<Product[]>([]);
   const [sellerProfiles, setSellerProfiles] = useState<Record<string, SellerProfile>>({});
   const [likedIds, setLikedIds] = useState<string[]>([]);
@@ -688,9 +690,12 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const visibleProducts = useMemo(() =>
+    products.filter((product) => canShowSeller(product.user_id)), [products, canShowSeller]);
+
   const value = useMemo(
     () => ({
-      products,
+      products: visibleProducts,
       sellerProfiles,
       likedIds,
       savedIds,
@@ -712,7 +717,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       refreshFollows,
     }),
     [
-      products,
+      visibleProducts,
       sellerProfiles,
       likedIds,
       savedIds,

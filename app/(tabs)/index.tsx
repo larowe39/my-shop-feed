@@ -1,3 +1,5 @@
+import { SellerListingStatus } from "../../components/SellerListingStatus";
+import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 // app/(tabs)/index.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -25,6 +27,7 @@ type FeedMode = "for_you" | "following";
 
 export default function FeedScreen() {
   const router = useRouter();
+  const { status: blocksStatus } = useSellerBlocks();
   const { user } = useAuth();
   const {
     products,
@@ -334,6 +337,7 @@ export default function FeedScreen() {
           </Pressable>
         </View>
       </View>
+      <SellerListingStatus />
     </View>
   );
 
@@ -395,7 +399,7 @@ export default function FeedScreen() {
             colors={["#18181b"]}
           />
         }
-        ListEmptyComponent={renderEmptyState}
+        ListEmptyComponent={blocksStatus === "loading" || blocksStatus === "error" ? null : renderEmptyState}
       />
     </SafeAreaView>
   );

@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { AuthProvider, useAuth } from "../hooks/AuthContext";
 import { ProductsProvider } from "../hooks/ProductsContext";
+import { SellerBlocksProvider } from "../hooks/SellerBlocksContext";
 import {
   TasteOnboardingProvider,
   useTasteOnboarding,
@@ -45,12 +46,14 @@ function OnboardingGate() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <ProductsProvider>
-        <TasteOnboardingProvider>
-          <Stack screenOptions={{ headerShown: false }} />
-          <OnboardingGate />
-        </TasteOnboardingProvider>
-      </ProductsProvider>
+      <SellerBlocksProvider>
+        <ProductsProvider>
+          <TasteOnboardingProvider>
+            <Stack screenOptions={{ headerShown: false }} />
+            <OnboardingGate />
+          </TasteOnboardingProvider>
+        </ProductsProvider>
+      </SellerBlocksProvider>
     </AuthProvider>
   );
 }
