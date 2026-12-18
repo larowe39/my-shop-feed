@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import React, { useRef, useState } from "react";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
-import { accountDeletionEnabled, isAccountDeletionConfirmed } from "../lib/accountDeletion";
+import { accountDeletionEnabled, isAccountDeletionConfirmed, isAccountDeletionSuccess } from "../lib/accountDeletion";
 import { supabase } from "../lib/supabase";
 
 type Phase = "confirm" | "unconfirmed" | "deleted" | "cleanup_failed";
@@ -57,11 +57,11 @@ export default function DeleteAccountScreen() {
       // No automatic retry after the deletion request: a missing reply does
       // not prove that the server made no changes.
       try {
-        const { data, error: deletionError } = await supabase.functions.invoke("delete-account", {
+        const { data, error: deletionError, response } = await supabase.functions.invoke("delete-account", {
           body: { confirmation },
           headers: { Authorization: `Bearer ${freshToken}` },
         });
-        if (deletionError || data?.deleted !== true) {
+        if (deletionError || !isAccountDeletionSuccess(response?.status, data)) {
           setPhase("unconfirmed");
           return;
         }

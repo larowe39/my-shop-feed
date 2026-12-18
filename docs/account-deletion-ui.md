@@ -14,7 +14,7 @@ with the freshly issued access token and JSON `{ "confirmation": "DELETE" }`.
 It never sends the password to the deletion endpoint.
 
 The app reports deletion only after the endpoint confirms
-`{ "deleted": true }` without an error. The endpoint must not return that
+HTTP 200 and `{ "deleted": true }` without an error. The endpoint must not return that
 result after partial cleanup. If the result is missing, unexpected, or an
 error, the app shows **Deletion not confirmed** and does not automatically
 retry. After confirmation it signs out the current device. If only local
