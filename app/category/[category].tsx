@@ -13,6 +13,7 @@ import {
 import { BrandFilterChips } from "../../components/BrandFilterChips";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
 import { BrowseCatalogStatus } from "../../components/BrowseCatalogStatus";
+import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
 import {
   getCategoryInfo,
@@ -20,6 +21,7 @@ import {
 } from "../../constants/categories";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
+import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 
 export default function CategoryProductsScreen() {
   const router = useRouter();
@@ -30,6 +32,7 @@ export default function CategoryProductsScreen() {
   const { products, loading, error, refresh } = useProducts();
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
 
   const categoryInfo = useMemo(
     () => getCategoryInfo(categoryParam),
@@ -81,6 +84,10 @@ export default function CategoryProductsScreen() {
       return true;
     });
   }, [categoryProducts, selectedBrand, searchQuery]);
+
+  const canSort = !loading && !error && hasSortableListingPrices(visibleProducts);
+  const orderedProducts = useMemo(() => canSort && listingOrder !== "default"
+    ? sortListingsByPrice(visibleProducts, listingOrder) : visibleProducts, [canSort, listingOrder, visibleProducts]);
 
   const hasActiveFilters = Boolean(
     (selectedBrand && selectedBrand.toLowerCase() !== "all") || searchQuery.trim()
@@ -173,12 +180,18 @@ export default function CategoryProductsScreen() {
             )}
           </View>
 
+          {canSort && (
+            <View style={styles.sortSection}>
+              <ListingPriceSort label="Sort category listings" defaultLabel="Default order" order={listingOrder} onChange={setListingOrder} />
+            </View>
+          )}
+
           {/* Product Grid or Loading */}
           {loading || error ? (
             <BrowseCatalogStatus loading={loading} onRetry={() => void refresh()} />
           ) : (
             <ProductGrid
-              products={visibleProducts}
+              products={orderedProducts}
               onPressProduct={(product: Product) => {
                 trackEvent({
                   eventType: "product_open",
@@ -279,6 +292,7 @@ const styles = StyleSheet.create({
     color: "#999",
     marginBottom: 4,
   },
+  sortSection: { marginBottom: 14 },
   resultsMetaRow: {
     flexDirection: "row",
     alignItems: "center",

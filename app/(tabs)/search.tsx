@@ -20,7 +20,7 @@ import {
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
 import { type Product, type SellerProfile, useProducts } from "../../hooks/ProductsContext";
-import { comparableListingPrice, sortListingsByPrice, type ListingPriceOrder } from "../../lib/listingPrice";
+import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 import { sellerSignInHref } from "../../lib/authReturn";
 import { trackEvent } from "../../lib/analytics";
 import { recentSearchesStore } from "../../lib/recentSearches";
@@ -29,6 +29,7 @@ import { rankForYouFeed } from "../../lib/feedRanking";
 import { hasUsableTasteAffinities, rankForYouFeedV2 } from "../../lib/forYouV2";
 import { sellerSearchRpc } from "../../lib/sellerSearchMode";
 import { supabase } from "../../lib/supabase";
+import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
 
 const RESULT_FILTERS = [
@@ -40,12 +41,6 @@ const RESULT_FILTERS = [
 ] as const;
 
 type ResultFilter = typeof RESULT_FILTERS[number]["id"];
-type ProductOrder = "relevance" | ListingPriceOrder;
-const PRODUCT_ORDERS: { id: ProductOrder; label: string }[] = [
-  { id: "relevance", label: "Relevance" },
-  { id: "price_low", label: "Price: low to high" },
-  { id: "price_high", label: "Price: high to low" },
-];
 
 export default function SearchScreen() {
   const { user } = useAuth();
@@ -82,7 +77,7 @@ function SearchContent() {
   const sellerQueryLength = Array.from(query).length;
   const canLookUpSellers = sellerQueryLength >= 2;
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
-  const [productOrder, setProductOrder] = useState<ProductOrder>("relevance");
+  const [productOrder, setProductOrder] = useState<ListingSortOrder>("default");
   const [sellerRetry, setSellerRetry] = useState(0);
   const [sellerResults, setSellerResults] = useState<{
     query: string; attempt: number; matches: SellerProfile[]; failed?: boolean;
@@ -111,9 +106,8 @@ function SearchContent() {
 
   const indexedSearch = useMemo(() => prepareProductSearch(products), [products]);
   const productResults = useMemo(() => catalogPending ? [] : indexedSearch(query), [catalogPending, indexedSearch, query]);
-  const canSortProducts = resultFilter === "products" && productResults.length > 1 &&
-    productResults.some((product) => comparableListingPrice(product.price) !== null);
-  const orderedProducts = useMemo(() => canSortProducts && productOrder !== "relevance"
+  const canSortProducts = resultFilter === "products" && hasSortableListingPrices(productResults);
+  const orderedProducts = useMemo(() => canSortProducts && productOrder !== "default"
     ? sortListingsByPrice(productResults, productOrder) : productResults, [canSortProducts, productOrder, productResults]);
   const brandResults = useMemo(() => {
     if (!query || catalogPending) return [];
@@ -304,7 +298,7 @@ function SearchContent() {
     if (!normalizeSearchQuery(value)) {
       setQuery("");
       setResultFilter("all");
-      setProductOrder("relevance");
+      setProductOrder("default");
     }
   };
 
@@ -382,16 +376,7 @@ function SearchContent() {
             {shows("products") && !!productResults.length && <View style={styles.section}>
               <Text style={styles.sectionLabel}>PRODUCTS</Text>
               {canSortProducts && (
-                <View style={styles.productOrders} accessibilityLabel="Product result order">
-                  {PRODUCT_ORDERS.map(({ id, label }) => (
-                    <Pressable key={id} accessibilityRole="button" accessibilityLabel={`Sort product results: ${label}`}
-                      accessibilityState={{ selected: productOrder === id }} aria-pressed={productOrder === id}
-                      onPress={() => setProductOrder(id)}
-                      style={[styles.productOrder, productOrder === id && styles.productOrderSelected]}>
-                      <Text style={[styles.productOrderLabel, productOrder === id && styles.productOrderLabelSelected]}>{label}</Text>
-                    </Pressable>
-                  ))}
-                </View>
+                <ListingPriceSort label="Sort product results" defaultLabel="Relevance" order={productOrder} onChange={setProductOrder} />
               )}
               <ProductGrid products={orderedProducts} onPressProduct={openProduct} onImpression={(product) => {
               if (viewerId) void trackEvent({ eventType: "product_impression", expectedViewerId: viewerId,
@@ -452,11 +437,6 @@ const styles = StyleSheet.create({
   chip: { borderWidth: 1, borderColor: "#ddd", paddingHorizontal: 13, paddingVertical: 10, borderRadius: 20 },
   categoryChip: { backgroundColor: "#f1f1ef", paddingHorizontal: 13, paddingVertical: 10, borderRadius: 20 },
   chipText: { color: "#222", fontSize: 13, fontWeight: "600" },
-  productOrders: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  productOrder: { minHeight: 44, justifyContent: "center", borderRadius: 22, paddingHorizontal: 12, backgroundColor: "#eee" },
-  productOrderSelected: { backgroundColor: "#161616" },
-  productOrderLabel: { fontSize: 13, fontWeight: "700", color: "#161616" },
-  productOrderLabelSelected: { color: "#fff" },
   resultFilters: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 },
   resultFilter: { minHeight: 44, paddingHorizontal: 13, justifyContent: "center", borderRadius: 22, borderWidth: 1, borderColor: "#ddd" },
   resultFilterActive: { backgroundColor: "#111", borderColor: "#111" },

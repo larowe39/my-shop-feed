@@ -54,6 +54,7 @@ const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
 const searchMetadataSmoke = process.env.PENCHANT_SMOKE_SEARCH_METADATA === "1";
 const searchPriceOrderSmoke = process.env.PENCHANT_SMOKE_SEARCH_PRICE_ORDER === "1";
+const browsePriceOrderSmoke = process.env.PENCHANT_SMOKE_BROWSE_PRICE_ORDER === "1";
 const followStatusGuardSmoke = process.env.PENCHANT_SMOKE_FOLLOW_STATUS_GUARD === "1";
 const sellerSearchRetrySmoke = process.env.PENCHANT_SMOKE_SELLER_SEARCH_RETRY === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
@@ -206,6 +207,8 @@ test(savedActionsSmoke
   ? "Feed, Search and listing details use the same monetary display"
   : sellerSearchRetrySmoke
   ? "seller search can retry without discarding its query or available product results"
+  : browsePriceOrderSmoke
+  ? "category and brand grids sort prices without losing filters or treating an outage as a sort result"
   : searchPriceOrderSmoke
   ? "product Search sorts known prices and returns to relevance without changing other results"
   : searchMetadataSmoke
@@ -1130,6 +1133,44 @@ test(savedActionsSmoke
       return;
     }
 
+    if (browsePriceOrderSmoke) {
+      state.sellerPriceFixture = true;
+      const categoryUrl = origin + "/category/all";
+      await page.goto(categoryUrl);
+      const listings = page.getByRole("button", { name: /^Open Fixture / });
+      const ordered = () => listings.evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")));
+      const categoryLow = page.getByRole("button", { name: "Sort category listings: Price: low to high", exact: true });
+      const categoryHigh = page.getByRole("button", { name: "Sort category listings: Price: high to low", exact: true });
+      const brandChip = page.getByRole("button", { name: `Filter by brand ${sellerName}`, exact: true });
+      await listings.nth(3).waitFor();
+      await categoryLow.click();
+      assert.deepEqual(await ordered(), [
+        "Open Fixture Pocket Pack", `Open ${otherFixtureTitle}`, `Open ${fixtureTitle}`, "Open Fixture Unknown Price",
+      ]);
+      await brandChip.click();
+      await categoryHigh.click();
+      assert.deepEqual(await ordered(), [`Open ${fixtureTitle}`, "Open Fixture Pocket Pack", "Open Fixture Unknown Price"]);
+      assert.equal(await categoryHigh.getAttribute("aria-pressed"), "true");
+      assert.equal(await listings.count(), 3, "changing order keeps the selected brand");
+
+      const brandUrl = origin + "/brand/" + encodeURIComponent(sellerName);
+      await page.goto(brandUrl);
+      await listings.nth(2).waitFor();
+      const brandLow = page.getByRole("button", { name: "Sort brand listings: Price: low to high", exact: true });
+      await brandLow.click();
+      assert.deepEqual(await ordered(), ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`, "Open Fixture Unknown Price"]);
+      state.failCatalog = true;
+      await page.reload();
+      const retry = page.getByRole("button", { name: "Retry products", exact: true });
+      await retry.waitFor();
+      assert.equal(await brandLow.count(), 0);
+      state.failCatalog = false;
+      await retry.click();
+      await brandLow.waitFor();
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (searchPriceOrderSmoke) {
       state.sellerPriceFixture = true;
       await page.setViewportSize({ width: 320, height: 520 });

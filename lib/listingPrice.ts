@@ -27,6 +27,11 @@ export function comparableListingPrice(price: string | number | null | undefined
 
 
 export type ListingPriceOrder = "price_low" | "price_high";
+export type ListingSortOrder = "default" | ListingPriceOrder;
+
+export function hasSortableListingPrices(matches: readonly { price?: string | number | null }[]): boolean {
+  return matches.length > 1 && matches.some((row) => comparableListingPrice(row.price) !== null);
+}
 
 /** Unknown amounts follow known dollars in both orders; ties keep source order. */
 export function sortListingsByPrice<P extends { price?: string | number | null }>(

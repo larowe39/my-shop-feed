@@ -593,3 +593,7 @@ followed automatically. Guests still see the sign-in prompt.
 Search’s Products filter offers Relevance, Price: low to high, and Price:
 high to low when prices are sortable. Unknown prices go last; other result
 types stay ranked as before. Clearing search restores Relevance.
+
+Category and brand listing grids offer the same price orders as Search.
+Default preserves the original order, and category brand/query filtering
+stays applied while changing order. Catalog outages still offer Retry.
