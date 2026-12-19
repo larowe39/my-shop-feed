@@ -48,12 +48,12 @@ export default function CategoryProductsScreen() {
 
   // Extract unique brands for this category
   const brands = useMemo(() => {
-    const brandSet = new Set<string>();
+    const brandNames = new Map<string, string>();
     for (const p of categoryProducts) {
       const b = (p.brand ?? "").trim();
-      if (b) brandSet.add(b);
+      if (b && !brandNames.has(b.toLowerCase())) brandNames.set(b.toLowerCase(), b);
     }
-    return Array.from(brandSet).sort((a, b) => a.localeCompare(b));
+    return Array.from(brandNames.values()).sort((a, b) => a.localeCompare(b));
   }, [categoryProducts]);
 
   // Filter products by selected brand and search query (matches title and brand)
@@ -62,7 +62,7 @@ export default function CategoryProductsScreen() {
     const brandFilter = selectedBrand.trim().toLowerCase();
 
     return categoryProducts.filter((product) => {
-      if (brandFilter && brandFilter !== "all") {
+      if (brandFilter) {
         const prodBrand = (product.brand ?? "").trim().toLowerCase();
         if (prodBrand !== brandFilter) {
           return false;
@@ -90,7 +90,7 @@ export default function CategoryProductsScreen() {
     ? sortListingsByPrice(visibleProducts, listingOrder) : visibleProducts, [canSort, listingOrder, visibleProducts]);
 
   const hasActiveFilters = Boolean(
-    (selectedBrand && selectedBrand.toLowerCase() !== "all") || searchQuery.trim()
+    selectedBrand.trim() || searchQuery.trim()
   );
 
   const handleResetFilters = () => {

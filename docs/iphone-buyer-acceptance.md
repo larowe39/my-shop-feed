@@ -49,7 +49,9 @@ any newer candidate require separate device verification.
   first, then both price orders. Open a listing and go Back; the search and
   selected order should remain. On a matching category or brand page,
   verify both orders there too. Unknown prices stay last; no purchase is
-  needed to verify sorting.
+  needed to verify sorting. If the category has more than one approved test
+  brand, switch brands, then clear the search field. Check that the selected
+  brand stays active until you choose All brands or clear all filters.
 - [ ] In Search, use VoiceOver to check that the selected result type is
   announced and a category can be opened. Try using and removing one recent
   search, then clearing the rest. Check that recent searches disappear on

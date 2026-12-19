@@ -22,7 +22,7 @@ export function BrandFilterChips({
     return null;
   }
 
-  const allBrands = ["All", ...brands];
+  const allBrands = ["", ...brands];
 
   return (
     <View style={styles.container}>
@@ -32,9 +32,7 @@ export function BrandFilterChips({
         contentContainerStyle={styles.scrollContent}
       >
         {allBrands.map((brand) => {
-          const isSelected =
-            selectedBrand.toLowerCase() === brand.toLowerCase() ||
-            (brand === "All" && (!selectedBrand || selectedBrand.toLowerCase() === "all"));
+          const isSelected = selectedBrand.trim().toLowerCase() === brand.toLowerCase();
 
           return (
             <Pressable
@@ -44,10 +42,11 @@ export function BrandFilterChips({
                 isSelected ? styles.chipSelected : styles.chipUnselected,
                 pressed && styles.chipPressed,
               ]}
-              onPress={() => onSelectBrand(brand === "All" ? "" : brand)}
+              onPress={() => onSelectBrand(brand)}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={`Filter by brand ${brand}`}
+              aria-pressed={isSelected}
+              accessibilityLabel={brand ? `Filter by brand ${brand}` : "All brands"}
             >
               <Text
                 style={[
@@ -55,7 +54,7 @@ export function BrandFilterChips({
                   isSelected ? styles.chipTextSelected : styles.chipTextUnselected,
                 ]}
               >
-                {brand}
+                {brand || "All brands"}
               </Text>
             </Pressable>
           );
@@ -75,6 +74,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   chip: {
+    minHeight: 44,
+    justifyContent: "center",
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,

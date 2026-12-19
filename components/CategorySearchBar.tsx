@@ -27,10 +27,11 @@ export function CategorySearchBar({
 
   return (
     <View style={styles.container}>
-      <Ionicons name="search-outline" size={16} color="#888" style={styles.icon} />
+      <Ionicons name="search-outline" size={16} color="#666" style={styles.icon} accessible={false} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        accessibilityLabel={placeholder.replace(/\.{3}$/, "")}
         placeholder={placeholder}
         placeholderTextColor="#888"
         style={styles.input}
@@ -43,11 +44,10 @@ export function CategorySearchBar({
         <Pressable
           onPress={handleClear}
           style={styles.clearButton}
-          hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Clear search text"
         >
-          <Ionicons name="close-circle" size={16} color="#888" />
+          <Ionicons name="close-circle" size={16} color="#666" accessible={false} />
         </Pressable>
       )}
     </View>
@@ -62,20 +62,25 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#e8e8e8",
     borderRadius: 12,
-    paddingHorizontal: 12,
-    height: 42,
+    paddingLeft: 12,
+    paddingRight: 4,
+    minHeight: 48,
   },
   icon: {
     marginRight: 8,
   },
   input: {
     flex: 1,
+    minWidth: 0,
+    minHeight: 44,
     fontSize: 14,
     color: "#111",
     paddingVertical: 0,
   },
   clearButton: {
-    padding: 4,
-    marginLeft: 6,
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

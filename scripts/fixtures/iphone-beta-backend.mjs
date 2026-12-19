@@ -202,6 +202,15 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             { ...products[0], id: "00000000-0000-4000-8000-000000000092", title: "Fixture Unknown Price", price: null },
           );
         }
+        if (state.literalAllBrand) {
+          products[1].brand = "All";
+          products.push({
+            ...products[1],
+            id: "00000000-0000-4000-8000-000000000094",
+            title: "Fixture Case Variant",
+            brand: "ALL",
+          });
+        }
         if (brandEncoding) {
           for (const literal of literalBrandFixtures) {
             products.push({ ...products[0], ...literal, image_url: null });

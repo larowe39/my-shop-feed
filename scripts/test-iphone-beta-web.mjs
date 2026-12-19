@@ -1180,6 +1180,7 @@ test(savedActionsSmoke
 
     if (browsePriceOrderSmoke) {
       state.sellerPriceFixture = true;
+      await page.setViewportSize({ width: 320, height: 640 });
       const categoryUrl = origin + "/category/all";
       await page.goto(categoryUrl);
       const listings = page.getByRole("button", { name: /^Open Fixture / });
@@ -1203,6 +1204,35 @@ test(savedActionsSmoke
       await reset.click();
       await listings.nth(3).waitFor();
       assert.equal(await categoryHigh.getAttribute("aria-pressed"), "true", "clearing filters keeps the price order");
+
+      // "All" may be a real brand. It must not collide with the unfiltered control.
+      state.literalAllBrand = true;
+      await page.reload();
+      await listings.nth(4).waitFor();
+      const allBrands = page.getByRole("button", { name: "All brands", exact: true });
+      const literalAll = page.getByRole("button", { name: "Filter by brand All", exact: true });
+      assert.equal(await page.getByRole("button", { name: "Filter by brand ALL", exact: true }).count(), 0);
+      assert.equal(await allBrands.getAttribute("aria-pressed"), "true");
+      await literalAll.focus();
+      await literalAll.press("Enter");
+      assert.equal(await allBrands.getAttribute("aria-pressed"), "false");
+      assert.equal(await literalAll.getAttribute("aria-pressed"), "true");
+      assert.deepEqual(await ordered(), [`Open ${otherFixtureTitle}`, "Open Fixture Case Variant"]);
+      const categorySearch = page.getByRole("textbox", { name: "Search in All", exact: true });
+      await categorySearch.fill("Case Variant");
+      assert.deepEqual(await ordered(), ["Open Fixture Case Variant"]);
+      const clearSearch = page.getByRole("button", { name: "Clear search text", exact: true });
+      for (const target of [clearSearch, literalAll]) {
+        const box = await target.boundingBox();
+        assert.ok(box && box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x + box.width <= 320);
+      }
+      await clearSearch.focus();
+      await clearSearch.press("Enter");
+      assert.equal(await categorySearch.inputValue(), "");
+      assert.equal(await literalAll.getAttribute("aria-pressed"), "true");
+      assert.deepEqual(await ordered(), [`Open ${otherFixtureTitle}`, "Open Fixture Case Variant"]);
+      await allBrands.click();
+      await listings.nth(4).waitFor();
 
       const brandUrl = origin + "/brand/" + encodeURIComponent(sellerName);
       await page.goto(brandUrl);
