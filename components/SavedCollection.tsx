@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
+import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Product, SavedReadStatus } from "../hooks/ProductsContext";
@@ -78,6 +79,7 @@ export function SavedCollection({
     }
   };
   const [selectedCategory, setSelectedCategory] = useState(ALL_SAVED_CATEGORIES);
+  const rememberListingFocus = useListingReturnFocus(JSON.stringify([query, selectedCategory, sort, listingStatus]));
   const categories = useMemo(() => savedCollectionCategories(products), [products]);
   const category = categories.some((item) => item.id === selectedCategory)
     ? selectedCategory : ALL_SAVED_CATEGORIES;
@@ -181,6 +183,7 @@ export function SavedCollection({
         <ProductGrid
           products={showControls ? matches : products}
           onPressProduct={onOpen}
+          onOpenFocus={rememberListingFocus}
           onImpression={onImpression}
           renderItemAction={listingStatus === "ready" ? (product) => (
             <Pressable nativeID={`${removeIdPrefix}-remove-${product.id}`} accessibilityRole="button"

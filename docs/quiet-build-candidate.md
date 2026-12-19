@@ -205,6 +205,13 @@ Brand product card. The selected brand filter, in-brand search and price
 sort stay in place. Run `node scripts/pilot-regressions.mjs --suite
 browsePriceOrder` to exercise both routes and existing outage recovery.
 
+## Saved and Recently Viewed keyboard return from a listing
+
+Back restores the focused listing card in Saved or Recently Viewed.
+Saved keeps the current search, category and price sort, and history
+still uses the existing device-only opt-in. The `savedOrder` and
+`viewingHistory` fixtures exercise both round trips.
+
 ## Profile, Saved and history smoke checks
 
 `node scripts/pilot-regressions.mjs --group profileLibrary` checks Profile

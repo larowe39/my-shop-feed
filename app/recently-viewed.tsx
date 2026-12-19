@@ -7,6 +7,7 @@ import { BrowseCatalogStatus } from "../components/BrowseCatalogStatus";
 import { ProductGrid } from "../components/ProductGrid";
 import { SellerListingStatus } from "../components/SellerListingStatus";
 import { useAuth } from "../hooks/AuthContext";
+import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import { useProducts } from "../hooks/ProductsContext";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 import { recentlyViewed } from "../lib/recentlyViewed";
@@ -38,6 +39,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
   const mutation = useRef(false);
   const current = snapshot?.viewerId === viewerId ? snapshot : undefined;
   const history = current?.history;
+  const rememberListingFocus = useListingReturnFocus(JSON.stringify([viewerId, blocksStatus, history?.enabled]));
 
   useFocusEffect(useCallback(() => {
     if (!viewerId) return;
@@ -158,6 +160,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
                     emptyDescription="Open a listing to see it here. Unavailable listings don’t appear."
                     emptyActionLabel="Browse Feed"
                     onEmptyAction={() => router.navigate("/")}
+                    onOpenFocus={rememberListingFocus}
                     onPressProduct={(product) => router.push(`/${encodeURIComponent(product.id)}`)} />}
             </>
           )}

@@ -683,6 +683,15 @@ test(followingRecoverySmoke
       await row(fixtureTitle).waitFor();
       const rows = await page.getByRole("button", { name: /^Open Fixture Trail/ }).all();
       assert.equal(await rows[0].getAttribute("aria-label"), `Open ${otherFixtureTitle}`, "latest listing first");
+      if (!historyRecoverySmoke) {
+        const latest = row(otherFixtureTitle);
+        await latest.press("Enter");
+        await page.waitForURL(origin + "/" + otherProductId);
+        await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+        await page.waitForURL(origin + "/recently-viewed");
+        await page.waitForFunction((id) => document.activeElement?.id === id, await latest.getAttribute("id"));
+        assert.equal(await latest.evaluate((node) => node === document.activeElement), true);
+      }
       await page.reload();
       await row(otherFixtureTitle).waitFor();
       await row(fixtureTitle).waitFor();
@@ -802,6 +811,16 @@ test(followingRecoverySmoke
       assert.equal(await category.getAttribute("aria-pressed"), "true");
       assert.equal(await all.getAttribute("aria-pressed"), "false");
       assert.deepEqual(await labels(), [`Open ${otherFixtureTitle}`]);
+      const listing = page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
+      await listing.press("Enter");
+      await page.waitForURL(origin + "/" + otherProductId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(origin + "/profile");
+      await page.waitForFunction((id) => document.activeElement?.id === id, await listing.getAttribute("id"));
+      assert.equal(await listing.evaluate((node) => node === document.activeElement), true);
+      assert.equal(await page.getByPlaceholder("Search Saved", { exact: true }).inputValue(), "Trail");
+      assert.equal(await category.getAttribute("aria-pressed"), "true");
+      assert.equal(await low.getAttribute("aria-pressed"), "true");
       await clear.focus();
       await clear.press("Enter");
       assert.equal(await page.getByPlaceholder("Search Saved", { exact: true }).inputValue(), "");
