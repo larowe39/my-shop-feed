@@ -51,7 +51,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
     reportWrites: 0, reportEvents: 0,
     failCatalog: false, catalogReads: 0,
-    followingSeller: false, followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
+    followingSeller: false, failSellerProfile: false, failSellerCounts: false, followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
   };
@@ -195,6 +195,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         return true;
       }
       case "GET /rest/v1/user_profiles": {
+        if (state.failSellerProfile && url.searchParams.get("user_id") === `eq.${sellerId}` &&
+          url.searchParams.get("select") === "user_id,display_name,avatar_url,bio") {
+          sendJson(response, 503, { code: "fixture_unavailable", message: "Internal seller fixture" });
+          return true;
+        }
         const profile = {
           user_id: userId,
           display_name: "Fixture Tester",
@@ -247,6 +252,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         return true;
       case "HEAD /rest/v1/user_follows": {
         const followsTarget = url.searchParams.get("following_id") === `eq.${sellerId}`;
+        if (state.failSellerCounts && (followsTarget || url.searchParams.get("follower_id") === `eq.${sellerId}`)) {
+          response.writeHead(503).end();
+          return true;
+        }
         const followsFromViewer = url.searchParams.get("follower_id") === `eq.${userId}`;
         const count = state.followingSeller && (followsTarget || followsFromViewer) ? 1 : 0;
         response.writeHead(200, { "Content-Range": `*/${count}` }).end();

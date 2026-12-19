@@ -1,9 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Pressable,
   RefreshControl,
@@ -40,23 +39,31 @@ function safeImageUri(uri?: string | null) {
 }
 
 export default function SellerProfileScreen() {
-  const router = useRouter();
   const { user } = useAuth();
-  const { followingIds, toggleFollow, isFollowPending } = useProducts();
-  const { status, blockedSellerIds, pendingSellerId, canShowSeller, setSellerBlocked } = useSellerBlocks();
   const { userId } = useLocalSearchParams<{ userId?: string | string[] }>();
   const sellerId = useMemo(() => {
     const raw = Array.isArray(userId) ? userId[0] : userId;
     return String(raw ?? "").trim();
   }, [userId]);
 
+  return <SellerProfileContent key={`${sellerId}:${user?.id ?? "guest"}`} sellerId={sellerId} />;
+}
+
+function SellerProfileContent({ sellerId }: { sellerId: string }) {
+  const router = useRouter();
+  const { user } = useAuth();
+  const { followingIds, toggleFollow, isFollowPending } = useProducts();
+  const { status, blockedSellerIds, pendingSellerId, canShowSeller, setSellerBlocked } = useSellerBlocks();
+  const loadController = useRef<AbortController | null>(null);
+  const followTap = useRef(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"unavailable" | "missing" | null>(null);
+  const [followError, setFollowError] = useState<string | null>(null);
   const [profile, setProfile] = useState<SellerProfile | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
-  const [followerCount, setFollowerCount] = useState(0);
-  const [followingCount, setFollowingCount] = useState(0);
+  const [followerCount, setFollowerCount] = useState<number | null>(null);
+  const [followingCount, setFollowingCount] = useState<number | null>(null);
   const [blockError, setBlockError] = useState<string | null>(null);
 
   const isFollowing = useMemo(() => {
@@ -83,11 +90,14 @@ export default function SellerProfileScreen() {
   const loadSeller = useCallback(
     async (isPullToRefresh = false) => {
       if (!sellerId) {
-        setError("Missing seller id.");
+        setError("missing");
         setLoading(false);
         return;
       }
 
+      loadController.current?.abort();
+      const attempt = new AbortController();
+      loadController.current = attempt;
       if (!isPullToRefresh) {
         setLoading(true);
       }
@@ -104,26 +114,32 @@ export default function SellerProfileScreen() {
             .from("user_profiles")
             .select("user_id, display_name, avatar_url, bio")
             .eq("user_id", sellerId)
+            .abortSignal(attempt.signal)
             .maybeSingle(),
           supabase
             .from("products")
             .select("*, product_moderation(product_id, status, is_blurred, is_hidden)")
             .eq("user_id", sellerId)
-            .order("created_at", { ascending: false }),
+            .order("created_at", { ascending: false })
+            .abortSignal(attempt.signal),
           supabase
             .from("user_follows")
             .select("follower_id", { count: "exact", head: true })
-            .eq("following_id", sellerId),
+            .eq("following_id", sellerId)
+            .abortSignal(attempt.signal),
           supabase
             .from("user_follows")
             .select("following_id", { count: "exact", head: true })
-            .eq("follower_id", sellerId),
+            .eq("follower_id", sellerId)
+            .abortSignal(attempt.signal),
         ]);
 
-        if (profileError) throw profileError;
-        if (productsError) throw productsError;
-        if (followersError) throw followersError;
-        if (followingError) throw followingError;
+        if (attempt.signal.aborted) return;
+        if (profileError?.code === "22P02") {
+          setError("missing");
+          return;
+        }
+        if (profileError || productsError) throw new Error("Seller data not available");
 
         const typedProducts = ((productData as (Product & { product_moderation?: Product["moderation"] | Product["moderation"][] | null })[] | null) ?? [])
           .map(({ product_moderation, ...product }) => ({
@@ -131,6 +147,10 @@ export default function SellerProfileScreen() {
             moderation: Array.isArray(product_moderation) ? product_moderation[0] ?? null : product_moderation ?? null,
           }))
           .filter((product) => !product.moderation?.is_hidden || isOwnProfile);
+        if (!profileData && typedProducts.length === 0) {
+          setError("missing");
+          return;
+        }
         const fallbackName = typedProducts[0]?.brand?.trim() || "Seller";
         setProfile(
           profileData
@@ -143,19 +163,19 @@ export default function SellerProfileScreen() {
               }
         );
         setProducts(typedProducts);
-        setFollowerCount(followers ?? 0);
-        setFollowingCount(following ?? 0);
+        setFollowerCount(followersError ? null : followers);
+        setFollowingCount(followingError ? null : following);
 
         if (!isOwnProfile) {
           trackEvent({ eventType: "seller_open", sellerId, metadata: { source: "seller_profile" } });
         }
-      } catch (loadError: any) {
-        console.log("Error loading seller profile", loadError);
-        setError(loadError?.message ?? "Failed to load seller profile.");
-        setProducts([]);
+      } catch {
+        if (!attempt.signal.aborted) setError("unavailable");
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (!attempt.signal.aborted) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
     [sellerId, isOwnProfile]
@@ -163,7 +183,8 @@ export default function SellerProfileScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      loadSeller();
+      void loadSeller();
+      return () => loadController.current?.abort();
     }, [loadSeller])
   );
 
@@ -177,15 +198,24 @@ export default function SellerProfileScreen() {
       router.push(sellerSignInHref(sellerId));
       return;
     }
-    if (!sellerId || user.id === sellerId || followPending) return;
+    if (!sellerId || user.id === sellerId || followPending || followTap.current) return;
 
-    const wasFollowing = isFollowing;
-    setFollowerCount((prev) => Math.max(0, prev + (wasFollowing ? -1 : 1)));
+    followTap.current = true;
+    setFollowError(null);
+    const delta = isFollowing ? -1 : 1;
+    const updateCount = (change: number) => {
+      setFollowerCount((prev) => prev === null ? null : Math.max(0, prev + change));
+    };
+    updateCount(delta);
 
-    const result = await toggleFollow(sellerId);
-    if (result === "error") {
-      setFollowerCount((prev) => Math.max(0, prev + (wasFollowing ? 1 : -1)));
-      Alert.alert("Follow failed", "We couldn't update this follow right now.");
+    try {
+      const result = await toggleFollow(sellerId);
+      if (result !== "updated") {
+        updateCount(-delta);
+        if (result === "error") setFollowError("Couldn’t update this follow. Try again.");
+      }
+    } finally {
+      followTap.current = false;
     }
   };
 
@@ -207,8 +237,17 @@ export default function SellerProfileScreen() {
   if (error) {
     return (
       <SafeAreaView style={styles.center}>
-        <Text style={styles.errorTitle}>Profile Error</Text>
-        <Text style={styles.errorText}>{error}</Text>
+        <Text accessibilityRole="alert" style={styles.errorTitle}>
+          {error === "missing" ? "Seller not found" : "Couldn’t load this seller"}
+        </Text>
+        <Text style={styles.errorText}>
+          {error === "missing" ? "This seller page is unavailable." : "Try again to reload the seller’s profile and listings."}
+        </Text>
+        {error === "unavailable" && (
+          <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => void loadSeller()}>
+            <Text style={styles.backText}>Retry seller</Text>
+          </Pressable>
+        )}
         <Pressable style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from seller" onPress={leaveSeller}>
           <Text style={styles.backText}>Go back</Text>
         </Pressable>
@@ -273,7 +312,7 @@ export default function SellerProfileScreen() {
               pressed && styles.statItemPressed,
             ]}
             accessibilityRole="button"
-            accessibilityLabel={`View ${followerCount} followers`}
+            accessibilityLabel={followerCount === null ? "View followers" : `View ${followerCount} followers`}
             onPress={() => {
               router.push({
                 pathname: "/seller-follows",
@@ -281,7 +320,7 @@ export default function SellerProfileScreen() {
               });
             }}
           >
-            <Text style={styles.statNumber}>{followerCount}</Text>
+            <Text style={styles.statNumber}>{followerCount ?? "–"}</Text>
             <Text style={styles.statLabel}>Followers</Text>
           </Pressable>
 
@@ -294,7 +333,7 @@ export default function SellerProfileScreen() {
               pressed && styles.statItemPressed,
             ]}
             accessibilityRole="button"
-            accessibilityLabel={`View ${followingCount} following`}
+            accessibilityLabel={followingCount === null ? "View following" : `View ${followingCount} following`}
             onPress={() => {
               router.push({
                 pathname: "/seller-follows",
@@ -302,7 +341,7 @@ export default function SellerProfileScreen() {
               });
             }}
           >
-            <Text style={styles.statNumber}>{followingCount}</Text>
+            <Text style={styles.statNumber}>{followingCount ?? "–"}</Text>
             <Text style={styles.statLabel}>Following</Text>
           </Pressable>
         </View>
@@ -357,6 +396,10 @@ export default function SellerProfileScreen() {
           </Pressable>
         ) : null}
 
+        {followError && <Text accessibilityRole="alert" style={styles.errorText}>{followError}</Text>}
+        {(followerCount === null || followingCount === null) && (
+          <Text accessibilityLiveRegion="polite" style={styles.muted}>Some follower counts are unavailable.</Text>
+        )}
         <SellerListingStatus />
         {!!user && !isOwnProfile && !!sellerId && status === "ready" && (
           <View style={styles.blockActions}>

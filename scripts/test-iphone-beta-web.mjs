@@ -1307,10 +1307,25 @@ test(savedActionsSmoke
     await page.goto(origin);
     await followingFeed.click();
     await emptyFollowing.waitFor();
+    state.failSellerProfile = true;
     await page.goto(sellerUrl);
+    await visibleText("Couldn’t load this seller").waitFor();
+    assert.equal(await page.getByText("Internal seller fixture").count(), 0);
+    assert.equal(await listing.count(), 0);
+    state.failSellerProfile = false;
+    state.failSellerCounts = true;
+    await page.getByRole("button", { name: "Retry seller", exact: true }).click();
+    await listing.waitFor();
+    await visibleText("Some follower counts are unavailable.").waitFor();
+    assert.equal(await followers(0).count(), 0, "an unavailable follower count is not zero");
+    await page.getByRole("button", { name: "View followers", exact: true }).waitFor();
+
+    state.failSellerCounts = false;
+    await page.reload();
     await follow.waitFor();
     await followers(0).waitFor();
     await toggleFollow(follow, "POST", 503);
+    await visibleText("Couldn’t update this follow. Try again.").waitFor();
     await follow.waitFor();
     await followers(0).waitFor();
     assert.equal(state.followAttempts, 1);

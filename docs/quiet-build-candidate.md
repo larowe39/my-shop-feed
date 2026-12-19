@@ -94,3 +94,10 @@ onboarding, without automatically following.
 node --test scripts/test-search-ranking.mjs scripts/test-seller-sign-in-return.mjs
 PENCHANT_SMOKE_SELLER_RETURN=1 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
 ```
+
+## Seller page recovery
+
+A failed seller read offers an inline retry without leaving the page.
+Unavailable follower counts show a placeholder rather than zero and no
+longer hide the seller’s listings. A failed follow shows feedback on the
+page. The full isolated browser smoke checks those paths.
