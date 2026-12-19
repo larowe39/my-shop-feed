@@ -3647,8 +3647,23 @@ test(discoveryRankingSmoke
       assert.equal(await page.getByRole("button", { name: "Save product", exact: true }).count(), 0);
       state.failCatalog = false;
       const readsBeforeRetry = state.catalogReads;
-      await retry.click();
-      await visibleText(fixtureTitle).waitFor();
+      const productPath = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+      let releaseRetry;
+      const retryGate = new Promise((resolve) => { releaseRetry = resolve; });
+      const holdRetry = async (route) => { await retryGate; await route.fallback(); };
+      await page.route(productPath, holdRetry);
+      try {
+        await retry.press("Enter");
+        await visibleText("Retrying listing…").waitFor();
+        assert.equal(await retry.count(), 0, "the same retry cannot be activated while pending");
+        assert.equal(await page.getByRole("button", { name: "Search products", exact: true }).count(), 0);
+        assert.equal(await page.getByRole("button", { name: "Back from listing", exact: true }).count(), 1);
+        releaseRetry();
+        await visibleText(fixtureTitle).waitFor();
+      } finally {
+        releaseRetry();
+        await page.unroute(productPath, holdRetry);
+      }
       await page.getByRole("button", { name: "Save product", exact: true }).waitFor();
       assert.equal(page.url(), listingUrl);
       assert.ok(state.catalogReads > readsBeforeRetry);

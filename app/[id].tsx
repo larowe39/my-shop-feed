@@ -55,6 +55,24 @@ export default function ProductDetailsScreen() {
     catalogErrorCode,
     refresh,
   } = useProducts();
+  const retryInFlight = React.useRef<symbol | null>(null);
+  const [retryingListing, setRetryingListing] = React.useState<{ key: string; token: symbol } | null>(null);
+  const recoveryKey = JSON.stringify([user?.id, id]);
+  const manuallyRetrying = retryingListing?.key === recoveryKey;
+
+  const retryListing = async () => {
+    if (retryInFlight.current || productsLoading) return;
+    const token = Symbol();
+    retryInFlight.current = token;
+    setRetryingListing({ key: recoveryKey, token });
+    try {
+      await refresh();
+    } finally {
+      if (retryInFlight.current === token) retryInFlight.current = null;
+      setRetryingListing((current) => current?.token === token ? null : current);
+    }
+  };
+
   const [mutationMessage, setMutationMessage] = React.useState<{
     viewerId: string; listingId: string; message: string;
   } | null>(null);
@@ -135,8 +153,10 @@ export default function ProductDetailsScreen() {
     return (
       <SafeAreaView style={styles.container}>
         {blocksStatus === "loading" || blocksStatus === "error" ? <SellerListingStatus />
-          : productsLoading ? (
-            <Text accessibilityLiveRegion="polite" style={styles.header}>Loading product…</Text>
+          : productsLoading || manuallyRetrying ? (
+            <Text accessibilityLiveRegion="polite" style={styles.header}>
+              {manuallyRetrying ? "Retrying listing…" : "Loading product…"}
+            </Text>
           ) : catalogError ? (
             <View style={styles.catalogNotice}>
               <Text accessibilityRole="alert" style={styles.header}>
@@ -144,7 +164,7 @@ export default function ProductDetailsScreen() {
               </Text>
               {stagingSignInRequired && <Text style={styles.meta}>Use a staging test account to continue.</Text>}
               <Pressable accessibilityRole="button" style={styles.retryBtn}
-                onPress={stagingSignInRequired ? () => router.navigate(listingSignInHref(id)) : () => void refresh()}>
+                onPress={stagingSignInRequired ? () => router.navigate(listingSignInHref(id)) : () => void retryListing()}>
                 <Text style={styles.btnText}>{stagingSignInRequired ? "Sign in" : "Retry listing"}</Text>
               </Pressable>
             </View>
