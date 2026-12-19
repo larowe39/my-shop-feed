@@ -26,6 +26,7 @@ import { useAuth } from "../../hooks/AuthContext";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
+import { normalizeSearchQuery } from "../../lib/searchRanking";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 
 export default function CategoryProductsScreen() {
@@ -70,34 +71,22 @@ export default function CategoryProductsScreen() {
     return Array.from(brandNames.values()).sort((a, b) => a.localeCompare(b));
   }, [categoryProducts]);
 
-  // Filter products by selected brand and search query (matches title and brand)
+  const categorySearchRows = useMemo(() => categoryProducts.map((product) => ({
+    product,
+    brandKey: (product.brand ?? "").trim().toLowerCase(),
+    titleText: normalizeSearchQuery(product.title ?? ""),
+    brandText: normalizeSearchQuery(product.brand ?? ""),
+  })), [categoryProducts]);
+
+  // Normalize search text, but keep the brand chip's exact identity and the
+  // existing order. Explicit price sort (below) still wins over catalog order.
   const visibleProducts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    const brandFilter = selectedBrand.trim().toLowerCase();
-
-    return categoryProducts.filter((product) => {
-      if (brandFilter) {
-        const prodBrand = (product.brand ?? "").trim().toLowerCase();
-        if (prodBrand !== brandFilter) {
-          return false;
-        }
-      }
-
-      if (query) {
-        const titleMatch = (product.title ?? "")
-          .toLowerCase()
-          .includes(query);
-        const brandMatch = (product.brand ?? "")
-          .toLowerCase()
-          .includes(query);
-        if (!titleMatch && !brandMatch) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [categoryProducts, selectedBrand, searchQuery]);
+    const query = normalizeSearchQuery(searchQuery);
+    const brand = selectedBrand.trim().toLowerCase();
+    return categorySearchRows.filter(({ brandKey, titleText, brandText }) =>
+      (!brand || brandKey === brand) && (!query || titleText.includes(query) || brandText.includes(query))
+    ).map(({ product }) => product);
+  }, [categorySearchRows, selectedBrand, searchQuery]);
 
   const canSort = !loading && !error && hasSortableListingPrices(visibleProducts);
   const orderedProducts = useMemo(() => canSort && listingOrder !== "default"

@@ -2075,6 +2075,14 @@ test(discoveryRankingSmoke
       assert.deepEqual(await ordered(), [`Open ${fixtureTitle}`, "Open Fixture Pocket Pack", "Open Fixture Unknown Price"]);
       assert.equal(await categoryHigh.getAttribute("aria-pressed"), "true");
       assert.equal(await listings.count(), 3, "changing order keeps the selected brand");
+      const departmentQuery = page.getByRole("textbox", { name: "Search in All", exact: true });
+      await departmentQuery.fill("  Pócket--   Pack ");
+      await listings.first().waitFor();
+      assert.deepEqual(await ordered(), ["Open Fixture Pocket Pack"]);
+      assert.equal(await brandChip.getAttribute("aria-pressed"), "true");
+      await page.getByRole("button", { name: "Clear search text", exact: true }).press("Enter");
+      assert.equal(await departmentQuery.inputValue(), "");
+      assert.equal(await categoryHigh.getAttribute("aria-pressed"), "true");
       const categoryListing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       await categoryListing.press("Enter");
       await page.waitForURL(origin + "/" + productId);
