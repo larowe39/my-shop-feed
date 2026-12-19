@@ -2,7 +2,7 @@ import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { displayListingPrice } from "../lib/listingPrice";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useId, useState } from "react";
+import React, { useId, useLayoutEffect, useRef, useState } from "react";
 import {
   Image,
   Linking,
@@ -61,6 +61,7 @@ export function ProductFeedCard({
 }: ProductFeedCardProps) {
   const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
   const [photoAttempt, setPhotoAttempt] = useState(0);
+  const [retryingPhotoKey, setRetryingPhotoKey] = useState<string | null>(null);
   const [failedStoreUrl, setFailedStoreUrl] = useState<string | null>(null);
   const [reactionMessage, setReactionMessage] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
@@ -72,9 +73,22 @@ export function ProductFeedCard({
   };
 
   const rawImageUri = safeImageUri(product.image_url);
-  const photoKey = JSON.stringify([rawImageUri, photoAttempt]);
+  const mediaVisibility = listingMediaPolicy(product.moderation);
+  const imageKey = (attempt: number) => JSON.stringify([product.id, rawImageUri, mediaVisibility, attempt]);
+  const photoKey = imageKey(photoAttempt);
+  const activePhotoKey = useRef(photoKey);
+  useLayoutEffect(() => { activePhotoKey.current = photoKey; }, [photoKey]);
   const imageError = rawImageUri !== null && failedPhotoKey === photoKey;
-  const coveredPhoto = rawImageUri !== null && !imageError && listingMediaPolicy(product.moderation) === "covered";
+  const coveredPhoto = rawImageUri !== null && !imageError && mediaVisibility === "covered";
+  const retryInProgress = mediaVisibility === "visible" && retryingPhotoKey === photoKey && !imageError;
+  const finishPhotoRetry = () => setRetryingPhotoKey((current) => current === photoKey ? null : current);
+  const retryPhoto = () => {
+    const next = photoAttempt + 1;
+    // A covered photo still requires disclosure. Don't show a retry spinner
+    // for a request that has not started.
+    if (mediaVisibility === "visible") setRetryingPhotoKey(imageKey(next));
+    setPhotoAttempt(next);
+  };
   const photo = rawImageUri && !imageError ? (
     <ModeratedProductImage
       key={photoKey}
@@ -83,7 +97,12 @@ export function ProductFeedCard({
       moderation={product.moderation}
       productId={product.id}
       sellerId={product.user_id}
-      onError={() => setFailedPhotoKey(photoKey)}
+      onLoad={finishPhotoRetry}
+      onError={() => {
+        if (activePhotoKey.current !== photoKey) return;
+        setFailedPhotoKey(photoKey);
+        finishPhotoRetry();
+      }}
     />
   ) : (
     <View style={styles.imagePlaceholder}>
@@ -203,11 +222,16 @@ export function ProductFeedCard({
             {photo}
           </Pressable>
         )}
+        {retryInProgress && (
+          <View pointerEvents="none" style={styles.photoRetryStatus}>
+            <Text accessibilityLiveRegion="polite" style={styles.photoRetryStatusText}>Retrying photo…</Text>
+          </View>
+        )}
         {imageError && (
           <Pressable
             accessibilityRole="button"
             style={styles.photoRetry}
-            onPress={() => setPhotoAttempt((attempt) => attempt + 1)}
+            onPress={retryPhoto}
           >
             <Text style={styles.photoRetryText}>Retry image</Text>
           </Pressable>
@@ -425,6 +449,8 @@ const styles = StyleSheet.create({
   },
   photoRetry: { minHeight: 44, justifyContent: "center", alignItems: "center", backgroundColor: "#f6f6f8", paddingHorizontal: 10 },
   photoRetryText: { color: "#07599b", fontWeight: "700" },
+  photoRetryStatus: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, justifyContent: "center", alignItems: "center", padding: 12 },
+  photoRetryStatusText: { color: "#404040", backgroundColor: "#f7f7f8", padding: 8, textAlign: "center" },
   imagePlaceholderSubtext: {
     fontSize: 12,
     color: "#aeaeb2",

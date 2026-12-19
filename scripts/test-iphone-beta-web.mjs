@@ -1607,17 +1607,34 @@ test(savedActionsSmoke
       const retry = page.getByRole("button", { name: "Retry image", exact: true });
       await retry.waitFor();
       assert.equal(await card.getByRole("button", { name: "Retry image", exact: true }).count(), 0);
-      await card.focus();
-      await page.keyboard.press("Tab");
-      assert.equal(await retry.evaluate((button) => document.activeElement === button), true);
-      const readsBeforeRetry = state.retryPhotoReads;
-      assert.ok(readsBeforeRetry > 0, "the image should have failed to load");
-      state.retryPhotoFailures = readsBeforeRetry;
-      await Promise.all([
-        page.waitForResponse((response) =>
-          new URL(response.url()).pathname === "/fixture-image-retry.png" && response.ok()),
-        page.keyboard.press("Enter"),
-      ]);
+      const retryNotice = visibleText("Retrying photo…");
+      const photoPath = (url) => url.pathname === "/fixture-image-retry.png";
+      const tryRetry = async (status) => {
+        let release;
+        const hold = new Promise((resolve) => { release = resolve; });
+        const holdPhoto = async (route) => { await hold; await route.fallback(); };
+        await page.route(photoPath, holdPhoto);
+        try {
+          await card.focus();
+          await page.keyboard.press("Tab");
+          assert.equal(await retry.evaluate((button) => document.activeElement === button), true);
+          await page.keyboard.press("Enter");
+          await retryNotice.waitFor();
+          const reply = page.waitForResponse((response) =>
+            photoPath(new URL(response.url())) && response.status() === status);
+          release();
+          assert.equal((await reply).status(), status);
+          await retryNotice.waitFor({ state: "hidden" });
+        } finally {
+          release();
+          await page.unroute(photoPath, holdPhoto);
+        }
+      };
+      assert.ok(state.retryPhotoReads > 0, "the initial image should have failed to load");
+      await tryRetry(503);
+      await retry.waitFor();
+      state.retryPhotoFailures = state.retryPhotoReads;
+      await tryRetry(200);
       await retry.waitFor({ state: "hidden" });
       // React Native Web can fetch the same URL for its preload, CSS, and
       // accessibility image. Check the recovered UI, not the HTTP count.

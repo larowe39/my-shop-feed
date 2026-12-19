@@ -17,6 +17,7 @@ type Props = {
   allowPublicRetry?: boolean;
   resizeMode?: "cover" | "contain" | "stretch" | "repeat" | "center";
   onError?: () => void;
+  onLoad?: () => void;
 };
 
 export function ModeratedProductImage(props: Props) {
@@ -39,6 +40,7 @@ function ListingImageSurface({
   allowPublicRetry = false,
   resizeMode = "cover",
   onError,
+  onLoad,
   hidden,
   concealed,
 }: Props & { hidden: boolean; concealed: boolean }) {
@@ -72,7 +74,7 @@ function ListingImageSurface({
     return <StagingListingPhoto uri={uri} sellerId={sellerId} style={style} resizeMode={resizeMode} allowRetry={allowPrivateRetry} />;
   }
   if (allowPublicRetry) return <RetryablePublicListingImage uri={uri} style={style} resizeMode={resizeMode} />;
-  return <Image source={{ uri }} style={style} resizeMode={resizeMode} onError={onError} />;
+  return <Image source={{ uri }} style={style} resizeMode={resizeMode} onError={onError} onLoad={onLoad} />;
 }
 
 function RetryablePublicListingImage({ uri, style, resizeMode }: Pick<Props, "style" | "resizeMode"> & { uri: string }) {
