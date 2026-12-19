@@ -184,6 +184,10 @@ needs a physical device check.
 
 ## Unconfirmed listing publishes
 
+After a confirmed save, View my listings opens the seller’s own catalog
+without depending on where the listing ranks in Feed. It does not imply
+the listing cleared moderation or is currently visible to buyers.
+
 An explicit write rejection still permits retry. A transport interruption
 after submitting the insert is different: Publish pauses for that draft and
 links the seller to their own listings to check first. The local draft

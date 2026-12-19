@@ -158,6 +158,19 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.equal(await titleInput.inputValue(), "");
     assert.equal(await brandInput.inputValue(), "PENCHANT");
     await visibleText("Select a Product Photo").waitFor();
+    const viewListings = page.getByRole("button", { name: "View my listings", exact: true });
+    const viewFeed = page.getByRole("button", { name: "View feed", exact: true });
+    for (const control of [viewListings, viewFeed]) {
+      const box = await control.boundingBox();
+      assert.ok(box && box.height >= 44 && box.width >= 44);
+    }
+    await viewListings.click();
+    await page.waitForURL(`${origin}/seller/${sellerId}`);
+    await page.getByRole("button", { name: "Back from seller", exact: true }).click();
+    await page.waitForURL(`${origin}/upload`);
+    await visibleText("Listing saved.").waitFor();
+    assert.equal(await titleInput.inputValue(), "");
+    await visibleText("Select a Product Photo").waitFor();
     assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
 
     // A transport error could mean a committed write. Neither an impatient

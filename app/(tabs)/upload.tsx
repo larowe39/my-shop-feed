@@ -869,7 +869,13 @@ function SignedInUpload() {
           {submitSuccess ? (
             <View style={styles.publishSuccess}>
               <Text accessibilityLiveRegion="polite" style={styles.publishSuccessText}>{submitSuccess}</Text>
-              <TouchableOpacity accessibilityRole="button" onPress={() => router.navigate("/(tabs)")}>
+              {!!ownerId && (
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                  onPress={() => router.push(`/seller/${encodeURIComponent(ownerId)}`)}>
+                  <Text style={styles.publishSuccessText}>View my listings</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => router.navigate("/(tabs)")}>
                 <Text style={styles.publishSuccessText}>View feed</Text>
               </TouchableOpacity>
             </View>
