@@ -26,6 +26,11 @@ identifiers.
 - [ ] Tap Save, open Profile → Saved, and find the fixture. Quit and reopen
   the app; verify the session and the saved item both survive.
 - [ ] Remove the fixture from Saved, then Undo. Confirm it reappears once.
+- [ ] With two staging fixtures of different prices saved, check that the
+  newest bookmark appears first by default. Switch between both price
+  orders. Check that the current Saved search or category stays selected.
+- [ ] Compare one fixture’s price in Feed, Search, and its listing. A
+  dollar price should match in all three places without a repeated symbol.
 - [ ] Open a seller from Search and check Back returns to Search. If testing
   the seller sign-in path, confirm it returns to the seller without following
   automatically.
@@ -52,7 +57,12 @@ For recovery checks on a network you control: with a returned listing open,
 turn off Wi-Fi/data before tapping Like or Save. The control should restore
 its prior state and show retry text if the request fails. Reconnect before
 retrying, and verify the final state rather than relying on the button’s
-first animation. This is optional; do not change any hosted settings.
+first animation. This is optional; do not change any hosted settings. If a
+read is unavailable, the affected action should be disabled until Retry
+likes and saves confirms it. When the other action is still available, it
+should not also be disabled. A selective outage need not be induced on a
+real device; the isolated `reactionReadGuard` and `followStatusGuard`
+browser suites supply it without hosted changes.
 
 For a disposable seller profile, select a synthetic avatar from Photos.
 Back out without saving and reopen Edit Profile; the old avatar should
