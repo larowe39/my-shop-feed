@@ -497,3 +497,7 @@ Seller lookup no longer repeats on product catalog refresh or changes in
 local block visibility. Search totals wait for confirmed results rather
 than reporting a catalog outage as zero product matches. Typed search terms
 remain absent from analytics.
+
+A failed public listing photo can be retried twice from the detail page
+without reopening the listing. Missing images, concealed content and private
+Staging photos keep their separate display and access rules.

@@ -149,6 +149,7 @@ export default function ProductDetailsScreen() {
               productId={product.id}
               sellerId={product.user_id}
               allowPrivateRetry={isOwner}
+              allowPublicRetry
             />
           ) : (
             <View style={styles.imagePlaceholder}>

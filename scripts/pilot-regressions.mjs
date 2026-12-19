@@ -26,6 +26,7 @@ const suites = Object.freeze({
   followStatusGuard: { PENCHANT_SMOKE_FOLLOW_STATUS_GUARD: "1" },
   sellerSearchRetry: { PENCHANT_SMOKE_SELLER_SEARCH_RETRY: "1" },
   coveredPhoto: { PENCHANT_SMOKE_MODERATED_PHOTO: "1" },
+  listingPhotoRetry: { PENCHANT_SMOKE_LISTING_PHOTO_RETRY: "1" },
   photoRetry: { PENCHANT_SMOKE_FEED_PHOTO_RETRY: "1" },
   mockPrivatePhoto: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" },
 });

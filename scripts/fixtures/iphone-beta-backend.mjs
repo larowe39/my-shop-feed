@@ -59,7 +59,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
     failCatalog: false, emptyCatalog: false, hiddenCatalog: false, hiddenByStatusCatalog: false, catalogReads: 0,
     failSellerSearch: false, sellerSearchReads: 0,
-    moderationPhotoVersion: 0, moderationPhotoReads: [], retryPhotoEnabled: false, retryPhotoReads: 0,
+    moderationPhotoVersion: 0, moderationPhotoReads: [], retryPhotoEnabled: false, retryPhotoReads: 0, retryPhotoFailures: 1,
     followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false, failSellerFollowingList: false,
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
@@ -538,7 +538,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         return true;
       }
       case "GET /fixture-image-retry.png":
-        if (++state.retryPhotoReads === 1) {
+        if (++state.retryPhotoReads <= state.retryPhotoFailures) {
           response.writeHead(503, { "Cache-Control": "no-store" });
           response.end();
         } else {

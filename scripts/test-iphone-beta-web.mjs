@@ -68,6 +68,7 @@ const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
+const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
@@ -214,6 +215,8 @@ test(savedActionsSmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
   : feedImpressionSmoke
   ? "Feed records a listing impression only after that listing is in view"
+  : listingPhotoRetrySmoke
+  ? "listing details retry only the failed public photo and stop after two attempts"
   : photoRetrySmoke
   ? "a broken Feed photo can retry without leaving the listing card"
   : moderatedPhotoSmoke
@@ -1352,6 +1355,40 @@ test(savedActionsSmoke
       return;
     }
 
+    if (listingPhotoRetrySmoke) {
+      state.retryPhotoEnabled = true;
+      const listingUrl = origin + "/" + productId;
+      const retry = page.getByRole("button", { name: "Retry photo", exact: true });
+      const imageReply = () => page.waitForResponse((response) =>
+        new URL(response.url()).pathname === "/fixture-image-retry.png");
+      await page.goto(listingUrl);
+      await retry.waitFor();
+      const catalogReads = state.catalogReads;
+      const [recovered] = await Promise.all([imageReply(), retry.click()]);
+      assert.equal(recovered.status(), 200);
+      await retry.waitFor({ state: "hidden" });
+      assert.equal(state.catalogReads, catalogReads, "retry must not reload the listing");
+      assert.equal(page.url(), listingUrl);
+
+      const nextPage = await context.newPage();
+      try {
+        state.retryPhotoFailures = state.retryPhotoReads + 3;
+        const before = state.retryPhotoReads;
+        await nextPage.route((url) => url.pathname === "/fixture-image-retry.png", (route) => route.continue());
+        await nextPage.goto(listingUrl);
+        const pending = nextPage.getByRole("button", { name: "Retry photo", exact: true });
+        for (let attempt = 0; attempt < 2; attempt++) {
+          await pending.click();
+        }
+        await nextPage.getByText("This photo is unavailable.", { exact: true }).waitFor();
+        assert.equal(await pending.count(), 0, "two retries is the limit");
+        assert.equal(state.retryPhotoReads - before, 3);
+      } finally {
+        await nextPage.close();
+      }
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (photoRetrySmoke) {
       state.retryPhotoEnabled = true;
       await page.goto(origin);

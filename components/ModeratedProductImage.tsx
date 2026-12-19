@@ -14,6 +14,7 @@ type Props = {
   sellerId?: string | null;
   allowReveal?: boolean;
   allowPrivateRetry?: boolean;
+  allowPublicRetry?: boolean;
   resizeMode?: "cover" | "contain" | "stretch" | "repeat" | "center";
   onError?: () => void;
 };
@@ -35,6 +36,7 @@ function ListingImageSurface({
   sellerId,
   allowReveal = true,
   allowPrivateRetry = false,
+  allowPublicRetry = false,
   resizeMode = "cover",
   onError,
   hidden,
@@ -69,10 +71,40 @@ function ListingImageSurface({
   if (isPrivateStagingListingPhoto(uri)) {
     return <StagingListingPhoto uri={uri} sellerId={sellerId} style={style} resizeMode={resizeMode} allowRetry={allowPrivateRetry} />;
   }
+  if (allowPublicRetry) return <RetryablePublicListingImage uri={uri} style={style} resizeMode={resizeMode} />;
   return <Image source={{ uri }} style={style} resizeMode={resizeMode} onError={onError} />;
 }
 
+function RetryablePublicListingImage({ uri, style, resizeMode }: Pick<Props, "style" | "resizeMode"> & { uri: string }) {
+  const [{ attempt, failed }, setState] = useState({ attempt: 0, failed: false });
+  if (!failed) {
+    return <Image key={attempt} source={{ uri, cache: attempt ? "reload" : "default" }}
+      style={style} resizeMode={resizeMode}
+      onError={() => setState((current) => current.attempt === attempt ? { ...current, failed: true } : current)} />;
+  }
+
+  const canRetry = attempt < 2;
+  return (
+    <View style={[style, styles.publicPlaceholder]}>
+      <Text accessibilityLiveRegion="polite" style={styles.publicNotice}>
+        {canRetry ? "Couldn’t load this photo." : "This photo is unavailable."}
+      </Text>
+      {canRetry && (
+        <Pressable accessibilityRole="button" onPress={() => setState((current) =>
+          current.failed && current.attempt < 2 ? { attempt: current.attempt + 1, failed: false } : current
+        )} style={styles.publicRetry}>
+          <Text style={styles.publicRetryText}>Retry photo</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  publicPlaceholder: { backgroundColor: "#f6f6f5", alignItems: "center", justifyContent: "center", padding: 12 },
+  publicNotice: { color: "#404040", fontSize: 14, textAlign: "center" },
+  publicRetry: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12 },
+  publicRetryText: { color: "#07599b", fontWeight: "700" },
   cover: { overflow: "hidden", backgroundColor: "#222", alignItems: "center", justifyContent: "center", padding: 12 },
   warning: { color: "#fff", fontWeight: "700", marginBottom: 8 },
   revealButton: { borderWidth: 1, borderColor: "rgba(255,255,255,0.8)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
