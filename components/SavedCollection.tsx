@@ -94,8 +94,8 @@ export function SavedCollection({
             />
             {!!query && (
               <Pressable accessibilityRole="button" accessibilityLabel="Clear saved search"
-                hitSlop={8} onPress={() => setQuery("")} style={styles.clearIcon}>
-                <Ionicons name="close-circle" size={17} color="#555" />
+                onPress={() => setQuery("")} style={styles.clearIcon}>
+                <Ionicons name="close-circle" size={17} color="#555" accessible={false} />
               </Pressable>
             )}
           </View>
@@ -112,7 +112,7 @@ export function SavedCollection({
                 return (
                   <Pressable key={item.id} accessibilityRole="button"
                     accessibilityLabel={item.id === ALL_SAVED_CATEGORIES ? item.name : `Saved category: ${item.name}`}
-                    accessibilityState={{ selected }}
+                    accessibilityState={{ selected }} aria-pressed={selected}
                     onPress={() => setSelectedCategory(item.id)}
                     style={[styles.chip, selected && styles.activeChip]}>
                     <Text style={[styles.chipText, selected && styles.activeChipText]}>{item.name}</Text>
@@ -189,10 +189,10 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#fafafa",
     borderWidth: 1, borderColor: "#ddd", borderRadius: 10, paddingHorizontal: 11,
   },
-  input: { minHeight: 44, flex: 1, color: "#111", fontSize: 16 },
-  clearIcon: { minWidth: 30, minHeight: 36, alignItems: "center", justifyContent: "center" },
+  input: { minHeight: 44, minWidth: 0, flex: 1, color: "#111", fontSize: 16 },
+  clearIcon: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   chips: { gap: 8, paddingVertical: 2 },
-  chip: { minHeight: 38, justifyContent: "center", borderRadius: 18, paddingHorizontal: 12, backgroundColor: "#f4f4f4" },
+  chip: { minHeight: 44, justifyContent: "center", borderRadius: 18, paddingHorizontal: 12, backgroundColor: "#f4f4f4" },
   activeChip: { backgroundColor: "#1c1c1c" },
   chipText: { color: "#1c1c1c", fontSize: 13, fontWeight: "600" },
   activeChipText: { color: "#fff" },

@@ -240,6 +240,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         if (savedOrder) {
           products[0].price = "30.00";
           products[1].price = "12.50";
+          products[1].category = "Home";
         }
         if (state.singleListingOnboarding) products.splice(1);
         const sellerFilter = url.searchParams.get("user_id");

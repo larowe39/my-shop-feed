@@ -558,6 +558,7 @@ test(savedActionsSmoke
       return;
     }
     if (savedOrderSmoke) {
+      await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
@@ -582,6 +583,31 @@ test(savedActionsSmoke
       assert.deepEqual(await labels(), [...expected].reverse());
       await low.click();
       assert.equal(await low.getAttribute("aria-pressed"), "true");
+      assert.deepEqual(await labels(), expected);
+
+      const all = page.getByRole("button", { name: "All saved", exact: true });
+      const category = page.getByRole("button", { name: "Saved category: Home", exact: true });
+      const clear = page.getByRole("button", { name: "Clear saved search", exact: true });
+      for (const target of [clear, all, category]) {
+        await target.scrollIntoViewIfNeeded();
+        const box = await target.boundingBox();
+        assert.ok(box && box.width >= 44 && box.height >= 44, "Saved controls need full-size targets");
+        assert.ok(box.x >= 0 && box.x + box.width <= 320, "Saved controls fit a narrow viewport");
+      }
+      assert.equal(await all.getAttribute("aria-pressed"), "true");
+      await category.focus();
+      await category.press("Enter");
+      assert.equal(await category.getAttribute("aria-pressed"), "true");
+      assert.equal(await all.getAttribute("aria-pressed"), "false");
+      assert.deepEqual(await labels(), [`Open ${otherFixtureTitle}`]);
+      await clear.focus();
+      await clear.press("Enter");
+      assert.equal(await page.getByPlaceholder("Search Saved", { exact: true }).inputValue(), "");
+      assert.equal(await category.getAttribute("aria-pressed"), "true", "clear search keeps the category");
+      assert.equal(await low.getAttribute("aria-pressed"), "true", "clear search keeps the sort");
+      await page.getByRole("button", { name: "Clear saved filters", exact: true }).click();
+      assert.equal(await all.getAttribute("aria-pressed"), "true");
+      assert.equal(await low.getAttribute("aria-pressed"), "true", "clear filters keeps the sort");
       assert.deepEqual(await labels(), expected);
       await page.reload();
       await rows.nth(1).waitFor();
