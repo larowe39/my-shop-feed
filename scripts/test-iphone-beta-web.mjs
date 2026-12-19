@@ -703,12 +703,29 @@ test(followingRecoverySmoke
       await page.getByRole("button", { name: "Filter results to products", exact: true }).click();
       await unavailable.waitFor();
       assert.equal(await visibleText("No products match “fixture trail pack”").count(), 0);
+      const retry = page.getByRole("button", { name: "Retry product search", exact: true });
+      let releaseCatalog;
+      const catalogGate = new Promise((resolve) => { releaseCatalog = resolve; });
+      state.beforeCatalogReply = () => catalogGate;
+      try {
+        await retry.press("Enter");
+        await visibleText("Checking product results…").waitFor();
+        assert.equal(await retry.getAttribute("aria-busy"), "true");
+        assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
+      } finally {
+        delete state.beforeCatalogReply;
+        releaseCatalog();
+      }
+      await unavailable.waitFor();
+      assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
       state.failCatalog = false;
       const readsBeforeRetry = state.catalogReads;
-      await page.getByRole("button", { name: "Retry product search", exact: true }).click();
+      await retry.press("Enter");
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
-      await unavailable.waitFor({ state: "hidden" });
+      await retry.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "Fixture Trail Pack");
+      assert.equal(await search.evaluate((field) => field === document.activeElement), true);
+      assert.equal(await page.getByRole("button", { name: "Filter results to products", exact: true }).getAttribute("aria-pressed"), "true");
       assert.ok(state.catalogReads > readsBeforeRetry);
       assert.deepEqual(failures, []);
       return;
@@ -1778,11 +1795,28 @@ test(followingRecoverySmoke
       assert.equal(await page.getByText(/No sellers match/).count(), 0);
 
       const catalogReads = state.catalogReads;
+      const retry = page.getByRole("button", { name: "Retry seller search", exact: true });
+      let releaseSeller;
+      const sellerGate = new Promise((resolve) => { releaseSeller = resolve; });
+      state.beforeSellerSearchReply = () => sellerGate;
+      try {
+        await retry.press("Enter");
+        await visibleText("Checking seller results…").waitFor();
+        assert.equal(await retry.getAttribute("aria-busy"), "true");
+        assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
+      } finally {
+        delete state.beforeSellerSearchReply;
+        releaseSeller();
+      }
+      await error.waitFor();
+      assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
       state.failSellerSearch = false;
-      await page.getByRole("button", { name: "Retry seller search", exact: true }).click();
+      await retry.press("Enter");
       await visibleText(sellerName).waitFor();
-      await error.waitFor({ state: "hidden" });
+      await retry.waitFor({ state: "hidden" });
       assert.equal(await input.inputValue(), "Fixture");
+      assert.equal(await input.evaluate((field) => field === document.activeElement), true);
+      assert.equal(await page.getByRole("button", { name: "Filter results to sellers", exact: true }).getAttribute("aria-pressed"), "true");
       assert.equal(state.catalogReads, catalogReads, "seller retry must not reload the catalog");
       await page.getByRole("button", { name: "All result types", exact: true }).click();
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();

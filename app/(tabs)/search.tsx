@@ -7,7 +7,7 @@ import { useAuth } from "../../hooks/AuthContext";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -43,6 +43,8 @@ const RESULT_FILTERS = [
 ] as const;
 
 type ResultFilter = typeof RESULT_FILTERS[number]["id"];
+type SearchRetryKind = "products" | "sellers";
+type SearchPressEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>>[0];
 
 export default function SearchScreen() {
   const { user } = useAuth();
@@ -84,6 +86,9 @@ function SearchContent() {
   const browseFocusPrefix = useId();
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([viewerId, resultFilter, query, productOrder]));
   const [sellerRetry, setSellerRetry] = useState(0);
+  const [sellerRetryQuery, setSellerRetryQuery] = useState("");
+  const [retryingCatalog, setRetryingCatalog] = useState(false);
+  const retryFocus = useRef<{ kind: SearchRetryKind; scope: string; button: HTMLElement } | null>(null);
   const [sellerResults, setSellerResults] = useState<{
     query: string; attempt: number; matches: SellerProfile[]; failed?: boolean;
   }>({ query: "", attempt: 0, matches: [] });
@@ -312,9 +317,59 @@ function SearchContent() {
   const waitingForResults = (shows("sellers") && sellerLoading) ||
     ((shows("products") || shows("brands")) && productsLoading);
   const catalogRelevant = !query || shows("products") || shows("brands");
+  const retryingSellers = !!query && sellerRetryQuery === query && sellerLoading;
+  const retryScope = JSON.stringify([input, query, resultFilter]);
+
+  useLayoutEffect(() => {
+    const origin = retryFocus.current;
+    if (!origin) return;
+    if (origin.scope !== retryScope) {
+      retryFocus.current = null;
+      return;
+    }
+    const pending = origin.kind === "products" ? retryingCatalog || productsLoading : retryingSellers;
+    if (pending) return;
+    retryFocus.current = null;
+    const failed = origin.kind === "products" ? catalogUnavailable : sellerUnavailable;
+    if (!failed &&
+        (document.activeElement === origin.button || document.activeElement === document.body)) {
+      const field: unknown = inputControl.current;
+      if (field instanceof HTMLElement && field.getClientRects().length &&
+          !field.closest('[aria-hidden="true"], [inert]')) field.focus({ preventScroll: true });
+    }
+  }, [catalogUnavailable, productsLoading, retryingCatalog, retryingSellers, retryScope, sellerUnavailable]);
+
+  const rememberRetryFocus = (kind: SearchRetryKind, event: SearchPressEvent) => {
+    const target = event.target;
+    const button = Platform.OS === "web" && target instanceof HTMLElement
+      ? target.closest<HTMLElement>('[role="button"]') : null;
+    retryFocus.current = button && button === document.activeElement
+      ? { kind, scope: retryScope, button } : null;
+  };
+
+  const retryCatalogSearch = async (event: SearchPressEvent) => {
+    if (retryingCatalog || productsLoading) return;
+    rememberRetryFocus("products", event);
+    setRetryingCatalog(true);
+    try {
+      await refresh();
+    } finally {
+      setRetryingCatalog(false);
+    }
+  };
+
+  const retrySellerSearch = (event: SearchPressEvent) => {
+    if (sellerLoading) return;
+    rememberRetryFocus("sellers", event);
+    setSellerRetryQuery(query);
+    setSellerRetry((value) => value + 1);
+  };
+
   const updateInput = (value: string) => {
+    const nextQuery = normalizeSearchQuery(value);
+    if (nextQuery !== query) setSellerRetryQuery("");
     setInput(value);
-    if (!normalizeSearchQuery(value)) {
+    if (!nextQuery) {
       setQuery("");
       setResultFilter("all");
       setProductOrder("default");
@@ -349,12 +404,17 @@ function SearchContent() {
         </View>
 
         <SellerListingStatus />
-        {catalogRelevant && catalogUnavailable && (
+        {catalogRelevant && (catalogUnavailable || retryingCatalog) && (
           <View style={styles.catalogNotice}>
-            <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load products right now.</Text>
+            {retryingCatalog
+              ? <Text accessibilityLiveRegion="polite" style={styles.catalogNoticeTitle}>Checking product results…</Text>
+              : <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load products right now.</Text>}
             <Text style={styles.emptyText}>You can still browse categories and search for sellers.</Text>
-            <Pressable accessibilityRole="button" onPress={() => void refresh()} style={styles.emptyButton}>
-              <Text style={styles.emptyButtonText}>Retry product search</Text>
+            <Pressable accessibilityRole="button"
+              accessibilityLabel="Retry product search" accessibilityState={{ busy: retryingCatalog, disabled: retryingCatalog }}
+              aria-busy={retryingCatalog} disabled={Platform.OS !== "web" && retryingCatalog}
+              onPress={(event) => void retryCatalogSearch(event)} style={styles.emptyButton}>
+              <Text style={styles.emptyButtonText}>{retryingCatalog ? "Retrying…" : "Retry product search"}</Text>
             </Pressable>
           </View>
         )}
@@ -412,11 +472,16 @@ function SearchContent() {
             {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
             {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
             {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text><FollowStatusNotice />{visibleSellers.map(renderSeller)}</View>}
-            {shows("sellers") && sellerUnavailable && (
+            {shows("sellers") && (sellerUnavailable || retryingSellers) && (
               <View style={styles.catalogNotice}>
-                <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load seller results right now.</Text>
-                <Pressable accessibilityRole="button" onPress={() => setSellerRetry((value) => value + 1)} style={styles.emptyButton}>
-                  <Text style={styles.emptyButtonText}>Retry seller search</Text>
+                {retryingSellers
+                  ? <Text accessibilityLiveRegion="polite" style={styles.catalogNoticeTitle}>Checking seller results…</Text>
+                  : <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load seller results right now.</Text>}
+                <Pressable accessibilityRole="button"
+                  accessibilityLabel="Retry seller search" accessibilityState={{ busy: retryingSellers, disabled: retryingSellers }}
+                  aria-busy={retryingSellers} disabled={Platform.OS !== "web" && retryingSellers}
+                  onPress={retrySellerSearch} style={styles.emptyButton}>
+                  <Text style={styles.emptyButtonText}>{retryingSellers ? "Retrying…" : "Retry seller search"}</Text>
                 </Pressable>
               </View>
             )}

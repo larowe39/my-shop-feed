@@ -55,6 +55,7 @@ const suites = Object.freeze({
   feedOptions: { PENCHANT_SMOKE_FEED_OPTIONS: "1" },
   feedImpressions: { PENCHANT_SMOKE_FEED_IMPRESSIONS: "1" },
   gridImpressions: { PENCHANT_SMOKE_GRID_IMPRESSIONS: "1" },
+  searchRecovery: { PENCHANT_SMOKE_SEARCH_RECOVERY: "1" },
   searchControls: { PENCHANT_SMOKE_SEARCH_PRIVACY: "1" },
   searchMetadata: { PENCHANT_SMOKE_SEARCH_METADATA: "1" },
   searchBrowseReturn: { PENCHANT_SMOKE_SEARCH_BROWSE_RETURN: "1" },
@@ -85,7 +86,7 @@ const groups = Object.freeze({
     "storeDestination", "storeShare", "reactionReadGuard", "listingPhotoRetry", "reportKeyboard",
   ],
   discoveryNavigation: [
-    "searchControls", "searchBrowseReturn", "searchPriceOrder", "sellerSearchRetry",
+    "searchControls", "searchBrowseReturn", "searchPriceOrder", "sellerSearchRetry", "searchRecovery",
     "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink",
   ],
   sellerNavigation: [

@@ -767,10 +767,11 @@ Back from a seller, brand, category, or product returns focus to the
 original Search result when it is still visible, without resetting the
 query or result type. Back from a department or View All does the same
 in Categories. Clearing a search field returns keyboard focus to that
-field. Retrying category counts leaves the current filter intact, keeps
-focus on Retry if the outage remains, and returns focus to the filter
-when counts recover.
+field, including when resetting an empty result. Retrying category counts,
+product search, or seller search leaves the current filter intact, keeps
+focus on Retry if the outage remains, and returns focus to the search
+field on recovery if the shopper hasn't moved focus.
 
-Run the eight isolated checks together with
+Run the nine isolated checks together with
 `node scripts/pilot-regressions.mjs --group discoveryNavigation`.
 Add `--plan` to list them without starting a browser.

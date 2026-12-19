@@ -167,6 +167,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       }
       case "GET /rest/v1/products": {
         state.catalogReads++;
+        await state.beforeCatalogReply?.();
         if (state.denyGuestCatalog && !request.headers.authorization?.includes("local-fixture-not-a-signature")) {
           sendJson(response, 403, { code: "42501", message: "Synthetic guest read denied" });
           return true;
@@ -317,6 +318,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         const search = url.searchParams.get("or");
         if (searchBrowse && search) {
           state.sellerSearchReads++;
+          await state.beforeSellerSearchReply?.();
           if (state.failSellerSearch) {
             sendJson(response, 503, { message: "Synthetic seller search outage" });
             return true;
