@@ -84,6 +84,9 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   const [submitting, setSubmitting] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
   const finishLock = useRef(false);
+  const advanceLock = useRef(false);
+  const [advancing, setAdvancing] = useState(false);
+  const [progressError, setProgressError] = useState<string | null>(null);
 
   const categories = useMemo(() => getOnboardingCategories(), []);
 
@@ -120,31 +123,39 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   }, [selectedProductList]);
 
   const toggleCategory = (id: string) => {
+    if (advanceLock.current) return;
     setSelectedCategories((prev) =>
       prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
     );
   };
 
   const toggleProduct = (id: string) => {
+    if (advanceLock.current) return;
     setSelectedProductIds((prev) =>
       prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
     );
   };
 
-  const goToProducts = async () => {
-    await saveProgress(selectedCategories, selectedProductIds);
-    setStage(1);
-  };
-
-  const goToSummary = async () => {
-    if (!canContinueProducts) return;
-    await saveProgress(selectedCategories, eligibleIds);
-    setFinishError(null);
-    setStage(2);
+  const advance = async (next: 1 | 2) => {
+    if (advanceLock.current || finishLock.current ||
+        !canContinueCategories || (next === 2 && !canContinueProducts)) return;
+    advanceLock.current = true;
+    setAdvancing(true);
+    setProgressError(null);
+    try {
+      await saveProgress(selectedCategories, next === 1 ? selectedProductIds : eligibleIds);
+      setFinishError(null);
+      setStage(next);
+    } catch {
+      setProgressError("Couldn’t save your picks. They’re still here. Try again.");
+    } finally {
+      advanceLock.current = false;
+      setAdvancing(false);
+    }
   };
 
   const onEnter = async () => {
-    if (finishLock.current || !canFinish) return;
+    if (finishLock.current || advanceLock.current || !canFinish) return;
     finishLock.current = true;
     setFinishError(null);
     setSubmitting(true);
@@ -195,6 +206,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
 
         {signOutError && <Text accessibilityRole="alert" style={styles.recoveryError}>Couldn’t sign out. You’re still signed in. Try again.</Text>}
         <Text style={styles.headline}>{STAGE_HEADLINES[stage]}</Text>
+        {progressError && stage < 2 && <Text accessibilityRole="alert" style={styles.recoveryError}>{progressError}</Text>}
 
         {stage === 0 && (
           <>
@@ -217,7 +229,8 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                     style={[styles.categoryTile, selected && styles.tileSelected]}
                     onPress={() => toggleCategory(category.id)}
                     accessibilityRole="button"
-                    accessibilityState={{ selected }}
+                    disabled={advancing}
+                    accessibilityState={{ selected, disabled: advancing }}
                     accessibilityLabel={`${selected ? "Deselect" : "Select"} ${category.name}`}
                   >
                     <Image
@@ -241,13 +254,14 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
               })}
             </ScrollView>
             <Pressable
-              style={[styles.cta, !canContinueCategories && styles.ctaDisabled]}
-              disabled={!canContinueCategories}
-              onPress={goToProducts}
+              style={[styles.cta, (!canContinueCategories || advancing) && styles.ctaDisabled]}
+              disabled={!canContinueCategories || advancing}
+              onPress={() => void advance(1)}
               accessibilityRole="button"
               accessibilityLabel="Continue to product picks"
+              accessibilityState={{ busy: advancing, disabled: !canContinueCategories || advancing }}
             >
-              <Text style={styles.ctaText}>Continue</Text>
+              <Text style={styles.ctaText}>{advancing ? "Saving picks…" : "Continue"}</Text>
             </Pressable>
           </>
         )}
@@ -290,7 +304,8 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                     style={[styles.productTile, selected && styles.tileSelected]}
                     onPress={() => toggleProduct(product.id)}
                     accessibilityRole="button"
-                    accessibilityState={{ selected }}
+                    disabled={advancing}
+                    accessibilityState={{ selected, disabled: advancing }}
                     accessibilityLabel={`${selected ? "Deselect" : "Select"} ${
                       product.title ?? "product"
                     }`}
@@ -322,7 +337,12 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
             </ScrollView>
             <View style={styles.footerRow}>
               <Pressable
-                onPress={() => setStage(0)}
+                onPress={() => {
+                  if (advanceLock.current) return;
+                  setProgressError(null);
+                  setStage(0);
+                }}
+                disabled={advancing}
                 accessibilityRole="button"
                 accessibilityLabel="Back to categories"
                 hitSlop={8}
@@ -330,13 +350,14 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                 <Text style={styles.backText}>Back</Text>
               </Pressable>
               <Pressable
-                style={[styles.cta, styles.ctaFlex, !canContinueProducts && styles.ctaDisabled]}
-                disabled={!canContinueProducts}
-                onPress={goToSummary}
+                style={[styles.cta, styles.ctaFlex, (!canContinueProducts || advancing) && styles.ctaDisabled]}
+                disabled={!canContinueProducts || advancing}
+                onPress={() => void advance(2)}
                 accessibilityRole="button"
                 accessibilityLabel="Continue to summary"
+                accessibilityState={{ busy: advancing, disabled: !canContinueProducts || advancing }}
               >
-                <Text style={styles.ctaText}>Continue</Text>
+                <Text style={styles.ctaText}>{advancing ? "Saving picks…" : "Continue"}</Text>
               </Pressable>
             </View>
           </>
@@ -377,7 +398,12 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
             )}
             <View style={styles.footerRow}>
               <Pressable
-                onPress={() => { setFinishError(null); setStage(1); }}
+                onPress={() => {
+                  if (finishLock.current) return;
+                  setFinishError(null);
+                  setStage(1);
+                }}
+                disabled={submitting}
                 accessibilityRole="button"
                 accessibilityLabel="Back to product picks"
                 hitSlop={8}

@@ -3406,10 +3406,44 @@ test(followingRecoverySmoke
       await page.waitForURL(onboardingUrl);
       await visibleText("What are you into?").waitFor();
       for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
-      await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+      const assertOneProgressSave = async (label, verifyLocked) => {
+        const progressRoute = (url) => url.pathname === "/rest/v1/user_taste_onboarding";
+        let release;
+        const continueRequest = new Promise((resolve) => { release = resolve; });
+        let markRequested;
+        const requested = new Promise((resolve) => { markRequested = resolve; });
+        let count = 0;
+        const hold = async (route) => {
+          if (route.request().method() === "POST") {
+            count++;
+            markRequested();
+            await continueRequest;
+          }
+          await route.fallback();
+        };
+        const next = page.getByRole("button", { name: label, exact: true });
+        await page.route(progressRoute, hold);
+        try {
+          await next.evaluate((button) => { button.click(); button.click(); });
+          await visibleText("Saving picks…").waitFor();
+          await requested;
+          assert.equal(await next.isDisabled(), true);
+          await verifyLocked();
+          assert.equal(count, 1);
+        } finally {
+          release();
+          await page.unroute(progressRoute, hold);
+        }
+      };
+      await assertOneProgressSave("Continue to product picks", async () => {
+        assert.equal(await page.getByRole("button", { name: /^Deselect / }).first().isDisabled(), true);
+      });
       await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
       await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
-      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await assertOneProgressSave("Continue to summary", async () => {
+        assert.equal(await page.getByRole("button", { name: "Back to categories", exact: true }).isDisabled(), true);
+        assert.equal(await page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true }).isDisabled(), true);
+      });
       await visibleText("2 products").waitFor();
       assert.equal(state.onboardingCompletions, 0);
 
