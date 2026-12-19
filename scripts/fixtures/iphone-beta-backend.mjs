@@ -9,6 +9,10 @@ export const productId = "00000000-0000-4000-8000-000000000002";
 export const sellerId = "00000000-0000-4000-8000-000000000003";
 export const otherFixtureTitle = "Fixture Trail Hat";
 export const otherProductId ="00000000-0000-4000-8000-000000000004";
+export const literalBrandFixtures = [
+  { title: "Café Trail Bottle", brand: "Café & Field 100%", id: "00000000-0000-4000-8000-000000000091" },
+  { title: "Studio Number Print", brand: "Studio %20", id: "00000000-0000-4000-8000-000000000092" },
+];
 const otherSellerId = "00000000-0000-4000-8000-000000000005";
 export const sellerName = "Fixture Outfitters";
 export const storePath = "/fixture-store/item?ref=penchant&campaign=smoke";
@@ -39,7 +43,7 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const userId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -138,6 +142,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
           brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null) });
+        if (brandEncoding) {
+          for (const literal of literalBrandFixtures) {
+            products.push({ ...products[0], ...literal, image_url: null });
+          }
+        }
         if (savedCollection) {
           products[1].title = "Fixture Reading Lamp";
           products[1].category = "Home";

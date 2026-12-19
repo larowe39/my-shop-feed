@@ -14,6 +14,7 @@ import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-s
 import {
   fixtureReportDetails,
   fixtureTitle,
+  literalBrandFixtures,
   otherFixtureTitle,
   otherProductId,
   productId,
@@ -44,6 +45,7 @@ const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
+const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const missingListingId = "00000000-0000-4000-8000-000000000099";
@@ -52,6 +54,13 @@ const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+if (brandEncodingSmoke) {
+  for (const b of literalBrandFixtures) {
+    const encoded = encodeURIComponent(b.brand);
+    routes.add(`/brand/${encoded}`);
+    routes.add(`/brand/${encoded.replaceAll("%26", "&")}`);
+  }
+}
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -122,6 +131,8 @@ test(savedActionsSmoke
   ? "Feed shows an outage instead of a sample product and loads the real listings after Retry"
   : listingRecoverySmoke
   ? "a direct listing link can retry a catalog outage and still distinguishes genuinely missing listings"
+  : brandEncodingSmoke
+  ? "real brand links preserve accents, punctuation, and literal percent sequences"
   : browseBackSmoke
   ? "direct collection and seller links have a Back destination without losing in-app history"
   : listingMobileSmoke
@@ -145,7 +156,7 @@ test(savedActionsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke });
+  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -418,6 +429,25 @@ test(savedActionsSmoke
       await page.goto(origin + "/" + missingListingId);
       await visibleText("Product unavailable").waitFor();
       assert.equal(await retry.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (brandEncodingSmoke) {
+      const [cafe, studio] = literalBrandFixtures;
+      const brandUrl = (brand) => origin + "/brand/" + encodeURIComponent(brand);
+      const listing = (title) => page.getByRole("button", { name: `Open ${title}`, exact: true });
+      await page.goto(origin + "/search");
+      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await search.fill("cafe field");
+      await visibleText("BRANDS").waitFor();
+      await page.getByRole("button", { name: `Browse brand: ${cafe.brand}`, exact: true }).click();
+      await page.waitForURL((url) => url.origin === origin && decodeURIComponent(url.pathname) === "/brand/" + cafe.brand);
+      await listing(cafe.title).waitFor();
+      await page.reload();
+      await listing(cafe.title).waitFor();
+      await page.goto(brandUrl(studio.brand));
+      await page.getByRole("heading", { name: studio.brand, exact: true }).waitFor();
+      await listing(studio.title).waitFor();
       assert.deepEqual(failures, []);
       return;
     }
