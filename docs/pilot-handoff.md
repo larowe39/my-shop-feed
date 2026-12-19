@@ -114,6 +114,27 @@ iPhone buyer pass. No signed-in writes are needed.
 node scripts/pilot-regressions.mjs --suite departmentReturn --suite browseRecovery --suite browsePriceOrder --suite searchBrowseReturn
 ```
 
+## Optional Saved filters and Undo check
+
+[Saved candidate `a97334f`](https://github.com/larowe39/my-shop-feed/commit/a97334fbfce9245702cba870b7dc2c2b52f2e1c5)
+has an isolated rehearsal. Do not remove real bookmarks to run this check.
+
+1. With two synthetic bookmarks in different categories, select a category
+   and remove its last result. The active category should show no matches
+   rather than switching to the other category. **Undo** should put the
+   item back in the selected category.
+2. In the one-bookmark fixture, remove the last item with a filter active.
+   **Clear saved filters** should return to the unfiltered empty screen,
+   with **Browse Feed** still available. Browser keyboard focus returns to
+   the Saved heading. Undo remains available.
+3. **Recently saved** orders by bookmark time, not listing age. Price sort
+   should keep the active filters. A pending remove or Undo should report
+   progress without claiming that the write was confirmed.
+
+```sh
+node scripts/pilot-regressions.mjs --suite savedActions --suite savedOrder --suite savedEmpty --suite savedCatalogRecovery
+```
+
 ## Optional draft and history checks
 
 Use only a disposable account and a synthetic listing if a device pass has
