@@ -220,8 +220,25 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
           page.waitForRequest((request) => isProducts(new URL(request.url())) && request.method() === "PATCH"),
           save.click(),
         ]);
+        // The editor is still saving. Exercise an actual browser history
+        // event, rather than the disabled in-app Back button.
+        await page.evaluate(() => new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("Browser Back did not reach history")), 3_000);
+          window.addEventListener("popstate", () => {
+            clearTimeout(timer);
+            requestAnimationFrame(() => requestAnimationFrame(resolve));
+          }, { once: true });
+          window.history.back();
+        }));
+        await page.waitForURL(editUrl);
+        await heading.waitFor();
+        assert.equal(await confirm.count(), 0, "Back cannot interrupt an active save");
+        assert.equal(await fields.title.inputValue(), lateTitle);
+        assert.equal(await refreshWouldWarn(), true);
+
         await authTab.getByText("Sign Out", { exact: true }).click();
         await visible("Not allowed").waitFor();
+        assert.equal(await refreshWouldWarn(), false, "sign-out removes the old editor’s browser guard");
         await authTab.getByText("Sign In", { exact: true }).click();
         await authTab.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
         await authTab.getByPlaceholder("Password", { exact: true }).fill(testerPassword);

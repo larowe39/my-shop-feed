@@ -719,7 +719,15 @@ test(savedActionsSmoke
       const filter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
       await filter.fill("pack");
       await listings.nth(2).waitFor({ state: "hidden" });
-      assert.deepEqual(await titles(), ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`]);
+      const lowToHigh = ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`];
+      assert.deepEqual(await titles(), lowToHigh);
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click();
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await filter.waitFor();
+      assert.equal(await filter.inputValue(), "pack", "Back keeps the seller's active filter");
+      assert.deepEqual(await titles(), lowToHigh, "Back keeps the seller's active price order");
       await page.getByRole("button", { name: "Sort seller listings: Price: high to low", exact: true }).click();
       assert.equal(await filter.inputValue(), "pack");
       assert.deepEqual(await titles(), newest.slice(0, 2));
