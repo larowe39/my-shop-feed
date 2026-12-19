@@ -2630,6 +2630,9 @@ test(discoveryRankingSmoke
         window.fixtureCopiedStores = [];
         Object.defineProperty(navigator, "share", { configurable: true, value: async (payload) => {
           window.fixtureSharedStores.push(payload);
+          await new Promise((resolve, reject) => {
+            window.fixtureCancelShare = () => reject(new DOMException("Fixture canceled", "AbortError"));
+          });
         } });
         Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => {
           window.fixtureCopiedStores.push(text);
@@ -2641,6 +2644,15 @@ test(discoveryRankingSmoke
       await share.click();
       await page.waitForFunction(() => window.fixtureSharedStores.length === 1);
       assert.deepEqual(await page.evaluate(() => window.fixtureSharedStores), [{ title: fixtureTitle, url: origin + storePath }]);
+      assert.equal(await share.getAttribute("aria-busy"), "true");
+      await visibleText("Sharing…").waitFor();
+      await share.evaluate((button) => button.click());
+      assert.equal(await page.evaluate(() => window.fixtureSharedStores.length), 1);
+      await page.evaluate(() => window.fixtureCancelShare());
+      await visibleText("Sharing…").waitFor({ state: "hidden" });
+      assert.equal(await page.getByRole("textbox", { name: "Store link to copy", exact: true }).count(), 0);
+      assert.equal(await visibleText("Store link copied.").count(), 0);
+      assert.equal(await visibleText("Couldn’t share automatically. You can copy the link below.").count(), 0);
       assert.equal(page.url(), listingUrl);
 
       await page.evaluate(() => { Object.defineProperty(navigator, "share", { configurable: true, value: undefined }); });

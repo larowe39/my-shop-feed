@@ -389,10 +389,11 @@ export default function ProductDetailsScreen() {
             <View style={styles.storeActions}>
               <Text nativeID={storeDestinationId} style={styles.storeDestination}>Store site: {destinationHost}</Text>
               <Pressable style={styles.storeShare} accessibilityRole="button" {...storeDescription}
+                accessibilityLabel="Share store link"
                 accessibilityHint={Platform.OS !== "web" ? `Shares the link to ${destinationHost}` : undefined}
-                accessibilityState={{ disabled: sharingStore, busy: sharingStore }}
+                accessibilityState={{ disabled: sharingStore, busy: sharingStore }} aria-busy={sharingStore}
                 disabled={sharingStore} onPress={() => void shareStore()}>
-                <Text style={styles.storeShareText}>Share store link</Text>
+                <Text style={styles.storeShareText}>{sharingStore ? "Sharing…" : "Share store link"}</Text>
               </Pressable>
             </View>
           )}
