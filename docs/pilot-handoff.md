@@ -207,6 +207,29 @@ listings and a disposable account if a device pass is separately approved.
 node scripts/pilot-regressions.mjs --suite sellerEdit --suite studio
 ```
 
+## Optional Upload photo-picker recovery check
+
+[Photo-picker candidate `80ec47c`](https://github.com/larowe39/my-shop-feed/commit/80ec47caab3a407a0acfc2f664999149c69fcd85).
+Use a synthetic draft and a sample image. Do not upload or publish to hosted
+Staging during this check.
+
+1. Type a draft title, open Photo Library, and cancel. The title remains
+   and a missing-photo validation message still applies. Select a sample
+   photo, then cancel from **Change product photo**. The original stays.
+2. Try an unsupported replacement. It should show usable formats without
+   clearing the existing photo. Picking, canceling, and selecting a new
+   preview should not send any writes. Close or discard the draft when done.
+3. On a separately approved test device, deny Camera and try Photo Library
+   instead. If the OS will no longer prompt for that permission, the notice
+   should offer **Open app settings**, without leaving the draft by itself.
+   Restore the device’s original permission preference after the test.
+   This last step needs a device; the browser does not simulate iOS or
+   Android permission dialogs.
+
+```sh
+node scripts/pilot-regressions.mjs --suite uploadValidation --suite sellerPublish --suite studio
+```
+
 ## Offline rerun
 
 Run these from the checkout containing this handoff.
