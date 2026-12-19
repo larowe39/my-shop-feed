@@ -269,3 +269,15 @@ from a previous session cannot decide what screen to show.
 ```sh
 PENCHANT_SMOKE_ONBOARDING_STATE_RETRY=1 npm run beta:smoke:web
 ```
+
+## Feed impressions
+
+The Feed records an impression when a card actually enters the viewport,
+not just when the list prepares it offscreen. Visibility must persist for
+350 ms. The event is scoped to the signed-in viewer and deduplicated per
+listing and feed mode. The browser test shows one card, then scrolls to
+another to verify the two events.
+
+```sh
+PENCHANT_SMOKE_FEED_IMPRESSIONS=1 npm run beta:smoke:web
+```

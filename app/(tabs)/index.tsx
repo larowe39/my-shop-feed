@@ -3,10 +3,11 @@ import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 // app/(tabs)/index.tsx
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  AppState,
   FlatList,
   Pressable,
   RefreshControl,
@@ -25,6 +26,8 @@ import { hasUsableTasteAffinities, rankForYouFeedV2 } from "../../lib/forYouV2";
 import { createImpressionTracker, trackEvent } from "../../lib/analytics";
 
 type FeedMode = "for_you" | "following";
+type VisibleListing = { item: Product; isViewable: boolean };
+const IMPRESSION_VIEWABILITY = { minimumViewTime: 350, viewAreaCoveragePercentThreshold: 45 };
 
 export default function FeedScreen() {
   const router = useRouter();
@@ -54,6 +57,30 @@ export default function FeedScreen() {
   const [activeFeedMode, setActiveFeedMode] = useState<FeedMode>("for_you");
   const [refreshing, setRefreshing] = useState(false);
   const impressionTrackerRef = useRef(createImpressionTracker());
+  const feedFocused = useRef(false);
+  useFocusEffect(useCallback(() => {
+    feedFocused.current = true;
+    return () => { feedFocused.current = false; };
+  }, []));
+  const impressionScopeRef = useRef<{ viewer: string; mode: FeedMode; ids: Set<string> } | null>(null);
+  const [onVisibleListings] = useState(() => ({ viewableItems }: { viewableItems: VisibleListing[] }) => {
+    const scope = impressionScopeRef.current;
+    if (!scope || !feedFocused.current || AppState.currentState === "inactive" ||
+      AppState.currentState === "background") return;
+    for (const { item, isViewable } of viewableItems) {
+      if (!isViewable || !scope.ids.has(item.id)) continue;
+      impressionTrackerRef.current(`${scope.viewer}:${scope.mode}:${item.id}`, () => {
+        void trackEvent({
+          eventType: "product_impression",
+          productId: item.id,
+          sellerId: item.user_id ?? null,
+          category: item.category ?? null,
+          metadata: { source: scope.mode },
+          expectedViewerId: scope.viewer,
+        });
+      });
+    }
+  });
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -122,6 +149,13 @@ export default function FeedScreen() {
   const displayedProducts =
     activeFeedMode === "for_you" ? forYouProducts : followingProducts;
 
+  useLayoutEffect(() => {
+    impressionScopeRef.current = userId ? {
+      viewer: userId, mode: activeFeedMode, ids: new Set(displayedProducts.map((product) => product.id)),
+    } : null;
+    return () => { impressionScopeRef.current = null; };
+  }, [activeFeedMode, displayedProducts, userId]);
+
   const renderProductItem = useCallback(
     ({ item }: { item: Product }) => {
       const sellerProfile = item.user_id ? sellerProfiles[item.user_id] : undefined;
@@ -129,16 +163,6 @@ export default function FeedScreen() {
       const isSaved = savedIds.includes(item.id);
       const likePending = isLikePending(item.id);
       const savePending = isSavePending(item.id);
-
-      impressionTrackerRef.current(`${activeFeedMode}:${item.id}`, () => {
-        trackEvent({
-          eventType: "product_impression",
-          productId: item.id,
-          sellerId: item.user_id ?? null,
-          category: item.category ?? null,
-          metadata: { source: activeFeedMode },
-        });
-      });
 
       return (
         <ProductFeedCard
@@ -416,6 +440,8 @@ export default function FeedScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
         renderItem={renderProductItem}
+        onViewableItemsChanged={onVisibleListings}
+        viewabilityConfig={IMPRESSION_VIEWABILITY}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

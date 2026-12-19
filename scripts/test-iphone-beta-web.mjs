@@ -57,6 +57,7 @@ const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
+const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
@@ -175,6 +176,8 @@ test(savedActionsSmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
   : emptyFeedSmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
+  : feedImpressionSmoke
+  ? "Feed records a listing impression only after that listing is in view"
   : catalogRaceSmoke
   ? "a delayed catalog error cannot replace a newer successful Feed reload"
   : feedRecoverySmoke
@@ -888,6 +891,35 @@ test(savedActionsSmoke
       await page.goto(origin);
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
       assert.equal(await empty.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (feedImpressionSmoke) {
+      await page.setViewportSize({ width: 390, height: 530 });
+      const waitForView = () => page.waitForResponse((response) => {
+        const request = response.request();
+        if (new URL(response.url()).pathname !== "/rest/v1/user_events" || request.method() !== "POST") return false;
+        const event = request.postDataJSON();
+        return event.event_type === "product_impression" && event.metadata?.source === "for_you";
+      });
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      const [seen] = await Promise.all([waitForView(), page.getByRole("button", { name: "Sign in", exact: true }).click()]);
+      const firstShown = seen.request().postDataJSON().product_id;
+      assert.ok([productId, otherProductId].includes(firstShown));
+      assert.deepEqual(state.feedImpressions, [firstShown], "the offscreen card should not count on first load");
+
+      const second = firstShown === productId ? otherProductId : productId;
+      const title = second === productId ? fixtureTitle : otherFixtureTitle;
+      const card = page.getByRole("button", { name: `View details for ${title}`, exact: true }).locator("..");
+      await card.waitFor();
+      const [secondSeen] = await Promise.all([waitForView(), card.evaluate((row) => row.scrollIntoView({
+        block: "center", inline: "nearest", behavior: "instant",
+      }))]);
+      assert.equal(secondSeen.request().postDataJSON().product_id, second);
+      assert.deepEqual(state.feedImpressions, [firstShown, second]);
       assert.deepEqual(failures, []);
       return;
     }
