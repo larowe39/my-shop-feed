@@ -18,7 +18,8 @@ type ProductGridProps = {
   emptyTitle: string;
   emptyDescription: string;
   emptyActionLabel?: string;
-  onEmptyAction?: () => void;
+  emptyActionNativeID?: string;
+  onEmptyAction?: NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>;
 };
 
 function safeImageUri(uri?: string | null) {
@@ -99,6 +100,7 @@ export function ProductGrid({
   emptyTitle,
   emptyDescription,
   emptyActionLabel,
+  emptyActionNativeID,
   onEmptyAction,
 }: ProductGridProps) {
   // Dedupes impressions per mounted grid so scroll/re-render cycles don't spam analytics.
@@ -127,7 +129,7 @@ export function ProductGrid({
         <Text style={styles.emptyTitle}>{emptyTitle}</Text>
         <Text style={styles.emptyDescription}>{emptyDescription}</Text>
         {!!emptyActionLabel && !!onEmptyAction && (
-          <Pressable accessibilityRole="button" style={styles.emptyActionButton} onPress={onEmptyAction}>
+          <Pressable nativeID={emptyActionNativeID} accessibilityRole="button" style={styles.emptyActionButton} onPress={onEmptyAction}>
             <Text style={styles.emptyActionButtonText}>{emptyActionLabel}</Text>
           </Pressable>
         )}

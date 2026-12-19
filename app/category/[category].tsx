@@ -1,7 +1,7 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useId, useMemo, useRef, useState } from "react";
 import {
   Platform,
   Pressable,
@@ -39,6 +39,7 @@ export default function CategoryProductsScreen() {
   const { products, loading, error, refresh } = useProducts();
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
   const categorySearch = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const emptyBrowseId = useId();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
   const catalogRetry = useBrowseCatalogRetry({
@@ -102,13 +103,21 @@ export default function CategoryProductsScreen() {
     setSearchQuery("");
   };
 
+  const browseElsewhere = categoryInfo.id !== "all";
+  const browseAllFromEmpty: NonNullable<React.ComponentProps<typeof Pressable>["onPress"]> = (event) => {
+    rememberListingFocus(event.target, emptyBrowseId);
+    router.push({ pathname: "/category/[category]", params: { category: "all" } });
+  };
+
   const emptyTitle = hasActiveFilters
     ? "No matching products found"
     : `No ${categoryInfo.name} products yet`;
 
   const emptyDescription = hasActiveFilters
     ? "Try adjusting your search query or selecting a different brand filter."
-    : "Check back soon as sellers add new items to this collection.";
+    : browseElsewhere
+      ? "Browse all products to find listings outside this department."
+      : "Check back soon as sellers add new items to this collection.";
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -121,16 +130,15 @@ export default function CategoryProductsScreen() {
             onPress={() => router.canGoBack() ? router.back() : router.replace("/categories")}
             accessibilityRole="button"
             accessibilityLabel="Back from category"
-            hitSlop={8}
           >
             <Ionicons name="chevron-back" size={24} color="#111" />
           </Pressable>
 
           <View style={styles.headerTitles}>
-            <Text style={styles.headerCategoryName} numberOfLines={1}>
+            <Text accessibilityRole="header" aria-level={1} style={styles.headerCategoryName}>
               {categoryInfo.name.toUpperCase()}
             </Text>
-            <Text style={styles.headerSubtitle} numberOfLines={1}>
+            <Text style={styles.headerSubtitle}>
               {categoryInfo.subtitle}
             </Text>
           </View>
@@ -219,8 +227,9 @@ export default function CategoryProductsScreen() {
               }
               emptyTitle={emptyTitle}
               emptyDescription={emptyDescription}
-              emptyActionLabel={hasActiveFilters ? "Clear Filters" : undefined}
-              onEmptyAction={hasActiveFilters ? handleResetFilters : undefined}
+              emptyActionLabel={hasActiveFilters ? "Clear Filters" : browseElsewhere ? "Browse all products" : undefined}
+              emptyActionNativeID={!hasActiveFilters && browseElsewhere ? emptyBrowseId : undefined}
+              onEmptyAction={hasActiveFilters ? handleResetFilters : browseElsewhere ? browseAllFromEmpty : undefined}
             />
           )}
         </ScrollView>
@@ -250,9 +259,9 @@ const styles = StyleSheet.create({
     borderBottomColor: "#f0f0f0",
   },
   backButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#f5f5f5",
@@ -266,16 +275,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "900",
     letterSpacing: 1.2,
+    textAlign: "center",
     color: "#111",
   },
   headerSubtitle: {
     fontSize: 11,
-    color: "#888",
+    textAlign: "center",
+    color: "#666",
     fontWeight: "500",
     marginTop: 1,
   },
   headerRightPlaceholder: {
-    width: 36,
+    width: 44,
   },
   scroll: {
     flex: 1,
