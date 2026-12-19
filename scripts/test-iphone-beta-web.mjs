@@ -223,9 +223,9 @@ test(discoveryRankingSmoke
     : "history sign-in returns to the private, opt-in browsing history"
   : profileReturnSmoke
   ? "a buyer signing in from Profile returns there whether or not setup is required"
-  : guestOnboardingReturnSmoke
+  : guestOnboardingReturnSmoke && !stagingGuestSearchSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
-  : guestListingReturnSmoke
+  : guestListingReturnSmoke && !stagingGuestSearchSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
   : searchRecoverySmoke
   ? "Search explains a catalog outage and retries without losing the query"
@@ -306,7 +306,9 @@ test(discoveryRankingSmoke
   : stagingGuestListingSmoke
   ? "a guest can sign in from a gated Staging listing and return without saving it"
   : stagingGuestSearchSmoke
-  ? "a guest can sign in from gated Search without carrying their search term"
+  ? guestOnboardingReturnSmoke
+    ? "gated Search returns after required setup without carrying the guest search term"
+    : "a guest can sign in from gated Search without carrying their search term"
   : stagingGuestFeedSmoke
   ? "the staging Feed offers sign-in for a real guest permission denial"
   : stagingIndicatorSmoke
@@ -724,7 +726,18 @@ test(discoveryRankingSmoke
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      if (guestOnboardingReturnSmoke) {
+        await page.waitForURL(origin + "/onboarding?search=1");
+        await visibleText("What are you into?").waitFor();
+        for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+        await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+        await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+        await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      }
       await page.waitForURL(origin + "/search");
+      if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
       await gate.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "");

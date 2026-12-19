@@ -24,6 +24,7 @@ const suites = Object.freeze({
   savedOrder: { PENCHANT_SMOKE_SAVED_ORDER: "1" },
   stagingGuestListing: { PENCHANT_SMOKE_STAGING_GUEST_LISTING: "1" },
   stagingGuestSearch: { PENCHANT_SMOKE_STAGING_GUEST_SEARCH: "1" },
+  stagingGuestSearchOnboarding: { PENCHANT_SMOKE_STAGING_GUEST_SEARCH: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   stagingGuestFeed: { PENCHANT_SMOKE_STAGING_GUEST_FEED: "1" },
   stagingIndicator: { PENCHANT_SMOKE_STAGING_INDICATOR: "1" },
   storeShare: { PENCHANT_SMOKE_STORE_SHARE: "1" },
