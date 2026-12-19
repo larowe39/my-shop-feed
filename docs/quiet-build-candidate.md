@@ -184,6 +184,14 @@ Tab reaches the inline options; Escape and canceling a report return focus
 to the same listing’s More options button. The isolated `feedOptions` suite
 verifies focus, guest access, and that opening or canceling sends nothing.
 
+## Profile, Saved and history smoke checks
+
+`node scripts/pilot-regressions.mjs --group profileLibrary` checks Profile
+actions at narrow widths, the return through setup, Profile detail retry,
+Saved removal and read recovery, and local Recently Viewed cleanup. The
+runner replaces backend configuration with isolated browser fixtures.
+Add `--plan` to list checks without running them.
+
 ## Recovering from a local history cleanup error
 
 If clearing or turning off Recently Viewed fails partway through, the
@@ -434,6 +442,7 @@ node scripts/pilot-regressions.mjs --group buyerBrowse
 node scripts/pilot-regressions.mjs --group listingDetails
 node scripts/pilot-regressions.mjs --group sellerStudio
 node scripts/pilot-regressions.mjs --group feedNavigation
+node scripts/pilot-regressions.mjs --group profileLibrary
 node scripts/pilot-regressions.mjs --suite feedOptions
 node scripts/pilot-regressions.mjs --group media
 ```

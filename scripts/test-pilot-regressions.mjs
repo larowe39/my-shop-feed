@@ -76,6 +76,25 @@ test("seller Studio covers draft validation, publish, edits, and sign-in recover
   }
 });
 
+test("Profile library groups account navigation, Saved recovery, and local history cleanup", () => {
+  const plan = selectChecks(["--group", "profileLibrary", "--suite", "savedActions", "--plan"]);
+  assert.deepEqual(plan.names, [
+    "profileControls", "profileOnboarding", "profileRetry", "savedActions", "savedRetry", "historyRecovery",
+  ]);
+  assert.equal(plan.plan, true);
+  for (const name of plan.names) {
+    const env = environmentForCheck({
+      SUPABASE_SERVICE_ROLE_KEY: "not-for-tests", EXPO_PUBLIC_SUPABASE_URL: "not-for-tests",
+      PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "1",
+    }, name);
+    assert.equal(env.SUPABASE_SERVICE_ROLE_KEY, undefined);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS, undefined);
+    assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, undefined);
+    assert.equal(env.EXPO_OFFLINE, "1");
+  }
+});
+
 test("Feed navigation groups keyboard, following return, and outage checks", () => {
   const plan = selectChecks(["--group", "feedNavigation", "--suite", "followingRecovery", "--plan"]);
   assert.deepEqual(plan.names, [
