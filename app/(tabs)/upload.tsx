@@ -20,6 +20,7 @@ import {
 import { CATEGORIES } from "../../constants/categories";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
+import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
 import { trackEvent } from "../../lib/analytics";
 import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
 import { supabase } from "../../lib/supabase";
@@ -100,6 +101,7 @@ function SignedInUpload() {
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [catalogConfirmation, setCatalogConfirmation] = useState<string | null>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const fields = useListingFieldErrors(formErrors);
 
   const signedInEmail = useMemo(
     () => session?.user?.email ?? null,
@@ -446,7 +448,7 @@ function SignedInUpload() {
           {/* Header Title & Status */}
           <View style={styles.header}>
             <Text style={styles.eyebrow}>PENCHANT STUDIO</Text>
-            <Text style={styles.title}>Upload Product</Text>
+            <Text accessibilityRole="header" style={styles.title}>Upload Product</Text>
             <Text style={styles.subtitle}>
               List a new item in the curated discovery feed
             </Text>
@@ -529,6 +531,7 @@ function SignedInUpload() {
                 <View style={styles.pickerActionsRow}>
                   <TouchableOpacity
                     style={styles.pickerActionBtn}
+                    accessibilityRole="button" accessibilityLabel="Photo Library" {...fields.describe("image")}
                     onPress={pickImageFromLibrary}
                     disabled={submitting}
                   >
@@ -538,6 +541,7 @@ function SignedInUpload() {
 
                   <TouchableOpacity
                     style={[styles.pickerActionBtn, styles.pickerActionBtnOutline]}
+                    accessibilityRole="button" accessibilityLabel="Camera" {...fields.describe("image")}
                     onPress={takePhotoWithCamera}
                     disabled={submitting}
                   >
@@ -549,7 +553,7 @@ function SignedInUpload() {
             )}
 
             {!!formErrors.image && (
-              <Text style={styles.errorText}>
+              <Text nativeID={fields.errorId("image")} style={styles.errorText}>
                 <Ionicons name="alert-circle" size={12} color="#ef4444" />{" "}
                 {formErrors.image}
               </Text>
@@ -565,6 +569,7 @@ function SignedInUpload() {
                 <Text style={styles.requiredTag}>*</Text>
               </View>
               <TextInput
+                {...fields.input("title", "Product title", true)}
                 value={title}
                 onChangeText={(text) => {
                   setTitle(text);
@@ -579,7 +584,7 @@ function SignedInUpload() {
                 editable={!submitting}
               />
               {!!formErrors.title && (
-                <Text style={styles.errorText}>{formErrors.title}</Text>
+                <Text nativeID={fields.errorId("title")} style={styles.errorText}>{formErrors.title}</Text>
               )}
             </View>
 
@@ -590,6 +595,7 @@ function SignedInUpload() {
                 <Text style={styles.requiredTag}>*</Text>
               </View>
               <TextInput
+                {...fields.input("brand", "Brand", true)}
                 value={brand}
                 onChangeText={(text) => {
                   setBrand(text);
@@ -636,7 +642,7 @@ function SignedInUpload() {
                 ))}
               </ScrollView>
               {!!formErrors.brand && (
-                <Text style={styles.errorText}>{formErrors.brand}</Text>
+                <Text nativeID={fields.errorId("brand")} style={styles.errorText}>{formErrors.brand}</Text>
               )}
             </View>
 
@@ -704,6 +710,7 @@ function SignedInUpload() {
               {selectedCategory === "other" && (
                 <View style={{ marginTop: 8 }}>
                   <TextInput
+                    {...fields.input("category", "Custom category", true)}
                     value={customCategory}
                     onChangeText={(text) => {
                       setCustomCategory(text);
@@ -721,7 +728,7 @@ function SignedInUpload() {
               )}
 
               {!!formErrors.category && (
-                <Text style={styles.errorText}>{formErrors.category}</Text>
+                <Text nativeID={fields.errorId("category")} style={styles.errorText}>{formErrors.category}</Text>
               )}
             </View>
 
@@ -738,6 +745,7 @@ function SignedInUpload() {
                   <Text style={styles.pricePrefixText}>$</Text>
                 </View>
                 <TextInput
+                  {...fields.input("price", "Price (USD)")}
                   value={price}
                   onChangeText={(text) => {
                     setPrice(text);
@@ -751,7 +759,7 @@ function SignedInUpload() {
                 />
               </View>
               {!!formErrors.price && (
-                <Text style={styles.errorText}>{formErrors.price}</Text>
+                <Text nativeID={fields.errorId("price")} style={styles.errorText}>{formErrors.price}</Text>
               )}
             </View>
 
@@ -774,6 +782,7 @@ function SignedInUpload() {
                   style={{ marginLeft: 12 }}
                 />
                 <TextInput
+                  {...fields.input("url", "Product or store link")}
                   value={url}
                   onChangeText={(text) => {
                     setUrl(text);
@@ -789,7 +798,7 @@ function SignedInUpload() {
                 />
               </View>
               {!!formErrors.url && (
-                <Text style={styles.errorText}>{formErrors.url}</Text>
+                <Text nativeID={fields.errorId("url")} style={styles.errorText}>{formErrors.url}</Text>
               )}
             </View>
           </View>

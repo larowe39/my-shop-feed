@@ -38,6 +38,7 @@ const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_AC
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const uploadValidationSmoke = process.env.PENCHANT_SMOKE_UPLOAD_VALIDATION === "1";
 const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
 const sellerReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_RETURN === "1";
 const onboardingRecoverySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RECOVERY === "1";
@@ -152,7 +153,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(savedActionsSmoke
+test(uploadValidationSmoke
+  ? "Upload associates draft validation errors with the controls that fix them"
+  : savedActionsSmoke
   ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
   : savedOrderSmoke
   ? "Saved displays products in bookmark order rather than listing order"
@@ -426,6 +429,52 @@ test(savedActionsSmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    if (uploadValidationSmoke) {
+      const writes = [];
+      page.on("request", (request) => {
+        const url = new URL(request.url());
+        if (request.method() === "POST" &&
+          (url.pathname === "/rest/v1/products" || url.pathname.startsWith("/storage/v1/object/"))) writes.push(url.pathname);
+      });
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.goto(origin + "/upload");
+      const title = page.getByRole("textbox", { name: "Product title", exact: true });
+      const price = page.getByRole("textbox", { name: "Price (USD)", exact: true });
+      const link = page.getByRole("textbox", { name: "Product or store link", exact: true });
+      const photo = page.getByRole("button", { name: "Photo Library", exact: true });
+      const publish = page.getByRole("button", { name: "Publish to Feed", exact: true });
+      const description = (control) => control.evaluate((node) =>
+        document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent);
+      assert.equal(await title.getAttribute("aria-required"), "true");
+      await price.fill("not a price");
+      await link.fill("mailto:fixture@example.invalid");
+      await publish.click();
+      await page.getByRole("alert").filter({ hasText: "Check the highlighted fields before publishing." }).waitFor();
+      assert.equal(await description(title), "Product title is required.");
+      assert.equal(await description(price), "Enter a price like 29.99, or leave it blank.");
+      assert.equal(await description(link), "Enter an HTTP(S) store link, like brand.com/product.");
+      assert.match(await description(photo), /Please select or take a product photo/);
+      for (const control of [title, price, link]) assert.equal(await control.getAttribute("aria-invalid"), "true");
+      await title.fill("Fixture Studio Lamp");
+      assert.equal(await title.getAttribute("aria-invalid"), "false");
+      assert.equal(await title.getAttribute("aria-describedby"), null);
+      assert.equal(await price.inputValue(), "not a price");
+      assert.equal(await price.getAttribute("aria-invalid"), "true");
+      await price.fill("29.99");
+      await link.fill("");
+      await publish.click();
+      assert.equal(await link.getAttribute("aria-invalid"), "false");
+      assert.match(await description(photo), /Please select or take a product photo/);
+      assert.equal(await title.inputValue(), "Fixture Studio Lamp");
+      assert.deepEqual(writes, []);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (stagingGuestListingSmoke) {
       const listingUrl = origin + "/" + productId;
       state.failCatalog = true;
