@@ -179,7 +179,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           id: productId,
           title: savedCollection ? "Café Trail Pack" : fixtureTitle,
           brand: sellerName,
-          price: "29.00",
+          price: state.firstListingPrice ?? "29.00",
           url: new URL(storePath, url.origin).href,
           category: "Bags",
           image_url: privatePhoto?.ownerUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null),

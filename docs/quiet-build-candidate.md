@@ -439,3 +439,9 @@ A failed seller lookup has its own Retry seller search action. It keeps
 the query and the result-type filter, and it doesn’t discard available
 product, brand, or category results. A successful seller query with no
 matches still shows the normal empty state.
+
+## Consistent listing prices
+
+The same dollar amount now displays in Feed, Search, Saved, and listing
+details. Blank prices stay blank; legacy non-dollar labels remain unchanged.
+The price sort uses the same dollar amount rules.

@@ -221,7 +221,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await saveAndWait(200);
     await page.waitForURL(origin + ownedPath);
     await visible(nextTitle).waitFor();
-    await visible(otherDevicePrice).waitFor();
+    await visible("$" + otherDevicePrice).waitFor();
     assert.equal(partialWrites, 1);
 
     await page.goto(editUrl);
