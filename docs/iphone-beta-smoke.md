@@ -7,6 +7,13 @@ Use a non-production Supabase project with the repository migrations applied, a 
 1. Install dependencies with `npm ci` and run `npm run lint` and `npx tsc --noEmit`.
 2. From a Mac with an iOS simulator configured, run `npm run ios`. On a physical iPhone, use Expo Go compatible with the repository’s Expo SDK and open the QR code from `npx expo start` on the same network. For an installable beta independent of the development server, prepare a signed build with the account owner separately.
 3. Run `node --test scripts/test-store-link.mjs` for the shared store-link parser. `npx expo export --platform ios` checks Metro bundling, not sign-in, Safari, or native UI behavior.
+   For a candidate verification, generate iOS and Android Hermes maps with
+   `expo export --clear --dump-sourcemap --platform ios --platform android --output-dir EXPORT_DIR`
+   in the offline test environment. Run
+   `node scripts/verify-native-export-sources.mjs EXPORT_DIR SOURCE_PATH [SOURCE_PATH...]`
+   with the application source files changed by the candidate. This checks the
+   exact sources reached both bundles and rejects stale cache output. Keep
+   source maps local; do not publish them or treat the check as a device pass.
 
 ## Automated web smoke test (no Supabase account needed)
 
