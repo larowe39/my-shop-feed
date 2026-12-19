@@ -1,7 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
-  Alert,
   Image,
   Linking,
   Pressable,
@@ -50,6 +49,7 @@ export function ProductFeedCard({
   onProductPress,
 }: ProductFeedCardProps) {
   const [imageError, setImageError] = useState(false);
+  const [failedStoreUrl, setFailedStoreUrl] = useState<string | null>(null);
 
   const rawImageUri = safeImageUri(product.image_url);
   const sellerName = sellerProfile?.display_name?.trim() || product.brand || "Seller";
@@ -59,6 +59,7 @@ export function ProductFeedCard({
 
   const handleOpenLink = async () => {
     if (!storeLink) return;
+    setFailedStoreUrl(null);
     trackEvent({
       eventType: "shop_click",
       productId: product.id,
@@ -69,7 +70,7 @@ export function ProductFeedCard({
     try {
       await Linking.openURL(storeLink.href);
     } catch {
-      Alert.alert("Link error", "Unable to open this store link.");
+      setFailedStoreUrl(storeLink.href);
     }
   };
 
@@ -205,6 +206,11 @@ export function ProductFeedCard({
         )}
       </View>
 
+      {storeLink && failedStoreUrl === storeLink.href && (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.storeError}>
+          Couldn’t open the store link. Try again.
+        </Text>
+      )}
       {/* 4. Product Information */}
       <View style={styles.productInfo}>
         <Pressable
@@ -375,6 +381,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#111111",
   },
+  storeError: { color: "#a62222", fontSize: 13, marginHorizontal: 14, marginTop: 8 },
   productInfo: {
     paddingHorizontal: 16,
     paddingBottom: 16,
