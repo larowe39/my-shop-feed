@@ -80,6 +80,7 @@ const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const reactionReadGuardSmoke = process.env.PENCHANT_SMOKE_REACTION_READ_GUARD === "1";
 const savedReadRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_READ_RETRY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
+const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
@@ -169,7 +170,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(followingRecoverySmoke
+test(discoveryRankingSmoke
+  ? "Home and Search share personalized discovery and reset to guest ranking on sign-out"
+  : followingRecoverySmoke
   ? "Following can recover its read outage or switch to For You without changing follows"
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
   ? "Following stays selected through sign-in and required onboarding"
@@ -330,7 +333,7 @@ test(followingRecoverySmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke });
+  } : { searchBrowse: searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -488,6 +491,36 @@ test(followingRecoverySmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/profile");
     };
+    if (discoveryRankingSmoke) {
+      const rankedTitles = page.getByText(/^Fixture Trail (?:Pack|Hat)$/).filter({ visible: true });
+      const expectFirst = async (title) => {
+        await rankedTitles.first().and(visibleText(title)).waitFor();
+        assert.equal(await rankedTitles.count(), 2, "ranking changes order, not visibility");
+      };
+      const openFeed = () => page.goto(origin + "/");
+      const openSearch = () => page.getByRole("tab", { name: /Search$/ }).click();
+      await openFeed();
+      await expectFirst(fixtureTitle);
+      await openSearch();
+      await expectFirst(fixtureTitle);
+
+      await signInFromProfile();
+      await openFeed();
+      await expectFirst(otherFixtureTitle);
+      await openSearch();
+      await expectFirst(otherFixtureTitle);
+
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+      await page.getByRole("button", { name: "Sign In", exact: true }).waitFor();
+      await openFeed();
+      await expectFirst(fixtureTitle);
+      await openSearch();
+      await expectFirst(fixtureTitle);
+      assert.equal(state.signIns, 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (sellerPublishSmoke) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/sign-in");

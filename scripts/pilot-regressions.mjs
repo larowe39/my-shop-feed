@@ -11,6 +11,7 @@ const suites = Object.freeze({
   stagingSetupDiagnostic: { PENCHANT_SMOKE_STAGING_SETUP_DIAGNOSTIC: "1" },
   setupRetry: { PENCHANT_SMOKE_ONBOARDING_STATE_RETRY: "1" },
   onboardingRetry: { PENCHANT_SMOKE_ONBOARDING_RECOVERY: "1" },
+  discoveryRanking: { PENCHANT_SMOKE_DISCOVERY_RANKING: "1" },
   catalogRace: { PENCHANT_SMOKE_CATALOG_RACE: "1" },
   emptyFeed: { PENCHANT_SMOKE_EMPTY_FEED: "1" },
   followingOnboarding: { PENCHANT_SMOKE_FOLLOWING_DISCOVERY: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
@@ -105,7 +106,7 @@ const groups = Object.freeze({
     "profileControls", "profileOnboarding", "profileRetry", "savedActions", "savedRetry", "historyRecovery",
   ],
   feedNavigation: [
-    "followingDiscovery", "followingOnboarding", "followingRecovery", "emptyFeed", "feedImpressions", "stagingGuestFeed", "feedOptions",
+    "followingDiscovery", "followingOnboarding", "followingRecovery", "emptyFeed", "feedImpressions", "stagingGuestFeed", "feedOptions", "discoveryRanking",
   ],
   all: Object.keys(suites),
 });

@@ -46,7 +46,7 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const userId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -74,6 +74,8 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     onboardingProgressFailures: 0, failNextOnboardingProgress: false, failOnboardingCompletion: false, failEligibilityRead: false, failSetupStateRead: false,
   });
   if (sellerAccent) Object.assign(state, { accentReads: [], failAccentRead: false });
+  const tasteEntityId = "00000000-0000-4000-8000-000000000081";
+  const fixtureCanonical = "00000000-0000-4000-8000-000000000083";
   const issued = new Set();
   const expectSignedIn = (request) => assert.ok(issued.has(request.headers.authorization));
   async function handle(request, response, url) {
@@ -196,6 +198,12 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
           brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null) });
+        if (discoveryRanking) {
+          // Freshness favors this pack without viewer affinities; the
+          // synthetic negative canonical signal reverses the order after login.
+          products[0].created_at = new Date().toISOString();
+          products[0].catalog_product_id = fixtureCanonical;
+        }
         if (state.relatedPriceCoverage) {
           products[1].price = "$18.25";
           const repostUrl = new URL(products[1].url);
@@ -631,7 +639,35 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       }
       case "GET /rest/v1/user_taste_affinities":
         expectSignedIn(request);
+        if (discoveryRanking) assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
+        sendJson(response, 200, discoveryRanking ? [{
+          taste_entity_id: tasteEntityId,
+          recent_score: -12,
+          long_term_score: -12,
+          positive_signal_count: 0,
+          negative_signal_count: 3,
+          last_interaction_at: "2026-01-01T00:00:00.000Z",
+          updated_at: "2026-01-01T00:00:00.000Z",
+        }] : []);
+        return true;
+      case "GET /rest/v1/catalog_products":
+        if (!discoveryRanking) return false;
+        assert.equal(url.searchParams.get("id"), `in.(${fixtureCanonical})`);
+        sendJson(response, 200, [{ id: fixtureCanonical, name: fixtureTitle, model_number: null }]);
+        return true;
+      case "GET /rest/v1/catalog_aliases":
+        if (!discoveryRanking) return false;
+        assert.equal(url.searchParams.get("entity_type"), "eq.product");
+        assert.equal(url.searchParams.get("entity_id"), `in.(${fixtureCanonical})`);
         sendJson(response, 200, []);
+        return true;
+      case "GET /rest/v1/taste_entities":
+        assert.ok(discoveryRanking, "only the discovery fixture has taste entities");
+        expectSignedIn(request);
+        assert.equal(url.searchParams.get("id"), `in.(${tasteEntityId})`);
+        sendJson(response, 200, [{
+          id: tasteEntityId, entity_type: "canonical_product", entity_key: fixtureCanonical, display_name: null,
+        }]);
         return true;
       case "GET /fixture-store/item":
         assert.equal(url.pathname + url.search, storePath);
