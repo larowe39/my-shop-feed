@@ -18,7 +18,7 @@ import { afterAuthReturnHref, authReturnTarget } from "../lib/authReturn";
 
 export default function SignInScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[] }>();
+  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[] }>();
   const target = authReturnTarget(params);
   const { signInWithEmail, signUpWithEmail } = useAuth();
 
@@ -38,6 +38,11 @@ export default function SignInScreen() {
     return () => sub.remove();
   }, []);
 
+  const finishSignIn = () => {
+    if (target?.kind === "upload") router.dismissTo("/upload");
+    else router.replace(afterAuthReturnHref(target));
+  };
+
   const onSubmit = async () => {
     if (submitInFlight.current) return;
     setShowPassword(false);
@@ -54,9 +59,9 @@ export default function SignInScreen() {
 
       if (mode === "signin") {
         await signInWithEmail(e, password);
-        // Onboarding still runs at the root. Returning to the listing never
-        // performs the like or save that led here.
-        router.replace(afterAuthReturnHref(target));
+        // Onboarding still runs at the root. A return changes the screen
+        // only; it never performs the action that led to sign-in.
+        finishSignIn();
         return;
       }
 
@@ -74,7 +79,7 @@ export default function SignInScreen() {
         return;
       }
 
-      router.replace(afterAuthReturnHref(target));
+      finishSignIn();
     } catch {
       setAuthError(mode === "signin"
         ? "Couldn’t sign in. Check your email and password, then try again."
@@ -93,6 +98,7 @@ export default function SignInScreen() {
         </Text>
         {target && <Text style={styles.hint}>
           {target.kind === "listing" ? "After signing in, you’ll return to this listing."
+            : target.kind === "upload" ? "After signing in, you’ll return to Upload Product."
             : "After signing in, you’ll return to this seller."}
         </Text>}
         {authError && <Text accessibilityRole="alert" style={styles.error}>{authError}</Text>}

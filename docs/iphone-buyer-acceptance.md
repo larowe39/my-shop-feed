@@ -59,3 +59,8 @@ Back out without saving and reopen Edit Profile; the old avatar should
 still be there. Then select the synthetic image again, choose Save Changes,
 and reopen the profile to verify the saved avatar. Note the input image
 format. This is separate from listing-photo and HEIC verification.
+
+From Upload Product while signed out, choose Sign In. With the disposable
+staging seller, confirm you return to a blank Upload Product form (after
+onboarding if prompted). Nothing should publish unless you explicitly
+submit a valid draft.

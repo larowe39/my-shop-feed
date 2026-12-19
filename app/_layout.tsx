@@ -37,12 +37,13 @@ function OnboardingGate() {
   const decision = resolveOnboardingGate({ authLoading, status, inOnboarding });
 
   useEffect(() => {
-    const continuation = id && kind ? { id, kind } : null;
+    const continuation = kind === "upload" ? { kind } : id && kind ? { id, kind } : null;
     if (decision === "to_onboarding") {
       router.replace(authOnboardingHref(continuation));
     } else if (decision === "to_app") {
       // A signed-out or unenrolled session must not inherit a pending return.
-      router.replace(status === "completed" ? afterAuthReturnHref(continuation) : "/");
+      if (status === "completed" && continuation?.kind === "upload") router.dismissTo("/upload");
+      else router.replace(status === "completed" ? afterAuthReturnHref(continuation) : "/");
     }
   }, [decision, id, kind, router, status]);
 

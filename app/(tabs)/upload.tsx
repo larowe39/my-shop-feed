@@ -27,6 +27,7 @@ import { StagingHeicUploadError } from "../../lib/stagingHeicUpload";
 import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
 import { getListingPhotoFormat, listingInsertWasRejected, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
+import { uploadSignInHref } from "../../lib/authReturn";
 
 const POPULAR_BRANDS = [
   "PENCHANT",
@@ -55,7 +56,7 @@ export default function UploadScreen() {
             </Text>
           </View>
           {loading ? <ActivityIndicator /> : (
-            <TouchableOpacity accessibilityRole="button" style={styles.submitButton} onPress={() => router.push("/sign-in")}>
+            <TouchableOpacity accessibilityRole="button" style={styles.submitButton} onPress={() => router.push(uploadSignInHref)}>
               <Text style={styles.submitButtonText}>Sign In</Text>
             </TouchableOpacity>
           )}
@@ -210,7 +211,7 @@ function SignedInUpload() {
         "Please sign in to upload new products to PENCHANT.",
         [
           { text: "Cancel", style: "cancel" },
-          { text: "Sign In", onPress: () => router.push("/sign-in") },
+          { text: "Sign In", onPress: () => router.push(uploadSignInHref) },
         ]
       );
       return;
@@ -460,7 +461,7 @@ function SignedInUpload() {
             ) : (
               <TouchableOpacity
                 style={styles.signInBanner}
-                onPress={() => router.push("/sign-in")}
+                onPress={() => router.push(uploadSignInHref)}
               >
                 <Ionicons name="log-in-outline" size={18} color="#b00020" />
                 <Text style={styles.signInBannerText}>

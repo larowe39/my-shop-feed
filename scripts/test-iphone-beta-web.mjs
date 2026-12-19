@@ -126,6 +126,10 @@ test(savedActionsSmoke
   ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : listingOwnershipSmoke
+  ? guestOnboardingReturnSmoke
+    ? "a new seller returns to Upload after onboarding without publishing"
+    : "a seller returns to Upload and their previous draft stays cleared"
   : sellerReturnSmoke
   ? "a guest returns to the seller after sign-in without automatically following"
   : guestOnboardingReturnSmoke
@@ -150,8 +154,6 @@ test(savedActionsSmoke
   ? "a save finishing after sign-out never reloads the prior viewer’s reactions"
   : reportOwnershipSmoke
   ? "an unfinished report does not reopen or log an event after signing out in another tab"
-  : listingOwnershipSmoke
-  ? "a seller’s local listing draft is cleared across sign-out and sign-in"
   : searchPrivacySmoke
   ? "Search does not expose one account’s submitted terms after signing out"
   : storeRetrySmoke
@@ -531,11 +533,24 @@ test(savedActionsSmoke
       return;
     }
     if (listingOwnershipSmoke) {
-      const signIn = async (authPage) => {
+      const signIn = async (authPage, destination = "/") => {
         await authPage.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
         await authPage.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
         await authPage.getByRole("button", { name: "Sign in", exact: true }).click();
-        await authPage.waitForURL(origin + "/");
+        if (guestOnboardingReturnSmoke && destination === "/upload") {
+          const studioOnboarding = (url) => url.pathname === "/onboarding" && url.searchParams.get("upload") === "1";
+          await authPage.waitForURL(studioOnboarding);
+          await authPage.reload();
+          await authPage.waitForURL(studioOnboarding);
+          await authPage.getByText("What are you into?", { exact: true }).waitFor();
+          for (let i = 0; i < 3; i++) await authPage.getByRole("button", { name: /^Select / }).first().click();
+          await authPage.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+          await authPage.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+          await authPage.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+          await authPage.getByRole("button", { name: "Continue to summary", exact: true }).click();
+          await authPage.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+        }
+        await authPage.waitForURL(origin + destination);
       };
       const writes = [];
       page.on("request", (request) => {
@@ -547,11 +562,14 @@ test(savedActionsSmoke
       });
       await page.goto(origin + "/upload");
       await visibleText("Sign in before starting a listing draft.").waitFor();
-      const title = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
+      const title = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie").filter({ visible: true });
       assert.equal(await title.count(), 0);
       await page.getByRole("button", { name: "Sign In", exact: true }).click();
-      await signIn(page);
-      await page.goto(origin + "/upload");
+      await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("upload") === "1");
+      await visibleText("After signing in, you’ll return to Upload Product.").waitFor();
+      await signIn(page, "/upload");
+      if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
+      assert.deepEqual(writes, [], "returning to Upload must only navigate");
       await title.fill("Private seller draft fixture");
       const [chooser] = await Promise.all([
         page.waitForEvent("filechooser"), visibleText("Photo Library").click(),

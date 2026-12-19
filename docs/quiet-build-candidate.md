@@ -200,3 +200,7 @@ draft is still on screen and verifies there were no uploads or writes.
 ```sh
 PENCHANT_SMOKE_LISTING_OWNERSHIP=1 npm run beta:smoke:web
 ```
+
+Signing in from Upload returns to the Studio to start a fresh draft.
+The fixed return destination survives required onboarding; it cannot
+carry a draft, arbitrary URL, or automatic publish action.

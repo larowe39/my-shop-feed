@@ -1,10 +1,13 @@
 import { listingSignInReturnId } from "./listingSignInReturn.ts";
 
-type ReturnTarget = { kind: "listing" | "seller"; id: string };
-type RouteParams = { listing?: unknown; seller?: unknown; id?: unknown; userId?: unknown };
+type ReturnTarget = { kind: "listing" | "seller"; id: string } | { kind: "upload"; id?: never };
+type RouteParams = { listing?: unknown; seller?: unknown; upload?: unknown; id?: unknown; userId?: unknown };
+
+export const uploadSignInHref = { pathname: "/sign-in", params: { upload: "1" } } as const;
 
 export function authReturnTarget(params: RouteParams): ReturnTarget | null {
-  if (params.listing != null && params.seller != null) return null;
+  if ([params.listing, params.seller, params.upload].filter((value) => value != null).length > 1) return null;
+  if (params.upload === "1") return { kind: "upload" };
   const listing = listingSignInReturnId(params.listing);
   const seller = listingSignInReturnId(params.seller);
   return listing ? { kind: "listing", id: listing } : seller ? { kind: "seller", id: seller } : null;
@@ -15,6 +18,7 @@ export function authReturnTargetForRoute(segments: readonly string[], params: Ro
   if (first === "sign-in" || first === "onboarding") return authReturnTarget(params);
   if (first === "[id]") return authReturnTarget({ listing: params.id });
   if (first === "seller" && second === "[userId]") return authReturnTarget({ seller: params.userId });
+  if (first === "upload" || (first === "(tabs)" && second === "upload")) return { kind: "upload" };
   return null;
 }
 
@@ -24,6 +28,7 @@ export function sellerSignInHref(value: unknown) {
 }
 
 export function authOnboardingHref(target: ReturnTarget | null) {
+  if (target?.kind === "upload") return { pathname: "/onboarding" as const, params: { upload: "1" } };
   const id = listingSignInReturnId(target?.id);
   if (id && target?.kind === "listing") return { pathname: "/onboarding" as const, params: { listing: id } };
   if (id && target?.kind === "seller") return { pathname: "/onboarding" as const, params: { seller: id } };
@@ -31,6 +36,7 @@ export function authOnboardingHref(target: ReturnTarget | null) {
 }
 
 export function afterAuthReturnHref(target: ReturnTarget | null) {
+  if (target?.kind === "upload") return "/upload" as const;
   const id = listingSignInReturnId(target?.id);
   if (id && target?.kind === "listing") return { pathname: "/[id]" as const, params: { id } };
   if (id && target?.kind === "seller") return { pathname: "/seller/[userId]" as const, params: { userId: id } };

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { authReturnTarget, authReturnTargetForRoute, sellerSignInHref, authOnboardingHref, afterAuthReturnHref } from "../lib/authReturn.ts";
+import { authReturnTarget, authReturnTargetForRoute, sellerSignInHref, uploadSignInHref, authOnboardingHref, afterAuthReturnHref } from "../lib/authReturn.ts";
 
 const id = "96e697df-b35a-4521-8e88-b443335f4e20";
 const target = { kind: "seller", id };
@@ -30,4 +30,18 @@ test("existing listing return and required onboarding are unchanged", () => {
   assert.deepEqual(authReturnTargetForRoute(["sign-in"], { listing: id }), listing);
   assert.deepEqual(authOnboardingHref(listing), { pathname: "/onboarding", params: { listing: id } });
   assert.deepEqual(afterAuthReturnHref(listing), { pathname: "/[id]", params: { id } });
+});
+
+test("the Studio return is a single allowed destination through sign-in and onboarding", () => {
+  const upload = { kind: "upload" };
+  assert.deepEqual(uploadSignInHref, { pathname: "/sign-in", params: { upload: "1" } });
+  assert.deepEqual(authReturnTargetForRoute(["(tabs)", "upload"], {}), upload);
+  assert.deepEqual(authReturnTargetForRoute(["sign-in"], { upload: "1" }), upload);
+  assert.deepEqual(authOnboardingHref(upload), { pathname: "/onboarding", params: { upload: "1" } });
+  assert.deepEqual(authReturnTargetForRoute(["onboarding"], { upload: "1" }), upload);
+  assert.equal(afterAuthReturnHref(upload), "/upload");
+  for (const value of ["/upload", "//example.invalid", ["1"], 1, true]) {
+    assert.equal(authReturnTarget({ upload: value }), null);
+  }
+  assert.equal(authReturnTarget({ upload: "1", seller: id }), null);
 });
