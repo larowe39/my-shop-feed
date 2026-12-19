@@ -112,7 +112,6 @@ function SignedInUpload() {
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
-  const [catalogConfirmation, setCatalogConfirmation] = useState<string | null>(null);
   const [catalogSuggestion, setCatalogSuggestion] = useState<ResolvedCatalogMatch | null>(null);
   const catalogReviewReply = useRef<((choice: CatalogReviewChoice) => void) | null>(null);
   const catalogReviewHeading = useRef<React.ComponentRef<typeof Text>>(null);
@@ -278,7 +277,6 @@ function SignedInUpload() {
     setCustomCategory("");
     setPrice("");
     setUrl("");
-    setCatalogConfirmation(null);
     setFormErrors({});
   };
 
@@ -324,7 +322,6 @@ function SignedInUpload() {
     let step: "prepare" | "photo" | "insert" | "saved" = "prepare";
     try {
       setSubmitting(true);
-      setCatalogConfirmation(null);
 
       const matchInput = { title: listing.title, brand: listing.brand, category: listing.category };
       let catalogProductId: string | null = null;
@@ -352,7 +349,6 @@ function SignedInUpload() {
       if (catalogMatch && catalogMatch.match.confidence >= 0.9) {
         catalogProductId = catalogMatch.match.productId;
         catalogVariantId = catalogMatch.variantId;
-        setCatalogConfirmation(`✓ ${catalogMatch.productName} - Matched to PENCHANT catalog`);
         trackEvent({
           eventType: "catalog_match_high_confidence",
           category: matchInput.category,
@@ -399,7 +395,6 @@ function SignedInUpload() {
         if (choice === "accept") {
           catalogProductId = catalogMatch.match.productId;
           catalogVariantId = catalogMatch.variantId;
-          setCatalogConfirmation(`✓ ${catalogMatch.productName} - Matched to PENCHANT catalog`);
           trackEvent({
             eventType: "catalog_match_accepted",
             category: matchInput.category,
@@ -464,9 +459,16 @@ function SignedInUpload() {
       if (!product?.id) throw new Error("Listing result could not be confirmed");
       step = "saved";
 
-      const associationMissing = Boolean(catalogProductId && product.catalog_product_id !== catalogProductId);
+      let savedMessage = "Listing saved.";
+      if (catalogProductId) {
+        savedMessage = product.catalog_product_id !== catalogProductId
+          ? "Listing saved without the catalog match."
+          : catalogVariantId && product.catalog_variant_id !== catalogVariantId
+            ? "Listing saved with the catalog product, but the variant wasn’t matched."
+            : "Listing saved with the catalog match.";
+      }
       resetListingDraft();
-      setSubmitSuccess(associationMissing ? "Listing saved without the catalog match." : "Listing saved.");
+      setSubmitSuccess(savedMessage);
 
       // A confirmed insert is success even if later services fail.
       // Do not prompt a duplicate publish because refresh or moderation failed.
@@ -1007,12 +1009,6 @@ function SignedInUpload() {
                 </TouchableOpacity>
               </View>
             )}
-            {!!catalogConfirmation && (
-              <View style={styles.catalogConfirmation}>
-                <Ionicons name="checkmark-circle" size={16} color="#166534" />
-                <Text style={styles.catalogConfirmationText}>{catalogConfirmation}</Text>
-              </View>
-            )}
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel="Publish to Feed"
@@ -1413,18 +1409,6 @@ const styles = StyleSheet.create({
     marginTop: 6,
     gap: 8,
   },
-  catalogConfirmation: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderRadius: 8,
-    backgroundColor: "#f0fdf4",
-    borderWidth: 1,
-    borderColor: "#bbf7d0",
-  },
-  catalogConfirmationText: { flex: 1, color: "#166534", fontSize: 12, fontWeight: "700" },
   submitButton: {
     backgroundColor: "#111827",
     paddingVertical: 16,

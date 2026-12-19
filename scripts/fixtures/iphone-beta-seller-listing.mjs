@@ -276,6 +276,7 @@ export async function exerciseCatalogReview({ page, origin }) {
   const draftName = "Canvas Weekend Tote Limited";
   const routes = [];
   const writes = [];
+  let returnMatch = true;
   const addRoute = async (match, action) => {
     const predicate = (url) => url.origin === origin && match(url.pathname);
     routes.push([predicate, action]);
@@ -297,7 +298,7 @@ export async function exerciseCatalogReview({ page, origin }) {
     writes.push(row.catalog_product_id);
     assert.equal(row.title, draftName);
     assert.equal(row.catalog_variant_id, null);
-    return browserJson(route, 201, { id: listingId, catalog_product_id: row.catalog_product_id, catalog_variant_id: null });
+    return browserJson(route, 201, { id: listingId, catalog_product_id: returnMatch ? row.catalog_product_id : null, catalog_variant_id: null });
   });
   await addRoute((path) => path === "/rest/v1/product_moderation" || path === "/functions/v1/moderate-product-image",
     (route) => route.request().method() === "POST" ? browserJson(route, 200, { ok: true }) : route.fallback());
@@ -331,7 +332,7 @@ export async function exerciseCatalogReview({ page, origin }) {
     await publish.press("Enter");
     await dialog.waitFor();
     await page.getByRole("button", { name: "Publish with this match", exact: true }).press("Enter");
-    await page.getByText("Listing saved.", { exact: true }).waitFor();
+    await page.getByText("Listing saved with the catalog match.", { exact: true }).waitFor();
     assert.deepEqual(writes, ["photo", catalogId]);
     await fillDraft();
     await publish.press("Enter");
@@ -339,6 +340,15 @@ export async function exerciseCatalogReview({ page, origin }) {
     await page.getByRole("button", { name: "Publish without a match", exact: true }).press("Enter");
     await page.getByText("Listing saved.", { exact: true }).waitFor();
     assert.deepEqual(writes, ["photo", catalogId, "photo", null]);
+    // The server can save the listing but decline the requested binding.
+    returnMatch = false;
+    await fillDraft();
+    await publish.press("Enter");
+    await dialog.waitFor();
+    await page.getByRole("button", { name: "Publish with this match", exact: true }).press("Enter");
+    await page.getByText("Listing saved without the catalog match.", { exact: true }).waitFor();
+    assert.equal(await page.getByText("Listing saved with the catalog match.", { exact: true }).count(), 0);
+    assert.deepEqual(writes, ["photo", catalogId, "photo", null, "photo", catalogId]);
   } finally {
     for (const [match, action] of routes) await page.unroute(match, action);
   }
