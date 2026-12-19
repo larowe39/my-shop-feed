@@ -3671,7 +3671,12 @@ test(discoveryRankingSmoke
       const missing = await context.newPage();
       await missing.setViewportSize({ width: 320, height: 480 });
       missing.on("pageerror", (error) => failures.push(error.message));
+      state.failCatalog = true;
       await missing.goto(origin + "/" + missingListingId);
+      await missing.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." }).waitFor();
+      assert.equal(await missing.getByRole("button", { name: "Search products", exact: true }).count(), 0);
+      state.failCatalog = false;
+      await missing.getByRole("button", { name: "Retry listing", exact: true }).press("Enter");
       await missing.getByRole("alert").filter({ hasText: "Product unavailable" }).waitFor();
       assert.equal(await missing.getByRole("button", { name: "Retry listing", exact: true }).count(), 0);
       assert.equal(await missing.getByRole("button", { name: "Save product", exact: true }).count(), 0);
