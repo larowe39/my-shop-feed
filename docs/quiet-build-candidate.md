@@ -1,5 +1,8 @@
 # Combined PENCHANT pilot candidate
 
+For the candidate comparison and shortest approved device retest, see the
+[pilot handoff](pilot-handoff.md).
+
 This branch brings the SDK 58 iPhone candidate together with small-screen
 listing fixes, result-type filters in Search, and search, category filters,
 quick removal and undo in Profile → Saved. Guest sign-in still returns to
