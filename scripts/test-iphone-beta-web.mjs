@@ -3304,11 +3304,17 @@ test(followingRecoverySmoke
       assert.equal(await related.count(), 1, "the same title and store destination must not appear twice");
       assert.equal(await unpriced.getAttribute("aria-describedby"), null);
       assert.equal(await unpriced.getByText(/\$/).count(), 0);
-      await related.focus();
+      await related.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
+      const relatedBefore = await related.boundingBox();
+      const previousRelatedId = await related.getAttribute("id");
+      assert.ok(previousRelatedId && relatedBefore);
       await related.press("Enter");
       await page.waitForURL(origin + "/" + otherProductId);
-      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
       await page.waitForURL(origin + "/" + productId);
+      await page.waitForFunction((targetId) => document.activeElement?.id === targetId, previousRelatedId);
+      const relatedAfter = await related.boundingBox();
+      assert.ok(relatedAfter && Math.abs(relatedAfter.y - relatedBefore.y) <= 2, "Back must retain the spot in related listings");
       const actions = [
         ["Open Link", page.getByRole("button", { name: "Open Link", exact: true })],
         ["Like", page.getByRole("button", { name: "Like product", exact: true })],

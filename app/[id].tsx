@@ -29,11 +29,13 @@ import { ownsListing } from "../lib/listingDraft";
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
 import { ReportProductModal } from "../components/ReportProductModal";
 import { SellerListingStatus } from "../components/SellerListingStatus";
+import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 
 export default function ProductDetailsScreen() {
   const router = useRouter();
   const storeDestinationId = React.useId();
+  const relatedFocusPrefix = React.useId();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const { status: blocksStatus } = useSellerBlocks();
@@ -70,6 +72,7 @@ export default function ProductDetailsScreen() {
     ? relatedListings(product, products) : [], [product, products, blocksStatus]);
 
   const viewerId = user?.id;
+  const rememberRelatedFocus = useListingReturnFocus(JSON.stringify([viewerId, id]));
   const viewedId = product?.id;
   useFocusEffect(useCallback(() => {
     if (viewerId && viewedId && blocksStatus === "ready" && !catalogError) {
@@ -361,10 +364,14 @@ export default function ProductDetailsScreen() {
           {suggestions.length > 0 && (
             <View style={styles.related}>
               <Text accessibilityRole="header" style={styles.relatedHeading}>You might also like</Text>
-              {suggestions.map((item) => (
-                <RelatedListingLink key={item.id} item={item}
-                  onOpen={() => router.push(`/${encodeURIComponent(item.id)}`)} />
-              ))}
+              {suggestions.map((item) => {
+                const targetId = `${relatedFocusPrefix}-related-${item.id}`;
+                return <RelatedListingLink key={item.id} item={item} targetId={targetId}
+                  onOpen={(event) => {
+                    rememberRelatedFocus(event.target, targetId);
+                    router.push(`/${encodeURIComponent(item.id)}`);
+                  }} />;
+              })}
             </View>
           )}
         </View>
@@ -373,16 +380,17 @@ export default function ProductDetailsScreen() {
   );
 }
 
-function RelatedListingLink({ item, onOpen }: {
+function RelatedListingLink({ item, targetId, onOpen }: {
   item: ReturnType<typeof relatedListings>[number];
-  onOpen: () => void;
+  targetId: string;
+  onOpen: NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>;
 }) {
   const priceId = React.useId();
   const price = displayListingPrice(item.price);
   const label = `Open related listing: ${item.title}`;
   const describedPrice = Platform.OS === "web" && price ? { "aria-describedby": priceId } : {};
   return (
-    <Pressable accessibilityRole="button"
+    <Pressable nativeID={targetId} accessibilityRole="button"
       accessibilityLabel={price && Platform.OS !== "web" ? `${label}, price ${price}` : label}
       {...describedPrice} style={styles.relatedRow} onPress={onOpen}>
       <View style={styles.relatedCopy}>
