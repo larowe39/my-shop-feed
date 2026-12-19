@@ -49,3 +49,17 @@ PENCHANT_SMOKE_LISTING_RECOVERY=1 npm run beta:smoke:web
 
 These runs and an iOS bundle export are not a real iPhone test. This
 candidate does not deploy anything or turn on hosted private-photo preview.
+
+## Optional Recently Viewed
+
+Profile → Recently Viewed is off by default. An opted-in account keeps up to
+12 visible listing IDs on that device, latest first. Opening a listing does not
+send a new history request to the server. Other accounts and signed-out viewers
+never see the saved list. Blocking hides previously viewed listings from that
+seller. The user can clear the history or turn the feature off and clear it. Confirmed account deletion also attempts
+to remove this device’s local history for that account.
+
+```sh
+node --test scripts/test-recently-viewed.mjs
+PENCHANT_SMOKE_RECENTLY_VIEWED=1 npm run beta:smoke:web
+```

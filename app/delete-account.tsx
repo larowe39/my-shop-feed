@@ -3,6 +3,7 @@ import React, { useRef, useState } from "react";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import { accountDeletionEnabled, isAccountDeletionConfirmed, isAccountDeletionSuccess } from "../lib/accountDeletion";
+import { recentlyViewed } from "../lib/recentlyViewed";
 import { supabase } from "../lib/supabase";
 
 type Phase = "confirm" | "unconfirmed" | "deleted" | "cleanup_failed";
@@ -70,6 +71,9 @@ export default function DeleteAccountScreen() {
         return;
       }
 
+      // Only after a confirmed server deletion. A local storage error must
+      // not prevent the existing session cleanup from running.
+      await recentlyViewed.removeForDeletedAccount(user.id).catch(() => {});
       await clearLocalSession();
     } finally {
       inFlight.current = false;

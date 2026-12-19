@@ -15,6 +15,7 @@ import {
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
 import { trackEvent } from "../lib/analytics";
+import { recentlyViewed } from "../lib/recentlyViewed";
 import { relatedListings } from "../lib/relatedListings";
 import { resolveStoreLink } from "../lib/storeLink";
 import { ownsListing } from "../lib/listingDraft";
@@ -49,6 +50,14 @@ export default function ProductDetailsScreen() {
 
   const suggestions = useMemo(() => product && (blocksStatus === "ready" || blocksStatus === "signed_out")
     ? relatedListings(product, products) : [], [product, products, blocksStatus]);
+
+  const viewerId = user?.id;
+  const viewedId = product?.id;
+  useFocusEffect(useCallback(() => {
+    if (viewerId && viewedId && blocksStatus === "ready" && !catalogError) {
+      void recentlyViewed.record(viewerId, viewedId).catch(() => {});
+    }
+  }, [viewerId, viewedId, blocksStatus, catalogError]));
 
   // Record a single dwell event with elapsed time when leaving this screen,
   // rather than pinging the database on an interval.

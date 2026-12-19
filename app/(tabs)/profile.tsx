@@ -190,6 +190,11 @@ export default function ProfileScreen() {
           </View>
         )}
 
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Recently Viewed" style={styles.actionButton}
+          onPress={() => router.push("/recently-viewed")}>
+          <Ionicons name="time-outline" size={18} color="#111" />
+          <Text style={styles.actionButtonText}>Recently Viewed</Text>
+        </TouchableOpacity>
         <SavedCollection
           key={user.id}
           products={savedProducts}

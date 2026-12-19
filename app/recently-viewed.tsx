@@ -1,0 +1,128 @@
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { BrowseCatalogStatus } from "../components/BrowseCatalogStatus";
+import { ProductGrid } from "../components/ProductGrid";
+import { SellerListingStatus } from "../components/SellerListingStatus";
+import { useAuth } from "../hooks/AuthContext";
+import { useProducts } from "../hooks/ProductsContext";
+import { useSellerBlocks } from "../hooks/SellerBlocksContext";
+import { recentlyViewed } from "../lib/recentlyViewed";
+import type { RecentlyViewed } from "../lib/recentlyViewedStore";
+
+type Snapshot = { viewerId: string; history?: RecentlyViewed; error?: boolean };
+
+export default function RecentlyViewedScreen() {
+  const { user, loading } = useAuth();
+  return <RecentlyViewedView key={user?.id ?? "signed-out"} viewerId={user?.id} authLoading={loading} />;
+}
+
+function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; authLoading: boolean }) {
+  const router = useRouter();
+  const { products, loading: productsLoading, error: catalogError, refresh } = useProducts();
+  const { status: blocksStatus } = useSellerBlocks();
+  const [snapshot, setSnapshot] = useState<Snapshot>();
+  const [busy, setBusy] = useState(false);
+  const [localError, setLocalError] = useState(false);
+  const mutation = useRef(false);
+  const current = snapshot?.viewerId === viewerId ? snapshot : undefined;
+  const history = current?.history;
+
+  useFocusEffect(useCallback(() => {
+    if (!viewerId) return;
+    let live = true;
+    void recentlyViewed.read(viewerId).then(
+      (value) => { if (live) setSnapshot({ viewerId, history: value }); },
+      () => { if (live) setSnapshot({ viewerId, error: true }); },
+    );
+    return () => { live = false; };
+  }, [viewerId]));
+
+  const entries = useMemo(() => {
+    if (!history || blocksStatus !== "ready" || catalogError) return [];
+    const visible = new Map(products.filter((product) => !product.moderation?.is_hidden)
+      .map((product) => [product.id, product]));
+    return history.ids.flatMap((id) => {
+      const product = visible.get(id);
+      return product ? [product] : [];
+    });
+  }, [blocksStatus, catalogError, history, products]);
+
+  const leave = () => router.canGoBack() ? router.back() : router.replace("/profile");
+  const changeHistory = async (action: "enable" | "disable" | "clear" | "retry") => {
+    if (!viewerId || mutation.current) return;
+    mutation.current = true;
+    setBusy(true);
+    setLocalError(false);
+    try {
+      const value = action === "retry" ? await recentlyViewed.read(viewerId)
+        : action === "clear" ? await recentlyViewed.clear(viewerId)
+        : await recentlyViewed.setEnabled(viewerId, action === "enable");
+      setSnapshot({ viewerId, history: value });
+    } catch {
+      setLocalError(true);
+    } finally {
+      mutation.current = false;
+      setBusy(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back from Recently Viewed" onPress={leave} style={styles.button}>
+          <Text style={styles.action}>Back</Text>
+        </Pressable>
+        <Text accessibilityRole="header" style={styles.title}>Recently Viewed</Text>
+        <Text style={styles.hint}>Optional browsing history for this account, stored only on this device.</Text>
+        {localError && <Text accessibilityRole="alert" style={styles.error}>Couldn’t change history on this device. Try again.</Text>}
+        {authLoading || (viewerId && !current) ? <ActivityIndicator color="#111" />
+          : !viewerId ? <Text style={styles.hint}>Sign in to use Recently Viewed.</Text>
+          : current?.error ? (
+            <>
+              <Text accessibilityRole="alert" style={styles.error}>Couldn’t read history on this device.</Text>
+              <Pressable accessibilityRole="button" disabled={busy} onPress={() => void changeHistory("retry")} style={styles.button}>
+                <Text style={styles.action}>Retry history</Text>
+              </Pressable>
+            </>
+          ) : !history?.enabled ? (
+            <>
+              <Text style={styles.hint}>History is off. Turn it on to keep the last 12 listings you open.</Text>
+              <Pressable accessibilityRole="button" disabled={busy} onPress={() => void changeHistory("enable")} style={styles.button}>
+                <Text style={styles.action}>Turn on history</Text>
+              </Pressable>
+            </>
+          ) : (
+            <>
+              <View style={styles.actions}>
+                <Pressable accessibilityRole="button" disabled={busy || !history.ids.length} onPress={() => void changeHistory("clear")} style={styles.button}>
+                  <Text style={styles.action}>Clear history</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" disabled={busy} onPress={() => void changeHistory("disable")} style={styles.button}>
+                  <Text style={styles.action}>Turn off and clear</Text>
+                </Pressable>
+              </View>
+              <SellerListingStatus />
+              {productsLoading || catalogError ? <BrowseCatalogStatus loading={productsLoading} onRetry={() => void refresh()} />
+                : blocksStatus !== "ready" ? null
+                : <ProductGrid products={entries}
+                    emptyTitle="Nothing to show yet"
+                    emptyDescription="Open a listing to see it here. Unavailable listings don’t appear."
+                    onPressProduct={(product) => router.push(`/${encodeURIComponent(product.id)}`)} />}
+            </>
+          )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#fff" },
+  content: { paddingHorizontal: 16, paddingBottom: 32, gap: 12 },
+  title: { fontSize: 28, fontWeight: "800", color: "#111" },
+  hint: { color: "#555", lineHeight: 21 },
+  error: { color: "#a62222" },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  button: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8, alignSelf: "flex-start" },
+  action: { fontWeight: "700", color: "#07599b" },
+});

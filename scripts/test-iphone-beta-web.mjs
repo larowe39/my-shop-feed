@@ -39,6 +39,7 @@ const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAV
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
+const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
@@ -51,7 +52,7 @@ const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEME
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set(["/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -112,6 +113,8 @@ test(savedActionsSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
   : searchRecoverySmoke
   ? "Search explains a catalog outage and retries without losing the query"
+  : recentlyViewedSmoke
+  ? "optional local browsing history stays private, respects blocks, and can be cleared"
   : savedEmptySmoke
   ? "an empty Saved collection takes a buyer back to the Feed without writing anything"
   : savedRecoverySmoke
@@ -317,6 +320,57 @@ test(savedActionsSmoke
       await unavailable.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "Fixture Trail Pack");
       assert.ok(state.catalogReads > readsBeforeRetry);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (recentlyViewedSmoke) {
+      await page.goto(origin + "/profile");
+      await visibleText("Sign In").click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      const viewItem = async (title, id) => {
+        await page.getByRole("button", { name: `View details for ${title}`, exact: true }).click();
+        await page.waitForURL(origin + "/" + id);
+        await visibleText(title).waitFor();
+        await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+        await page.waitForURL(origin + "/");
+      };
+      const openHistory = async () => {
+        await page.getByRole("tab", { name: /Profile$/ }).click();
+        await page.getByRole("button", { name: "Recently Viewed", exact: true }).click();
+        await page.waitForURL(origin + "/recently-viewed");
+      };
+      await viewItem(fixtureTitle, productId);
+      await openHistory();
+      await page.getByRole("button", { name: "Turn on history", exact: true }).click();
+      await visibleText("Nothing to show yet").waitFor();
+      await page.getByRole("button", { name: "Back from Recently Viewed", exact: true }).click();
+      await page.waitForURL(origin + "/profile");
+      await page.getByRole("tab", { name: /Feed$/ }).click();
+      await page.waitForURL(origin + "/");
+      await viewItem(fixtureTitle, productId);
+      await viewItem(otherFixtureTitle, otherProductId);
+      await openHistory();
+      const row = (title) => page.getByRole("button", { name: `Open ${title}`, exact: true });
+      await row(fixtureTitle).waitFor();
+      const rows = await page.getByRole("button", { name: /^Open Fixture Trail/ }).all();
+      assert.equal(await rows[0].getAttribute("aria-label"), `Open ${otherFixtureTitle}`, "latest listing first");
+      await page.reload();
+      await row(otherFixtureTitle).waitFor();
+      await row(fixtureTitle).waitFor();
+
+      // Simulate the same account blocking a seller on another device.
+      state.blocked = true;
+      await page.reload();
+      await row(otherFixtureTitle).waitFor();
+      assert.equal(await row(fixtureTitle).count(), 0, "blocked seller must not show in local history");
+      await page.getByRole("button", { name: "Clear history", exact: true }).click();
+      await visibleText("Nothing to show yet").waitFor();
+      await page.getByRole("button", { name: "Turn off and clear", exact: true }).click();
+      await page.getByRole("button", { name: "Turn on history", exact: true }).waitFor();
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }
