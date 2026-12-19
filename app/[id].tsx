@@ -1,3 +1,4 @@
+import { ReactionReadNotice } from "../components/ReactionReadNotice";
 import { displayListingPrice } from "../lib/listingPrice";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { listingSignInHref } from "../lib/listingSignInReturn";
@@ -38,7 +39,8 @@ export default function ProductDetailsScreen() {
     isSavePending,
     toggleLike,
     toggleSave,
-    reactionError,
+    likesReadStatus,
+    savedReadStatus,
     loading: productsLoading,
     error: catalogError,
     refresh,
@@ -122,6 +124,8 @@ export default function ProductDetailsScreen() {
   const isOwner = ownsListing(product.user_id, user?.id);
   const likePending = isLikePending(product.id);
   const savePending = isSavePending(product.id);
+  const canChangeLike = likesReadStatus === "ready" || likesReadStatus === "signed_out";
+  const canChangeSave = savedReadStatus === "ready" || savedReadStatus === "signed_out";
 
   const requireAuth = () => {
     if (user) return true;
@@ -178,7 +182,7 @@ export default function ProductDetailsScreen() {
 
           {priceLabel && <Text style={styles.price}>{priceLabel}</Text>}
 
-          {!!reactionError && <Text style={styles.reactionError}>{reactionError}</Text>}
+          <ReactionReadNotice />
 
           {isOwner && listingMediaPolicy(product.moderation) !== "visible" ? (
             <Text style={styles.moderationNotice}>
@@ -233,11 +237,11 @@ export default function ProductDetailsScreen() {
             </Pressable>
 
             <Pressable
-              style={[styles.reactionBtn, likePending && styles.btnDisabled]}
-              disabled={likePending}
+              style={[styles.reactionBtn, (likePending || !canChangeLike) && styles.btnDisabled]}
+              disabled={likePending || !canChangeLike}
               accessibilityRole="button"
-              accessibilityLabel={liked ? "Unlike product" : "Like product"}
-              accessibilityState={{ disabled: likePending, selected: liked }}
+              accessibilityLabel={!canChangeLike ? "Like status unavailable" : liked ? "Unlike product" : "Like product"}
+              accessibilityState={{ disabled: likePending || !canChangeLike, selected: canChangeLike ? liked : undefined }}
               onPress={async () => {
                 if (!requireAuth()) return;
                 setMutationMessage(null);
@@ -253,11 +257,11 @@ export default function ProductDetailsScreen() {
             </Pressable>
 
             <Pressable
-              style={[styles.reactionBtn, savePending && styles.btnDisabled]}
-              disabled={savePending}
+              style={[styles.reactionBtn, (savePending || !canChangeSave) && styles.btnDisabled]}
+              disabled={savePending || !canChangeSave}
               accessibilityRole="button"
-              accessibilityLabel={saved ? "Remove saved product" : "Save product"}
-              accessibilityState={{ disabled: savePending, selected: saved }}
+              accessibilityLabel={!canChangeSave ? "Save status unavailable" : saved ? "Remove saved product" : "Save product"}
+              accessibilityState={{ disabled: savePending || !canChangeSave, selected: canChangeSave ? saved : undefined }}
               onPress={async () => {
                 if (!requireAuth()) return;
                 setMutationMessage(null);

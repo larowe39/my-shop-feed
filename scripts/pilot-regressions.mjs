@@ -10,6 +10,7 @@ const suites = Object.freeze({
   onboardingRetry: { PENCHANT_SMOKE_ONBOARDING_RECOVERY: "1" },
   catalogRace: { PENCHANT_SMOKE_CATALOG_RACE: "1" },
   emptyFeed: { PENCHANT_SMOKE_EMPTY_FEED: "1" },
+  reactionReadGuard: { PENCHANT_SMOKE_REACTION_READ_GUARD: "1" },
   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
   savedOrder: { PENCHANT_SMOKE_SAVED_ORDER: "1" },
   listingPrice: { PENCHANT_SMOKE_LISTING_PRICE: "1" },

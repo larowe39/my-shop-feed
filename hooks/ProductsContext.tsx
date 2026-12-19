@@ -46,7 +46,10 @@ export type SellerProfile = {
 };
 
 type ProductReaction = "like" | "save";
-export type SavedReadStatus = "signed_out" | "loading" | "ready" | "error";
+export type ReactionReadStatus = "signed_out" | "loading" | "ready" | "error";
+export type SavedReadStatus = ReactionReadStatus;
+type SignedInReactionReads = Record<ProductReaction, Exclude<ReactionReadStatus, "signed_out">>;
+const unknownReactions: SignedInReactionReads = { like: "loading", save: "loading" };
 type FollowsStatus = "signed_out" | "loading" | "error" | "ready";
 type ToggleReactionResult = "updated" | "pending" | "auth_required" | "error";
 type PendingReactionSets = Record<ProductReaction, Set<string>>;
@@ -59,6 +62,7 @@ type ProductsContextType = {
   likedIds: string[];
   savedIds: string[];
   savedReadStatus: SavedReadStatus;
+  likesReadStatus: ReactionReadStatus;
   refreshReactions: () => Promise<void>;
   followingIds: string[];
   followsStatus: FollowsStatus;
@@ -143,7 +147,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const [sellerProfiles, setSellerProfiles] = useState<Record<string, SellerProfile>>({});
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [savedHealth, setSavedHealth] = useState<Exclude<SavedReadStatus, "signed_out">>("loading");
+  const [reactionHealth, setReactionHealth] = useState<SignedInReactionReads>(unknownReactions);
+  const reactionHealthRef = useRef(unknownReactions);
   const [reactionOwner, setReactionOwner] = useState<string>();
   const [followingIds, setFollowingIds] = useState<string[]>([]);
   const [followsLoad, setFollowsLoad] = useState<{ viewerId: string; status: Exclude<FollowsStatus, "signed_out"> } | null>(null);
@@ -166,7 +171,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const pendingFollowValuesRef = useRef<Map<string, boolean>>(new Map<string, boolean>());
 
   const refreshRequestIdRef = useRef(0);
-  const reactionLoadRequestIdRef = useRef(0);
+  const reactionLoadRequestIdRef = useRef<Record<ProductReaction, number>>({ like: 0, save: 0 });
   const followLoadRequestIdRef = useRef(0);
   const affinityLoadRequestIdRef = useRef(0);
 
@@ -178,7 +183,6 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [reactionError, setReactionError] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     viewerRef.current = viewerId;
@@ -188,10 +192,10 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     pendingReactionValuesRef.current = makePendingReactionValues();
     setLikedIds([]);
     setSavedIds([]);
-    setSavedHealth("loading");
+    reactionHealthRef.current = unknownReactions;
+    setReactionHealth(unknownReactions);
     setReactionOwner(viewerId);
     setPendingReactions(makePendingReactionSets());
-    setReactionError(null);
     followingIdsRef.current = [];
     pendingFollowsRef.current.clear();
     pendingFollowValuesRef.current.clear();
@@ -202,7 +206,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     return () => {
       viewerRef.current = undefined;
       viewerSessionRef.current += 1;
-      reactionLoadRequestIdRef.current += 1;
+      reactionLoadRequestIdRef.current.like += 1;
+      reactionLoadRequestIdRef.current.save += 1;
       followLoadRequestIdRef.current += 1;
     };
   }, [viewerId]);
@@ -268,45 +273,48 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const loadUserReactions = useCallback(async (userId: string) => {
+  const loadUserReactions = useCallback(async (userId: string, only?: ProductReaction) => {
     if (viewerRef.current !== userId) return;
-    const requestId = ++reactionLoadRequestIdRef.current;
-    setSavedHealth((status) => status === "ready" ? status : "loading");
-    const [likes, saves] = await Promise.allSettled([
-      supabase.from("product_likes").select("product_id").eq("user_id", userId),
-      supabase.from("product_saves").select("product_id").eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .order("product_id", { ascending: true }),
-    ]);
-    if (viewerRef.current !== userId || requestId !== reactionLoadRequestIdRef.current) return;
 
-    const likesReady = likes.status === "fulfilled" && !likes.value.error;
-    const savesReady = saves.status === "fulfilled" && !saves.value.error;
-    setSavedHealth(savesReady ? "ready" : "error");
-    setReactionError(!likesReady && !savesReady ? "We couldn’t load your likes or saves right now."
-      : !likesReady ? "We couldn’t load your likes right now."
-      : !savesReady ? "We couldn’t load your saves right now." : null);
-
-    const combine = (rows: ProductReactionRow[] | null, reaction: ProductReaction) => {
-      const ids = new Set((rows ?? []).map((row) => row.product_id));
-      const newSaves: string[] = [];
-      for (const [productId, isActive] of pendingReactionValuesRef.current[reaction].entries()) {
-        if (!isActive) ids.delete(productId);
-        else if (reaction === "save" && !ids.has(productId)) newSaves.push(productId);
-        else ids.add(productId);
-      }
-      return [...newSaves.reverse(), ...ids];
+    const markStatus = (reaction: ProductReaction, status: SignedInReactionReads[ProductReaction]) => {
+      const next = { ...reactionHealthRef.current, [reaction]: status };
+      reactionHealthRef.current = next;
+      setReactionHealth(next);
     };
-    if (likesReady) {
-      const ids = combine(likes.value.data, "like");
-      likedIdsRef.current = ids;
-      setLikedIds(ids);
-    }
-    if (savesReady) {
-      const ids = combine(saves.value.data, "save");
-      savedIdsRef.current = ids;
-      setSavedIds(ids);
-    }
+    const readOne = async (reaction: ProductReaction) => {
+      const requestId = ++reactionLoadRequestIdRef.current[reaction];
+      if (reactionHealthRef.current[reaction] !== "ready") markStatus(reaction, "loading");
+      const isCurrent = () => viewerRef.current === userId && requestId === reactionLoadRequestIdRef.current[reaction];
+      try {
+        const query = supabase.from(reaction === "like" ? "product_likes" : "product_saves")
+          .select("product_id").eq("user_id", userId);
+        const { data, error: readError } = await (reaction === "save"
+          ? query.order("created_at", { ascending: false }).order("product_id", { ascending: true })
+          : query);
+        if (!isCurrent()) return;
+        if (readError || !Array.isArray(data)) throw readError ?? new Error("No reaction rows");
+        const ids = new Set((data as ProductReactionRow[]).map((row) => row.product_id));
+        const newSaves: string[] = [];
+        for (const [productId, isActive] of pendingReactionValuesRef.current[reaction].entries()) {
+          if (!isActive) ids.delete(productId);
+          else if (reaction === "save" && !ids.has(productId)) newSaves.push(productId);
+          else ids.add(productId);
+        }
+        const orderedIds = [...newSaves.reverse(), ...ids];
+        if (reaction === "like") {
+          likedIdsRef.current = orderedIds;
+          setLikedIds(orderedIds);
+        } else {
+          savedIdsRef.current = orderedIds;
+          setSavedIds(orderedIds);
+        }
+        markStatus(reaction, "ready");
+      } catch {
+        if (isCurrent()) markStatus(reaction, "error");
+      }
+    };
+    if (only) await readOne(only);
+    else await Promise.all([readOne("like"), readOne("save")]);
   }, []);
 
   const refreshReactions = useCallback(async () => {
@@ -405,7 +413,6 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     const isCurrent = () => actorSession === viewerSessionRef.current && requestId === refreshRequestIdRef.current;
     setLoading(true);
     setError(null);
-    setReactionError(null);
 
     try {
       const rows = await loadProducts();
@@ -531,6 +538,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         return "auth_required";
       }
 
+      if (reactionHealthRef.current[reaction] !== "ready") return "error";
+
       if (pendingReactionsRef.current[reaction].has(productId)) {
         return "pending";
       }
@@ -577,7 +586,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       } finally {
         if (sameActor()) {
           try {
-            await loadUserReactions(user.id);
+            await loadUserReactions(user.id, reaction);
           } catch (reactionsError) {
             if (sameActor()) console.log("Error reloading product reactions", reactionsError);
           }
@@ -757,13 +766,19 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const visibleProducts = useMemo(() =>
     products.filter((product) => canShowSeller(product.user_id)), [products, canShowSeller]);
 
+  const reactionError = reactionHealth.like === "error" && reactionHealth.save === "error"
+    ? "We couldn’t load your likes or saves right now."
+    : reactionHealth.like === "error" ? "We couldn’t load your likes right now."
+    : reactionHealth.save === "error" ? "We couldn’t load your saves right now." : null;
+
   const value = useMemo<ProductsContextType>(
     () => ({
       products: visibleProducts,
       sellerProfiles,
       likedIds: viewerId && reactionOwner === viewerId ? likedIds : EMPTY_IDS,
       savedIds: viewerId && reactionOwner === viewerId ? savedIds : EMPTY_IDS,
-      savedReadStatus: !viewerId ? "signed_out" : reactionOwner === viewerId ? savedHealth : "loading",
+      savedReadStatus: !viewerId ? "signed_out" : reactionOwner === viewerId ? reactionHealth.save : "loading",
+      likesReadStatus: !viewerId ? "signed_out" : reactionOwner === viewerId ? reactionHealth.like : "loading",
       refreshReactions,
       followingIds: viewerId && followsLoad?.viewerId === viewerId ? followingIds : EMPTY_IDS,
       followsStatus,
@@ -789,7 +804,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       sellerProfiles,
       likedIds,
       savedIds,
-      savedHealth,
+      reactionHealth,
       refreshReactions,
       reactionOwner,
       followingIds,

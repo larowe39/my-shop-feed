@@ -23,6 +23,8 @@ export type ProductFeedCardProps = {
   isSaved: boolean;
   isLikePending: boolean;
   isSavePending: boolean;
+  canChangeLike: boolean;
+  canChangeSave: boolean;
   canReport: boolean;
   onLikePress: () => Promise<string | null>;
   onSavePress: () => Promise<string | null>;
@@ -47,6 +49,8 @@ export function ProductFeedCard({
   isSaved,
   isLikePending,
   isSavePending,
+  canChangeLike,
+  canChangeSave,
   canReport,
   onLikePress,
   onSavePress,
@@ -199,12 +203,12 @@ export function ProductFeedCard({
       <View style={styles.actionRow}>
         <View style={styles.leftActions}>
           <Pressable
-            style={[styles.actionBtn, isLikePending && styles.actionDisabled]}
-            disabled={isLikePending}
+            style={[styles.actionBtn, (isLikePending || !canChangeLike) && styles.actionDisabled]}
+            disabled={isLikePending || !canChangeLike}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={isLiked ? "Unlike product" : "Like product"}
-            accessibilityState={{ disabled: isLikePending, selected: isLiked }}
+            accessibilityLabel={!canChangeLike ? "Like status unavailable" : isLiked ? "Unlike product" : "Like product"}
+            accessibilityState={{ disabled: isLikePending || !canChangeLike, selected: canChangeLike ? isLiked : undefined }}
             onPress={() => void runReaction(onLikePress)}
           >
             <Ionicons
@@ -215,12 +219,12 @@ export function ProductFeedCard({
           </Pressable>
 
           <Pressable
-            style={[styles.actionBtn, isSavePending && styles.actionDisabled]}
-            disabled={isSavePending}
+            style={[styles.actionBtn, (isSavePending || !canChangeSave) && styles.actionDisabled]}
+            disabled={isSavePending || !canChangeSave}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={isSaved ? "Remove from saved" : "Save product"}
-            accessibilityState={{ disabled: isSavePending, selected: isSaved }}
+            accessibilityLabel={!canChangeSave ? "Save status unavailable" : isSaved ? "Remove from saved" : "Save product"}
+            accessibilityState={{ disabled: isSavePending || !canChangeSave, selected: canChangeSave ? isSaved : undefined }}
             onPress={() => void runReaction(onSavePress)}
           >
             <Ionicons

@@ -60,6 +60,7 @@ const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
+const reactionReadGuardSmoke = process.env.PENCHANT_SMOKE_REACTION_READ_GUARD === "1";
 const savedReadRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_READ_RETRY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
@@ -199,6 +200,8 @@ test(savedActionsSmoke
   ? "Search does not expose one account’s submitted terms after signing out"
   : storeRetrySmoke
   ? "a failed store link can be retried on Feed and listing details"
+  : reactionReadGuardSmoke
+  ? "Feed and listing detail do not toggle unavailable like or save state"
   : savedReadRetrySmoke
   ? "Saved retries its own read without treating a separate likes outage as empty"
   : savedRecoverySmoke
@@ -1093,6 +1096,61 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (reactionReadGuardSmoke) {
+      state.liked = true;
+      state.saved = true;
+      state.failSavedReads = true;
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      const detail = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
+      const card = detail.locator("..");
+      const retry = page.getByRole("button", { name: "Retry likes and saves", exact: true });
+      await retry.waitFor();
+      await card.getByRole("button", { name: "Unlike product", exact: true }).waitFor();
+      assert.equal(await card.getByRole("button", { name: "Save status unavailable", exact: true }).isDisabled(), true);
+      await detail.click();
+      await page.waitForURL(origin + "/" + productId);
+      await retry.waitFor();
+      assert.equal(await page.getByRole("button", { name: "Save status unavailable", exact: true }).isDisabled(), true);
+      assert.equal(await page.getByRole("button", { name: "Unlike product", exact: true }).isEnabled(), true);
+      state.failSavedReads = false;
+      const catalogReads = state.catalogReads;
+      await retry.click();
+      await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+      assert.equal(state.catalogReads, catalogReads);
+
+      state.failLikesReads = true;
+      const likeRead = (url) => url.pathname === "/rest/v1/product_likes";
+      let releaseRead;
+      const resumeLikeRead = new Promise((resolve) => { releaseRead = resolve; });
+      const holdRead = async (route) => {
+        if (route.request().method() === "GET") await resumeLikeRead;
+        await route.fallback();
+      };
+      await page.route(likeRead, holdRead);
+      try {
+        await page.reload();
+        const saved = page.getByRole("button", { name: "Remove saved product", exact: true });
+        await saved.waitFor();
+        assert.equal(await saved.isEnabled(), true, "a slow Likes read must not hold back confirmed Saved state");
+        assert.equal(await page.getByRole("button", { name: "Like status unavailable", exact: true }).isDisabled(), true);
+      } finally {
+        releaseRead();
+        await page.unroute(likeRead, holdRead);
+      }
+      await retry.waitFor();
+      state.failLikesReads = false;
+      await retry.click();
+      await page.getByRole("button", { name: "Unlike product", exact: true }).waitFor();
+      assert.equal(state.likeAttempts, 0);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (savedReadRetrySmoke) {
       state.saved = true;
       state.failSavedReads = true;

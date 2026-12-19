@@ -457,3 +457,10 @@ still use Follow to sign in.
 The same dollar amount now displays in Feed, Search, Saved, and listing
 details. Blank prices stay blank; legacy non-dollar labels remain unchanged.
 The price sort uses the same dollar amount rules.
+
+## Independent recovery for likes and saves
+
+Feed and listing details don’t toggle likes or saves before confirming their
+state. The two reads settle independently, even if one is slow. Only the
+unavailable action is disabled. Retry likes and saves reloads those states
+without reloading the catalog.

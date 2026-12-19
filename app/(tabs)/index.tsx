@@ -1,3 +1,4 @@
+import { ReactionReadNotice } from "../../components/ReactionReadNotice";
 import { listingSignInHref } from "../../lib/listingSignInReturn";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
@@ -50,7 +51,8 @@ export default function FeedScreen() {
     toggleSave,
     loading,
     error,
-    reactionError,
+    likesReadStatus,
+    savedReadStatus,
     refresh,
   } = useProducts();
 
@@ -173,6 +175,8 @@ export default function FeedScreen() {
           isSaved={isSaved}
           isLikePending={likePending}
           isSavePending={savePending}
+          canChangeLike={likesReadStatus === "ready" || likesReadStatus === "signed_out"}
+          canChangeSave={savedReadStatus === "ready" || savedReadStatus === "signed_out"}
           canReport={Boolean(userId && item.user_id !== userId)}
           onLikePress={() => handleLike(item.id)}
           onSavePress={() => handleSave(item.id)}
@@ -209,6 +213,8 @@ export default function FeedScreen() {
       savedIds,
       isLikePending,
       isSavePending,
+      likesReadStatus,
+      savedReadStatus,
       handleLike,
       handleSave,
       router,
@@ -427,12 +433,7 @@ export default function FeedScreen() {
       {/* App Header with Segmented Control */}
       {renderHeader()}
 
-      {!!reactionError && (
-        <View style={styles.reactionErrorBanner}>
-          <Ionicons name="information-circle" size={16} color="#b91c1c" />
-          <Text style={styles.reactionErrorText}>{reactionError}</Text>
-        </View>
-      )}
+      <ReactionReadNotice />
 
       <FlatList
         data={displayedProducts}
@@ -546,21 +547,6 @@ const styles = StyleSheet.create({
     color: "#71717a",
     fontSize: 13,
     fontWeight: "500",
-  },
-  reactionErrorBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: "#fef2f2",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#fee2e2",
-  },
-  reactionErrorText: {
-    color: "#b91c1c",
-    fontSize: 12.5,
-    flex: 1,
   },
   errorTitle: {
     fontSize: 17,
