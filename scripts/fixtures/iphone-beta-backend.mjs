@@ -195,6 +195,13 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
           brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null) });
+        if (state.sellerPriceFixture) {
+          products[0].price = "80.00";
+          products.push(
+            { ...products[0], id: "00000000-0000-4000-8000-000000000091", title: "Fixture Pocket Pack", price: "12.50" },
+            { ...products[0], id: "00000000-0000-4000-8000-000000000092", title: "Fixture Unknown Price", price: null },
+          );
+        }
         if (brandEncoding) {
           for (const literal of literalBrandFixtures) {
             products.push({ ...products[0], ...literal, image_url: null });

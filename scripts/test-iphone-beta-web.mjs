@@ -59,6 +59,7 @@ const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP ===
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
+const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
@@ -151,6 +152,8 @@ test(savedActionsSmoke
   ? "Saved displays products in bookmark order rather than listing order"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : sellerPriceOrderSmoke
+  ? "seller profiles sort by price without changing search or listing visibility"
   : sellerEditSessionSmoke
   ? "seller edit restores the listing after an outage and ignores replies from an old session"
   : listingOwnershipSmoke
@@ -693,6 +696,30 @@ test(savedActionsSmoke
       assert.equal(await password.evaluate((input) => input.type), "password");
       assert.equal(state.invalidPasswords, 1);
       assert.equal(state.signIns, 0);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (sellerPriceOrderSmoke) {
+      state.sellerPriceFixture = true;
+      await page.goto(origin + "/seller/" + sellerId);
+      const listings = page.getByRole("button", { name: /^Open Fixture/ });
+      const titles = () => listings.evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")));
+      const newest = [`Open ${fixtureTitle}`, "Open Fixture Pocket Pack", "Open Fixture Unknown Price"];
+      await listings.nth(2).waitFor();
+      assert.deepEqual(await titles(), newest);
+      await page.getByRole("button", { name: "Sort seller listings: Price: low to high", exact: true }).click();
+      assert.deepEqual(await titles(), ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`, "Open Fixture Unknown Price"]);
+      const filter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
+      await filter.fill("pack");
+      await listings.nth(2).waitFor({ state: "hidden" });
+      assert.deepEqual(await titles(), ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`]);
+      await page.getByRole("button", { name: "Sort seller listings: Price: high to low", exact: true }).click();
+      assert.equal(await filter.inputValue(), "pack");
+      assert.deepEqual(await titles(), newest.slice(0, 2));
+      await filter.fill("");
+      await listings.nth(2).waitFor();
+      assert.deepEqual(await titles(), newest);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;

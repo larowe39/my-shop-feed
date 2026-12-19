@@ -529,3 +529,8 @@ listing, and explicitly Save without sign-in performing any write.
 Listing details identify the store host before Open Link, without displaying
 URL paths or query parameters. Invalid store links remain disabled and
 do not display a destination.
+
+Seller profiles default to newest first and can sort currently visible
+listings by price in either direction without clearing the listing filter.
+Unpriced entries remain last. Saved and seller profiles share the same
+dollar sorting rules.

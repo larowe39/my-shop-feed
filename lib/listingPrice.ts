@@ -24,3 +24,22 @@ export function comparableListingPrice(price: string | number | null | undefined
   const amount = Number(`${parsed.dollars}.${parsed.fraction}`);
   return Number.isFinite(amount) ? amount : null;
 }
+
+
+export type ListingPriceOrder = "price_low" | "price_high";
+
+/** Unknown amounts follow known dollars in both orders; ties keep source order. */
+export function sortListingsByPrice<P extends { price?: string | number | null }>(
+  matches: readonly P[],
+  sort: ListingPriceOrder,
+): P[] {
+  const direction = sort === "price_low" ? 1 : -1;
+  return matches.map((row, index) => ({ row, index, price: comparableListingPrice(row.price) }))
+    .sort((a, b) => {
+      if (a.price === null || b.price === null) {
+        if (a.price === b.price) return a.index - b.index;
+        return a.price === null ? 1 : -1;
+      }
+      return (a.price - b.price) * direction || a.index - b.index;
+    }).map(({ row }) => row);
+}

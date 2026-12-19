@@ -1,4 +1,4 @@
-import { comparableListingPrice } from "./listingPrice.ts";
+import { sortListingsByPrice, type ListingPriceOrder } from "./listingPrice.ts";
 import { CATEGORIES, matchProductCategory } from "../constants/categories.ts";
 import type { Product } from "../hooks/ProductsContext";
 import { normalizeSearchQuery, rankSearchProducts } from "./searchRanking.ts";
@@ -30,17 +30,8 @@ export function orderSavedProducts<P extends { id: string }>(products: readonly 
   });
 }
 
-export type SavedSort = "recent" | "price_low" | "price_high";
+export type SavedSort = "recent" | ListingPriceOrder;
 
 export function sortSavedMatches<P extends Pick<Product, "price">>(matches: P[], sort: SavedSort): P[] {
-  if (sort === "recent") return matches;
-  const direction = sort === "price_low" ? 1 : -1;
-  return matches.map((row, index) => ({ row, index, price: comparableListingPrice(row.price) }))
-    .sort((a, b) => {
-      if (a.price === null || b.price === null) {
-        if (a.price === b.price) return a.index - b.index;
-        return a.price === null ? 1 : -1;
-      }
-      return (a.price - b.price) * direction || a.index - b.index;
-    }).map(({ row }) => row);
+  return sort === "recent" ? matches : sortListingsByPrice(matches, sort);
 }

@@ -24,7 +24,14 @@ import { sellerSignInHref } from "../../lib/authReturn";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { normalizeSearchQuery } from "../../lib/searchRanking";
+import { sortListingsByPrice, type ListingPriceOrder } from "../../lib/listingPrice";
 import { supabase } from "../../lib/supabase";
+
+const listingOrders: { id: "recent" | ListingPriceOrder; label: string }[] = [
+  { id: "recent", label: "Newest first" },
+  { id: "price_low", label: "Price: low to high" },
+  { id: "price_high", label: "Price: high to low" },
+];
 
 type SellerProfile = {
   user_id: string;
@@ -61,6 +68,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const [followingCount, setFollowingCount] = useState<number | null>(null);
   const [blockError, setBlockError] = useState<string | null>(null);
   const [listingFilter, setListingFilter] = useState("");
+  const [listingOrder, setListingOrder] = useState<"recent" | ListingPriceOrder>("recent");
 
   const isFollowing = useMemo(() => {
     return Boolean(sellerId && followingIds.includes(sellerId));
@@ -75,10 +83,11 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     ? products.filter((product) => product.user_id === sellerId && canShowSeller(product.user_id))
     : [];
   const listingQuery = normalizeSearchQuery(listingFilter);
-  const filteredProducts = listingQuery ? visibleProducts.filter((product) => {
+  const matchedProducts = listingQuery ? visibleProducts.filter((product) => {
     const searchable = normalizeSearchQuery([product.title, product.brand, product.category].filter(Boolean).join(" "));
     return listingQuery.split(" ").every((word) => searchable.includes(word));
   }) : visibleProducts;
+  const filteredProducts = listingOrder === "recent" ? matchedProducts : sortListingsByPrice(matchedProducts, listingOrder);
 
   const toggleBlock = async () => {
     setBlockError(null);
@@ -437,6 +446,19 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           />
         )}
 
+        {visibleProducts.length > 1 && (
+          <View style={styles.listingOrders} accessibilityLabel="Seller listing order">
+            {listingOrders.map(({ id, label }) => (
+              <Pressable key={id} accessibilityRole="button" accessibilityLabel={`Sort seller listings: ${label}`}
+                accessibilityState={{ selected: id === listingOrder }}
+                onPress={() => setListingOrder(id)}
+                style={[styles.sortChip, id === listingOrder && styles.sortChipSelected]}>
+                <Text style={[styles.sortLabel, id === listingOrder && styles.sortLabelSelected]}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
         {/* 2-Column Product Grid */}
         <ProductGrid
           products={filteredProducts}
@@ -472,6 +494,11 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
 }
 
 const styles = StyleSheet.create({
+  listingOrders: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  sortChip: { minHeight: 44, justifyContent: "center", borderRadius: 22, paddingHorizontal: 12, backgroundColor: "#eee" },
+  sortChipSelected: { backgroundColor: "#161616" },
+  sortLabel: { fontSize: 13, fontWeight: "700", color: "#161616" },
+  sortLabelSelected: { color: "#fff" },
   blockActions: { gap: 8 },
   container: {
     flex: 1,
