@@ -103,6 +103,20 @@ function SignedInUpload() {
   const [catalogConfirmation, setCatalogConfirmation] = useState<string | null>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const fields = useListingFieldErrors(formErrors);
+  const discardButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const keepDraftButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const photoLibraryButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const nextDraftFocus = useRef<"keep" | "discard" | "photo" | null>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || !nextDraftFocus.current) return;
+    const next = nextDraftFocus.current;
+    nextDraftFocus.current = null;
+    const control: unknown = next === "keep" ? keepDraftButton.current :
+      next === "discard" ? discardButton.current : photoLibraryButton.current;
+    if (control instanceof HTMLElement && control.getClientRects().length &&
+        !control.closest('[aria-hidden="true"], [inert]')) control.focus();
+  }, [confirmDraftDiscard, needsPublishReview]);
+
 
   const signedInEmail = useMemo(
     () => session?.user?.email ?? null,
@@ -537,6 +551,7 @@ function SignedInUpload() {
                 <View style={styles.pickerActionsRow}>
                   <TouchableOpacity
                     style={styles.pickerActionBtn}
+                    ref={photoLibraryButton}
                     nativeID={fields.controlId("image")} accessibilityRole="button" accessibilityLabel="Photo Library" {...fields.describe("image")}
                     onPress={pickImageFromLibrary}
                     disabled={submitting}
@@ -849,20 +864,27 @@ function SignedInUpload() {
                   <Text accessibilityLiveRegion="polite" style={styles.reviewHint}>
                     This clears the draft and selected photo. It won’t delete a listing that already published.
                   </Text>
-                  <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => setConfirmDraftDiscard(false)}>
+                  <TouchableOpacity ref={keepDraftButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
+                    nextDraftFocus.current = "discard";
+                    setConfirmDraftDiscard(false);
+                  }}>
                     <Text style={styles.reviewLink}>Keep this draft</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
                     uncertainOwnerRef.current = null;
                     setUncertainOwner(null);
                     setSubmitError(null);
+                    nextDraftFocus.current = "photo";
                     resetListingDraft();
                   }}>
                     <Text style={styles.discardLink}>Discard draft</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
-                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => setConfirmDraftDiscard(true)}>
+                <TouchableOpacity ref={discardButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
+                  nextDraftFocus.current = "keep";
+                  setConfirmDraftDiscard(true);
+                }}>
                   <Text style={styles.reviewLink}>Discard this local draft</Text>
                 </TouchableOpacity>
               )}

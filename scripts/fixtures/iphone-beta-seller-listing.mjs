@@ -206,14 +206,16 @@ export async function exerciseSellerListing({ page, origin }) {
     const confirmDiscard = page.getByRole("heading", { name: "Discard the draft on this device?", exact: true });
     const keepDraft = page.getByRole("button", { name: "Keep this draft", exact: true });
     const discardDraft = page.getByRole("button", { name: "Discard draft", exact: true });
-    await askDiscard.click();
+    await askDiscard.press("Enter");
     await confirmDiscard.waitFor();
+    assert.equal(await keepDraft.evaluate((node) => node === document.activeElement), true);
     for (const control of [keepDraft, discardDraft]) {
       const box = await control.boundingBox();
       assert.ok(box && box.height >= 44 && box.width >= 44);
     }
-    await keepDraft.click();
+    await keepDraft.press("Enter");
     await confirmDiscard.waitFor({ state: "detached" });
+    assert.equal(await askDiscard.evaluate((node) => node === document.activeElement), true);
     await assertDraft();
     assert.equal(await publishControl.isDisabled(), true);
     assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
@@ -223,10 +225,13 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
     const [stillUnknown] = await Promise.all([productPost(), publish.click()]);
     assert.equal(stillUnknown.status(), 503);
-    await askDiscard.click();
+    await askDiscard.press("Enter");
     await confirmDiscard.waitFor();
-    await discardDraft.click();
+    assert.equal(await keepDraft.evaluate((node) => node === document.activeElement), true);
+    await discardDraft.press("Enter");
     await confirmDiscard.waitFor({ state: "detached" });
+    const picker = page.getByRole("button", { name: "Photo Library", exact: true });
+    assert.equal(await picker.evaluate((node) => node === document.activeElement), true);
     assert.equal(await titleInput.inputValue(), "");
     assert.equal(await brandInput.inputValue(), "PENCHANT");
     assert.equal(await publishControl.isDisabled(), false);
