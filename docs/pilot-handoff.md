@@ -133,6 +133,20 @@ iPhone buyer pass. No signed-in writes are needed.
 node scripts/pilot-regressions.mjs --suite departmentReturn --suite browseRecovery --suite browsePriceOrder --suite searchBrowseReturn
 ```
 
+## Optional missing-price check
+
+The fixture contains a blank price alongside conventionally priced
+listings. Search and seller grids, Feed, details, and related listings
+should label the blank **Price not listed** instead of implying zero or
+leaving the value ambiguous. Keyboard and screen reader users should get
+the same description as sighted shoppers. An existing store link stays
+available; sorting still puts unknown prices after comparable prices in
+either direction. Use only the local fixtures.
+
+```sh
+node scripts/pilot-regressions.mjs --suite listingPrice --suite shortListing --suite sellerPriceOrder --suite searchPriceOrder
+```
+
 ## Optional unavailable listing and retry check
 
 Use the isolated browser fixture below. Do not cause a hosted outage or
