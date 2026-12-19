@@ -1,13 +1,15 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
+  Platform,
   Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { BrandFilterChips } from "../../components/BrandFilterChips";
@@ -34,6 +36,7 @@ export default function CategoryProductsScreen() {
   const { user } = useAuth();
   const { products, loading, error, refresh } = useProducts();
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
+  const categorySearch = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([
@@ -100,6 +103,7 @@ export default function CategoryProductsScreen() {
   );
 
   const handleResetFilters = () => {
+    if (Platform.OS === "web") categorySearch.current?.focus();
     setSelectedBrand("");
     setSearchQuery("");
   };
@@ -149,6 +153,7 @@ export default function CategoryProductsScreen() {
           {/* Search Bar */}
           <View style={styles.searchSection}>
             <CategorySearchBar
+              inputRef={categorySearch}
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder={`Search in ${categoryInfo.name}...`}

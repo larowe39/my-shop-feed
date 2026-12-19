@@ -647,6 +647,14 @@ test(followingRecoverySmoke
       await page.getByRole("button", { name: "Clear search text", exact: true }).press("Enter");
       assert.equal(await filter.inputValue(), "");
       assert.equal(await filter.evaluate((node) => node === document.activeElement), true);
+      await filter.fill("missing-department-472");
+      const clearFilter = page.getByRole("button", { name: "Clear Filter", exact: true });
+      const clearTarget = await clearFilter.boundingBox();
+      assert.ok(clearTarget && clearTarget.height >= 44);
+      await clearFilter.press("Enter");
+      await page.getByRole("button", { name: "Browse Electronics category", exact: true }).waitFor();
+      assert.equal(await filter.inputValue(), "");
+      assert.equal(await filter.evaluate((node) => node === document.activeElement), true);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
@@ -1827,8 +1835,17 @@ test(followingRecoverySmoke
       const reset = page.getByRole("button", { name: "Clear all filters", exact: true });
       const resetTarget = await reset.boundingBox();
       assert.ok(resetTarget && resetTarget.height >= 44);
-      await reset.click();
+      const categorySearch = page.getByRole("textbox", { name: "Search in All", exact: true });
+      await reset.press("Enter");
       await listings.nth(3).waitFor();
+      assert.equal(await categorySearch.evaluate((node) => node === document.activeElement), true);
+      await brandChip.click();
+      await categorySearch.fill("missing-listing-472");
+      await visibleText("No matching products found").waitFor();
+      await page.getByRole("button", { name: "Clear Filters", exact: true }).press("Enter");
+      await listings.nth(3).waitFor();
+      assert.equal(await categorySearch.inputValue(), "");
+      assert.equal(await categorySearch.evaluate((node) => node === document.activeElement), true);
       assert.equal(await categoryHigh.getAttribute("aria-pressed"), "true", "clearing filters keeps the price order");
 
       // "All" may be a real brand. It must not collide with the unfiltered control.
@@ -1844,7 +1861,6 @@ test(followingRecoverySmoke
       assert.equal(await allBrands.getAttribute("aria-pressed"), "false");
       assert.equal(await literalAll.getAttribute("aria-pressed"), "true");
       assert.deepEqual(await ordered(), [`Open ${otherFixtureTitle}`, "Open Fixture Case Variant"]);
-      const categorySearch = page.getByRole("textbox", { name: "Search in All", exact: true });
       await categorySearch.fill("Case Variant");
       assert.deepEqual(await ordered(), ["Open Fixture Case Variant"]);
       const clearSearch = page.getByRole("button", { name: "Clear search text", exact: true });

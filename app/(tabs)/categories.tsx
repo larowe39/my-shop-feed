@@ -112,6 +112,11 @@ export default function CategoriesScreen() {
     });
   };
 
+  const clearCategoryFilter = () => {
+    if (Platform.OS === "web") categorySearch.current?.focus();
+    setFilterQuery("");
+  };
+
   const handleSearchAll = (event: CategoryEvent) => {
     rememberCategoryFocus(event.target, categoryFocusId("all"));
     router.push({
@@ -220,7 +225,7 @@ export default function CategoriesScreen() {
               <Pressable
                 style={styles.emptyButton}
                 accessibilityRole="button"
-                onPress={() => setFilterQuery("")}
+                onPress={clearCategoryFilter}
               >
                 <Text style={styles.emptyButtonText}>Clear Filter</Text>
               </Pressable>
@@ -334,7 +339,8 @@ const styles = StyleSheet.create({
     marginTop: 10,
     backgroundColor: "#111",
     paddingHorizontal: 16,
-    paddingVertical: 9,
+    minHeight: 44,
+    justifyContent: "center",
     borderRadius: 8,
   },
   emptyButtonText: {
