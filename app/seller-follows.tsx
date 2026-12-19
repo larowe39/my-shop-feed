@@ -3,11 +3,12 @@ import { avatarImageUrl } from "../lib/avatarImageUrl";
 // app/seller-follows.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   Image,
+  Platform,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -25,6 +26,7 @@ type FollowUser = {
 };
 
 type FollowTab = "followers" | "following";
+type FollowTabKeyEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onKeyDown"]>>[0];
 
 export default function SellerFollowsScreen() {
   const { userId, type } = useLocalSearchParams<{ userId?: string | string[]; type?: string | string[] }>();
@@ -100,6 +102,28 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
 
   const currentList = activeTab === "followers" ? followers : following;
   const rowFocusPrefix = useId();
+  const followersControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const followingControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const tabId = (tab: FollowTab) => `${rowFocusPrefix}-tab-${tab}`;
+  const panelId = `${rowFocusPrefix}-follow-panel`;
+  const webTabProps = (tab: FollowTab) => Platform.OS === "web" ? {
+    tabIndex: (activeTab === tab ? 0 : -1) as 0 | -1,
+    "aria-controls": panelId,
+    onKeyDown: (event: FollowTabKeyEvent) => {
+      const key = "key" in event ? event.key : event.nativeEvent.key;
+      const target = key === "Home" ? "followers" : key === "End" ? "following"
+        : key === "ArrowLeft" || key === "ArrowRight" ? (tab === "followers" ? "following" : "followers")
+          : null;
+      if (!target) return;
+      event.preventDefault();
+      setActiveTab(target);
+      (target === "followers" ? followersControl : followingControl).current?.focus();
+    },
+  } : {};
+  const webPanelProps = Platform.OS === "web" ? {
+    role: "tabpanel" as const,
+    "aria-labelledby": tabId(activeTab),
+  } : {};
   const rememberRowFocus = useListingReturnFocus(JSON.stringify([sellerId, activeTab]));
   const currentTabLabel = activeTab === "followers" ? "Followers" : "Following";
   const currentError = error ?? (currentList === null ? `Couldn’t load ${currentTabLabel.toLowerCase()}.` : null);
@@ -124,12 +148,15 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
       </View>
 
       {/* Segmented Tab Header */}
-      <View style={styles.tabContainer} accessibilityRole="tablist">
+      <View style={styles.tabContainer} accessibilityRole="tablist" accessibilityLabel="Seller relationships">
         <Pressable
           style={[styles.tabButton, activeTab === "followers" && styles.tabButtonActive]}
           accessibilityRole="tab"
           accessibilityState={{ selected: activeTab === "followers" }}
           aria-selected={activeTab === "followers"}
+          ref={followersControl}
+          nativeID={tabId("followers")}
+          {...webTabProps("followers")}
           onPress={() => setActiveTab("followers")}
         >
           <Text
@@ -147,6 +174,9 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
           accessibilityRole="tab"
           accessibilityState={{ selected: activeTab === "following" }}
           aria-selected={activeTab === "following"}
+          ref={followingControl}
+          nativeID={tabId("following")}
+          {...webTabProps("following")}
           onPress={() => setActiveTab("following")}
         >
           <Text
@@ -160,6 +190,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
         </Pressable>
       </View>
 
+      <View nativeID={panelId} style={styles.panel} {...webPanelProps}>
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#111" />
@@ -247,6 +278,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
           }}
         />
       )}
+      </View>
     </SafeAreaView>
   );
 }
@@ -256,6 +288,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff",
   },
+  panel: { flex: 1 },
   center: {
     flex: 1,
     alignItems: "center",

@@ -1012,7 +1012,25 @@ test(followingRecoverySmoke
       await following.waitFor();
       assert.equal(await following.getAttribute("aria-selected"), "true");
       const followers = page.getByRole("tab", { name: "Followers (1)", exact: true });
-      await followers.click();
+      const expectTab = async (selected, other) => {
+        assert.equal(await selected.getAttribute("aria-selected"), "true");
+        assert.equal(await selected.getAttribute("tabindex"), "0");
+        assert.equal(await other.getAttribute("tabindex"), "-1");
+        assert.equal(await selected.evaluate((node) => document.activeElement === node), true);
+        const panel = page.getByRole("tabpanel");
+        assert.equal(await panel.getAttribute("id"), await selected.getAttribute("aria-controls"));
+        assert.equal(await panel.getAttribute("aria-labelledby"), await selected.getAttribute("id"));
+      };
+      await following.press("Home");
+      await expectTab(followers, following);
+      await followers.press("ArrowLeft");
+      await expectTab(following, followers);
+      await following.press("ArrowRight");
+      await expectTab(followers, following);
+      await followers.press("End");
+      await expectTab(following, followers);
+      await following.press("Home");
+      await expectTab(followers, following);
       const row = page.getByRole("button", { name: "View Fixture Tester's profile", exact: true });
       const id = await row.getAttribute("id");
       assert.ok(id);
