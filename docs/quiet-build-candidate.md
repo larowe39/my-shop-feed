@@ -404,7 +404,10 @@ of letting the seller save a stale draft.
 The listing editor’s Back button now asks before discarding unsaved text.
 Keep editing restores the same draft; Discard changes leaves the listing
 untouched. A successful save still returns directly to the listing. The
-draft remains scoped to the current seller and listing.
+draft remains scoped to the current seller and listing. Android system Back
+uses the same decision while the editor is focused; an iOS swipe is
+disabled while there is an unsaved edit or a write is active. Native
+gestures still need a physical device check.
 
 ## Seller edits update just the changed fields
 

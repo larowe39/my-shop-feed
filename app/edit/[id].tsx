@@ -1,8 +1,9 @@
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useLayoutEffect, useRef, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  BackHandler,
   Keyboard,
   KeyboardAvoidingView,
   Modal,
@@ -18,6 +19,7 @@ import { StagingListingPhotoReplacement } from "../../components/StagingListingP
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts, type Product } from "../../hooks/ProductsContext";
 import { ownsListing, prepareListingEdit } from "../../lib/listingDraft";
+import { draftExitDecision } from "../../lib/draftExit";
 
 type EditValues = { title: string; brand: string; price: string; category: string; url: string };
 const fields = [
@@ -37,6 +39,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   listingCheck: ListingCheck;
 }) {
   const { updateProduct } = useProducts();
+  const navigation = useNavigation();
   // Remount on a listing or owner change, not on a feed refresh for this row.
   const [edits, setEdits] = useState<Partial<EditValues>>({});
   const current: EditValues = {
@@ -47,6 +50,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     url: product.url ?? "",
   };
   const draft = { ...current, ...edits };
+  const hasDraft = fields.some(({ name }) => draft[name] !== current[name]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
@@ -125,15 +129,35 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     setConflictSnapshot(null);
   };
 
+  const promptToDiscard = useCallback(() => {
+    Keyboard.dismiss();
+    setConfirmLeave(true);
+  }, []);
+
   const requestBack = () => {
-    if (savingRef.current || photoSaving) return;
-    if (fields.some(({ name }) => draft[name] !== current[name])) {
-      Keyboard.dismiss();
-      setConfirmLeave(true);
-    } else {
-      onFinish();
-    }
+    const change = draftExitDecision(hasDraft, savingRef.current || photoSaving);
+    if (change === "confirm") promptToDiscard();
+    if (change === "leave") onFinish();
   };
+
+  useFocusEffect(useCallback(() => {
+    if (Platform.OS !== "android") return;
+    const listener = BackHandler.addEventListener("hardwareBackPress", () => {
+      const change = draftExitDecision(hasDraft, savingRef.current || photoSaving);
+      if (change === "confirm") promptToDiscard();
+      return change !== "leave";
+    });
+    return () => listener.remove();
+  }, [hasDraft, photoSaving, promptToDiscard]));
+
+  // A disabled swipe still leaves programmatic navigation available after a
+  // save, discard, or account change. Clean editors keep the normal gesture.
+  const allowNativeSwipe = draftExitDecision(hasDraft, saving || photoSaving) === "leave";
+  useLayoutEffect(() => {
+    if (Platform.OS !== "ios") return;
+    navigation.setOptions({ gestureEnabled: allowNativeSwipe });
+    return () => navigation.setOptions({ gestureEnabled: true });
+  }, [allowNativeSwipe, navigation]);
 
   return (
     <SafeAreaView style={styles.container}>
