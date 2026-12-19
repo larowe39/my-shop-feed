@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
+import { useBrowseCatalogRetry } from "../hooks/use-browse-catalog-retry";
 import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -15,7 +16,7 @@ type Props = {
   loading: boolean;
   listingStatus: SellerBlockStatus;
   catalogError?: string | null;
-  onRetry: () => void;
+  onRetry: () => Promise<void>;
   onBrowseFeed: () => void;
   savedReadStatus: SavedReadStatus;
   onOpen: (product: Product) => void;
@@ -28,6 +29,8 @@ export function SavedCollection({
   products, loading, listingStatus, catalogError, savedReadStatus, onRetry, onBrowseFeed, onOpen, onImpression, onSetSaved,
 }: Props) {
   const [query, setQuery] = useState("");
+  const savedSearch = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const savedHeading = useRef<React.ComponentRef<typeof Text>>(null);
   const [sort, setSort] = useState<SavedSort>("recent");
   const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean }>();
   const [busy, setBusy] = useState(false);
@@ -86,18 +89,29 @@ export function SavedCollection({
   const matches = useMemo(() => sortSavedMatches(filterSavedCollection(products, query, category), sort),
     [products, query, category, sort]);
   const savedUnavailable = savedReadStatus === "error";
-  const waiting = loading || listingStatus === "loading" || (!catalogError && savedReadStatus === "loading");
+  const readsPending = loading || listingStatus === "loading" || (!catalogError && savedReadStatus === "loading");
+  const savedRetry = useBrowseCatalogRetry({
+    loading: readsPending, failed: !!catalogError || savedUnavailable || listingStatus === "error",
+    refresh: onRetry, primary: savedSearch, fallback: savedHeading,
+    scope: JSON.stringify([query, selectedCategory, sort]),
+  });
+  const waiting = readsPending || savedRetry.retrying;
   const showControls = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready" && products.length > 0;
   const hasFilters = showControls && (!!normalizeSearchQuery(query) || category !== ALL_SAVED_CATEGORIES);
-  const clearFilters = () => {
+  const clearSavedSearch = () => {
+    if (Platform.OS === "web") savedSearch.current?.focus();
     setQuery("");
+  };
+  const clearFilters = () => {
+    clearSavedSearch();
     setSelectedCategory(ALL_SAVED_CATEGORIES);
   };
 
   return (
     <View style={styles.collection}>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.heading}>Saved</Text>
+        <Text ref={savedHeading} {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
+          accessibilityRole="header" style={styles.heading}>Saved</Text>
         {!waiting && !catalogError && !savedUnavailable && listingStatus === "ready" && (
           <Text
             accessibilityLiveRegion="polite"
@@ -113,6 +127,7 @@ export function SavedCollection({
           <View style={styles.inputRow}>
             <Ionicons name="search-outline" size={17} color="#555" accessible={false} />
             <TextInput
+              ref={savedSearch}
               accessibilityLabel="Search saved products"
               placeholder="Search Saved"
               placeholderTextColor="#696969"
@@ -125,7 +140,7 @@ export function SavedCollection({
             />
             {!!query && (
               <Pressable accessibilityRole="button" accessibilityLabel="Clear saved search"
-                onPress={() => setQuery("")} style={styles.clearIcon}>
+                onPress={clearSavedSearch} style={styles.clearIcon}>
                 <Ionicons name="close-circle" size={17} color="#555" accessible={false} />
               </Pressable>
             )}
@@ -167,17 +182,22 @@ export function SavedCollection({
           )}
         </View>
       )}
-      {waiting ? (
+      {savedRetry.retrying || (!readsPending && (catalogError || savedUnavailable)) ? (
+        <View style={styles.notice}>
+          {savedRetry.retrying
+            ? <Text accessibilityLiveRegion="polite" style={styles.muted}>Checking saved products…</Text>
+            : <Text accessibilityRole="alert" style={styles.error}>Couldn’t load Saved right now.</Text>}
+          <Pressable accessibilityRole="button" accessibilityLabel="Retry Saved"
+            accessibilityState={{ busy: savedRetry.retrying, disabled: savedRetry.retrying }} aria-busy={savedRetry.retrying}
+            disabled={Platform.OS !== "web" && savedRetry.retrying}
+            style={styles.noticeAction} onPress={savedRetry.retry}>
+            <Text style={styles.clearText}>{savedRetry.retrying ? "Retrying…" : "Retry Saved"}</Text>
+          </Pressable>
+        </View>
+      ) : waiting ? (
         <View style={styles.loading}>
           <ActivityIndicator size="small" color="#111" />
           <Text style={styles.muted}>Loading saved products…</Text>
-        </View>
-      ) : catalogError || savedUnavailable ? (
-        <View style={styles.notice}>
-          <Text accessibilityRole="alert" style={styles.error}>Couldn’t load Saved right now.</Text>
-          <Pressable accessibilityRole="button" style={styles.noticeAction} onPress={onRetry}>
-            <Text style={styles.clearText}>Retry Saved</Text>
-          </Pressable>
         </View>
       ) : listingStatus === "error" && products.length === 0 ? null : (
         <ProductGrid

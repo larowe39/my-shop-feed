@@ -951,7 +951,17 @@ test(followingRecoverySmoke
       assert.equal(await page.getByPlaceholder("Search Saved", { exact: true }).inputValue(), "");
       assert.equal(await category.getAttribute("aria-pressed"), "true", "clear search keeps the category");
       assert.equal(await low.getAttribute("aria-pressed"), "true", "clear search keeps the sort");
-      await page.getByRole("button", { name: "Clear saved filters", exact: true }).click();
+      const savedInput = page.getByPlaceholder("Search Saved", { exact: true });
+      const filters = page.getByRole("button", { name: "Clear saved filters", exact: true });
+      assert.equal(await savedInput.evaluate((field) => field === document.activeElement), true);
+      await filters.press("Enter");
+      assert.equal(await savedInput.evaluate((field) => field === document.activeElement), true);
+      await category.click();
+      await savedInput.fill("no-saved-matches");
+      await visibleText("No matches in Saved").waitFor();
+      await filters.press("Enter");
+      assert.equal(await savedInput.inputValue(), "");
+      assert.equal(await savedInput.evaluate((field) => field === document.activeElement), true);
       assert.equal(await all.getAttribute("aria-pressed"), "true");
       assert.equal(await low.getAttribute("aria-pressed"), "true", "clear filters keeps the sort");
       assert.deepEqual(await labels(), expected);
@@ -2603,9 +2613,29 @@ test(followingRecoverySmoke
       assert.equal(await visibleText("No saved products yet").count(), 0);
       assert.equal(await page.getByLabel("0 saved products", { exact: true }).count(), 0);
       const readsBeforeRetry = state.catalogReads;
+      const retrySaved = page.getByRole("button", { name: "Retry Saved", exact: true });
+      let releaseSaved;
+      const blockedReply = new Promise((resolve) => { releaseSaved = resolve; });
+      const savedRead = (url) => url.pathname === "/rest/v1/product_saves";
+      const holdSaved = async (route) => {
+        if (route.request().method() === "GET") await blockedReply;
+        await route.fallback();
+      };
+      await page.route(savedRead, holdSaved);
+      try {
+        await retrySaved.press("Enter");
+        await visibleText("Checking saved products…").waitFor();
+        assert.equal(await retrySaved.getAttribute("aria-busy"), "true");
+        assert.equal(await retrySaved.evaluate((button) => button === document.activeElement), true);
+      } finally {
+        releaseSaved();
+        await page.unroute(savedRead, holdSaved);
+      }
+      await error.waitFor();
+      assert.equal(await retrySaved.evaluate((button) => button === document.activeElement), true);
       state.failSavedReads = false;
       state.failLikesReads = true;
-      await page.getByRole("button", { name: "Retry Saved", exact: true }).click();
+      await retrySaved.press("Enter");
       const saved = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       await saved.waitFor();
       await error.waitFor({ state: "hidden" });
@@ -2613,6 +2643,7 @@ test(followingRecoverySmoke
       assert.equal(state.saveWrites, 0);
 
       const filter = page.getByPlaceholder("Search Saved", { exact: true });
+      assert.equal(await filter.evaluate((field) => field === document.activeElement), true);
       await filter.fill("Trail");
       await saved.waitFor();
       await filter.fill("No matching product");
@@ -2629,9 +2660,11 @@ test(followingRecoverySmoke
       await savedError.waitFor();
       assert.equal(await visibleText("No saved products yet").count(), 0);
       state.failCatalog = false;
-      await page.getByRole("button", { name: "Retry Saved", exact: true }).click();
+      await page.getByRole("button", { name: "Retry Saved", exact: true }).press("Enter");
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
       await savedError.waitFor({ state: "hidden" });
+      const searchSaved = page.getByPlaceholder("Search Saved", { exact: true });
+      assert.equal(await searchSaved.evaluate((field) => field === document.activeElement), true);
       assert.equal(state.saveWrites, 0);
       assert.ok(state.saved);
       assert.deepEqual(failures, []);
