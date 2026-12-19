@@ -8,11 +8,12 @@ import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 // app/(tabs)/index.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   AppState,
   FlatList,
+  Platform,
   Pressable,
   RefreshControl,
   StatusBar,
@@ -60,6 +61,31 @@ export default function FeedScreen() {
   } = useProducts();
 
   const [activeFeedMode, setActiveFeedMode] = useState<FeedMode>("for_you");
+  const feedControlsId = useId();
+  const forYouTab = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const followingTab = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const feedTabId = (mode: FeedMode) => `${feedControlsId}-feed-tab-${mode}`;
+  const feedPanelId = `${feedControlsId}-feed-panel`;
+  const webFeedTab = (mode: FeedMode) => Platform.OS === "web" ? {
+    tabIndex: (activeFeedMode === mode ? 0 : -1) as 0 | -1,
+    "aria-selected": activeFeedMode === mode,
+    "aria-controls": feedPanelId,
+    onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+      let target: FeedMode;
+      if (event.key === "Home") target = "for_you";
+      else if (event.key === "End") target = "following";
+      else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        target = mode === "for_you" ? "following" : "for_you";
+      } else return;
+      event.preventDefault();
+      setActiveFeedMode(target);
+      (target === "for_you" ? forYouTab : followingTab).current?.focus();
+    },
+  } : {};
+  const feedPanel = Platform.OS === "web" ? {
+    role: "tabpanel" as const,
+    "aria-labelledby": feedTabId(activeFeedMode),
+  } : {};
   const [refreshing, setRefreshing] = useState(false);
   const impressionTrackerRef = useRef(createImpressionTracker());
   const feedFocused = useRef(false);
@@ -336,8 +362,8 @@ export default function FeedScreen() {
   const renderHeader = () => (
     <View style={styles.topHeader}>
       <View style={styles.headerContent}>
-        <View>
-          <Text style={styles.brandTitle}>PENCHANT</Text>
+        <View style={styles.headerHeading}>
+          <Text accessibilityRole="header" style={styles.brandTitle}>PENCHANT</Text>
           <Text style={styles.brandSubtitle}>CURATED FEED</Text>
           <StagingEnvironmentNotice />
         </View>
@@ -353,12 +379,15 @@ export default function FeedScreen() {
 
       {/* Segmented Feed Mode Control */}
       <View style={styles.segmentedControlContainer}>
-        <View style={styles.segmentedControl} accessibilityRole="tablist">
+        <View style={styles.segmentedControl} accessibilityRole="tablist" accessibilityLabel="Feed views">
           <Pressable
             style={[
               styles.segmentButton,
               activeFeedMode === "for_you" && styles.segmentButtonActive,
             ]}
+            ref={forYouTab}
+            nativeID={feedTabId("for_you")}
+            {...webFeedTab("for_you")}
             onPress={() => setActiveFeedMode("for_you")}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeFeedMode === "for_you" }}
@@ -379,6 +408,9 @@ export default function FeedScreen() {
               styles.segmentButton,
               activeFeedMode === "following" && styles.segmentButtonActive,
             ]}
+            ref={followingTab}
+            nativeID={feedTabId("following")}
+            {...webFeedTab("following")}
             onPress={() => setActiveFeedMode("following")}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeFeedMode === "following" }}
@@ -404,7 +436,7 @@ export default function FeedScreen() {
       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />
         {renderHeader()}
-        <View style={styles.center}>
+        <View nativeID={feedPanelId} {...feedPanel} style={styles.center}>
           <ActivityIndicator size="small" color="#18181b" />
           <Text style={styles.loadingText}>Loading feed…</Text>
         </View>
@@ -418,7 +450,7 @@ export default function FeedScreen() {
       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />
         {renderHeader()}
-        <View style={styles.center}>
+        <View nativeID={feedPanelId} {...feedPanel} style={styles.center}>
           <Ionicons name="alert-circle-outline" size={44} color="#dc2626" />
           <Text accessibilityRole="alert" style={styles.errorTitle}>
             {stagingSignInRequired ? "Sign in to browse Staging" : "Unable to load feed"}
@@ -442,26 +474,28 @@ export default function FeedScreen() {
       {/* App Header with Segmented Control */}
       {renderHeader()}
 
-      <ReactionReadNotice />
+      <View nativeID={feedPanelId} {...feedPanel} style={styles.panel}>
+        <ReactionReadNotice />
 
-      <FlatList
-        data={displayedProducts}
-        keyExtractor={(item) => String(item.id)}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
-        renderItem={renderProductItem}
-        onViewableItemsChanged={onVisibleListings}
-        viewabilityConfig={IMPRESSION_VIEWABILITY}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor="#18181b"
-            colors={["#18181b"]}
-          />
-        }
-        ListEmptyComponent={blocksStatus === "loading" || blocksStatus === "error" ? undefined : renderEmptyState}
-      />
+        <FlatList
+          data={displayedProducts}
+          keyExtractor={(item) => String(item.id)}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+          renderItem={renderProductItem}
+          onViewableItemsChanged={onVisibleListings}
+          viewabilityConfig={IMPRESSION_VIEWABILITY}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor="#18181b"
+              colors={["#18181b"]}
+            />
+          }
+          ListEmptyComponent={blocksStatus === "loading" || blocksStatus === "error" ? undefined : renderEmptyState}
+        />
+      </View>
     </SafeAreaView>
   );
 }
@@ -500,7 +534,13 @@ const styles = StyleSheet.create({
     color: "#71717a",
     marginTop: 1,
   },
+  headerHeading: { flexShrink: 1, minWidth: 0 },
+  panel: { flex: 1 },
   headerIconButton: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: "center",
+    justifyContent: "center",
     padding: 6,
     borderRadius: 8,
   },
@@ -518,6 +558,7 @@ const styles = StyleSheet.create({
   },
   segmentButton: {
     flex: 1,
+    minHeight: 44,
     paddingVertical: 7,
     borderRadius: 999,
     alignItems: "center",

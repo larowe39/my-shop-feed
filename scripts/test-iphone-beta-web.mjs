@@ -1870,10 +1870,35 @@ test(sellerPublishSmoke
       return;
     }
     if (followingDiscoverySmoke) {
+      await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin);
-      const following = page.getByRole("tab", { name: "Following feed", exact: true });
+      const tabs = page.getByRole("tablist", { name: "Feed views", exact: true });
+      const forYou = tabs.getByRole("tab", { name: "For You feed", exact: true });
+      const following = tabs.getByRole("tab", { name: "Following feed", exact: true });
       const findSellers = page.getByRole("button", { name: "Find sellers", exact: true });
-      await following.click();
+      for (const control of [forYou, following, page.getByRole("button", { name: "Explore categories", exact: true })]) {
+        await control.waitFor();
+        const box = await control.boundingBox();
+        assert.ok(box && box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x + box.width <= 320);
+      }
+      assert.equal(await forYou.getAttribute("aria-selected"), "true");
+      assert.equal(await following.getAttribute("aria-selected"), "false");
+      assert.equal(await following.getAttribute("tabindex"), "-1");
+      assert.equal(await page.getByRole("tabpanel", { name: "For You feed", exact: true }).getAttribute("id"),
+        await forYou.getAttribute("aria-controls"));
+      await forYou.focus();
+      await forYou.press("ArrowRight");
+      assert.equal(await following.evaluate((tab) => document.activeElement === tab), true);
+      assert.equal(await following.getAttribute("aria-selected"), "true");
+      assert.equal(await forYou.getAttribute("tabindex"), "-1");
+      await page.getByRole("tabpanel", { name: "Following feed", exact: true }).waitFor();
+      await following.press("Home");
+      assert.equal(await forYou.evaluate((tab) => document.activeElement === tab), true);
+      await forYou.press("End");
+      assert.equal(await following.evaluate((tab) => document.activeElement === tab), true);
+      await following.press("ArrowLeft");
+      assert.equal(await forYou.evaluate((tab) => document.activeElement === tab), true);
+      await forYou.press("ArrowRight");
       await visibleText("Sign in to see Following").waitFor();
       assert.equal(await findSellers.count(), 0);
       await page.getByRole("button", { name: "Sign in to PENCHANT", exact: true }).click();
