@@ -4,7 +4,7 @@ import { listingMediaPolicy } from "../../lib/listingMediaPolicy";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useId, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -20,6 +20,7 @@ import { ProductGrid } from "../../components/ProductGrid";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
+import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useAuth } from "../../hooks/AuthContext";
 import { sellerSignInHref } from "../../lib/authReturn";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
@@ -79,6 +80,13 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     ? products.filter((product) => product.user_id === sellerId && canShowSeller(product.user_id))
     : [];
   const listingQuery = normalizeSearchQuery(listingFilter);
+  const listingFocusPrefix = useId();
+  // The seller screen reloads on return. Only restore focus to a listing that
+  // actually renders again after the visibility checks and catalog load.
+  const rememberListingFocus = useListingReturnFocus(
+    JSON.stringify([sellerId, user?.id, listingQuery, listingOrder]),
+    2500,
+  );
   const matchedProducts = listingQuery ? visibleProducts.filter((product) => {
     const searchable = normalizeSearchQuery([product.title, product.brand, product.category].filter(Boolean).join(" "));
     return listingQuery.split(" ").every((word) => searchable.includes(word));
@@ -450,6 +458,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         {/* 2-Column Product Grid */}
         <ProductGrid
           products={filteredProducts}
+          focusIdPrefix={listingFocusPrefix}
+          onOpenFocus={rememberListingFocus}
           onPressProduct={(product) => {
             trackEvent({
               eventType: "product_open",

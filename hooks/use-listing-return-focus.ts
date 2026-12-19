@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 
 type ReturnFocus = { targetId: string; source: HTMLElement; scope: string };
 
-export function useListingReturnFocus(scope: string) {
+export function useListingReturnFocus(scope: string, waitForTargetMs = 0) {
   const currentScope = useRef(scope);
   const pending = useRef<ReturnFocus | null>(null);
   useLayoutEffect(() => { currentScope.current = scope; }, [scope]);
@@ -16,6 +16,8 @@ export function useListingReturnFocus(scope: string) {
 
     let frame = 0;
     let attempts = 0;
+    const deadline = performance.now() + waitForTargetMs;
+    const cancel = () => cancelAnimationFrame(frame);
     const restore = () => {
       if (saved.scope !== currentScope.current) return;
       const active = document.activeElement;
@@ -26,13 +28,20 @@ export function useListingReturnFocus(scope: string) {
       if (target?.getClientRects().length && !target.closest('[aria-hidden="true"], [inert]')) {
         // The list owns its scroll position; keyboard focus must not move it.
         target.focus({ preventScroll: true });
-      } else if (++attempts < 8) {
+      } else if (++attempts < 8 || performance.now() < deadline) {
         frame = requestAnimationFrame(restore);
       }
     };
     frame = requestAnimationFrame(restore);
-    return () => cancelAnimationFrame(frame);
-  }, []));
+    // Do not move focus after the user starts navigating a slow return.
+    document.addEventListener("keydown", cancel, true);
+    document.addEventListener("pointerdown", cancel, true);
+    return () => {
+      cancel();
+      document.removeEventListener("keydown", cancel, true);
+      document.removeEventListener("pointerdown", cancel, true);
+    };
+  }, [waitForTargetMs]));
 
   return useCallback((activator: unknown, targetId?: string) => {
     if (Platform.OS !== "web") return;

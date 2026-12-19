@@ -1009,11 +1009,39 @@ test(followingRecoverySmoke
       await listings.nth(2).waitFor({ state: "hidden" });
       const lowToHigh = ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`];
       assert.deepEqual(await titles(), lowToHigh);
-      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click();
+      const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      const sellerProducts = (url) => url.pathname === "/rest/v1/products" &&
+        url.searchParams.get("user_id") === `eq.${sellerId}`;
+      let releaseReturn;
+      let returnObserved;
+      const waitingForSellerReturn = new Promise((resolve) => { returnObserved = resolve; });
+      const sellerReturnGate = new Promise((resolve) => { releaseReturn = resolve; });
+      await page.route(sellerProducts, async (route) => {
+        returnObserved();
+        await sellerReturnGate;
+        await route.continue();
+      });
+      const listingId = await listing.getAttribute("id");
+      assert.ok(listingId, "seller listing has a stable focus target");
+      await listing.press("Enter");
       await page.waitForURL(origin + "/" + productId);
       await page.getByRole("button", { name: "Back from listing", exact: true }).click();
       await page.waitForURL(origin + "/seller/" + sellerId);
+      try {
+        await waitingForSellerReturn;
+        await visibleText("Loading seller profile…").waitFor();
+        assert.equal(await listing.count(), 0, "the grid is unmounted while the seller reloads");
+        await page.evaluate(() => new Promise((resolve) => {
+          let frames = 0;
+          const frame = () => ++frames >= 12 ? resolve() : requestAnimationFrame(frame);
+          requestAnimationFrame(frame);
+        }));
+      } finally {
+        releaseReturn();
+      }
       await filter.waitFor();
+      await page.waitForFunction((id) => document.activeElement?.id === id, listingId);
+      assert.equal(await listing.evaluate((node) => node === document.activeElement), true);
       assert.equal(await filter.inputValue(), "pack", "Back keeps the seller's active filter");
       assert.deepEqual(await titles(), lowToHigh, "Back keeps the seller's active price order");
       const high = page.getByRole("button", { name: "Sort seller listings: Price: high to low", exact: true });

@@ -10,6 +10,8 @@ import { ModeratedProductImage } from "./ModeratedProductImage";
 type ProductGridProps = {
   products: Product[];
   onPressProduct: (product: Product) => void;
+  // A screen-owned ID stays stable if its grid disappears during a reload.
+  focusIdPrefix?: string;
   onOpenFocus?: (activator: unknown, returnId: string) => void;
   onImpression?: (product: Product) => void;
   renderItemAction?: (product: Product) => React.ReactNode;
@@ -90,6 +92,7 @@ function ProductGridCell({ id, onSeen, children }: { id: string; onSeen?: () => 
 export function ProductGrid({
   products,
   onPressProduct,
+  focusIdPrefix,
   onOpenFocus,
   onImpression,
   renderItemAction,
@@ -143,7 +146,7 @@ export function ProductGrid({
       renderItem={({ item }) => {
         const imageUri = safeImageUri(item.image_url);
         const priceLabel = displayListingPrice(item.price);
-        const listingControlId = `${gridId}-open-${item.id}`;
+        const listingControlId = `${focusIdPrefix ?? gridId}-open-${item.id}`;
         const priceId = `${gridId}-price-${item.id}`;
         const openLabel = `Open ${item.title}`;
         const describedPrice = Platform.OS === "web" && priceLabel ? { "aria-describedby": priceId } : {};
