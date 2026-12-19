@@ -135,6 +135,29 @@ has an isolated rehearsal. Do not remove real bookmarks to run this check.
 node scripts/pilot-regressions.mjs --suite savedActions --suite savedOrder --suite savedEmpty --suite savedCatalogRecovery
 ```
 
+## Optional seller profile recovery check
+
+[Seller profile candidate `66573ba`](https://github.com/larowe39/my-shop-feed/commit/66573bad1d9b1cbf0e49e44b9e89fd5135c150b9).
+These local fixtures use synthetic sellers, listings, and accounts. They
+do not require or change hosted Staging. Do not simulate count failures
+against a hosted project.
+
+1. Open a seller with listings. If one count fails, it stays unknown
+   rather than becoming zero. **Retry counts** should fetch only the
+   missing count. The seller and active listing filter stay in place.
+   On a browser, keyboard focus returns to the count on successful retry.
+2. Compare a narrow and regular viewport. On narrow screens the stats
+   stack; follower and following controls remain easy to tap. Open each
+   directory and go Back to the same control. For a separately approved
+   iPhone pass, repeat with larger text and check VoiceOver.
+3. Choose a price sort and search for a term with no matches.
+   **Clear listing filter** restores the sorted listings, not the default
+   order. On a browser, keyboard focus returns to the listing search.
+
+```sh
+node scripts/pilot-regressions.mjs --suite sellerLoadRecovery --suite sellerFollowersReturn --suite sellerPriceOrder
+```
+
 ## Optional draft and history checks
 
 Use only a disposable account and a synthetic listing if a device pass has
