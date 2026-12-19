@@ -505,3 +505,7 @@ Staging photos keep their separate display and access rules.
 Seller lookup starts at two characters. With one character, local product,
 brand, and category matches still work. The Sellers filter explains the
 minimum instead of claiming there are no matches.
+
+Search and recent-search controls have explicit screen-reader labels. Clear
+uses a 44-point tap target that still fits on a narrow screen. Recent terms
+remain out of the signed-out view.

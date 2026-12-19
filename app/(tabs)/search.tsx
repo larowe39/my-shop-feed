@@ -300,9 +300,19 @@ function SearchContent() {
         <Text style={styles.eyebrow}>PENCHANT</Text>
         <Text style={styles.title}>SEARCH & DISCOVER</Text>
         <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={20} color="#777" />
-          <TextInput value={input} onChangeText={updateInput} onSubmitEditing={submitSearch} returnKeyType="search" placeholder="Products, brands, sellers, categories" placeholderTextColor="#929292" style={styles.input} />
-          {!!input && <Pressable onPress={() => updateInput("")} accessibilityRole="button" accessibilityLabel="Clear search"><Ionicons name="close-circle" size={18} color="#777" /></Pressable>}
+          <Ionicons name="search-outline" size={20} color="#777" accessible={false} />
+          <TextInput
+            accessibilityLabel="Search products, brands, sellers, and categories"
+            value={input} onChangeText={updateInput} onSubmitEditing={submitSearch} returnKeyType="search"
+            placeholder="Products, brands, sellers, categories" placeholderTextColor="#696969"
+            autoCorrect={false} autoCapitalize="none" maxLength={120} style={styles.input}
+          />
+          {!!input && (
+            <Pressable onPress={() => updateInput("")} accessibilityRole="button"
+              accessibilityLabel="Clear search" style={styles.clearInput}>
+              <Ionicons name="close-circle" size={18} color="#666" accessible={false} />
+            </Pressable>
+          )}
         </View>
 
         <SellerListingStatus />
@@ -323,7 +333,7 @@ function SearchContent() {
           </View>
         ) : !query ? (
           <>
-            {!!recentSearches.length && <View style={styles.section}><View style={styles.sectionHeader}><Text style={styles.sectionLabel}>RECENT SEARCHES</Text><Pressable onPress={async () => { setRecentSearches(await recentSearchesStore.clear(viewerId)); }}><Text style={styles.clearText}>Clear All</Text></Pressable></View>{recentSearches.map((recent) => <View style={styles.recentRow} key={recent}><Pressable style={styles.recentValue} onPress={() => selectRecentSearch(recent)}><Ionicons name="time-outline" size={16} color="#999" /><Text style={styles.recentText}>{recent}</Text></Pressable><Pressable onPress={async () => setRecentSearches(await recentSearchesStore.remove(viewerId, recent))} accessibilityLabel={`Remove ${recent}`}><Ionicons name="close" size={16} color="#999" /></Pressable></View>)}</View>}
+            {!!recentSearches.length && <View style={styles.section}><View style={styles.sectionHeader}><Text style={styles.sectionLabel}>RECENT SEARCHES</Text><Pressable accessibilityRole="button" accessibilityLabel="Clear all recent searches" onPress={async () => { setRecentSearches(await recentSearchesStore.clear(viewerId)); }}><Text style={styles.clearText}>Clear All</Text></Pressable></View>{recentSearches.map((recent) => <View style={styles.recentRow} key={recent}><Pressable accessibilityRole="button" accessibilityLabel={`Use recent search: ${recent}`} style={styles.recentValue} onPress={() => selectRecentSearch(recent)}><Ionicons name="time-outline" size={16} color="#999" /><Text style={styles.recentText}>{recent}</Text></Pressable><Pressable onPress={async () => setRecentSearches(await recentSearchesStore.remove(viewerId, recent))} accessibilityRole="button" accessibilityLabel={`Remove ${recent}`} style={styles.clearInput}><Ionicons name="close" size={16} color="#999" /></Pressable></View>)}</View>}
             {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
             {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
             {!catalogUnavailable && !!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text><FollowStatusNotice />{suggestedSellers.map(renderSeller)}</View>}
@@ -399,8 +409,9 @@ const styles = StyleSheet.create({
   content: { padding: 22, paddingBottom: 42 },
   eyebrow: { color: "#777", fontSize: 12, letterSpacing: 2, fontWeight: "700" },
   title: { color: "#111", fontSize: 26, fontWeight: "800", letterSpacing: 1, marginTop: 6, marginBottom: 22 },
-  searchBox: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: "#d8d8d8", borderRadius: 10, paddingHorizontal: 14, minHeight: 52, backgroundColor: "#fafafa" },
-  input: { flex: 1, color: "#111", fontSize: 15 },
+  searchBox: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: "#d8d8d8", borderRadius: 10, paddingLeft: 14, paddingRight: 4, minHeight: 52, backgroundColor: "#fafafa" },
+  input: { flex: 1, minWidth: 0, color: "#111", fontSize: 16 },
+  clearInput: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
   section: { marginTop: 30 },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionLabel: { color: "#777", fontSize: 11, fontWeight: "800", letterSpacing: 1.5, marginBottom: 12 },
