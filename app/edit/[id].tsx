@@ -1,6 +1,6 @@
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
@@ -58,6 +58,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   const [saving, setSaving] = useState(false);
   const [photoSaving, setPhotoSaving] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [approvedWebExit, setApprovedWebExit] = useState(false);
+  const pendingWebExit = useRef<(() => void) | null>(null);
   const conflicts = conflictSnapshot ? fields.filter(({ name }) =>
     edits[name] !== undefined && conflictSnapshot[name] !== current[name] && edits[name] !== current[name]) : [];
   const savingRef = useRef(false);
@@ -104,7 +106,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
       savingRef.current = false;
       if (mounted.current) setSaving(false);
     }
-    if (mounted.current) onFinish();
+    if (mounted.current) leaveAfterApproval();
   };
 
   const requestRefresh = async () => {
@@ -159,32 +161,53 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     return () => navigation.setOptions({ gestureEnabled: true });
   }, [canLeaveWithoutPrompt, navigation]);
 
-  useEffect(() => {
-    if (Platform.OS !== "web" || canLeaveWithoutPrompt || typeof window === "undefined") return;
-    const beforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", beforeUnload);
-    return () => window.removeEventListener("beforeunload", beforeUnload);
-  }, [canLeaveWithoutPrompt]);
+  // Use the browser route guard for both Back and full-page unload. Android
+  // system Back and iOS gestures keep the native behavior above.
+  const disableWebPrevention = usePreventRemove(
+    Platform.OS === "web" && !approvedWebExit && !canLeaveWithoutPrompt,
+    ({ repeat }) => {
+      if (draftExitDecision(hasDraft, savingRef.current || photoSaving) === "confirm") {
+        pendingWebExit.current = repeat;
+        promptToDiscard();
+      }
+    },
+  );
+
+  const keepEditing = () => {
+    pendingWebExit.current = null;
+    setConfirmLeave(false);
+  };
+
+  const leaveAfterApproval = () => {
+    if (Platform.OS === "web") {
+      const repeat = pendingWebExit.current;
+      pendingWebExit.current = null;
+      setApprovedWebExit(true);
+      if (repeat) {
+        repeat();
+        return;
+      }
+      disableWebPrevention();
+    }
+    onFinish();
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <Pressable accessibilityRole="button" onPress={requestBack} disabled={saving || photoSaving} style={styles.topBack}>
         <Text style={styles.topBackText}>← Back</Text>
       </Pressable>
-      <Modal visible={confirmLeave} transparent onRequestClose={() => setConfirmLeave(false)}>
+      <Modal visible={confirmLeave} transparent onRequestClose={keepEditing}>
         <View style={styles.leaveOverlay}>
           <View accessibilityViewIsModal style={styles.leaveCard}>
             <Text accessibilityRole="header" style={styles.leaveTitle}>Discard unsaved changes?</Text>
             <Text style={styles.leaveBody}>Leaving now won’t change the listing. Your unsaved edits will be lost.</Text>
             <View style={styles.leaveActions}>
               <Pressable accessibilityRole="button" style={styles.keepEditing}
-                onPress={() => setConfirmLeave(false)}>
+                onPress={keepEditing}>
                 <Text style={styles.keepEditingText}>Keep editing</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" style={styles.discardEdits} onPress={onFinish}>
+              <Pressable accessibilityRole="button" style={styles.discardEdits} onPress={leaveAfterApproval}>
                 <Text style={styles.discardEditsText}>Discard changes</Text>
               </Pressable>
             </View>
