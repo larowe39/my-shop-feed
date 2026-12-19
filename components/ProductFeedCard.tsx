@@ -140,7 +140,7 @@ export function ProductFeedCard({
       </Text>
     </View>
   );
-  const sellerName = sellerProfile?.display_name?.trim() || product.brand || "Seller";
+  const sellerName = sellerProfile?.display_name?.trim() || product.brand?.trim() || (product.user_id ? "Seller" : "Catalog listing");
   const sellerAvatarUri = avatarImageUrl(sellerProfile?.avatar_url);
   const storeLink = resolveStoreLink(product.url);
   const priceLabel = displayListingPrice(product.price);
@@ -162,39 +162,44 @@ export function ProductFeedCard({
 
   const domainLabel = storeLink?.host ?? "";
 
+  const sellerIdentity = (
+    <>
+      {sellerAvatarUri ? (
+        <Image
+          source={{ uri: sellerAvatarUri }}
+          style={styles.avatarImage}
+        />
+      ) : (
+        <View style={styles.avatarFallback}>
+          <Ionicons name="person" size={16} color="#8e8e93" />
+        </View>
+      )}
+
+      <View style={styles.sellerMeta}>
+        <Text style={styles.sellerName} numberOfLines={1}>
+          {sellerName}
+        </Text>
+        {!!product.category && (
+          <Text style={styles.sellerSubtitle} numberOfLines={1}>
+            {product.category}
+          </Text>
+        )}
+      </View>
+    </>
+  );
+
   return (
     <View style={styles.card} testID={`feed-listing-${product.id}`}>
       {/* 1. Seller Header */}
       <View style={styles.header}>
-        <Pressable
-          style={styles.sellerRow}
-          disabled={!canOpenSeller}
-          accessibilityRole="button"
-          accessibilityLabel={canOpenSeller ? `View ${sellerName}'s profile` : undefined}
-          onPress={onSellerPress}
-        >
-          {sellerAvatarUri ? (
-            <Image
-              source={{ uri: sellerAvatarUri }}
-              style={styles.avatarImage}
-            />
-          ) : (
-            <View style={styles.avatarFallback}>
-              <Ionicons name="person" size={16} color="#8e8e93" />
-            </View>
-          )}
-
-          <View style={styles.sellerMeta}>
-            <Text style={styles.sellerName} numberOfLines={1}>
-              {sellerName}
-            </Text>
-            {!!product.category && (
-              <Text style={styles.sellerSubtitle} numberOfLines={1}>
-                {product.category}
-              </Text>
-            )}
-          </View>
-        </Pressable>
+        {canOpenSeller ? (
+          <Pressable style={styles.sellerRow} accessibilityRole="button"
+            accessibilityLabel={`View ${sellerName}'s profile`} onPress={onSellerPress}>
+            {sellerIdentity}
+          </Pressable>
+        ) : (
+          <View style={styles.sellerRow}>{sellerIdentity}</View>
+        )}
 
         <Pressable
           ref={optionsTrigger}

@@ -3513,6 +3513,14 @@ test(discoveryRankingSmoke
       await page.goto(origin + "/" + productId);
       await visibleText("Category: watch and bags").waitFor();
       assert.equal(await page.getByRole("button", { name: /^Browse category:/ }).count(), 0);
+      state.firstListingWithoutSeller = true;
+      await page.goto(origin);
+      const catalogCard = page.getByTestId(`feed-listing-${productId}`);
+      const catalogBrand = catalogCard.getByText(sellerName, { exact: true });
+      await catalogBrand.waitFor();
+      assert.equal(await catalogBrand.evaluate((label) => label.closest('[role="button"], button, a')), null,
+        "a catalog-only seller label is not an unavailable button");
+      await catalogCard.getByRole("button", { name: /^Shop on / }).waitFor();
       // Repeat in a new tab so no previously loaded route can supply back history.
       const coldPage = await context.newPage();
       coldPage.on("pageerror", (error) => failures.push(error.message));
