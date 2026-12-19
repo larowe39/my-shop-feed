@@ -3482,6 +3482,21 @@ test(discoveryRankingSmoke
         assert.ok(box && box.height >= 44 && box.width >= 44, `${label} must have its own tap target`);
         assert.ok(box.x >= 0 && box.x + box.width <= 320, `${label} must fit across the Feed`);
       }
+      const longPrice = "Call the seller for current pricing and shipping options before ordering";
+      state.firstListingPrice = longPrice;
+      await page.reload();
+      const feedCard = page.getByTestId(`feed-listing-${productId}`);
+      const price = feedCard.getByText(longPrice, { exact: true });
+      const title = feedCard.getByText(fixtureTitle, { exact: true });
+      await price.waitFor();
+      await price.evaluate((label) => { label.style.fontSize = "24px"; });
+      const [priceBounds, titleBounds] = await Promise.all([price.boundingBox(), title.boundingBox()]);
+      assert.ok(priceBounds && titleBounds, "both title and price remain available");
+      assert.ok(priceBounds.y >= titleBounds.y + titleBounds.height, "large legacy price moves beneath the title");
+      assert.ok(priceBounds.x >= 0 && priceBounds.x + priceBounds.width <= 320, "price is bounded by the viewport");
+      const priceHint = await feedCard.getByRole("button", { name: `View ${fixtureTitle}`, exact: true }).evaluate((button) =>
+        document.getElementById(button.getAttribute("aria-describedby") ?? "")?.textContent);
+      assert.equal(priceHint, longPrice, "the full price remains accessible");
       await page.goto(origin + "/search");
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click();
       await page.waitForURL(origin + "/" + productId);

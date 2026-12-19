@@ -522,12 +522,17 @@ const styles = StyleSheet.create({
   },
   titlePriceRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    gap: 12,
+    columnGap: 12,
+    rowGap: 4,
   },
   productTitle: {
-    flex: 1,
+    flexBasis: 144,
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
     fontSize: 14.5,
     fontWeight: "600",
     color: "#18181b",
@@ -535,6 +540,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.2,
   },
   productPrice: {
+    // A longer seller-supplied price needs its own line on compact cards.
+    // Keeping it bounded preserves the whole title and the full price label.
+    maxWidth: "100%",
+    flexShrink: 1,
     fontSize: 15,
     fontWeight: "700",
     color: "#18181b",
