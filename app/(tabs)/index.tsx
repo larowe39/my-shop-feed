@@ -7,7 +7,6 @@ import { useRouter } from "expo-router";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Pressable,
   RefreshControl,
@@ -73,22 +72,18 @@ export default function FeedScreen() {
 
   const handleLike = useCallback(
     async (productId: string) => {
-      if (!requireAuth(productId)) return;
+      if (!requireAuth(productId)) return null;
       const result = await toggleLike(productId);
-      if (result === "error") {
-        Alert.alert("Like failed", "We couldn't update your like just now.");
-      }
+      return result === "error" ? "Couldn’t update your like. Try again." : null;
     },
     [requireAuth, toggleLike]
   );
 
   const handleSave = useCallback(
     async (productId: string) => {
-      if (!requireAuth(productId)) return;
+      if (!requireAuth(productId)) return null;
       const result = await toggleSave(productId);
-      if (result === "error") {
-        Alert.alert("Save failed", "We couldn't update your save just now.");
-      }
+      return result === "error" ? "Couldn’t update your save. Try again." : null;
     },
     [requireAuth, toggleSave]
   );
@@ -147,6 +142,7 @@ export default function FeedScreen() {
 
       return (
         <ProductFeedCard
+          key={`${userId ?? "guest"}:${item.id}`}
           product={item}
           sellerProfile={sellerProfile}
           isLiked={isLiked}
@@ -182,6 +178,7 @@ export default function FeedScreen() {
     },
     [
       activeFeedMode,
+      userId,
       sellerProfiles,
       likedIds,
       savedIds,

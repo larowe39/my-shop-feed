@@ -132,3 +132,10 @@ Curated category buttons remain usable during an outage. Category counts
 stay hidden until listing visibility is known and can be retried without
 clearing the category filter. The browse-recovery browser check covers this
 overview plus the category and brand detail screens.
+
+## Like and save feedback
+
+A rejected Like or Save restores the prior button state and shows an
+inline message next to the listing controls. The same button can be used
+again. The full isolated browser smoke verifies the Feed Save and listing
+Like paths against a failed request followed by a successful retry.

@@ -3,7 +3,6 @@ import { listingSignInHref } from "../lib/listingSignInReturn";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useMemo } from "react";
 import {
-  Alert,
   Linking,
   Pressable,
   SafeAreaView,
@@ -43,6 +42,9 @@ export default function ProductDetailsScreen() {
     refresh,
   } = useProducts();
   const [reportVisible, setReportVisible] = React.useState(false);
+  const [mutationMessage, setMutationMessage] = React.useState<{
+    viewerId: string; listingId: string; message: string;
+  } | null>(null);
   const [failedStoreUrl, setFailedStoreUrl] = React.useState<string | null>(null);
 
   const product = useMemo(() => {
@@ -239,9 +241,10 @@ export default function ProductDetailsScreen() {
               accessibilityState={{ disabled: likePending, selected: liked }}
               onPress={async () => {
                 if (!requireAuth()) return;
+                setMutationMessage(null);
                 const result = await toggleLike(product.id);
-                if (result === "error") {
-                  Alert.alert("Like failed", "We couldn't update your like just now.");
+                if (result === "error" && viewerId) {
+                  setMutationMessage({ viewerId, listingId: product.id, message: "Couldn’t update your like. Try again." });
                 }
               }}
             >
@@ -258,9 +261,10 @@ export default function ProductDetailsScreen() {
               accessibilityState={{ disabled: savePending, selected: saved }}
               onPress={async () => {
                 if (!requireAuth()) return;
+                setMutationMessage(null);
                 const result = await toggleSave(product.id);
-                if (result === "error") {
-                  Alert.alert("Save failed", "We couldn't update your save just now.");
+                if (result === "error" && viewerId) {
+                  setMutationMessage({ viewerId, listingId: product.id, message: "Couldn’t update your save. Try again." });
                 }
               }}
             >
@@ -269,6 +273,11 @@ export default function ProductDetailsScreen() {
               </Text>
             </Pressable>
           </View>
+          {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id && (
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
+              {mutationMessage.message}
+            </Text>
+          )}
           {suggestions.length > 0 && (
             <View style={styles.related}>
               <Text accessibilityRole="header" style={styles.relatedHeading}>You might also like</Text>

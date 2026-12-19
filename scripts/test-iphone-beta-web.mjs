@@ -1161,10 +1161,18 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    const waitForFeedSave = () => page.waitForResponse((response) =>
+      response.url() === `${origin}/rest/v1/product_saves` &&
+      response.request().method() === "POST");
+    state.failNextSave = true;
+    const [failedFeedSave] = await Promise.all([
+      waitForFeedSave(), fixtureFeedCard.getByRole("button", { name: "Save product", exact: true }).click(),
+    ]);
+    assert.equal(failedFeedSave.status(), 503);
+    await fixtureFeedCard.getByRole("alert").filter({ hasText: "Couldn’t update your save. Try again." }).waitFor();
+    assert.equal(await fixtureFeedCard.getByRole("button", { name: "Remove from saved", exact: true }).count(), 0);
     const [saveResponse] = await Promise.all([
-      page.waitForResponse((response) =>
-        response.url() === `${origin}/rest/v1/product_saves` &&
-        response.request().method() === "POST"),
+      waitForFeedSave(),
       fixtureFeedCard.getByRole("button", { name: "Save product", exact: true }).click(),
     ]);
     assert.equal(saveResponse.status(), 201);
@@ -1255,6 +1263,19 @@ test(savedActionsSmoke
     await popup.close();
 
     await page.setViewportSize({ width: 320, height: 455 });
+    const like = page.getByRole("button", { name: "Like product", exact: true });
+    const waitForLike = () => page.waitForResponse((response) =>
+      response.url() === `${origin}/rest/v1/product_likes` && response.request().method() === "POST");
+    const [failedLike] = await Promise.all([waitForLike(), like.click()]);
+    assert.equal(failedLike.status(), 503);
+    await visibleText("Couldn’t update your like. Try again.").waitFor();
+    assert.equal(state.likeWrites, 0);
+    const [acceptedLike] = await Promise.all([waitForLike(), like.click()]);
+    assert.equal(acceptedLike.status(), 201);
+    await page.getByRole("button", { name: "Unlike product", exact: true }).waitFor();
+    await visibleText("Couldn’t update your like. Try again.").waitFor({ state: "hidden" });
+    assert.equal(state.likeWrites, 1);
+
     const report = page.getByRole("button", { name: "Report", exact: true });
     const submit = page.getByRole("button", { name: "Submit", exact: true });
     const details = page.getByRole("textbox", { name: "Add details (optional)", exact: true });

@@ -49,6 +49,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
+    failNextSave: false, likeAttempts: 0, likeWrites: 0, liked: false,
     reportAttempts: 0, reportWrites: 0, reportEvents: 0, failNextReport: false,
     profileBio: "Fixture Bio", failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
     failCatalog: false, catalogReads: 0,
@@ -316,6 +317,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         expectSignedIn(request);
         const body = await readJson(request);
         assert.deepEqual(body, { user_id: userId, product_id: productId });
+        if (state.failNextSave) {
+          state.failNextSave = false;
+          sendJson(response, 503, { code: "fixture_save_unavailable" });
+          return true;
+        }
         if (savedActions) {
           assert.equal(url.searchParams.get("on_conflict"), "user_id,product_id");
           assert.match(request.headers.prefer ?? "", /resolution=ignore-duplicates/);
@@ -432,6 +438,22 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         response.end(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64"));
         return true;
       case "GET /rest/v1/product_likes":
+        expectSignedIn(request);
+        assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
+        sendJson(response, 200, state.liked ? [{ product_id: productId }] : []);
+        return true;
+      case "POST /rest/v1/product_likes": {
+        expectSignedIn(request);
+        assert.deepEqual(await readJson(request), { user_id: userId, product_id: productId });
+        if (++state.likeAttempts === 1) {
+          sendJson(response, 503, { code: "fixture_like_unavailable" });
+          return true;
+        }
+        state.likeWrites++;
+        state.liked = true;
+        response.writeHead(201).end();
+        return true;
+      }
       case "GET /rest/v1/user_taste_affinities":
         expectSignedIn(request);
         sendJson(response, 200, []);

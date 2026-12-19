@@ -20,8 +20,8 @@ export type ProductFeedCardProps = {
   isSaved: boolean;
   isLikePending: boolean;
   isSavePending: boolean;
-  onLikePress: () => void;
-  onSavePress: () => void;
+  onLikePress: () => Promise<string | null>;
+  onSavePress: () => Promise<string | null>;
   onSellerPress?: () => void;
   onProductPress: () => void;
 };
@@ -50,6 +50,12 @@ export function ProductFeedCard({
 }: ProductFeedCardProps) {
   const [imageError, setImageError] = useState(false);
   const [failedStoreUrl, setFailedStoreUrl] = useState<string | null>(null);
+  const [reactionMessage, setReactionMessage] = useState<string | null>(null);
+  const runReaction = async (handler: () => Promise<string | null>) => {
+    setReactionMessage(null);
+    const feedback = await handler();
+    if (feedback) setReactionMessage(feedback);
+  };
 
   const rawImageUri = safeImageUri(product.image_url);
   const sellerName = sellerProfile?.display_name?.trim() || product.brand || "Seller";
@@ -155,7 +161,7 @@ export function ProductFeedCard({
             accessibilityRole="button"
             accessibilityLabel={isLiked ? "Unlike product" : "Like product"}
             accessibilityState={{ disabled: isLikePending, selected: isLiked }}
-            onPress={onLikePress}
+            onPress={() => void runReaction(onLikePress)}
           >
             <Ionicons
               name={isLiked ? "heart" : "heart-outline"}
@@ -171,7 +177,7 @@ export function ProductFeedCard({
             accessibilityRole="button"
             accessibilityLabel={isSaved ? "Remove from saved" : "Save product"}
             accessibilityState={{ disabled: isSavePending, selected: isSaved }}
-            onPress={onSavePress}
+            onPress={() => void runReaction(onSavePress)}
           >
             <Ionicons
               name={isSaved ? "bookmark" : "bookmark-outline"}
@@ -206,6 +212,11 @@ export function ProductFeedCard({
         )}
       </View>
 
+      {reactionMessage && (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.storeError}>
+          {reactionMessage}
+        </Text>
+      )}
       {storeLink && failedStoreUrl === storeLink.href && (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.storeError}>
           Couldn’t open the store link. Try again.
