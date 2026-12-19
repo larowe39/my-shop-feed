@@ -139,3 +139,13 @@ A rejected Like or Save restores the prior button state and shows an
 inline message next to the listing controls. The same button can be used
 again. The full isolated browser smoke verifies the Feed Save and listing
 Like paths against a failed request followed by a successful retry.
+
+## Reactions after sign-out
+
+Likes, saves, and pending controls belong to the current viewer. A save
+request that finishes after sign-out cannot update the next viewer’s
+controls or fetch the previous viewer’s reactions.
+
+```sh
+PENCHANT_SMOKE_REACTION_OWNERSHIP=1 npm run beta:smoke:web
+```

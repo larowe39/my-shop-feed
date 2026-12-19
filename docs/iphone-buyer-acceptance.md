@@ -47,3 +47,9 @@ are separate checks.
   Tap the optional details field and confirm the form can scroll and you can
   still reach Cancel and Submit with the keyboard open. Cancel unless the
   staging fixture is explicitly intended to receive an actual test report.
+
+For recovery checks on a network you control: with a returned listing open,
+turn off Wi-Fi/data before tapping Like or Save. The control should restore
+its prior state and show retry text if the request fails. Reconnect before
+retrying, and verify the final state rather than relying on the button’s
+first animation. This is optional; do not change any hosted settings.
