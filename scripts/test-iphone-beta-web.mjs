@@ -1075,6 +1075,45 @@ test(discoveryRankingSmoke
       assert.equal(state.followAttempts, 2);
       assert.equal(state.followWrites, 1);
       assert.equal(await input.inputValue(), "Outfitters");
+
+      await page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).click();
+      await follow.waitFor();
+      await page.getByRole("button", { name: "Clear search", exact: true }).click();
+      await visibleText("SELLERS TO FOLLOW").waitFor();
+      await follow.waitFor();
+      const followUrl = origin + "/rest/v1/user_follows";
+      let releaseFollow;
+      const hold = new Promise((resolve) => { releaseFollow = resolve; });
+      await page.route(followUrl, async (route) => {
+        if (route.request().method() === "POST") await hold;
+        await route.continue();
+      });
+      try {
+        await follow.focus();
+        await follow.press("Enter");
+        await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).waitFor();
+        assert.equal(await follow.getAttribute("aria-disabled"), "true", "keep the recommendation visible while saving");
+        releaseFollow();
+        const confirmation = page.getByRole("status").filter({ hasText: `Now following ${sellerName}.` });
+        await confirmation.waitFor();
+        assert.equal(await follow.count(), 0);
+        assert.equal(await confirmation.evaluate((node) => node === document.activeElement), true);
+        assert.equal(state.followWrites, 2);
+      } finally {
+        releaseFollow();
+        await page.unroute(followUrl);
+      }
+      await input.fill("Outfitters");
+      const [unfollow] = await Promise.all([
+        page.waitForResponse((response) => response.url().startsWith(followUrl + "?") && response.request().method() === "DELETE"),
+        page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).click(),
+      ]);
+      assert.equal(unfollow.status(), 204);
+      await follow.waitFor();
+      await page.getByRole("button", { name: "Clear search", exact: true }).click();
+      await visibleText("SELLERS TO FOLLOW").waitFor();
+      assert.equal(await page.getByRole("status").filter({ hasText: `Now following ${sellerName}.` }).count(), 0);
+      assert.equal(state.unfollowWrites, 2);
       assert.deepEqual(failures, []);
       return;
     }

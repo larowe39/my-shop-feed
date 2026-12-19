@@ -94,6 +94,9 @@ function SearchContent() {
   }>({ query: "", attempt: 0, matches: [] });
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [followFeedback, setFollowFeedback] = useState<Record<string, string | undefined>>({});
+  const [suggestionConfirmation, setSuggestionConfirmation] = useState<{ name: string; sellerId: string } | null>(null);
+  const suggestionFocus = useRef<HTMLElement | null>(null);
+  const suggestionConfirmationId = `${browseFocusPrefix}-follow-confirmation`;
   const lastTrackedQuery = useRef("");
 
   useEffect(() => {
@@ -142,8 +145,9 @@ function SearchContent() {
   const suggestedBrands = catalogBrands.slice(0, 6);
   const sellerSuggestionsPending = Boolean(viewerId && followsStatus !== "ready");
   const suggestedSellers = useMemo(() => sellerSuggestionsPending ? []
-    : suggestUnfollowedSellers(products, sellerProfiles, viewerId, followingIds),
-  [products, sellerProfiles, viewerId, followingIds, sellerSuggestionsPending]);
+    // Keep an optimistic follow in its current slot until the write settles.
+    : suggestUnfollowedSellers(products, sellerProfiles, viewerId, followingIds.filter((id) => !isFollowPending(id))),
+  [products, sellerProfiles, viewerId, followingIds, isFollowPending, sellerSuggestionsPending]);
 
   useEffect(() => {
     if (!canLookUpSellers || inputIsAhead) return;
@@ -220,12 +224,12 @@ function SearchContent() {
       router.push(`/${type}/${encodeURIComponent(key)}`);
     },
   });
-  const renderSeller = (seller: SellerProfile) => {
+  const renderSeller = (seller: SellerProfile, fromSuggestions = false) => {
     const avatar = avatarImageUrl(seller.avatar_url);
     const sellerId = seller.user_id;
     const name = seller.display_name || "Seller";
-    const following = followingIds.includes(sellerId);
     const pending = isFollowPending(sellerId);
+    const following = followingIds.includes(sellerId) && !(fromSuggestions && pending);
     const canChangeFollow = followsStatus === "ready" || followsStatus === "signed_out";
     const feedback = followFeedback[sellerId];
     return (
@@ -250,9 +254,18 @@ function SearchContent() {
             accessibilityLabel={`${following ? "Unfollow" : "Follow"} ${name}`}
             accessibilityState={{ disabled: pending }}
             disabled={pending}
-            onPress={async () => {
+            onPress={async (event) => {
+              const target = event.target;
+              const trigger = fromSuggestions && Platform.OS === "web" && target instanceof HTMLElement
+                ? target.closest<HTMLElement>('[role="button"]') : null;
+              const ownedFocus = trigger && trigger === document.activeElement ? trigger : null;
               setFollowFeedback((previous) => ({ ...previous, [sellerId]: undefined }));
+              if (fromSuggestions) setSuggestionConfirmation(null);
               const result = await toggleFollow(sellerId);
+              if (result === "updated" && fromSuggestions && !following) {
+                suggestionFocus.current = ownedFocus;
+                setSuggestionConfirmation({ name, sellerId });
+              }
               if (result === "error") {
                 const verb = following ? "unfollow" : "follow";
                 setFollowFeedback((previous) => ({ ...previous, [sellerId]: `Couldn’t ${verb} this seller. Try again.` }));
@@ -267,6 +280,20 @@ function SearchContent() {
       </View>
     );
   };
+
+  useLayoutEffect(() => {
+    const trigger = suggestionFocus.current;
+    suggestionFocus.current = null;
+    if (Platform.OS !== "web" || query || inputIsAhead || !trigger) return;
+    const current = document.activeElement;
+    // A disappearing suggestion may leave focus on the body. Do not steal it
+    // from another control the shopper moved to while the request was pending.
+    if (current !== document.body && current !== trigger) return;
+    const message = document.getElementById(suggestionConfirmationId);
+    if (message?.getClientRects().length && !message.closest('[aria-hidden="true"], [inert]')) {
+      message.focus({ preventScroll: true });
+    }
+  }, [inputIsAhead, query, suggestionConfirmation, suggestionConfirmationId]);
 
   const sellerLoading = canLookUpSellers && (sellerResults.query !== query || sellerResults.attempt !== sellerRetry);
   const sellerUnavailable = canLookUpSellers && !sellerLoading && sellerResults.failed;
@@ -439,11 +466,16 @@ function SearchContent() {
             )}
             {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
             {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
+            {suggestionConfirmation && followingIds.includes(suggestionConfirmation.sellerId) &&
+              <View nativeID={suggestionConfirmationId} accessibilityLiveRegion="polite"
+                role={Platform.OS === "web" ? "status" : undefined} tabIndex={Platform.OS === "web" ? -1 : undefined}>
+                <Text style={styles.followConfirmation}>Now following {suggestionConfirmation.name}.</Text>
+              </View>}
             {!catalogPending && (suggestedSellers.length > 0 || (sellerSuggestionsPending && products.some((product) => product.user_id))) &&
               <View style={styles.section}>
                 <Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>
                 <FollowStatusNotice />
-                {suggestedSellers.map(renderSeller)}
+                {suggestedSellers.map((seller) => renderSeller(seller, true))}
               </View>}
             <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
           </>
@@ -463,7 +495,7 @@ function SearchContent() {
             </View>
             {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
             {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
-            {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text><FollowStatusNotice />{visibleSellers.map(renderSeller)}</View>}
+            {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text><FollowStatusNotice />{visibleSellers.map((seller) => renderSeller(seller))}</View>}
             {shows("sellers") && (sellerUnavailable || retryingSellers) && (
               <View style={styles.catalogNotice}>
                 {retryingSellers
@@ -556,6 +588,7 @@ const styles = StyleSheet.create({
   sellerName: { color: "#111", fontWeight: "700", fontSize: 15 },
   sellerBio: { color: "#777", fontSize: 12, marginTop: 3 },
   followButton: { minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: "#111", paddingHorizontal: 13, paddingVertical: 7, borderRadius: 7 },
+  followConfirmation: { color: "#185438", fontSize: 14, marginVertical: 8 },
   followError: { color: "#a62222", fontSize: 13, marginBottom: 8 },
   followingButton: { backgroundColor: "#111" },
   followText: { color: "#111", fontSize: 12, fontWeight: "700" },
