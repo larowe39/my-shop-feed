@@ -1053,6 +1053,7 @@ test(savedActionsSmoke
 
     if (searchMetadataSmoke) {
       state.failCatalog = true;
+      await page.setViewportSize({ width: 390, height: 400 });
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
@@ -1068,9 +1069,12 @@ test(savedActionsSmoke
       });
       const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
       const queryEvents = [];
+      const impressionEvents = [];
       page.on("request", (request) => {
-        if (request.method() === "POST" && new URL(request.url()).pathname === "/rest/v1/user_events" &&
-            request.postDataJSON().event_type === "search_query") queryEvents.push(request.postDataJSON());
+        if (request.method() !== "POST" || new URL(request.url()).pathname !== "/rest/v1/user_events") return;
+        const event = request.postDataJSON();
+        if (event.event_type === "search_query") queryEvents.push(event);
+        if (event.event_type === "product_impression" && event.metadata?.source === "search") impressionEvents.push(event);
       });
       await search.fill("Fixture");
       await visibleText(sellerName).waitFor();
@@ -1079,12 +1083,21 @@ test(savedActionsSmoke
       assert.ok(sellerReads >= 1);
       assert.equal(queryEvents.length, 0, "do not report an outage as zero product matches");
       state.failCatalog = false;
-      const [query, impression] = await Promise.all([
-        waitForEvent("search_query"), waitForEvent("product_impression"),
+      const [query] = await Promise.all([
+        waitForEvent("search_query"),
         page.getByRole("button", { name: "Retry product search", exact: true }).click(),
       ]);
       assert.equal(state.sellerSearchReads, sellerReads, "a local catalog retry must not repeat seller search");
       assert.equal(queryEvents.length, 1);
+      const productResult = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await productResult.waitFor({ state: "attached" });
+      const bounds = await productResult.boundingBox();
+      assert.ok(bounds && bounds.y >= 400, "the rendered product must start below the viewport");
+      assert.deepEqual(impressionEvents, [], "off-screen product cards must not record an impression");
+      const [impression] = await Promise.all([
+        waitForEvent("product_impression"),
+        productResult.evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" })),
+      ]);
       assert.deepEqual(impression.request().postDataJSON().metadata, { source: "search" });
       const measurement = query.request().postDataJSON().metadata;
       assert.equal(query.status(), 201);

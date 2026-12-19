@@ -505,3 +505,8 @@ Staging photos keep their separate display and access rules.
 Seller lookup starts at two characters. With one character, local product,
 brand, and category matches still work. The Sellers filter explains the
 minimum instead of claiming there are no matches.
+
+On web, product grids record an impression only when at least half the
+card stays in view for 350 ms while the page is visible. Rendering below
+the fold does not count. Native grid impression behavior is unchanged;
+Feed already has its own viewport tracking.

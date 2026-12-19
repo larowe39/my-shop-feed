@@ -1,6 +1,6 @@
 import { displayListingPrice } from "../lib/listingPrice";
-import React, { useRef } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
+import { FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Product } from "../hooks/ProductsContext";
 import { ModeratedProductImage } from "./ModeratedProductImage";
 
@@ -23,6 +23,64 @@ function safeImageUri(uri?: string | null) {
   } catch {
     return value;
   }
+}
+
+const VIEWABLE_TILE_RATIO = 0.5;
+const VIEWABLE_TILE_MS = 350;
+
+function ProductGridCell({ id, onSeen, children }: { id: string; onSeen?: () => void; children: React.ReactNode }) {
+  const target = useRef<React.ComponentRef<typeof View>>(null);
+  const currentOnSeen = useRef(onSeen);
+  useLayoutEffect(() => { currentOnSeen.current = onSeen; }, [onSeen]);
+  const tracking = !!onSeen;
+
+  useEffect(() => {
+    if (!tracking) return;
+    // React Native's nested grid still uses its previous mount-based signal.
+    // Web uses actual sheet/viewport intersection and never emits on render.
+    if (Platform.OS !== "web") {
+      currentOnSeen.current?.();
+      return;
+    }
+    const element = target.current;
+    if (typeof IntersectionObserver === "undefined" || !(element instanceof Element)) return;
+
+    let eligible = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let seen = false;
+    const cancelTimer = () => {
+      if (timer !== undefined) clearTimeout(timer);
+      timer = undefined;
+    };
+    const updateTimer = () => {
+      if (seen || !eligible || document.visibilityState !== "visible") {
+        cancelTimer();
+        return;
+      }
+      if (timer !== undefined) return;
+      timer = setTimeout(() => {
+        timer = undefined;
+        if (!eligible || document.visibilityState !== "visible") return;
+        seen = true;
+        observer.disconnect();
+        currentOnSeen.current?.();
+      }, VIEWABLE_TILE_MS);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      const latest = entries[entries.length - 1];
+      eligible = !!latest?.isIntersecting && latest.intersectionRatio >= VIEWABLE_TILE_RATIO;
+      updateTimer();
+    }, { threshold: [0, VIEWABLE_TILE_RATIO] });
+    observer.observe(element);
+    document.addEventListener("visibilitychange", updateTimer);
+    return () => {
+      cancelTimer();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", updateTimer);
+    };
+  }, [id, tracking]);
+
+  return <View ref={target} style={styles.card}>{children}</View>;
 }
 
 export function ProductGrid({
@@ -64,13 +122,14 @@ export function ProductGrid({
         const imageUri = safeImageUri(item.image_url);
         const priceLabel = displayListingPrice(item.price);
 
-        if (onImpression && !impressedIdsRef.current.has(item.id)) {
+        const handleSeen = onImpression ? () => {
+          if (impressedIdsRef.current.has(item.id)) return;
           impressedIdsRef.current.add(item.id);
           onImpression(item);
-        }
+        } : undefined;
 
         return (
-          <View style={styles.card}>
+          <ProductGridCell id={item.id} onSeen={handleSeen}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Open ${item.title}`}
@@ -100,7 +159,7 @@ export function ProductGrid({
               </View>
             </Pressable>
             {renderItemAction?.(item)}
-          </View>
+          </ProductGridCell>
         );
       }}
     />
