@@ -52,6 +52,10 @@ any newer candidate require separate device verification.
   needed to verify sorting. If the category has more than one approved test
   brand, switch brands, then clear the search field. Check that the selected
   brand stays active until you choose All brands or clear all filters.
+- [ ] In a brand with multiple test listings, search by product name after
+  picking a price order. Open a match and go Back. Search and sort should
+  remain selected. Try a term with no matches and clear it; the same price
+  order should apply to the full brand again.
 - [ ] In Search, use VoiceOver to check that the selected result type is
   announced and a category can be opened. Try using and removing one recent
   search, then clearing the rest. Check that recent searches disappear on

@@ -4,44 +4,78 @@ import { useRoute, useRouter } from "expo-router";
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BrowseCatalogStatus } from "../../components/BrowseCatalogStatus";
+import { CategorySearchBar } from "../../components/CategorySearchBar";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+import { normalizeSearchQuery } from "../../lib/searchRanking";
 
 export default function BrandProductsScreen() {
-  const router = useRouter();
   const route = useRoute();
-  const { products, loading, error, refresh } = useProducts();
-  const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
   // The navigator's route value is already decoded. The search-params hook
   // decodes again, which would turn a literal %20 in a brand name into a space.
   const param = (route.params as { brand?: unknown } | undefined)?.brand;
   const brand = Array.isArray(param) ? param[0] : param;
   const brandName = typeof brand === "string" ? brand.trim() : "";
-  const brandProducts = useMemo(() => products.filter((product) => product.brand.trim().toLowerCase() === brandName.toLowerCase()), [products, brandName]);
+  return <BrandProductsContent key={brandName.toLowerCase()} brandName={brandName} />;
+}
 
-  const canSort = !loading && !error && hasSortableListingPrices(brandProducts);
+function BrandProductsContent({ brandName }: { brandName: string }) {
+  const router = useRouter();
+  const { products, loading, error, refresh } = useProducts();
+  const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
+  const [search, setSearch] = useState("");
+  const query = normalizeSearchQuery(search);
+  const brandProducts = useMemo(() =>
+    products.filter((product) => product.brand.trim().toLowerCase() === brandName.toLowerCase()),
+  [products, brandName]);
+  const indexedTitles = useMemo(() => brandProducts.map((product) => ({
+    product, title: normalizeSearchQuery(product.title),
+  })), [brandProducts]);
+  const matches = useMemo(() => {
+    if (!query) return brandProducts;
+    const words = query.split(" ");
+    return indexedTitles.filter(({ title }) => words.every((word) => title.includes(word)))
+      .map(({ product }) => product);
+  }, [brandProducts, indexedTitles, query]);
+
+  const catalogReady = !loading && !error;
+  const showSearch = catalogReady && (brandProducts.length > 1 || (brandProducts.length > 0 && !!search));
+  const canSort = catalogReady && hasSortableListingPrices(brandProducts);
   const orderedProducts = useMemo(() => canSort && listingOrder !== "default"
-    ? sortListingsByPrice(brandProducts, listingOrder) : brandProducts, [canSort, listingOrder, brandProducts]);
+    ? sortListingsByPrice(matches, listingOrder) : matches, [canSort, listingOrder, matches]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <Pressable style={styles.back} accessibilityRole="button" accessibilityLabel="Back from brand"
           onPress={() => router.canGoBack() ? router.back() : router.replace("/search")}><Ionicons name="chevron-back" size={21} color="#111" /><Text style={styles.backText}>Back</Text></Pressable>
         <Text style={styles.eyebrow}>BRAND EDIT</Text>
         <Text accessibilityRole="header" style={styles.title}>{brandName || "Brand"}</Text>
-        {!loading && !error && <Text style={styles.count}>{brandProducts.length} {brandProducts.length === 1 ? "product" : "products"}</Text>}
+        {catalogReady && (
+          <Text accessibilityLiveRegion="polite" style={styles.count}>
+            {query ? `${matches.length} of ${brandProducts.length} products` :
+              `${brandProducts.length} ${brandProducts.length === 1 ? "product" : "products"}`}
+          </Text>
+        )}
         <View style={styles.grid}>
+          {showSearch && (
+            <View style={styles.sortSection}>
+              <CategorySearchBar value={search} onChangeText={setSearch} placeholder="Search this brand’s products" />
+            </View>
+          )}
           {canSort && (
             <View style={styles.sortSection}>
               <ListingPriceSort label="Sort brand listings" defaultLabel="Default order" order={listingOrder} onChange={setListingOrder} />
             </View>
           )}
           {loading || error ? <BrowseCatalogStatus loading={loading} onRetry={() => void refresh()} /> : (
-            <ProductGrid products={orderedProducts} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle="No products from this brand" emptyDescription="Explore another brand or browse the full catalog." />
+            <ProductGrid products={orderedProducts} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No products from this brand"}
+              emptyDescription={query && brandProducts.length ? "Try a different product name." : "Explore another brand or browse the full catalog."}
+              emptyActionLabel={query && brandProducts.length ? "Clear brand search" : undefined}
+              onEmptyAction={() => setSearch("")} />
           )}
         </View>
       </ScrollView>
@@ -52,7 +86,7 @@ export default function BrandProductsScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#fff" },
   content: { padding: 22, paddingBottom: 40 },
-  back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 30 },
+  back: { minHeight: 44, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 30 },
   backText: { color: "#111", fontSize: 14 },
   eyebrow: { color: "#777", fontSize: 11, fontWeight: "800", letterSpacing: 1.5 },
   title: { color: "#111", fontSize: 32, fontWeight: "800", marginTop: 8 },
