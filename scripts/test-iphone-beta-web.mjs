@@ -41,7 +41,8 @@ const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAV
 const sellerReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_RETURN === "1";
 const onboardingRecoverySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RECOVERY === "1";
 const onboardingStateRetrySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_STATE_RETRY === "1";
-const guestOnboardingReturnSmoke = onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
+const onboardingResumeSmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RESUME === "1";
+const guestOnboardingReturnSmoke = onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
@@ -143,6 +144,8 @@ test(savedActionsSmoke
   ? "required onboarding retries catalog and completion failures without losing picks"
   : onboardingStateRetrySmoke
   ? "setup status can recover from both eligibility and progress read errors"
+  : onboardingResumeSmoke
+  ? "required onboarding restores saved choices after reopening and returns to Upload"
   : guestOnboardingReturnSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
@@ -1025,6 +1028,38 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (onboardingResumeSmoke) {
+      await page.goto(origin + "/upload");
+      await page.getByRole("button", { name: "Sign In", exact: true }).click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      const onboardingUrl = (url) => url.pathname === "/onboarding" && url.searchParams.get("upload") === "1";
+      await page.waitForURL(onboardingUrl);
+      await visibleText("What are you into?").waitFor();
+      for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+      await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+      await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+      await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await visibleText("2 products").waitFor();
+      assert.equal(state.onboardingCompletions, 0);
+
+      await page.reload();
+      await page.waitForURL(onboardingUrl);
+      await page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true }).waitFor();
+      await page.getByRole("button", { name: `Deselect ${otherFixtureTitle}`, exact: true }).waitFor();
+      await visibleText("2 picked").waitFor();
+      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      await page.waitForURL(origin + "/upload");
+      assert.equal(await page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie").inputValue(), "");
+      assert.equal(state.onboardingCompletions, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (onboardingRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin + "/sign-in");

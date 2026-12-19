@@ -269,3 +269,15 @@ from a previous session cannot decide what screen to show.
 ```sh
 PENCHANT_SMOKE_ONBOARDING_STATE_RETRY=1 npm run beta:smoke:web
 ```
+
+## Resume saved onboarding choices
+
+Onboarding waits for this account’s saved choices before opening the picker.
+Reopening a draft with three saved categories returns to product picks
+with the already saved products selected for review. Choices that are no
+longer available still do not satisfy the minimum. Finishing returns
+to the original in-app destination without taking any listing action.
+
+```sh
+PENCHANT_SMOKE_ONBOARDING_RESUME=1 npm run beta:smoke:web
+```
