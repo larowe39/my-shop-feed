@@ -8,7 +8,6 @@ import { stagingCatalogRequiresSignIn } from "../lib/stagingEnvironment";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useMemo } from "react";
 import {
-  Linking,
   Platform,
   Share,
   Pressable,
@@ -26,6 +25,7 @@ import { subscribeAppForeground } from "../hooks/foregroundVisibility";
 import { resolveListingDepartment } from "../constants/categories";
 import { relatedListings } from "../lib/relatedListings";
 import { resolveStoreLink } from "../lib/storeLink";
+import { useListingStoreLaunch } from "../hooks/use-listing-store-launch";
 import { ownsListing } from "../lib/listingDraft";
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
 import { ReportProductModal } from "../components/ReportProductModal";
@@ -58,7 +58,6 @@ export default function ProductDetailsScreen() {
   const [mutationMessage, setMutationMessage] = React.useState<{
     viewerId: string; listingId: string; message: string;
   } | null>(null);
-  const [failedStoreUrl, setFailedStoreUrl] = React.useState<string | null>(null);
   const sharingRef = React.useRef(false);
   const [sharingStore, setSharingStore] = React.useState(false);
   const [shareFeedback, setShareFeedback] = React.useState<{
@@ -68,6 +67,18 @@ export default function ProductDetailsScreen() {
   const product = useMemo(() => {
     return products.find((p) => String(p.id) === String(id));
   }, [products, id]);
+
+  const storeLink = resolveStoreLink(product?.url);
+  const { openStore, storeLaunchFailed } = useListingStoreLaunch(product?.id, storeLink, () => {
+    if (!product) return;
+    void trackEvent({
+      eventType: "shop_click",
+      productId: product.id,
+      sellerId: product.user_id ?? null,
+      category: product.category ?? null,
+      metadata: { source: "product_detail" },
+    });
+  });
 
   const categoryLabel = product?.category?.trim();
   const department = useMemo(() => resolveListingDepartment(categoryLabel), [categoryLabel]);
@@ -145,7 +156,6 @@ export default function ProductDetailsScreen() {
     );
   }
 
-  const storeLink = resolveStoreLink(product.url);
   const destinationHost = storeLink?.host;
   const storeDescription = Platform.OS === "web" && destinationHost ? { "aria-describedby": storeDestinationId } : {};
   const priceLabel = displayListingPrice(product.price);
@@ -284,7 +294,7 @@ export default function ProductDetailsScreen() {
             <ListingReportAction key={`${viewerId}:${product.id}`} productId={product.id} />
           )}
 
-          {storeLink && failedStoreUrl === storeLink.href && (
+          {storeLaunchFailed && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
               Couldn’t open the store link. Try again.
             </Text>
@@ -296,22 +306,7 @@ export default function ProductDetailsScreen() {
               accessibilityRole="button"
               {...storeDescription}
               accessibilityHint={Platform.OS !== "web" && destinationHost ? `Opens ${destinationHost} outside PENCHANT` : undefined}
-              onPress={async () => {
-                if (!storeLink) return;
-                setFailedStoreUrl(null);
-                trackEvent({
-                  eventType: "shop_click",
-                  productId: product.id,
-                  sellerId: product.user_id ?? null,
-                  category: product.category ?? null,
-                  metadata: { source: "product_detail" },
-                });
-                try {
-                  await Linking.openURL(storeLink.href);
-                } catch {
-                  setFailedStoreUrl(storeLink.href);
-                }
-              }}
+              onPress={openStore}
             >
               <Text style={styles.btnText}>
                 {storeLink ? "Open Link" : "No Link"}

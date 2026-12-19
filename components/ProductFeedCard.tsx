@@ -5,7 +5,6 @@ import { Ionicons } from "@expo/vector-icons";
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
 import {
   Image,
-  Linking,
   Platform,
   Pressable,
   StyleSheet,
@@ -13,6 +12,7 @@ import {
   View,
 } from "react-native";
 import type { Product, SellerProfile } from "../hooks/ProductsContext";
+import { useListingStoreLaunch } from "../hooks/use-listing-store-launch";
 import { trackEvent } from "../lib/analytics";
 import { resolveStoreLink } from "../lib/storeLink";
 import { ModeratedProductImage } from "./ModeratedProductImage";
@@ -67,7 +67,6 @@ export function ProductFeedCard({
   const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
   const [photoAttempt, setPhotoAttempt] = useState(0);
   const [retryingPhotoKey, setRetryingPhotoKey] = useState<string | null>(null);
-  const [failedStoreUrl, setFailedStoreUrl] = useState<string | null>(null);
   const [reactionMessage, setReactionMessage] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
   const [showReport, setShowReport] = useState(false);
@@ -151,22 +150,15 @@ export function ProductFeedCard({
   const titleWithPrice = Platform.OS !== "web" && priceLabel ? `${titleLabel}, price ${priceLabel}` : titleLabel;
   const canOpenSeller = Boolean(product.user_id && onSellerPress);
 
-  const handleOpenLink = async () => {
-    if (!storeLink) return;
-    setFailedStoreUrl(null);
-    trackEvent({
+  const { openStore, storeLaunchFailed } = useListingStoreLaunch(product.id, storeLink, () => {
+    void trackEvent({
       eventType: "shop_click",
       productId: product.id,
       sellerId: product.user_id ?? null,
       category: product.category ?? null,
       metadata: { source: "feed" },
     });
-    try {
-      await Linking.openURL(storeLink.href);
-    } catch {
-      setFailedStoreUrl(storeLink.href);
-    }
-  };
+  });
 
   const domainLabel = storeLink?.host ?? "";
 
@@ -307,7 +299,7 @@ export function ProductFeedCard({
         {storeLink && (
           <Pressable
             style={styles.shopPill}
-            onPress={handleOpenLink}
+            onPress={openStore}
             accessibilityRole="button"
             accessibilityLabel={`Shop on ${domainLabel}`}
           >
@@ -325,7 +317,7 @@ export function ProductFeedCard({
           {reactionMessage}
         </Text>
       )}
-      {storeLink && failedStoreUrl === storeLink.href && (
+      {storeLaunchFailed && (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.storeError}>
           Couldn’t open the store link. Try again.
         </Text>

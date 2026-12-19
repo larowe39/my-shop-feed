@@ -2605,11 +2605,15 @@ test(discoveryRankingSmoke
       await page.addInitScript(({ path }) => {
         const nativeOpen = window.open;
         let failNext = true;
+        window.fixtureStoreOpenAttempts = 0;
         window.open = function (url, ...args) {
           const destination = new URL(String(url), window.location.href);
-          if (failNext && destination.origin === window.location.origin && destination.pathname === path) {
-            failNext = false;
-            throw new Error("Synthetic store-opening failure");
+          if (destination.origin === window.location.origin && destination.pathname === path) {
+            window.fixtureStoreOpenAttempts++;
+            if (failNext) {
+              failNext = false;
+              throw new Error("Synthetic store-opening failure");
+            }
           }
           return nativeOpen.call(window, url, ...args);
         };
@@ -2618,11 +2622,13 @@ test(discoveryRankingSmoke
       const tryAgain = async (button) => {
         await button.click();
         await failure.waitFor();
-        const [popup] = await Promise.all([context.waitForEvent("page"), button.click()]);
+        const [popup] = await Promise.all([context.waitForEvent("page"), button.dblclick()]);
         await popup.getByRole("heading", { name: "Fixture Store", exact: true }).waitFor();
         assert.equal(popup.url(), origin + storePath);
         await popup.close();
         await failure.waitFor({ state: "hidden" });
+        assert.equal(await page.evaluate(() => window.fixtureStoreOpenAttempts), 2,
+          "a failed attempt can retry immediately, but a double click only opens one store tab");
       };
       await page.goto(origin);
       const card = page.getByTestId(`feed-listing-${productId}`);
