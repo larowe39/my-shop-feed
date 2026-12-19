@@ -20,6 +20,8 @@ import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
 import { trackEvent } from "../lib/analytics";
 import { recentlyViewed } from "../lib/recentlyViewed";
+import { createForegroundDuration } from "../lib/foregroundDuration";
+import { subscribeAppForeground } from "../hooks/foregroundVisibility";
 import { relatedListings } from "../lib/relatedListings";
 import { resolveStoreLink } from "../lib/storeLink";
 import { ownsListing } from "../lib/listingDraft";
@@ -79,9 +81,11 @@ export default function ProductDetailsScreen() {
   useFocusEffect(
     useCallback(() => {
       if (!viewerId || !viewedId) return;
-      const openedAt = Date.now();
+      const duration = createForegroundDuration();
+      const unsubscribe = subscribeAppForeground(duration.setActive);
       return () => {
-        const durationMs = Date.now() - openedAt;
+        unsubscribe();
+        const durationMs = duration.finish();
         if (durationMs <= 0) return;
         void trackEvent({
           eventType: "product_dwell",

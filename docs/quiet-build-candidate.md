@@ -540,3 +540,8 @@ for that URL. The web button copies the URL when system sharing is
 unavailable. No store opens, no listing data changes, and the app does not
 interpret dismissal as a delivery. Native share-sheet behavior still needs
 a device check.
+
+Listing dwell counts only while the focused screen is foregrounded.
+Grid impressions do not emit from background routes or apps. Native grids
+still use their existing mount-based signal once focused; web grids also
+require the card to be in the viewport.

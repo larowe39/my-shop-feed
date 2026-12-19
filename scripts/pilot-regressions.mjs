@@ -27,6 +27,7 @@ const suites = Object.freeze({
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },
   viewingHistory: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1" },
   viewingHistoryOnboarding: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
+  foregroundDwell: { PENCHANT_SMOKE_DWELL_VIEWER: "1" },
   feedImpressions: { PENCHANT_SMOKE_FEED_IMPRESSIONS: "1" },
   searchControls: { PENCHANT_SMOKE_SEARCH_PRIVACY: "1" },
   searchMetadata: { PENCHANT_SMOKE_SEARCH_METADATA: "1" },

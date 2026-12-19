@@ -882,6 +882,16 @@ test(savedActionsSmoke
       await card.click();
       await page.waitForURL(listingUrl);
       await visibleText(fixtureTitle).waitFor();
+      // Simulate a long background interval without waiting around or using
+      // any real device. Only the foreground parts of the route should count.
+      await page.evaluate(() => {
+        const realNow = Date.now.bind(Date);
+        Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+        document.dispatchEvent(new Event("visibilitychange"));
+        Date.now = () => realNow() + 60_000;
+        Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
       const [dwell] = await Promise.all([
         page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/user_events" &&
           response.request().method() === "POST" &&
@@ -889,6 +899,8 @@ test(savedActionsSmoke
         back.click(),
       ]);
       assert.equal(dwell.status(), 201);
+      const duration = dwell.request().postDataJSON().metadata.duration_ms;
+      assert.ok(duration > 0 && duration < 60_000, "background time must not appear in product dwell");
       assert.deepEqual(state.dwellEvents, [productId]);
 
       await card.click();

@@ -1,5 +1,7 @@
 import { displayListingPrice } from "../lib/listingPrice";
-import React, { useEffect, useLayoutEffect, useRef } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { isAppForeground, subscribeAppForeground } from "../hooks/foregroundVisibility";
 import { FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Product } from "../hooks/ProductsContext";
 import { ModeratedProductImage } from "./ModeratedProductImage";
@@ -95,6 +97,22 @@ export function ProductGrid({
 }: ProductGridProps) {
   // Dedupes impressions per mounted grid so scroll/re-render cycles don't spam analytics.
   const impressedIdsRef = useRef<Set<string>>(new Set());
+  const focusRef = useRef(false);
+  const [routeFocused, setRouteFocused] = useState(false);
+  const [foreground, setForeground] = useState(isAppForeground);
+
+  useFocusEffect(useCallback(() => {
+    focusRef.current = true;
+    setRouteFocused(true);
+    return () => {
+      focusRef.current = false;
+      setRouteFocused(false);
+    };
+  }, []));
+  const tracksImpressions = !!onImpression;
+  useEffect(() => {
+    if (tracksImpressions) return subscribeAppForeground(setForeground);
+  }, [tracksImpressions]);
 
   if (!products.length) {
     return (
@@ -122,8 +140,8 @@ export function ProductGrid({
         const imageUri = safeImageUri(item.image_url);
         const priceLabel = displayListingPrice(item.price);
 
-        const handleSeen = onImpression ? () => {
-          if (impressedIdsRef.current.has(item.id)) return;
+        const handleSeen = onImpression && routeFocused && foreground ? () => {
+          if (!focusRef.current || !isAppForeground() || impressedIdsRef.current.has(item.id)) return;
           impressedIdsRef.current.add(item.id);
           onImpression(item);
         } : undefined;
