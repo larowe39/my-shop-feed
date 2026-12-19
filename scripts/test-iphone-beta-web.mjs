@@ -35,6 +35,7 @@ const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/$
 const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
+const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
@@ -313,6 +314,8 @@ test(followingRecoverySmoke
   ? "real web app: owner-only staging preview, bounded retry, and no public photo fallback"
   : sellerAccentSmoke
   ? "real web app: accent-aware seller lookup, fallback, search and categories"
+  : searchBrowseReturnSmoke
+  ? "brand, category, and seller results return keyboard focus to Search"
   : searchBrowseSmoke
   ? "real web app: search, category discovery, combined filters, and View All"
   : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, follow or unfollow, publish and edit with retry, and verify the deletion gate", {
@@ -324,7 +327,7 @@ test(followingRecoverySmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke });
+  } : { searchBrowse: searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -619,6 +622,33 @@ test(followingRecoverySmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (searchBrowseReturnSmoke) {
+      await page.goto(origin + "/search");
+      await page.setViewportSize({ width: 320, height: 640 });
+      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const roundTrip = async ({ filter, text, label, type }) => {
+        const selected = page.getByRole("button", { name: `Filter results to ${filter}`, exact: true });
+        await search.fill(text);
+        await selected.click();
+        const result = page.getByRole("button", { name: label, exact: true });
+        const id = await result.getAttribute("id");
+        assert.ok(id);
+        await result.press("Enter");
+        await page.waitForURL((url) => url.pathname.startsWith(`/${type}/`));
+        await page.getByRole("button", { name: `Back from ${type}`, exact: true }).press("Enter");
+        await page.waitForURL(origin + "/search");
+        await page.waitForFunction((target) => document.activeElement?.id === target, id);
+        assert.equal(await selected.getAttribute("aria-pressed"), "true");
+        assert.equal(await search.inputValue(), text);
+      };
+      await roundTrip({ filter: "categories", text: "jewelry", label: "Browse category: Accessories", type: "category" });
+      await roundTrip({ filter: "brands", text: "Fixture", label: `Browse brand: ${sellerName}`, type: "brand" });
+      await roundTrip({ filter: "sellers", text: "Fixture", label: `Open seller ${sellerName}`, type: "seller" });
+      assert.equal(state.followWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (searchRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin + "/search");

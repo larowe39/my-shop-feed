@@ -7,7 +7,7 @@ import { useAuth } from "../../hooks/AuthContext";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -79,6 +79,7 @@ function SearchContent() {
   const canLookUpSellers = sellerQueryLength >= 2;
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
   const [productOrder, setProductOrder] = useState<ListingSortOrder>("default");
+  const browseFocusPrefix = useId();
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([viewerId, resultFilter, query, productOrder]));
   const [sellerRetry, setSellerRetry] = useState(0);
   const [sellerResults, setSellerResults] = useState<{
@@ -216,6 +217,15 @@ function SearchContent() {
     router.push(`/seller/${encodeURIComponent(seller.user_id)}`);
   };
 
+  const browseFocusId = (type: "seller" | "brand" | "category", key: string) =>
+    `${browseFocusPrefix}-${type}-${encodeURIComponent(key)}`;
+  const browseResultPress = (type: "brand" | "category", key: string) => ({
+    nativeID: browseFocusId(type, key),
+    onPress: (event: Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>>[0]) => {
+      rememberListingFocus(event.target, browseFocusId(type, key));
+      router.push(`/${type}/${encodeURIComponent(key)}`);
+    },
+  });
   const renderSeller = (seller: SellerProfile) => {
     const avatar = avatarImageUrl(seller.avatar_url);
     const sellerId = seller.user_id;
@@ -227,7 +237,12 @@ function SearchContent() {
     return (
       <View key={sellerId}>
         <View style={styles.sellerRow}>
-          <Pressable style={styles.sellerIdentity} onPress={() => openSeller(seller)}
+          <Pressable style={styles.sellerIdentity}
+            nativeID={browseFocusId("seller", sellerId)}
+            onPress={(event) => {
+              rememberListingFocus(event.target, browseFocusId("seller", sellerId));
+              openSeller(seller);
+            }}
             accessibilityRole="button" accessibilityLabel={`Open seller ${name}`}>
             {avatar ? <Image source={{ uri: avatar }} style={styles.avatar} /> : <View style={styles.avatarFallback}><Ionicons name="person" size={16} color="#777" /></View>}
             <View style={styles.sellerCopy}>
@@ -368,9 +383,9 @@ function SearchContent() {
               </View>
             )}
             {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
-            {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
+            {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
             {!catalogUnavailable && !!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text><FollowStatusNotice />{suggestedSellers.map(renderSeller)}</View>}
-            <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
+            <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
           </>
         ) : (
           <>
@@ -386,8 +401,8 @@ function SearchContent() {
                 );
               })}
             </View>
-            {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
-            {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
+            {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
+            {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
             {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text><FollowStatusNotice />{visibleSellers.map(renderSeller)}</View>}
             {shows("sellers") && sellerUnavailable && (
               <View style={styles.catalogNotice}>
