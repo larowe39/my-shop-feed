@@ -5,7 +5,10 @@ import { resolve } from "node:path";
 const suites = Object.freeze({
   core: {},
   studio: { PENCHANT_SMOKE_LISTING_OWNERSHIP: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
+  sparseOnboarding: { PENCHANT_SMOKE_SPARSE_ONBOARDING: "1" },
+  listingSignInOnboarding: { PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   onboardingResume: { PENCHANT_SMOKE_ONBOARDING_RESUME: "1" },
+  stagingSetupDiagnostic: { PENCHANT_SMOKE_STAGING_SETUP_DIAGNOSTIC: "1" },
   setupRetry: { PENCHANT_SMOKE_ONBOARDING_STATE_RETRY: "1" },
   onboardingRetry: { PENCHANT_SMOKE_ONBOARDING_RECOVERY: "1" },
   catalogRace: { PENCHANT_SMOKE_CATALOG_RACE: "1" },

@@ -514,3 +514,11 @@ Feed already has its own viewport tracking.
 Search and recent-search controls have explicit screen-reader labels. Clear
 uses a 44-point tap target that still fits on a narrow screen. Recent terms
 remain out of the signed-out view.
+
+Staging setup failures log only a fixed category for the profile marker and
+onboarding progress reads. The login screen still retries or signs out as
+before; logs never include the API message, session, or account details.
+
+The sparse onboarding smoke check uses one available fixture listing. A
+required buyer can finish with that one selection, return to the same
+listing, and explicitly Save without sign-in performing any write.

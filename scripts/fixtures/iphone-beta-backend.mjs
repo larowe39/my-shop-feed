@@ -234,6 +234,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           products[0].price = "30.00";
           products[1].price = "12.50";
         }
+        if (state.singleListingOnboarding) products.splice(1);
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)
@@ -504,7 +505,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       case "GET /rest/v1/user_taste_onboarding":
         expectSignedIn(request);
         if (state.failSetupStateRead) {
-          sendJson(response, 503, { message: "Synthetic setup state outage" });
+          const missing = state.setupStateErrorCode === "PGRST205";
+          sendJson(response, missing ? 404 : 503, {
+            code: missing ? "PGRST205" : "fixture_setup_unavailable",
+            message: "Synthetic setup state internal detail",
+          });
           return true;
         }
         sendJson(response, 200, state.onboardingProgress ? [state.onboardingProgress] : []);
@@ -525,7 +530,8 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         const args = await readJson(request);
         assert.equal(args.p_user_id, userId);
         assert.equal(args.p_categories.length, 3);
-        assert.deepEqual(new Set(args.p_product_ids), new Set([productId, otherProductId]));
+        const expectedPicks = state.singleListingOnboarding ? [productId] : [productId, otherProductId];
+        assert.deepEqual(new Set(args.p_product_ids), new Set(expectedPicks));
         state.onboardingCompletionAttempts++;
         if (state.failOnboardingCompletion) {
           state.failOnboardingCompletion = false;

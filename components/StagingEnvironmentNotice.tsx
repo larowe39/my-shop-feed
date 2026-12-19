@@ -1,9 +1,5 @@
 import { StyleSheet, Text } from "react-native";
-import { STAGING_LISTING_PHOTO_ORIGIN } from "../lib/stagingListingPhotos";
-
-export function isStagingEnvironment(endpoint = process.env.EXPO_PUBLIC_SUPABASE_URL) {
-  return endpoint === STAGING_LISTING_PHOTO_ORIGIN || endpoint === STAGING_LISTING_PHOTO_ORIGIN + "/";
-}
+import { isStagingEnvironment } from "../lib/stagingEnvironment";
 
 export function StagingEnvironmentNotice() {
   if (!isStagingEnvironment()) return null;

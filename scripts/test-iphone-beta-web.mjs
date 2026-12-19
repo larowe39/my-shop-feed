@@ -41,9 +41,11 @@ const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAV
 const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
 const sellerReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_RETURN === "1";
 const onboardingRecoverySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RECOVERY === "1";
-const onboardingStateRetrySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_STATE_RETRY === "1";
+const stagingSetupDiagnosticSmoke = process.env.PENCHANT_SMOKE_STAGING_SETUP_DIAGNOSTIC === "1";
+const onboardingStateRetrySmoke = stagingSetupDiagnosticSmoke || process.env.PENCHANT_SMOKE_ONBOARDING_STATE_RETRY === "1";
 const onboardingResumeSmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RESUME === "1";
-const guestOnboardingReturnSmoke = onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
+const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
+const guestOnboardingReturnSmoke = sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
@@ -78,7 +80,7 @@ const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEME
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
 const stagingGuestFeedSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_FEED === "1";
-const mockStagingHost = stagingGuestFeedSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
+const mockStagingHost = stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
@@ -1698,6 +1700,10 @@ test(savedActionsSmoke
     }
 
     if (onboardingStateRetrySmoke) {
+      const setupLogs = [];
+      page.on("console", (message) => {
+        if (message.text().startsWith("[PENCHANT Staging setup]")) setupLogs.push(message.text());
+      });
       state.failEligibilityRead = true;
       const listingUrl = origin + "/" + productId;
       await page.goto(listingUrl);
@@ -1712,12 +1718,24 @@ test(savedActionsSmoke
       await cannotCheck.waitFor();
       assert.equal(state.onboardingCompletions, 0);
       state.failEligibilityRead = false;
+      if (stagingSetupDiagnosticSmoke) state.setupStateErrorCode = "PGRST205";
       state.failSetupStateRead = true;
       const failedState = page.waitForResponse((response) =>
-        new URL(response.url()).pathname === "/rest/v1/user_taste_onboarding" && response.status() === 503);
+        new URL(response.url()).pathname === "/rest/v1/user_taste_onboarding" &&
+        response.status() === (stagingSetupDiagnosticSmoke ? 404 : 503));
+      const diagnostic = stagingSetupDiagnosticSmoke ? page.waitForEvent("console", {
+        predicate: (msg) => msg.text() === "[PENCHANT Staging setup] profile: OK; progress: schema mismatch",
+      }) : Promise.resolve();
       await retry.click();
       await failedState;
+      await diagnostic;
       await cannotCheck.waitFor();
+      if (!stagingSetupDiagnosticSmoke) {
+        assert.deepEqual(setupLogs, [], "do not log staging setup diagnostics on other environments");
+      } else {
+        assert.ok(setupLogs.includes("[PENCHANT Staging setup] profile: OK; progress: schema mismatch"));
+        assert.ok(setupLogs.every((line) => !line.includes("Synthetic setup state internal detail") && !line.includes(testerEmail)));
+      }
       assert.equal(state.onboardingCompletions, 0);
       state.failSetupStateRead = false;
       await retry.click();
@@ -1772,6 +1790,7 @@ test(savedActionsSmoke
     if (guestListingReturnSmoke) {
       const signInForListing = (url) =>
         url.pathname === "/sign-in" && url.searchParams.get("listing") === productId;
+      state.singleListingOnboarding = sparseOnboardingSmoke;
       await page.goto(origin);
       const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).locator("..");
       await card.getByRole("button", { name: "Save product", exact: true }).click();
@@ -1807,7 +1826,9 @@ test(savedActionsSmoke
         for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
         await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
         await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
-        await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+        const secondListing = page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true });
+        if (sparseOnboardingSmoke) assert.equal(await secondListing.count(), 0);
+        else await secondListing.click();
         await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
         await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
         await page.waitForURL(origin + "/" + productId);

@@ -1,4 +1,5 @@
-import { isStagingEnvironment, StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
+import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
+import { isStagingEnvironment } from "../../lib/stagingEnvironment";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../../components/ReactionReadNotice";
 import { listingSignInHref } from "../../lib/listingSignInReturn";

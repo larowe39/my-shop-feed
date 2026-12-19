@@ -14,6 +14,7 @@
 // "grandfathered", and a fetch that hasn't settled resolves to "loading"
 // (fail-safe), so no race can either enroll a historical user or let a
 // genuinely eligible new user permanently bypass onboarding.
+import { describeSetupRead, isStagingEnvironment } from "../lib/stagingEnvironment";
 import React, {
   createContext,
   useCallback,
@@ -121,7 +122,12 @@ export function TasteOnboardingProvider({ children }: { children: React.ReactNod
       for (let attempt = 0; attempt < PROFILE_RETRY_LIMIT; attempt++) {
         const { profileResult, stateResult } = await fetchOnce();
         if (!isCurrent()) return;
-        if (profileResult.error || stateResult.error) throw new Error("Setup state unavailable");
+        if (profileResult.error || stateResult.error) {
+          if (isStagingEnvironment()) {
+            console.info(`[PENCHANT Staging setup] profile: ${describeSetupRead(profileResult.error)}; progress: ${describeSetupRead(stateResult.error)}`);
+          }
+          throw new Error("Setup state unavailable");
+        }
 
         stateRow = (stateResult.data as TasteOnboardingStateRow | null) ?? null;
         if (profileResult.data) {
