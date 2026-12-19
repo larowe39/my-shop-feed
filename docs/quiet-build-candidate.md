@@ -204,3 +204,15 @@ PENCHANT_SMOKE_LISTING_OWNERSHIP=1 npm run beta:smoke:web
 Signing in from Upload returns to the Studio to start a fresh draft.
 The fixed return destination survives required onboarding; it cannot
 carry a draft, arbitrary URL, or automatic publish action.
+
+## Required onboarding recovery
+
+A product-catalog outage no longer looks like a permanently empty shelf.
+Retry reloads the product picks without losing category choices. Only
+currently eligible products count toward the minimum, and a completion
+failure leaves the picks visible with a retry message. The existing
+onboarding requirement and server completion rules are unchanged.
+
+```sh
+PENCHANT_SMOKE_ONBOARDING_RECOVERY=1 npm run beta:smoke:web
+```

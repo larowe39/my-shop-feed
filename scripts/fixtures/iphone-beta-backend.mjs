@@ -65,7 +65,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const cafeSeller = { user_id: "00000000-0000-4000-8000-000000000071", display_name: "Café Noël", avatar_url: null, bio: "Seasonal goods" };
   const cafeImports = { user_id: "00000000-0000-4000-8000-000000000072", display_name: "Cafe Imports", avatar_url: null, bio: null };
   if (savedActions) Object.assign(state, { savedActionIds: [productId, otherProductId], savedDeleteAttempts: 0, savedDeletes: 0, restores: 0 });
-  if (guestOnboarding) Object.assign(state, { onboardingProgress: null, onboardingCompletions: 0 });
+  if (guestOnboarding) Object.assign(state, { onboardingProgress: null, onboardingCompletions: 0, onboardingCompletionAttempts: 0, failOnboardingCompletion: false });
   if (sellerAccent) Object.assign(state, { accentReads: [], failAccentRead: false });
   const issued = new Set();
   const expectSignedIn = (request) => assert.ok(issued.has(request.headers.authorization));
@@ -458,6 +458,12 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         assert.equal(args.p_user_id, userId);
         assert.equal(args.p_categories.length, 3);
         assert.deepEqual(new Set(args.p_product_ids), new Set([productId, otherProductId]));
+        state.onboardingCompletionAttempts++;
+        if (state.failOnboardingCompletion) {
+          state.failOnboardingCompletion = false;
+          sendJson(response, 503, { message: "Synthetic onboarding failure" });
+          return true;
+        }
         assert.equal(state.onboardingCompletions++, 0);
         state.onboardingProgress = { ...state.onboardingProgress, status: "completed" };
         sendJson(response, 200, { completed: true });
