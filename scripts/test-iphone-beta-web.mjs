@@ -86,7 +86,8 @@ const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEME
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
 const stagingGuestFeedSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_FEED === "1";
-const mockStagingHost = stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
+const stagingGuestListingSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_LISTING === "1";
+const mockStagingHost = stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
@@ -249,6 +250,8 @@ test(savedActionsSmoke
   ? "a direct listing link can retry a catalog outage and still distinguishes genuinely missing listings"
   : browseBackSmoke
   ? "direct collection and seller links have a Back destination without losing in-app history"
+  : stagingGuestListingSmoke
+  ? "a guest can sign in from a gated Staging listing and return without saving it"
   : stagingGuestFeedSmoke
   ? "the staging Feed offers sign-in for a real guest permission denial"
   : stagingIndicatorSmoke
@@ -423,6 +426,32 @@ test(savedActionsSmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    if (stagingGuestListingSmoke) {
+      const listingUrl = origin + "/" + productId;
+      state.failCatalog = true;
+      await page.goto(listingUrl);
+      const retry = page.getByRole("button", { name: "Retry listing", exact: true });
+      await retry.waitFor();
+      assert.equal(await page.getByRole("button", { name: "Sign in", exact: true }).count(), 0);
+
+      state.failCatalog = false;
+      state.denyGuestCatalog = true;
+      await retry.click();
+      await page.getByRole("alert").filter({ hasText: "Sign in to view this Staging listing" }).waitFor();
+      assert.equal(await retry.count(), 0);
+      assert.equal(await page.getByRole("button", { name: "Save product", exact: true }).count(), 0);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("listing") === productId);
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(listingUrl);
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      await page.getByRole("button", { name: "Save product", exact: true }).waitFor();
+      assert.equal(state.saveWrites, 0, "sign-in must not save the listing automatically");
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (stagingGuestFeedSmoke) {
       state.denyGuestCatalog = true;
       await page.goto(origin);

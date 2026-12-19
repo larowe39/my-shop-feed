@@ -1,5 +1,5 @@
 import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
-import { isStagingEnvironment } from "../../lib/stagingEnvironment";
+import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../../components/ReactionReadNotice";
 import { listingSignInHref } from "../../lib/listingSignInReturn";
@@ -413,7 +413,7 @@ export default function FeedScreen() {
   }
 
   if (error && products.length === 0) {
-    const stagingSignInRequired = !userId && catalogErrorCode === "42501" && isStagingEnvironment();
+    const stagingSignInRequired = stagingCatalogRequiresSignIn(userId, catalogErrorCode);
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />

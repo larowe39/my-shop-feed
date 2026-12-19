@@ -3,6 +3,7 @@ import { ReactionReadNotice } from "../components/ReactionReadNotice";
 import { displayListingPrice } from "../lib/listingPrice";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { listingSignInHref } from "../lib/listingSignInReturn";
+import { stagingCatalogRequiresSignIn } from "../lib/stagingEnvironment";
 // app/[id].tsx
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useMemo } from "react";
@@ -48,6 +49,7 @@ export default function ProductDetailsScreen() {
     savedReadStatus,
     loading: productsLoading,
     error: catalogError,
+    catalogErrorCode,
     refresh,
   } = useProducts();
   const [mutationMessage, setMutationMessage] = React.useState<{
@@ -109,6 +111,7 @@ export default function ProductDetailsScreen() {
   };
 
   if (!product) {
+    const stagingSignInRequired = stagingCatalogRequiresSignIn(viewerId, catalogErrorCode);
     return (
       <SafeAreaView style={styles.container}>
         {blocksStatus === "loading" || blocksStatus === "error" ? <SellerListingStatus />
@@ -116,9 +119,13 @@ export default function ProductDetailsScreen() {
             <Text accessibilityLiveRegion="polite" style={styles.header}>Loading product…</Text>
           ) : catalogError ? (
             <View style={styles.catalogNotice}>
-              <Text accessibilityRole="alert" style={styles.header}>Couldn’t load this listing right now.</Text>
-              <Pressable accessibilityRole="button" style={styles.retryBtn} onPress={() => void refresh()}>
-                <Text style={styles.btnText}>Retry listing</Text>
+              <Text accessibilityRole="alert" style={styles.header}>
+                {stagingSignInRequired ? "Sign in to view this Staging listing" : "Couldn’t load this listing right now."}
+              </Text>
+              {stagingSignInRequired && <Text style={styles.meta}>Use a staging test account to continue.</Text>}
+              <Pressable accessibilityRole="button" style={styles.retryBtn}
+                onPress={stagingSignInRequired ? () => router.navigate(listingSignInHref(id)) : () => void refresh()}>
+                <Text style={styles.btnText}>{stagingSignInRequired ? "Sign in" : "Retry listing"}</Text>
               </Pressable>
             </View>
           ) : <Text style={styles.header}>Product unavailable</Text>}

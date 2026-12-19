@@ -4,6 +4,14 @@ export function isStagingEnvironment(endpoint = process.env.EXPO_PUBLIC_SUPABASE
   return endpoint === STAGING_LISTING_PHOTO_ORIGIN || endpoint === STAGING_LISTING_PHOTO_ORIGIN + "/";
 }
 
+export function stagingCatalogRequiresSignIn(
+  viewerId: string | null | undefined,
+  errorCode: string | null | undefined,
+  endpoint = process.env.EXPO_PUBLIC_SUPABASE_URL,
+): boolean {
+  return !viewerId && errorCode === "42501" && isStagingEnvironment(endpoint);
+}
+
 /** Never log raw API messages, identifiers, parameters, or session data. */
 export function describeSetupRead(error?: { code?: string } | null): string {
   if (!error) return "OK";

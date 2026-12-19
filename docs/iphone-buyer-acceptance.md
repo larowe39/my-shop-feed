@@ -33,6 +33,9 @@ any newer candidate require separate device verification.
 ## Buyer checks
 
 - [ ] Cold launch opens the staging app in Expo Go and renders the Feed.
+- [ ] If Staging blocks a guest from opening an approved fixture’s direct
+  listing link, use Sign in on that screen. Confirm it opens the same fixture
+  without saving it. A catalog outage should show Retry listing instead.
 - [ ] As a guest, find the fixture in Search and tap Save on its listing.
   Sign in, complete onboarding if prompted, and return to the same listing.
   It must still be unsaved until you explicitly tap Save.
