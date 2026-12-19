@@ -49,6 +49,9 @@ npm run pilot:iphone
 
 ## Device checks in order
 
+Use the [buyer acceptance worksheet](iphone-buyer-acceptance.md) to record
+the tested commit, device version, and pass/fail results.
+
 - Cold start and sign in; background, reopen, and verify the session survives.
 - Open the Feed and Search tabs. Find the synthetic listing, save it, check
   it under Profile → Saved after a restart, then unsave it.

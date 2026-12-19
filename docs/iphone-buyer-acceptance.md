@@ -1,0 +1,40 @@
+# First iPhone buyer pilot
+
+Use the [staging-only Expo Go setup](iphone-expo-go-pilot.md). Run this
+checklist on a real iPhone with a disposable staging buyer and a visible
+synthetic listing. A browser pass or an iOS bundle export does not count as
+a device pass. Do not use production accounts, authentic buyer data, or a
+public photo bucket to make a check pass.
+
+## Record the run
+
+- Date, iPhone model, iOS version, Expo Go version:
+- Candidate commit (`git rev-parse --short HEAD`):
+- Synthetic listing label or fixture ID (no credentials):
+- Account type: existing buyer / required-onboarding buyer
+
+Mark each check **Pass**, **Fail**, or **Not run**, and record the first
+unexpected visible result. Do not include passwords, tokens, or account
+identifiers.
+
+## Buyer checks
+
+- [ ] Cold launch opens the staging app in Expo Go and renders the Feed.
+- [ ] As a guest, find the fixture in Search and tap Save on its listing.
+  Sign in, complete onboarding if prompted, and return to the same listing.
+  It must still be unsaved until you explicitly tap Save.
+- [ ] Tap Save, open Profile → Saved, and find the fixture. Quit and reopen
+  the app; verify the session and the saved item both survive.
+- [ ] Remove the fixture from Saved, then Undo. Confirm it reappears once.
+- [ ] Open a seller from Search and check Back returns to Search. If testing
+  the seller sign-in path, confirm it returns to the seller without following
+  automatically.
+- [ ] Scroll a listing on your phone and confirm the store, Like, and Save
+  buttons can be reached. Use Open Link only on the synthetic store URL.
+- [ ] Optional: turn on Recently Viewed, open the fixture, confirm it appears,
+  then turn off and clear the history. It starts off.
+
+If anything fails, record the last successful step and the text on screen.
+Pause that check rather than widening staging permissions, changing the
+backend URL, or moving to production. Seller HEIC and private-photo behavior
+are separate checks.
