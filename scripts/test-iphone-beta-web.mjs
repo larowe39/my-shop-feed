@@ -640,6 +640,13 @@ test(discoveryRankingSmoke
       await cancelPicker(changePhoto);
       await visibleText("Kept your current photo.").waitFor();
       await visibleText("Photo Ready").waitFor();
+      const preview = page.locator('img[src^="blob:"]').filter({ visible: true }).first();
+      const originalPhoto = await preview.getAttribute("src");
+      const unsupported = await openPicker(changePhoto);
+      await unsupported.setFiles({ name: "unsupported.svg", mimeType: "image/svg+xml",
+        buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><path d="M0 0h1v1H0z"/></svg>') });
+      await page.getByRole("alert").filter({ hasText: "Your current photo was kept." }).waitFor();
+      assert.equal(await preview.getAttribute("src"), originalPhoto, "invalid replacement cannot replace the preview");
       assert.equal(await title.inputValue(), "Fixture Studio Lamp");
       assert.deepEqual(writes, [], "choosing and canceling photos do not write remotely");
       const askDiscard = page.getByRole("button", { name: "Discard this local draft", exact: true });

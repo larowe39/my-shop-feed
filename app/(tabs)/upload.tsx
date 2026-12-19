@@ -34,6 +34,7 @@ import { uploadSignInHref } from "../../lib/authReturn";
 
 const DEFAULT_BRAND = "PENCHANT";
 const DEFAULT_CATEGORY = "fashion";
+const supportedPhotoMessage = "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo.";
 
 const POPULAR_BRANDS = [
   "PENCHANT",
@@ -192,6 +193,13 @@ function SignedInUpload() {
         setPickerNotice({ text: photo ? "Kept your current photo." : "No photo selected. Your draft is still here." });
         return;
       }
+      if (!getListingPhotoFormat(selection)) {
+        setPickerNotice({
+          text: photo ? supportedPhotoMessage + " Your current photo was kept." : supportedPhotoMessage,
+          error: true,
+        });
+        return;
+      }
       uploadedPhoto.current = null;
       setPhoto(selection);
       setSubmitSuccess(null);
@@ -266,7 +274,7 @@ function SignedInUpload() {
     }
     if (!getListingPhotoFormat(photo)) {
       fields.requestErrorFocus();
-      setFormErrors({ image: "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo." });
+      setFormErrors({ image: supportedPhotoMessage });
       setSubmitError("Choose a supported photo before publishing.");
       return;
     }
