@@ -278,14 +278,20 @@ export default function FeedScreen() {
     </Pressable>
   );
 
+  const followingSellersId = `${feedControlsId}-following-find-sellers`;
+  const followingCategoriesId = `${feedControlsId}-following-explore-categories`;
   const renderFollowingDiscovery = () => (
     <>
-      <Pressable style={styles.emptyActionButton} onPress={() => router.push("/search")}
-        accessibilityRole="button">
+      <Pressable style={styles.emptyActionButton} nativeID={followingSellersId} onPress={(event) => {
+        rememberListingFocus(event.target, followingSellersId);
+        router.push("/search");
+      }} accessibilityRole="button">
         <Text style={styles.emptyActionText}>Find sellers</Text>
       </Pressable>
-      <Pressable style={styles.emptySecondaryAction} onPress={() => router.push("/categories")}
-        accessibilityRole="button" accessibilityLabel="Explore categories from Following">
+      <Pressable style={styles.emptySecondaryAction} nativeID={followingCategoriesId} onPress={(event) => {
+        rememberListingFocus(event.target, followingCategoriesId);
+        router.push("/categories");
+      }} accessibilityRole="button" accessibilityLabel="Explore categories from Following">
         <Text style={styles.emptySecondaryText}>Explore Categories</Text>
       </Pressable>
       {renderFollowingFallback()}

@@ -466,7 +466,7 @@ test(discoveryRankingSmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((departmentReturnSmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -3162,8 +3162,18 @@ test(discoveryRankingSmoke
       await page.reload();
       assert.equal(await forYou.getAttribute("aria-selected"), "true", "leaving Following clears the old return hint");
       await following.click();
-      await page.getByRole("button", { name: "Explore categories from Following", exact: true }).waitFor();
-      await findSellers.click();
+      const exploreCategories = page.getByRole("button", { name: "Explore categories from Following", exact: true });
+      for (const [control, path] of [[exploreCategories, "/categories"], [findSellers, "/search"]]) {
+        const id = await control.getAttribute("id");
+        assert.ok(id);
+        await control.press("Enter");
+        await page.waitForURL(origin + path);
+        await page.evaluate(() => window.history.back());
+        await page.waitForURL(origin + "/");
+        await page.waitForFunction((target) => document.activeElement?.id === target, id);
+        assert.equal(await following.getAttribute("aria-selected"), "true");
+      }
+      await findSellers.press("Enter");
       await page.waitForURL(origin + "/search");
       await visibleText("SELLERS TO FOLLOW").waitFor();
       await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).click();
