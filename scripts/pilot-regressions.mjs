@@ -35,6 +35,7 @@ const suites = Object.freeze({
   viewingHistory: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1" },
   viewingHistoryOnboarding: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   foregroundDwell: { PENCHANT_SMOKE_DWELL_VIEWER: "1" },
+  feedOptions: { PENCHANT_SMOKE_FEED_OPTIONS: "1" },
   feedImpressions: { PENCHANT_SMOKE_FEED_IMPRESSIONS: "1" },
   gridImpressions: { PENCHANT_SMOKE_GRID_IMPRESSIONS: "1" },
   searchControls: { PENCHANT_SMOKE_SEARCH_PRIVACY: "1" },
@@ -65,7 +66,7 @@ const groups = Object.freeze({
   ],
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerEdit", "studio", "signOutRetry"],
   feedNavigation: [
-    "followingDiscovery", "followingOnboarding", "followingRecovery", "emptyFeed", "feedImpressions", "stagingGuestFeed",
+    "followingDiscovery", "followingOnboarding", "followingRecovery", "emptyFeed", "feedImpressions", "stagingGuestFeed", "feedOptions",
   ],
   all: Object.keys(suites),
 });

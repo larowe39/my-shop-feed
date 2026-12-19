@@ -69,7 +69,7 @@ test("seller Studio covers draft validation, publish, edits, and sign-in recover
 test("Feed navigation groups keyboard, following return, and outage checks", () => {
   const plan = selectChecks(["--group", "feedNavigation", "--suite", "followingRecovery", "--plan"]);
   assert.deepEqual(plan.names, [
-    "followingDiscovery", "followingOnboarding", "followingRecovery", "emptyFeed", "feedImpressions", "stagingGuestFeed",
+    "followingDiscovery", "followingOnboarding", "followingRecovery", "emptyFeed", "feedImpressions", "stagingGuestFeed", "feedOptions",
   ]);
   assert.equal(plan.plan, true);
   for (const suite of plan.names) {

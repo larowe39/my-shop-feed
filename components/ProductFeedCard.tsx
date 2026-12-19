@@ -19,6 +19,8 @@ import { ModeratedProductImage } from "./ModeratedProductImage";
 import { PhotoRetryNotice } from "./PhotoRetryNotice";
 import { ReportProductModal } from "./ReportProductModal";
 
+type OptionKeyEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onKeyDown"]>>[0];
+
 export type ProductFeedCardProps = {
   product: Product;
   sellerProfile?: SellerProfile;
@@ -67,6 +69,26 @@ export function ProductFeedCard({
   const [reactionMessage, setReactionMessage] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
   const [showReport, setShowReport] = useState(false);
+  const optionsId = useId();
+  const optionsTrigger = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const optionKeyboardProps = Platform.OS === "web" ? {
+    onKeyDown: (event: OptionKeyEvent) => {
+      const key = "key" in event ? event.key : event.nativeEvent.key;
+      if (!showOptions || key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setShowOptions(false);
+      optionsTrigger.current?.focus();
+    },
+  } : {};
+  const closeReport = () => {
+    setShowReport(false);
+    if (Platform.OS === "web") {
+      // Wait for the modal's focus handling to finish before restoring focus
+      // to the disclosure; the original Report button is no longer mounted.
+      requestAnimationFrame(() => optionsTrigger.current?.focus());
+    }
+  };
   const runReaction = async (handler: () => Promise<string | null>) => {
     setReactionMessage(null);
     const feedback = await handler();
@@ -178,11 +200,14 @@ export function ProductFeedCard({
         </Pressable>
 
         <Pressable
+          ref={optionsTrigger}
           style={styles.moreButton}
           accessibilityRole="button"
           accessibilityLabel={`More options for ${product.title}`}
           accessibilityState={{ expanded: showOptions }}
           aria-expanded={showOptions}
+          aria-controls={Platform.OS === "web" && showOptions ? optionsId : undefined}
+          {...optionKeyboardProps}
           onPress={() => setShowOptions((expanded) => !expanded)}
         >
           <Ionicons name="ellipsis-horizontal" size={18} color="#52525b" />
@@ -190,10 +215,11 @@ export function ProductFeedCard({
       </View>
 
       {showOptions && (
-        <View style={styles.options}>
+        <View nativeID={optionsId} style={styles.options}>
           <Pressable
             accessibilityRole="button"
             style={styles.option}
+            {...optionKeyboardProps}
             onPress={() => { setShowOptions(false); onProductPress(); }}
           >
             <Text style={styles.optionLabel}>View listing details</Text>
@@ -202,6 +228,7 @@ export function ProductFeedCard({
             <Pressable
               accessibilityRole="button"
               style={styles.option}
+              {...optionKeyboardProps}
               onPress={() => { setShowOptions(false); setShowReport(true); }}
             >
               <Text style={styles.optionReport}>Report listing</Text>
@@ -348,7 +375,7 @@ export function ProductFeedCard({
         )}
       </View>
       {canReport && showReport && (
-        <ReportProductModal visible productId={product.id} onClose={() => setShowReport(false)} />
+        <ReportProductModal visible productId={product.id} onClose={closeReport} />
       )}
     </View>
   );

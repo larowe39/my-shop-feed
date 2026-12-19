@@ -171,8 +171,10 @@ and its analytics cannot be attributed to a different viewer. Verify with
 
 The Feed’s More options button opens the listing details and lets signed-in
 buyers report another seller’s listing without leaving the Feed. This uses
-the same draft, retry, and confirmation flow as listing details. The full
-isolated browser smoke verifies that opening and canceling it sends nothing.
+the same draft, retry, and confirmation flow as listing details. On web,
+Tab reaches the inline options; Escape and canceling a report return focus
+to the same listing’s More options button. The isolated `feedOptions` suite
+verifies focus, guest access, and that opening or canceling sends nothing.
 
 ## Profile photo drafts
 
@@ -387,6 +389,7 @@ node scripts/pilot-regressions.mjs --group buyerBrowse
 node scripts/pilot-regressions.mjs --group listingDetails
 node scripts/pilot-regressions.mjs --group sellerStudio
 node scripts/pilot-regressions.mjs --group feedNavigation
+node scripts/pilot-regressions.mjs --suite feedOptions
 node scripts/pilot-regressions.mjs --group media
 ```
 

@@ -76,6 +76,7 @@ const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
 const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
+const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
 const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
 const gridImpressionSmoke = process.env.PENCHANT_SMOKE_GRID_IMPRESSIONS === "1";
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
@@ -243,6 +244,8 @@ test(followingRecoverySmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
   : followingDiscoverySmoke
   ? "empty Following points to seller discovery without making a follow request"
+  : feedOptionsSmoke
+  ? "Feed listing options work from the keyboard and canceling returns focus without sending a report"
   : feedImpressionSmoke
   ? "Feed records a listing impression only after that listing is in view"
   : gridImpressionSmoke
@@ -1674,6 +1677,60 @@ test(followingRecoverySmoke
       await page.reload();
       await page.getByRole("button", { name: "No Link", exact: true }).waitFor();
       assert.equal(await share.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (feedOptionsSmoke) {
+      const card = page.getByTestId(`feed-listing-${productId}`);
+      const more = card.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true });
+      const view = card.getByRole("button", { name: "View listing details", exact: true });
+      const report = card.getByRole("button", { name: "Report listing", exact: true });
+      const isFocused = (locator) => locator.evaluate((node) => node === document.activeElement);
+      await page.goto(origin);
+      assert.equal(await more.getAttribute("aria-expanded"), "false");
+      await more.focus();
+      await page.keyboard.press("Enter");
+      await view.waitFor();
+      assert.equal(await more.getAttribute("aria-expanded"), "true");
+      assert.ok(await more.evaluate((node) =>
+        document.getElementById(node.getAttribute("aria-controls"))?.textContent.includes("View listing details")));
+      const bounds = await more.boundingBox();
+      assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44);
+      assert.equal(await report.count(), 0, "guests cannot report");
+      await page.keyboard.press("Tab");
+      assert.equal(await isFocused(view), true);
+      await page.keyboard.press("Escape");
+      await view.waitFor({ state: "hidden" });
+      assert.equal(await isFocused(more), true);
+      assert.equal(await more.getAttribute("aria-expanded"), "false");
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.goBack();
+      await more.waitFor();
+      assert.equal(await more.getAttribute("aria-expanded"), "false");
+
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await more.focus();
+      await page.keyboard.press("Enter");
+      await report.waitFor();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      assert.equal(await isFocused(report), true);
+      await page.keyboard.press("Enter");
+      const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+      await cancel.focus();
+      await page.keyboard.press("Enter");
+      await cancel.waitFor({ state: "hidden" });
+      await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label")?.startsWith("More options for "));
+      assert.equal(await isFocused(more), true);
+      assert.equal(await more.getAttribute("aria-expanded"), "false");
+      assert.equal(state.reportAttempts, 0, "opening or canceling the report never submits it");
       assert.deepEqual(failures, []);
       return;
     }
