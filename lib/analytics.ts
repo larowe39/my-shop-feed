@@ -61,6 +61,8 @@ export type TrackEventInput = {
   sellerId?: string | null;
   category?: string | null;
   metadata?: Record<string, unknown>;
+  // Use the initiating viewer for an event emitted after an async write.
+  expectedViewerId?: string;
 };
 
 // One id per app session (module load), useful later for grouping a user's
@@ -73,13 +75,14 @@ export async function trackEvent({
   sellerId = null,
   category = null,
   metadata = {},
+  expectedViewerId,
 }: TrackEventInput): Promise<void> {
   try {
     const { data: sessionData } = await supabase.auth.getSession();
     const userId = sessionData.session?.user?.id;
 
     // Signed-out visitors are not tracked yet — see module doc comment.
-    if (!userId) return;
+    if (!userId || (expectedViewerId && expectedViewerId !== userId)) return;
 
     const { error } = await supabase.from("user_events").insert({
       user_id: userId,

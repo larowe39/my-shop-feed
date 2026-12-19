@@ -41,7 +41,7 @@ export default function ProductDetailsScreen() {
     error: catalogError,
     refresh,
   } = useProducts();
-  const [reportVisible, setReportVisible] = React.useState(false);
+  const [reportScope, setReportScope] = React.useState<{ viewerId: string; listingId: string } | null>(null);
   const [mutationMessage, setMutationMessage] = React.useState<{
     viewerId: string; listingId: string; message: string;
   } | null>(null);
@@ -56,6 +56,11 @@ export default function ProductDetailsScreen() {
 
   const viewerId = user?.id;
   const viewedId = product?.id;
+  React.useEffect(() => {
+    // A report draft belongs to this viewer and listing. In particular it
+    // must not reopen if the same account signs out and back in.
+    setReportScope(null);
+  }, [viewerId, viewedId]);
   useFocusEffect(useCallback(() => {
     if (viewerId && viewedId && blocksStatus === "ready" && !catalogError) {
       void recentlyViewed.record(viewerId, viewedId).catch(() => {});
@@ -195,8 +200,10 @@ export default function ProductDetailsScreen() {
             </Pressable>
           ) : null}
 
-          {!isOwner && user ? (
-            <Pressable accessibilityRole="button" style={styles.reportBtn} onPress={() => setReportVisible(true)}>
+          {!isOwner && viewerId ? (
+            <Pressable accessibilityRole="button" style={styles.reportBtn} onPress={() => setReportScope({
+              viewerId, listingId: product.id,
+            })}>
               <Text style={styles.reportBtnText}>Report</Text>
             </Pressable>
           ) : null}
@@ -297,7 +304,9 @@ export default function ProductDetailsScreen() {
           )}
         </View>
       </ScrollView>
-      <ReportProductModal visible={reportVisible} productId={product.id} onClose={() => setReportVisible(false)} />
+      {viewerId && !isOwner && reportScope?.viewerId === viewerId && reportScope.listingId === product.id && (
+        <ReportProductModal key={`${viewerId}:${product.id}`} visible productId={product.id} onClose={() => setReportScope(null)} />
+      )}
     </SafeAreaView>
   );
 }

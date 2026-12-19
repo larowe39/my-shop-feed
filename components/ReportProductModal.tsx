@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import { trackEvent } from "../lib/analytics";
@@ -24,6 +24,11 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
   const [details, setDetails] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const submitLock = useRef(false);
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const [failure, setFailure] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{ title: string; message: string } | null>(null);
 
@@ -48,19 +53,20 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
         reason,
         details: details.trim() || null,
       });
+      if (!mounted.current) return;
       if (error?.code === "23505") {
         setConfirmation({ title: "Already reported", message: "You’ve already sent a report with this reason." });
       } else if (error) {
         setFailure("We couldn't submit your report right now. Please try again.");
       } else {
-        trackEvent({ eventType: "product_report", productId, metadata: { reason } });
+        trackEvent({ eventType: "product_report", productId, metadata: { reason }, expectedViewerId: reporterId });
         setConfirmation({ title: "Report submitted", message: "Thanks for letting us know." });
       }
     } catch {
-      setFailure("We couldn't submit your report right now. Please try again.");
+      if (mounted.current) setFailure("We couldn't submit your report right now. Please try again.");
     } finally {
       submitLock.current = false;
-      setSubmitting(false);
+      if (mounted.current) setSubmitting(false);
     }
   };
 

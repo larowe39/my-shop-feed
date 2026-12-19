@@ -45,6 +45,7 @@ const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
+const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
@@ -145,6 +146,8 @@ test(savedActionsSmoke
   ? "password reveal is deliberate and sign-in re-hides the field on retry and mode switches"
   : reactionOwnershipSmoke
   ? "a save finishing after sign-out never reloads the prior viewer’s reactions"
+  : reportOwnershipSmoke
+  ? "an unfinished report does not reopen or log an event after signing out in another tab"
   : searchPrivacySmoke
   ? "Search does not expose one account’s submitted terms after signing out"
   : storeRetrySmoke
@@ -579,6 +582,72 @@ test(savedActionsSmoke
       } finally {
         releaseWrite();
         await page.unroute(productSaves, holdWrite);
+      }
+      return;
+    }
+    if (reportOwnershipSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.goto(`${origin}/${productId}`);
+      const report = page.getByRole("button", { name: "Report", exact: true });
+      await report.waitFor();
+
+      const authTab = await context.newPage();
+      await authTab.goto(origin + "/profile");
+      await authTab.getByText(testerEmail, { exact: true }).waitFor();
+      const reportPath = (url) => url.origin === origin && url.pathname === "/rest/v1/product_reports";
+      let releaseWrite;
+      const release = new Promise((resolve) => { releaseWrite = resolve; });
+      const holdWrite = async (route) => {
+        const request = route.request();
+        assert.equal(request.method(), "POST");
+        const body = request.postDataJSON();
+        assert.equal(body.product_id, productId);
+        assert.equal(body.reason, "spam");
+        assert.equal(body.details, "Private report draft");
+        await release;
+        return route.fulfill({ status: 201 });
+      };
+      await page.route(reportPath, holdWrite);
+      try {
+        await report.click();
+        await page.getByRole("radio", { name: "Spam", exact: true }).click();
+        const details = page.getByRole("textbox", { name: "Add details (optional)", exact: true });
+        const submit = page.getByRole("button", { name: "Submit", exact: true });
+        await details.fill("Private report draft");
+        await Promise.all([
+          page.waitForRequest((request) => reportPath(new URL(request.url()))),
+          submit.click(),
+        ]);
+
+        await authTab.getByText("Sign Out", { exact: true }).click();
+        await authTab.getByText("You’re not signed in.", { exact: true }).waitFor();
+        await report.waitFor({ state: "hidden" });
+        await details.waitFor({ state: "hidden" });
+        await authTab.getByText("Sign In", { exact: true }).click();
+        await authTab.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await authTab.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await authTab.getByRole("button", { name: "Sign in", exact: true }).click();
+        await report.waitFor();
+
+        const finished = page.waitForResponse((response) => reportPath(new URL(response.url())));
+        releaseWrite();
+        assert.equal((await finished).status(), 201);
+        await report.click();
+        await details.waitFor();
+        assert.equal(await details.inputValue(), "");
+        assert.equal(await submit.isDisabled(), true);
+        assert.equal(await visibleText("Report submitted").count(), 0);
+        assert.equal(state.reportEvents, 0);
+        assert.equal(state.signIns, 2);
+        assert.deepEqual(failures, []);
+      } finally {
+        releaseWrite();
+        await page.unroute(reportPath, holdWrite);
+        await authTab.close();
       }
       return;
     }
