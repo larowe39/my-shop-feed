@@ -2,14 +2,16 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useId, useMemo, useState } from "react";
+import React, { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   FlatList,
+  Platform,
   Pressable,
   RefreshControl,
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { CategoryCard } from "../../components/CategoryCard";
@@ -34,17 +36,47 @@ export default function CategoriesScreen() {
   const countsAvailable = !loading && !error && (blocksStatus === "ready" || blocksStatus === "signed_out");
   const [filterQuery, setFilterQuery] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [retryingCounts, setRetryingCounts] = useState(false);
+  const categorySearch = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const retryFocus = useRef<{ button: HTMLElement; viewer?: string } | null>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || retryingCounts || refreshing || loading) return;
+    const origin = retryFocus.current;
+    retryFocus.current = null;
+    if (!origin || origin.viewer !== user?.id || error) return;
+    const field: unknown = categorySearch.current;
+    if (field instanceof HTMLElement && field.getClientRects().length &&
+        !field.closest('[aria-hidden="true"], [inert]') &&
+        (document.activeElement === document.body || document.activeElement === origin.button)) {
+      field.focus({ preventScroll: true });
+    }
+  }, [error, loading, refreshing, retryingCounts, user?.id]);
   const categoryFocusPrefix = useId();
   const rememberCategoryFocus = useListingReturnFocus(JSON.stringify([user?.id, filterQuery]));
   const categoryFocusId = (id: string) => `${categoryFocusPrefix}-category-${id}`;
   type CategoryEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>>[0];
 
   const onRefresh = async () => {
+    if (refreshing) return;
     setRefreshing(true);
     try {
       await refresh();
     } finally {
       setRefreshing(false);
+    }
+  };
+
+  const retryCategoryCounts = async (event: CategoryEvent) => {
+    if (refreshing || retryingCounts) return;
+    const target = event.target;
+    const button = Platform.OS === "web" && target instanceof HTMLElement
+      ? target.closest<HTMLElement>('[role="button"]') : null;
+    retryFocus.current = button && button === document.activeElement ? { button, viewer: user?.id } : null;
+    setRetryingCounts(true);
+    try {
+      await onRefresh();
+    } finally {
+      setRetryingCounts(false);
     }
   };
 
@@ -117,6 +149,7 @@ export default function CategoriesScreen() {
           {/* Quick Filter Bar */}
           <View style={styles.searchWrap}>
             <CategorySearchBar
+              inputRef={categorySearch}
               value={filterQuery}
               onChangeText={setFilterQuery}
               placeholder="Search categories & departments..."
@@ -124,14 +157,23 @@ export default function CategoriesScreen() {
           </View>
         </View>
 
-        {(error || blocksStatus === "loading" || blocksStatus === "error") && (
+        {(error || retryingCounts || blocksStatus === "loading" || blocksStatus === "error") && (
           <View style={styles.catalogNotice}>
             <SellerListingStatus />
-            {!!error && (
+            {(error || retryingCounts) && (
               <View style={styles.catalogError}>
-                <Text accessibilityRole="alert" style={styles.catalogErrorText}>Couldn’t load category counts.</Text>
-                <Pressable accessibilityRole="button" onPress={() => void onRefresh()}>
-                  <Text style={styles.catalogRetry}>Retry category counts</Text>
+                {retryingCounts
+                  ? <Text accessibilityLiveRegion="polite" style={styles.catalogErrorText}>Checking category counts…</Text>
+                  : <Text accessibilityRole="alert" style={styles.catalogErrorText}>Couldn’t load category counts.</Text>}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ busy: retryingCounts, disabled: retryingCounts }}
+                  aria-disabled={retryingCounts}
+                  disabled={Platform.OS !== "web" && retryingCounts}
+                  style={styles.catalogRetryTarget}
+                  onPress={(event) => void retryCategoryCounts(event)}
+                >
+                  <Text style={styles.catalogRetry}>{retryingCounts ? "Retrying…" : "Retry category counts"}</Text>
                 </Pressable>
               </View>
             )}
@@ -255,6 +297,7 @@ const styles = StyleSheet.create({
   catalogNotice: { paddingHorizontal: 16, paddingTop: 12, gap: 8 },
   catalogError: { padding: 12, gap: 6, backgroundColor: "#f7f7f7", borderRadius: 8 },
   catalogErrorText: { color: "#802323" },
+  catalogRetryTarget: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center" },
   catalogRetry: { color: "#0b4ea2", fontWeight: "700" },
   listContent: {
     paddingHorizontal: 16,

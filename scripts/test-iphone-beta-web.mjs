@@ -2573,11 +2573,22 @@ test(followingRecoverySmoke
       await accessories.waitFor();
       await accessories.getByText("DISCOVER", { exact: true }).waitFor();
       assert.equal(await accessories.getByText(/^[0-9]+ items?$/).count(), 0, "unknown counts must not look like totals");
+      const retryCounts = page.getByRole("button", { name: "Retry category counts", exact: true });
+      const retryBox = await retryCounts.boundingBox();
+      assert.ok(retryBox && retryBox.height >= 44);
+      const failedAttempt = page.waitForResponse((response) =>
+        new URL(response.url()).pathname === "/rest/v1/products" && response.status() === 503);
+      await retryCounts.press("Enter");
+      await failedAttempt;
+      await countError.waitFor();
+      assert.equal(await retryCounts.evaluate((button) => button === document.activeElement), true);
+      assert.equal(await accessories.getByText(/^[0-9]+ items?$/).count(), 0);
       state.failCatalog = false;
-      await page.getByRole("button", { name: "Retry category counts", exact: true }).click();
+      await retryCounts.press("Enter");
       await accessories.getByText(/^[1-9][0-9]* items?$/).waitFor();
       await countError.waitFor({ state: "hidden" });
       assert.equal(await categoryFilter.inputValue(), "Accessories");
+      await page.waitForFunction(() => document.activeElement?.getAttribute("placeholder") === "Search categories & departments...");
 
       const recover = async (path, mayFilter) => {
         state.failCatalog = true;

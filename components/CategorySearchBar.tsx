@@ -13,6 +13,7 @@ export type CategorySearchBarProps = {
   onChangeText: (text: string) => void;
   placeholder?: string;
   onClear?: () => void;
+  inputRef?: React.RefObject<React.ComponentRef<typeof TextInput> | null>;
 };
 
 export function CategorySearchBar({
@@ -20,8 +21,10 @@ export function CategorySearchBar({
   onChangeText,
   placeholder = "Search items or brands...",
   onClear,
+  inputRef,
 }: CategorySearchBarProps) {
-  const inputControl = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const localInput = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const inputControl = inputRef ?? localInput;
   const handleClear = () => {
     if (Platform.OS === "web") inputControl.current?.focus();
     onChangeText("");
