@@ -196,9 +196,15 @@ against a hosted project.
 3. Choose a price sort and search for a term with no matches.
    **Clear listing filter** restores the sorted listings, not the default
    order. On a browser, keyboard focus returns to the listing search.
+4. Open the missing seller fixture on a short screen. **Go to Search**
+   and Back remain available, but **Retry seller** is reserved for a
+   temporary failure.
+5. In the signed-in browser fixture, open a seller, open one listing and
+   go Back. The same visit should not send another seller-open event.
+   A fresh, visible visit can count once; a blocked seller does not count.
 
 ```sh
-node scripts/pilot-regressions.mjs --suite sellerLoadRecovery --suite sellerFollowersReturn --suite sellerPriceOrder
+node scripts/pilot-regressions.mjs --suite sellerLoadRecovery --suite sellerFollowersReturn --suite sellerPriceOrder --suite sellerScrollReturn --suite sellerImpressions
 ```
 
 ## Optional draft and history checks

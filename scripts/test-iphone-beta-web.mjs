@@ -1761,6 +1761,13 @@ test(discoveryRankingSmoke
       await visitSeller();
       assert.equal(events.length, 2, "a new visit can count the listing again");
       assert.equal(sellerOpens.length, 2, "a fresh seller visit can count once");
+      state.blocked = true;
+      await page.goto(sellerUrl);
+      await visibleText("Seller blocked. Their listings are hidden for you.").waitFor();
+      await page.waitForTimeout(650);
+      assert.equal(await tile.count(), 0, "blocked listings remain hidden");
+      assert.equal(sellerOpens.length, 2, "a blocked seller does not add a discovery signal");
+      assert.equal(events.length, 2);
       assert.deepEqual(failures, []);
       return;
     }
