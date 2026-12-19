@@ -171,7 +171,7 @@ export default function CategoryProductsScreen() {
             {hasActiveFilters && (
               <Pressable
                 onPress={handleResetFilters}
-                hitSlop={6}
+                style={styles.resetFiltersButton}
                 accessibilityRole="button"
                 accessibilityLabel="Clear all filters"
               >
@@ -295,6 +295,8 @@ const styles = StyleSheet.create({
   sortSection: { marginBottom: 14 },
   resultsMetaRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 14,
@@ -305,6 +307,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#222",
   },
+  resetFiltersButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
   resetFiltersText: {
     fontSize: 12,
     fontWeight: "600",

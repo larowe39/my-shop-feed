@@ -44,6 +44,12 @@ any newer candidate require separate device verification.
   orders. Check that the current Saved search or category stays selected.
 - [ ] Compare one fixture’s price in Feed, Search, and its listing. A
   dollar price should match in all three places without a repeated symbol.
+- [ ] If the approved fixture catalog has at least two listings with
+  different prices, search for them and choose Products. Check Relevance
+  first, then both price orders. Open a listing and go Back; the search and
+  selected order should remain. On a matching category or brand page,
+  verify both orders there too. Unknown prices stay last; no purchase is
+  needed to verify sorting.
 - [ ] Open a seller from Search and check Back returns to Search. If testing
   the seller sign-in path, confirm it returns to the seller without following
   automatically.

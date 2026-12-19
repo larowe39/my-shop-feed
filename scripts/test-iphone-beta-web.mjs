@@ -516,6 +516,11 @@ test(savedActionsSmoke
       await openHistory();
       await page.getByRole("button", { name: "Turn on history", exact: true }).click();
       await visibleText("Nothing to show yet").waitFor();
+      await page.setViewportSize({ width: 320, height: 520 });
+      await browseFeed.getByText("Browse Feed", { exact: true }).evaluate((label) => { label.style.fontSize = "22px"; });
+      const feedTarget = await browseFeed.boundingBox();
+      assert.ok(feedTarget && feedTarget.width >= 44 && feedTarget.height >= 44);
+      assert.ok(feedTarget.x >= 0 && feedTarget.x + feedTarget.width <= 320);
       await browseFeed.click();
       await page.waitForURL(origin + "/");
       await viewItem(fixtureTitle, productId);
@@ -1166,6 +1171,12 @@ test(savedActionsSmoke
       assert.deepEqual(await ordered(), [`Open ${fixtureTitle}`, "Open Fixture Pocket Pack", "Open Fixture Unknown Price"]);
       assert.equal(await categoryHigh.getAttribute("aria-pressed"), "true");
       assert.equal(await listings.count(), 3, "changing order keeps the selected brand");
+      const reset = page.getByRole("button", { name: "Clear all filters", exact: true });
+      const resetTarget = await reset.boundingBox();
+      assert.ok(resetTarget && resetTarget.height >= 44);
+      await reset.click();
+      await listings.nth(3).waitFor();
+      assert.equal(await categoryHigh.getAttribute("aria-pressed"), "true", "clearing filters keeps the price order");
 
       const brandUrl = origin + "/brand/" + encodeURIComponent(sellerName);
       await page.goto(brandUrl);

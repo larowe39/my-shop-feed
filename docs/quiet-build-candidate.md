@@ -597,3 +597,6 @@ types stay ranked as before. Clearing search restores Relevance.
 Category and brand listing grids offer the same price orders as Search.
 Default preserves the original order, and category brand/query filtering
 stays applied while changing order. Catalog outages still offer Retry.
+
+Empty-grid actions and category filter reset have 44-point tap targets.
+Clearing a category’s filters does not change its selected price order.

@@ -263,12 +263,18 @@ const styles = StyleSheet.create({
   },
   emptyActionButton: {
     marginTop: 8,
+    minHeight: 44,
+    minWidth: 44,
+    maxWidth: "100%",
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: "#111",
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 8,
   },
   emptyActionButtonText: {
+    textAlign: "center",
     color: "#fff",
     fontSize: 13,
     fontWeight: "700",
