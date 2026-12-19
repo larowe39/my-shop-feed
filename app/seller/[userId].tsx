@@ -87,6 +87,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     : [];
   const listingQuery = normalizeSearchQuery(listingFilter);
   const listingFocusPrefix = useId();
+  const followersFocusId = `${listingFocusPrefix}-followers`;
+  const followingFocusId = `${listingFocusPrefix}-following`;
   // The seller screen reloads on return. Only restore focus to a listing that
   // actually renders again after the visibility checks and catalog load.
   const rememberListingFocus = useListingReturnFocus(
@@ -334,7 +336,9 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             ]}
             accessibilityRole="button"
             accessibilityLabel={followerCount === null ? "View followers" : `View ${followerCount} followers`}
-            onPress={() => {
+            nativeID={followersFocusId}
+            onPress={(event) => {
+              rememberListingFocus(event.target, followersFocusId);
               router.push({
                 pathname: "/seller-follows",
                 params: { userId: sellerId, type: "followers" },
@@ -355,7 +359,9 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             ]}
             accessibilityRole="button"
             accessibilityLabel={followingCount === null ? "View following" : `View ${followingCount} following`}
-            onPress={() => {
+            nativeID={followingFocusId}
+            onPress={(event) => {
+              rememberListingFocus(event.target, followingFocusId);
               router.push({
                 pathname: "/seller-follows",
                 params: { userId: sellerId, type: "following" },

@@ -1117,8 +1117,15 @@ test(followingRecoverySmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
       state.followingSeller = true;
-      const directory = `${origin}/seller-follows?userId=${sellerId}&type=following`;
-      await page.goto(directory);
+      const seller = `${origin}/seller/${sellerId}`;
+      const directoryType = (type) => (url) => url.pathname === "/seller-follows" &&
+        url.searchParams.get("userId") === sellerId && url.searchParams.get("type") === type;
+      await page.goto(seller);
+      const followingCount = page.getByRole("button", { name: "View 0 following", exact: true });
+      const followingCountId = await followingCount.getAttribute("id");
+      assert.ok(followingCountId);
+      await followingCount.press("Enter");
+      await page.waitForURL(directoryType("following"));
       const following = page.getByRole("tab", { name: "Following (0)", exact: true });
       await following.waitFor();
       assert.equal(await following.getAttribute("aria-selected"), "true");
@@ -1148,9 +1155,23 @@ test(followingRecoverySmoke
       await row.press("Enter");
       await page.waitForURL((url) => url.pathname.startsWith("/seller/") && url.pathname !== `/seller/${sellerId}`);
       await page.getByRole("button", { name: "Back from seller", exact: true }).click();
-      await page.waitForURL(directory);
+      await page.waitForURL(directoryType("following"));
       await page.waitForFunction((target) => document.activeElement?.id === target, id);
       assert.equal(await followers.getAttribute("aria-selected"), "true");
+      const backFromDirectory = page.getByRole("button", { name: "Back from followers", exact: true });
+      await backFromDirectory.press("Enter");
+      await page.waitForURL(seller);
+      await page.waitForFunction((target) => document.activeElement?.id === target, followingCountId);
+      const followerCount = page.getByRole("button", { name: "View 1 followers", exact: true });
+      const followerCountId = await followerCount.getAttribute("id");
+      assert.ok(followerCountId);
+      await followerCount.press("Enter");
+      await page.waitForURL(directoryType("followers"));
+      await followers.waitFor();
+      assert.equal(await followers.getAttribute("aria-selected"), "true");
+      await backFromDirectory.press("Enter");
+      await page.waitForURL(seller);
+      await page.waitForFunction((target) => document.activeElement?.id === target, followerCountId);
       assert.deepEqual(failures, []);
       return;
     }
