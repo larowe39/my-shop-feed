@@ -161,9 +161,13 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await page.waitForURL(editUrl);
     assert.equal(await fields.title.inputValue(), "Unsaved change for the Back check");
     assert.equal(await refreshWouldWarn(), true);
-    await back.click();
-    await page.getByRole("heading", { name: "Discard unsaved changes?", exact: true }).waitFor();
-    await page.getByRole("button", { name: "Keep editing", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Discard unsaved changes?", exact: true });
+    await back.press("Enter");
+    await dialog.waitFor();
+    await page.waitForFunction(() => document.activeElement?.textContent === "Keep editing");
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    await page.waitForFunction(() => document.activeElement?.textContent === "← Back");
     assert.equal(await fields.title.inputValue(), "Unsaved change for the Back check");
     assert.equal(page.url(), editUrl);
     await browserBack();

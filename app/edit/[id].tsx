@@ -1,6 +1,6 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
-import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
@@ -66,6 +66,12 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   const [photoSaving, setPhotoSaving] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [approvedWebExit, setApprovedWebExit] = useState(false);
+  const discardHeadingId = useId();
+  const discardBodyId = useId();
+  const backControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const keepEditingControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const beforeDiscardFocus = useRef<HTMLElement | null>(null);
+  const restoreDiscardFocus = useRef(false);
   const pendingWebExit = useRef<(() => void) | null>(null);
   const conflicts = conflictSnapshot ? fields.filter(({ name }) =>
     edits[name] !== undefined && conflictSnapshot[name] !== current[name] && edits[name] !== current[name]) : [];
@@ -143,6 +149,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   };
 
   const promptToDiscard = useCallback(() => {
+    if (Platform.OS === "web") {
+      const active = document.activeElement;
+      beforeDiscardFocus.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    }
     Keyboard.dismiss();
     setConfirmLeave(true);
   }, []);
@@ -186,7 +196,23 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
 
   const keepEditing = () => {
     pendingWebExit.current = null;
+    restoreDiscardFocus.current = true;
     setConfirmLeave(false);
+  };
+
+  const afterDiscardPrompt = () => {
+    if (!restoreDiscardFocus.current) return;
+    restoreDiscardFocus.current = false;
+    const previous = beforeDiscardFocus.current;
+    beforeDiscardFocus.current = null;
+    if (Platform.OS !== "web") return;
+    // Wait until the web modal's own focus trap is removed.
+    requestAnimationFrame(() => {
+      if (!mounted.current || (document.activeElement !== document.body &&
+          document.activeElement?.closest('[role="dialog"]') === null)) return;
+      const target: unknown = previous?.isConnected ? previous : backControl.current;
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    });
   };
 
   const leaveAfterApproval = () => {
@@ -205,16 +231,23 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Pressable accessibilityRole="button" onPress={requestBack} disabled={saving || photoSaving} style={styles.topBack}>
+      <Pressable ref={backControl} accessibilityRole="button" onPress={requestBack} disabled={saving || photoSaving} style={styles.topBack}>
         <Text style={styles.topBackText}>← Back</Text>
       </Pressable>
-      <Modal visible={confirmLeave} transparent onRequestClose={keepEditing}>
+      <Modal visible={confirmLeave} transparent onRequestClose={keepEditing} onDismiss={afterDiscardPrompt}
+        onShow={() => {
+          if (Platform.OS === "web") requestAnimationFrame(() => {
+            const target: unknown = keepEditingControl.current;
+            if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+          });
+        }}
+        {...(Platform.OS === "web" ? { "aria-labelledby": discardHeadingId, "aria-describedby": discardBodyId } : {})}>
         <View style={styles.leaveOverlay}>
           <View accessibilityViewIsModal style={styles.leaveCard}>
-            <Text accessibilityRole="header" style={styles.leaveTitle}>Discard unsaved changes?</Text>
-            <Text style={styles.leaveBody}>Leaving now won’t change the listing. Your unsaved edits will be lost.</Text>
+            <Text nativeID={discardHeadingId} accessibilityRole="header" style={styles.leaveTitle}>Discard unsaved changes?</Text>
+            <Text nativeID={discardBodyId} style={styles.leaveBody}>Leaving now won’t change the listing. Your unsaved edits will be lost.</Text>
             <View style={styles.leaveActions}>
-              <Pressable accessibilityRole="button" style={styles.keepEditing}
+              <Pressable ref={keepEditingControl} accessibilityRole="button" style={styles.keepEditing}
                 onPress={keepEditing}>
                 <Text style={styles.keepEditingText}>Keep editing</Text>
               </Pressable>
@@ -373,7 +406,7 @@ function EditListingRoute({ listingId, viewerId, authLoading }: {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
-  topBack: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
+  topBack: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 8 },
   topBackText: { fontSize: 16, fontWeight: "600" },
 
   leaveOverlay: {
