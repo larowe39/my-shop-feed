@@ -383,3 +383,9 @@ other smoke flags, keeps the optional Chromium path, and stops on the
 first failure. The “mockPrivatePhoto” run still intercepts the staging
 hostname entirely in the fixture. None of these checks is a physical
 iPhone test.
+
+A signed-out visitor who opens Recently Viewed can sign in and return to
+that screen instead of hunting through Profile afterward. The return route
+does not enable history or carry history between accounts. The
+`viewingHistory` pilot suite verifies that history remains off afterward
+and that opt-in, persistence, blocking, and clearing still work.

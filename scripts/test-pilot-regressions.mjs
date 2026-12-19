@@ -29,13 +29,24 @@ test("clears inherited hosted keys and smoke flags but keeps the browser overrid
 
 test("stops the requested group on the first failure", () => {
   const calls = [];
+  const errors = [];
+  const reporter = { log() {}, error(message) { errors.push(message); } };
   const status = runPilotChecks(["--group", "media"], (command, args, options) => {
     calls.push({ command, args, options });
     return { status: 7 };
-  });
+  }, reporter);
   assert.equal(status, 7);
+  assert.deepEqual(errors, ["Pilot check failed: coveredPhoto"]);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].command, process.execPath);
   assert.deepEqual(calls[0].args, ["--test", "scripts/test-iphone-beta-web.mjs"]);
   assert.equal(calls[0].options.env.PENCHANT_SMOKE_MODERATED_PHOTO, "1");
+});
+
+test("a dry plan performs no processes or environment actions", () => {
+  const messages = [];
+  const reporter = { log(message) { messages.push(message); }, error() { assert.fail("unexpected plan error"); } };
+  const status = runPilotChecks(["--suite", "viewingHistory", "--plan"], () => assert.fail("plan must not run"), reporter);
+  assert.equal(status, 0);
+  assert.deepEqual(messages, ["Would run viewingHistory (isolated browser fixture)"]);
 });

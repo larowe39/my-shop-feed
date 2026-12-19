@@ -13,6 +13,8 @@ const suites = Object.freeze({
   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },
+  viewingHistory: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1" },
+  viewingHistoryOnboarding: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   feedImpressions: { PENCHANT_SMOKE_FEED_IMPRESSIONS: "1" },
   coveredPhoto: { PENCHANT_SMOKE_MODERATED_PHOTO: "1" },
   photoRetry: { PENCHANT_SMOKE_FEED_PHOTO_RETRY: "1" },
@@ -21,7 +23,7 @@ const suites = Object.freeze({
 
 const groups = Object.freeze({
   quick: ["core"],
-  recovery: ["studio", "onboardingResume", "setupRetry", "onboardingRetry", "catalogRace", "emptyFeed", "savedRetry", "sellerEdit", "signOutRetry"],
+  recovery: ["studio", "onboardingResume", "setupRetry", "onboardingRetry", "catalogRace", "emptyFeed", "savedRetry", "sellerEdit", "signOutRetry", "viewingHistory"],
   media: ["coveredPhoto", "photoRetry", "mockPrivatePhoto"],
   discovery: ["emptyFeed", "catalogRace", "feedImpressions"],
   all: Object.keys(suites),
@@ -66,28 +68,31 @@ export function environmentForCheck(base, name) {
   };
 }
 
-export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync) {
+export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, reporter = console) {
   let selection;
   try {
     selection = selectChecks(argv);
   } catch (error) {
-    console.error(error.message);
+    reporter.error(error.message);
     return 2;
   }
   if (selection.list) {
-    for (const [group, names] of Object.entries(groups)) console.log(`${group}: ${names.join(", ")}`);
+    for (const [group, names] of Object.entries(groups)) reporter.log(`${group}: ${names.join(", ")}`);
     return 0;
   }
   for (const name of selection.names) {
-    console.log(`${selection.plan ? "Would run" : "Running"} ${name} (isolated browser fixture)`);
+    reporter.log(`${selection.plan ? "Would run" : "Running"} ${name} (isolated browser fixture)`);
     if (selection.plan) continue;
     const result = run(process.execPath, ["--test", profileName], {
       cwd: workspace, env: environmentForCheck(process.env, name), stdio: "inherit",
     });
     if (result.error || result.status !== 0) {
-      console.error(`Pilot check failed: ${name}`);
+      reporter.error(`Pilot check failed: ${name}`);
       return result.status || 1;
     }
+  }
+  if (!selection.plan) {
+    reporter.log(`Passed ${selection.names.length} isolated browser ${selection.names.length === 1 ? "check" : "checks"}.`);
   }
   return 0;
 }

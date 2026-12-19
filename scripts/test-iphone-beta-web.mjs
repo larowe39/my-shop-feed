@@ -152,14 +152,16 @@ test(savedActionsSmoke
   ? "setup status can recover from both eligibility and progress read errors"
   : onboardingResumeSmoke
   ? "required onboarding restores saved choices after reopening and returns to Upload"
+  : recentlyViewedSmoke
+  ? guestOnboardingReturnSmoke
+    ? "history sign-in survives onboarding and remains opt-in"
+    : "history sign-in returns to the private, opt-in browsing history"
   : guestOnboardingReturnSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
   : searchRecoverySmoke
   ? "Search explains a catalog outage and retries without losing the query"
-  : recentlyViewedSmoke
-  ? "optional local browsing history stays private, respects blocks, and can be cleared"
   : savedEmptySmoke
   ? "an empty Saved collection takes a buyer back to the Feed without writing anything"
   : brandEncodingSmoke
@@ -401,12 +403,29 @@ test(savedActionsSmoke
       return;
     }
     if (recentlyViewedSmoke) {
-      await page.goto(origin + "/profile");
-      await visibleText("Sign In").click();
+      await page.goto(origin + "/recently-viewed");
+      await visibleText("Sign in to use Recently Viewed.").waitFor();
+      await page.getByRole("button", { name: "Sign In", exact: true }).click();
+      await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("history") === "1");
+      await visibleText("After signing in, you’ll return to Recently Viewed.").waitFor();
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await page.waitForURL(origin + "/");
+      if (guestOnboardingReturnSmoke) {
+        await page.waitForURL((url) => url.pathname === "/onboarding" && url.searchParams.get("history") === "1");
+        await visibleText("What are you into?").waitFor();
+        for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+        await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+        await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+        await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      }
+      await page.waitForURL(origin + "/recently-viewed");
+      if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
+      await page.getByRole("button", { name: "Turn on history", exact: true }).waitFor();
+      assert.equal(await page.getByRole("button", { name: "Turn off and clear", exact: true }).count(), 0);
+      await page.goto(origin);
       const viewItem = async (title, id) => {
         await page.getByRole("button", { name: `View details for ${title}`, exact: true }).click();
         await page.waitForURL(origin + "/" + id);

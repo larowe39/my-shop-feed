@@ -64,3 +64,7 @@ From Upload Product while signed out, choose Sign In. With the disposable
 staging seller, confirm you return to a blank Upload Product form (after
 onboarding if prompted). Nothing should publish unless you explicitly
 submit a valid draft.
+
+If you test the signed-out Recently Viewed entry point, use the fixture
+account and confirm sign-in returns to Recently Viewed. History should be
+off until you intentionally turn it on.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { authReturnTarget, authReturnTargetForRoute, sellerSignInHref, uploadSignInHref, authOnboardingHref, afterAuthReturnHref } from "../lib/authReturn.ts";
+import { authReturnTarget, authReturnTargetForRoute, sellerSignInHref, uploadSignInHref, historySignInHref, authOnboardingHref, afterAuthReturnHref } from "../lib/authReturn.ts";
 
 const id = "96e697df-b35a-4521-8e88-b443335f4e20";
 const target = { kind: "seller", id };
@@ -44,4 +44,16 @@ test("the Studio return is a single allowed destination through sign-in and onbo
     assert.equal(authReturnTarget({ upload: value }), null);
   }
   assert.equal(authReturnTarget({ upload: "1", seller: id }), null);
+});
+
+test("history has a fixed return destination and cannot carry an arbitrary path", () => {
+  const history = { kind: "history" };
+  assert.deepEqual(historySignInHref, { pathname: "/sign-in", params: { history: "1" } });
+  assert.deepEqual(authReturnTargetForRoute(["recently-viewed"], {}), history);
+  assert.deepEqual(authOnboardingHref(history), { pathname: "/onboarding", params: { history: "1" } });
+  assert.deepEqual(authReturnTargetForRoute(["onboarding"], { history: "1" }), history);
+  assert.equal(afterAuthReturnHref(history), "/recently-viewed");
+  assert.equal(authReturnTarget({ history: ["1"] }), null);
+  assert.equal(authReturnTarget({ history: "/external" }), null);
+  assert.equal(authReturnTarget({ history: "1", upload: "1" }), null);
 });

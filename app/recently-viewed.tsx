@@ -9,6 +9,7 @@ import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 import { recentlyViewed } from "../lib/recentlyViewed";
+import { historySignInHref } from "../lib/authReturn";
 import type { RecentlyViewed } from "../lib/recentlyViewedStore";
 
 type Snapshot = { viewerId: string; history?: RecentlyViewed; error?: boolean };
@@ -78,7 +79,14 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
         <Text style={styles.hint}>Optional browsing history for this account, stored only on this device.</Text>
         {localError && <Text accessibilityRole="alert" style={styles.error}>Couldn’t change history on this device. Try again.</Text>}
         {authLoading || (viewerId && !current) ? <ActivityIndicator color="#111" />
-          : !viewerId ? <Text style={styles.hint}>Sign in to use Recently Viewed.</Text>
+          : !viewerId ? (
+            <>
+              <Text style={styles.hint}>Sign in to use Recently Viewed.</Text>
+              <Pressable accessibilityRole="button" onPress={() => router.push(historySignInHref)} style={styles.button}>
+                <Text style={styles.action}>Sign In</Text>
+              </Pressable>
+            </>
+          )
           : current?.error ? (
             <>
               <Text accessibilityRole="alert" style={styles.error}>Couldn’t read history on this device.</Text>
