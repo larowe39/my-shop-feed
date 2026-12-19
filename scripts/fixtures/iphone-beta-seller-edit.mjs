@@ -26,6 +26,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
   let partialEdit = false;
   let partialWrites = 0;
   let simultaneousEdit = false;
+  let conflictingAttempts = 0;
   const serverTitle = "Seller title saved elsewhere";
   const unsentTitle = "My competing title edit";
   const unsentBrand = "My independent brand edit";
@@ -65,7 +66,9 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     if (simultaneousEdit) {
       assert.deepEqual(request.postDataJSON(), { title: unsentTitle, brand: unsentBrand });
       assert.equal(url.searchParams.get("title"), "eq." + nextTitle, "the touched field is checked atomically");
+      conflictingAttempts++;
       current = { ...current, title: serverTitle };
+      catalogUnavailable = true; // The immediate conflict refresh is temporarily unavailable.
       return route.fulfill({ status: 200, json: null });
     }
     if (partialEdit) {
@@ -313,7 +316,18 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     simultaneousEdit = true;
     await saveAndWait(200);
     await visible("This listing changed before your save. Your edits are still here.").waitFor();
+    await visible("Couldn’t refresh this listing. Your unsaved changes are still here.").waitFor();
+    assert.equal(conflictingAttempts, 1);
+    assert.equal(await saveButton.isDisabled(), true);
+    assert.equal(await fields.title.inputValue(), unsentTitle);
+    assert.equal(await fields.brand.inputValue(), unsentBrand);
+    assert.equal(await visible(`Latest Title: ${serverTitle}`).count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Use latest values", exact: true }).count(), 0);
+    assert.equal(await page.getByRole("button", { name: "Keep my edits", exact: true }).count(), 0);
+    catalogUnavailable = false;
+    await page.getByRole("button", { name: "Retry listing refresh", exact: true }).click();
     await visible(`Latest Title: ${serverTitle}`).waitFor();
+    assert.equal(conflictingAttempts, 1, "Retry refresh cannot submit edits");
     assert.equal(await fields.title.inputValue(), unsentTitle);
     assert.equal(await saveButton.isDisabled(), true);
     await visible(`Your Title: ${unsentTitle}`).waitFor();
@@ -326,6 +340,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     assert.equal(await fields.brand.inputValue(), unsentBrand);
     assert.equal(await fields.title.evaluate((node) => node === document.activeElement), true);
     assert.equal(partialWrites, 1, "checking a conflicting edit must not write it");
+    assert.equal(conflictingAttempts, 1, "choosing the latest fields cannot submit edits");
     await fields.title.fill("Unsent edit on a removed listing");
     omitOwnedListing = true;
     await page.getByRole("button", { name: "Refresh listing", exact: true }).click();
