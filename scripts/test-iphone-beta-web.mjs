@@ -886,6 +886,7 @@ test(discoveryRankingSmoke
 
         await failNextRemoval();
         await page.getByRole("button", { name: "Clear history", exact: true }).click();
+        await page.getByRole("button", { name: "Confirm clear history", exact: true }).click();
         await page.getByRole("alert").filter({ hasText: "Couldn’t finish clearing history" }).waitFor();
         await row(fixtureTitle).waitFor({ state: "hidden" });
         await row(otherFixtureTitle).waitFor({ state: "hidden" });
@@ -955,8 +956,20 @@ test(discoveryRankingSmoke
       assert.equal(await back.evaluate((control) => control === document.activeElement), true);
       assert.equal(await page.evaluate((key) => localStorage.getItem(key), localHistoryKey), storedHistory);
       assert.equal(await row(fixtureTitle).count(), 0);
-      await page.getByRole("button", { name: "Clear history", exact: true }).click();
+      const clearHistory = page.getByRole("button", { name: "Clear history", exact: true });
+      const keepHistory = page.getByRole("button", { name: "Keep history", exact: true });
+      const confirmClear = page.getByRole("button", { name: "Confirm clear history", exact: true });
+      await clearHistory.press("Enter");
+      await page.getByRole("heading", { name: "Clear Recently Viewed?", exact: true }).waitFor();
+      assert.equal(await keepHistory.evaluate((control) => control === document.activeElement), true);
+      await keepHistory.press("Enter");
+      assert.equal(await clearHistory.evaluate((control) => control === document.activeElement), true);
+      assert.equal(await page.evaluate((key) => localStorage.getItem(key), localHistoryKey), storedHistory);
+      await row(otherFixtureTitle).waitFor();
+      await clearHistory.press("Enter");
+      await confirmClear.press("Enter");
       await visibleText("Nothing to show yet").waitFor();
+      assert.equal(await back.evaluate((control) => control === document.activeElement), true);
       await browseFeed.waitFor();
       await page.getByRole("button", { name: "Turn off and clear", exact: true }).click();
       await page.getByRole("button", { name: "Turn on history", exact: true }).waitFor();

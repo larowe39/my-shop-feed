@@ -1,8 +1,8 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useMemo, useRef, useState, type ComponentRef } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BrowseCatalogStatus } from "../components/BrowseCatalogStatus";
 import { ProductGrid } from "../components/ProductGrid";
 import { SellerListingStatus } from "../components/SellerListingStatus";
@@ -37,10 +37,22 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
   const [busy, setBusy] = useState(false);
   const [failedAction, setFailedAction] = useState<Exclude<HistoryAction, "retry">>();
   const [confirmation, setConfirmation] = useState<string>();
+  const [confirmClear, setConfirmClear] = useState(false);
   const mutation = useRef(false);
   const current = snapshot?.viewerId === viewerId ? snapshot : undefined;
   const history = current?.history;
   const backButton = useRef<ComponentRef<typeof Pressable>>(null);
+  const clearButton = useRef<ComponentRef<typeof Pressable>>(null);
+  const keepButton = useRef<ComponentRef<typeof Pressable>>(null);
+  const nextConfirmationFocus = useRef<"keep" | "clear" | "back" | null>(null);
+  useLayoutEffect(() => {
+    const target = nextConfirmationFocus.current;
+    nextConfirmationFocus.current = null;
+    if (Platform.OS !== "web" || !target) return;
+    const control: unknown = (target === "keep" ? keepButton : target === "clear" ? clearButton : backButton).current;
+    if (control instanceof HTMLElement && control.getClientRects().length &&
+        !control.closest('[aria-hidden="true"], [inert]')) control.focus();
+  }, [confirmClear]);
   const catalogRetry = useBrowseCatalogRetry({
     loading: productsLoading, failed: !!catalogError, refresh, primary: backButton,
     scope: JSON.stringify([viewerId, blocksStatus, history?.enabled, history?.ids]),
@@ -150,14 +162,41 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
             </>
           ) : (
             <>
-              <View style={styles.actions}>
-                <Pressable accessibilityRole="button" disabled={busy || !history.ids.length} onPress={() => void changeHistory("clear")} style={styles.button}>
-                  <Text style={styles.action}>Clear history</Text>
-                </Pressable>
-                <Pressable accessibilityRole="button" disabled={busy} onPress={() => void changeHistory("disable")} style={styles.button}>
-                  <Text style={styles.action}>Turn off and clear</Text>
-                </Pressable>
-              </View>
+              {confirmClear ? (
+                <View style={styles.confirmBox}>
+                  <Text accessibilityRole="header" style={styles.confirmTitle}>Clear Recently Viewed?</Text>
+                  <Text accessibilityLiveRegion="polite" style={styles.hint}>
+                    This removes your viewed listings on this device. New views will still be recorded.
+                  </Text>
+                  <View style={styles.actions}>
+                    <Pressable ref={keepButton} accessibilityRole="button" style={styles.button} onPress={() => {
+                      nextConfirmationFocus.current = "clear";
+                      setConfirmClear(false);
+                    }}>
+                      <Text style={styles.action}>Keep history</Text>
+                    </Pressable>
+                    <Pressable accessibilityRole="button" disabled={busy} style={styles.button} onPress={() => {
+                      nextConfirmationFocus.current = "back";
+                      setConfirmClear(false);
+                      void changeHistory("clear");
+                    }}>
+                      <Text style={styles.error}>Confirm clear history</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : (
+                <View style={styles.actions}>
+                  <Pressable ref={clearButton} accessibilityRole="button" disabled={busy || !history.ids.length} style={styles.button} onPress={() => {
+                    nextConfirmationFocus.current = "keep";
+                    setConfirmClear(true);
+                  }}>
+                    <Text style={styles.action}>Clear history</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" disabled={busy} onPress={() => void changeHistory("disable")} style={styles.button}>
+                    <Text style={styles.action}>Turn off and clear</Text>
+                  </Pressable>
+                </View>
+              )}
               <SellerListingStatus />
               {productsLoading || catalogError || catalogRetry.retrying
                 ? <BrowseCatalogStatus loading={productsLoading} retrying={catalogRetry.retrying} onRetry={catalogRetry.retry} />
@@ -182,6 +221,8 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: "800", color: "#111" },
   hint: { color: "#555", lineHeight: 21 },
   error: { color: "#a62222" },
+  confirmBox: { backgroundColor: "#f7f7f7", padding: 12, borderRadius: 8, gap: 6 },
+  confirmTitle: { fontSize: 16, fontWeight: "700", color: "#111" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   button: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8, alignSelf: "flex-start" },
   action: { fontWeight: "700", color: "#07599b" },
