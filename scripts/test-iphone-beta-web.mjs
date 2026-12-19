@@ -47,6 +47,7 @@ const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
+const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
 const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
@@ -149,6 +150,8 @@ test(savedActionsSmoke
   ? "a save finishing after sign-out never reloads the prior viewer’s reactions"
   : reportOwnershipSmoke
   ? "an unfinished report does not reopen or log an event after signing out in another tab"
+  : listingOwnershipSmoke
+  ? "a seller’s local listing draft is cleared across sign-out and sign-in"
   : searchPrivacySmoke
   ? "Search does not expose one account’s submitted terms after signing out"
   : storeRetrySmoke
@@ -527,6 +530,56 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (listingOwnershipSmoke) {
+      const signIn = async (authPage) => {
+        await authPage.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await authPage.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await authPage.getByRole("button", { name: "Sign in", exact: true }).click();
+        await authPage.waitForURL(origin + "/");
+      };
+      const writes = [];
+      page.on("request", (request) => {
+        const url = new URL(request.url());
+        if (url.origin === origin && request.method() === "POST" &&
+          (url.pathname === "/rest/v1/products" || url.pathname.startsWith("/storage/v1/object/product-images/"))) {
+          writes.push(url.pathname);
+        }
+      });
+      await page.goto(origin + "/upload");
+      await visibleText("Sign in before starting a listing draft.").waitFor();
+      const title = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
+      assert.equal(await title.count(), 0);
+      await page.getByRole("button", { name: "Sign In", exact: true }).click();
+      await signIn(page);
+      await page.goto(origin + "/upload");
+      await title.fill("Private seller draft fixture");
+      const [chooser] = await Promise.all([
+        page.waitForEvent("filechooser"), visibleText("Photo Library").click(),
+      ]);
+      await chooser.setFiles({ name: "listing.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+      await visibleText("Photo Ready").waitFor();
+
+      const authTab = await context.newPage();
+      try {
+        await authTab.goto(origin + "/profile");
+        await authTab.getByText(testerEmail, { exact: true }).waitFor();
+        await authTab.getByText("Sign Out", { exact: true }).click();
+        await visibleText("Sign in before starting a listing draft.").waitFor();
+        await title.waitFor({ state: "hidden" });
+        await authTab.getByText("Sign In", { exact: true }).click();
+        await signIn(authTab);
+        await title.waitFor();
+        assert.equal(await title.inputValue(), "");
+        await visibleText("Select a Product Photo").waitFor();
+        assert.deepEqual(writes, []);
+        assert.equal(state.signIns, 2);
+        assert.deepEqual(failures, []);
+      } finally {
+        await authTab.close();
+      }
+      return;
+    }
+
     if (reactionOwnershipSmoke) {
       await page.goto(origin + "/profile");
       await visibleText("Sign In").click();

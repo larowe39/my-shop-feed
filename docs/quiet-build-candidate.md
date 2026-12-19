@@ -189,3 +189,14 @@ remains available to discard or explicitly unlock for another attempt.
 This is a duplicate-prevention prompt, not proof the server saved or did
 not save the listing. The isolated seller fixture verifies no second insert
 occurs through repeat taps, viewing listings, or unlocking alone.
+
+## Listing drafts belong to the signed-in seller
+
+The listing form opens only after sign-in. Signing out clears this device’s
+unsaved listing text and selected photo instead of letting the next account
+inherit a draft. The two-tab browser check signs out and back in while a
+draft is still on screen and verifies there were no uploads or writes.
+
+```sh
+PENCHANT_SMOKE_LISTING_OWNERSHIP=1 npm run beta:smoke:web
+```

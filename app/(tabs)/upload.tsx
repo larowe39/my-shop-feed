@@ -42,6 +42,34 @@ const POPULAR_BRANDS = [
 
 export default function UploadScreen() {
   const router = useRouter();
+  const { session, loading } = useAuth();
+  if (loading || !session) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.contentContainer}>
+          <View style={styles.header}>
+            <Text style={styles.eyebrow}>PENCHANT STUDIO</Text>
+            <Text accessibilityRole="header" style={styles.title}>Upload Product</Text>
+            <Text style={styles.subtitle}>
+              {loading ? "Checking your sign-in…" : "Sign in before starting a listing draft."}
+            </Text>
+          </View>
+          {loading ? <ActivityIndicator /> : (
+            <TouchableOpacity accessibilityRole="button" style={styles.submitButton} onPress={() => router.push("/sign-in")}>
+              <Text style={styles.submitButtonText}>Sign In</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </SafeAreaView>
+    );
+  }
+  // Listing text, a local photo, and a pending upload belong to this viewer.
+  // A sign-out must never leave that draft on the next account’s screen.
+  return <SignedInUpload key={session.user.id} />;
+}
+
+function SignedInUpload() {
+  const router = useRouter();
   const { session } = useAuth();
   const { refresh } = useProducts();
 
