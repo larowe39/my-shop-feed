@@ -168,7 +168,7 @@ export function ProductFeedCard({
     }
   };
 
-  const domainLabel = storeLink?.hostname.replace(/^www\./, "") ?? "";
+  const domainLabel = storeLink?.host ?? "";
 
   return (
     <View style={styles.card} testID={`feed-listing-${product.id}`}>
@@ -302,16 +302,6 @@ export function ProductFeedCard({
             />
           </Pressable>
 
-          {storeLink && (
-            <Pressable
-              style={styles.actionBtn}
-              accessibilityRole="button"
-              accessibilityLabel="Open product website"
-              onPress={handleOpenLink}
-            >
-              <Ionicons name="open-outline" size={22} color="#111111" />
-            </Pressable>
-          )}
         </View>
 
         {storeLink && (
@@ -321,7 +311,10 @@ export function ProductFeedCard({
             accessibilityRole="button"
             accessibilityLabel={`Shop on ${domainLabel}`}
           >
-            <Text style={styles.shopPillText}>Shop now</Text>
+            <View style={styles.shopCopy}>
+              <Text style={styles.shopPillText}>Shop now</Text>
+              <Text style={styles.shopDestination} numberOfLines={1}>{domainLabel}</Text>
+            </View>
             <Ionicons name="arrow-forward" size={12} color="#111111" />
           </Pressable>
         )}
@@ -368,19 +361,6 @@ export function ProductFeedCard({
           </View>
         </Pressable>
 
-        {storeLink && (
-          <Pressable
-            style={styles.externalLinkButton}
-            onPress={handleOpenLink}
-            accessibilityRole="link"
-            accessibilityLabel={`View on ${domainLabel}`}
-          >
-            <Text style={styles.externalLinkText}>
-              View on {domainLabel}
-            </Text>
-            <Ionicons name="arrow-forward-outline" size={13} color="#555555" />
-          </Pressable>
-        )}
       </View>
       {canReport && showReport && (
         <ReportProductModal visible productId={product.id} onClose={closeReport} />
@@ -511,6 +491,7 @@ const styles = StyleSheet.create({
   },
   shopPill: {
     minHeight: 44,
+    minWidth: 44,
     maxWidth: "100%",
     justifyContent: "center",
     flexDirection: "row",
@@ -523,8 +504,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#e4e4e7",
   },
+  shopCopy: { flexShrink: 1, minWidth: 0 },
+  shopDestination: { color: "#52525b", fontSize: 11 },
   shopPillText: {
-    flexShrink: 1,
     fontSize: 12,
     fontWeight: "600",
     color: "#111111",
@@ -573,22 +555,5 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: "#a1a1aa",
     textTransform: "capitalize",
-  },
-  externalLinkButton: {
-    minHeight: 44,
-    maxWidth: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    alignSelf: "flex-start",
-    marginTop: 2,
-    paddingVertical: 2,
-  },
-  externalLinkText: {
-    flexShrink: 1,
-    fontSize: 12.5,
-    fontWeight: "500",
-    color: "#52525b",
-    textDecorationLine: "underline",
   },
 });

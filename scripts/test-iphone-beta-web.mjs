@@ -2626,7 +2626,12 @@ test(discoveryRankingSmoke
       };
       await page.goto(origin);
       const card = page.getByTestId(`feed-listing-${productId}`);
-      await tryAgain(card.getByRole("button", { name: "Open product website", exact: true }));
+      const expectedHost = new URL(origin).host;
+      const feedStore = card.getByRole("button", { name: `Shop on ${expectedHost}`, exact: true });
+      await feedStore.getByText(expectedHost, { exact: true }).waitFor();
+      assert.equal(await card.getByRole("button", { name: /^(Shop on|Open product website)/ }).count(), 1);
+      assert.equal(await card.getByRole("link", { name: /^View on / }).count(), 0);
+      await tryAgain(feedStore);
       const listingUrl = origin + "/" + productId;
       await page.goto(listingUrl);
       const store = page.getByRole("button", { name: "Open Link", exact: true });
@@ -3467,11 +3472,10 @@ test(discoveryRankingSmoke
       const feedActions = [
         ["Feed Like", page.getByRole("button", { name: "Like product", exact: true }).first()],
         ["Feed Save", page.getByRole("button", { name: /^(Save product|Remove from saved)$/ }).first()],
-        ["Feed website", page.getByRole("button", { name: "Open product website", exact: true }).first()],
         ["Shop now", page.getByRole("button", { name: /^Shop on / }).first()],
         ["Listing options", page.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true })],
       ];
-      await feedActions[3][1].getByText("Shop now", { exact: true }).evaluate((label) => { label.style.fontSize = "24px"; });
+      await feedActions[2][1].getByText("Shop now", { exact: true }).evaluate((label) => { label.style.fontSize = "24px"; });
       for (const [label, button] of feedActions) {
         await button.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
         const box = await button.boundingBox();
