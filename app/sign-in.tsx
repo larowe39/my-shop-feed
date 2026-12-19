@@ -12,12 +12,12 @@ import {
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../hooks/AuthContext";
-import { afterListingSignInHref, listingSignInReturnId } from "../lib/listingSignInReturn";
+import { afterAuthReturnHref, authReturnTarget } from "../lib/authReturn";
 
 export default function SignInScreen() {
   const router = useRouter();
-  const { listing } = useLocalSearchParams<{ listing?: string | string[] }>();
-  const returnListingId = listingSignInReturnId(listing);
+  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[] }>();
+  const target = authReturnTarget(params);
   const { signInWithEmail, signUpWithEmail } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -41,7 +41,7 @@ export default function SignInScreen() {
         await signInWithEmail(e, password);
         // Onboarding still runs at the root. Returning to the listing never
         // performs the like or save that led here.
-        router.replace(afterListingSignInHref(returnListingId));
+        router.replace(afterAuthReturnHref(target));
         return;
       }
 
@@ -59,7 +59,7 @@ export default function SignInScreen() {
         return;
       }
 
-      router.replace(afterListingSignInHref(returnListingId));
+      router.replace(afterAuthReturnHref(target));
     } catch {
       setAuthError(mode === "signin"
         ? "Couldn’t sign in. Check your email and password, then try again."
@@ -75,7 +75,10 @@ export default function SignInScreen() {
         <Text style={styles.title}>
           {mode === "signin" ? "Sign in" : "Create account"}
         </Text>
-        {returnListingId && <Text style={styles.hint}>After signing in, you’ll return to this listing.</Text>}
+        {target && <Text style={styles.hint}>
+          {target.kind === "listing" ? "After signing in, you’ll return to this listing."
+            : "After signing in, you’ll return to this seller."}
+        </Text>}
         {authError && <Text accessibilityRole="alert" style={styles.error}>{authError}</Text>}
 
         <TextInput

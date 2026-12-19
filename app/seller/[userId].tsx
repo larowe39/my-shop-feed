@@ -17,6 +17,7 @@ import { ProductGrid } from "../../components/ProductGrid";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { useAuth } from "../../hooks/AuthContext";
+import { sellerSignInHref } from "../../lib/authReturn";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { supabase } from "../../lib/supabase";
@@ -173,14 +174,7 @@ export default function SellerProfileScreen() {
 
   const onToggleFollow = async () => {
     if (!user) {
-      Alert.alert(
-        "Sign in required",
-        "Please sign in to follow sellers.",
-        [
-          { text: "Cancel", style: "cancel" },
-          { text: "Sign In", onPress: () => router.push("/sign-in") },
-        ]
-      );
+      router.push(sellerSignInHref(sellerId));
       return;
     }
     if (!sellerId || user.id === sellerId || followPending) return;

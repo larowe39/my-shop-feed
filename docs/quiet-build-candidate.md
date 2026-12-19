@@ -49,3 +49,12 @@ PENCHANT_SMOKE_LISTING_RECOVERY=1 npm run beta:smoke:web
 
 These runs and an iOS bundle export are not a real iPhone test. This
 candidate does not deploy anything or turn on hosted private-photo preview.
+
+If a guest taps Follow, signing in or finishing onboarding returns them to
+the seller page. It never follows the seller automatically. The destination
+is a validated seller ID and is still subject to normal listing visibility.
+
+```sh
+PENCHANT_SMOKE_SELLER_RETURN=1 npm run beta:smoke:web
+PENCHANT_SMOKE_SELLER_RETURN=1 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
+```

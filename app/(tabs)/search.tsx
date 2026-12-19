@@ -7,7 +7,6 @@ import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Pressable,
   SafeAreaView,
@@ -19,6 +18,7 @@ import {
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
 import { type Product, type SellerProfile, useProducts } from "../../hooks/ProductsContext";
+import { sellerSignInHref } from "../../lib/authReturn";
 import { trackEvent } from "../../lib/analytics";
 import { loadRecentSearches, removeRecentSearch, saveRecentSearch, clearRecentSearches } from "../../lib/recentSearches";
 import { normalizeSearchQuery, rankSearchProducts, rankSearchSellers } from "../../lib/searchRanking";
@@ -221,7 +221,7 @@ export default function SearchScreen() {
           disabled={isFollowPending(seller.user_id)}
           onPress={async () => {
             const result = await toggleFollow(seller.user_id);
-            if (result === "auth_required") Alert.alert("Sign in required", "Please sign in to follow sellers.", [{ text: "Cancel", style: "cancel" }, { text: "Sign In", onPress: () => router.push("/sign-in") }]);
+            if (result === "auth_required") router.push(sellerSignInHref(seller.user_id));
           }}
         >
           <Text style={[styles.followText, following && styles.followingText]}>{following ? "Following" : "Follow"}</Text>
