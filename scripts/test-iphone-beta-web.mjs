@@ -71,6 +71,7 @@ const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
+const gridImpressionSmoke = process.env.PENCHANT_SMOKE_GRID_IMPRESSIONS === "1";
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
@@ -223,6 +224,8 @@ test(savedActionsSmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
   : feedImpressionSmoke
   ? "Feed records a listing impression only after that listing is in view"
+  : gridImpressionSmoke
+  ? "Search records a discovery impression only in the foreground and only once"
   : listingPhotoRetrySmoke
   ? "listing details retry only the failed public photo and stop after two attempts"
   : photoRetrySmoke
@@ -1452,6 +1455,49 @@ test(savedActionsSmoke
       await page.goto(origin);
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
       assert.equal(await empty.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (gridImpressionSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+
+      const isGridImpression = (request) => {
+        if (request.method() !== "POST" || new URL(request.url()).pathname !== "/rest/v1/user_events") return false;
+        const event = request.postDataJSON();
+        return event.event_type === "product_impression" && event.product_id === productId &&
+          event.metadata?.source === "search_discover";
+      };
+      const impressions = [];
+      page.on("request", (request) => {
+        if (isGridImpression(request)) impressions.push(request.postDataJSON());
+      });
+      await page.addInitScript(() => {
+        Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+      });
+      const setVisibility = (value) => page.evaluate((visibility) => {
+        Object.defineProperty(document, "visibilityState", { configurable: true, value: visibility });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, value);
+      await page.goto(origin + "/search");
+      const tile = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await tile.scrollIntoViewIfNeeded();
+      // Give any inappropriate background timer longer than the viewability threshold.
+      await page.waitForTimeout(550);
+      assert.equal(impressions.length, 0, "a hidden tab cannot count an in-view Search tile");
+      const [visibleImpression] = await Promise.all([
+        page.waitForResponse((response) => isGridImpression(response.request())),
+        setVisibility("visible"),
+      ]);
+      assert.equal(visibleImpression.status(), 201);
+      await setVisibility("hidden");
+      await setVisibility("visible");
+      await page.waitForTimeout(550);
+      assert.equal(impressions.length, 1, "foregrounding the same tile again must not count twice");
       assert.deepEqual(failures, []);
       return;
     }

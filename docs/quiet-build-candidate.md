@@ -569,3 +569,7 @@ Covered Search, Browse, and Saved grid tiles also keep View anyway and
 Open listing as separate actions. Search smoke confirms both are reachable
 by keyboard and disclosure does not navigate to the listing. The reveal
 button keeps a 44-point tap target, including on narrow screens.
+
+The loopback `gridImpressions` suite confirms an in-view Search tile does
+not record an impression while the tab is hidden and records it once
+when visible again. Native grid measurement is unchanged.
