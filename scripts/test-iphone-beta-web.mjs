@@ -40,6 +40,7 @@ const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_R
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
+const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
@@ -114,6 +115,8 @@ test(savedActionsSmoke
   ? "Search explains a catalog outage and retries without losing the query"
   : savedEmptySmoke
   ? "an empty Saved collection takes a buyer back to the Feed without writing anything"
+  : searchPrivacySmoke
+  ? "Search does not expose one account’s submitted terms after signing out"
   : savedRecoverySmoke
   ? "Saved does not show a false empty collection after a catalog outage"
   : browseRecoverySmoke
@@ -334,6 +337,34 @@ test(savedActionsSmoke
       await page.waitForURL(origin + "/");
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
       assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (searchPrivacySmoke) {
+      const openSearch = async () => {
+        await page.getByRole("tab", { name: /Search$/ }).click();
+        await page.waitForURL(origin + "/search");
+      };
+      await page.goto(origin + "/profile");
+      await visibleText("Sign In").click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await openSearch();
+      const termInput = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await termInput.fill("Private sample search");
+      await termInput.press("Enter");
+      await page.getByRole("button", { name: "Clear search", exact: true }).click();
+      await visibleText("RECENT SEARCHES").waitFor();
+      await visibleText("private sample search").waitFor();
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      await visibleText("Sign Out").click();
+      await visibleText("You’re not signed in.").waitFor();
+      await openSearch();
+      assert.equal(await termInput.inputValue(), "");
+      assert.equal(await visibleText("RECENT SEARCHES").count(), 0);
+      assert.equal(await visibleText("private sample search").count(), 0);
       assert.deepEqual(failures, []);
       return;
     }

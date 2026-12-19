@@ -49,3 +49,15 @@ PENCHANT_SMOKE_LISTING_RECOVERY=1 npm run beta:smoke:web
 
 These runs and an iOS bundle export are not a real iPhone test. This
 candidate does not deploy anything or turn on hosted private-photo preview.
+
+## Recent searches on shared devices
+
+Search history belongs to the signed-in account. On mobile it stays in the
+device’s secure local store; on web it stays in memory for that browser tab.
+Guest searches do not appear in recent searches. The old shared history key
+is not read or assigned to an account.
+
+```sh
+node --test scripts/test-recent-search-store.mjs
+PENCHANT_SMOKE_SEARCH_PRIVACY=1 npm run beta:smoke:web
+```

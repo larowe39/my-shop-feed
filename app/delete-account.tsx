@@ -3,6 +3,7 @@ import React, { useRef, useState } from "react";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import { accountDeletionEnabled, isAccountDeletionConfirmed, isAccountDeletionSuccess } from "../lib/accountDeletion";
+import { recentSearchesStore } from "../lib/recentSearches";
 import { supabase } from "../lib/supabase";
 
 type Phase = "confirm" | "unconfirmed" | "deleted" | "cleanup_failed";
@@ -70,6 +71,7 @@ export default function DeleteAccountScreen() {
         return;
       }
 
+      await recentSearchesStore.clear(user.id);
       await clearLocalSession();
     } finally {
       inFlight.current = false;

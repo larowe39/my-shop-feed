@@ -20,7 +20,7 @@ import {
 import { CATEGORIES } from "../../constants/categories";
 import { type Product, type SellerProfile, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
-import { loadRecentSearches, removeRecentSearch, saveRecentSearch, clearRecentSearches } from "../../lib/recentSearches";
+import { recentSearchesStore } from "../../lib/recentSearches";
 import { normalizeSearchQuery, rankSearchProducts, rankSearchSellers } from "../../lib/searchRanking";
 import { rankForYouFeed } from "../../lib/feedRanking";
 import { hasUsableTasteAffinities, rankForYouFeedV2 } from "../../lib/forYouV2";
@@ -44,6 +44,13 @@ function imageUri(value?: string | null) {
 }
 
 export default function SearchScreen() {
+  const { user } = useAuth();
+  // A fresh account session must not retain input, filters or recent terms
+  // from a different account while the secure store is loading.
+  return <SearchContent key={user?.id ?? "guest"} />;
+}
+
+function SearchContent() {
   const router = useRouter();
   const rankingTime = useFeedRankingClock();
   const viewer = useAuth().user;
@@ -73,8 +80,10 @@ export default function SearchScreen() {
   const lastTrackedQuery = useRef("");
 
   useEffect(() => {
-    loadRecentSearches().then(setRecentSearches);
-  }, []);
+    let live = true;
+    void recentSearchesStore.load(viewerId).then((items) => { if (live) setRecentSearches(items); });
+    return () => { live = false; };
+  }, [viewerId]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -186,7 +195,7 @@ export default function SearchScreen() {
     if (!normalized) return;
     setInput(normalized);
     setQuery(normalized);
-    setRecentSearches(await saveRecentSearch(normalized));
+    if (viewerId) setRecentSearches(await recentSearchesStore.save(viewerId, normalized));
   };
 
   const selectRecentSearch = (value: string) => {
@@ -276,7 +285,7 @@ export default function SearchScreen() {
         {catalogRelevant && !query && productsLoading && <ActivityIndicator color="#111" style={styles.loader} />}
         {!query ? (
           <>
-            {!!recentSearches.length && <View style={styles.section}><View style={styles.sectionHeader}><Text style={styles.sectionLabel}>RECENT SEARCHES</Text><Pressable onPress={async () => { await clearRecentSearches(); setRecentSearches([]); }}><Text style={styles.clearText}>Clear All</Text></Pressable></View>{recentSearches.map((recent) => <View style={styles.recentRow} key={recent}><Pressable style={styles.recentValue} onPress={() => selectRecentSearch(recent)}><Ionicons name="time-outline" size={16} color="#999" /><Text style={styles.recentText}>{recent}</Text></Pressable><Pressable onPress={async () => setRecentSearches(await removeRecentSearch(recent))} accessibilityLabel={`Remove ${recent}`}><Ionicons name="close" size={16} color="#999" /></Pressable></View>)}</View>}
+            {!!recentSearches.length && <View style={styles.section}><View style={styles.sectionHeader}><Text style={styles.sectionLabel}>RECENT SEARCHES</Text><Pressable onPress={async () => { setRecentSearches(await recentSearchesStore.clear(viewerId)); }}><Text style={styles.clearText}>Clear All</Text></Pressable></View>{recentSearches.map((recent) => <View style={styles.recentRow} key={recent}><Pressable style={styles.recentValue} onPress={() => selectRecentSearch(recent)}><Ionicons name="time-outline" size={16} color="#999" /><Text style={styles.recentText}>{recent}</Text></Pressable><Pressable onPress={async () => setRecentSearches(await recentSearchesStore.remove(viewerId, recent))} accessibilityLabel={`Remove ${recent}`}><Ionicons name="close" size={16} color="#999" /></Pressable></View>)}</View>}
             {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
             {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
             {!catalogUnavailable && !!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>{suggestedSellers.map(renderSeller)}</View>}
