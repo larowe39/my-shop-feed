@@ -73,6 +73,27 @@ they have not been confirmed on an iPhone.
 For the isolated browser equivalent, run
 `node scripts/pilot-regressions.mjs --suite core`.
 
+## Optional signed-out Categories check
+
+[Categories candidate `c1b6bc2`](https://github.com/larowe39/my-shop-feed/commit/c1b6bc20425f11bbcae106b779ec8c4bdfebcf11)
+passed the local browser checks below. This is separate from the earlier
+iPhone buyer pass. No signed-in writes are needed.
+
+1. Open Categories at a narrow width or with larger system text. Check
+   that names and descriptions are readable and that **View All** is
+   reachable. Wider layouts keep two columns.
+2. Type `jéwelry`, open Accessories, and go Back. The typed query should
+   still be there. The browser test also checks that a keyboard user
+   returns to the tile they opened.
+3. If a department has no synthetic listings, choose **Browse all products**
+   and go Back. It should return to the same department. A catalog outage
+   should show Retry, not the empty-department message. Do not simulate an
+   outage against hosted Staging.
+
+```sh
+node scripts/pilot-regressions.mjs --suite departmentReturn --suite browseRecovery --suite browsePriceOrder --suite searchBrowseReturn
+```
+
 ## Optional draft and history checks
 
 Use only a disposable account and a synthetic listing if a device pass has
