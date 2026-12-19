@@ -30,11 +30,13 @@ import { SellerListingStatus } from "../components/SellerListingStatus";
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
-import { useTasteOnboarding } from "../hooks/TasteOnboardingContext";
+import { useTasteOnboarding, type TasteOnboardingStateRow } from "../hooks/TasteOnboardingContext";
+import { listingSignInReturnId } from "../lib/listingSignInReturn";
 import {
   getOnboardingCategories,
   ONBOARDING_MIN_CATEGORY_SELECTIONS,
   ONBOARDING_PRODUCT_CANDIDATE_COUNT,
+  normalizeOnboardingCategoryIds,
   requiredProductMinimum,
   selectOnboardingCandidates,
 } from "../lib/tasteOnboarding";
@@ -46,18 +48,37 @@ const STAGE_HEADLINES = [
 ] as const;
 
 export default function OnboardingScreen() {
+  const { user } = useAuth();
+  const { status, state } = useTasteOnboarding();
+  if (status !== "required" || !user) {
+    // The centralized gate owns navigation while the account state is read.
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.loadingWrap}>
+          <ActivityIndicator color="#111" />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Mount the picker only after that viewer’s saved state has been read.
+  // A fresh session must not inherit another viewer’s unsent picks.
+  return <OnboardingFlow key={user.id} initialState={state?.user_id === user.id ? state : null} />;
+}
+
+function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRow | null }) {
   const { signOut } = useAuth();
   const { products, loading: catalogLoading, error: catalogError, refresh } = useProducts();
   const { status: blocksStatus } = useSellerBlocks();
-  const { status, state, saveProgress, completeOnboarding } = useTasteOnboarding();
+  const { saveProgress, completeOnboarding } = useTasteOnboarding();
 
-  const [stage, setStage] = useState(0);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>(
-    () => (Array.isArray(state?.selected_categories) ? state.selected_categories : [])
-  );
-  const [selectedProductIds, setSelectedProductIds] = useState<string[]>(
-    () =>
-      Array.isArray(state?.selected_product_ids) ? state.selected_product_ids : []
+  const [savedCategories] = useState(() => normalizeOnboardingCategoryIds(initialState?.selected_categories));
+  const [stage, setStage] = useState(savedCategories.length >= ONBOARDING_MIN_CATEGORY_SELECTIONS ? 1 : 0);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(savedCategories);
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>(() =>
+    Array.isArray(initialState?.selected_product_ids)
+      ? [...new Set(initialState.selected_product_ids.map(listingSignInReturnId).filter((id): id is string => !!id))]
+      : []
   );
   const [submitting, setSubmitting] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
@@ -141,17 +162,6 @@ export default function OnboardingScreen() {
       setSubmitting(false);
     }
   };
-
-  if (status !== "required") {
-    // Gate redirect is in flight (or state is refreshing after completion).
-    return (
-      <SafeAreaView style={styles.safe}>
-        <View style={styles.loadingWrap}>
-          <ActivityIndicator color="#111" />
-        </View>
-      </SafeAreaView>
-    );
-  }
 
   return (
     <SafeAreaView style={styles.safe}>

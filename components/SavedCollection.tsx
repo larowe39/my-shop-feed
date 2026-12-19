@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import type { Product } from "../hooks/ProductsContext";
+import type { Product, SavedReadStatus } from "../hooks/ProductsContext";
 import type { SellerBlockStatus } from "../lib/sellerListingVisibility";
 import { normalizeSearchQuery } from "../lib/searchRanking";
 import { ALL_SAVED_CATEGORIES, filterSavedCollection, savedCollectionCategories } from "../lib/savedCollection";
@@ -14,14 +14,14 @@ type Props = {
   catalogError?: string | null;
   onRetry: () => void;
   onBrowseFeed: () => void;
-  reactionError?: string | null;
+  savedReadStatus: SavedReadStatus;
   onOpen: (product: Product) => void;
   onImpression: (product: Product) => void;
   onSetSaved: (productId: string, saved: boolean) => Promise<boolean>;
 };
 
 export function SavedCollection({
-  products, loading, listingStatus, catalogError, reactionError, onRetry, onBrowseFeed, onOpen, onImpression, onSetSaved,
+  products, loading, listingStatus, catalogError, savedReadStatus, onRetry, onBrowseFeed, onOpen, onImpression, onSetSaved,
 }: Props) {
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean }>();
@@ -50,8 +50,9 @@ export function SavedCollection({
   const category = categories.some((item) => item.id === selectedCategory)
     ? selectedCategory : ALL_SAVED_CATEGORIES;
   const matches = useMemo(() => filterSavedCollection(products, query, category), [products, query, category]);
-  const waiting = loading || listingStatus === "loading";
-  const showControls = !waiting && !catalogError && listingStatus === "ready" && products.length > 0;
+  const savedUnavailable = savedReadStatus === "error";
+  const waiting = loading || listingStatus === "loading" || (!catalogError && savedReadStatus === "loading");
+  const showControls = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready" && products.length > 0;
   const hasFilters = showControls && (!!normalizeSearchQuery(query) || category !== ALL_SAVED_CATEGORIES);
   const clearFilters = () => {
     setQuery("");
@@ -62,7 +63,7 @@ export function SavedCollection({
     <View style={styles.collection}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={styles.heading}>Saved</Text>
-        {!waiting && !catalogError && listingStatus === "ready" && (
+        {!waiting && !catalogError && !savedUnavailable && listingStatus === "ready" && (
           <Text
             accessibilityLiveRegion="polite"
             accessibilityLabel={hasFilters ? `${matches.length} of ${products.length} saved products` : `${products.length} saved products`}
@@ -72,7 +73,6 @@ export function SavedCollection({
           </Text>
         )}
       </View>
-      {!!reactionError && <Text style={styles.error}>{reactionError}</Text>}
       {showControls && (
         <>
           <View style={styles.inputRow}>
@@ -114,7 +114,7 @@ export function SavedCollection({
           )}
         </>
       )}
-      {!!notice && !catalogError && !waiting && (
+      {!!notice && !catalogError && !savedUnavailable && !waiting && (
         <View style={styles.notice}>
           <Text accessibilityRole={notice.error ? "alert" : undefined} accessibilityLiveRegion="polite"
             style={notice.error ? styles.error : styles.muted}>{notice.message}</Text>
@@ -131,7 +131,7 @@ export function SavedCollection({
           <ActivityIndicator size="small" color="#111" />
           <Text style={styles.muted}>Loading saved products…</Text>
         </View>
-      ) : catalogError ? (
+      ) : catalogError || savedUnavailable ? (
         <View style={styles.notice}>
           <Text accessibilityRole="alert" style={styles.error}>Couldn’t load Saved right now.</Text>
           <Pressable accessibilityRole="button" style={styles.noticeAction} onPress={onRetry}>
@@ -154,7 +154,7 @@ export function SavedCollection({
           emptyDescription={showControls && hasFilters
             ? "Try a different search or category."
             : "Tap ☆ Save on products in your feed to build your collection."}
-          emptyActionLabel={listingStatus === "ready" && !reactionError
+          emptyActionLabel={listingStatus === "ready"
             ? (hasFilters ? "Clear saved filters" : "Browse Feed") : undefined}
           onEmptyAction={hasFilters ? clearFilters : onBrowseFeed}
         />

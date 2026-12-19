@@ -61,24 +61,27 @@ export default function ProductDetailsScreen() {
     }
   }, [viewerId, viewedId, blocksStatus, catalogError]));
 
-  // Record a single dwell event with elapsed time when leaving this screen,
-  // rather than pinging the database on an interval.
+  const viewedSellerId = product?.user_id ?? null;
+  const viewedCategory = product?.category ?? null;
+  // A refresh can replace the product object without starting another view.
+  // Guest time and time from a departed account don't belong to the next one.
   useFocusEffect(
     useCallback(() => {
+      if (!viewerId || !viewedId) return;
       const openedAt = Date.now();
       return () => {
-        if (!product) return;
         const durationMs = Date.now() - openedAt;
         if (durationMs <= 0) return;
-        trackEvent({
+        void trackEvent({
           eventType: "product_dwell",
-          productId: product.id,
-          sellerId: product.user_id ?? null,
-          category: product.category ?? null,
+          productId: viewedId,
+          sellerId: viewedSellerId,
+          category: viewedCategory,
           metadata: { duration_ms: durationMs, source: "product_detail" },
+          expectedViewerId: viewerId,
         });
       };
-    }, [product])
+    }, [viewerId, viewedId, viewedSellerId, viewedCategory])
   );
 
   const leaveListing = () => {

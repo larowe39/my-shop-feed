@@ -52,12 +52,13 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
-    failNextSave: false, likeAttempts: 0, likeWrites: 0, liked: false,
+    dwellEvents: [],
+    failNextSave: false, failSavedReads: false, failLikesReads: false, likeAttempts: 0, likeWrites: 0, liked: false,
     reportAttempts: 0, reportWrites: 0, reportEvents: 0, failNextReport: false,
     profileBio: "Fixture Bio", profileAvatarUrl: null, storedAvatarPath: null, avatarAttempts: 0,
     failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
     failCatalog: false, emptyCatalog: false, hiddenCatalog: false, catalogReads: 0,
-    followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false,
+    followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false, failSellerFollowingList: false,
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
@@ -317,7 +318,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         if (url.searchParams.get("following_id") === `eq.${sellerId}`) {
           sendJson(response, 200, state.followingSeller ? [{ follower_id: userId }] : []);
         } else if (url.searchParams.get("follower_id") === `eq.${sellerId}`) {
-          sendJson(response, 200, []);
+          if (state.failSellerFollowingList) {
+            sendJson(response, 503, { message: "Synthetic following-list outage" });
+          } else {
+            sendJson(response, 200, []);
+          }
         } else {
           assert.equal(url.searchParams.get("follower_id"), `eq.${userId}`);
           state.followReads++;
@@ -354,6 +359,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         expectSignedIn(request);
         assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
         state.savedReads++;
+        if (state.failSavedReads) {
+          sendJson(response, 503, { message: "Synthetic Saved read outage" });
+          return true;
+        }
         sendJson(response, 200, savedActions ? state.savedActionIds.map((id) => ({ product_id: id })) : savedCollection ? [{ product_id: productId }, { product_id: otherProductId }] : state.saved ? [{ product_id: productId }] : []);
         return true;
       case "POST /rest/v1/product_saves": {
@@ -421,6 +430,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         if (event.event_type === "shop_click") {
           assert.equal(event.product_id, productId);
           state.shopClicks++;
+        } else if (event.event_type === "product_dwell") {
+          assert.equal(event.user_id, userId);
+          assert.equal(event.metadata.source, "product_detail");
+          assert.ok(event.metadata.duration_ms > 0);
+          state.dwellEvents.push(event.product_id);
         } else if (event.event_type === "product_report") {
           assert.equal(event.product_id, productId);
           assert.deepEqual(event.metadata, { reason: "spam" });
@@ -495,6 +509,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       case "GET /rest/v1/product_likes":
         expectSignedIn(request);
         assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
+        if (state.failLikesReads) {
+          sendJson(response, 503, { message: "Synthetic Likes read outage" });
+          return true;
+        }
         sendJson(response, 200, state.liked ? [{ product_id: productId }] : []);
         return true;
       case "POST /rest/v1/product_likes": {

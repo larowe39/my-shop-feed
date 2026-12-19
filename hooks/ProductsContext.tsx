@@ -45,6 +45,7 @@ export type SellerProfile = {
 };
 
 type ProductReaction = "like" | "save";
+export type SavedReadStatus = "signed_out" | "loading" | "ready" | "error";
 type FollowsStatus = "signed_out" | "loading" | "error" | "ready";
 type ToggleReactionResult = "updated" | "pending" | "auth_required" | "error";
 type PendingReactionSets = Record<ProductReaction, Set<string>>;
@@ -56,6 +57,8 @@ type ProductsContextType = {
   sellerProfiles: Record<string, SellerProfile>;
   likedIds: string[];
   savedIds: string[];
+  savedReadStatus: SavedReadStatus;
+  refreshReactions: () => Promise<void>;
   followingIds: string[];
   followsStatus: FollowsStatus;
   // Resolved Taste Graph affinities for the signed-in user (PR #36). Null
@@ -138,6 +141,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const [sellerProfiles, setSellerProfiles] = useState<Record<string, SellerProfile>>({});
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [savedHealth, setSavedHealth] = useState<Exclude<SavedReadStatus, "signed_out">>("loading");
   const [reactionOwner, setReactionOwner] = useState<string>();
   const [followingIds, setFollowingIds] = useState<string[]>([]);
   const [followsLoad, setFollowsLoad] = useState<{ viewerId: string; status: Exclude<FollowsStatus, "signed_out"> } | null>(null);
@@ -181,6 +185,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     pendingReactionValuesRef.current = makePendingReactionValues();
     setLikedIds([]);
     setSavedIds([]);
+    setSavedHealth("loading");
     setReactionOwner(viewerId);
     setPendingReactions(makePendingReactionSets());
     setReactionError(null);
@@ -259,61 +264,46 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const loadUserReactions = useCallback(
-    async (userId: string) => {
-      if (viewerRef.current !== userId) return;
-      const requestId = ++reactionLoadRequestIdRef.current;
-      const [
-        { data: likesData, error: likesError },
-        { data: savesData, error: savesError },
-      ] = await Promise.all([
-        supabase
-          .from("product_likes")
-          .select("product_id")
-          .eq("user_id", userId),
-        supabase
-          .from("product_saves")
-          .select("product_id")
-          .eq("user_id", userId),
-      ]);
+  const loadUserReactions = useCallback(async (userId: string) => {
+    if (viewerRef.current !== userId) return;
+    const requestId = ++reactionLoadRequestIdRef.current;
+    setSavedHealth((status) => status === "ready" ? status : "loading");
+    const [likes, saves] = await Promise.allSettled([
+      supabase.from("product_likes").select("product_id").eq("user_id", userId),
+      supabase.from("product_saves").select("product_id").eq("user_id", userId),
+    ]);
+    if (viewerRef.current !== userId || requestId !== reactionLoadRequestIdRef.current) return;
 
-      if (viewerRef.current !== userId || requestId !== reactionLoadRequestIdRef.current) return;
-      if (likesError) throw likesError;
-      if (savesError) throw savesError;
+    const likesReady = likes.status === "fulfilled" && !likes.value.error;
+    const savesReady = saves.status === "fulfilled" && !saves.value.error;
+    setSavedHealth(savesReady ? "ready" : "error");
+    setReactionError(!likesReady && !savesReady ? "We couldn’t load your likes or saves right now."
+      : !likesReady ? "We couldn’t load your likes right now."
+      : !savesReady ? "We couldn’t load your saves right now." : null);
 
-      const nextLikedIds = ((likesData as ProductReactionRow[] | null) ?? []).map(
-        (row) => row.product_id
-      );
-      const nextSavedIds = ((savesData as ProductReactionRow[] | null) ?? []).map(
-        (row) => row.product_id
-      );
-
-      for (const reaction of ["like", "save"] as const) {
-        const targetIds = reaction === "like" ? nextLikedIds : nextSavedIds;
-
-        for (const [productId, isActive] of pendingReactionValuesRef.current[
-          reaction
-        ].entries()) {
-          const hasProduct = targetIds.includes(productId);
-
-          if (isActive && !hasProduct) {
-            targetIds.push(productId);
-          }
-
-          if (!isActive && hasProduct) {
-            const idx = targetIds.indexOf(productId);
-            targetIds.splice(idx, 1);
-          }
-        }
+    const combine = (rows: ProductReactionRow[] | null, reaction: ProductReaction) => {
+      const ids = new Set((rows ?? []).map((row) => row.product_id));
+      for (const [productId, isActive] of pendingReactionValuesRef.current[reaction].entries()) {
+        if (isActive) ids.add(productId);
+        else ids.delete(productId);
       }
+      return [...ids];
+    };
+    if (likesReady) {
+      const ids = combine(likes.value.data, "like");
+      likedIdsRef.current = ids;
+      setLikedIds(ids);
+    }
+    if (savesReady) {
+      const ids = combine(saves.value.data, "save");
+      savedIdsRef.current = ids;
+      setSavedIds(ids);
+    }
+  }, []);
 
-      likedIdsRef.current = nextLikedIds;
-      savedIdsRef.current = nextSavedIds;
-      setLikedIds(nextLikedIds);
-      setSavedIds(nextSavedIds);
-    },
-    []
-  );
+  const refreshReactions = useCallback(async () => {
+    if (viewerId) await loadUserReactions(viewerId);
+  }, [viewerId, loadUserReactions]);
 
   const loadUserFollows = useCallback(async (userId: string) => {
     if (viewerRef.current !== userId) return;
@@ -415,17 +405,10 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       if (!isCurrent()) return;
 
       if (user?.id) {
-        try {
-          await Promise.all([
-            loadUserReactions(user.id),
-            loadUserFollows(user.id),
-          ]);
-        } catch (reactionsError) {
-          console.log("Error loading product reactions", reactionsError);
-          if (isCurrent()) {
-            setReactionError("We couldn't load your likes or saves right now.");
-          }
-        }
+        await Promise.all([
+          loadUserReactions(user.id),
+          loadUserFollows(user.id),
+        ]);
         // Taste Graph load is isolated: its failure must never surface as a
         // reaction error or break the feed — V1 fallback covers it.
         if (!isCurrent()) return;
@@ -749,12 +732,14 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const visibleProducts = useMemo(() =>
     products.filter((product) => canShowSeller(product.user_id)), [products, canShowSeller]);
 
-  const value = useMemo(
+  const value = useMemo<ProductsContextType>(
     () => ({
       products: visibleProducts,
       sellerProfiles,
       likedIds: viewerId && reactionOwner === viewerId ? likedIds : EMPTY_IDS,
       savedIds: viewerId && reactionOwner === viewerId ? savedIds : EMPTY_IDS,
+      savedReadStatus: !viewerId ? "signed_out" : reactionOwner === viewerId ? savedHealth : "loading",
+      refreshReactions,
       followingIds: viewerId && followsLoad?.viewerId === viewerId ? followingIds : EMPTY_IDS,
       followsStatus,
       affinityLookup,
@@ -779,6 +764,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       sellerProfiles,
       likedIds,
       savedIds,
+      savedHealth,
+      refreshReactions,
       reactionOwner,
       followingIds,
       viewerId,

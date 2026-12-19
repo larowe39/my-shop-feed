@@ -31,7 +31,7 @@ type UserProfile = {
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
-  const { products, sellerProfiles, savedIds, setProductSaved, loading: productsLoading, error, reactionError, refresh } = useProducts();
+  const { products, sellerProfiles, savedIds, savedReadStatus, refreshReactions, setProductSaved, loading: productsLoading, error, refresh } = useProducts();
   const { blockedSellerIds, status: blocksStatus } = useSellerBlocks();
   const [profileResult, setProfileResult] = useState<{ userId: string; profile: UserProfile | null }>();
   const viewerId = user?.id;
@@ -192,9 +192,9 @@ export default function ProfileScreen() {
           loading={productsLoading}
           listingStatus={blocksStatus}
           catalogError={error}
-          onRetry={() => void refresh()}
+          onRetry={() => void (error ? refresh() : refreshReactions())}
           onBrowseFeed={() => router.navigate("/")}
-          reactionError={reactionError}
+          savedReadStatus={savedReadStatus}
           onSetSaved={async (id, saved) => (await setProductSaved(id, saved)) === "updated"}
           onOpen={(product) => {
             trackEvent({

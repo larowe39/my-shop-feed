@@ -41,7 +41,8 @@ const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAV
 const sellerReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_RETURN === "1";
 const onboardingRecoverySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RECOVERY === "1";
 const onboardingStateRetrySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_STATE_RETRY === "1";
-const guestOnboardingReturnSmoke = onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
+const onboardingResumeSmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RESUME === "1";
+const guestOnboardingReturnSmoke = onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
@@ -49,10 +50,12 @@ const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
+const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
+const savedReadRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_READ_RETRY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
@@ -143,6 +146,8 @@ test(savedActionsSmoke
   ? "required onboarding retries catalog and completion failures without losing picks"
   : onboardingStateRetrySmoke
   ? "setup status can recover from both eligibility and progress read errors"
+  : onboardingResumeSmoke
+  ? "required onboarding restores saved choices after reopening and returns to Upload"
   : guestOnboardingReturnSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
@@ -163,12 +168,16 @@ test(savedActionsSmoke
   ? "password reveal is deliberate and sign-in re-hides the field on retry and mode switches"
   : reactionOwnershipSmoke
   ? "a save finishing after sign-out never reloads the prior viewer’s reactions"
+  : dwellViewerSmoke
+  ? "listing dwell belongs to the signed-in viewer and never to a guest view"
   : reportOwnershipSmoke
   ? "an unfinished report does not reopen or log an event after signing out in another tab"
   : searchPrivacySmoke
   ? "Search does not expose one account’s submitted terms after signing out"
   : storeRetrySmoke
   ? "a failed store link can be retried on Feed and listing details"
+  : savedReadRetrySmoke
+  ? "Saved retries its own read without treating a separate likes outage as empty"
   : savedRecoverySmoke
   ? "Saved does not show a false empty collection after a catalog outage"
   : browseRecoverySmoke
@@ -684,6 +693,52 @@ test(savedActionsSmoke
       }
       return;
     }
+    if (dwellViewerSmoke) {
+      const listingUrl = origin + "/" + productId;
+      const back = page.getByRole("button", { name: "Back from listing", exact: true });
+      await page.goto(listingUrl);
+      await visibleText(fixtureTitle).waitFor();
+      await back.click();
+      await page.waitForURL(origin + "/");
+      assert.deepEqual(state.dwellEvents, []);
+
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
+      await card.click();
+      await page.waitForURL(listingUrl);
+      await visibleText(fixtureTitle).waitFor();
+      const [dwell] = await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/user_events" &&
+          response.request().method() === "POST" &&
+          response.request().postDataJSON().event_type === "product_dwell"),
+        back.click(),
+      ]);
+      assert.equal(dwell.status(), 201);
+      assert.deepEqual(state.dwellEvents, [productId]);
+
+      await card.click();
+      await page.waitForURL(listingUrl);
+      const authTab = await context.newPage();
+      try {
+        await authTab.goto(origin + "/profile");
+        await authTab.getByText(testerEmail, { exact: true }).waitFor();
+        await authTab.getByText("Sign Out", { exact: true }).click();
+        await page.getByRole("button", { name: "Report", exact: true }).waitFor({ state: "hidden" });
+        const afterSignOut = state.dwellEvents.length;
+        await back.click();
+        await page.waitForURL(origin + "/");
+        assert.equal(state.dwellEvents.length, afterSignOut, "leaving the listing as a guest records no extra dwell");
+        assert.deepEqual(failures, []);
+      } finally {
+        await authTab.close();
+      }
+      return;
+    }
+
     if (reportOwnershipSmoke) {
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
@@ -809,6 +864,39 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (savedReadRetrySmoke) {
+      state.saved = true;
+      state.failSavedReads = true;
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      await page.waitForURL(origin + "/profile");
+      const error = page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." });
+      await error.waitFor();
+      assert.equal(await visibleText("No saved products yet").count(), 0);
+      assert.equal(await page.getByLabel("0 saved products", { exact: true }).count(), 0);
+      const readsBeforeRetry = state.catalogReads;
+      state.failSavedReads = false;
+      state.failLikesReads = true;
+      await page.getByRole("button", { name: "Retry Saved", exact: true }).click();
+      const saved = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await saved.waitFor();
+      await error.waitFor({ state: "hidden" });
+      assert.equal(state.catalogReads, readsBeforeRetry, "Saved retry only reloads reactions");
+      assert.equal(state.saveWrites, 0);
+
+      const filter = page.getByPlaceholder("Search Saved", { exact: true });
+      await filter.fill("Trail");
+      await saved.waitFor();
+      await filter.fill("No matching product");
+      await visibleText("No matches in Saved").waitFor();
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (savedRecoverySmoke) {
       state.failCatalog = true;
       state.saved = true;
@@ -1025,6 +1113,38 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (onboardingResumeSmoke) {
+      await page.goto(origin + "/upload");
+      await page.getByRole("button", { name: "Sign In", exact: true }).click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      const onboardingUrl = (url) => url.pathname === "/onboarding" && url.searchParams.get("upload") === "1";
+      await page.waitForURL(onboardingUrl);
+      await visibleText("What are you into?").waitFor();
+      for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+      await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+      await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+      await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await visibleText("2 products").waitFor();
+      assert.equal(state.onboardingCompletions, 0);
+
+      await page.reload();
+      await page.waitForURL(onboardingUrl);
+      await page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true }).waitFor();
+      await page.getByRole("button", { name: `Deselect ${otherFixtureTitle}`, exact: true }).waitFor();
+      await visibleText("2 picked").waitFor();
+      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      await page.waitForURL(origin + "/upload");
+      assert.equal(await page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie").inputValue(), "");
+      assert.equal(state.onboardingCompletions, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (onboardingRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin + "/sign-in");
@@ -1867,11 +1987,22 @@ test(savedActionsSmoke
     await unfollow.waitFor();
     assert.equal(state.followAttempts, 2);
     assert.equal(state.followWrites, 1);
+    state.failSellerFollowingList = true;
     await followers(1).click();
     await page.waitForURL((url) => url.pathname === "/seller-follows" && url.searchParams.get("userId") === sellerId);
     await visibleText("Fixture Tester").waitFor();
-    await visibleText("Following (0)").click();
+    await page.getByRole("tab", { name: "Following", exact: true }).click();
+    await visibleText("Couldn’t load following.").waitFor();
+    assert.equal(await visibleText("Not following anyone yet").count(), 0);
+    assert.equal(await visibleText("Synthetic following-list outage").count(), 0);
+    await page.getByRole("tab", { name: "Followers (1)", exact: true }).click();
+    await visibleText("Fixture Tester").waitFor();
+    await page.getByRole("tab", { name: "Following", exact: true }).click();
+
+    state.failSellerFollowingList = false;
+    await page.getByRole("button", { name: "Retry Following", exact: true }).click();
     await visibleText("Not following anyone yet").waitFor();
+    await page.getByRole("tab", { name: "Following (0)", exact: true }).waitFor();
     await visibleText("Followers (1)").click();
     await visibleText("Fixture Tester").waitFor();
     const readsBeforeFollowingHome = state.followReads;
