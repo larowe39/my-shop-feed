@@ -16,6 +16,8 @@ const REASONS = [
 
 type Props = { visible: boolean; productId: string; onClose: () => void };
 type Reason = (typeof REASONS)[number][0];
+type ReportButton = React.ComponentRef<typeof Pressable>;
+type ReasonKeyEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onKeyDown"]>>[0];
 
 export function ReportProductModal({ visible, productId, onClose }: Props) {
   const { user } = useAuth();
@@ -23,6 +25,8 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
   const [reason, setReason] = useState<Reason | null>(null);
   const [details, setDetails] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const reasonButtons = useRef<Partial<Record<Reason, ReportButton | null>>>({});
+  const doneButton = useRef<ReportButton>(null);
   const submitLock = useRef(false);
   const mounted = useRef(false);
   useLayoutEffect(() => {
@@ -31,6 +35,27 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
   }, []);
   const [failure, setFailure] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{ title: string; message: string } | null>(null);
+
+  useLayoutEffect(() => {
+    if (Platform.OS === "web" && visible && confirmation) doneButton.current?.focus();
+  }, [visible, confirmation]);
+
+  const navigateReason = (event: ReasonKeyEvent, index: number) => {
+    if (submitLock.current) return;
+    const key = "key" in event ? event.key : event.nativeEvent.key;
+    const count = REASONS.length;
+    let next: number;
+    if (key === "ArrowDown" || key === "ArrowRight") next = (index + 1) % count;
+    else if (key === "ArrowUp" || key === "ArrowLeft") next = (index + count - 1) % count;
+    else if (key === "Home") next = 0;
+    else if (key === "End") next = count - 1;
+    else return;
+    event.stopPropagation();
+    event.preventDefault();
+    const [value] = REASONS[next];
+    setReason(value);
+    reasonButtons.current[value]?.focus();
+  };
 
   const close = () => {
     if (submitLock.current) return;
@@ -75,7 +100,7 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <View style={styles.sheet}>
+        <View style={styles.sheet} accessibilityViewIsModal>
           {confirmation ? (
             <>
               <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title}>
@@ -83,7 +108,7 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
               </Text>
               <Text>{confirmation.message}</Text>
               <View style={styles.actions}>
-                <Pressable accessibilityRole="button" onPress={close} style={styles.submit}>
+                <Pressable ref={doneButton} accessibilityRole="button" onPress={close} style={styles.submit}>
                   <Text style={styles.submitText}>Done</Text>
                 </Pressable>
               </View>
@@ -92,19 +117,26 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
             <>
               <Text accessibilityRole="header" style={styles.title}>Report product</Text>
               <ScrollView style={styles.fields} contentContainerStyle={styles.fieldContent} keyboardShouldPersistTaps="handled">
-                {REASONS.map(([value, label]) => (
-                  <Pressable
-                    key={value}
-                    style={styles.reason}
-                    accessibilityRole="radio"
-                    aria-checked={reason === value}
-                    accessibilityState={{ checked: reason === value, disabled: submitting }}
-                    disabled={submitting}
-                    onPress={() => setReason(value)}
-                  >
-                    <Text style={[styles.reasonText, reason === value && styles.selected]}>{label}</Text>
-                  </Pressable>
-                ))}
+                <View accessibilityRole="radiogroup" accessibilityLabel="Report reason">
+                  {REASONS.map(([value, label], index) => (
+                    <Pressable
+                      key={value}
+                      ref={(node) => { reasonButtons.current[value] = node; }}
+                      style={styles.reason}
+                      accessibilityRole="radio"
+                      aria-checked={reason === value}
+                      accessibilityState={{ checked: reason === value, disabled: submitting }}
+                      disabled={submitting}
+                      onPress={() => setReason(value)}
+                      {...(Platform.OS === "web" ? {
+                        tabIndex: !submitting && (reason === value || (reason === null && index === 0)) ? 0 : -1,
+                        onKeyDown: (event: ReasonKeyEvent) => navigateReason(event, index),
+                      } : {})}
+                    >
+                      <Text style={[styles.reasonText, reason === value && styles.selected]}>{label}</Text>
+                    </Pressable>
+                  ))}
+                </View>
                 <TextInput
                   value={details}
                   onChangeText={setDetails}
@@ -150,7 +182,7 @@ const styles = StyleSheet.create({
   fields: { flexGrow: 0, flexShrink: 1 },
   fieldContent: { paddingBottom: 2 },
   title: { fontSize: 20, fontWeight: "800", marginBottom: 6 },
-  reason: { paddingVertical: 9 },
+  reason: { minHeight: 44, justifyContent: "center", paddingVertical: 9 },
   reasonText: { color: "#222", fontSize: 15 },
   selected: { fontWeight: "800", color: "#b00020" },
   failure: { color: "#b00020" },

@@ -399,12 +399,17 @@ function RelatedListingLink({ item, onOpen }: {
 // Signing out removes it entirely, so signing back in never restores a draft.
 function ListingReportAction({ productId }: { productId: string }) {
   const [visible, setVisible] = React.useState(false);
+  const reportTrigger = React.useRef<React.ComponentRef<typeof Pressable>>(null);
+  const close = () => {
+    setVisible(false);
+    if (Platform.OS === "web") requestAnimationFrame(() => reportTrigger.current?.focus());
+  };
   return (
     <>
-      <Pressable accessibilityRole="button" style={styles.reportBtn} onPress={() => setVisible(true)}>
+      <Pressable ref={reportTrigger} accessibilityRole="button" style={styles.reportBtn} onPress={() => setVisible(true)}>
         <Text style={styles.reportBtnText}>Report</Text>
       </Pressable>
-      {visible && <ReportProductModal visible productId={productId} onClose={() => setVisible(false)} />}
+      {visible && <ReportProductModal visible productId={productId} onClose={close} />}
     </>
   );
 }

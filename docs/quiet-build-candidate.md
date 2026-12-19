@@ -160,6 +160,14 @@ invalid link shows a validation message before any save, while editing
 unrelated fields does not silently rewrite the previously stored link.
 `node --test scripts/test-avatar-image-url.mjs` checks the URL rules.
 
+## Report form keyboard access
+
+On web, arrow keys select a reason within the report form; Tab moves to
+optional details instead of stopping on every reason. The form keeps the
+chosen reason and text after a failed request. Confirmation moves focus to
+Done, which returns focus to the original Report or More options button.
+Run `node scripts/pilot-regressions.mjs --suite reportKeyboard` against mocks.
+
 ## Report drafts after sign-out
 
 A report draft closes when its viewer or listing changes. A report response

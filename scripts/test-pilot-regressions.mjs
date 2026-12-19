@@ -35,7 +35,7 @@ test("listing details can be planned without running a hosted or device check", 
   assert.equal(runPilotChecks(args, () => assert.fail("plan must not run"), reporter), 0);
   assert.deepEqual(messages, [
     "shortListing", "listingPrice", "brandLink", "listingRecovery", "stagingGuestListing",
-    "storeDestination", "storeShare", "reactionReadGuard", "listingPhotoRetry",
+    "storeDestination", "storeShare", "reactionReadGuard", "listingPhotoRetry", "reportKeyboard",
   ].map((name) => `Would run ${name} (isolated browser fixture)`));
   for (const name of selectChecks(args).names) {
     const env = environmentForCheck({

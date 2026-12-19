@@ -76,6 +76,7 @@ const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
 const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
+const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
 const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
 const gridImpressionSmoke = process.env.PENCHANT_SMOKE_GRID_IMPRESSIONS === "1";
@@ -244,6 +245,8 @@ test(followingRecoverySmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
   : followingDiscoverySmoke
   ? "empty Following points to seller discovery without making a follow request"
+  : reportKeyboardSmoke
+  ? "the report form supports keyboard selection, retry, and confirmation without duplicate submissions"
   : feedOptionsSmoke
   ? "Feed listing options work from the keyboard and canceling returns focus without sending a report"
   : feedImpressionSmoke
@@ -1677,6 +1680,65 @@ test(followingRecoverySmoke
       await page.reload();
       await page.getByRole("button", { name: "No Link", exact: true }).waitFor();
       assert.equal(await share.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (reportKeyboardSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.goto(origin + "/" + productId);
+      const trigger = page.getByRole("button", { name: "Report", exact: true });
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      const group = page.getByRole("radiogroup", { name: "Report reason", exact: true });
+      const radio = (name) => group.getByRole("radio", { name, exact: true });
+      const first = radio("Nudity or sexual content");
+      const other = radio("Other");
+      const spam = radio("Spam");
+      const details = page.getByRole("textbox", { name: "Add details (optional)", exact: true });
+      const submit = page.getByRole("button", { name: "Submit", exact: true });
+      const isFocused = (locator) => locator.evaluate((node) => node === document.activeElement);
+      await first.waitFor();
+      await first.focus();
+      assert.equal(await first.getAttribute("tabindex"), "0");
+      assert.equal(await spam.getAttribute("tabindex"), "-1");
+      assert.equal(await submit.isDisabled(), true);
+      await page.keyboard.press("ArrowUp");
+      assert.equal(await isFocused(other), true, "arrow keys wrap");
+      assert.equal(await other.getAttribute("aria-checked"), "true");
+      await page.keyboard.press("ArrowLeft");
+      assert.equal(await isFocused(spam), true);
+      assert.equal(await spam.getAttribute("tabindex"), "0");
+      const bounds = await spam.boundingBox();
+      assert.ok(bounds && bounds.height >= 44);
+      await page.keyboard.press("Tab");
+      assert.equal(await isFocused(details), true, "only one radio is in the tab order");
+      await page.keyboard.type(fixtureReportDetails);
+      state.failNextReport = true;
+      const waitForReport = () => page.waitForResponse((response) =>
+        response.url() === `${origin}/rest/v1/product_reports` && response.request().method() === "POST");
+      await submit.focus();
+      const [failure] = await Promise.all([waitForReport(), page.keyboard.press("Enter")]);
+      assert.equal(failure.status(), 503);
+      await page.getByRole("alert").filter({ hasText: "We couldn't submit your report" }).waitFor();
+      assert.equal(await details.inputValue(), fixtureReportDetails);
+      assert.equal(await spam.getAttribute("aria-checked"), "true");
+      assert.equal(state.reportWrites, 0);
+      await submit.focus();
+      const [success] = await Promise.all([waitForReport(), page.keyboard.press("Enter")]);
+      assert.equal(success.status(), 201);
+      const done = page.getByRole("button", { name: "Done", exact: true });
+      await done.waitFor();
+      assert.equal(await isFocused(done), true);
+      await page.keyboard.press("Enter");
+      await done.waitFor({ state: "hidden" });
+      await page.waitForFunction(() => document.activeElement?.textContent === "Report");
+      assert.equal(await isFocused(trigger), true);
+      assert.equal(state.reportAttempts, 2);
+      assert.equal(state.reportWrites, 1);
       assert.deepEqual(failures, []);
       return;
     }
