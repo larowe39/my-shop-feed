@@ -471,6 +471,35 @@ test(uploadValidationSmoke
       assert.equal(await link.getAttribute("aria-invalid"), "false");
       assert.match(await description(photo), /Please select or take a product photo/);
       assert.equal(await title.inputValue(), "Fixture Studio Lamp");
+      const suggestion = page.getByRole("button", { name: "Brand suggestion: Nike", exact: true });
+      const currentBrand = page.getByRole("button", { name: "Brand suggestion: PENCHANT", exact: true });
+      const fashion = page.getByRole("button", { name: "Category: Fashion", exact: true });
+      const other = page.getByRole("button", { name: "Category: Other", exact: true });
+      for (const control of [suggestion, fashion, other, photo]) {
+        await control.scrollIntoViewIfNeeded();
+        const box = await control.boundingBox();
+        assert.ok(box && box.height >= 44 && box.width >= 44, "each control keeps a distinct 44 px target");
+      }
+      assert.equal(await currentBrand.getAttribute("aria-pressed"), "true");
+      await suggestion.focus();
+      await suggestion.press("Enter");
+      assert.equal(await suggestion.getAttribute("aria-pressed"), "true");
+      assert.equal(await currentBrand.getAttribute("aria-pressed"), "false");
+      assert.equal(await page.getByRole("textbox", { name: "Brand", exact: true }).inputValue(), "Nike");
+      assert.equal(await fashion.getAttribute("aria-pressed"), "true");
+      await other.focus();
+      await other.press("Enter");
+      assert.equal(await other.getAttribute("aria-pressed"), "true");
+      assert.equal(await fashion.getAttribute("aria-pressed"), "false");
+      const custom = page.getByRole("textbox", { name: "Custom category", exact: true });
+      await publish.click();
+      assert.equal(await description(custom), "Please choose or specify a category.");
+      await custom.fill("Fixture decor");
+      assert.equal(await custom.getAttribute("aria-describedby"), null);
+      await fashion.click();
+      assert.equal(await custom.count(), 0);
+      assert.equal(await fashion.getAttribute("aria-pressed"), "true");
+      assert.equal(await title.inputValue(), "Fixture Studio Lamp");
       assert.deepEqual(writes, []);
       assert.deepEqual(failures, []);
       return;

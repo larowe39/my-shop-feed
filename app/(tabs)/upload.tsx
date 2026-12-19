@@ -491,6 +491,7 @@ function SignedInUpload() {
                 <View style={styles.previewOverlay}>
                   <TouchableOpacity
                     style={styles.overlayButton}
+                    accessibilityRole="button" accessibilityLabel="Change product photo" {...fields.describe("image")}
                     onPress={pickImageFromLibrary}
                     disabled={submitting}
                   >
@@ -500,6 +501,7 @@ function SignedInUpload() {
 
                   <TouchableOpacity
                     style={[styles.overlayButton, styles.overlayButtonDanger]}
+                    accessibilityRole="button" accessibilityLabel="Remove product photo"
                     onPress={handleRemoveImage}
                     disabled={submitting}
                   >
@@ -613,14 +615,19 @@ function SignedInUpload() {
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
                 contentContainerStyle={styles.suggestionChips}
               >
                 {POPULAR_BRANDS.map((item) => (
                   <TouchableOpacity
                     key={item}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Brand suggestion: ${item}`}
+                    accessibilityState={{ selected: brand.trim().toLowerCase() === item.toLowerCase(), disabled: submitting }}
+                    aria-pressed={brand.trim().toLowerCase() === item.toLowerCase()}
                     style={[
                       styles.suggestionChip,
-                      brand.toLowerCase() === item.toLowerCase() &&
+                      brand.trim().toLowerCase() === item.toLowerCase() &&
                         styles.suggestionChipActive,
                     ]}
                     onPress={() => {
@@ -632,7 +639,7 @@ function SignedInUpload() {
                     <Text
                       style={[
                         styles.suggestionChipText,
-                        brand.toLowerCase() === item.toLowerCase() &&
+                        brand.trim().toLowerCase() === item.toLowerCase() &&
                           styles.suggestionChipTextActive,
                       ]}
                     >
@@ -656,6 +663,7 @@ function SignedInUpload() {
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
                 contentContainerStyle={styles.categoryChips}
               >
                 {CATEGORIES.map((cat) => {
@@ -663,6 +671,10 @@ function SignedInUpload() {
                   return (
                     <TouchableOpacity
                       key={cat.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Category: ${cat.name}`}
+                      accessibilityState={{ selected: isSelected, disabled: submitting }}
+                      aria-pressed={isSelected}
                       style={[
                         styles.categoryChip,
                         isSelected && styles.categoryChipSelected,
@@ -685,6 +697,9 @@ function SignedInUpload() {
                   );
                 })}
                 <TouchableOpacity
+                  accessibilityRole="button" accessibilityLabel="Category: Other"
+                  accessibilityState={{ selected: selectedCategory === "other", disabled: submitting }}
+                  aria-pressed={selectedCategory === "other"}
                   style={[
                     styles.categoryChip,
                     selectedCategory === "other" && styles.categoryChipSelected,
@@ -1011,6 +1026,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   overlayButton: {
+    minHeight: 44,
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
@@ -1083,6 +1099,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   pickerActionBtn: {
+    minHeight: 44,
+    justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -1145,6 +1163,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   suggestionChip: {
+    minHeight: 44,
+    justifyContent: "center",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
@@ -1169,6 +1189,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   categoryChip: {
+    minHeight: 44,
+    justifyContent: "center",
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 10,
