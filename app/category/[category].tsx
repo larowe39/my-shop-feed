@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
-  ActivityIndicator,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -13,6 +12,7 @@ import {
 } from "react-native";
 import { BrandFilterChips } from "../../components/BrandFilterChips";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
+import { BrowseCatalogStatus } from "../../components/BrowseCatalogStatus";
 import { ProductGrid } from "../../components/ProductGrid";
 import {
   getCategoryInfo,
@@ -27,7 +27,7 @@ export default function CategoryProductsScreen() {
   const categoryParam = params.category ?? "all";
   const initialBrand = params.brand ?? "";
 
-  const { products, loading } = useProducts();
+  const { products, loading, error, refresh } = useProducts();
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -156,10 +156,10 @@ export default function CategoryProductsScreen() {
 
           {/* Results Summary Meta */}
           <View style={styles.resultsMetaRow}>
-            <Text style={styles.resultsCount}>
+            {!loading && !error && <Text style={styles.resultsCount}>
               {visibleProducts.length}{" "}
               {visibleProducts.length === 1 ? "Product" : "Products"}
-            </Text>
+            </Text>}
 
             {hasActiveFilters && (
               <Pressable
@@ -174,11 +174,8 @@ export default function CategoryProductsScreen() {
           </View>
 
           {/* Product Grid or Loading */}
-          {loading ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color="#111" />
-              <Text style={styles.loadingText}>Loading products…</Text>
-            </View>
+          {loading || error ? (
+            <BrowseCatalogStatus loading={loading} onRetry={() => void refresh()} />
           ) : (
             <ProductGrid
               products={visibleProducts}
