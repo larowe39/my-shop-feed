@@ -1670,6 +1670,16 @@ test(savedActionsSmoke
     await page.getByRole("button", { name: "Retry seller", exact: true }).click();
     await listing.waitFor();
     await visibleText("Some follower counts are unavailable.").waitFor();
+    const listingFilter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
+    await listingFilter.fill("TRÁIL bags");
+    await listing.waitFor();
+    await visibleText("1 of 1").waitFor();
+    await listingFilter.fill("a missing product");
+    await visibleText("No listings match").waitFor();
+    await listing.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Clear listing filter", exact: true }).click();
+    await listing.waitFor();
+    assert.equal(await listingFilter.inputValue(), "");
     assert.equal(await followers(0).count(), 0, "an unavailable follower count is not zero");
     await page.getByRole("button", { name: "View followers", exact: true }).waitFor();
 

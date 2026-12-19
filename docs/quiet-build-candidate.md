@@ -204,3 +204,11 @@ PENCHANT_SMOKE_LISTING_OWNERSHIP=1 npm run beta:smoke:web
 Signing in from Upload returns to the Studio to start a fresh draft.
 The fixed return destination survives required onboarding; it cannot
 carry a draft, arbitrary URL, or automatic publish action.
+
+## Search within one seller’s listings
+
+The seller page can narrow the currently visible listings by title, brand,
+or category without contacting the server again. It retains the seller’s
+overall product count and shows a separate filtered count. An empty search
+has a Clear listing filter action and doesn’t mean that the seller has no
+products.
