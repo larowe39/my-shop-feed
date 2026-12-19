@@ -3653,9 +3653,22 @@ test(discoveryRankingSmoke
       assert.equal(page.url(), listingUrl);
       assert.ok(state.catalogReads > readsBeforeRetry);
       assert.equal(state.saveWrites, 0);
-      await page.goto(origin + "/" + missingListingId);
-      await visibleText("Product unavailable").waitFor();
-      assert.equal(await retry.count(), 0);
+      const missing = await context.newPage();
+      await missing.setViewportSize({ width: 320, height: 480 });
+      missing.on("pageerror", (error) => failures.push(error.message));
+      await missing.goto(origin + "/" + missingListingId);
+      await missing.getByRole("alert").filter({ hasText: "Product unavailable" }).waitFor();
+      assert.equal(await missing.getByRole("button", { name: "Retry listing", exact: true }).count(), 0);
+      assert.equal(await missing.getByRole("button", { name: "Save product", exact: true }).count(), 0);
+      const explore = missing.getByRole("button", { name: "Search products", exact: true });
+      const target = await explore.boundingBox();
+      assert.ok(target && target.height >= 44 && target.x >= 0 && target.x + target.width <= 320);
+      await explore.press("Enter");
+      await missing.waitForURL(origin + "/search");
+      await missing.getByPlaceholder("Products, brands, sellers, categories", { exact: true }).waitFor();
+      await missing.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      assert.equal(state.saveWrites, 0);
+      await missing.close();
       assert.deepEqual(failures, []);
       return;
     }

@@ -148,7 +148,16 @@ export default function ProductDetailsScreen() {
                 <Text style={styles.btnText}>{stagingSignInRequired ? "Sign in" : "Retry listing"}</Text>
               </Pressable>
             </View>
-          ) : <Text style={styles.header}>Product unavailable</Text>}
+          ) : (
+            <View style={styles.catalogNotice}>
+              <Text accessibilityRole="alert" style={styles.header}>Product unavailable</Text>
+              <Text style={styles.meta}>This listing isn’t available to view. You can search for something similar.</Text>
+              <Pressable accessibilityRole="button" style={styles.retryBtn}
+                onPress={() => router.replace("/search")}>
+                <Text style={styles.btnText}>Search products</Text>
+              </Pressable>
+            </View>
+          )}
         <Pressable style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from listing" onPress={leaveListing}>
           <Text style={styles.backText}>Go back</Text>
         </Pressable>
