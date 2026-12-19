@@ -164,3 +164,10 @@ A report draft closes when its viewer or listing changes. A report response
 arriving after sign-out cannot reopen or populate another session’s report,
 and its analytics cannot be attributed to a different viewer. Verify with
 `PENCHANT_SMOKE_REPORT_OWNERSHIP=1 npm run beta:smoke:web`.
+
+## Feed listing options
+
+The Feed’s More options button opens the listing details and lets signed-in
+buyers report another seller’s listing without leaving the Feed. This uses
+the same draft, retry, and confirmation flow as listing details. The full
+isolated browser smoke verifies that opening and canceling it sends nothing.

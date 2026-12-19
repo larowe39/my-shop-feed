@@ -13,6 +13,7 @@ import type { Product, SellerProfile } from "../hooks/ProductsContext";
 import { trackEvent } from "../lib/analytics";
 import { resolveStoreLink } from "../lib/storeLink";
 import { ModeratedProductImage } from "./ModeratedProductImage";
+import { ReportProductModal } from "./ReportProductModal";
 
 export type ProductFeedCardProps = {
   product: Product;
@@ -21,6 +22,7 @@ export type ProductFeedCardProps = {
   isSaved: boolean;
   isLikePending: boolean;
   isSavePending: boolean;
+  canReport: boolean;
   onLikePress: () => Promise<string | null>;
   onSavePress: () => Promise<string | null>;
   onSellerPress?: () => void;
@@ -44,6 +46,7 @@ export function ProductFeedCard({
   isSaved,
   isLikePending,
   isSavePending,
+  canReport,
   onLikePress,
   onSavePress,
   onSellerPress,
@@ -52,6 +55,8 @@ export function ProductFeedCard({
   const [imageError, setImageError] = useState(false);
   const [failedStoreUrl, setFailedStoreUrl] = useState<string | null>(null);
   const [reactionMessage, setReactionMessage] = useState<string | null>(null);
+  const [showOptions, setShowOptions] = useState(false);
+  const [showReport, setShowReport] = useState(false);
   const runReaction = async (handler: () => Promise<string | null>) => {
     setReactionMessage(null);
     const feedback = await handler();
@@ -121,11 +126,35 @@ export function ProductFeedCard({
           style={styles.moreButton}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="More options"
+          accessibilityLabel={`More options for ${product.title}`}
+          accessibilityState={{ expanded: showOptions }}
+          aria-expanded={showOptions}
+          onPress={() => setShowOptions((expanded) => !expanded)}
         >
-          <Ionicons name="ellipsis-horizontal" size={18} color="#8e8e93" />
+          <Ionicons name="ellipsis-horizontal" size={18} color="#52525b" />
         </Pressable>
       </View>
+
+      {showOptions && (
+        <View style={styles.options}>
+          <Pressable
+            accessibilityRole="button"
+            style={styles.option}
+            onPress={() => { setShowOptions(false); onProductPress(); }}
+          >
+            <Text style={styles.optionLabel}>View listing details</Text>
+          </Pressable>
+          {canReport && (
+            <Pressable
+              accessibilityRole="button"
+              style={styles.option}
+              onPress={() => { setShowOptions(false); setShowReport(true); }}
+            >
+              <Text style={styles.optionReport}>Report listing</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
 
       {/* 2. Product Image */}
       <Pressable
@@ -268,6 +297,9 @@ export function ProductFeedCard({
           </Pressable>
         )}
       </View>
+      {canReport && showReport && (
+        <ReportProductModal visible productId={product.id} onClose={() => setShowReport(false)} />
+      )}
     </View>
   );
 }
@@ -325,6 +357,10 @@ const styles = StyleSheet.create({
     marginTop: 1,
     textTransform: "capitalize",
   },
+  options: { paddingHorizontal: 16, paddingBottom: 10 },
+  option: { minHeight: 44, justifyContent: "center" },
+  optionLabel: { fontWeight: "700", color: "#18181b" },
+  optionReport: { fontWeight: "700", color: "#9d1b2f" },
   moreButton: {
     padding: 4,
     marginLeft: 8,

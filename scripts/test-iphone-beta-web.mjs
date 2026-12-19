@@ -1292,6 +1292,19 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    const more = fixtureFeedCard.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true });
+    await more.click();
+    assert.equal(await more.getAttribute("aria-expanded"), "true");
+    await fixtureFeedCard.getByRole("button", { name: "Report listing", exact: true }).click();
+    await visibleText("Report product").waitFor();
+    const feedDraft = page.getByRole("textbox", { name: "Add details (optional)", exact: true });
+    await feedDraft.fill("Discarded Feed report draft");
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await feedDraft.waitFor({ state: "hidden" });
+    assert.equal(state.reportAttempts, 0);
+    assert.equal(state.reportWrites, 0);
+    assert.equal(page.url(), origin + "/");
+
     const waitForFeedSave = () => page.waitForResponse((response) =>
       response.url() === `${origin}/rest/v1/product_saves` &&
       response.request().method() === "POST");

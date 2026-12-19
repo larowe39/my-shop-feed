@@ -149,6 +149,7 @@ export default function FeedScreen() {
           isSaved={isSaved}
           isLikePending={likePending}
           isSavePending={savePending}
+          canReport={Boolean(userId && item.user_id !== userId)}
           onLikePress={() => handleLike(item.id)}
           onSavePress={() => handleSave(item.id)}
           onSellerPress={
