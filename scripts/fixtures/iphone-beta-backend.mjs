@@ -65,7 +65,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const cafeSeller = { user_id: "00000000-0000-4000-8000-000000000071", display_name: "Café Noël", avatar_url: null, bio: "Seasonal goods" };
   const cafeImports = { user_id: "00000000-0000-4000-8000-000000000072", display_name: "Cafe Imports", avatar_url: null, bio: null };
   if (savedActions) Object.assign(state, { savedActionIds: [productId, otherProductId], savedDeleteAttempts: 0, savedDeletes: 0, restores: 0 });
-  if (guestOnboarding) Object.assign(state, { onboardingProgress: null, onboardingCompletions: 0 });
+  if (guestOnboarding) Object.assign(state, {
+    onboardingProgress: null, onboardingCompletions: 0, onboardingCompletionAttempts: 0,
+    failOnboardingCompletion: false, failEligibilityRead: false, failSetupStateRead: false,
+  });
   if (sellerAccent) Object.assign(state, { accentReads: [], failAccentRead: false });
   const issued = new Set();
   const expectSignedIn = (request) => assert.ok(issued.has(request.headers.authorization));
@@ -234,6 +237,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         return true;
       }
       case "GET /rest/v1/user_profiles": {
+        if (state.failEligibilityRead && url.searchParams.get("select") === "taste_onboarding_version") {
+          sendJson(response, 503, { message: "Synthetic eligibility check outage" });
+          return true;
+        }
         if (state.failProfileRead && url.searchParams.get("user_id") === `eq.${userId}` &&
           url.searchParams.get("select") === "display_name,avatar_url,bio") {
           sendJson(response, 503, { code: "fixture_unavailable" });
@@ -446,6 +453,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       }
       case "GET /rest/v1/user_taste_onboarding":
         expectSignedIn(request);
+        if (state.failSetupStateRead) {
+          sendJson(response, 503, { message: "Synthetic setup state outage" });
+          return true;
+        }
         sendJson(response, 200, state.onboardingProgress ? [state.onboardingProgress] : []);
         return true;
       case "POST /rest/v1/user_taste_onboarding": {
@@ -465,6 +476,12 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         assert.equal(args.p_user_id, userId);
         assert.equal(args.p_categories.length, 3);
         assert.deepEqual(new Set(args.p_product_ids), new Set([productId, otherProductId]));
+        state.onboardingCompletionAttempts++;
+        if (state.failOnboardingCompletion) {
+          state.failOnboardingCompletion = false;
+          sendJson(response, 503, { message: "Synthetic onboarding failure" });
+          return true;
+        }
         assert.equal(state.onboardingCompletions++, 0);
         state.onboardingProgress = { ...state.onboardingProgress, status: "completed" };
         sendJson(response, 200, { completed: true });

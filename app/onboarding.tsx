@@ -14,10 +14,9 @@
 // owned by the centralized gate in app/_layout.tsx (status flips to
 // "completed" and the gate routes into the app).
 import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Pressable,
   SafeAreaView,
@@ -27,8 +26,10 @@ import {
   View,
 } from "react-native";
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
+import { SellerListingStatus } from "../components/SellerListingStatus";
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
+import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 import { useTasteOnboarding } from "../hooks/TasteOnboardingContext";
 import {
   getOnboardingCategories,
@@ -46,7 +47,8 @@ const STAGE_HEADLINES = [
 
 export default function OnboardingScreen() {
   const { signOut } = useAuth();
-  const { products } = useProducts();
+  const { products, loading: catalogLoading, error: catalogError, refresh } = useProducts();
+  const { status: blocksStatus } = useSellerBlocks();
   const { status, state, saveProgress, completeOnboarding } = useTasteOnboarding();
 
   const [stage, setStage] = useState(0);
@@ -58,6 +60,8 @@ export default function OnboardingScreen() {
       Array.isArray(state?.selected_product_ids) ? state.selected_product_ids : []
   );
   const [submitting, setSubmitting] = useState(false);
+  const [finishError, setFinishError] = useState<string | null>(null);
+  const finishLock = useRef(false);
 
   const categories = useMemo(() => getOnboardingCategories(), []);
 
@@ -74,13 +78,14 @@ export default function OnboardingScreen() {
   const productMinimum = requiredProductMinimum(candidates.length);
   const canContinueCategories =
     selectedCategories.length >= ONBOARDING_MIN_CATEGORY_SELECTIONS;
-  const canContinueProducts =
-    selectedProductIds.length >= productMinimum && productMinimum > 0;
-
   const selectedProductList = useMemo(
     () => candidates.filter((p) => selectedProductIds.includes(p.id)),
     [candidates, selectedProductIds]
   );
+  const eligibleIds = selectedProductList.map((product) => product.id);
+  const productStepReady = !catalogLoading && !catalogError && blocksStatus === "ready";
+  const canContinueProducts = productStepReady && eligibleIds.length >= productMinimum && productMinimum > 0;
+  const canFinish = canContinueCategories && canContinueProducts;
 
   const summaryBrands = useMemo(() => {
     const seen = new Set<string>();
@@ -110,25 +115,29 @@ export default function OnboardingScreen() {
   };
 
   const goToSummary = async () => {
-    await saveProgress(selectedCategories, selectedProductIds);
+    if (!canContinueProducts) return;
+    await saveProgress(selectedCategories, eligibleIds);
+    setFinishError(null);
     setStage(2);
   };
 
   const onEnter = async () => {
-    if (submitting) return;
+    if (finishLock.current || !canFinish) return;
+    finishLock.current = true;
+    setFinishError(null);
     setSubmitting(true);
     try {
       const result = await completeOnboarding({
         categories: selectedCategories,
-        productIds: selectedProductIds,
+        productIds: eligibleIds,
         availableProductCount: candidates.length,
       });
-      if (!result.ok) {
-        Alert.alert("Could not finish", result.error ?? "Please try again.");
-        return;
-      }
+      if (!result.ok) throw new Error("Onboarding not confirmed");
       // Status is now "completed": the centralized gate routes into the app.
+    } catch {
+      setFinishError("Couldn’t finish setup. Your picks are still here. Try again.");
     } finally {
+      finishLock.current = false;
       setSubmitting(false);
     }
   };
@@ -231,20 +240,34 @@ export default function OnboardingScreen() {
 
         {stage === 1 && (
           <>
-            <Text style={styles.subcopy}>
-              {candidates.length === 0
-                ? "We're still stocking the shelves — check back soon."
-                : canContinueProducts
-                ? `${selectedProductIds.length} picked`
-                : `Pick at least ${productMinimum} — ${
-                    productMinimum - selectedProductIds.length
-                  } to go`}
-            </Text>
+            <SellerListingStatus />
+            {catalogLoading ? (
+              <Text accessibilityLiveRegion="polite" style={styles.subcopy}>Loading product picks…</Text>
+            ) : catalogError ? (
+              <View style={styles.recovery}>
+                <Text accessibilityRole="alert" style={styles.recoveryError}>Couldn’t load product picks.</Text>
+                <Pressable accessibilityRole="button" onPress={() => void refresh()}>
+                  <Text style={styles.backText}>Retry product picks</Text>
+                </Pressable>
+              </View>
+            ) : productStepReady && candidates.length === 0 ? (
+              <View style={styles.recovery}>
+                <Text style={styles.subcopy}>No products are available to pick yet.</Text>
+                <Pressable accessibilityRole="button" onPress={() => void refresh()}>
+                  <Text style={styles.backText}>Check for products</Text>
+                </Pressable>
+              </View>
+            ) : productStepReady ? (
+              <Text style={styles.subcopy}>
+                {canContinueProducts ? `${eligibleIds.length} picked`
+                  : `Pick at least ${productMinimum} — ${productMinimum - eligibleIds.length} to go`}
+              </Text>
+            ) : null}
             <ScrollView
               style={styles.scroll}
               contentContainerStyle={styles.productGrid}
             >
-              {candidates.map((product) => {
+              {productStepReady && candidates.map((product) => {
                 const selected = selectedProductIds.includes(product.id);
                 const uri = (product.image_url ?? "").trim();
                 return (
@@ -330,13 +353,17 @@ export default function OnboardingScreen() {
               )}
               <Text style={styles.summaryLabel}>PICKED</Text>
               <Text style={styles.summaryCount}>
-                {selectedProductIds.length}{" "}
-                {selectedProductIds.length === 1 ? "product" : "products"}
+                {eligibleIds.length}{" "}
+                {eligibleIds.length === 1 ? "product" : "products"}
               </Text>
             </ScrollView>
+            {finishError && <Text accessibilityRole="alert" style={styles.recoveryError}>{finishError}</Text>}
+            {!canFinish && !submitting && (
+              <Text accessibilityLiveRegion="polite" style={styles.subcopy}>Go back to review your product picks.</Text>
+            )}
             <View style={styles.footerRow}>
               <Pressable
-                onPress={() => setStage(1)}
+                onPress={() => { setFinishError(null); setStage(1); }}
                 accessibilityRole="button"
                 accessibilityLabel="Back to product picks"
                 hitSlop={8}
@@ -344,8 +371,8 @@ export default function OnboardingScreen() {
                 <Text style={styles.backText}>Back</Text>
               </Pressable>
               <Pressable
-                style={[styles.cta, styles.ctaFlex, submitting && styles.ctaDisabled]}
-                disabled={submitting}
+                style={[styles.cta, styles.ctaFlex, (!canFinish || submitting) && styles.ctaDisabled]}
+                disabled={!canFinish || submitting}
                 onPress={onEnter}
                 accessibilityRole="button"
                 accessibilityLabel="Enter PENCHANT"
@@ -374,6 +401,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 16,
   },
+  recovery: { paddingVertical: 12, gap: 8, alignItems: "flex-start" },
+  recoveryError: { color: "#a32323", lineHeight: 20 },
   loadingWrap: { flex: 1, alignItems: "center", justifyContent: "center" },
   header: {
     flexDirection: "row",

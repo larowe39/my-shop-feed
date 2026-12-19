@@ -1,6 +1,6 @@
 // app/_layout.tsx
 import React, { useEffect } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Stack, useGlobalSearchParams, useRouter, useSegments } from "expo-router";
 import { AuthProvider, useAuth } from "../hooks/AuthContext";
 import { ProductsProvider } from "../hooks/ProductsContext";
@@ -22,8 +22,8 @@ import {
 // state is still loading — an opaque veil covers the navigator so a required
 // onboarding user never sees a flash of the normal app.
 function OnboardingGate() {
-  const { loading: authLoading } = useAuth();
-  const { status } = useTasteOnboarding();
+  const { loading: authLoading, signOut } = useAuth();
+  const { status, loadUnavailable, refresh } = useTasteOnboarding();
   const segments = useSegments();
   const router = useRouter();
 
@@ -46,6 +46,23 @@ function OnboardingGate() {
       else router.replace(status === "completed" ? afterAuthReturnHref(continuation) : "/");
     }
   }, [decision, id, kind, router, status]);
+
+  if (decision === "loading" && loadUnavailable && !authLoading) {
+    return (
+      <View style={styles.veil} pointerEvents="auto">
+        <View style={styles.recovery}>
+          <Text accessibilityRole="alert" style={styles.recoveryTitle}>Couldn’t check your setup status.</Text>
+          <Text style={styles.recoveryCopy}>Try again to pick up where you left off.</Text>
+          <Pressable accessibilityRole="button" style={styles.recoveryAction} onPress={() => void refresh()}>
+            <Text style={styles.actionText}>Retry setup check</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => void signOut()}>
+            <Text style={styles.actionText}>Sign out</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
 
   if (decision === "loading" || decision === "to_onboarding" || decision === "to_app") {
     return (
@@ -73,6 +90,11 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
+  recovery: { alignItems: "center", gap: 14, paddingHorizontal: 24 },
+  recoveryTitle: { fontSize: 18, fontWeight: "700", textAlign: "center" },
+  recoveryCopy: { color: "#525252", textAlign: "center" },
+  recoveryAction: { paddingVertical: 8, paddingHorizontal: 12, backgroundColor: "#f3f4f6", borderRadius: 8 },
+  actionText: { color: "#125096", fontWeight: "700", paddingVertical: 4 },
   veil: {
     ...StyleSheet.absoluteFill,
     backgroundColor: "#fff",

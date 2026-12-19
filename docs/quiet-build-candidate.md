@@ -246,3 +246,26 @@ or category without contacting the server again. It retains the seller’s
 overall product count and shows a separate filtered count. An empty search
 has a Clear listing filter action and doesn’t mean that the seller has no
 products.
+
+## Required onboarding recovery
+
+A product-catalog outage no longer looks like a permanently empty shelf.
+Retry reloads the product picks without losing category choices. Only
+currently eligible products count toward the minimum, and a completion
+failure leaves the picks visible with a retry message. The existing
+onboarding requirement and server completion rules are unchanged.
+
+```sh
+PENCHANT_SMOKE_ONBOARDING_RECOVERY=1 npm run beta:smoke:web
+```
+
+## Setup-status recovery
+
+A failed setup-status lookup offers Retry setup check and Sign out. A network
+failure is not treated as a missing enrollment record. Profile and progress
+state are accepted only for the current signed-in viewer; a delayed result
+from a previous session cannot decide what screen to show.
+
+```sh
+PENCHANT_SMOKE_ONBOARDING_STATE_RETRY=1 npm run beta:smoke:web
+```

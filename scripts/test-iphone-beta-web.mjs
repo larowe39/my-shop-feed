@@ -39,7 +39,9 @@ const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const sellerReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_RETURN === "1";
-const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
+const onboardingRecoverySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RECOVERY === "1";
+const onboardingStateRetrySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_STATE_RETRY === "1";
+const guestOnboardingReturnSmoke = onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
@@ -137,6 +139,10 @@ test(savedActionsSmoke
     : "a seller returns to Upload and their previous draft stays cleared"
   : sellerReturnSmoke
   ? "a guest returns to the seller after sign-in without automatically following"
+  : onboardingRecoverySmoke
+  ? "required onboarding retries catalog and completion failures without losing picks"
+  : onboardingStateRetrySmoke
+  ? "setup status can recover from both eligibility and progress read errors"
   : guestOnboardingReturnSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
@@ -1019,6 +1025,83 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (onboardingRecoverySmoke) {
+      state.failCatalog = true;
+      await page.goto(origin + "/sign-in");
+      const next = (name) => page.getByRole("button", { name, exact: true });
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await next("Sign in").click();
+      await page.waitForURL(origin + "/onboarding");
+      await visibleText("What are you into?").waitFor();
+      for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+      await next("Continue to product picks").click();
+      await visibleText("Couldn’t load product picks.").waitFor();
+      assert.equal(await next("Continue to summary").isDisabled(), true);
+      assert.equal(state.onboardingCompletions, 0);
+
+      state.failCatalog = false;
+      await next("Retry product picks").click();
+      await next(`Select ${fixtureTitle}`).click();
+      await next(`Select ${otherFixtureTitle}`).click();
+      await visibleText("2 picked").waitFor();
+      await next("Continue to summary").click();
+      state.failOnboardingCompletion = true;
+      await next("Enter PENCHANT").evaluate((button) => { button.click(); button.click(); });
+      await visibleText("Couldn’t finish setup. Your picks are still here. Try again.").waitFor();
+      assert.equal(state.onboardingCompletionAttempts, 1);
+      assert.equal(state.onboardingCompletions, 0);
+      await visibleText("2 products").waitFor();
+
+      await next("Enter PENCHANT").click();
+      await page.waitForURL(origin + "/");
+      assert.equal(state.onboardingCompletionAttempts, 2);
+      assert.equal(state.onboardingCompletions, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (onboardingStateRetrySmoke) {
+      state.failEligibilityRead = true;
+      const listingUrl = origin + "/" + productId;
+      await page.goto(listingUrl);
+      await page.getByRole("button", { name: "Save product", exact: true }).click();
+      await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("listing") === productId);
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+      const cannotCheck = visibleText("Couldn’t check your setup status.");
+      const retry = page.getByRole("button", { name: "Retry setup check", exact: true });
+      await cannotCheck.waitFor();
+      assert.equal(state.onboardingCompletions, 0);
+      state.failEligibilityRead = false;
+      state.failSetupStateRead = true;
+      const failedState = page.waitForResponse((response) =>
+        new URL(response.url()).pathname === "/rest/v1/user_taste_onboarding" && response.status() === 503);
+      await retry.click();
+      await failedState;
+      await cannotCheck.waitFor();
+      assert.equal(state.onboardingCompletions, 0);
+      state.failSetupStateRead = false;
+      await retry.click();
+      await page.waitForURL((url) => url.pathname === "/onboarding" && url.searchParams.get("listing") === productId);
+      await cannotCheck.waitFor({ state: "hidden" });
+      await visibleText("What are you into?").waitFor();
+      for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+      await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+      await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+      await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      await page.waitForURL(listingUrl);
+      assert.equal(state.onboardingCompletions, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (sellerReturnSmoke) {
       const sellerUrl = origin + "/seller/" + sellerId;
       await page.goto(sellerUrl);
