@@ -9,7 +9,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false }) {
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
   const stored = new Set();
   let rejectedFile;
@@ -75,7 +75,9 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.deepEqual(r.request().postDataJSON(),
       { product_id: listingId, status: "pending", is_blurred: false, is_hidden: false });
     counts.pending++;
-    return r.fulfill({ status: 201 });
+    return moderationUnavailable
+      ? browserJson(r, 503, { code: "fixture_pending_unavailable", message: "Fixture pending moderation unavailable" })
+      : r.fulfill({ status: 201 });
   });
   await route((path) => path === "/functions/v1/moderate-product-image", async (r) => {
     assert.equal(r.request().method(), "POST");
@@ -83,7 +85,8 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.equal(payload.productId, listingId);
     assert.equal(payload.imageUrl, origin + "/storage/v1/object/public/product-images/" + [...successfulInserts][0]);
     counts.moderate++;
-    return browserJson(r, 200, { ok: true });
+    return moderationUnavailable ? browserJson(r, 503, { error: "Fixture moderation unavailable" })
+      : browserJson(r, 200, { ok: true });
   });
 
   const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
@@ -155,11 +158,16 @@ export async function exerciseSellerListing({ page, origin }) {
     await assertDraft();
     assert.deepEqual(counts, { uploads: 2, inserts: 1, published: 0, pending: 0, moderate: 0 });
 
-    const [created, moderated] = await Promise.all([
-      productPost(), waitPost((path) => path === "/functions/v1/moderate-product-image"), publish.click(),
+    // A saved listing is not a failed publish if either moderation follow-up
+    // is unavailable. Exercise both failures without using hosted services.
+    const [created, pending, moderated] = await Promise.all([
+      productPost(), waitPost((path) => path === "/rest/v1/product_moderation"),
+      waitPost((path) => path === "/functions/v1/moderate-product-image"), publish.click(),
     ]);
     assert.equal(created.status(), 201);
-    assert.equal(moderated.status(), 200);
+    assert.equal(pending.status(), moderationUnavailable ? 503 : 201);
+    assert.equal(moderated.status(), moderationUnavailable ? 503 : 200);
+    for (const response of [pending, moderated]) await response.finished();
     await publish.waitFor();
     await visibleText("Listing saved.").waitFor();
     assert.equal(await blocksUnload(), false, "successful publish removes the warning");
@@ -179,6 +187,12 @@ export async function exerciseSellerListing({ page, origin }) {
     await visibleText("Listing saved.").waitFor();
     assert.equal(await titleInput.inputValue(), "");
     await visibleText("Select a Product Photo").waitFor();
+    assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
+
+    // Pressing Publish after the success is visible validates a new, empty
+    // draft. It must not replay the already confirmed listing or its photo.
+    await publish.click();
+    await visibleText("Check the highlighted fields before publishing.").waitFor();
     assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
 
     // A transport error could mean a committed write. Neither an impatient

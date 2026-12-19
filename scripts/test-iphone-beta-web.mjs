@@ -538,7 +538,7 @@ test(discoveryRankingSmoke
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
-      await exerciseSellerListing({ page, origin });
+      await exerciseSellerListing({ page, origin, moderationUnavailable: true });
       await exerciseCatalogReview({ page, origin });
       assert.deepEqual(failures, []);
       return;
