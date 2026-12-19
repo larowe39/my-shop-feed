@@ -4372,6 +4372,8 @@ test(discoveryRankingSmoke
         assert.equal(await savedHeading.evaluate((node) => node === document.activeElement), true);
         await page.getByRole("button", { name: "Browse Feed", exact: true }).waitFor();
         await undo.press("Enter");
+        // The optimistic tile can reappear before the fixture has committed Undo.
+        await visibleText("Added back to Saved.").waitFor();
         await first.waitFor();
         assert.deepEqual(state.savedActionIds, [productId]);
         assert.equal(await page.getByRole("button", { name: "All saved", exact: true }).getAttribute("aria-pressed"), "true");
