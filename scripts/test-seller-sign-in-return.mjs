@@ -57,3 +57,17 @@ test("history has a fixed return destination and cannot carry an arbitrary path"
   assert.equal(authReturnTarget({ history: "/external" }), null);
   assert.equal(authReturnTarget({ history: "1", upload: "1" }), null);
 });
+
+
+test("Following resumes only through an explicit unambiguous signal", () => {
+  const target = authReturnTarget({ following: "1" });
+  assert.deepEqual(target, { kind: "following" });
+  assert.deepEqual(authReturnTargetForRoute(["(tabs)", "index"], { following: "1" }), target);
+  assert.deepEqual(authReturnTargetForRoute(["onboarding"], { following: "1" }), target);
+  assert.deepEqual(authOnboardingHref(target), { pathname: "/onboarding", params: { following: "1" } });
+  assert.deepEqual(afterAuthReturnHref(target), { pathname: "/", params: { following: "1" } });
+  assert.equal(authReturnTarget({ following: ["1", "1"] }), null);
+  assert.equal(authReturnTarget({ following: "https://fixture.example.invalid" }), null);
+  assert.equal(authReturnTarget({ following: "1", history: "1" }), null);
+  assert.equal(authReturnTargetForRoute(["(tabs)", "search"], { following: "1" }), null);
+});

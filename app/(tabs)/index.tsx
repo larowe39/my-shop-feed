@@ -7,7 +7,8 @@ import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 // app/(tabs)/index.tsx
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { followingSignInHref } from "../../lib/authReturn";
 import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -30,6 +31,7 @@ import { hasUsableTasteAffinities, rankForYouFeedV2 } from "../../lib/forYouV2";
 import { createImpressionTracker, trackEvent } from "../../lib/analytics";
 
 type FeedMode = "for_you" | "following";
+type FeedKeyEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onKeyDown"]>>[0];
 type VisibleListing = { item: Product; isViewable: boolean };
 const IMPRESSION_VIEWABILITY = { minimumViewTime: 350, viewAreaCoveragePercentThreshold: 45 };
 
@@ -60,7 +62,13 @@ export default function FeedScreen() {
     refresh,
   } = useProducts();
 
-  const [activeFeedMode, setActiveFeedMode] = useState<FeedMode>("for_you");
+  const { following } = useLocalSearchParams<{ following?: string | string[] }>();
+  const [chosenFeedMode, setChosenFeedMode] = useState<FeedMode>("for_you");
+  const activeFeedMode = following === "1" ? "following" : chosenFeedMode;
+  const selectFeedMode = (mode: FeedMode) => {
+    setChosenFeedMode(mode);
+    if (mode === "for_you" && following === "1") router.setParams({ following: undefined });
+  };
   const feedControlsId = useId();
   const forYouTab = useRef<React.ComponentRef<typeof Pressable>>(null);
   const followingTab = useRef<React.ComponentRef<typeof Pressable>>(null);
@@ -70,15 +78,16 @@ export default function FeedScreen() {
     tabIndex: (activeFeedMode === mode ? 0 : -1) as 0 | -1,
     "aria-selected": activeFeedMode === mode,
     "aria-controls": feedPanelId,
-    onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+    onKeyDown: (event: FeedKeyEvent) => {
+      const key = "key" in event ? event.key : event.nativeEvent.key;
       let target: FeedMode;
-      if (event.key === "Home") target = "for_you";
-      else if (event.key === "End") target = "following";
-      else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      if (key === "Home") target = "for_you";
+      else if (key === "End") target = "following";
+      else if (key === "ArrowLeft" || key === "ArrowRight") {
         target = mode === "for_you" ? "following" : "for_you";
       } else return;
       event.preventDefault();
-      setActiveFeedMode(target);
+      selectFeedMode(target);
       (target === "for_you" ? forYouTab : followingTab).current?.focus();
     },
   } : {};
@@ -277,7 +286,7 @@ export default function FeedScreen() {
             </Text>
             <Pressable
               style={styles.emptyActionButton}
-              onPress={() => router.push("/sign-in")}
+              onPress={() => router.push(followingSignInHref)}
               accessibilityRole="button"
               accessibilityLabel="Sign in to PENCHANT"
             >
@@ -388,7 +397,7 @@ export default function FeedScreen() {
             ref={forYouTab}
             nativeID={feedTabId("for_you")}
             {...webFeedTab("for_you")}
-            onPress={() => setActiveFeedMode("for_you")}
+            onPress={() => selectFeedMode("for_you")}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeFeedMode === "for_you" }}
             accessibilityLabel="For You feed"
@@ -411,7 +420,7 @@ export default function FeedScreen() {
             ref={followingTab}
             nativeID={feedTabId("following")}
             {...webFeedTab("following")}
-            onPress={() => setActiveFeedMode("following")}
+            onPress={() => selectFeedMode("following")}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeFeedMode === "following" }}
             accessibilityLabel="Following feed"

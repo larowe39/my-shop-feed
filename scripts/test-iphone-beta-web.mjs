@@ -154,7 +154,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(sellerPublishSmoke
+test(followingDiscoverySmoke && guestOnboardingReturnSmoke
+  ? "Following stays selected through sign-in and required onboarding"
+  : sellerPublishSmoke
   ? "Upload preserves draft recovery and never retries or discards without the seller’s choice"
   : uploadValidationSmoke
   ? "Upload associates draft validation errors with the controls that fix them"
@@ -1902,13 +1904,28 @@ test(sellerPublishSmoke
       await visibleText("Sign in to see Following").waitFor();
       assert.equal(await findSellers.count(), 0);
       await page.getByRole("button", { name: "Sign in to PENCHANT", exact: true }).click();
-      await page.waitForURL(origin + "/sign-in");
+      await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("following") === "1");
+      await visibleText("After signing in, you’ll return to Following.").waitFor();
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await page.waitForURL(origin + "/");
-      await following.click();
+      if (guestOnboardingReturnSmoke) {
+        const followingSetup = (url) => url.pathname === "/onboarding" && url.searchParams.get("following") === "1";
+        await page.waitForURL(followingSetup);
+        await page.reload();
+        await page.waitForURL(followingSetup);
+        await page.getByText("What are you into?", { exact: true }).waitFor();
+        for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+        await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+        await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+        await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      }
+      await page.waitForURL((url) => url.pathname === "/" && url.searchParams.get("following") === "1");
       await visibleText("You're not following anyone yet").waitFor();
+      assert.equal(await following.getAttribute("aria-selected"), "true");
+      if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
       await page.getByRole("button", { name: "Explore categories from Following", exact: true }).waitFor();
       await findSellers.click();
       await page.waitForURL(origin + "/search");

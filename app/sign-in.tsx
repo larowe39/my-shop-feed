@@ -19,7 +19,7 @@ import { afterAuthReturnHref, authReturnTarget } from "../lib/authReturn";
 
 export default function SignInScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[] }>();
+  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[]; following?: string | string[] }>();
   const target = authReturnTarget(params);
   const { signInWithEmail, signUpWithEmail } = useAuth();
 
@@ -102,6 +102,7 @@ export default function SignInScreen() {
           {target.kind === "listing" ? "After signing in, you’ll return to this listing."
             : target.kind === "upload" ? "After signing in, you’ll return to Upload Product."
             : target.kind === "history" ? "After signing in, you’ll return to Recently Viewed."
+            : target.kind === "following" ? "After signing in, you’ll return to Following."
             : "After signing in, you’ll return to this seller."}
         </Text>}
         {authError && <Text accessibilityRole="alert" style={styles.error}>{authError}</Text>}

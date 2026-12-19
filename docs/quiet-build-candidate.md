@@ -416,6 +416,12 @@ on an authorized test device, submit an intentionally incomplete draft
 and check that the invalid control explains what to fix; no new listing
 needs to be published for that check.
 
+A signed-out visitor who chooses Sign in from Following returns to
+Following after sign-in or required onboarding. It is a fixed Feed
+destination, not an external redirect, and does not follow anyone on the
+buyer’s behalf. The `followingOnboarding` suite also checks a reload
+during onboarding before returning to Following.
+
 A signed-out visitor who opens Recently Viewed can sign in and return to
 that screen instead of hunting through Profile afterward. The return route
 does not enable history or carry history between accounts. The

@@ -31,6 +31,7 @@ function OnboardingGate() {
 
   const params = useGlobalSearchParams<{
     id?: string | string[]; userId?: string | string[]; listing?: string | string[]; seller?: string | string[];
+    upload?: string | string[]; history?: string | string[]; following?: string | string[];
   }>();
   const inOnboarding = segments[0] === "onboarding";
   const target = authReturnTargetForRoute(segments, params);
@@ -39,7 +40,7 @@ function OnboardingGate() {
   const decision = resolveOnboardingGate({ authLoading, status, inOnboarding });
 
   useEffect(() => {
-    const continuation = kind === "upload" || kind === "history" ? { kind } : id && kind ? { id, kind } : null;
+    const continuation = kind === "upload" || kind === "history" || kind === "following" ? { kind } : id && kind ? { id, kind } : null;
     if (decision === "to_onboarding") {
       router.replace(authOnboardingHref(continuation));
     } else if (decision === "to_app") {
