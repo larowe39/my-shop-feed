@@ -724,6 +724,8 @@ test(savedActionsSmoke
       const newest = [`Open ${fixtureTitle}`, "Open Fixture Pocket Pack", "Open Fixture Unknown Price"];
       await listings.nth(2).waitFor();
       assert.deepEqual(await titles(), newest);
+      assert.equal(await page.getByRole("button", { name: "Open Fixture Unknown Price", exact: true }).getAttribute("aria-describedby"),
+        null, "an unpriced listing has no price description");
       await page.getByRole("button", { name: "Sort seller listings: Price: low to high", exact: true }).click();
       assert.deepEqual(await titles(), ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`, "Open Fixture Unknown Price"]);
       const filter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
@@ -1058,12 +1060,18 @@ test(savedActionsSmoke
       await page.goto(origin);
       const card = page.getByTestId(`feed-listing-${productId}`);
       await card.getByText(label, { exact: true }).waitFor();
+      const describedPrice = (button) => button.evaluate((node) => {
+        const ref = node.getAttribute("aria-describedby");
+        return ref ? document.getElementById(ref)?.textContent : null;
+      });
+      assert.equal(await describedPrice(card.getByRole("button", { name: `View ${fixtureTitle}`, exact: true })), label);
       await page.getByRole("tab", { name: /Search$/ }).click();
       await page.waitForURL(origin + "/search");
       const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
       await input.fill("Trail Pack");
       const gridListing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       await gridListing.getByText(label, { exact: true }).waitFor();
+      assert.equal(await describedPrice(gridListing), label);
       await gridListing.click();
       await page.waitForURL(origin + "/" + productId);
       await visibleText(label).waitFor();

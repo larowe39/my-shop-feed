@@ -1,6 +1,6 @@
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { displayListingPrice } from "../lib/listingPrice";
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { isAppForeground, subscribeAppForeground } from "../hooks/foregroundVisibility";
 import { FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
@@ -98,6 +98,7 @@ export function ProductGrid({
 }: ProductGridProps) {
   // Dedupes impressions per mounted grid so scroll/re-render cycles don't spam analytics.
   const impressedIdsRef = useRef<Set<string>>(new Set());
+  const gridId = useId();
   const focusRef = useRef(false);
   const [routeFocused, setRouteFocused] = useState(false);
   const [foreground, setForeground] = useState(isAppForeground);
@@ -140,6 +141,10 @@ export function ProductGrid({
       renderItem={({ item }) => {
         const imageUri = safeImageUri(item.image_url);
         const priceLabel = displayListingPrice(item.price);
+        const priceId = `${gridId}-price-${item.id}`;
+        const openLabel = `Open ${item.title}`;
+        const describedPrice = Platform.OS === "web" && priceLabel ? { "aria-describedby": priceId } : {};
+        const openWithPrice = Platform.OS !== "web" && priceLabel ? `${openLabel}, price ${priceLabel}` : openLabel;
         const coveredPhoto = !!imageUri && listingMediaPolicy(item.moderation) === "covered";
         const photo = imageUri ? (
           <ModeratedProductImage
@@ -166,7 +171,8 @@ export function ProductGrid({
             {coveredPhoto && photo}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Open ${item.title}`}
+              accessibilityLabel={openWithPrice}
+              {...describedPrice}
               onPress={() => onPressProduct(item)}
             >
               {!coveredPhoto && photo}
@@ -177,7 +183,7 @@ export function ProductGrid({
                 <Text style={styles.title} numberOfLines={2}>
                   {item.title}
                 </Text>
-                {priceLabel && <Text style={styles.price}>{priceLabel}</Text>}
+                {priceLabel && <Text nativeID={priceId} style={styles.price}>{priceLabel}</Text>}
               </View>
             </Pressable>
             {renderItemAction?.(item)}

@@ -2,10 +2,11 @@ import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { displayListingPrice } from "../lib/listingPrice";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import {
   Image,
   Linking,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -97,6 +98,10 @@ export function ProductFeedCard({
   const sellerAvatarUri = avatarImageUrl(sellerProfile?.avatar_url);
   const storeLink = resolveStoreLink(product.url);
   const priceLabel = displayListingPrice(product.price);
+  const priceId = useId();
+  const titleLabel = `View ${product.title}`;
+  const describedPrice = Platform.OS === "web" && priceLabel ? { "aria-describedby": priceId } : {};
+  const titleWithPrice = Platform.OS !== "web" && priceLabel ? `${titleLabel}, price ${priceLabel}` : titleLabel;
   const canOpenSeller = Boolean(product.user_id && onSellerPress);
 
   const handleOpenLink = async () => {
@@ -283,13 +288,14 @@ export function ProductFeedCard({
           onPress={onProductPress}
           style={styles.detailsPressable}
           accessibilityRole="button"
-          accessibilityLabel={`View ${product.title}`}
+          accessibilityLabel={titleWithPrice}
+          {...describedPrice}
         >
           <View style={styles.titlePriceRow}>
             <Text style={styles.productTitle} numberOfLines={2}>
               {product.title}
             </Text>
-            {priceLabel && <Text style={styles.productPrice}>{priceLabel}</Text>}
+            {priceLabel && <Text nativeID={priceId} style={styles.productPrice}>{priceLabel}</Text>}
           </View>
 
           <View style={styles.metaRow}>
