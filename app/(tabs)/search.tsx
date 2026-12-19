@@ -26,8 +26,7 @@ import { sellerSignInHref } from "../../lib/authReturn";
 import { trackEvent } from "../../lib/analytics";
 import { recentSearchesStore } from "../../lib/recentSearches";
 import { normalizeSearchQuery, prepareProductSearch, rankSearchSellers } from "../../lib/searchRanking";
-import { rankForYouFeed } from "../../lib/feedRanking";
-import { hasUsableTasteAffinities, rankForYouFeedV2 } from "../../lib/forYouV2";
+import { rankDiscoveryFeed } from "../../lib/discoveryFeed";
 import { sellerSearchRpc } from "../../lib/sellerSearchMode";
 import { supabase } from "../../lib/supabase";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
@@ -132,23 +131,12 @@ function SearchContent() {
       [category.id, category.name, ...category.keywords].some((value) => normalizeSearchQuery(value).includes(query))
     );
   }, [query]);
-  // EXPLORE strip: same FOR YOU ranking as the main feed — Taste Graph V2
-  // when a usable affinity snapshot exists for the signed-in user, otherwise
-  // the unchanged V1 fallback. The affinity lookup is shared from
-  // ProductsContext (no per-screen duplicate queries).
+  // Search Explore takes the first six cards from the same discovery ranker as Home.
   const discoveryProducts = useMemo(
-    () =>
-      (hasUsableTasteAffinities(affinityLookup)
-        ? rankForYouFeedV2(products, {
-            affinityLookup: affinityLookup!,
-            likedIds,
-            savedIds,
-            followingIds,
-            nowMs: rankingTime,
-          })
-        : rankForYouFeed(products, { likedIds, savedIds, followingIds })
-      ).slice(0, 6),
-    [products, affinityLookup, likedIds, savedIds, followingIds, rankingTime]
+    () => rankDiscoveryFeed(products, {
+      affinityLookup, likedIds, savedIds, followingIds, currentUserId: viewerId, nowMs: rankingTime,
+    }).slice(0, 6),
+    [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime]
   );
   const suggestedBrands = useMemo(
     () => Array.from(new Set(products.map((product) => product.brand.trim()).filter(Boolean))).slice(0, 6),

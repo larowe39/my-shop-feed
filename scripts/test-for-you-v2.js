@@ -695,6 +695,31 @@ async function main() {
     assert.strictEqual(JSON.stringify(lookup.get(`seller:${CURRENT_USER}`)), before);
   }
 
+  // Home and Search share the viewer, the sampled clock and both ranking paths.
+  {
+    const { rankDiscoveryFeed } = await import("../lib/discoveryFeed.ts");
+    const { affinityRows, entityRows } = lookupFrom([
+      { type: "seller", key: CURRENT_USER, recent: 30, long: 30 },
+    ]);
+    const lookup = aff.buildTasteAffinityLookup(affinityRows, entityRows);
+    const own = makeProduct({ id: uuid(285), user_id: CURRENT_USER });
+    const other = makeProduct({ id: uuid(286), user_id: SELLER_Y });
+    const products = [own, other];
+    const viewer = { currentUserId: CURRENT_USER, nowMs: NOW_MS };
+    assert.strictEqual(rankDiscoveryFeed(products, { ...viewer, affinityLookup: lookup })[0].id, other.id);
+    assert.strictEqual(rankDiscoveryFeed(products, { ...viewer, affinityLookup: new Map() })[0].id, other.id);
+    const originalClock = Date.now;
+    try {
+      Date.now = () => { throw new Error("sampled clock should be used"); };
+      assert.deepStrictEqual(
+        rankDiscoveryFeed(products, viewer),
+        v1.rankForYouFeed(products, viewer),
+      );
+    } finally {
+      Date.now = originalClock;
+    }
+  }
+
   // AO. V1 behavior intact + module purity contracts -----------------------------------------------------------------------------------
   assert.strictEqual(typeof v1.rankForYouFeed, "function");
   {
@@ -739,12 +764,11 @@ async function main() {
     assert.ok(ctxSource.includes("affinityLoadRequestIdRef"), "race-safe load guard");
     assert.ok(!/from\("taste_entities"\)[\s\S]{0,200}\.(insert|update|delete|upsert)\(/.test(ctxSource));
     assert.ok(!/from\("user_taste_affinities"\)[\s\S]{0,200}\.(insert|update|delete|upsert)\(/.test(ctxSource));
-    // Feed integration: V2 with V1 fallback retained in both consumers.
-    for (const rel of ["../app/(tabs)/index.tsx", "../app/(tabs)/search.tsx"]) {
+    // Both app entry points pass their viewer and the sampled clock.
+    for (const [rel, viewerKey] of [["../app/(tabs)/index.tsx", "userId"], ["../app/(tabs)/search.tsx", "viewerId"]]) {
       const src = fs.readFileSync(path.join(__dirname, rel), "utf8");
-      assert.ok(src.includes("rankForYouFeedV2"), `${rel} uses V2`);
-      assert.ok(src.includes("rankForYouFeed"), `${rel} keeps V1 fallback`);
-      assert.ok(src.includes("hasUsableTasteAffinities"), `${rel} gates on usable affinities`);
+      assert.ok(src.includes("rankDiscoveryFeed(products,"), `${rel} uses shared ranking`);
+      assert.ok(src.includes(`currentUserId: ${viewerKey}, nowMs: rankingTime`), `${rel} supplies viewer and clock`);
     }
   }
 

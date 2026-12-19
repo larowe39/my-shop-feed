@@ -249,13 +249,13 @@ best-effort event gaps remain known limitations.
 
 ## Integration
 
-- `app/(tabs)/index.tsx` — FOR YOU uses `rankForYouFeedV2` when
-  `hasUsableTasteAffinities(affinityLookup)`, else the unchanged V1
-  `rankForYouFeed`. FOLLOWING mode is untouched. Impression/open/dwell/
-  shop-click/like/save/seller navigation and moderation behavior are
-  unchanged; no new `user_events` writes.
-- `app/(tabs)/search.tsx` — the no-query EXPLORE strip uses the same V2/V1
-  decision with the **shared** context lookup (no duplicate queries).
+- FOR YOU and Search EXPLORE both use `rankDiscoveryFeed` from
+  `lib/discoveryFeed.ts`. The shared entry point selects V2 when a usable
+  affinity lookup exists, otherwise V1. Both receive the current viewer
+  and one sampled time for the entire ranking pass. Search EXPLORE takes
+  the first six results; typed search matches are unchanged.
+- The affinity lookup is shared through ProductsContext, without duplicate
+  queries. FOLLOWING mode, impressions, navigation, and writes are unchanged.
 
 ## Tuning parameters
 

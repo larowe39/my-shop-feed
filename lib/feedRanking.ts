@@ -2,10 +2,11 @@
 import type { Product } from "../hooks/ProductsContext";
 
 export interface RankFeedOptions {
-  likedIds?: string[];
-  savedIds?: string[];
-  followingIds?: string[];
+  likedIds?: readonly string[];
+  savedIds?: readonly string[];
+  followingIds?: readonly string[];
   currentUserId?: string | null;
+  nowMs?: number;
 }
 
 export interface ProductScoredItem {
@@ -77,7 +78,7 @@ export function computeQualityScore(product: QualityScorableProduct): number {
  * Builds normalized user category affinities from liked and saved products.
  */
 function computeUserCategoryAffinity(
-  products: Product[],
+  products: readonly Product[],
   likedSet: Set<string>,
   savedSet: Set<string>
 ): Record<string, number> {
@@ -122,7 +123,7 @@ function computeUserCategoryAffinity(
  *    interleaved showcase across all categories and sellers.
  */
 export function rankForYouFeed(
-  products: Product[],
+  products: readonly Product[],
   options: RankFeedOptions = {}
 ): Product[] {
   if (!products || products.length <= 1) {
@@ -134,8 +135,10 @@ export function rankForYouFeed(
     savedIds = [],
     followingIds = [],
     currentUserId = null,
+    nowMs = Date.now(),
   } = options;
 
+  const rankingTime = Number.isFinite(nowMs) ? nowMs : 0;
   const likedSet = new Set(likedIds);
   const savedSet = new Set(savedIds);
   const followingSet = new Set(followingIds);
@@ -150,7 +153,7 @@ export function rankForYouFeed(
   const scoredCandidates: ProductScoredItem[] = products.map((product) => {
     const baseScore = 1.0;
     const qualityBonus = computeQualityScore(product);
-    const recencyBonus = computeRecencyScore(product.created_at);
+    const recencyBonus = computeRecencyScore(product.created_at, rankingTime);
 
     const catKey = (product.category ?? "").toLowerCase().trim();
     const categoryAffinityMultiplier = categoryAffinities[catKey] ?? 0;

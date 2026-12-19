@@ -27,8 +27,7 @@ import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
 import { useAuth } from "../../hooks/AuthContext";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
-import { rankForYouFeed } from "../../lib/feedRanking";
-import { hasUsableTasteAffinities, rankForYouFeedV2 } from "../../lib/forYouV2";
+import { rankDiscoveryFeed } from "../../lib/discoveryFeed";
 import { createImpressionTracker, trackEvent } from "../../lib/analytics";
 
 type FeedMode = "for_you" | "following";
@@ -157,29 +156,10 @@ export default function FeedScreen() {
     [requireAuth, toggleSave]
   );
 
-  // Personalized discovery ranking for "FOR YOU" feed.
-  // V2 (PR #36): persisted Taste Graph affinities are the primary preference
-  // model when a usable snapshot exists; otherwise the unchanged V1 ranker is
-  // the fallback (guests, cold start, affinity load failure). `now` is
-  // injected at the integration boundary — the V2 ranker itself is pure.
-  const forYouProducts = useMemo(() => {
-    if (hasUsableTasteAffinities(affinityLookup)) {
-      return rankForYouFeedV2(products, {
-        affinityLookup: affinityLookup!,
-        likedIds,
-        savedIds,
-        followingIds,
-        currentUserId: userId,
-        nowMs: rankingTime,
-      });
-    }
-    return rankForYouFeed(products, {
-      likedIds,
-      savedIds,
-      followingIds,
-      currentUserId: userId,
-    });
-  }, [products, affinityLookup, likedIds, savedIds, followingIds, userId, rankingTime]);
+  // Shared with Search Explore, including the same viewer's own-listing penalty.
+  const forYouProducts = useMemo(() => rankDiscoveryFeed(products, {
+    affinityLookup, likedIds, savedIds, followingIds, currentUserId: userId, nowMs: rankingTime,
+  }), [products, affinityLookup, likedIds, savedIds, followingIds, userId, rankingTime]);
 
   // Chronological newest-first feed of followed sellers for "FOLLOWING" feed
   const followingProducts = useMemo(() => {
