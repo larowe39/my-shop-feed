@@ -1,3 +1,4 @@
+import { listingMediaPolicy, type ListingModerationFields } from "./listingMediaPolicy.ts";
 // lib/tasteOnboarding.ts
 //
 // Pure, dependency-free core of PENCHANT's Taste Onboarding (PR #35).
@@ -183,7 +184,7 @@ export type OnboardingCandidateProduct = {
   category?: string | null;
   image_url?: string | null;
   created_at?: string | null;
-  moderation?: { is_hidden?: boolean | null } | null;
+  moderation?: ListingModerationFields;
 };
 
 // Effective product minimum for a sparse catalog. Full minimum is
@@ -257,7 +258,7 @@ export function selectOnboardingCandidates<T extends OnboardingCandidateProduct>
     const idKey = id.toLowerCase();
     if (seenIds.has(idKey)) continue; // eliminate duplicate rows
     seenIds.add(idKey);
-    if (product.moderation?.is_hidden) continue; // hidden never appears
+    if (listingMediaPolicy(product.moderation) === "hidden") continue; // hidden never appears
     if (!(product.image_url ?? "").trim()) continue; // usable image required
     eligible.push(product);
   }

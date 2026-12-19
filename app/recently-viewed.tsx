@@ -1,3 +1,4 @@
+import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -40,7 +41,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
 
   const entries = useMemo(() => {
     if (!history || blocksStatus !== "ready" || catalogError) return [];
-    const visible = new Map(products.filter((product) => !product.moderation?.is_hidden)
+    const visible = new Map(products.filter((product) => listingMediaPolicy(product.moderation) !== "hidden")
       .map((product) => [product.id, product]));
     return history.ids.flatMap((id) => {
       const product = visible.get(id);

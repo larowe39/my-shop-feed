@@ -1,3 +1,4 @@
+import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import React, { useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { trackEvent } from "../lib/analytics";
@@ -18,8 +19,9 @@ type Props = {
 };
 
 export function ModeratedProductImage(props: Props) {
-  const hidden = Boolean(props.moderation?.is_hidden || props.moderation?.status === "hidden");
-  const concealed = Boolean(props.moderation?.is_blurred || props.moderation?.status === "blurred");
+  const visibility = listingMediaPolicy(props.moderation);
+  const hidden = visibility === "hidden";
+  const concealed = visibility === "covered";
   // Disclosure applies to the exact photo and never carries over to a
   // different listing, replacement photo, or moderation state.
   const surfaceKey = JSON.stringify([props.productId, props.uri, hidden, concealed, props.allowReveal ?? true]);

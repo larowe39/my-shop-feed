@@ -280,3 +280,11 @@ unavailable, even if the image component is handed one.
 ```sh
 PENCHANT_SMOKE_MODERATED_PHOTO=1 npm run beta:smoke:web
 ```
+
+## Consistent listing moderation
+
+Feed, seller listings, Recently Viewed, related items, and product picks
+interpret the existing moderation fields consistently. Either a hidden
+status or the hidden flag keeps a listing out of shopper discovery, and a
+hidden decision takes precedence over a cover. This does not change any
+server policy or the staging-photo switch.

@@ -56,7 +56,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     reportAttempts: 0, reportWrites: 0, reportEvents: 0, failNextReport: false,
     profileBio: "Fixture Bio", profileAvatarUrl: null, storedAvatarPath: null, avatarAttempts: 0,
     failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
-    failCatalog: false, emptyCatalog: false, hiddenCatalog: false, catalogReads: 0,
+    failCatalog: false, emptyCatalog: false, hiddenCatalog: false, hiddenByStatusCatalog: false, catalogReads: 0,
     moderationPhotoVersion: 0, moderationPhotoReads: [],
     followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false,
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
@@ -209,9 +209,9 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             products.push({ ...products[0], id, title, category, user_id: null });
           }
         }
-        if (state.hiddenCatalog) for (const product of products) product.product_moderation = {
-          is_hidden: true, is_blurred: false, status: "hidden",
-        };
+        if (state.hiddenCatalog || state.hiddenByStatusCatalog) for (const product of products) {
+          product.product_moderation = { is_hidden: state.hiddenCatalog, is_blurred: false, status: "hidden" };
+        }
         if (state.moderationPhotoVersion > 0) {
           products[0].image_url = new URL(`/fixture-moderation-${state.moderationPhotoVersion}.png`, url.origin).href;
           products[0].product_moderation = { is_hidden: false, is_blurred: true, status: "blurred" };

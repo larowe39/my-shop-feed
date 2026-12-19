@@ -1,3 +1,4 @@
+import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import React, {
   createContext,
   ReactNode,
@@ -217,7 +218,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         catalog_variant_id: product.catalog_variant_id ?? null,
         moderation: Array.isArray(product_moderation) ? product_moderation[0] ?? null : product_moderation ?? null,
       }))
-      .filter((product) => !product.moderation?.is_hidden);
+      .filter((product) => listingMediaPolicy(product.moderation) !== "hidden");
     const catalogProductIds = Array.from(
       new Set(rows.map((product) => product.catalog_product_id).filter(Boolean))
     ) as string[];

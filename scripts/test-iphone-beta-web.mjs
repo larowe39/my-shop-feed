@@ -876,7 +876,7 @@ test(savedActionsSmoke
     if (emptyFeedSmoke) {
       const empty = visibleText("No posts yet");
       const card = page.getByRole("button", { name: /^View details for / });
-      for (const key of ["emptyCatalog", "hiddenCatalog"]) {
+      for (const key of ["emptyCatalog", "hiddenCatalog", "hiddenByStatusCatalog"]) {
         state[key] = true;
         await page.goto(origin);
         await empty.waitFor();

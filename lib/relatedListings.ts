@@ -1,11 +1,10 @@
+import { listingMediaPolicy } from "./listingMediaPolicy.ts";
 import { CATEGORIES, matchProductCategory } from "../constants/categories.ts";
 import type { Product } from "../hooks/ProductsContext";
 import { normalizeSearchQuery } from "./searchRanking.ts";
 
 function isLimited(product: Product) {
-  const moderation = product.moderation;
-  return moderation?.is_hidden || moderation?.is_blurred ||
-    moderation?.status === "hidden" || moderation?.status === "blurred";
+  return listingMediaPolicy(product.moderation) !== "visible";
 }
 
 // The caller supplies the existing visibility-filtered catalog. This
