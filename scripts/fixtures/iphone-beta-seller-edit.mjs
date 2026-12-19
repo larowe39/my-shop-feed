@@ -23,6 +23,10 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
   let current = original;
   let catalogUnavailable = true;
   let omitOwnedListing = false;
+  let partialEdit = false;
+  let partialWrites = 0;
+  const nextTitle = "Title-only Seller Edit";
+  const otherDevicePrice = "61.00";
   let holdingLastEdit = false;
   let releaseEdit;
   const releaseEditReply = new Promise((resolve) => { releaseEdit = resolve; });
@@ -48,11 +52,18 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     assert.equal(url.searchParams.get("id"), "eq." + ownedEditListingId);
     assert.equal(url.searchParams.get("user_id"), "eq." + userId);
     if (holdingLastEdit) {
-      assert.deepEqual(request.postDataJSON(), { ...expected, title: lateTitle });
+      assert.deepEqual(request.postDataJSON(), { title: lateTitle });
       await releaseEditReply;
       // The old write's reply arrives after a newer authoritative listing
       // snapshot is already visible in another session in the same browser.
       return route.fulfill({ status: 200, json: { ...current, title: lateTitle } });
+    }
+    if (partialEdit) {
+      assert.deepEqual(request.postDataJSON(), { title: nextTitle });
+      // Simulate another legitimate seller session saving a separate field.
+      current = { ...current, title: nextTitle, price: otherDevicePrice };
+      partialWrites++;
+      return route.fulfill({ status: 200, json: current });
     }
     assert.deepEqual(request.postDataJSON(), expected, "only the intended listing fields may be submitted");
     counts.attempts++;
@@ -184,9 +195,23 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
         assert.equal(await visible(lateTitle).count(), 0, "a late reply cannot replace the new session's listing");
       } finally {
         releaseEdit();
+        holdingLastEdit = false;
         await authTab.close();
       }
     }
+
+    await page.goto(editUrl);
+    await heading.waitFor();
+    await save.click();
+    await visible("No changes to save.").waitFor();
+    assert.deepEqual(counts, { attempts: 2, writes: 1 });
+    await fields.title.fill(nextTitle);
+    partialEdit = true;
+    await saveAndWait(200);
+    await page.waitForURL(origin + ownedPath);
+    await visible(nextTitle).waitFor();
+    await visible(otherDevicePrice).waitFor();
+    assert.equal(partialWrites, 1);
 
     await page.goto(editUrl);
     await heading.waitFor();

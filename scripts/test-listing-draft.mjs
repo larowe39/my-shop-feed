@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getListingPhotoFormat, listingInsertWasRejected, ownsListing, prepareListingDraft, prepareListingFields } from "../lib/listingDraft.ts";
+import { getListingPhotoFormat, listingInsertWasRejected, ownsListing, prepareListingDraft, prepareListingFields, prepareListingEdit } from "../lib/listingDraft.ts";
 
 const draft = {
   hasPhoto: true, title: "  Wood Desk Lamp  ", brand: "  Example Brand   ",
@@ -68,4 +68,13 @@ test("the details editor requires a real owner and does not require a replacemen
   assert.deepEqual(edited.listing, {
     title: "Desk lamp", brand: "Studio", category: "home", url: "https://shop.example/lamp", price: null,
   });
+});
+
+test("listing edits send only changed normalized fields", () => {
+  const starting = { title: "Original Item", brand: "Maker", category: "fashion",
+    price: "19.99", url: "https://fixture-store.example.invalid/product" };
+  assert.deepEqual(prepareListingEdit(starting, { ...starting, title: " New Item " }).patch, { title: "New Item" });
+  assert.deepEqual(prepareListingEdit(starting, { ...starting, price: " ", url: "" }).patch, { price: null, url: null });
+  assert.deepEqual(prepareListingEdit(starting, { ...starting, brand: " Maker ", category: " Fashion " }).patch, {});
+  assert.equal(prepareListingEdit(starting, { ...starting, price: "-1" }).patch, null);
 });

@@ -78,7 +78,7 @@ type ProductsContextType = {
   addProduct: (input: Omit<Product, "id" | "created_at">) => Promise<void>;
   updateProduct: (
     id: string,
-    input: EditableListing
+    input: Partial<EditableListing>
   ) => Promise<void>;
   loading: boolean;
   error: string | null;
@@ -691,7 +691,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   const updateProduct = async (
     id: string,
-    input: EditableListing
+    input: Partial<EditableListing>
   ): Promise<void> => {
     const owner = user?.id;
     if (!owner || viewerRef.current !== owner) {
@@ -700,15 +700,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     const actorSession = viewerSessionRef.current;
     const sameActor = () => viewerRef.current === owner && viewerSessionRef.current === actorSession;
 
+    const patch = Object.fromEntries((["title", "brand", "category", "price", "url"] as const)
+      .filter((field) => input[field] !== undefined)
+      .map((field) => [field, input[field]])) as Partial<EditableListing>;
+    if (!Object.keys(patch).length) return;
     const { data, error: updateError } = await supabase
       .from("products")
-      .update({
-        title: input.title,
-        brand: input.brand,
-        category: input.category,
-        price: input.price,
-        url: input.url,
-      })
+      .update(patch)
       .eq("id", id)
       .eq("user_id", owner)
       .select()

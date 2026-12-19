@@ -46,6 +46,18 @@ export function prepareListingFields(draft: Fields) {
   };
 }
 
+export function prepareListingEdit(original: Fields, edited: Fields) {
+  const checked = prepareListingFields(edited);
+  if (!checked.listing) return { errors: checked.errors, patch: null };
+  const normalizedOriginal = prepareListingFields(original).listing;
+  const normalizedEdit = checked.listing;
+  const fields = ["title", "brand", "price", "category", "url"] as const;
+  const patch = Object.fromEntries(fields
+    .filter((field) => original[field] !== edited[field] && normalizedOriginal?.[field] !== normalizedEdit[field])
+    .map((field) => [field, normalizedEdit[field]])) as Partial<typeof normalizedEdit>;
+  return { errors: checked.errors, patch };
+}
+
 export function prepareListingDraft(draft: Draft) {
   const checked = prepareListingFields({
     title: draft.title, brand: draft.brand, price: draft.price, url: draft.url,

@@ -398,3 +398,11 @@ screen and pauses saves and photo changes until it can confirm the listing
 again. Only that editor keeps the last confirmed copy. A successful
 response that no longer includes the listing closes the editor instead
 of letting the seller save a stale draft.
+
+## Seller edits update just the changed fields
+
+Untouched fields follow the latest listing shown in the editor. Save sends
+only the fields the seller changed; whitespace-only differences do not
+rewrite the listing. A title edit does not replace a price saved separately.
+The browser fixture checks this, along with a no-change save that makes no
+request.

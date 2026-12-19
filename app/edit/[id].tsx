@@ -15,7 +15,7 @@ import {
 import { StagingListingPhotoReplacement } from "../../components/StagingListingPhotoReplacement";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts, type Product } from "../../hooks/ProductsContext";
-import { ownsListing, prepareListingFields } from "../../lib/listingDraft";
+import { ownsListing, prepareListingEdit } from "../../lib/listingDraft";
 
 type EditValues = { title: string; brand: string; price: string; category: string; url: string };
 const fields = [
@@ -36,15 +36,18 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
 }) {
   const { updateProduct } = useProducts();
   // Remount on a listing or owner change, not on a feed refresh for this row.
-  const [draft, setDraft] = useState<EditValues>(() => ({
+  const [edits, setEdits] = useState<Partial<EditValues>>({});
+  const current: EditValues = {
     title: product.title ?? "",
     brand: product.brand ?? "",
     price: product.price == null ? "" : String(product.price),
     category: product.category ?? "",
     url: product.url ?? "",
-  }));
+  };
+  const draft = { ...current, ...edits };
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [photoSaving, setPhotoSaving] = useState(false);
   const savingRef = useRef(false);
@@ -57,15 +60,20 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
 
   const handleSave = async () => {
     if (savingRef.current || refreshingRef.current || photoSaving || listingCheck !== "verified") return;
-    const checked = prepareListingFields(draft);
+    const checked = prepareListingEdit(current, draft);
     setErrors(checked.errors);
     setSaveError(null);
-    if (!checked.listing) return;
+    setSaveNotice(null);
+    if (!checked.patch) return;
+    if (!Object.keys(checked.patch).length) {
+      setSaveNotice("No changes to save.");
+      return;
+    }
 
     savingRef.current = true;
     setSaving(true);
     try {
-      await updateProduct(product.id, checked.listing);
+      await updateProduct(product.id, checked.patch);
     } catch {
       if (mounted.current) setSaveError("Couldn’t save those changes. Your edits are still here. Try again.");
       return;
@@ -114,7 +122,12 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
                 style={[styles.input, errors[name] && styles.inputError]}
                 value={draft[name]}
                 onChangeText={(value) => {
-                  setDraft((previous) => ({ ...previous, [name]: value }));
+                  setEdits((previous) => {
+                    const next = { ...previous, [name]: value };
+                    if (value === current[name]) delete next[name];
+                    return next;
+                  });
+                  setSaveNotice(null);
                   setErrors((previous) => ({ ...previous, [name]: "" }));
                 }}
                 accessibilityLabel={placeholder}
@@ -127,6 +140,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
             </View>
           ))}
           {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
+          {saveNotice && <Text accessibilityLiveRegion="polite" style={styles.refreshText}>{saveNotice}</Text>}
           <StagingListingPhotoReplacement product={product} disabled={saving || listingCheck !== "verified"} onBusy={setPhotoSaving} />
 
           <Pressable
