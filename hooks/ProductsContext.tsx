@@ -415,7 +415,10 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     } catch (refreshError: any) {
       console.log("Error loading products", refreshError);
       setError(refreshError?.message ?? "Failed to load products.");
-      setProducts([DEMO]);
+      // A failed request is not an empty, healthy catalog. A demo card here
+      // would hide the Feed's recovery state and look like a real listing.
+      setProducts([]);
+      setSellerProfiles({});
     } finally {
       setLoading(false);
     }

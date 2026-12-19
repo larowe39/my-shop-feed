@@ -31,8 +31,10 @@ npm run beta:smoke:web
 PENCHANT_SMOKE_SAVED_ACTIONS=1 npm run beta:smoke:web
 PENCHANT_SMOKE_SEARCH_BROWSE=1 npm run beta:smoke:web
 PENCHANT_SMOKE_SEARCH_RECOVERY=1 npm run beta:smoke:web
+PENCHANT_SMOKE_FEED_RECOVERY=1 npm run beta:smoke:web
 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
 PENCHANT_SMOKE_LISTING_MOBILE=1 npm run beta:smoke:web
+PENCHANT_SMOKE_LISTING_RECOVERY=1 npm run beta:smoke:web
 ```
 
 These runs and an iOS bundle export are not a real iPhone test. This

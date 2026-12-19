@@ -365,9 +365,9 @@ export default function FeedScreen() {
         {renderHeader()}
         <View style={styles.center}>
           <Ionicons name="alert-circle-outline" size={44} color="#dc2626" />
-          <Text style={styles.errorTitle}>Unable to load feed</Text>
-          <Text style={styles.errorText}>{error}</Text>
-          <Pressable style={styles.retryButton} onPress={refresh}>
+          <Text accessibilityRole="alert" style={styles.errorTitle}>Unable to load feed</Text>
+          <Text style={styles.errorText}>Try again to reload your feed.</Text>
+          <Pressable accessibilityRole="button" style={styles.retryButton} onPress={refresh}>
             <Text style={styles.retryButtonText}>Try again</Text>
           </Pressable>
         </View>

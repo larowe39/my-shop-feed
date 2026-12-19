@@ -38,6 +38,8 @@ export default function ProductDetailsScreen() {
     toggleSave,
     reactionError,
     loading: productsLoading,
+    error: catalogError,
+    refresh,
   } = useProducts();
   const [reportVisible, setReportVisible] = React.useState(false);
 
@@ -79,9 +81,17 @@ export default function ProductDetailsScreen() {
   if (!product) {
     return (
       <SafeAreaView style={styles.container}>
-        {blocksStatus === "loading" || blocksStatus === "error" ? <SellerListingStatus /> : (
-          <Text style={styles.header}>{productsLoading ? "Loading product…" : "Product unavailable"}</Text>
-        )}
+        {blocksStatus === "loading" || blocksStatus === "error" ? <SellerListingStatus />
+          : productsLoading ? (
+            <Text accessibilityLiveRegion="polite" style={styles.header}>Loading product…</Text>
+          ) : catalogError ? (
+            <View style={styles.catalogNotice}>
+              <Text accessibilityRole="alert" style={styles.header}>Couldn’t load this listing right now.</Text>
+              <Pressable accessibilityRole="button" style={styles.retryBtn} onPress={() => void refresh()}>
+                <Text style={styles.btnText}>Retry listing</Text>
+              </Pressable>
+            </View>
+          ) : <Text style={styles.header}>Product unavailable</Text>}
         <Pressable style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from listing" onPress={leaveListing}>
           <Text style={styles.backText}>Go back</Text>
         </Pressable>
@@ -273,6 +283,12 @@ const styles = StyleSheet.create({
 
   scroll: { flex: 1 },
   scrollContent: { paddingBottom: 24 },
+
+  catalogNotice: { alignItems: "center", gap: 12, paddingHorizontal: 16 },
+  retryBtn: {
+    minHeight: 44, alignItems: "center", justifyContent: "center",
+    borderRadius: 999, backgroundColor: "#111", paddingHorizontal: 18,
+  },
 
   backBtn: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
   backText: { fontSize: 16, color: "#111", fontWeight: "600" },

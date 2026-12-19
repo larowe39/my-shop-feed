@@ -39,6 +39,8 @@ const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAV
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
+const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
+const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
@@ -106,6 +108,10 @@ test(savedActionsSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
   : searchRecoverySmoke
   ? "Search explains a catalog outage and retries without losing the query"
+  : feedRecoverySmoke
+  ? "Feed shows an outage instead of a sample product and loads the real listings after Retry"
+  : listingRecoverySmoke
+  ? "a direct listing link can retry a catalog outage and still distinguishes genuinely missing listings"
   : listingMobileSmoke
   ? "listing actions remain reachable on short screens and detail links have a way home"
   : combinedPhotoSmoke
@@ -299,6 +305,45 @@ test(savedActionsSmoke
       await unavailable.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "Fixture Trail Pack");
       assert.ok(state.catalogReads > readsBeforeRetry);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (feedRecoverySmoke) {
+      state.failCatalog = true;
+      await page.goto(origin);
+      const error = page.getByRole("alert").filter({ hasText: "Unable to load feed" });
+      await error.waitFor();
+      assert.equal(await page.getByRole("button", { name: /View details for / }).count(), 0);
+      assert.equal(await visibleText("Synthetic catalog outage").count(), 0);
+      state.failCatalog = false;
+      const readsBeforeRetry = state.catalogReads;
+      await page.getByRole("button", { name: "Try again", exact: true }).click();
+      await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
+      await error.waitFor({ state: "hidden" });
+      assert.ok(state.catalogReads > readsBeforeRetry);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (listingRecoverySmoke) {
+      state.failCatalog = true;
+      const listingUrl = origin + "/" + productId;
+      await page.goto(listingUrl);
+      const error = page.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." });
+      const retry = page.getByRole("button", { name: "Retry listing", exact: true });
+      await error.waitFor();
+      assert.equal(await visibleText("Product unavailable").count(), 0);
+      assert.equal(await page.getByRole("button", { name: "Save product", exact: true }).count(), 0);
+      state.failCatalog = false;
+      const readsBeforeRetry = state.catalogReads;
+      await retry.click();
+      await visibleText(fixtureTitle).waitFor();
+      await page.getByRole("button", { name: "Save product", exact: true }).waitFor();
+      assert.equal(page.url(), listingUrl);
+      assert.ok(state.catalogReads > readsBeforeRetry);
+      assert.equal(state.saveWrites, 0);
+      await page.goto(origin + "/" + missingListingId);
+      await visibleText("Product unavailable").waitFor();
+      assert.equal(await retry.count(), 0);
       assert.deepEqual(failures, []);
       return;
     }
