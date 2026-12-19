@@ -254,6 +254,22 @@ export default function FeedScreen() {
     </Pressable>
   );
 
+  const followingBrowseId = `${feedControlsId}-following-browse-catalog`;
+  const renderFollowingGuestBrowse = () => (
+    <Pressable
+      nativeID={followingBrowseId}
+      style={styles.emptySecondaryAction}
+      accessibilityRole="button"
+      accessibilityLabel="Browse all products from Following"
+      onPress={(event) => {
+        rememberListingFocus(event.target, followingBrowseId);
+        router.push("/category/all");
+      }}
+    >
+      <Text style={styles.emptySecondaryText}>Browse all products</Text>
+    </Pressable>
+  );
+
   const renderFollowingDiscovery = () => (
     <>
       <Pressable style={styles.emptyActionButton} onPress={() => router.push("/search")}
@@ -276,9 +292,9 @@ export default function FeedScreen() {
             <View style={styles.emptyIconContainer}>
               <Ionicons name="person-add-outline" size={34} color="#71717a" />
             </View>
-            <Text style={styles.emptyTitle}>Sign in to see Following</Text>
+            <Text accessibilityRole="header" style={styles.emptyTitle}>Sign in to see Following</Text>
             <Text style={styles.emptyDescription}>
-              Follow your favorite curators and sellers to see their newest drops and fashion finds here.
+              Sign in to follow sellers and see their latest listings, or keep browsing without an account.
             </Text>
             <Pressable
               style={styles.emptyActionButton}
@@ -288,6 +304,7 @@ export default function FeedScreen() {
             >
               <Text style={styles.emptyActionText}>Sign in</Text>
             </Pressable>
+            {renderFollowingGuestBrowse()}
             {renderFollowingFallback()}
           </View>
         );
