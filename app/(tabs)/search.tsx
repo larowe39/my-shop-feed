@@ -27,6 +27,7 @@ import { trackEvent } from "../../lib/analytics";
 import { recentSearchesStore } from "../../lib/recentSearches";
 import { normalizeSearchQuery, prepareProductSearch, rankSearchSellers } from "../../lib/searchRanking";
 import { rankDiscoveryFeed } from "../../lib/discoveryFeed";
+import { suggestUnfollowedSellers } from "../../lib/searchSuggestions";
 import { sellerSearchRpc } from "../../lib/sellerSearchMode";
 import { supabase } from "../../lib/supabase";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
@@ -142,9 +143,10 @@ function SearchContent() {
     () => Array.from(new Set(products.map((product) => product.brand.trim()).filter(Boolean))).slice(0, 6),
     [products]
   );
-  const suggestedSellers = useMemo(() =>
-    Object.values(sellerProfiles).filter((seller) => canShowSeller(seller.user_id)).slice(0, 6),
-  [sellerProfiles, canShowSeller]);
+  const sellerSuggestionsPending = Boolean(viewerId && followsStatus !== "ready");
+  const suggestedSellers = useMemo(() => sellerSuggestionsPending ? []
+    : suggestUnfollowedSellers(products, sellerProfiles, viewerId, followingIds),
+  [products, sellerProfiles, viewerId, followingIds, sellerSuggestionsPending]);
 
   useEffect(() => {
     if (!canLookUpSellers || inputIsAhead) return;
@@ -440,7 +442,12 @@ function SearchContent() {
             )}
             {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
             {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
-            {!catalogUnavailable && !!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text><FollowStatusNotice />{suggestedSellers.map(renderSeller)}</View>}
+            {!catalogPending && (suggestedSellers.length > 0 || (sellerSuggestionsPending && products.some((product) => product.user_id))) &&
+              <View style={styles.section}>
+                <Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>
+                <FollowStatusNotice />
+                {suggestedSellers.map(renderSeller)}
+              </View>}
             <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
           </>
         ) : (

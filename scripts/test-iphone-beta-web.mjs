@@ -1788,9 +1788,21 @@ test(discoveryRankingSmoke
       await retry.click();
       await page.getByRole("button", { name: "Unfollow seller", exact: true }).waitFor();
 
+      const sellerSearch = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const followedSuggestion = page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true });
+      const otherSuggestion = page.getByRole("button", { name: "Open seller Fixture Supply", exact: true });
       state.failFollowReads = true;
       await page.goto(origin + "/search");
-      await page.getByPlaceholder("Products, brands, sellers, categories", { exact: true }).fill("Fixture");
+      await retry.waitFor();
+      assert.equal(await followedSuggestion.count(), 0, "do not guess follow status for suggestions");
+      assert.equal(await otherSuggestion.count(), 0, "do not claim an unknown seller is unfollowed");
+      state.failFollowReads = false;
+      await retry.click();
+      await otherSuggestion.waitFor();
+      assert.equal(await followedSuggestion.count(), 0, "already-followed sellers are not suggestions");
+      state.failFollowReads = true;
+      await page.reload();
+      await sellerSearch.fill("Fixture");
       await retry.waitFor();
       assert.equal(await page.getByRole("button", { name: `Follow ${sellerName}`, exact: true }).count(), 0);
       assert.equal(await page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).count(), 0);

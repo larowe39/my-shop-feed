@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { suggestUnfollowedSellers } from "../lib/searchSuggestions.ts";
+
+const profile = (id) => ({ user_id: id, display_name: id });
+const listings = (...ids) => ids.map((user_id) => ({ user_id }));
+const profiles = Object.fromEntries(["a","b","c","d","e","f","g","h","stale"].map((id) => [id, profile(id)]));
+
+test("seller suggestions use visible listing order, omit self and follows, and de-duplicate", () => {
+  const input = listings("a", "h", "h", "b", null, "unknown", "e", "d", "c");
+  const result = suggestUnfollowedSellers(input, profiles, "a", ["b"]);
+  assert.deepEqual(result.map((seller) => seller.user_id), ["h", "e", "d", "c"]);
+});
+
+test("seller suggestions do not use cached profiles or rows with corrupt identity instead of visible listings", () => {
+  const available = { a: profile("wrong"), b: profile("b"), stale: profile("stale") };
+  assert.deepEqual(suggestUnfollowedSellers(listings("a", "b"), available, undefined, []), [available.b]);
+});
+
+test("guest seller suggestions are bounded after deduplicating", () => {
+  const result = suggestUnfollowedSellers(listings("h", "h", "g", "f", "e", "d", "c", "b", "a"), profiles, null, []);
+  assert.deepEqual(result.map((seller) => seller.user_id), ["h", "g", "f", "e", "d", "c"]);
+});
