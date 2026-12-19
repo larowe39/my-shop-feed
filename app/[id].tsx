@@ -1,3 +1,4 @@
+import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { listingSignInHref } from "../lib/listingSignInReturn";
 // app/[id].tsx
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -181,7 +182,7 @@ export default function ProductDetailsScreen() {
 
           {!!reactionError && <Text style={styles.reactionError}>{reactionError}</Text>}
 
-          {isOwner && (product.moderation?.is_hidden || product.moderation?.is_blurred) ? (
+          {isOwner && listingMediaPolicy(product.moderation) !== "visible" ? (
             <Text style={styles.moderationNotice}>
               This product is limited due to automated moderation.
             </Text>

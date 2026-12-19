@@ -52,7 +52,8 @@ export function ProductFeedCard({
   onSellerPress,
   onProductPress,
 }: ProductFeedCardProps) {
-  const [imageError, setImageError] = useState(false);
+  const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
+  const [photoAttempt, setPhotoAttempt] = useState(0);
   const [failedStoreUrl, setFailedStoreUrl] = useState<string | null>(null);
   const [reactionMessage, setReactionMessage] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
@@ -64,6 +65,8 @@ export function ProductFeedCard({
   };
 
   const rawImageUri = safeImageUri(product.image_url);
+  const photoKey = JSON.stringify([rawImageUri, photoAttempt]);
+  const imageError = rawImageUri !== null && failedPhotoKey === photoKey;
   const sellerName = sellerProfile?.display_name?.trim() || product.brand || "Seller";
   const sellerAvatarUri = avatarImageUrl(sellerProfile?.avatar_url);
   const storeLink = resolveStoreLink(product.url);
@@ -165,18 +168,27 @@ export function ProductFeedCard({
       >
         {rawImageUri && !imageError ? (
           <ModeratedProductImage
+            key={photoKey}
             uri={rawImageUri}
             style={styles.productImage}
             moderation={product.moderation}
             productId={product.id}
             sellerId={product.user_id}
-            onError={() => setImageError(true)}
+            onError={() => setFailedPhotoKey(photoKey)}
           />
         ) : (
           <View style={styles.imagePlaceholder}>
             <Ionicons name="bag-handle-outline" size={44} color="#b0b0b8" />
             <Text style={styles.imagePlaceholderText}>PENCHANT</Text>
-            <Text style={styles.imagePlaceholderSubtext}>No image available</Text>
+            <Text style={styles.imagePlaceholderSubtext}>{imageError ? "Couldn’t load the image" : "No image available"}</Text>
+            {imageError && (
+              <Pressable accessibilityRole="button" style={styles.photoRetry} onPress={(event) => {
+                event.stopPropagation();
+                setPhotoAttempt((attempt) => attempt + 1);
+              }}>
+                <Text style={styles.photoRetryText}>Retry image</Text>
+              </Pressable>
+            )}
           </View>
         )}
       </Pressable>
@@ -390,6 +402,8 @@ const styles = StyleSheet.create({
     color: "#8e8e93",
     marginTop: 6,
   },
+  photoRetry: { minHeight: 44, justifyContent: "center", paddingHorizontal: 10 },
+  photoRetryText: { color: "#07599b", fontWeight: "700" },
   imagePlaceholderSubtext: {
     fontSize: 12,
     color: "#aeaeb2",

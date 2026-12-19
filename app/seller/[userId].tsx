@@ -1,3 +1,4 @@
+import { listingMediaPolicy } from "../../lib/listingMediaPolicy";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -145,7 +146,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             ...product,
             moderation: Array.isArray(product_moderation) ? product_moderation[0] ?? null : product_moderation ?? null,
           }))
-          .filter((product) => !product.moderation?.is_hidden || isOwnProfile);
+          .filter((product) => isOwnProfile || listingMediaPolicy(product.moderation) !== "hidden");
         if (!profileData && typedProducts.length === 0) {
           setError("missing");
           return;

@@ -311,3 +311,45 @@ items. The browser test keeps that likes outage active through the retry.
 ```sh
 PENCHANT_SMOKE_SAVED_READ_RETRY=1 npm run beta:smoke:web
 ```
+
+## Feed impressions
+
+The Feed records an impression when a card actually enters the viewport,
+not just when the list prepares it offscreen. Visibility must persist for
+350 ms. The event is scoped to the signed-in viewer and deduplicated per
+listing and feed mode. The browser test shows one card, then scrolls to
+another to verify the two events.
+
+```sh
+PENCHANT_SMOKE_FEED_IMPRESSIONS=1 npm run beta:smoke:web
+```
+
+## Moderated photo covers
+
+A sensitive photo is not fetched or rendered behind its cover. View
+anyway explicitly reveals that photo, without opening the listing from
+the Feed. A different photo requires its own reveal. Hidden photos remain
+unavailable, even if the image component is handed one.
+
+```sh
+PENCHANT_SMOKE_MODERATED_PHOTO=1 npm run beta:smoke:web
+```
+
+## Feed photo retry
+
+An image failure belongs to the exact photo that failed, not the entire
+listing. Retry image rereads that photo without navigating, while a changed
+photo can load normally rather than inheriting the previous failure. The
+same moderation cover still applies before a sensitive photo can load.
+
+```sh
+PENCHANT_SMOKE_FEED_PHOTO_RETRY=1 npm run beta:smoke:web
+```
+
+## Consistent listing moderation
+
+Feed, seller listings, Recently Viewed, related items, and product picks
+interpret the existing moderation fields consistently. Either a hidden
+status or the hidden flag keeps a listing out of shopper discovery, and a
+hidden decision takes precedence over a cover. This does not change any
+server policy or the staging-photo switch.

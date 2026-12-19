@@ -60,6 +60,9 @@ const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
+const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
+const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
+const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
@@ -184,6 +187,12 @@ test(savedActionsSmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
   : emptyFeedSmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
+  : feedImpressionSmoke
+  ? "Feed records a listing impression only after that listing is in view"
+  : photoRetrySmoke
+  ? "a broken Feed photo can retry without leaving the listing card"
+  : moderatedPhotoSmoke
+  ? "sensitive photo bytes are requested only after the viewer chooses to reveal them"
   : catalogRaceSmoke
   ? "a delayed catalog error cannot replace a newer successful Feed reload"
   : feedRecoverySmoke
@@ -961,7 +970,7 @@ test(savedActionsSmoke
     if (emptyFeedSmoke) {
       const empty = visibleText("No posts yet");
       const card = page.getByRole("button", { name: /^View details for / });
-      for (const key of ["emptyCatalog", "hiddenCatalog"]) {
+      for (const key of ["emptyCatalog", "hiddenCatalog", "hiddenByStatusCatalog"]) {
         state[key] = true;
         await page.goto(origin);
         await empty.waitFor();
@@ -976,6 +985,81 @@ test(savedActionsSmoke
       await page.goto(origin);
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
       assert.equal(await empty.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (feedImpressionSmoke) {
+      await page.setViewportSize({ width: 390, height: 530 });
+      const waitForView = () => page.waitForResponse((response) => {
+        const request = response.request();
+        if (new URL(response.url()).pathname !== "/rest/v1/user_events" || request.method() !== "POST") return false;
+        const event = request.postDataJSON();
+        return event.event_type === "product_impression" && event.metadata?.source === "for_you";
+      });
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      const [seen] = await Promise.all([waitForView(), page.getByRole("button", { name: "Sign in", exact: true }).click()]);
+      const firstShown = seen.request().postDataJSON().product_id;
+      assert.ok([productId, otherProductId].includes(firstShown));
+      assert.deepEqual(state.feedImpressions, [firstShown], "the offscreen card should not count on first load");
+
+      const second = firstShown === productId ? otherProductId : productId;
+      const title = second === productId ? fixtureTitle : otherFixtureTitle;
+      const card = page.getByRole("button", { name: `View details for ${title}`, exact: true }).locator("..");
+      await card.waitFor();
+      const [secondSeen] = await Promise.all([waitForView(), card.evaluate((row) => row.scrollIntoView({
+        block: "center", inline: "nearest", behavior: "instant",
+      }))]);
+      assert.equal(secondSeen.request().postDataJSON().product_id, second);
+      assert.deepEqual(state.feedImpressions, [firstShown, second]);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (photoRetrySmoke) {
+      state.retryPhotoEnabled = true;
+      await page.goto(origin);
+      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
+      await card.waitFor();
+      const retry = card.getByRole("button", { name: "Retry image", exact: true });
+      await retry.waitFor();
+      assert.equal(state.retryPhotoReads, 1);
+      const [retryResponse] = await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-image-retry.png"),
+        retry.click(),
+      ]);
+      assert.equal(retryResponse.status(), 200);
+      await retry.waitFor({ state: "hidden" });
+      assert.equal(state.retryPhotoReads, 2);
+      assert.equal(page.url(), origin + "/");
+      assert.equal(await card.count(), 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (moderatedPhotoSmoke) {
+      state.moderationPhotoVersion = 1;
+      await page.goto(origin);
+      const reveal = page.getByRole("button", { name: "View anyway", exact: true });
+      await reveal.waitFor();
+      await visibleText("Sensitive content").waitFor();
+      assert.deepEqual(state.moderationPhotoReads, []);
+      const photo1 = page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-moderation-1.png");
+      await reveal.click();
+      assert.equal((await photo1).status(), 200);
+      assert.equal(page.url(), origin + "/", "revealing a Feed photo should not open the listing");
+      assert.deepEqual(state.moderationPhotoReads, ["/fixture-moderation-1.png"]);
+
+      state.moderationPhotoVersion = 2;
+      await page.goto(origin + "/" + productId);
+      await reveal.waitFor();
+      assert.deepEqual(state.moderationPhotoReads, ["/fixture-moderation-1.png"]);
+      const photo2 = page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-moderation-2.png");
+      await reveal.click();
+      assert.equal((await photo2).status(), 200);
+      assert.deepEqual(state.moderationPhotoReads, ["/fixture-moderation-1.png", "/fixture-moderation-2.png"]);
       assert.deepEqual(failures, []);
       return;
     }

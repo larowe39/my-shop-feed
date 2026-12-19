@@ -52,12 +52,13 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
-    dwellEvents: [],
+    dwellEvents: [], feedImpressions: [],
     failNextSave: false, failSavedReads: false, failLikesReads: false, likeAttempts: 0, likeWrites: 0, liked: false,
     reportAttempts: 0, reportWrites: 0, reportEvents: 0, failNextReport: false,
     profileBio: "Fixture Bio", profileAvatarUrl: null, storedAvatarPath: null, avatarAttempts: 0,
     failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
-    failCatalog: false, emptyCatalog: false, hiddenCatalog: false, catalogReads: 0,
+    failCatalog: false, emptyCatalog: false, hiddenCatalog: false, hiddenByStatusCatalog: false, catalogReads: 0,
+    moderationPhotoVersion: 0, moderationPhotoReads: [], retryPhotoEnabled: false, retryPhotoReads: 0,
     followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false, failSellerFollowingList: false,
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
@@ -209,9 +210,14 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             products.push({ ...products[0], id, title, category, user_id: null });
           }
         }
-        if (state.hiddenCatalog) for (const product of products) product.product_moderation = {
-          is_hidden: true, is_blurred: false, status: "hidden",
-        };
+        if (state.hiddenCatalog || state.hiddenByStatusCatalog) for (const product of products) {
+          product.product_moderation = { is_hidden: state.hiddenCatalog, is_blurred: false, status: "hidden" };
+        }
+        if (state.retryPhotoEnabled) products[0].image_url = new URL("/fixture-image-retry.png", url.origin).href;
+        if (state.moderationPhotoVersion > 0) {
+          products[0].image_url = new URL(`/fixture-moderation-${state.moderationPhotoVersion}.png`, url.origin).href;
+          products[0].product_moderation = { is_hidden: false, is_blurred: true, status: "blurred" };
+        }
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)
@@ -427,7 +433,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       case "POST /rest/v1/user_events": {
         expectSignedIn(request);
         const event = await readJson(request);
-        if (event.event_type === "shop_click") {
+        if (event.event_type === "product_impression" &&
+          ["for_you", "following"].includes(event.metadata?.source)) {
+          assert.equal(event.user_id, userId);
+          state.feedImpressions.push(event.product_id);
+        } else if (event.event_type === "shop_click") {
           assert.equal(event.product_id, productId);
           state.shopClicks++;
         } else if (event.event_type === "product_dwell") {
@@ -501,6 +511,21 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         sendJson(response, 200, { completed: true });
         return true;
       }
+      case "GET /fixture-image-retry.png":
+        if (++state.retryPhotoReads === 1) {
+          response.writeHead(503, { "Cache-Control": "no-store" });
+          response.end();
+        } else {
+          response.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" });
+          response.end(fixtureAvatarPng);
+        }
+        return true;
+      case "GET /fixture-moderation-1.png":
+      case "GET /fixture-moderation-2.png":
+        state.moderationPhotoReads.push(url.pathname);
+        response.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" });
+        response.end(fixtureAvatarPng);
+        return true;
       case "GET /fixture-onboarding.png":
         assert.ok(guestOnboarding);
         response.writeHead(200, { "Content-Type": "image/png" });
