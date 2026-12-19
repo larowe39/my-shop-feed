@@ -36,6 +36,26 @@ current condition of hosted Staging.
    Don't widen permissions, switch to production, or turn on photo preview
    to get a pass.
 
+## Optional profile editor check
+
+Run only if the next device pass is explicitly approved and the disposable
+account's profile is in scope. These checks passed in the isolated browser
+fixture at [`6ec7e64`](https://github.com/larowe39/my-shop-feed/commit/6ec7e6492fb9b75157fa9147ce89d78691864712);
+they have not been confirmed on an iPhone.
+
+1. Open Edit Profile with the disposable account. Clear Display Name and tap
+   Save Changes. Verify the empty-name message appears and the input receives
+   focus. Do not save an actual profile or select a personal photo.
+2. Type a temporary bio without saving, then tap Back. Verify Keep editing
+   restores the draft. Tap Back again, choose Discard changes, and reopen the
+   editor. Verify the persisted bio did not change.
+3. If a known synthetic broken image URL is available, paste it without saving.
+   Expect initials and a preview error. Clear the draft URL or discard the
+   draft before leaving. Skip this check if the test URL is unavailable.
+
+For the isolated browser equivalent, run
+`node scripts/pilot-regressions.mjs --suite core`.
+
 ## Offline rerun
 
 Run these from the checkout containing this handoff.
