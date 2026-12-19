@@ -73,6 +73,7 @@ const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplaceme
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
+const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const routes = new Set(["/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
@@ -165,6 +166,8 @@ test(savedActionsSmoke
   ? "real brand links preserve accents, punctuation, and literal percent sequences"
   : searchFollowSmoke
   ? "Search exposes a failed seller follow and allows retry without leaving the results"
+  : signOutRetrySmoke
+  ? "a rejected sign-out shows explicit retry feedback while the account stays signed in"
   : signInRequiredSmoke
   ? "sign-in shows required fields inline without sending incomplete credentials"
   : passwordSmoke
@@ -515,6 +518,36 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (signOutRetrySmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      await visibleText(testerEmail).waitFor();
+      const signOut = page.getByRole("button", { name: "Sign Out", exact: true });
+      const waitForLogout = () => page.waitForResponse((response) =>
+        new URL(response.url()).pathname === "/auth/v1/logout" && response.request().method() === "POST");
+      state.failNextLogout = true;
+      const [failed] = await Promise.all([waitForLogout(), signOut.evaluate((button) => {
+        button.click();
+        button.click();
+      })]);
+      assert.equal(failed.status(), 503);
+      await visibleText("Couldn’t sign out. You’re still signed in. Try again.").waitFor();
+      assert.equal(await visibleText("You’re not signed in.").count(), 0);
+      assert.equal(state.logoutAttempts, 1);
+
+      const [success] = await Promise.all([waitForLogout(), signOut.click()]);
+      assert.equal(success.status(), 204);
+      await visibleText("You’re not signed in.").waitFor();
+      assert.equal(await visibleText(testerEmail).count(), 0);
+      assert.equal(state.logoutAttempts, 2);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (signInRequiredSmoke) {
       await page.goto(origin + "/sign-in");
       const signIn = page.getByRole("button", { name: "Sign in", exact: true });

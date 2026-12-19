@@ -12,6 +12,7 @@ const suites = Object.freeze({
   emptyFeed: { PENCHANT_SMOKE_EMPTY_FEED: "1" },
   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
+  signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },
   feedImpressions: { PENCHANT_SMOKE_FEED_IMPRESSIONS: "1" },
   coveredPhoto: { PENCHANT_SMOKE_MODERATED_PHOTO: "1" },
   photoRetry: { PENCHANT_SMOKE_FEED_PHOTO_RETRY: "1" },
@@ -20,7 +21,7 @@ const suites = Object.freeze({
 
 const groups = Object.freeze({
   quick: ["core"],
-  recovery: ["studio", "onboardingResume", "setupRetry", "onboardingRetry", "catalogRace", "emptyFeed", "savedRetry", "sellerEdit"],
+  recovery: ["studio", "onboardingResume", "setupRetry", "onboardingRetry", "catalogRace", "emptyFeed", "savedRetry", "sellerEdit", "signOutRetry"],
   media: ["coveredPhoto", "photoRetry", "mockPrivatePhoto"],
   discovery: ["emptyFeed", "catalogRace", "feedImpressions"],
   all: Object.keys(suites),
