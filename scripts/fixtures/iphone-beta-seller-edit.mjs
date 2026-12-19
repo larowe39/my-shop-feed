@@ -211,8 +211,10 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
       }
     }
 
+    current = { ...current, price: "Contact seller" };
     await page.goto(editUrl);
     await heading.waitFor();
+    assert.equal(await fields.price.inputValue(), "Contact seller");
     await save.click();
     await visible("No changes to save.").waitFor();
     assert.deepEqual(counts, { attempts: 2, writes: 1 });
@@ -221,7 +223,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await saveAndWait(200);
     await page.waitForURL(origin + ownedPath);
     await visible(nextTitle).waitFor();
-    await visible(otherDevicePrice).waitFor();
+    await visible("$" + otherDevicePrice).waitFor();
     assert.equal(partialWrites, 1);
 
     await page.goto(editUrl);

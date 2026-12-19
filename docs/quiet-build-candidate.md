@@ -411,7 +411,9 @@ When another session has changed a field since the listing was read, the
 editor does not silently overwrite it. It refreshes the listing, keeps
 the local draft, and shows the latest touched values. The seller can use
 those latest values or explicitly keep the local edits before retrying.
-Edits to other fields do not prevent a save.
+Edits to other fields do not prevent a save. The editor validates edited
+fields without requiring the seller to rewrite an untouched legacy price
+or URL. A changed or cleared value still follows the current rules.
 
 ## Recently saved first
 
@@ -449,3 +451,9 @@ Seller profiles and Search no longer offer a potentially incorrect Follow
 action while the viewer’s follow status is unknown. A read outage offers
 a separate retry without losing seller or product results. Guests can
 still use Follow to sign in.
+
+## Consistent listing prices
+
+The same dollar amount now displays in Feed, Search, Saved, and listing
+details. Blank prices stay blank; legacy non-dollar labels remain unchanged.
+The price sort uses the same dollar amount rules.

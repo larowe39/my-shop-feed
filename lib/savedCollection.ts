@@ -1,3 +1,4 @@
+import { comparableListingPrice } from "./listingPrice.ts";
 import { CATEGORIES, matchProductCategory } from "../constants/categories.ts";
 import type { Product } from "../hooks/ProductsContext";
 import { normalizeSearchQuery, rankSearchProducts } from "./searchRanking.ts";
@@ -31,17 +32,10 @@ export function orderSavedProducts<P extends { id: string }>(products: readonly 
 
 export type SavedSort = "recent" | "price_low" | "price_high";
 
-function savedDisplayPrice(value: string | number | null | undefined): number | null {
-  const raw = value == null ? "" : String(value).trim();
-  if (!/^\$?\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(raw)) return null;
-  const numeric = Number(raw.replace(/[$,\s]/g, ""));
-  return Number.isFinite(numeric) ? numeric : null;
-}
-
 export function sortSavedMatches<P extends Pick<Product, "price">>(matches: P[], sort: SavedSort): P[] {
   if (sort === "recent") return matches;
   const direction = sort === "price_low" ? 1 : -1;
-  return matches.map((row, index) => ({ row, index, price: savedDisplayPrice(row.price) }))
+  return matches.map((row, index) => ({ row, index, price: comparableListingPrice(row.price) }))
     .sort((a, b) => {
       if (a.price === null || b.price === null) {
         if (a.price === b.price) return a.index - b.index;

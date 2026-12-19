@@ -78,3 +78,16 @@ test("listing edits send only changed normalized fields", () => {
   assert.deepEqual(prepareListingEdit(starting, { ...starting, brand: " Maker ", category: " Fashion " }).patch, {});
   assert.equal(prepareListingEdit(starting, { ...starting, price: "-1" }).patch, null);
 });
+
+test("editing one field preserves invalid legacy values in other fields", () => {
+  const original = { title: "Old title", brand: "Studio", category: "fashion",
+    price: "Contact seller", url: "mailto:studio@example.invalid" };
+  assert.equal(prepareListingFields(original).listing, null);
+  assert.deepEqual(prepareListingEdit(original, { ...original, title: "New title" }),
+    { errors: {}, patch: { title: "New title" } });
+  assert.deepEqual(prepareListingEdit(original, { ...original, price: " " }).patch, { price: null });
+  assert.deepEqual(prepareListingEdit(original, { ...original, url: "" }).patch, { url: null });
+  const invalidChange = prepareListingEdit(original, { ...original, title: "New title", price: "-25" });
+  assert.equal(invalidChange.patch, null);
+  assert.deepEqual(Object.keys(invalidChange.errors), ["price"]);
+});

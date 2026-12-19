@@ -1,3 +1,4 @@
+import { displayListingPrice } from "../lib/listingPrice";
 import React, { useRef } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Product } from "../hooks/ProductsContext";
@@ -61,6 +62,7 @@ export function ProductGrid({
       contentContainerStyle={styles.content}
       renderItem={({ item }) => {
         const imageUri = safeImageUri(item.image_url);
+        const priceLabel = displayListingPrice(item.price);
 
         if (onImpression && !impressedIdsRef.current.has(item.id)) {
           impressedIdsRef.current.add(item.id);
@@ -94,7 +96,7 @@ export function ProductGrid({
                 <Text style={styles.title} numberOfLines={2}>
                   {item.title}
                 </Text>
-                {!!item.price && <Text style={styles.price}>${item.price}</Text>}
+                {priceLabel && <Text style={styles.price}>{priceLabel}</Text>}
               </View>
             </Pressable>
             {renderItemAction?.(item)}

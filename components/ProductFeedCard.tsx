@@ -1,3 +1,4 @@
+import { displayListingPrice } from "../lib/listingPrice";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
@@ -70,6 +71,7 @@ export function ProductFeedCard({
   const sellerName = sellerProfile?.display_name?.trim() || product.brand || "Seller";
   const sellerAvatarUri = avatarImageUrl(sellerProfile?.avatar_url);
   const storeLink = resolveStoreLink(product.url);
+  const priceLabel = displayListingPrice(product.price);
   const canOpenSeller = Boolean(product.user_id && onSellerPress);
 
   const handleOpenLink = async () => {
@@ -276,9 +278,7 @@ export function ProductFeedCard({
             <Text style={styles.productTitle} numberOfLines={2}>
               {product.title}
             </Text>
-            {!!product.price && (
-              <Text style={styles.productPrice}>${product.price}</Text>
-            )}
+            {priceLabel && <Text style={styles.productPrice}>{priceLabel}</Text>}
           </View>
 
           <View style={styles.metaRow}>

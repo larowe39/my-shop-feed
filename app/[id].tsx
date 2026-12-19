@@ -1,3 +1,4 @@
+import { displayListingPrice } from "../lib/listingPrice";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { listingSignInHref } from "../lib/listingSignInReturn";
 // app/[id].tsx
@@ -115,6 +116,7 @@ export default function ProductDetailsScreen() {
   }
 
   const storeLink = resolveStoreLink(product.url);
+  const priceLabel = displayListingPrice(product.price);
   const liked = likedIds.includes(product.id);
   const saved = savedIds.includes(product.id);
   const isOwner = ownsListing(product.user_id, user?.id);
@@ -174,11 +176,7 @@ export default function ProductDetailsScreen() {
             </View>
           )}
 
-          {!!product.price && (
-            <Text style={styles.price}>
-              {String(product.price)}
-            </Text>
-          )}
+          {priceLabel && <Text style={styles.price}>{priceLabel}</Text>}
 
           {!!reactionError && <Text style={styles.reactionError}>{reactionError}</Text>}
 

@@ -49,6 +49,7 @@ const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
+const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
 const searchMetadataSmoke = process.env.PENCHANT_SMOKE_SEARCH_METADATA === "1";
 const followStatusGuardSmoke = process.env.PENCHANT_SMOKE_FOLLOW_STATUS_GUARD === "1";
 const sellerSearchRetrySmoke = process.env.PENCHANT_SMOKE_SELLER_SEARCH_RETRY === "1";
@@ -188,6 +189,8 @@ test(savedActionsSmoke
   ? "an unfinished report does not reopen or log an event after signing out in another tab"
   : followStatusGuardSmoke
   ? "seller profile and Search confirm follow state before allowing a change"
+  : listingPriceSmoke
+  ? "Feed, Search and listing details use the same monetary display"
   : sellerSearchRetrySmoke
   ? "seller search can retry without discarding its query or available product results"
   : searchMetadataSmoke
@@ -935,6 +938,25 @@ test(savedActionsSmoke
       assert.equal(state.catalogReads, catalogReads);
       assert.equal(state.followAttempts, 0);
       assert.equal(state.unfollowWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (listingPriceSmoke) {
+      state.firstListingPrice = "$ 1,299.5";
+      const label = "$1,299.50";
+      await page.goto(origin);
+      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).locator("..");
+      await card.getByText(label, { exact: true }).waitFor();
+      await page.getByRole("tab", { name: /Search$/ }).click();
+      await page.waitForURL(origin + "/search");
+      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await input.fill("Trail Pack");
+      const gridListing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await gridListing.getByText(label, { exact: true }).waitFor();
+      await gridListing.click();
+      await page.waitForURL(origin + "/" + productId);
+      await visibleText(label).waitFor();
       assert.deepEqual(failures, []);
       return;
     }
