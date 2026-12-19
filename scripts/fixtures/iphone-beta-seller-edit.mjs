@@ -173,8 +173,20 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await save.click();
     await visible("Enter a price like 29.99, or leave it blank.").waitFor();
     await visible("Enter an HTTP(S) store link, like brand.com/product.").waitFor();
+    const description = (field) => field.evaluate((node) =>
+      document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent);
+    const priceBox = page.getByRole("textbox", { name: "Price (optional)", exact: true });
+    const linkBox = page.getByRole("textbox", { name: "URL (optional)", exact: true });
+    assert.equal(await priceBox.getAttribute("aria-invalid"), "true");
+    assert.equal(await description(priceBox), "Enter a price like 29.99, or leave it blank.");
+    assert.equal(await linkBox.getAttribute("aria-invalid"), "true");
+    assert.equal(await description(linkBox), "Enter an HTTP(S) store link, like brand.com/product.");
     assert.deepEqual(counts, { attempts: 0, writes: 0 });
+    await priceBox.fill(draft.price);
+    assert.equal(await priceBox.getAttribute("aria-describedby"), null);
+    assert.equal(await linkBox.getAttribute("aria-invalid"), "true");
     for (const [key, field] of Object.entries(fields)) await field.fill(draft[key]);
+    assert.equal(await linkBox.getAttribute("aria-invalid"), "false");
 
     // A failed refresh is not a deletion and must not discard the private draft.
     const refresh = page.getByRole("button", { name: "Refresh listing", exact: true });

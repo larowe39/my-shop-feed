@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { StagingListingPhotoReplacement } from "../../components/StagingListingPhotoReplacement";
 import { useAuth } from "../../hooks/AuthContext";
+import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
 import { useProducts, type Product } from "../../hooks/ProductsContext";
 import { ownsListing, prepareListingEdit } from "../../lib/listingDraft";
 import { draftExitDecision } from "../../lib/draftExit";
@@ -52,6 +53,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   const draft = { ...current, ...edits };
   const hasDraft = fields.some(({ name }) => draft[name] !== current[name]);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const fieldErrors = useListingFieldErrors(errors);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [conflictSnapshot, setConflictSnapshot] = useState<EditValues | null>(null);
@@ -245,13 +247,15 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
                   setSaveNotice(null);
                   setErrors((previous) => ({ ...previous, [name]: "" }));
                 }}
-                accessibilityLabel={placeholder}
+                {...fieldErrors.input(name, placeholder, name === "title" || name === "brand" || name === "category")}
                 placeholder={placeholder}
                 editable={!saving}
                 keyboardType={name === "price" ? "decimal-pad" : name === "url" ? "url" : "default"}
                 autoCapitalize={name === "url" ? "none" : "sentences"}
               />
-              {errors[name] ? <Text accessibilityRole="alert" style={styles.error}>{errors[name]}</Text> : null}
+              {errors[name] ? (
+                <Text nativeID={fieldErrors.errorId(name)} accessibilityRole="alert" style={styles.error}>{errors[name]}</Text>
+              ) : null}
             </View>
           ))}
           {conflictSnapshot && (
