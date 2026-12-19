@@ -3513,6 +3513,7 @@ test(discoveryRankingSmoke
     }
 
     if (feedRecoverySmoke) {
+      await page.setViewportSize({ width: 320, height: 600 });
       state.failCatalog = true;
       await page.goto(origin);
       const error = page.getByRole("alert").filter({ hasText: "Unable to load feed" });
@@ -3521,7 +3522,10 @@ test(discoveryRankingSmoke
       assert.equal(await visibleText("Synthetic catalog outage").count(), 0);
       state.failCatalog = false;
       const readsBeforeRetry = state.catalogReads;
-      await page.getByRole("button", { name: "Try again", exact: true }).click();
+      const retry = page.getByRole("button", { name: "Try again", exact: true });
+      const target = await retry.boundingBox();
+      assert.ok(target && target.height >= 44 && target.width >= 44 && target.x >= 0 && target.x + target.width <= 320);
+      await retry.press("Enter");
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
       await error.waitFor({ state: "hidden" });
       assert.ok(state.catalogReads > readsBeforeRetry);

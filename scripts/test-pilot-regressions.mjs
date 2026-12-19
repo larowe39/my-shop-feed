@@ -115,7 +115,7 @@ test("Profile library groups account navigation, Saved recovery, and local histo
 test("Feed navigation groups keyboard, returns, outage, and ranking checks", () => {
   const plan = selectChecks(["--group", "feedNavigation", "--suite", "followingRecovery", "--plan"]);
   assert.deepEqual(plan.names, [
-    "followingDiscovery", "followingOnboarding", "followingRecovery", "emptyFeed", "feedImpressions", "stagingGuestFeed", "feedOptions", "discoveryRanking",
+    "followingDiscovery", "followingOnboarding", "followingRecovery", "feedRecovery", "emptyFeed", "feedImpressions", "stagingGuestFeed", "feedOptions", "discoveryRanking",
   ]);
   assert.equal(plan.plan, true);
   for (const suite of plan.names) {

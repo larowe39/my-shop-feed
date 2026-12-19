@@ -661,6 +661,9 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     marginTop: 8,
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: "center",
     backgroundColor: "#18181b",
     paddingHorizontal: 20,
     paddingVertical: 10,
