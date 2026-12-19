@@ -14,6 +14,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
@@ -59,6 +60,8 @@ function readSellerCount(sellerId: string, kind: "followers" | "following", sign
 
 function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const router = useRouter();
+  const { width, fontScale } = useWindowDimensions();
+  const stackStats = width < 350 || fontScale >= 1.3;
   const { user } = useAuth();
   const { followingIds, followsStatus, toggleFollow, isFollowPending } = useProducts();
   const { status, blockedSellerIds, pendingSellerId, canShowSeller, setSellerBlocked } = useSellerBlocks();
@@ -365,23 +368,23 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           </View>
         </View>
 
-        {/* Horizontal Stats Row */}
-        <View style={styles.statsCard}>
-          <View style={styles.statItem}>
+        <View style={[styles.statsCard, stackStats && styles.statsCardStacked]}>
+          <View style={[styles.statItem, stackStats && styles.statItemStacked]}>
             <Text style={styles.statNumber}>{visibleProducts.length}</Text>
             <Text style={styles.statLabel}>Products</Text>
           </View>
 
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, stackStats && styles.statDividerStacked]} />
 
           <Pressable
             style={({ pressed }) => [
               styles.statItem,
+              stackStats && styles.statItemStacked,
               styles.statItemPressable,
               pressed && styles.statItemPressed,
             ]}
             accessibilityRole="button"
-            accessibilityLabel={followerCount === null ? "View followers" : `View ${followerCount} followers`}
+            accessibilityLabel={followerCount === null ? "View followers" : `View ${followerCount} ${followerCount === 1 ? "follower" : "followers"}`}
             nativeID={followersFocusId}
             onPress={(event) => {
               rememberListingFocus(event.target, followersFocusId);
@@ -395,11 +398,12 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             <Text style={styles.statLabel}>Followers</Text>
           </Pressable>
 
-          <View style={styles.statDivider} />
+          <View style={[styles.statDivider, stackStats && styles.statDividerStacked]} />
 
           <Pressable
             style={({ pressed }) => [
               styles.statItem,
+              stackStats && styles.statItemStacked,
               styles.statItemPressable,
               pressed && styles.statItemPressed,
             ]}
@@ -692,12 +696,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     alignItems: "center",
   },
+  statsCardStacked: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    paddingVertical: 4,
+  },
   statItem: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
+    minHeight: 44,
     paddingVertical: 4,
+  },
+  statItemStacked: {
+    flex: 0,
+    flexDirection: "row-reverse",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingHorizontal: 10,
   },
   statItemPressable: {
     borderRadius: 8,
@@ -710,12 +727,18 @@ const styles = StyleSheet.create({
     height: 28,
     backgroundColor: "#e5e5e5",
   },
+  statDividerStacked: {
+    width: "100%",
+    height: 1,
+  },
   statNumber: {
+    flexShrink: 1,
     fontSize: 18,
     fontWeight: "800",
     color: "#111",
   },
   statLabel: {
+    flexShrink: 1,
     fontSize: 12,
     color: "#666",
     fontWeight: "600",

@@ -1434,6 +1434,22 @@ test(discoveryRankingSmoke
         url.searchParams.get("userId") === sellerId && url.searchParams.get("type") === type;
       await page.goto(seller);
       const followingCount = page.getByRole("button", { name: "View 0 following", exact: true });
+      const followerCount = page.getByRole("button", { name: "View 1 follower", exact: true });
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 760 });
+        await followingCount.waitFor();
+        const [followersArea, followingArea] = await Promise.all([
+          followerCount.boundingBox(), followingCount.boundingBox(),
+        ]);
+        assert.ok(followersArea && followingArea);
+        assert.ok(followersArea.height >= 44 && followingArea.height >= 44);
+        if (width === 320) {
+          assert.equal(followersArea.x, followingArea.x);
+          assert.ok(followersArea.y + followersArea.height <= followingArea.y);
+        } else {
+          assert.ok(followersArea.x + followersArea.width <= followingArea.x);
+        }
+      }
       const followingCountId = await followingCount.getAttribute("id");
       assert.ok(followingCountId);
       await followingCount.press("Enter");
@@ -1474,7 +1490,6 @@ test(discoveryRankingSmoke
       await backFromDirectory.press("Enter");
       await page.waitForURL(seller);
       await page.waitForFunction((target) => document.activeElement?.id === target, followingCountId);
-      const followerCount = page.getByRole("button", { name: "View 1 followers", exact: true });
       const followerCountId = await followerCount.getAttribute("id");
       assert.ok(followerCountId);
       await followerCount.press("Enter");
@@ -4774,7 +4789,7 @@ test(discoveryRankingSmoke
     const emptyFollowing = visibleText("You're not following anyone yet");
     const follow = page.getByRole("button", { name: "Follow seller", exact: true });
     const unfollow = page.getByRole("button", { name: "Unfollow seller", exact: true });
-    const followers = (count) => page.getByRole("button", { name: `View ${count} followers`, exact: true });
+    const followers = (count) => page.getByRole("button", { name: `View ${count} ${count === 1 ? "follower" : "followers"}`, exact: true });
     const toggleFollow = async (control, method, status) => {
       const [reply] = await Promise.all([
         page.waitForResponse((response) => {
