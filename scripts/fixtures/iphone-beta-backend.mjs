@@ -377,7 +377,8 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         return true;
       case "HEAD /rest/v1/user_follows": {
         const followsTarget = url.searchParams.get("following_id") === `eq.${sellerId}`;
-        if (state.failSellerCounts && (followsTarget || url.searchParams.get("follower_id") === `eq.${sellerId}`)) {
+        if ((state.failSellerCounts === "followers" && followsTarget) ||
+          (state.failSellerCounts === true && (followsTarget || url.searchParams.get("follower_id") === `eq.${sellerId}`))) {
           response.writeHead(503).end();
           return true;
         }

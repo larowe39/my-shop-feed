@@ -1555,9 +1555,53 @@ test(discoveryRankingSmoke
       const tile = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       assert.equal(await tile.count(), 0, "an unverified seller must not show stale listings");
       state.failSellerProfile = false;
+      state.failSellerCounts = "followers";
       await page.getByRole("button", { name: "Retry seller", exact: true }).press("Enter");
       await tile.waitFor();
       assert.equal(await back.count(), 1);
+      const following = page.getByRole("button", { name: "View 0 following", exact: true });
+      await following.waitFor();
+      const retryCounts = page.getByRole("button", { name: "Retry counts", exact: true });
+      const filter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
+      await filter.fill("TRÁIL");
+      await tile.waitFor();
+      await retryCounts.waitFor();
+      assert.equal(await page.getByRole("button", { name: "View 0 followers", exact: true }).count(), 0);
+      const reads = [];
+      const sellerReads = [];
+      const countQuery = (url) => url.pathname === "/rest/v1/user_follows";
+      const pageRead = (request) => {
+        const url = new URL(request.url());
+        if (sellerProducts(url) || (url.pathname === "/rest/v1/user_profiles" &&
+          url.searchParams.get("user_id") === `eq.${sellerId}`)) sellerReads.push(url.pathname);
+      };
+      page.on("request", pageRead);
+      let releaseCounts;
+      const countsGate = new Promise((resolve) => { releaseCounts = resolve; });
+      await page.route(countQuery, async (route) => {
+        if (route.request().method() !== "HEAD") return route.continue();
+        reads.push(new URL(route.request().url()).searchParams.get("select"));
+        await countsGate;
+        await route.fulfill({ status: 200, headers: { "Content-Range": "*/0" } });
+      });
+      try {
+        await retryCounts.press("Enter");
+        await visibleText("Checking follower and following counts…").waitFor();
+        await retryCounts.press("Enter");
+        await following.waitFor();
+        await tile.waitFor();
+        assert.equal(await filter.inputValue(), "TRÁIL");
+      } finally {
+        releaseCounts();
+      }
+      const recovered = page.getByRole("button", { name: "View 0 followers", exact: true });
+      await recovered.waitFor();
+      await visibleText("Follower and following counts updated.").waitFor();
+      assert.equal(await recovered.evaluate((element) => element === document.activeElement), true);
+      assert.deepEqual(reads, ["follower_id"], "retry reads only the missing count, once");
+      assert.deepEqual(sellerReads, [], "retry must not reload the profile or listings");
+      await page.unroute(countQuery);
+      page.off("request", pageRead);
       assert.deepEqual(failures, []);
       return;
     }

@@ -49,12 +49,21 @@ export default function SellerProfileScreen() {
   return <SellerProfileContent key={`${sellerId}:${user?.id ?? "guest"}`} sellerId={sellerId} />;
 }
 
+function readSellerCount(sellerId: string, kind: "followers" | "following", signal: AbortSignal) {
+  const [selected, filtered] = kind === "followers"
+    ? ["follower_id", "following_id"]
+    : ["following_id", "follower_id"];
+  return supabase.from("user_follows").select(selected, { count: "exact", head: true })
+    .eq(filtered, sellerId).abortSignal(signal);
+}
+
 function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const router = useRouter();
   const { user } = useAuth();
   const { followingIds, followsStatus, toggleFollow, isFollowPending } = useProducts();
   const { status, blockedSellerIds, pendingSellerId, canShowSeller, setSellerBlocked } = useSellerBlocks();
   const loadController = useRef<AbortController | null>(null);
+  const countsController = useRef<AbortController | null>(null);
   const followTap = useRef(false);
   const listingScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollY = useRef(0);
@@ -69,6 +78,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [followerCount, setFollowerCount] = useState<number | null>(null);
   const [followingCount, setFollowingCount] = useState<number | null>(null);
+  const [countsRetrying, setCountsRetrying] = useState(false);
+  const [countsRecovered, setCountsRecovered] = useState(false);
   const [blockError, setBlockError] = useState<string | null>(null);
   const [listingFilter, setListingFilter] = useState("");
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
@@ -117,6 +128,10 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         return;
       }
 
+      countsController.current?.abort();
+      countsController.current = null;
+      setCountsRetrying(false);
+      setCountsRecovered(false);
       loadController.current?.abort();
       const attempt = new AbortController();
       loadController.current = attempt;
@@ -145,16 +160,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             .eq("user_id", sellerId)
             .order("created_at", { ascending: false })
             .abortSignal(attempt.signal),
-          supabase
-            .from("user_follows")
-            .select("follower_id", { count: "exact", head: true })
-            .eq("following_id", sellerId)
-            .abortSignal(attempt.signal),
-          supabase
-            .from("user_follows")
-            .select("following_id", { count: "exact", head: true })
-            .eq("follower_id", sellerId)
-            .abortSignal(attempt.signal),
+          readSellerCount(sellerId, "followers", attempt.signal),
+          readSellerCount(sellerId, "following", attempt.signal),
         ]);
 
         if (attempt.signal.aborted) return;
@@ -207,7 +214,11 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   useFocusEffect(
     useCallback(() => {
       void loadSeller();
-      return () => loadController.current?.abort();
+      return () => {
+        loadController.current?.abort();
+        countsController.current?.abort();
+        countsController.current = null;
+      };
     }, [loadSeller])
   );
 
@@ -216,12 +227,47 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     loadSeller(true);
   }, [loadSeller]);
 
+  const retryCounts = async () => {
+    if (countsController.current || refreshing || followTap.current || followPending) return;
+    const attempt = new AbortController();
+    countsController.current = attempt;
+    setCountsRetrying(true);
+    try {
+      const read = async (kind: "followers" | "following", previous: number | null) => {
+        if (previous !== null) return previous;
+        try {
+          const { count, error } = await readSellerCount(sellerId, kind, attempt.signal);
+          return error ? null : count;
+        } catch {
+          return null;
+        }
+      };
+      const [followers, following] = await Promise.all([
+        read("followers", followerCount), read("following", followingCount),
+      ]);
+      if (attempt.signal.aborted) return;
+      setFollowerCount(followers);
+      setFollowingCount(following);
+      if (followers !== null && following !== null) {
+        if (Platform.OS === "web" && document.activeElement?.id === `${listingFocusPrefix}-retry-counts`) {
+          document.getElementById(followerCount === null ? followersFocusId : followingFocusId)?.focus({ preventScroll: true });
+        }
+        setCountsRecovered(true);
+      }
+    } finally {
+      if (countsController.current === attempt) {
+        countsController.current = null;
+        setCountsRetrying(false);
+      }
+    }
+  };
+
   const onToggleFollow = async () => {
     if (!user) {
       router.push(sellerSignInHref(sellerId));
       return;
     }
-    if (!sellerId || user.id === sellerId || followsStatus !== "ready" || followPending || followTap.current) return;
+    if (!sellerId || user.id === sellerId || followsStatus !== "ready" || followPending || followTap.current || countsController.current || refreshing) return;
 
     followTap.current = true;
     setFollowError(null);
@@ -389,12 +435,12 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             style={[
               styles.followButton,
               isFollowing && styles.followingButton,
-              followPending && styles.buttonDisabled,
+              (followPending || countsRetrying || refreshing) && styles.buttonDisabled,
             ]}
-            disabled={followPending}
+            disabled={followPending || countsRetrying || refreshing}
             accessibilityRole="button"
             accessibilityLabel={isFollowing ? "Unfollow seller" : "Follow seller"}
-            accessibilityState={{ disabled: followPending, busy: followPending }}
+            accessibilityState={{ disabled: followPending || countsRetrying || refreshing, busy: followPending }}
             onPress={onToggleFollow}
           >
             {followPending ? (
@@ -426,8 +472,22 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         ) : null}
 
         {followError && <Text accessibilityRole="alert" style={styles.errorText}>{followError}</Text>}
-        {(followerCount === null || followingCount === null) && (
-          <Text accessibilityLiveRegion="polite" style={styles.muted}>Some follower counts are unavailable.</Text>
+        {(followerCount === null || followingCount === null || countsRecovered) && (
+          <View style={styles.countNotice}>
+            <Text accessibilityLiveRegion="polite" style={styles.muted}>
+              {countsRetrying ? "Checking follower and following counts…" : countsRecovered
+                ? "Follower and following counts updated." : "Some follower counts are unavailable."}
+            </Text>
+            {!countsRecovered && <Pressable
+              nativeID={`${listingFocusPrefix}-retry-counts`}
+              accessibilityRole="button"
+              accessibilityState={{ busy: countsRetrying, disabled: countsRetrying || refreshing || followPending }}
+              onPress={() => void retryCounts()}
+              style={styles.countRetry}
+            >
+              <Text style={styles.backText}>Retry counts</Text>
+            </Pressable>}
+          </View>
         )}
         <SellerListingStatus />
         {!!user && !isOwnProfile && !!sellerId && status === "ready" && (
@@ -512,6 +572,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
 
 const styles = StyleSheet.create({
   blockActions: { gap: 8 },
+  countNotice: { gap: 4 },
+  countRetry: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: 8 },
   container: {
     flex: 1,
     backgroundColor: "#fff",
