@@ -37,6 +37,7 @@ const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_AC
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const sellerReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_RETURN === "1";
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
@@ -119,6 +120,8 @@ test(savedActionsSmoke
   ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : sellerReturnSmoke
+  ? "a guest returns to the seller after sign-in without automatically following"
   : guestOnboardingReturnSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
@@ -649,6 +652,38 @@ test(savedActionsSmoke
       await coldPage.getByRole("button", { name: "Back from listing" }).click();
       await coldPage.waitForURL(origin + "/");
       assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (sellerReturnSmoke) {
+      const sellerUrl = origin + "/seller/" + sellerId;
+      await page.goto(sellerUrl);
+      const followSeller = page.getByRole("button", { name: "Follow seller", exact: true });
+      await followSeller.click();
+      await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("seller") === sellerId);
+      await visibleText("After signing in, you’ll return to this seller.").waitFor();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      if (guestOnboardingReturnSmoke) {
+        const onboardingSeller = (url) => url.pathname === "/onboarding" && url.searchParams.get("seller") === sellerId;
+        await page.waitForURL(onboardingSeller);
+        await page.reload();
+        await page.waitForURL(onboardingSeller);
+        await visibleText("What are you into?").waitFor();
+        for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+        await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+        await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+        await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      }
+      await page.waitForURL(sellerUrl);
+      await followSeller.waitFor();
+      if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
+      assert.equal(state.signIns, 1);
+      assert.equal(state.followAttempts, 0, "sign-in must not perform a follow");
+      assert.equal(state.followWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

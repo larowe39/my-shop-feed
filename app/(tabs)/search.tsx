@@ -7,7 +7,6 @@ import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Image,
   Pressable,
   SafeAreaView,
@@ -19,9 +18,10 @@ import {
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
 import { type Product, type SellerProfile, useProducts } from "../../hooks/ProductsContext";
+import { sellerSignInHref } from "../../lib/authReturn";
 import { trackEvent } from "../../lib/analytics";
 import { recentSearchesStore } from "../../lib/recentSearches";
-import { normalizeSearchQuery, rankSearchProducts, rankSearchSellers } from "../../lib/searchRanking";
+import { normalizeSearchQuery, prepareProductSearch, rankSearchSellers } from "../../lib/searchRanking";
 import { rankForYouFeed } from "../../lib/feedRanking";
 import { hasUsableTasteAffinities, rankForYouFeedV2 } from "../../lib/forYouV2";
 import { sellerSearchRpc } from "../../lib/sellerSearchMode";
@@ -99,7 +99,8 @@ function SearchContent() {
     return () => clearTimeout(timer);
   }, [input]);
 
-  const productResults = useMemo(() => catalogPending ? [] : rankSearchProducts(products, query), [catalogPending, products, query]);
+  const indexedSearch = useMemo(() => prepareProductSearch(products), [products]);
+  const productResults = useMemo(() => catalogPending ? [] : indexedSearch(query), [catalogPending, indexedSearch, query]);
   const brandResults = useMemo(() => {
     if (!query || catalogPending) return [];
     const brands = Array.from(new Set(products.map((product) => product.brand.trim()).filter(Boolean)));
@@ -244,10 +245,7 @@ function SearchContent() {
                 const verb = following ? "unfollow" : "follow";
                 setFollowFeedback((previous) => ({ ...previous, [sellerId]: `Couldn’t ${verb} this seller. Try again.` }));
               }
-              if (result === "auth_required") Alert.alert("Sign in required", "Please sign in to follow sellers.", [
-                { text: "Cancel", style: "cancel" },
-                { text: "Sign In", onPress: () => router.push("/sign-in") },
-              ]);
+              if (result === "auth_required") router.push(sellerSignInHref(sellerId));
             }}
           >
             <Text style={[styles.followText, following && styles.followingText]}>{following ? "Following" : "Follow"}</Text>

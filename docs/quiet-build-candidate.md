@@ -78,3 +78,16 @@ is not read or assigned to an account.
 node --test scripts/test-recent-search-store.mjs
 PENCHANT_SMOKE_SEARCH_PRIVACY=1 npm run beta:smoke:web
 ```
+
+## Candidate discovery and account checks
+
+Search reuses a prepared index of the current visible listings while the
+buyer types; a new visibility snapshot replaces the old index. Seller
+Follow explains a failed request and can be retried from Search. Signing in
+from a seller page returns to that seller, including after required
+onboarding, without automatically following.
+
+```sh
+node --test scripts/test-search-ranking.mjs scripts/test-seller-sign-in-return.mjs
+PENCHANT_SMOKE_SELLER_RETURN=1 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
+```

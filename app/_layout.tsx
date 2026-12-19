@@ -11,10 +11,10 @@ import {
 } from "../hooks/TasteOnboardingContext";
 import { resolveOnboardingGate } from "../lib/tasteOnboarding";
 import {
-  afterListingSignInHref,
-  listingAwareOnboardingHref,
-  listingIdForOnboardingRoute,
-} from "../lib/listingSignInReturn";
+  afterAuthReturnHref,
+  authOnboardingHref,
+  authReturnTargetForRoute,
+} from "../lib/authReturn";
 
 // The ONE centralized onboarding/auth routing decision (PR #35). Evaluated
 // at the root navigation boundary so individual tabs never duplicate
@@ -27,19 +27,24 @@ function OnboardingGate() {
   const segments = useSegments();
   const router = useRouter();
 
-  const params = useGlobalSearchParams<{ id?: string | string[]; listing?: string | string[] }>();
+  const params = useGlobalSearchParams<{
+    id?: string | string[]; userId?: string | string[]; listing?: string | string[]; seller?: string | string[];
+  }>();
   const inOnboarding = segments[0] === "onboarding";
-  const listingId = listingIdForOnboardingRoute(segments[0], params);
+  const target = authReturnTargetForRoute(segments, params);
+  const kind = target?.kind;
+  const id = target?.id;
   const decision = resolveOnboardingGate({ authLoading, status, inOnboarding });
 
   useEffect(() => {
+    const continuation = id && kind ? { id, kind } : null;
     if (decision === "to_onboarding") {
-      router.replace(listingAwareOnboardingHref(listingId));
+      router.replace(authOnboardingHref(continuation));
     } else if (decision === "to_app") {
       // A signed-out or unenrolled session must not inherit a pending return.
-      router.replace(status === "completed" ? afterListingSignInHref(listingId) : "/");
+      router.replace(status === "completed" ? afterAuthReturnHref(continuation) : "/");
     }
-  }, [decision, listingId, router, status]);
+  }, [decision, id, kind, router, status]);
 
   if (decision === "loading" || decision === "to_onboarding" || decision === "to_app") {
     return (
