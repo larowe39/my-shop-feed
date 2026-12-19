@@ -20,7 +20,10 @@ function uniqueWords(value: string): string[] {
 }
 
 function fieldRelevance(field: string, queryTokens: string[]): number {
-  const fieldTokens = uniqueWords(field);
+  return wordRelevance(uniqueWords(field), queryTokens);
+}
+
+function wordRelevance(fieldTokens: string[], queryTokens: string[]): number {
   if (!fieldTokens.length || !queryTokens.length) return 0;
 
   return queryTokens.reduce((score, queryToken) => {
@@ -55,17 +58,54 @@ function oneTypo(query: string, target: string, hasContext: boolean): boolean {
   return shorter.slice(offset) === longer.slice(offset + 1);
 }
 
-export function rankSearchProducts(products: Product[], query: string): Product[] {
-  const queryTokens = uniqueWords(query);
-  if (!queryTokens.length) return [];
+type PreparedProduct = {
+  product: Product;
+  title: string;
+  brand: string;
+  titleTokens: string[];
+  brandTokens: string[];
+  catalogTokens: string[];
+  categoryTokens: string[];
+  combinedTokens: string[];
+};
 
-  const candidates = products.map((product, index) => {
-    const title = normalizeSearchQuery(product.title);
-    const brand = normalizeSearchQuery(product.brand);
-    const category = normalizeSearchQuery(product.category);
-    const catalogTerms = (product.catalog_search_terms ?? []).join(" ");
-    const normalizedQuery = queryTokens.join(" ");
-    const combinedTokens = uniqueWords(`${brand} ${title} ${catalogTerms}`);
+function prepareProduct(product: Product): PreparedProduct {
+  const title = normalizeSearchQuery(product.title);
+  const brand = normalizeSearchQuery(product.brand);
+  const category = normalizeSearchQuery(product.category);
+  const catalogTerms = (product.catalog_search_terms ?? []).join(" ");
+  return {
+    product,
+    title,
+    brand,
+    titleTokens: uniqueWords(title),
+    brandTokens: uniqueWords(brand),
+    catalogTokens: uniqueWords(catalogTerms),
+    categoryTokens: uniqueWords(category),
+    combinedTokens: uniqueWords(`${brand} ${title} ${catalogTerms}`),
+  };
+}
+
+// The caller passes an immutable, visibility-filtered snapshot and rebuilds
+// this function when that snapshot changes. The first nonempty search prepares
+// its rows; the next keystrokes reuse them without changing ranking behavior.
+export function prepareProductSearch(products: Product[]): (query: string) => Product[] {
+  let rows: PreparedProduct[] | undefined;
+  return (query) => {
+    const tokens = uniqueWords(query);
+    if (!tokens.length) return [];
+    return rankPreparedProducts(rows ??= products.map(prepareProduct), tokens);
+  };
+}
+
+export function rankSearchProducts(products: Product[], query: string): Product[] {
+  return prepareProductSearch(products)(query);
+}
+
+function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[]): Product[] {
+  const normalizedQuery = queryTokens.join(" ");
+  const candidates = rows.map((row, index) => {
+    const { product, title, brand, combinedTokens } = row;
     const missing = queryTokens.filter((queryToken) =>
       !combinedTokens.some((fieldToken) => containsToken(fieldToken, queryToken))
     );
@@ -76,15 +116,15 @@ export function rankSearchProducts(products: Product[], query: string): Product[
     if (title === normalizedQuery) score += 1000;
     if (`${brand} ${title}` === normalizedQuery) score += 1200;
     if (brand === normalizedQuery) score += 700;
-    score += fieldRelevance(title, queryTokens) * 4;
-    score += fieldRelevance(brand, queryTokens) * 5;
-    score += fieldRelevance(catalogTerms, queryTokens) * 3;
-    score += fieldRelevance(category, queryTokens);
+    score += wordRelevance(row.titleTokens, queryTokens) * 4;
+    score += wordRelevance(row.brandTokens, queryTokens) * 5;
+    score += wordRelevance(row.catalogTokens, queryTokens) * 3;
+    score += wordRelevance(row.categoryTokens, queryTokens);
 
-    if (queryTokens.every((queryToken) => uniqueWords(title).includes(queryToken))) score += 300;
+    if (queryTokens.every((queryToken) => row.titleTokens.includes(queryToken))) score += 300;
 
     // Feed position can break ties among textual matches, but never create a result.
-    score += (products.length - index) / Math.max(1, products.length);
+    score += (rows.length - index) / Math.max(1, rows.length);
     return { product, score, missing, combinedTokens };
   });
 

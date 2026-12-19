@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizeSearchQuery, rankSearchProducts, rankSearchSellers } from "../lib/searchRanking.ts";
+import { normalizeSearchQuery, prepareProductSearch, rankSearchProducts, rankSearchSellers } from "../lib/searchRanking.ts";
 
 const products = [
   { title: "Trail Hat", brand: "Peak," },
@@ -43,4 +43,23 @@ test("seller ranking folds Latin accents and drops unrelated supplied candidates
   ];
   assert.deepEqual(rankSearchSellers(sellers, "cafe noel"), [sellers[1]]);
   assert.deepEqual(rankSearchSellers(sellers, "zzzz"), []);
+});
+
+
+test("preparing a visible snapshot keeps ordering, accents, and typo handling across queries", () => {
+  const indexed = prepareProductSearch(products);
+  const expected = new Map([
+    ["", []],
+    ["  creme brulee  ", ["Crème Brûlée Dish"]],
+    ["trail pack", ["Trail Pack", "Trail Hat"]],
+    ["Élan", ["Crème Brûlée Dish"]],
+    ["burlée", ["Crème Brûlée Dish"]],
+    ["A1235", []],
+  ]);
+  for (const [query, expectedTitles] of expected) {
+    assert.deepEqual(indexed(query).map((x) => x.title), expectedTitles);
+  }
+  const otherSnapshot = prepareProductSearch(products.filter((x) => x.title !== "Crème Brûlée Dish"));
+  assert.deepEqual(otherSnapshot("creme brulee"), []);
+  assert.equal(indexed("creme brulee")[0], products[2]);
 });

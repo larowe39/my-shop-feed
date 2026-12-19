@@ -21,7 +21,7 @@ import { CATEGORIES } from "../../constants/categories";
 import { type Product, type SellerProfile, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { loadRecentSearches, removeRecentSearch, saveRecentSearch, clearRecentSearches } from "../../lib/recentSearches";
-import { normalizeSearchQuery, rankSearchProducts, rankSearchSellers } from "../../lib/searchRanking";
+import { normalizeSearchQuery, prepareProductSearch, rankSearchSellers } from "../../lib/searchRanking";
 import { rankForYouFeed } from "../../lib/feedRanking";
 import { hasUsableTasteAffinities, rankForYouFeedV2 } from "../../lib/forYouV2";
 import { sellerSearchRpc } from "../../lib/sellerSearchMode";
@@ -89,7 +89,8 @@ export default function SearchScreen() {
     return () => clearTimeout(timer);
   }, [input]);
 
-  const productResults = useMemo(() => catalogPending ? [] : rankSearchProducts(products, query), [catalogPending, products, query]);
+  const indexedSearch = useMemo(() => prepareProductSearch(products), [products]);
+  const productResults = useMemo(() => catalogPending ? [] : indexedSearch(query), [catalogPending, indexedSearch, query]);
   const brandResults = useMemo(() => {
     if (!query || catalogPending) return [];
     const brands = Array.from(new Set(products.map((product) => product.brand.trim()).filter(Boolean)));
