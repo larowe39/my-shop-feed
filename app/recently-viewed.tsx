@@ -118,6 +118,8 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
                 : <ProductGrid products={entries}
                     emptyTitle="Nothing to show yet"
                     emptyDescription="Open a listing to see it here. Unavailable listings don’t appear."
+                    emptyActionLabel="Browse Feed"
+                    onEmptyAction={() => router.navigate("/")}
                     onPressProduct={(product) => router.push(`/${encodeURIComponent(product.id)}`)} />}
             </>
           )}

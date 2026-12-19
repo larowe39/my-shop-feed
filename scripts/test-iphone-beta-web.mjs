@@ -488,6 +488,8 @@ test(savedActionsSmoke
       if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
       await page.getByRole("button", { name: "Turn on history", exact: true }).waitFor();
       assert.equal(await page.getByRole("button", { name: "Turn off and clear", exact: true }).count(), 0);
+      const browseFeed = page.getByRole("button", { name: "Browse Feed", exact: true });
+      assert.equal(await browseFeed.count(), 0, "the disabled feature keeps its opt-in screen");
       await page.goto(origin);
       const viewItem = async (title, id) => {
         await page.getByRole("button", { name: `View details for ${title}`, exact: true }).click();
@@ -505,9 +507,7 @@ test(savedActionsSmoke
       await openHistory();
       await page.getByRole("button", { name: "Turn on history", exact: true }).click();
       await visibleText("Nothing to show yet").waitFor();
-      await page.getByRole("button", { name: "Back from Recently Viewed", exact: true }).click();
-      await page.waitForURL(origin + "/profile");
-      await page.getByRole("tab", { name: /Feed$/ }).click();
+      await browseFeed.click();
       await page.waitForURL(origin + "/");
       await viewItem(fixtureTitle, productId);
       await viewItem(otherFixtureTitle, otherProductId);
@@ -525,8 +525,18 @@ test(savedActionsSmoke
       await page.reload();
       await row(otherFixtureTitle).waitFor();
       assert.equal(await row(fixtureTitle).count(), 0, "blocked seller must not show in local history");
+      state.failCatalog = true;
+      await page.reload();
+      const retry = page.getByRole("button", { name: "Retry products", exact: true });
+      await retry.waitFor();
+      assert.equal(await browseFeed.count(), 0, "an outage must not look like empty history");
+      state.failCatalog = false;
+      await retry.click();
+      await row(otherFixtureTitle).waitFor();
+      assert.equal(await row(fixtureTitle).count(), 0);
       await page.getByRole("button", { name: "Clear history", exact: true }).click();
       await visibleText("Nothing to show yet").waitFor();
+      await browseFeed.waitFor();
       await page.getByRole("button", { name: "Turn off and clear", exact: true }).click();
       await page.getByRole("button", { name: "Turn on history", exact: true }).waitFor();
       assert.equal(state.saveWrites, 0);

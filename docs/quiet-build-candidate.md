@@ -63,7 +63,9 @@ Profile → Recently Viewed is off by default. An opted-in account keeps up to
 send a new history request to the server. Other accounts and signed-out viewers
 never see the saved list. Blocking hides previously viewed listings from that
 seller. The user can clear the history or turn the feature off and clear it. Confirmed account deletion also attempts
-to remove this device’s local history for that account.
+to remove this device’s local history for that account. An empty enabled
+history can return to Feed. An unavailable catalog still offers Retry
+products instead of showing an empty collection.
 
 ```sh
 node --test scripts/test-recently-viewed.mjs
