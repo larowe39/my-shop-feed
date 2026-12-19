@@ -98,7 +98,7 @@ export function ProductFeedCard({
   const domainLabel = storeLink?.hostname.replace(/^www\./, "") ?? "";
 
   return (
-    <View style={styles.card}>
+    <View style={styles.card} testID={`feed-listing-${product.id}`}>
       {/* 1. Seller Header */}
       <View style={styles.header}>
         <Pressable
@@ -133,7 +133,6 @@ export function ProductFeedCard({
 
         <Pressable
           style={styles.moreButton}
-          hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={`More options for ${product.title}`}
           accessibilityState={{ expanded: showOptions }}
@@ -210,7 +209,6 @@ export function ProductFeedCard({
           <Pressable
             style={[styles.actionBtn, (isLikePending || !canChangeLike) && styles.actionDisabled]}
             disabled={isLikePending || !canChangeLike}
-            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={!canChangeLike ? "Like status unavailable" : isLiked ? "Unlike product" : "Like product"}
             accessibilityState={{ disabled: isLikePending || !canChangeLike, selected: canChangeLike ? isLiked : undefined }}
@@ -226,7 +224,6 @@ export function ProductFeedCard({
           <Pressable
             style={[styles.actionBtn, (isSavePending || !canChangeSave) && styles.actionDisabled]}
             disabled={isSavePending || !canChangeSave}
-            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={!canChangeSave ? "Save status unavailable" : isSaved ? "Remove from saved" : "Save product"}
             accessibilityState={{ disabled: isSavePending || !canChangeSave, selected: canChangeSave ? isSaved : undefined }}
@@ -242,7 +239,6 @@ export function ProductFeedCard({
           {storeLink && (
             <Pressable
               style={styles.actionBtn}
-              hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel="Open product website"
               onPress={handleOpenLink}
@@ -383,7 +379,10 @@ const styles = StyleSheet.create({
   optionLabel: { fontWeight: "700", color: "#18181b" },
   optionReport: { fontWeight: "700", color: "#9d1b2f" },
   moreButton: {
-    padding: 4,
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
     marginLeft: 8,
   },
   imageContainer: {
@@ -420,24 +419,32 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 6,
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
+    paddingTop: 6,
+    paddingBottom: 4,
   },
   leftActions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
+    gap: 4,
   },
   actionBtn: {
-    padding: 2,
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: "center",
+    alignItems: "center",
   },
   actionDisabled: {
     opacity: 0.45,
   },
   shopPill: {
+    minHeight: 44,
+    maxWidth: "100%",
+    justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
@@ -449,6 +456,7 @@ const styles = StyleSheet.create({
     borderColor: "#e4e4e7",
   },
   shopPillText: {
+    flexShrink: 1,
     fontSize: 12,
     fontWeight: "600",
     color: "#111111",
@@ -499,6 +507,8 @@ const styles = StyleSheet.create({
     textTransform: "capitalize",
   },
   externalLinkButton: {
+    minHeight: 44,
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
@@ -507,6 +517,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   externalLinkText: {
+    flexShrink: 1,
     fontSize: 12.5,
     fontWeight: "500",
     color: "#52525b",

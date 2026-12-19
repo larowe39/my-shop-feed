@@ -556,3 +556,7 @@ Dynamic Type still needs a physical iPhone check.
 Retry image on a failed Feed photo has its own keyboard stop, separate
 from opening the listing. Retrying stays on Feed; the photo still opens
 the listing once it loads. Concealed photo behavior is unchanged.
+
+Feed Like, Save, store and options controls also have their own 44-point
+tap targets; the store pill can wrap below the icons on narrow screens.
+The short-screen check includes Feed with larger Shop now text.

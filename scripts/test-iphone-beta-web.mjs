@@ -1035,7 +1035,7 @@ test(savedActionsSmoke
       state.firstListingPrice = "$ 1,299.5";
       const label = "$1,299.50";
       await page.goto(origin);
-      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).locator("..");
+      const card = page.getByTestId(`feed-listing-${productId}`);
       await card.getByText(label, { exact: true }).waitFor();
       await page.getByRole("tab", { name: /Search$/ }).click();
       await page.waitForURL(origin + "/search");
@@ -1270,7 +1270,7 @@ test(savedActionsSmoke
         await failure.waitFor({ state: "hidden" });
       };
       await page.goto(origin);
-      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).locator("..");
+      const card = page.getByTestId(`feed-listing-${productId}`);
       await tryAgain(card.getByRole("button", { name: "Open product website", exact: true }));
       const listingUrl = origin + "/" + productId;
       await page.goto(listingUrl);
@@ -1295,7 +1295,7 @@ test(savedActionsSmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
       const detail = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
-      const card = detail.locator("..");
+      const card = page.getByTestId(`feed-listing-${productId}`);
       const retry = page.getByRole("button", { name: "Retry likes and saves", exact: true });
       await retry.waitFor();
       await card.getByRole("button", { name: "Unlike product", exact: true }).waitFor();
@@ -1473,8 +1473,7 @@ test(savedActionsSmoke
       assert.deepEqual(state.feedImpressions, [firstShown], "the offscreen card should not count on first load");
 
       const second = firstShown === productId ? otherProductId : productId;
-      const title = second === productId ? fixtureTitle : otherFixtureTitle;
-      const card = page.getByRole("button", { name: `View details for ${title}`, exact: true }).locator("..");
+      const card = page.getByTestId(`feed-listing-${second}`);
       await card.waitFor();
       const [secondSeen] = await Promise.all([waitForView(), card.evaluate((row) => row.scrollIntoView({
         block: "center", inline: "nearest", behavior: "instant",
@@ -1713,6 +1712,20 @@ test(savedActionsSmoke
       }
       await page.getByRole("button", { name: "Back from listing" }).click();
       await page.waitForURL(origin + "/");
+      const feedActions = [
+        ["Feed Like", page.getByRole("button", { name: "Like product", exact: true }).first()],
+        ["Feed Save", page.getByRole("button", { name: /^(Save product|Remove from saved)$/ }).first()],
+        ["Feed website", page.getByRole("button", { name: "Open product website", exact: true }).first()],
+        ["Shop now", page.getByRole("button", { name: /^Shop on / }).first()],
+        ["Listing options", page.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true })],
+      ];
+      await feedActions[3][1].getByText("Shop now", { exact: true }).evaluate((label) => { label.style.fontSize = "24px"; });
+      for (const [label, button] of feedActions) {
+        await button.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
+        const box = await button.boundingBox();
+        assert.ok(box && box.height >= 44 && box.width >= 44, `${label} must have its own tap target`);
+        assert.ok(box.x >= 0 && box.x + box.width <= 320, `${label} must fit across the Feed`);
+      }
       await page.goto(origin + "/search");
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click();
       await page.waitForURL(origin + "/" + productId);
@@ -1892,7 +1905,7 @@ test(savedActionsSmoke
         url.pathname === "/sign-in" && url.searchParams.get("listing") === productId;
       state.singleListingOnboarding = sparseOnboardingSmoke;
       await page.goto(origin);
-      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).locator("..");
+      const card = page.getByTestId(`feed-listing-${productId}`);
       await card.getByRole("button", { name: "Save product", exact: true }).click();
       await page.waitForURL(signInForListing);
       await visibleText("After signing in, you’ll return to this listing.").waitFor();
@@ -2033,9 +2046,7 @@ test(savedActionsSmoke
     await visibleText(fixtureTitle).waitFor();
     assert.equal(await visibleText("Staging test build").count(), mockStagingHost ? 1 : 0,
       "show the Staging label only on the designated backend");
-    const fixtureFeedCard = page.getByRole("button", {
-      name: `View details for ${fixtureTitle}`, exact: true,
-    }).locator("..");
+    const fixtureFeedCard = page.getByTestId(`feed-listing-${productId}`);
     if (photoReplacementSmoke) {
       await page.goto(`${origin}/edit/${otherProductId}`);
       await visibleText("Not allowed").waitFor();
