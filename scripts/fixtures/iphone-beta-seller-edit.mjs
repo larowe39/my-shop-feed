@@ -211,8 +211,10 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
       }
     }
 
+    current = { ...current, price: "Contact seller" };
     await page.goto(editUrl);
     await heading.waitFor();
+    assert.equal(await fields.price.inputValue(), "Contact seller");
     await save.click();
     await visible("No changes to save.").waitFor();
     assert.deepEqual(counts, { attempts: 2, writes: 1 });

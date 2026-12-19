@@ -16,7 +16,7 @@ export function ownsListing(ownerId: string | null | undefined, viewerId: string
   return Boolean(ownerId && viewerId && ownerId === viewerId);
 }
 
-export function prepareListingFields(draft: Fields) {
+function normalizeListingFields(draft: Fields) {
   const errors: Record<string, string> = {};
   const title = draft.title.trim();
   const brand = draft.brand.trim();
@@ -33,7 +33,6 @@ export function prepareListingFields(draft: Fields) {
   if (urlInput && (!parsed || !parsed.hostname.includes("."))) {
     errors.url = "Enter an HTTP(S) store link, like brand.com/product.";
   }
-  if (Object.keys(errors).length) return { errors, listing: null };
   return {
     errors,
     listing: {
@@ -46,16 +45,24 @@ export function prepareListingFields(draft: Fields) {
   };
 }
 
+export function prepareListingFields(draft: Fields) {
+  const checked = normalizeListingFields(draft);
+  return Object.keys(checked.errors).length ? { errors: checked.errors, listing: null } : checked;
+}
+
 export function prepareListingEdit(original: Fields, edited: Fields) {
-  const checked = prepareListingFields(edited);
-  if (!checked.listing) return { errors: checked.errors, patch: null };
-  const normalizedOriginal = prepareListingFields(original).listing;
-  const normalizedEdit = checked.listing;
+  const before = normalizeListingFields(original);
+  const after = normalizeListingFields(edited);
   const fields = ["title", "brand", "price", "category", "url"] as const;
-  const patch = Object.fromEntries(fields
-    .filter((field) => original[field] !== edited[field] && normalizedOriginal?.[field] !== normalizedEdit[field])
-    .map((field) => [field, normalizedEdit[field]])) as Partial<typeof normalizedEdit>;
-  return { errors: checked.errors, patch };
+  const changed = fields.filter((field) => original[field].trim() !== edited[field].trim());
+  const errors = Object.fromEntries(changed.flatMap((field) =>
+    after.errors[field] ? [[field, after.errors[field]]] : []));
+  if (Object.keys(errors).length) return { errors, patch: null };
+
+  const patch = Object.fromEntries(changed
+    .filter((field) => before.errors[field] || before.listing[field] !== after.listing[field])
+    .map((field) => [field, after.listing[field]])) as Partial<typeof after.listing>;
+  return { errors, patch };
 }
 
 export function prepareListingDraft(draft: Draft) {
