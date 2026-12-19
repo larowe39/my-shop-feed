@@ -52,6 +52,7 @@ const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
+const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
@@ -162,6 +163,8 @@ test(savedActionsSmoke
   ? "Saved does not show a false empty collection after a catalog outage"
   : browseRecoverySmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
+  : emptyFeedSmoke
+  ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
   : feedRecoverySmoke
   ? "Feed shows an outage instead of a sample product and loads the real listings after Retry"
   : listingRecoverySmoke
@@ -843,6 +846,28 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (emptyFeedSmoke) {
+      const empty = visibleText("No posts yet");
+      const card = page.getByRole("button", { name: /^View details for / });
+      for (const key of ["emptyCatalog", "hiddenCatalog"]) {
+        state[key] = true;
+        await page.goto(origin);
+        await empty.waitFor();
+        assert.equal(await card.count(), 0);
+        assert.equal(await visibleText("Unable to load feed").count(), 0);
+        state[key] = false;
+      }
+
+      await page.getByRole("button", { name: "Upload a product", exact: true }).click();
+      await page.waitForURL(origin + "/upload");
+      await visibleText("Sign in before starting a listing draft.").waitFor();
+      await page.goto(origin);
+      await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
+      assert.equal(await empty.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (feedRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin);

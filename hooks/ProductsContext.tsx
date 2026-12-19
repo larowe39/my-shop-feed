@@ -120,19 +120,6 @@ const tasteAffinityStore: TasteAffinityStore = {
   },
 };
 
-const DEMO: Product = {
-  id: "demo-1",
-  title: "Black hoodie, heavy-weight fit",
-  brand: "PENCHANT",
-  price: "98",
-  url: "https://example.com",
-  category: "hoodies",
-  user_id: null,
-  image_url:
-    "https://images.unsplash.com/photo-1520975682031-a3be94a0c177?auto=format&fit=crop&w=1200&q=80",
-  created_at: new Date().toISOString(),
-};
-
 function makePendingReactionSets(): PendingReactionSets {
   return { like: new Set<string>(), save: new Set<string>() };
 }
@@ -230,8 +217,6 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         moderation: Array.isArray(product_moderation) ? product_moderation[0] ?? null : product_moderation ?? null,
       }))
       .filter((product) => !product.moderation?.is_hidden);
-    if (!rows.length) return [DEMO];
-
     const catalogProductIds = Array.from(
       new Set(rows.map((product) => product.catalog_product_id).filter(Boolean))
     ) as string[];

@@ -56,7 +56,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     reportAttempts: 0, reportWrites: 0, reportEvents: 0, failNextReport: false,
     profileBio: "Fixture Bio", profileAvatarUrl: null, storedAvatarPath: null, avatarAttempts: 0,
     failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
-    failCatalog: false, catalogReads: 0,
+    failCatalog: false, emptyCatalog: false, hiddenCatalog: false, catalogReads: 0,
     followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false,
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
@@ -158,6 +158,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           sendJson(response, 503, { message: "Synthetic catalog outage" });
           return true;
         }
+        if (state.emptyCatalog) {
+          sendJson(response, 200, []);
+          return true;
+        }
         const products = [{
           id: productId,
           title: savedCollection ? "Café Trail Pack" : fixtureTitle,
@@ -201,6 +205,9 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             products.push({ ...products[0], id, title, category, user_id: null });
           }
         }
+        if (state.hiddenCatalog) for (const product of products) product.product_moderation = {
+          is_hidden: true, is_blurred: false, status: "hidden",
+        };
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)

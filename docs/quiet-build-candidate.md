@@ -204,3 +204,14 @@ PENCHANT_SMOKE_LISTING_OWNERSHIP=1 npm run beta:smoke:web
 Signing in from Upload returns to the Studio to start a fresh draft.
 The fixed return destination survives required onboarding; it cannot
 carry a draft, arbitrary URL, or automatic publish action.
+
+## Empty catalog
+
+An empty catalog, including one with no listings visible after moderation,
+shows the real empty Feed and a way into Upload Product. The app no longer
+substitutes the sample hoodie as if it were a live listing. Catalog errors
+still have their separate retry surface.
+
+```sh
+PENCHANT_SMOKE_EMPTY_FEED=1 npm run beta:smoke:web
+```
