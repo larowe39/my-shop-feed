@@ -22,7 +22,8 @@ import {
 import { CATEGORIES } from "../../constants/categories";
 import { type Product, type SellerProfile, useProducts } from "../../hooks/ProductsContext";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
-import { sellerSignInHref } from "../../lib/authReturn";
+import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
+import { searchSignInHref, sellerSignInHref } from "../../lib/authReturn";
 import { trackEvent } from "../../lib/analytics";
 import { recentSearchesStore } from "../../lib/recentSearches";
 import { normalizeSearchQuery, prepareProductSearch, rankSearchSellers } from "../../lib/searchRanking";
@@ -75,10 +76,11 @@ function SearchContent() {
   const { canShowSeller, status: blocksStatus } = useSellerBlocks();
   const {
     products, sellerProfiles, followingIds, followsStatus, toggleFollow, isFollowPending,
-    likedIds, savedIds, affinityLookup, loading: productsLoading, error: catalogError, refresh,
+    likedIds, savedIds, affinityLookup, loading: productsLoading, error: catalogError, catalogErrorCode, refresh,
   } = useProducts();
   // A catalog failure is not an empty collection or a confirmed miss.
   const catalogUnavailable = !!catalogError;
+  const stagingSignInRequired = stagingCatalogRequiresSignIn(viewerId, catalogErrorCode);
   const catalogPending = catalogUnavailable || productsLoading;
   const [input, setInput] = useState("");
   const inputControl = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -424,7 +426,16 @@ function SearchContent() {
         </View>
 
         <SellerListingStatus />
-        {catalogRelevant && (catalogUnavailable || retryingCatalog) && (
+        {catalogRelevant && stagingSignInRequired && (
+          <View style={styles.catalogNotice}>
+            <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Sign in to search Staging products</Text>
+            <Text style={styles.emptyText}>Use a staging test account to see products and brands.</Text>
+            <Pressable accessibilityRole="button" style={styles.emptyButton} onPress={() => router.push(searchSignInHref)}>
+              <Text style={styles.emptyButtonText}>Sign in</Text>
+            </Pressable>
+          </View>
+        )}
+        {catalogRelevant && !stagingSignInRequired && (catalogUnavailable || retryingCatalog) && (
           <View style={styles.catalogNotice}>
             {retryingCatalog
               ? <Text accessibilityLiveRegion="polite" style={styles.catalogNoticeTitle}>Checking product results…</Text>

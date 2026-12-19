@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { authReturnTarget, authReturnTargetForRoute, sellerSignInHref, uploadSignInHref, historySignInHref, profileSignInHref, authOnboardingHref, afterAuthReturnHref } from "../lib/authReturn.ts";
+import { authReturnTarget, authReturnTargetForRoute, sellerSignInHref, searchSignInHref, uploadSignInHref, historySignInHref, profileSignInHref, authOnboardingHref, afterAuthReturnHref } from "../lib/authReturn.ts";
 
 const id = "96e697df-b35a-4521-8e88-b443335f4e20";
 const target = { kind: "seller", id };
@@ -69,7 +69,7 @@ test("Following resumes only through an explicit unambiguous signal", () => {
   assert.equal(authReturnTarget({ following: ["1", "1"] }), null);
   assert.equal(authReturnTarget({ following: "https://fixture.example.invalid" }), null);
   assert.equal(authReturnTarget({ following: "1", history: "1" }), null);
-  assert.equal(authReturnTargetForRoute(["(tabs)", "search"], { following: "1" }), null);
+  assert.deepEqual(authReturnTargetForRoute(["(tabs)", "search"], { following: "1" }), { kind: "search" });
 });
 
 
@@ -82,8 +82,20 @@ test("Profile returns only to the fixed Profile tab through sign-in and reloadab
   assert.deepEqual(authReturnTargetForRoute(["onboarding"], { profile: "1" }), target);
   assert.equal(afterAuthReturnHref(target), "/profile");
   assert.equal(authReturnTarget({ profile: "1", upload: "1" }), null);
-  assert.equal(authReturnTargetForRoute(["search"], { profile: "1" }), null);
+  assert.deepEqual(authReturnTargetForRoute(["search"], { profile: "1" }), { kind: "search" });
   for (const profile of ["//example.invalid", "/profile", ["1"], 1, true]) {
     assert.equal(authReturnTarget({ profile }), null);
   }
+});
+
+test("Search carries only its destination across sign-in and setup", () => {
+  const target = { kind: "search" };
+  assert.deepEqual(searchSignInHref, { pathname: "/sign-in", params: { search: "1" } });
+  assert.deepEqual(authReturnTargetForRoute(["sign-in"], { search: "1" }), target);
+  assert.deepEqual(authOnboardingHref(target), { pathname: "/onboarding", params: { search: "1" } });
+  assert.deepEqual(authReturnTargetForRoute(["onboarding"], { search: "1" }), target);
+  assert.equal(afterAuthReturnHref(target), "/search");
+  assert.equal(authReturnTarget({ search: ["1"] }), null);
+  assert.equal(authReturnTarget({ search: "/elsewhere" }), null);
+  assert.equal(authReturnTarget({ search: "1", profile: "1" }), null);
 });

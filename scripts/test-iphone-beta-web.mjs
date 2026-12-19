@@ -103,9 +103,10 @@ const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
+const stagingGuestSearchSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
 const stagingGuestFeedSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_FEED === "1";
 const stagingGuestListingSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_LISTING === "1";
-const mockStagingHost = stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
+const mockStagingHost = stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
@@ -304,6 +305,8 @@ test(discoveryRankingSmoke
   ? "direct collection and seller links have a Back destination without losing in-app history"
   : stagingGuestListingSmoke
   ? "a guest can sign in from a gated Staging listing and return without saving it"
+  : stagingGuestSearchSmoke
+  ? "a guest can sign in from gated Search without carrying their search term"
   : stagingGuestFeedSmoke
   ? "the staging Feed offers sign-in for a real guest permission denial"
   : stagingIndicatorSmoke
@@ -703,6 +706,29 @@ test(discoveryRankingSmoke
       await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
       await page.getByRole("button", { name: "Save product", exact: true }).waitFor();
       assert.equal(state.saveWrites, 0, "sign-in must not save the listing automatically");
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (stagingGuestSearchSmoke) {
+      state.denyGuestCatalog = true;
+      await page.goto(origin + "/search");
+      const gate = page.getByRole("alert").filter({ hasText: "Sign in to search Staging products" });
+      await gate.waitFor();
+      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await search.fill("guest-only lamp term");
+      await page.getByRole("button", { name: "Filter results to products", exact: true }).waitFor();
+      assert.equal(await page.getByRole("button", { name: "Retry product search", exact: true }).count(), 0);
+      await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/sign-in?search=1");
+      await visibleText("After signing in, you’ll return to Search.").waitFor();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/search");
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      await gate.waitFor({ state: "hidden" });
+      assert.equal(await search.inputValue(), "");
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }
