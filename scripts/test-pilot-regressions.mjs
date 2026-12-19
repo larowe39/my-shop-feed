@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { environmentForCheck, runPilotChecks, selectChecks } from "./pilot-regressions.mjs";
+
+test("picks an explicit deduplicated group in a stable order", () => {
+  assert.deepEqual(selectChecks([]), { names: ["core"], plan: false, list: false });
+  assert.deepEqual(selectChecks(["--group", "discovery", "--suite", "catalogRace", "--plan"]), {
+    names: ["emptyFeed", "catalogRace", "feedImpressions"], plan: true, list: false,
+  });
+  assert.throws(() => selectChecks(["--suite", "constructor"]), /Unknown suite/);
+  assert.throws(() => selectChecks(["--group"]), /Unknown group/);
+});
+
+test("clears inherited hosted keys and smoke flags but keeps the browser override", () => {
+  const env = environmentForCheck({
+    PATH: "/bin", PENCHANT_CHROMIUM_PATH: "/tmp/chromium", EXPO_PUBLIC_SUPABASE_URL: "not-for-tests",
+    SUPABASE_SERVICE_ROLE_KEY: "not-for-tests", PENCHANT_SMOKE_REPORT_OWNERSHIP: "1",
+  }, "savedRetry");
+  assert.equal(env.PATH, "/bin");
+  assert.equal(env.PENCHANT_CHROMIUM_PATH, "/tmp/chromium");
+  assert.equal(env.CI, "1");
+  assert.equal(env.EXPO_OFFLINE, "1");
+  assert.equal(env.EXPO_NO_DOTENV, "1");
+  assert.equal(env.PENCHANT_SMOKE_SAVED_READ_RETRY, "1");
+  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+  assert.equal(env.SUPABASE_SERVICE_ROLE_KEY, undefined);
+  assert.equal(env.PENCHANT_SMOKE_REPORT_OWNERSHIP, undefined);
+});
+
+test("stops the requested group on the first failure", () => {
+  const calls = [];
+  const status = runPilotChecks(["--group", "media"], (command, args, options) => {
+    calls.push({ command, args, options });
+    return { status: 7 };
+  });
+  assert.equal(status, 7);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].command, process.execPath);
+  assert.deepEqual(calls[0].args, ["--test", "scripts/test-iphone-beta-web.mjs"]);
+  assert.equal(calls[0].options.env.PENCHANT_SMOKE_MODERATED_PHOTO, "1");
+});

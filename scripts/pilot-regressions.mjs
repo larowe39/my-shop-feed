@@ -1,0 +1,96 @@
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+
+const suites = Object.freeze({
+  core: {},
+  studio: { PENCHANT_SMOKE_LISTING_OWNERSHIP: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
+  onboardingResume: { PENCHANT_SMOKE_ONBOARDING_RESUME: "1" },
+  setupRetry: { PENCHANT_SMOKE_ONBOARDING_STATE_RETRY: "1" },
+  onboardingRetry: { PENCHANT_SMOKE_ONBOARDING_RECOVERY: "1" },
+  catalogRace: { PENCHANT_SMOKE_CATALOG_RACE: "1" },
+  emptyFeed: { PENCHANT_SMOKE_EMPTY_FEED: "1" },
+  savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
+  sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
+  feedImpressions: { PENCHANT_SMOKE_FEED_IMPRESSIONS: "1" },
+  coveredPhoto: { PENCHANT_SMOKE_MODERATED_PHOTO: "1" },
+  photoRetry: { PENCHANT_SMOKE_FEED_PHOTO_RETRY: "1" },
+  mockPrivatePhoto: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" },
+});
+
+const groups = Object.freeze({
+  quick: ["core"],
+  recovery: ["studio", "onboardingResume", "setupRetry", "onboardingRetry", "catalogRace", "emptyFeed", "savedRetry", "sellerEdit"],
+  media: ["coveredPhoto", "photoRetry", "mockPrivatePhoto"],
+  discovery: ["emptyFeed", "catalogRace", "feedImpressions"],
+  all: Object.keys(suites),
+});
+
+const profileName = "scripts/test-iphone-beta-web.mjs";
+const workspace = fileURLToPath(new URL("..", import.meta.url));
+const isOwn = (object, key) => Object.hasOwn(object, key);
+
+export function selectChecks(args) {
+  const requested = [];
+  let plan = false;
+  let list = false;
+  for (let index = 0; index < args.length; index++) {
+    const flag = args[index];
+    if (flag === "--plan") plan = true;
+    else if (flag === "--list") list = true;
+    else if (flag === "--suite" || flag === "--group") {
+      const name = args[++index];
+      const names = flag === "--suite" ? suites : groups;
+      if (!name || !isOwn(names, name)) throw new Error(`Unknown ${flag.slice(2)}: ${name ?? "(missing)"}`);
+      requested.push(...(flag === "--suite" ? [name] : groups[name]));
+    } else {
+      throw new Error(`Unknown argument: ${flag}`);
+    }
+  }
+  return { names: [...new Set(requested.length ? requested : groups.quick)], plan, list };
+}
+
+export function environmentForCheck(base, name) {
+  if (!isOwn(suites, name)) throw new Error(`Unknown suite: ${name}`);
+  const env = Object.fromEntries(Object.entries(base).filter(([key]) =>
+    !/^(?:PENCHANT_SMOKE_|EXPO_PUBLIC_|SUPABASE_)/.test(key)
+  ));
+  return {
+    ...env,
+    CI: "1",
+    EXPO_OFFLINE: "1",
+    EXPO_NO_DOTENV: "1",
+    EXPO_NO_TELEMETRY: "1",
+    ...suites[name],
+  };
+}
+
+export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync) {
+  let selection;
+  try {
+    selection = selectChecks(argv);
+  } catch (error) {
+    console.error(error.message);
+    return 2;
+  }
+  if (selection.list) {
+    for (const [group, names] of Object.entries(groups)) console.log(`${group}: ${names.join(", ")}`);
+    return 0;
+  }
+  for (const name of selection.names) {
+    console.log(`${selection.plan ? "Would run" : "Running"} ${name} (isolated browser fixture)`);
+    if (selection.plan) continue;
+    const result = run(process.execPath, ["--test", profileName], {
+      cwd: workspace, env: environmentForCheck(process.env, name), stdio: "inherit",
+    });
+    if (result.error || result.status !== 0) {
+      console.error(`Pilot check failed: ${name}`);
+      return result.status || 1;
+    }
+  }
+  return 0;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = runPilotChecks();
+}

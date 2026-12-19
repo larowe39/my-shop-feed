@@ -353,3 +353,21 @@ interpret the existing moderation fields consistently. Either a hidden
 status or the hidden flag keeps a listing out of shopper discovery, and a
 hidden decision takes precedence over a cover. This does not change any
 server policy or the staging-photo switch.
+
+## Repeatable pilot regressions
+
+Preview the plan or run a group against the isolated browser fixture:
+
+```sh
+node scripts/pilot-regressions.mjs --list
+node scripts/pilot-regressions.mjs --group recovery --plan
+node scripts/pilot-regressions.mjs --group discovery
+node scripts/pilot-regressions.mjs --group media
+```
+
+With no arguments it runs only the core smoke. `--suite` can select one
+named check. The runner strips inherited staging/production values and
+other smoke flags, keeps the optional Chromium path, and stops on the
+first failure. The “mockPrivatePhoto” run still intercepts the staging
+hostname entirely in the fixture. None of these checks is a physical
+iPhone test.
