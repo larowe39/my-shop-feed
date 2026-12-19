@@ -69,6 +69,7 @@ const savedReadRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_READ_RETRY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
+const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
 const gridImpressionSmoke = process.env.PENCHANT_SMOKE_GRID_IMPRESSIONS === "1";
@@ -222,6 +223,8 @@ test(savedActionsSmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
   : emptyFeedSmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
+  : followingDiscoverySmoke
+  ? "empty Following points to seller discovery without making a follow request"
   : feedImpressionSmoke
   ? "Feed records a listing impression only after that listing is in view"
   : gridImpressionSmoke
@@ -1463,6 +1466,34 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (followingDiscoverySmoke) {
+      await page.goto(origin);
+      const following = page.getByRole("tab", { name: "Following feed", exact: true });
+      const findSellers = page.getByRole("button", { name: "Find sellers", exact: true });
+      await following.click();
+      await visibleText("Sign in to see Following").waitFor();
+      assert.equal(await findSellers.count(), 0);
+      await page.getByRole("button", { name: "Sign in to PENCHANT", exact: true }).click();
+      await page.waitForURL(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await following.click();
+      await visibleText("You're not following anyone yet").waitFor();
+      await page.getByRole("button", { name: "Explore categories from Following", exact: true }).waitFor();
+      await findSellers.click();
+      await page.waitForURL(origin + "/search");
+      await visibleText("SELLERS TO FOLLOW").waitFor();
+      await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).click();
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await page.getByRole("button", { name: "Follow seller", exact: true }).waitFor();
+      assert.equal(state.followWrites, 0);
+      assert.equal(state.followAttempts, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (emptyFeedSmoke) {
       const empty = visibleText("No posts yet");
       const card = page.getByRole("button", { name: /^View details for / });

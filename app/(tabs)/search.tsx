@@ -219,7 +219,8 @@ function SearchContent() {
     return (
       <View key={sellerId}>
         <View style={styles.sellerRow}>
-          <Pressable style={styles.sellerIdentity} onPress={() => openSeller(seller)}>
+          <Pressable style={styles.sellerIdentity} onPress={() => openSeller(seller)}
+            accessibilityRole="button" accessibilityLabel={`Open seller ${name}`}>
             {avatar ? <Image source={{ uri: avatar }} style={styles.avatar} /> : <View style={styles.avatarFallback}><Ionicons name="person" size={16} color="#777" /></View>}
             <View style={styles.sellerCopy}>
               <Text style={styles.sellerName} numberOfLines={1}>{name}</Text>

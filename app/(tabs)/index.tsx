@@ -224,6 +224,19 @@ export default function FeedScreen() {
     ]
   );
 
+  const renderFollowingDiscovery = () => (
+    <>
+      <Pressable style={styles.emptyActionButton} onPress={() => router.push("/search")}
+        accessibilityRole="button">
+        <Text style={styles.emptyActionText}>Find sellers</Text>
+      </Pressable>
+      <Pressable style={styles.emptySecondaryAction} onPress={() => router.push("/categories")}
+        accessibilityRole="button" accessibilityLabel="Explore categories from Following">
+        <Text style={styles.emptySecondaryText}>Explore Categories</Text>
+      </Pressable>
+    </>
+  );
+
   const renderEmptyState = () => {
     if (activeFeedMode === "following") {
       if (!user) {
@@ -279,14 +292,7 @@ export default function FeedScreen() {
             <Text style={styles.emptyDescription}>
               Follow creators and curators to build your personalized feed of their latest pieces.
             </Text>
-            <Pressable
-              style={styles.emptyActionButton}
-              onPress={() => router.push("/categories")}
-              accessibilityRole="button"
-              accessibilityLabel="Explore categories"
-            >
-              <Text style={styles.emptyActionText}>Explore Categories</Text>
-            </Pressable>
+            {renderFollowingDiscovery()}
           </View>
         );
       }
@@ -300,14 +306,7 @@ export default function FeedScreen() {
           <Text style={styles.emptyDescription}>
             {"The sellers you follow haven't posted any products yet. Discover more curators or check back soon."}
           </Text>
-          <Pressable
-            style={styles.emptyActionButton}
-            onPress={() => router.push("/categories")}
-            accessibilityRole="button"
-            accessibilityLabel="Explore categories"
-          >
-            <Text style={styles.emptyActionText}>Explore Categories</Text>
-          </Pressable>
+          {renderFollowingDiscovery()}
         </View>
       );
     }
@@ -614,11 +613,15 @@ const styles = StyleSheet.create({
   },
   emptyActionButton: {
     marginTop: 12,
+    minHeight: 44,
+    justifyContent: "center",
     backgroundColor: "#18181b",
     paddingHorizontal: 22,
     paddingVertical: 11,
     borderRadius: 999,
   },
+  emptySecondaryAction: { minHeight: 44, justifyContent: "center", paddingHorizontal: 14 },
+  emptySecondaryText: { color: "#07599b", fontSize: 13, fontWeight: "600" },
   emptyActionText: {
     color: "#ffffff",
     fontSize: 13,

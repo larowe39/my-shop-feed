@@ -585,3 +585,7 @@ On Feed and listing details, a loading notice stays visible after a photo
 retry until the public photo loads or fails again. Listing details still stop
 after two retries. Covered media requires deliberate disclosure; private
 preview uses its own unchanged loading and retry behavior.
+
+An empty signed-in Following feed offers Find sellers as a path to Search
+and retains Explore Categories. This is navigation only; no seller is
+followed automatically. Guests still see the sign-in prompt.
