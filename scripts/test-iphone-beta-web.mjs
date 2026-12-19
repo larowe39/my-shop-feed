@@ -1509,11 +1509,16 @@ test(followingRecoverySmoke
         "Open Fixture Pocket Pack", `Open ${otherFixtureTitle}`, `Open ${fixtureTitle}`, "Open Fixture Unknown Price",
       ];
       assert.deepEqual(await labels(), lowOrder);
-      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click();
+      const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await listing.press("Enter");
       await page.waitForURL(origin + "/" + productId);
       await page.getByRole("button", { name: "Back from listing", exact: true }).click();
       await page.waitForURL(origin + "/search");
       await low.waitFor();
+      await page.waitForFunction((id) => document.activeElement?.id === id, await listing.getAttribute("id"));
+      assert.equal(await listing.evaluate((node) => node === document.activeElement), true);
+      assert.equal(await products.getAttribute("aria-pressed"), "true");
+      assert.equal(await low.getAttribute("aria-pressed"), "true");
       assert.equal(await input.inputValue(), "Fixture");
       assert.deepEqual(await labels(), lowOrder, "returning from a listing keeps the search order");
       await high.click();

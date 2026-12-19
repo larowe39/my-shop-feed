@@ -191,6 +191,13 @@ focus to that control without scrolling the list. If the listing was
 opened from its inline options, focus goes back to More options. The
 Feed impression check guards against counting that card twice.
 
+## Search keyboard return from a result
+
+On web, Back from a listing restores focus to the original Search result
+without changing the search text, product filter, or price sort. Browse
+positions are not changed by the focus restore. The isolated
+`searchPriceOrder` fixture verifies the keyboard round trip.
+
 ## Profile, Saved and history smoke checks
 
 `node scripts/pilot-regressions.mjs --group profileLibrary` checks Profile

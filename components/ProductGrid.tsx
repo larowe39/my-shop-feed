@@ -10,6 +10,7 @@ import { ModeratedProductImage } from "./ModeratedProductImage";
 type ProductGridProps = {
   products: Product[];
   onPressProduct: (product: Product) => void;
+  onOpenFocus?: (activator: unknown, returnId: string) => void;
   onImpression?: (product: Product) => void;
   renderItemAction?: (product: Product) => React.ReactNode;
   emptyTitle: string;
@@ -89,6 +90,7 @@ function ProductGridCell({ id, onSeen, children }: { id: string; onSeen?: () => 
 export function ProductGrid({
   products,
   onPressProduct,
+  onOpenFocus,
   onImpression,
   renderItemAction,
   emptyTitle,
@@ -141,6 +143,7 @@ export function ProductGrid({
       renderItem={({ item }) => {
         const imageUri = safeImageUri(item.image_url);
         const priceLabel = displayListingPrice(item.price);
+        const listingControlId = `${gridId}-open-${item.id}`;
         const priceId = `${gridId}-price-${item.id}`;
         const openLabel = `Open ${item.title}`;
         const describedPrice = Platform.OS === "web" && priceLabel ? { "aria-describedby": priceId } : {};
@@ -173,7 +176,11 @@ export function ProductGrid({
               accessibilityRole="button"
               accessibilityLabel={openWithPrice}
               {...describedPrice}
-              onPress={() => onPressProduct(item)}
+              nativeID={onOpenFocus ? listingControlId : undefined}
+              onPress={(event) => {
+                onOpenFocus?.(event.target, listingControlId);
+                onPressProduct(item);
+              }}
             >
               {!coveredPhoto && photo}
               <View style={styles.meta}>
