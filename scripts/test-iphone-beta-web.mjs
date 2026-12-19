@@ -1199,6 +1199,7 @@ test(savedActionsSmoke
     assert.equal(state.shopClicks, 1);
     await popup.close();
 
+    await page.setViewportSize({ width: 320, height: 455 });
     const report = page.getByRole("button", { name: "Report", exact: true });
     const submit = page.getByRole("button", { name: "Submit", exact: true });
     const details = page.getByRole("textbox", { name: "Add details (optional)", exact: true });
@@ -1208,6 +1209,10 @@ test(savedActionsSmoke
     assert.equal(await submit.isDisabled(), true, "a report needs a reason");
     await spam.click();
     await details.fill("Discarded draft");
+    await details.scrollIntoViewIfNeeded();
+    const submitBounds = await submit.boundingBox();
+    assert.ok(submitBounds && submitBounds.y + submitBounds.height <= 455,
+      "the footer remains reachable with the details field in view");
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await visibleText("Report product").waitFor({ state: "hidden" });
     assert.equal(state.reportWrites, 0);
@@ -1218,10 +1223,23 @@ test(savedActionsSmoke
     assert.equal(await details.inputValue(), "");
     await spam.click();
     await details.fill(`  ${fixtureReportDetails}  `);
+    const waitForReportWrite = () => page.waitForResponse((response) =>
+      response.url() === `${origin}/rest/v1/product_reports` &&
+      response.request().method() === "POST");
+    state.failNextReport = true;
+    const [failedReport] = await Promise.all([waitForReportWrite(), submit.evaluate((button) => {
+      button.click();
+      button.click();
+    })]);
+    assert.equal(failedReport.status(), 503);
+    await page.getByRole("alert").filter({ hasText: "We couldn't submit your report" }).waitFor();
+    assert.equal(state.reportAttempts, 1, "double taps send just one attempt");
+    assert.equal(state.reportWrites, 0);
+    assert.equal(state.reportEvents, 0);
+    assert.equal(await spam.getAttribute("aria-checked"), "true");
+    assert.equal(await details.inputValue(), `  ${fixtureReportDetails}  `);
     const [reportResponse, reportEvent] = await Promise.all([
-      page.waitForResponse((response) =>
-        response.url() === `${origin}/rest/v1/product_reports` &&
-        response.request().method() === "POST"),
+      waitForReportWrite(),
       page.waitForResponse((response) =>
         response.url() === `${origin}/rest/v1/user_events` &&
         response.request().method() === "POST" &&
@@ -1235,6 +1253,18 @@ test(savedActionsSmoke
     assert.equal(state.reportEvents, 1);
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await visibleText("Report submitted").waitFor({ state: "hidden" });
+
+    await report.click();
+    await spam.click();
+    await details.fill(fixtureReportDetails);
+    const [duplicateReport] = await Promise.all([waitForReportWrite(), submit.click()]);
+    assert.equal(duplicateReport.status(), 409);
+    await visibleText("You’ve already sent a report with this reason.").waitFor();
+    assert.equal(state.reportAttempts, 3);
+    assert.equal(state.reportWrites, 1);
+    assert.equal(state.reportEvents, 1);
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
 
     await page.getByRole("button", { name: "View seller profile", exact: true }).click();
     const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });

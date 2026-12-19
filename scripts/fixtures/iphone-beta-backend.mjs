@@ -49,7 +49,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
-    reportWrites: 0, reportEvents: 0,
+    reportAttempts: 0, reportWrites: 0, reportEvents: 0, failNextReport: false,
     failCatalog: false, catalogReads: 0,
     followingSeller: false, followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
@@ -332,6 +332,16 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           reason: "spam",
           details: fixtureReportDetails,
         });
+        state.reportAttempts++;
+        if (state.failNextReport) {
+          state.failNextReport = false;
+          sendJson(response, 503, { code: "fixture_unavailable" });
+          return true;
+        }
+        if (state.reportWrites > 0) {
+          sendJson(response, 409, { code: "23505" });
+          return true;
+        }
         state.reportWrites++;
         response.writeHead(201).end();
         return true;

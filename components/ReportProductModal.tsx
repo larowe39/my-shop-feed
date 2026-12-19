@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import React, { useRef, useState } from "react";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import { trackEvent } from "../lib/analytics";
 import { supabase } from "../lib/supabase";
@@ -15,18 +15,20 @@ const REASONS = [
 ] as const;
 
 type Props = { visible: boolean; productId: string; onClose: () => void };
+type Reason = (typeof REASONS)[number][0];
 
 export function ReportProductModal({ visible, productId, onClose }: Props) {
   const { user } = useAuth();
   const reporterId = user?.id;
-  const [reason, setReason] = useState<(typeof REASONS)[number][0] | null>(null);
+  const [reason, setReason] = useState<Reason | null>(null);
   const [details, setDetails] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const submitLock = useRef(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{ title: string; message: string } | null>(null);
 
   const close = () => {
-    if (submitting) return;
+    if (submitLock.current) return;
     setReason(null);
     setDetails("");
     setFailure(null);
@@ -35,7 +37,8 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
   };
 
   const submit = async () => {
-    if (!reporterId || !reason || submitting) return;
+    if (!reporterId || !reason || submitLock.current || confirmation) return;
+    submitLock.current = true;
     setSubmitting(true);
     setFailure(null);
     try {
@@ -46,7 +49,7 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
         details: details.trim() || null,
       });
       if (error?.code === "23505") {
-        setConfirmation({ title: "Already reported", message: "Thanks. You've already reported this product." });
+        setConfirmation({ title: "Already reported", message: "You’ve already sent a report with this reason." });
       } else if (error) {
         setFailure("We couldn't submit your report right now. Please try again.");
       } else {
@@ -56,6 +59,7 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
     } catch {
       setFailure("We couldn't submit your report right now. Please try again.");
     } finally {
+      submitLock.current = false;
       setSubmitting(false);
     }
   };
@@ -64,7 +68,7 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
-      <View style={styles.backdrop}>
+      <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View style={styles.sheet}>
           {confirmation ? (
             <>
@@ -81,28 +85,31 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
           ) : (
             <>
               <Text accessibilityRole="header" style={styles.title}>Report product</Text>
-              {REASONS.map(([value, label]) => (
-                <Pressable
-                  key={value}
-                  style={styles.reason}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: reason === value, disabled: submitting }}
-                  disabled={submitting}
-                  onPress={() => setReason(value)}
-                >
-                  <Text style={[styles.reasonText, reason === value && styles.selected]}>{label}</Text>
-                </Pressable>
-              ))}
-              <TextInput
-                value={details}
-                onChangeText={setDetails}
-                accessibilityLabel="Add details (optional)"
-                placeholder="Add details (optional)"
-                editable={!submitting}
-                multiline
-                style={styles.input}
-              />
-              {failure && <Text accessibilityRole="alert" style={styles.selected}>{failure}</Text>}
+              <ScrollView style={styles.fields} contentContainerStyle={styles.fieldContent} keyboardShouldPersistTaps="handled">
+                {REASONS.map(([value, label]) => (
+                  <Pressable
+                    key={value}
+                    style={styles.reason}
+                    accessibilityRole="radio"
+                    aria-checked={reason === value}
+                    accessibilityState={{ checked: reason === value, disabled: submitting }}
+                    disabled={submitting}
+                    onPress={() => setReason(value)}
+                  >
+                    <Text style={[styles.reasonText, reason === value && styles.selected]}>{label}</Text>
+                  </Pressable>
+                ))}
+                <TextInput
+                  value={details}
+                  onChangeText={setDetails}
+                  accessibilityLabel="Add details (optional)"
+                  placeholder="Add details (optional)"
+                  editable={!submitting}
+                  multiline
+                  style={styles.input}
+                />
+              </ScrollView>
+              {failure && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.failure}>{failure}</Text>}
               <View style={styles.actions}>
                 <Pressable
                   accessibilityRole="button"
@@ -126,19 +133,22 @@ export function ReportProductModal({ visible, productId, onClose }: Props) {
             </>
           )}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(0,0,0,0.35)" },
-  sheet: { backgroundColor: "#fff", borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 20, gap: 8 },
+  sheet: { backgroundColor: "#fff", borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 20, gap: 8, maxHeight: "100%" },
+  fields: { flexGrow: 0, flexShrink: 1 },
+  fieldContent: { paddingBottom: 2 },
   title: { fontSize: 20, fontWeight: "800", marginBottom: 6 },
   reason: { paddingVertical: 9 },
   reasonText: { color: "#222", fontSize: 15 },
   selected: { fontWeight: "800", color: "#b00020" },
-  input: { minHeight: 64, borderWidth: 1, borderColor: "#ddd", borderRadius: 8, padding: 10, textAlignVertical: "top" },
+  failure: { color: "#b00020" },
+  input: { minHeight: 64, marginTop: 8, borderWidth: 1, borderColor: "#ddd", borderRadius: 8, padding: 10, textAlignVertical: "top" },
   actions: { flexDirection: "row", justifyContent: "flex-end", gap: 10, marginTop: 8 },
   cancel: { padding: 12 },
   submit: { backgroundColor: "#111", borderRadius: 8, paddingHorizontal: 18, paddingVertical: 12 },

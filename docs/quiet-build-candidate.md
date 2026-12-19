@@ -94,3 +94,13 @@ onboarding, without automatically following.
 node --test scripts/test-search-ranking.mjs scripts/test-seller-sign-in-return.mjs
 PENCHANT_SMOKE_SELLER_RETURN=1 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
 ```
+
+## Report recovery on small screens
+
+The report reasons and optional details scroll without moving Cancel and
+Submit off the screen. A failed request leaves the draft intact. Repeated
+taps while submitting create just one request, and a report already sent for
+the same reason is acknowledged without a second analytics event. The full
+loopback browser smoke covers failure, retry, cancellation and the duplicate
+response at a 320 × 455 viewport. Native keyboard behavior still needs a
+physical device check.
