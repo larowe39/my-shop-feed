@@ -47,6 +47,16 @@ test("listing details can be planned without running a hosted or device check", 
   }
 });
 
+test("Profile recovery is in the offline group and ignores inherited report smoke flags", () => {
+  const selected = selectChecks(["--group", "recovery", "--suite", "profileRetry", "--plan"]);
+  assert.equal(selected.names.filter((name) => name === "profileRetry").length, 1);
+  const env = environmentForCheck({ PENCHANT_SMOKE_REPORT_KEYBOARD: "1", EXPO_PUBLIC_SUPABASE_URL: "not-for-tests" }, "profileRetry");
+  assert.equal(env.PENCHANT_SMOKE_PROFILE_RETRY, "1");
+  assert.equal(env.PENCHANT_SMOKE_REPORT_KEYBOARD, undefined);
+  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+  assert.equal(env.EXPO_OFFLINE, "1");
+});
+
 test("seller Studio covers draft validation, publish, edits, and sign-in recovery in isolation", () => {
   const choice = selectChecks(["--group", "sellerStudio", "--suite", "sellerPublish", "--plan"]);
   assert.deepEqual(choice, {

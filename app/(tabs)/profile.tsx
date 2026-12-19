@@ -35,14 +35,35 @@ export default function ProfileScreen() {
   const { user, loading } = useAuth();
   const { products, sellerProfiles, savedIds, savedReadStatus, refreshReactions, setProductSaved, loading: productsLoading, error, refresh } = useProducts();
   const { blockedSellerIds, status: blocksStatus } = useSellerBlocks();
-  const [profileResult, setProfileResult] = useState<{ userId: string; profile: UserProfile | null }>();
+  const [profileResult, setProfileResult] = useState<{
+    userId: string;
+    attempt: number;
+    profile: UserProfile | null;
+    status: "loading" | "retrying" | "ready" | "error";
+  }>();
+  const [profileAttempt, setProfileAttempt] = useState(0);
   const { requestSignOut, signingOut, signOutError } = useSignOutFeedback();
   const viewerId = user?.id;
-  const profile = profileResult?.userId === viewerId ? profileResult?.profile : null;
+  const ownProfile = profileResult?.userId === viewerId ? profileResult : undefined;
+  const profile = ownProfile?.profile;
+  const profileRetrying = ownProfile?.status === "retrying" ||
+    (ownProfile?.status === "error" && ownProfile.attempt !== profileAttempt);
+  const profileFailed = ownProfile?.status === "error" && !profileRetrying;
 
   useFocusEffect(useCallback(() => {
     if (!viewerId) return;
     const controller = new AbortController();
+    setProfileResult((current) => {
+      const previous = current?.userId === viewerId ? current : undefined;
+      return {
+        userId: viewerId,
+        attempt: profileAttempt,
+        profile: previous?.profile ?? null,
+        status: previous?.status === "error" || previous?.status === "retrying" ? "retrying" : "loading",
+      };
+    });
+    const matchesRequest = (result: typeof profileResult) =>
+      result?.userId === viewerId && result.attempt === profileAttempt;
     const load = async () => {
       try {
         const { data, error: profileError } = await supabase
@@ -53,14 +74,17 @@ export default function ProfileScreen() {
           .maybeSingle();
         if (controller.signal.aborted) return;
         if (profileError) throw profileError;
-        setProfileResult({ userId: viewerId, profile: data });
-      } catch (err) {
-        if (!controller.signal.aborted) console.log("Error loading user profile in profile tab", err);
+        setProfileResult((current) => matchesRequest(current)
+          ? { userId: viewerId, attempt: profileAttempt, profile: data, status: "ready" } : current);
+      } catch {
+        if (controller.signal.aborted) return;
+        setProfileResult((current) => current && matchesRequest(current)
+          ? { ...current, status: "error" } : current);
       }
     };
     void load();
     return () => controller.abort();
-  }, [viewerId]));
+  }, [viewerId, profileAttempt]));
 
   const savedProducts = useMemo(() => orderSavedProducts(products, savedIds), [products, savedIds]);
 
@@ -90,7 +114,7 @@ export default function ProfileScreen() {
   }
 
   const avatarUri = avatarImageUrl(profile?.avatar_url);
-  const displayName = profile?.display_name || user.email?.split("@")[0] || "Seller";
+  const displayName = profile?.display_name?.trim() || user.email?.split("@")[0] || "Seller";
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
@@ -114,11 +138,30 @@ export default function ProfileScreen() {
           </View>
 
           <View style={styles.userDetails}>
-            <Text style={styles.displayName}>{displayName}</Text>
+            <Text accessibilityRole="header" style={styles.displayName}>{displayName}</Text>
             <Text style={styles.emailText}>{user.email}</Text>
             {!!profile?.bio && <Text style={styles.bioText} numberOfLines={2}>{profile.bio}</Text>}
           </View>
         </View>
+
+        {(profileFailed || profileRetrying) && (
+          <View style={styles.profileNotice}>
+            <Text accessibilityRole={profileFailed ? "alert" : undefined}
+              accessibilityLiveRegion="polite" style={styles.muted}>
+              {profileFailed ? "Couldn’t load your profile details. You can still use Saved." : "Retrying profile details…"}
+            </Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Retry profile details"
+              accessibilityState={{ busy: profileRetrying, disabled: profileRetrying }}
+              disabled={profileRetrying}
+              onPress={() => setProfileAttempt((attempt) => attempt + 1)}
+              style={styles.profileRetry}
+            >
+              <Text style={styles.actionButtonText}>{profileRetrying ? "Retrying…" : "Retry profile details"}</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {/* Profile Action Buttons */}
         <View style={styles.actionButtonsRow}>
@@ -296,6 +339,9 @@ const styles = StyleSheet.create({
     color: "#444",
     marginTop: 2,
   },
+  profileNotice: { alignItems: "flex-start", gap: 4 },
+  profileRetry: { minHeight: 44, justifyContent: "center", paddingHorizontal: 10, borderWidth: 1,
+    borderColor: "#ddd", borderRadius: 10, backgroundColor: "#fafafa" },
   actionButtonsRow: {
     flexDirection: "row",
     gap: 8,

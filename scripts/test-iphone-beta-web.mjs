@@ -76,6 +76,7 @@ const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
 const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
+const profileRetrySmoke = process.env.PENCHANT_SMOKE_PROFILE_RETRY === "1";
 const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
 const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
@@ -245,6 +246,8 @@ test(followingRecoverySmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
   : followingDiscoverySmoke
   ? "empty Following points to seller discovery without making a follow request"
+  : profileRetrySmoke
+  ? "Profile can retry its own details without disrupting the saved collection"
   : reportKeyboardSmoke
   ? "the report form supports keyboard selection, retry, and confirmation without duplicate submissions"
   : feedOptionsSmoke
@@ -1680,6 +1683,63 @@ test(followingRecoverySmoke
       await page.reload();
       await page.getByRole("button", { name: "No Link", exact: true }).waitFor();
       assert.equal(await share.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (profileRetrySmoke) {
+      state.saved = true;
+      state.failProfileRead = true;
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      const saved = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      const query = page.getByPlaceholder("Search Saved", { exact: true });
+      const outage = page.getByRole("alert").filter({ hasText: "Couldn’t load your profile details" });
+      const retry = page.getByRole("button", { name: "Retry profile details", exact: true });
+      const profileName = page.getByRole("heading", { name: "Fixture Tester", exact: true });
+      await outage.waitFor();
+      await visibleText(testerEmail).waitFor();
+      await saved.waitFor();
+      await query.fill("Trail");
+      await saved.waitFor();
+      const box = await retry.boundingBox();
+      assert.ok(box && box.height >= 44);
+      const before = [state.catalogReads, state.savedReads];
+      let release;
+      const paused = new Promise((resolve) => { release = resolve; });
+      const profileRead = (url) => url.origin === origin && url.pathname === "/rest/v1/user_profiles" &&
+        url.searchParams.get("select") === "display_name,avatar_url,bio";
+      const hold = async (route) => { await paused; await route.fallback(); };
+      await page.route(profileRead, hold);
+      try {
+        state.failProfileRead = false;
+        await Promise.all([page.waitForRequest((request) => profileRead(new URL(request.url()))), retry.click()]);
+        assert.equal(await retry.isDisabled(), true);
+        assert.equal(await query.inputValue(), "Trail");
+        assert.equal(await saved.isVisible(), true);
+      } finally {
+        release();
+        await page.unroute(profileRead, hold);
+      }
+      await profileName.waitFor();
+      await outage.waitFor({ state: "hidden" });
+      await saved.waitFor();
+      assert.equal(await query.inputValue(), "Trail");
+      assert.deepEqual([state.catalogReads, state.savedReads], before, "retry must not refetch Saved or the catalog");
+
+      state.failProfileRead = true;
+      await page.getByRole("button", { name: "Recently Viewed", exact: true }).click();
+      await page.waitForURL(origin + "/recently-viewed");
+      await page.goBack();
+      await outage.waitFor();
+      assert.equal(await profileName.isVisible(), true, "keep the last confirmed profile on a failed refresh");
+      assert.equal(await saved.isVisible(), true);
+      assert.equal(state.profileWrites, 0);
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

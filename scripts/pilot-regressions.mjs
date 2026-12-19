@@ -35,6 +35,7 @@ const suites = Object.freeze({
   viewingHistory: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1" },
   viewingHistoryOnboarding: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   foregroundDwell: { PENCHANT_SMOKE_DWELL_VIEWER: "1" },
+  profileRetry: { PENCHANT_SMOKE_PROFILE_RETRY: "1" },
   reportKeyboard: { PENCHANT_SMOKE_REPORT_KEYBOARD: "1" },
   feedOptions: { PENCHANT_SMOKE_FEED_OPTIONS: "1" },
   feedImpressions: { PENCHANT_SMOKE_FEED_IMPRESSIONS: "1" },
@@ -54,7 +55,7 @@ const suites = Object.freeze({
 
 const groups = Object.freeze({
   quick: ["core"],
-  recovery: ["studio", "onboardingResume", "setupRetry", "onboardingRetry", "catalogRace", "emptyFeed", "savedRetry", "sellerEdit", "signOutRetry", "viewingHistory"],
+  recovery: ["studio", "onboardingResume", "setupRetry", "onboardingRetry", "catalogRace", "emptyFeed", "savedRetry", "sellerEdit", "signOutRetry", "viewingHistory", "profileRetry"],
   media: ["coveredPhoto", "photoRetry", "mockPrivatePhoto"],
   discovery: ["emptyFeed", "catalogRace", "feedImpressions"],
   buyerBrowse: [

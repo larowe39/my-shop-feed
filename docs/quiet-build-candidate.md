@@ -184,6 +184,13 @@ Tab reaches the inline options; Escape and canceling a report return focus
 to the same listing’s More options button. The isolated `feedOptions` suite
 verifies focus, guest access, and that opening or canceling sends nothing.
 
+## Profile details recovery
+
+Saved stays usable if display name, photo or bio cannot be refreshed. The
+Profile retry refreshes only those details and does not reset the Saved query
+or refetch listings. A failed refresh keeps the last confirmed details.
+Run `node scripts/pilot-regressions.mjs --suite profileRetry` against mocks.
+
 ## Profile photo drafts
 
 Choosing an avatar previews it locally; no storage write occurs until Save
