@@ -343,22 +343,36 @@ export default function ProductDetailsScreen() {
             <View style={styles.related}>
               <Text accessibilityRole="header" style={styles.relatedHeading}>You might also like</Text>
               {suggestions.map((item) => (
-                <Pressable key={item.id} accessibilityRole="button"
-                  accessibilityLabel={`Open related listing: ${item.title}`}
-                  style={styles.relatedRow}
-                  onPress={() => router.push(`/${encodeURIComponent(item.id)}`)}>
-                  <View style={styles.relatedCopy}>
-                    <Text style={styles.relatedTitle}>{item.title}</Text>
-                    {!!item.brand && <Text style={styles.relatedBrand}>{item.brand}</Text>}
-                  </View>
-                  <Text accessible={false} style={styles.relatedArrow}>›</Text>
-                </Pressable>
+                <RelatedListingLink key={item.id} item={item}
+                  onOpen={() => router.push(`/${encodeURIComponent(item.id)}`)} />
               ))}
             </View>
           )}
         </View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function RelatedListingLink({ item, onOpen }: {
+  item: ReturnType<typeof relatedListings>[number];
+  onOpen: () => void;
+}) {
+  const priceId = React.useId();
+  const price = displayListingPrice(item.price);
+  const label = `Open related listing: ${item.title}`;
+  const describedPrice = Platform.OS === "web" && price ? { "aria-describedby": priceId } : {};
+  return (
+    <Pressable accessibilityRole="button"
+      accessibilityLabel={price && Platform.OS !== "web" ? `${label}, price ${price}` : label}
+      {...describedPrice} style={styles.relatedRow} onPress={onOpen}>
+      <View style={styles.relatedCopy}>
+        <Text style={styles.relatedTitle}>{item.title}</Text>
+        {!!item.brand && <Text style={styles.relatedBrand}>{item.brand}</Text>}
+        {price && <Text nativeID={priceId} style={styles.relatedPrice}>{price}</Text>}
+      </View>
+      <Text accessible={false} style={styles.relatedArrow}>›</Text>
+    </Pressable>
   );
 }
 
@@ -477,6 +491,7 @@ const styles = StyleSheet.create({
   relatedCopy: { flex: 1 },
   relatedTitle: { color: "#111", fontWeight: "700", fontSize: 15 },
   relatedBrand: { color: "#555", marginTop: 2, fontSize: 13 },
+  relatedPrice: { color: "#111", marginTop: 4, fontSize: 14, fontWeight: "600" },
   relatedArrow: { color: "#555", fontSize: 24 },
   moderationNotice: { marginTop: 12, color: "#7a3d00", fontSize: 13 },
 });

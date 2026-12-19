@@ -68,7 +68,9 @@ any newer candidate require separate device verification.
   buttons should not be clipped. Use Open Link only on the synthetic store URL.
 - [ ] With VoiceOver on, move to the fixture’s title on Feed and to its card
   in Search. Each should announce the title and the visible price. A fixture
-  with no price should not announce a made-up price.
+  with no price should not announce a made-up price. If related listings are
+  shown, check that their displayed prices are announced too. An unpriced
+  recommendation should not be announced as free.
 - [ ] Tap Share store link on the fixture. Confirm the native share sheet
   offers the test URL, then dismiss it without sending anything. The app
   should stay on the same listing.

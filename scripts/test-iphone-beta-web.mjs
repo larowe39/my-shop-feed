@@ -2118,15 +2118,30 @@ test(savedActionsSmoke
       return;
     }
     if (listingMobileSmoke) {
+      state.relatedPriceCoverage = true;
       await page.setViewportSize({ width: 320, height: 320 });
       const save = page.getByRole("button", { name: "Save product", exact: true });
       await page.goto(origin + "/" + productId);
       await visibleText(fixtureTitle).waitFor();
-      await page.getByRole("button", { name: `Open related listing: ${otherFixtureTitle}`, exact: true }).waitFor();
+      const related = page.getByRole("button", { name: `Open related listing: ${otherFixtureTitle}`, exact: true });
+      const unpriced = page.getByRole("button", { name: "Open related listing: Fixture Related Without Price", exact: true });
+      await related.getByText("$18.25", { exact: true }).waitFor();
+      const priceDescription = await related.evaluate((row) =>
+        document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent);
+      assert.equal(priceDescription, "$18.25", "screen readers get the same price shown on the row");
+      await unpriced.waitFor();
+      assert.equal(await unpriced.getAttribute("aria-describedby"), null);
+      assert.equal(await unpriced.getByText(/\$/).count(), 0);
+      await related.focus();
+      await related.press("Enter");
+      await page.waitForURL(origin + "/" + otherProductId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(origin + "/" + productId);
       const actions = [
         ["Open Link", page.getByRole("button", { name: "Open Link", exact: true })],
         ["Like", page.getByRole("button", { name: "Like product", exact: true })],
         ["Save", save],
+        ["Related listing", related],
         ["Share", page.getByRole("button", { name: "Share store link", exact: true })],
         ["Back", page.getByRole("button", { name: "Back from listing", exact: true })],
       ];

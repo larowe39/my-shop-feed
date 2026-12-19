@@ -195,6 +195,15 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
           brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null) });
+        if (state.relatedPriceCoverage) {
+          products[1].price = "$18.25";
+          products.push({
+            ...products[1],
+            id: "00000000-0000-4000-8000-000000000096",
+            title: "Fixture Related Without Price",
+            price: null,
+          });
+        }
         if (state.sellerPriceFixture) {
           products[0].price = "80.00";
           products.push(
