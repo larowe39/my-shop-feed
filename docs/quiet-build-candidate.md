@@ -377,6 +377,7 @@ node scripts/pilot-regressions.mjs --list
 node scripts/pilot-regressions.mjs --group recovery --plan
 node scripts/pilot-regressions.mjs --group discovery
 node scripts/pilot-regressions.mjs --group buyerBrowse
+node scripts/pilot-regressions.mjs --group listingDetails
 node scripts/pilot-regressions.mjs --group media
 ```
 
@@ -391,6 +392,12 @@ The `buyerBrowse` group checks narrow-screen Search controls, on-device
 search history and sign-out, seller discovery, price sorting and filtering
 across Search, category, brand and seller pages, Saved, and Recently
 Viewed in the isolated web fixture. It does not contact Staging.
+
+The `listingDetails` group covers narrow-screen layout, price and related
+listing announcements, the brand link and Back navigation, loading, retry
+and simulated Staging guest sign-in, opening or sharing a synthetic store link, likes and saves when a
+read fails, and retries for public photos. It does not enable private photo
+preview or need a Staging login.
 
 A signed-out visitor who opens Recently Viewed can sign in and return to
 that screen instead of hunting through Profile afterward. The return route

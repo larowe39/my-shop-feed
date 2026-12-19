@@ -22,6 +22,7 @@ const suites = Object.freeze({
   stagingIndicator: { PENCHANT_SMOKE_STAGING_INDICATOR: "1" },
   storeShare: { PENCHANT_SMOKE_STORE_SHARE: "1" },
   storeDestination: { PENCHANT_SMOKE_STORE_RETRY: "1" },
+  listingRecovery: { PENCHANT_SMOKE_LISTING_RECOVERY: "1" },
   shortListing: { PENCHANT_SMOKE_LISTING_MOBILE: "1" },
   listingPrice: { PENCHANT_SMOKE_LISTING_PRICE: "1" },
   sellerPriceOrder: { PENCHANT_SMOKE_SELLER_PRICE_ORDER: "1" },
@@ -53,6 +54,10 @@ const groups = Object.freeze({
   buyerBrowse: [
     "searchControls", "searchMetadata", "sellerSearchRetry", "followingDiscovery",
     "searchPriceOrder", "browsePriceOrder", "sellerPriceOrder", "savedOrder", "viewingHistory",
+  ],
+  listingDetails: [
+    "shortListing", "listingPrice", "brandLink", "listingRecovery", "stagingGuestListing",
+    "storeDestination", "storeShare", "reactionReadGuard", "listingPhotoRetry",
   ],
   all: Object.keys(suites),
 });

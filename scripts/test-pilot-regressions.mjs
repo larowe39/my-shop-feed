@@ -28,6 +28,25 @@ test("buyer browsing groups the isolated Search, category, brand, Saved, and his
   }
 });
 
+test("listing details can be planned without running a hosted or device check", () => {
+  const messages = [];
+  const reporter = { log(message) { messages.push(message); }, error() { assert.fail("unexpected plan error"); } };
+  const args = ["--group", "listingDetails", "--suite", "listingRecovery", "--plan"];
+  assert.equal(runPilotChecks(args, () => assert.fail("plan must not run"), reporter), 0);
+  assert.deepEqual(messages, [
+    "shortListing", "listingPrice", "brandLink", "listingRecovery", "stagingGuestListing",
+    "storeDestination", "storeShare", "reactionReadGuard", "listingPhotoRetry",
+  ].map((name) => `Would run ${name} (isolated browser fixture)`));
+  for (const name of selectChecks(args).names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1",
+    }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+  }
+});
+
 test("clears inherited hosted keys and smoke flags but keeps the browser override", () => {
   const env = environmentForCheck({
     PATH: "/bin", PENCHANT_CHROMIUM_PATH: "/tmp/chromium", EXPO_PUBLIC_SUPABASE_URL: "not-for-tests",
