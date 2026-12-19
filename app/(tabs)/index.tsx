@@ -1,4 +1,4 @@
-import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
+import { isStagingEnvironment, StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../../components/ReactionReadNotice";
 import { listingSignInHref } from "../../lib/listingSignInReturn";
@@ -52,6 +52,7 @@ export default function FeedScreen() {
     toggleSave,
     loading,
     error,
+    catalogErrorCode,
     likesReadStatus,
     savedReadStatus,
     refresh,
@@ -412,16 +413,22 @@ export default function FeedScreen() {
   }
 
   if (error && products.length === 0) {
+    const stagingSignInRequired = !userId && catalogErrorCode === "42501" && isStagingEnvironment();
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />
         {renderHeader()}
         <View style={styles.center}>
           <Ionicons name="alert-circle-outline" size={44} color="#dc2626" />
-          <Text accessibilityRole="alert" style={styles.errorTitle}>Unable to load feed</Text>
-          <Text style={styles.errorText}>Try again to reload your feed.</Text>
-          <Pressable accessibilityRole="button" style={styles.retryButton} onPress={refresh}>
-            <Text style={styles.retryButtonText}>Try again</Text>
+          <Text accessibilityRole="alert" style={styles.errorTitle}>
+            {stagingSignInRequired ? "Sign in to browse Staging" : "Unable to load feed"}
+          </Text>
+          <Text style={styles.errorText}>
+            {stagingSignInRequired ? "Use a staging test account to continue." : "Try again to reload your feed."}
+          </Text>
+          <Pressable accessibilityRole="button" style={styles.retryButton}
+            onPress={stagingSignInRequired ? () => router.push("/sign-in") : refresh}>
+            <Text style={styles.retryButtonText}>{stagingSignInRequired ? "Sign in" : "Try again"}</Text>
           </Pressable>
         </View>
       </SafeAreaView>

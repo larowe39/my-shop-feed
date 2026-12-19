@@ -167,6 +167,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       }
       case "GET /rest/v1/products": {
         state.catalogReads++;
+        if (state.denyGuestCatalog && !request.headers.authorization?.includes("local-fixture-not-a-signature")) {
+          sendJson(response, 403, { code: "42501", message: "Synthetic guest read denied" });
+          return true;
+        }
         if (state.failCatalog) {
           sendJson(response, 503, { message: "Synthetic catalog outage" });
           return true;

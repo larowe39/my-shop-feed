@@ -481,3 +481,7 @@ spacing should be checked on the new candidate before calling it verified.
 Feed and Sign In show a Staging test build label only when compiled for
 the designated staging endpoint. It does not enable any feature, change
 permissions, or infer how the underlying database branch is labeled.
+
+When Staging explicitly denies a guest product read, Feed offers Sign In
+for the test account. Routine failures, signed-in denials and non-Staging
+builds retain the normal Feed retry. No guest permissions are changed.

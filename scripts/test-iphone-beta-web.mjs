@@ -76,7 +76,8 @@ const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
-const mockStagingHost = stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
+const stagingGuestFeedSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_FEED === "1";
+const mockStagingHost = stagingGuestFeedSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
@@ -225,6 +226,8 @@ test(savedActionsSmoke
   ? "a direct listing link can retry a catalog outage and still distinguishes genuinely missing listings"
   : browseBackSmoke
   ? "direct collection and seller links have a Back destination without losing in-app history"
+  : stagingGuestFeedSmoke
+  ? "the staging Feed offers sign-in for a real guest permission denial"
   : stagingIndicatorSmoke
   ? "Feed and Sign In label the exact staging test environment"
   : listingMobileSmoke
@@ -397,6 +400,22 @@ test(savedActionsSmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    if (stagingGuestFeedSmoke) {
+      state.denyGuestCatalog = true;
+      await page.goto(origin);
+      await page.getByRole("alert").filter({ hasText: "Sign in to browse Staging" }).waitFor();
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await visibleText(fixtureTitle).waitFor();
+      assert.equal(await visibleText("Sign in to browse Staging").count(), 0);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (stagingIndicatorSmoke) {
       await page.goto(origin);
       await visibleText("Staging test build").waitFor();

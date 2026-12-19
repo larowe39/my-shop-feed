@@ -87,6 +87,7 @@ type ProductsContextType = {
   ) => Promise<"saved" | "changed">;
   loading: boolean;
   error: string | null;
+  catalogErrorCode: string | null;
   reactionError: string | null;
   refresh: () => Promise<void>;
   refreshFollows: () => Promise<void>;
@@ -183,6 +184,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [catalogErrorCode, setCatalogErrorCode] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     viewerRef.current = viewerId;
@@ -413,6 +415,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     const isCurrent = () => actorSession === viewerSessionRef.current && requestId === refreshRequestIdRef.current;
     setLoading(true);
     setError(null);
+    setCatalogErrorCode(null);
 
     // A catalog outage must not prevent account-specific reads, and a slow
     // account read must not keep already loaded listings in a loading state.
@@ -445,6 +448,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       if (!isCurrent()) return;
       console.log("Error loading products", refreshError);
       setError(refreshError?.message ?? "Failed to load products.");
+      setCatalogErrorCode(typeof refreshError?.code === "string" ? refreshError.code : null);
       // A failed request is not an empty, healthy catalog. A demo card here
       // would hide the Feed's recovery state and look like a real listing.
       setProducts([]);
@@ -789,6 +793,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       updateProduct,
       loading,
       error,
+      catalogErrorCode,
       reactionError: viewerId && reactionOwner === viewerId ? reactionError : null,
       refresh,
       refreshFollows,
@@ -817,6 +822,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       updateProduct,
       loading,
       error,
+      catalogErrorCode,
       reactionError,
       refresh,
       refreshFollows,
