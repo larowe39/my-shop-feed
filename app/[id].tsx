@@ -8,6 +8,8 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useMemo } from "react";
 import {
   Linking,
+  Platform,
+  Share,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -49,6 +51,11 @@ export default function ProductDetailsScreen() {
     viewerId: string; listingId: string; message: string;
   } | null>(null);
   const [failedStoreUrl, setFailedStoreUrl] = React.useState<string | null>(null);
+  const sharingRef = React.useRef(false);
+  const [sharingStore, setSharingStore] = React.useState(false);
+  const [shareFeedback, setShareFeedback] = React.useState<{
+    listingId: string; href: string; kind: "copied" | "error";
+  } | null>(null);
 
   const product = useMemo(() => {
     return products.find((p) => String(p.id) === String(id));
@@ -127,6 +134,34 @@ export default function ProductDetailsScreen() {
   const savePending = isSavePending(product.id);
   const canChangeLike = likesReadStatus === "ready" || likesReadStatus === "signed_out";
   const canChangeSave = savedReadStatus === "ready" || savedReadStatus === "signed_out";
+
+  const shareStore = async () => {
+    if (!storeLink || sharingRef.current) return;
+    sharingRef.current = true;
+    setSharingStore(true);
+    setShareFeedback(null);
+    const href = storeLink.href;
+    try {
+      if (Platform.OS === "web") {
+        if (navigator.share) await navigator.share({ title: product.title, url: href });
+        else {
+          if (!navigator.clipboard?.writeText) throw new Error("Sharing unsupported");
+          await navigator.clipboard.writeText(href);
+          setShareFeedback({ listingId: product.id, href, kind: "copied" });
+        }
+      } else {
+        // Android shares the message field. Users choose how to send it in the
+        // system sheet; dismissal is not a delivery confirmation.
+        await Share.share({ title: product.title, message: href });
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setShareFeedback({ listingId: product.id, href, kind: "error" });
+    } finally {
+      sharingRef.current = false;
+      setSharingStore(false);
+    }
+  };
 
   const requireAuth = () => {
     if (user) return true;
@@ -279,7 +314,22 @@ export default function ProductDetailsScreen() {
               </Text>
             </Pressable>
           </View>
-          {destinationHost && <Text style={styles.storeDestination}>Store site: {destinationHost}</Text>}
+          {destinationHost && (
+            <View style={styles.storeActions}>
+              <Text style={styles.storeDestination}>Store site: {destinationHost}</Text>
+              <Pressable style={styles.storeShare} accessibilityRole="button"
+                accessibilityState={{ disabled: sharingStore, busy: sharingStore }}
+                disabled={sharingStore} onPress={() => void shareStore()}>
+                <Text style={styles.storeShareText}>Share store link</Text>
+              </Pressable>
+            </View>
+          )}
+          {shareFeedback && shareFeedback.listingId === product.id && shareFeedback.href === storeLink?.href && (
+            <Text accessibilityLiveRegion="polite" accessibilityRole={shareFeedback.kind === "error" ? "alert" : undefined}
+              style={shareFeedback.kind === "error" ? styles.reactionError : styles.storeDestination}>
+              {shareFeedback.kind === "copied" ? "Store link copied." : "Couldn’t share the store link. Try again."}
+            </Text>
+          )}
           {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
               {mutationMessage.message}
@@ -363,7 +413,10 @@ const styles = StyleSheet.create({
   },
   catalogBadgeText: { color: "#166534", fontSize: 12, fontWeight: "700" },
   price: { marginTop: 10, fontSize: 18, fontWeight: "800", color: "#111" },
+  storeActions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 },
   storeDestination: { color: "#525252", fontSize: 13, marginTop: 7, lineHeight: 19 },
+  storeShare: { minHeight: 44, justifyContent: "center", paddingHorizontal: 7 },
+  storeShareText: { color: "#07599b", fontWeight: "700", fontSize: 13 },
   reactionError: { marginTop: 10, color: "#b00020", fontSize: 13 },
   editBtn: {
     marginTop: 14,

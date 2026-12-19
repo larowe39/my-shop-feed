@@ -534,3 +534,9 @@ Seller profiles default to newest first and can sort currently visible
 listings by price in either direction without clearing the listing filter.
 Unpriced entries remain last. Saved and seller profiles share the same
 dollar sorting rules.
+
+A listing with a valid store destination can open the system share sheet
+for that URL. The web button copies the URL when system sharing is
+unavailable. No store opens, no listing data changes, and the app does not
+interpret dismissal as a delivery. Native share-sheet behavior still needs
+a device check.

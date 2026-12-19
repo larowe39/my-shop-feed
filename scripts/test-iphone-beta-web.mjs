@@ -61,6 +61,7 @@ const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
+const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
 const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const reactionReadGuardSmoke = process.env.PENCHANT_SMOKE_REACTION_READ_GUARD === "1";
@@ -206,6 +207,8 @@ test(savedActionsSmoke
   ? "search analytics keep result counts and targets without recording typed terms"
   : searchPrivacySmoke
   ? "Search does not expose one account’s submitted terms after signing out"
+  : storeShareSmoke
+  ? "a buyer can share or copy only the validated external store link"
   : storeRetrySmoke
   ? "a failed store link can be retried on Feed and listing details"
   : reactionReadGuardSmoke
@@ -1195,6 +1198,39 @@ test(savedActionsSmoke
       assert.equal(await termInput.inputValue(), "");
       assert.equal(await visibleText("RECENT SEARCHES").count(), 0);
       assert.equal(await visibleText("private sample search").count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (storeShareSmoke) {
+      await page.addInitScript(() => {
+        window.fixtureSharedStores = [];
+        window.fixtureCopiedStores = [];
+        Object.defineProperty(navigator, "share", { configurable: true, value: async (payload) => {
+          window.fixtureSharedStores.push(payload);
+        } });
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (text) => {
+          window.fixtureCopiedStores.push(text);
+        } } });
+      });
+      const listingUrl = origin + "/" + productId;
+      const share = page.getByRole("button", { name: "Share store link", exact: true });
+      await page.goto(listingUrl);
+      await share.click();
+      await page.waitForFunction(() => window.fixtureSharedStores.length === 1);
+      assert.deepEqual(await page.evaluate(() => window.fixtureSharedStores), [{ title: fixtureTitle, url: origin + storePath }]);
+      assert.equal(page.url(), listingUrl);
+
+      await page.evaluate(() => { Object.defineProperty(navigator, "share", { configurable: true, value: undefined }); });
+      await share.click();
+      await visibleText("Store link copied.").waitFor();
+      assert.deepEqual(await page.evaluate(() => window.fixtureCopiedStores), [origin + storePath]);
+      assert.equal(state.shopClicks, 0, "sharing must not open the store");
+      assert.equal(state.saveWrites, 0);
+
+      state.firstListingUrl = "mailto:fixture@example.invalid";
+      await page.reload();
+      await page.getByRole("button", { name: "No Link", exact: true }).waitFor();
+      assert.equal(await share.count(), 0);
       assert.deepEqual(failures, []);
       return;
     }
