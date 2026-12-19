@@ -68,6 +68,8 @@ any newer candidate require separate device verification.
 - [ ] Try a larger iPhone text size. Check the store, Like, and Save controls
   on Feed and the listing screen, and the listing’s Back button. Text and
   buttons should not be clipped. Use Open Link only on the synthetic store URL.
+  With VoiceOver on, confirm Open Link and Share store link identify
+  the same store shown below the buttons.
 - [ ] With VoiceOver on, move to the fixture’s title on Feed and to its card
   in Search. Each should announce the title and the visible price. A fixture
   with no price should not announce a made-up price. If related listings are

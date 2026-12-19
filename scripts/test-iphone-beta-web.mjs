@@ -1579,13 +1579,22 @@ test(savedActionsSmoke
       await tryAgain(card.getByRole("button", { name: "Open product website", exact: true }));
       const listingUrl = origin + "/" + productId;
       await page.goto(listingUrl);
-      await visibleText(`Store site: ${new URL(origin).host}`).waitFor();
-      await tryAgain(page.getByRole("button", { name: "Open Link", exact: true }));
+      const store = page.getByRole("button", { name: "Open Link", exact: true });
+      const share = page.getByRole("button", { name: "Share store link", exact: true });
+      const destination = `Store site: ${new URL(origin).host}`;
+      await visibleText(destination).waitFor();
+      for (const button of [store, share]) {
+        assert.equal(await button.evaluate((node) =>
+          document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent), destination);
+      }
+      await tryAgain(store);
       state.firstListingUrl = "mailto:fixture@example.invalid";
       await page.reload();
       const disabled = page.getByRole("button", { name: "No Link", exact: true });
       await disabled.waitFor();
       assert.equal(await disabled.isDisabled(), true);
+      assert.equal(await disabled.getAttribute("aria-describedby"), null);
+      assert.equal(await share.count(), 0);
       assert.equal(await page.getByText(/^Store site:/).count(), 0);
       assert.deepEqual(failures, []);
       return;

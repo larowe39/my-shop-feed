@@ -32,6 +32,7 @@ import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 
 export default function ProductDetailsScreen() {
   const router = useRouter();
+  const storeDestinationId = React.useId();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const { status: blocksStatus } = useSellerBlocks();
@@ -130,6 +131,7 @@ export default function ProductDetailsScreen() {
 
   const storeLink = resolveStoreLink(product.url);
   const destinationHost = storeLink?.host;
+  const storeDescription = Platform.OS === "web" && destinationHost ? { "aria-describedby": storeDestinationId } : {};
   const priceLabel = displayListingPrice(product.price);
   const liked = likedIds.includes(product.id);
   const saved = savedIds.includes(product.id);
@@ -217,7 +219,7 @@ export default function ProductDetailsScreen() {
               <Text style={styles.backText}>View seller profile</Text>
             </Pressable>
           )}
-          <Text style={styles.title}>{product.title}</Text>
+          <Text accessibilityRole="header" style={styles.title}>{product.title}</Text>
 
           {!!product.category && (
             <Text style={styles.meta}>Category: {product.category}</Text>
@@ -263,7 +265,8 @@ export default function ProductDetailsScreen() {
               style={[styles.btn, !storeLink && styles.btnDisabled]}
               disabled={!storeLink}
               accessibilityRole="button"
-              accessibilityHint={destinationHost ? `Opens ${destinationHost} outside PENCHANT` : undefined}
+              {...storeDescription}
+              accessibilityHint={Platform.OS !== "web" && destinationHost ? `Opens ${destinationHost} outside PENCHANT` : undefined}
               onPress={async () => {
                 if (!storeLink) return;
                 setFailedStoreUrl(null);
@@ -328,8 +331,9 @@ export default function ProductDetailsScreen() {
           </View>
           {destinationHost && (
             <View style={styles.storeActions}>
-              <Text style={styles.storeDestination}>Store site: {destinationHost}</Text>
-              <Pressable style={styles.storeShare} accessibilityRole="button"
+              <Text nativeID={storeDestinationId} style={styles.storeDestination}>Store site: {destinationHost}</Text>
+              <Pressable style={styles.storeShare} accessibilityRole="button" {...storeDescription}
+                accessibilityHint={Platform.OS !== "web" ? `Shares the link to ${destinationHost}` : undefined}
                 accessibilityState={{ disabled: sharingStore, busy: sharingStore }}
                 disabled={sharingStore} onPress={() => void shareStore()}>
                 <Text style={styles.storeShareText}>Share store link</Text>
