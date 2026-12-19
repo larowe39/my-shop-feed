@@ -3,7 +3,9 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -51,6 +53,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   const [conflictSnapshot, setConflictSnapshot] = useState<EditValues | null>(null);
   const [saving, setSaving] = useState(false);
   const [photoSaving, setPhotoSaving] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const conflicts = conflictSnapshot ? fields.filter(({ name }) =>
     edits[name] !== undefined && conflictSnapshot[name] !== current[name] && edits[name] !== current[name]) : [];
   const savingRef = useRef(false);
@@ -122,11 +125,38 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     setConflictSnapshot(null);
   };
 
+  const requestBack = () => {
+    if (savingRef.current || photoSaving) return;
+    if (fields.some(({ name }) => draft[name] !== current[name])) {
+      Keyboard.dismiss();
+      setConfirmLeave(true);
+    } else {
+      onFinish();
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
-      <Pressable accessibilityRole="button" onPress={onFinish} disabled={saving || photoSaving} style={styles.topBack}>
+      <Pressable accessibilityRole="button" onPress={requestBack} disabled={saving || photoSaving} style={styles.topBack}>
         <Text style={styles.topBackText}>← Back</Text>
       </Pressable>
+      <Modal visible={confirmLeave} transparent onRequestClose={() => setConfirmLeave(false)}>
+        <View style={styles.leaveOverlay}>
+          <View accessibilityViewIsModal style={styles.leaveCard}>
+            <Text accessibilityRole="header" style={styles.leaveTitle}>Discard unsaved changes?</Text>
+            <Text style={styles.leaveBody}>Leaving now won’t change the listing. Your unsaved edits will be lost.</Text>
+            <View style={styles.leaveActions}>
+              <Pressable accessibilityRole="button" style={styles.keepEditing}
+                onPress={() => setConfirmLeave(false)}>
+                <Text style={styles.keepEditingText}>Keep editing</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" style={styles.discardEdits} onPress={onFinish}>
+                <Text style={styles.discardEditsText}>Discard changes</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -276,6 +306,19 @@ const styles = StyleSheet.create({
   topBack: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
   topBackText: { fontSize: 16, fontWeight: "600" },
 
+  leaveOverlay: {
+    flex: 1, padding: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#0008",
+  },
+  leaveCard: {
+    width: "100%", maxWidth: 410, padding: 20, backgroundColor: "#fff", borderRadius: 16, gap: 12,
+  },
+  leaveTitle: { fontSize: 19, fontWeight: "800", color: "#111" },
+  leaveBody: { fontSize: 15, lineHeight: 22, color: "#333" },
+  leaveActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  keepEditing: { minHeight: 44, paddingHorizontal: 14, justifyContent: "center", backgroundColor: "#111", borderRadius: 10 },
+  keepEditingText: { color: "#fff", fontWeight: "700" },
+  discardEdits: { minHeight: 44, paddingHorizontal: 14, justifyContent: "center" },
+  discardEditsText: { color: "#a32323", fontWeight: "700" },
   field: { gap: 4 },
   error: { color: "#b00020", lineHeight: 20 },
   inputError: { borderColor: "#b00020" },

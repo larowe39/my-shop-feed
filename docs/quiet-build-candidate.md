@@ -399,6 +399,13 @@ again. Only that editor keeps the last confirmed copy. A successful
 response that no longer includes the listing closes the editor instead
 of letting the seller save a stale draft.
 
+## Keep unsaved changes on Back
+
+The listing editor’s Back button now asks before discarding unsaved text.
+Keep editing restores the same draft; Discard changes leaves the listing
+untouched. A successful save still returns directly to the listing. The
+draft remains scoped to the current seller and listing.
+
 ## Seller edits update just the changed fields
 
 Untouched fields follow the latest listing shown in the editor. Save sends

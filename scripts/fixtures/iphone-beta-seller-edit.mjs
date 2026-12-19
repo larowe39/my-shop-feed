@@ -133,6 +133,23 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await page.waitForURL(origin + "/edit" + ownedPath);
     await heading.waitFor();
     await assertValues(original);
+
+    const back = page.getByRole("button", { name: "← Back", exact: true });
+    await fields.title.fill("Unsaved change for the Back check");
+    await back.click();
+    await page.getByRole("heading", { name: "Discard unsaved changes?", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Keep editing", exact: true }).click();
+    assert.equal(await fields.title.inputValue(), "Unsaved change for the Back check");
+    assert.equal(page.url(), editUrl);
+    await back.click();
+    await page.getByRole("button", { name: "Discard changes", exact: true }).click();
+    await page.waitForURL(origin + ownedPath);
+    await visible(original.title).waitFor();
+    assert.deepEqual(counts, { attempts: 0, writes: 0 });
+    await edit.click();
+    await page.waitForURL(editUrl);
+    await fields.title.waitFor();
+    await assertValues(original);
     await fields.price.fill("-9");
     await fields.url.fill("https://name@fixture-store.example.invalid/item");
     await save.click();
