@@ -1560,14 +1560,30 @@ test(savedActionsSmoke
       state.retryPhotoEnabled = true;
       const listingUrl = origin + "/" + productId;
       const retry = page.getByRole("button", { name: "Retry photo", exact: true });
-      const imageReply = () => page.waitForResponse((response) =>
-        new URL(response.url()).pathname === "/fixture-image-retry.png");
+      const photoPath = (url) => url.pathname === "/fixture-image-retry.png";
+      const retryNotice = visibleText("Retrying photo…");
+      state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
       await page.goto(listingUrl);
       await retry.waitFor();
       const catalogReads = state.catalogReads;
-      const [recovered] = await Promise.all([imageReply(), retry.click()]);
-      assert.equal(recovered.status(), 200);
-      await retry.waitFor({ state: "hidden" });
+      state.retryPhotoFailures = state.retryPhotoReads;
+      let release;
+      const hold = new Promise((resolve) => { release = resolve; });
+      const holdPhoto = async (route) => { await hold; await route.fallback(); };
+      await page.route(photoPath, holdPhoto);
+      try {
+        await retry.click();
+        await retryNotice.waitFor();
+        const recovered = page.waitForResponse((response) => photoPath(new URL(response.url())) && response.ok());
+        release();
+        assert.equal((await recovered).status(), 200);
+        await retryNotice.waitFor({ state: "hidden" });
+        await retry.waitFor({ state: "hidden" });
+        await page.locator('img[src$="/fixture-image-retry.png"]').first().evaluate((image) => image.decode());
+      } finally {
+        release();
+        await page.unroute(photoPath, holdPhoto);
+      }
       assert.equal(state.catalogReads, catalogReads, "retry must not reload the listing");
       assert.equal(page.url(), listingUrl);
 
@@ -1591,6 +1607,7 @@ test(savedActionsSmoke
         }
         await nextPage.getByText("This photo is unavailable.", { exact: true }).waitFor();
         assert.equal(await pending.count(), 0, "two retries is the limit");
+        assert.equal(await nextPage.getByText("Retrying photo…", { exact: true }).count(), 0);
         assert.ok(deniedRequests >= 3);
       } finally {
         await nextPage.close();

@@ -581,6 +581,7 @@ Feed and grid listing buttons include the visible price in screen-reader
 output. Web uses a description without replacing the title; native
 includes the price in the button label. Unpriced listings stay unpriced.
 
-Once Retry image is pressed on Feed, a loading notice stays visible until
-the ordinary photo loads or fails again. Covered media still requires a
-separate deliberate disclosure before its photo can load.
+On Feed and listing details, a loading notice stays visible after a photo
+retry until the public photo loads or fails again. Listing details still stop
+after two retries. Covered media requires deliberate disclosure; private
+preview uses its own unchanged loading and retry behavior.

@@ -16,6 +16,7 @@ import type { Product, SellerProfile } from "../hooks/ProductsContext";
 import { trackEvent } from "../lib/analytics";
 import { resolveStoreLink } from "../lib/storeLink";
 import { ModeratedProductImage } from "./ModeratedProductImage";
+import { PhotoRetryNotice } from "./PhotoRetryNotice";
 import { ReportProductModal } from "./ReportProductModal";
 
 export type ProductFeedCardProps = {
@@ -222,11 +223,7 @@ export function ProductFeedCard({
             {photo}
           </Pressable>
         )}
-        {retryInProgress && (
-          <View pointerEvents="none" style={styles.photoRetryStatus}>
-            <Text accessibilityLiveRegion="polite" style={styles.photoRetryStatusText}>Retrying photo…</Text>
-          </View>
-        )}
+        <PhotoRetryNotice retrying={retryInProgress} />
         {imageError && (
           <Pressable
             accessibilityRole="button"
@@ -449,8 +446,6 @@ const styles = StyleSheet.create({
   },
   photoRetry: { minHeight: 44, justifyContent: "center", alignItems: "center", backgroundColor: "#f6f6f8", paddingHorizontal: 10 },
   photoRetryText: { color: "#07599b", fontWeight: "700" },
-  photoRetryStatus: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, justifyContent: "center", alignItems: "center", padding: 12 },
-  photoRetryStatusText: { color: "#404040", backgroundColor: "#f7f7f8", padding: 8, textAlign: "center" },
   imagePlaceholderSubtext: {
     fontSize: 12,
     color: "#aeaeb2",

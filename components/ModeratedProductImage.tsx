@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { trackEvent } from "../lib/analytics";
 import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
+import { PhotoRetryNotice } from "./PhotoRetryNotice";
 import { StagingListingPhoto } from "./StagingListingPhoto";
 import type { ProductModeration } from "../lib/moderation";
 
@@ -78,32 +79,41 @@ function ListingImageSurface({
 }
 
 function RetryablePublicListingImage({ uri, style, resizeMode }: Pick<Props, "style" | "resizeMode"> & { uri: string }) {
-  const [{ attempt, failed }, setState] = useState({ attempt: 0, failed: false });
-  if (!failed) {
-    return <Image key={attempt} source={{ uri, cache: attempt ? "reload" : "default" }}
-      style={style} resizeMode={resizeMode}
-      onError={() => setState((current) => current.attempt === attempt ? { ...current, failed: true } : current)} />;
-  }
-
+  type Phase = "loading" | "loaded" | "failed";
+  const [{ attempt, phase }, setState] = useState<{ attempt: number; phase: Phase }>({ attempt: 0, phase: "loading" });
+  const settle = (result: "loaded" | "failed") => setState((current) =>
+    current.attempt === attempt && current.phase === "loading" ? { ...current, phase: result } : current
+  );
   const canRetry = attempt < 2;
   return (
-    <View style={[style, styles.publicPlaceholder]}>
-      <Text accessibilityLiveRegion="polite" style={styles.publicNotice}>
-        {canRetry ? "Couldn’t load this photo." : "This photo is unavailable."}
-      </Text>
-      {canRetry && (
-        <Pressable accessibilityRole="button" onPress={() => setState((current) =>
-          current.failed && current.attempt < 2 ? { attempt: current.attempt + 1, failed: false } : current
-        )} style={styles.publicRetry}>
-          <Text style={styles.publicRetryText}>Retry photo</Text>
-        </Pressable>
+    <View style={style}>
+      {phase === "failed" ? (
+        <View style={styles.publicPlaceholder}>
+          <Text accessibilityLiveRegion="polite" style={styles.publicNotice}>
+            {canRetry ? "Couldn’t load this photo." : "This photo is unavailable."}
+          </Text>
+          {canRetry && (
+            <Pressable accessibilityRole="button" onPress={() => setState((current) =>
+              current.phase === "failed" && current.attempt < 2
+                ? { attempt: current.attempt + 1, phase: "loading" } : current
+            )} style={styles.publicRetry}>
+              <Text style={styles.publicRetryText}>Retry photo</Text>
+            </Pressable>
+          )}
+        </View>
+      ) : (
+        <Image key={attempt} source={{ uri, cache: attempt ? "reload" : "default" }}
+          style={styles.publicPhoto} resizeMode={resizeMode}
+          onLoad={() => settle("loaded")} onError={() => settle("failed")} />
       )}
+      <PhotoRetryNotice retrying={attempt > 0 && phase === "loading"} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  publicPlaceholder: { backgroundColor: "#f6f6f5", alignItems: "center", justifyContent: "center", padding: 12 },
+  publicPhoto: { width: "100%", height: "100%" },
+  publicPlaceholder: { flex: 1, backgroundColor: "#f6f6f5", alignItems: "center", justifyContent: "center", padding: 12 },
   publicNotice: { color: "#404040", fontSize: 14, textAlign: "center" },
   publicRetry: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12 },
   publicRetryText: { color: "#07599b", fontWeight: "700" },
