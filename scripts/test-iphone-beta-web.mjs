@@ -1336,11 +1336,24 @@ test(savedActionsSmoke
     assert.ok(state.followReads > readsBeforeFollowingHome);
 
     const readsBeforeFollowingReload = state.followReads;
+    state.failFollowReads = true;
     await page.reload();
     await followingFeed.click();
+    await visibleText("Couldn’t load followed sellers").waitFor();
+    await emptyFollowing.waitFor({ state: "hidden" });
+    await visibleText(fixtureTitle).waitFor({ state: "hidden" });
+    await page.getByLabel("For You feed", { exact: true }).click();
+    await visibleText(fixtureTitle).waitFor();
+    await followingFeed.click();
+    await visibleText("Couldn’t load followed sellers").waitFor();
+
+    state.failFollowReads = false;
+    const catalogReadsBeforeFollowRetry = state.catalogReads;
+    await page.getByRole("button", { name: "Retry Following", exact: true }).click();
     await visibleText(fixtureTitle).waitFor();
     await visibleText(otherFixtureTitle).waitFor({ state: "hidden" });
     assert.ok(state.followReads > readsBeforeFollowingReload);
+    assert.equal(state.catalogReads, catalogReadsBeforeFollowRetry, "retry reloads follows, not the product catalog");
     assert.equal(state.signIns, 1, "follow state should reload without requiring sign-in again");
 
     await page.goto(sellerUrl);

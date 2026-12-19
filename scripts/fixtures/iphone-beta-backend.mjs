@@ -51,7 +51,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
     reportWrites: 0, reportEvents: 0,
     failCatalog: false, catalogReads: 0,
-    followingSeller: false, followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
+    followingSeller: false, failFollowReads: false, followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
   };
@@ -261,6 +261,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         } else {
           assert.equal(url.searchParams.get("follower_id"), `eq.${userId}`);
           state.followReads++;
+          if (state.failFollowReads) {
+            sendJson(response, 503, { code: "fixture_follow_unavailable", message: "Try again." });
+            return true;
+          }
           sendJson(response, 200, state.followingSeller ? [{ following_id: sellerId }] : []);
         }
         return true;

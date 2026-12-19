@@ -94,3 +94,10 @@ onboarding, without automatically following.
 node --test scripts/test-search-ranking.mjs scripts/test-seller-sign-in-return.mjs
 PENCHANT_SMOKE_SELLER_RETURN=1 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
 ```
+
+## Following feed recovery
+
+If followed sellers cannot load, Following shows Retry Following instead
+of claiming you follow nobody. For You still works. The full loopback
+browser smoke verifies that retry restores followed sellers’ listings
+without reloading the catalog or making another follow request.

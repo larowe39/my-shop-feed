@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -44,6 +45,7 @@ export type SellerProfile = {
 };
 
 type ProductReaction = "like" | "save";
+type FollowsStatus = "signed_out" | "loading" | "error" | "ready";
 type ToggleReactionResult = "updated" | "pending" | "auth_required" | "error";
 type PendingReactionSets = Record<ProductReaction, Set<string>>;
 type PendingReactionValues = Record<ProductReaction, Map<string, boolean>>;
@@ -54,6 +56,7 @@ type ProductsContextType = {
   likedIds: string[];
   savedIds: string[];
   followingIds: string[];
+  followsStatus: FollowsStatus;
   // Resolved Taste Graph affinities for the signed-in user (PR #36). Null
   // when signed out, not loaded yet, empty, or failed — callers fall back to
   // V1 ranking. Read-only; affinities are never written from the client.
@@ -139,12 +142,17 @@ function makePendingReactionValues(): PendingReactionValues {
 
 export function ProductsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const viewerId = user?.id;
+  const followViewerRef = useRef(viewerId);
+  const followSessionRef = useRef(0);
   const { canShowSeller } = useSellerBlocks();
   const [products, setProducts] = useState<Product[]>([]);
   const [sellerProfiles, setSellerProfiles] = useState<Record<string, SellerProfile>>({});
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [followingIds, setFollowingIds] = useState<string[]>([]);
+  const [followsLoad, setFollowsLoad] = useState<{ viewerId: string; status: Exclude<FollowsStatus, "signed_out"> } | null>(null);
+  const followsStatus: FollowsStatus = !viewerId ? "signed_out" : followsLoad?.viewerId === viewerId ? followsLoad.status : "loading";
   const [affinityLookup, setAffinityLookup] = useState<TasteAffinityLookup | null>(null);
   const [affinitySnapshotAt, setAffinitySnapshotAt] = useState<string | null>(null);
   const [pendingReactions, setPendingReactions] = useState<PendingReactionSets>(
@@ -174,6 +182,21 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reactionError, setReactionError] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    followViewerRef.current = viewerId;
+    followingIdsRef.current = [];
+    pendingFollowsRef.current.clear();
+    pendingFollowValuesRef.current.clear();
+    setPendingFollows(new Set());
+    setFollowingIds([]);
+    setFollowsLoad(null);
+    return () => {
+      followViewerRef.current = undefined;
+      followSessionRef.current += 1;
+      followLoadRequestIdRef.current += 1;
+    };
+  }, [viewerId]);
 
   const loadProducts = useCallback(async (): Promise<Product[]> => {
     const { data, error: productsError } = await supabase
@@ -293,37 +316,37 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const loadUserFollows = useCallback(
-    async (userId: string) => {
-      const requestId = ++followLoadRequestIdRef.current;
+  const loadUserFollows = useCallback(async (userId: string) => {
+    if (followViewerRef.current !== userId) return;
+    const requestId = ++followLoadRequestIdRef.current;
+    const isCurrent = () => followViewerRef.current === userId && requestId === followLoadRequestIdRef.current;
+    // Keep a known feed visible during routine refresh.
+    setFollowsLoad((current) => current?.viewerId === userId && current.status === "ready"
+      ? current : { viewerId: userId, status: "loading" });
+
+    try {
       const { data: followsData, error: followsError } = await supabase
         .from("user_follows")
         .select("following_id")
         .eq("follower_id", userId);
 
+      if (!isCurrent()) return;
       if (followsError) throw followsError;
-      if (requestId !== followLoadRequestIdRef.current) return;
-
-      const nextFollowingIds = ((followsData as UserFollowRow[] | null) ?? [])
-        .map((row) => row.following_id)
-        .filter(Boolean);
-
+      const nextIds = new Set(((followsData as UserFollowRow[] | null) ?? [])
+        .map((row) => row.following_id).filter(Boolean));
       for (const [sellerId, isActive] of pendingFollowValuesRef.current.entries()) {
-        const hasFollow = nextFollowingIds.includes(sellerId);
-        if (isActive && !hasFollow) {
-          nextFollowingIds.push(sellerId);
-        }
-        if (!isActive && hasFollow) {
-          const idx = nextFollowingIds.indexOf(sellerId);
-          nextFollowingIds.splice(idx, 1);
-        }
+        if (isActive) nextIds.add(sellerId);
+        else nextIds.delete(sellerId);
       }
 
+      const nextFollowingIds = [...nextIds];
       followingIdsRef.current = nextFollowingIds;
       setFollowingIds(nextFollowingIds);
-    },
-    []
-  );
+      setFollowsLoad({ viewerId: userId, status: "ready" });
+    } catch {
+      if (isCurrent()) setFollowsLoad({ viewerId: userId, status: "error" });
+    }
+  }, []);
 
   // Best-effort Taste Graph load (PR #36). Race-safe across auth changes via
   // a request id; any failure resolves to null (V1 fallback) and never breaks
@@ -390,8 +413,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
             loadUserFollows(user.id),
           ]);
         } catch (reactionsError) {
-          console.log("Error loading product reactions or follows", reactionsError);
-          setReactionError("We couldn't load your likes, saves, or follows right now.");
+          console.log("Error loading product reactions", reactionsError);
+          setReactionError("We couldn't load your likes or saves right now.");
         }
         // Taste Graph load is isolated: its failure must never surface as a
         // reaction error or break the feed — V1 fallback covers it.
@@ -403,10 +426,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       } else {
         likedIdsRef.current = [];
         savedIdsRef.current = [];
-        followingIdsRef.current = [];
         setLikedIds([]);
         setSavedIds([]);
-        setFollowingIds([]);
         affinityLoadRequestIdRef.current += 1;
         setAffinityLookup(null);
         setAffinitySnapshotAt(null);
@@ -425,13 +446,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   }, [loadProducts, loadSellerProfiles, loadUserReactions, loadUserFollows, loadUserTasteAffinities, user?.id]);
 
   const refreshFollows = useCallback(async () => {
-    if (user?.id) {
-      try {
-        await loadUserFollows(user.id);
-      } catch (err) {
-        console.log("Error refreshing follows", err);
-      }
-    }
+    if (user?.id) await loadUserFollows(user.id);
   }, [loadUserFollows, user?.id]);
 
   useEffect(() => {
@@ -580,7 +595,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         return "auth_required";
       }
 
-      if (!sellerId || user.id === sellerId) {
+      if (!sellerId || user.id === sellerId || followViewerRef.current !== user.id) {
         return "error";
       }
 
@@ -588,6 +603,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         return "pending";
       }
 
+      const actorSession = followSessionRef.current;
+      const sameActor = () => followViewerRef.current === user.id && followSessionRef.current === actorSession;
       const wasFollowing = followingIdsRef.current.includes(sellerId);
       const nextFollowing = !wasFollowing;
 
@@ -624,6 +641,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
         return "updated";
       } catch (mutationError) {
+        if (!sameActor()) return "error";
         console.log("Error toggling follow", mutationError);
         const rollbackIds = wasFollowing
           ? [...followingIdsRef.current.filter((id) => id !== sellerId), sellerId]
@@ -633,14 +651,12 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         pendingFollowValuesRef.current.set(sellerId, wasFollowing);
         return "error";
       } finally {
-        try {
-          await loadUserFollows(user.id);
-        } catch (followsError) {
-          console.log("Error reloading user follows", followsError);
+        if (sameActor()) await loadUserFollows(user.id);
+        if (sameActor()) {
+          pendingFollowValuesRef.current.delete(sellerId);
+          pendingFollowsRef.current.delete(sellerId);
+          setPendingFollows(new Set(pendingFollowsRef.current));
         }
-        pendingFollowValuesRef.current.delete(sellerId);
-        pendingFollowsRef.current.delete(sellerId);
-        setPendingFollows(new Set(pendingFollowsRef.current));
       }
     },
     [loadUserFollows, user?.id]
@@ -720,7 +736,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       sellerProfiles,
       likedIds,
       savedIds,
-      followingIds,
+      followingIds: followsLoad?.viewerId === viewerId ? followingIds : [],
+      followsStatus,
       affinityLookup,
       affinitySnapshotAt,
       isLikePending: (id: string) => pendingReactions.like.has(id),
@@ -744,6 +761,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       likedIds,
       savedIds,
       followingIds,
+      viewerId,
+      followsLoad,
+      followsStatus,
       affinityLookup,
       affinitySnapshotAt,
       pendingReactions,
