@@ -47,10 +47,18 @@ any newer candidate require separate device verification.
 - [ ] Open a seller from Search and check Back returns to Search. If testing
   the seller sign-in path, confirm it returns to the seller without following
   automatically.
-- [ ] Scroll a listing on your phone and confirm the store, Like, and Save
-  buttons can be reached. Use Open Link only on the synthetic store URL.
-- [ ] Optional: turn on Recently Viewed, open the fixture, confirm it appears,
-  then turn off and clear the history. It starts off.
+- [ ] Try a larger iPhone text size. Check the store, Like, and Save controls
+  on Feed and the listing screen, and the listing’s Back button. Text and
+  buttons should not be clipped. Use Open Link only on the synthetic store URL.
+- [ ] With VoiceOver on, move to the fixture’s title on Feed and to its card
+  in Search. Each should announce the title and the visible price. A fixture
+  with no price should not announce a made-up price.
+- [ ] Tap Share store link on the fixture. Confirm the native share sheet
+  offers the test URL, then dismiss it without sending anything. The app
+  should stay on the same listing.
+- [ ] Optional: turn on Recently Viewed and use Browse Feed from the empty
+  screen. Open the fixture and confirm it appears; then turn off and clear.
+  History should be off before this check.
 
 If anything fails, record the last successful step and the text on screen.
 Pause that check rather than widening staging permissions, changing the
@@ -87,6 +95,13 @@ From Upload Product while signed out, choose Sign In. With the disposable
 staging seller, confirm you return to a blank Upload Product form (after
 onboarding if prompted). Nothing should publish unless you explicitly
 submit a valid draft.
+
+On a separately approved synthetic seller listing, open Edit, change the
+title without saving, and try the iPhone edge swipe. The editor should not
+leave. Tap the in-app Back button and choose Keep editing; confirm the draft
+is still present. Then choose Discard changes and confirm the original title
+on the listing. Do not submit the test draft. This is separate from the
+browser Back check and does not require changing any hosted flags.
 
 If you test the signed-out Recently Viewed entry point, use the fixture
 account and confirm sign-in returns to Recently Viewed. History should be
