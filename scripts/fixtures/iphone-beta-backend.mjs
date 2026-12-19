@@ -186,7 +186,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           brand: sellerName,
           price: state.firstListingPrice ?? "29.00",
           url: state.firstListingUrl ?? new URL(storePath, url.origin).href,
-          category: "Bags",
+          category: state.firstListingCategory ?? "Bags",
           image_url: privatePhoto?.ownerUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null),
           user_id: privatePhoto?.owner ?? sellerId,
           created_at: "2026-01-01T00:00:00.000Z",

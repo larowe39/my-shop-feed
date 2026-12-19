@@ -815,3 +815,16 @@ write or trigger that warning; invalid and genuinely changed edits still do.
 Run `node scripts/pilot-regressions.mjs --group sellerStudio` to rehearse
 the seller workflows against local fixtures. This does not demonstrate
 native keyboard behavior or confirm a write in hosted Staging.
+
+## From a listing to more products
+
+A recognized seller category links to its curated shopping department.
+The label stays informational if the category is unknown or matches more
+than one department; the listing never picks an arbitrary department.
+Returning from a related product or department restores the browser
+keyboard focus to the link that opened it.
+
+Related products skip catalog duplicates and reposts with the same title
+and store link, ignoring common campaign tags for the comparison only.
+Distinct product titles at one storefront and distinct URL variants stay
+eligible. Ranking, outgoing links, and seller visibility rules are unchanged.

@@ -1,4 +1,5 @@
 import type { Product } from "../hooks/ProductsContext";
+import { isDiscoveryCategoryVisible } from "../lib/discoveryTaxonomy.ts";
 
 export type CategoryItem = {
   id: string;
@@ -251,6 +252,18 @@ export function matchProductCategory(
   return [curated.id, curated.name, ...curated.keywords].some((alias) =>
     padded.includes(` ${normalizeCategoryLabel(alias)} `)
   );
+}
+
+// Product metadata may contain a seller's label, not a department slug.
+// Only link a listing to a single department we actually show in Discovery.
+export function resolveListingDepartment(value: string | null | undefined): CategoryItem | undefined {
+  const label = normalizeCategoryLabel(value);
+  if (!label) return undefined;
+  const visible = CATEGORIES.filter(({ id }) => isDiscoveryCategoryVisible(id));
+  const exact = visible.find(({ id, name }) => normalizeCategoryLabel(id) === label || normalizeCategoryLabel(name) === label);
+  if (exact) return exact;
+  const matches = visible.filter(({ id }) => matchProductCategory(value, id));
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 export function getCategoryInfo(slugOrName: string): CategoryItem {

@@ -23,6 +23,7 @@ import { trackEvent } from "../lib/analytics";
 import { recentlyViewed } from "../lib/recentlyViewed";
 import { createForegroundDuration } from "../lib/foregroundDuration";
 import { subscribeAppForeground } from "../hooks/foregroundVisibility";
+import { resolveListingDepartment } from "../constants/categories";
 import { relatedListings } from "../lib/relatedListings";
 import { resolveStoreLink } from "../lib/storeLink";
 import { ownsListing } from "../lib/listingDraft";
@@ -68,11 +69,14 @@ export default function ProductDetailsScreen() {
     return products.find((p) => String(p.id) === String(id));
   }, [products, id]);
 
+  const categoryLabel = product?.category?.trim();
+  const department = useMemo(() => resolveListingDepartment(categoryLabel), [categoryLabel]);
+  const departmentFocusId = `${relatedFocusPrefix}-department`;
   const suggestions = useMemo(() => product && (blocksStatus === "ready" || blocksStatus === "signed_out")
     ? relatedListings(product, products) : [], [product, products, blocksStatus]);
 
   const viewerId = user?.id;
-  const rememberRelatedFocus = useListingReturnFocus(JSON.stringify([viewerId, id]));
+  const rememberDetailFocus = useListingReturnFocus(JSON.stringify([viewerId, id]));
   const viewedId = product?.id;
   useFocusEffect(useCallback(() => {
     if (viewerId && viewedId && blocksStatus === "ready" && !catalogError) {
@@ -231,9 +235,18 @@ export default function ProductDetailsScreen() {
           )}
           <Text accessibilityRole="header" style={styles.title}>{product.title}</Text>
 
-          {!!product.category && (
-            <Text style={styles.meta}>Category: {product.category}</Text>
-          )}
+          {!!categoryLabel && (department ? (
+            <Pressable nativeID={departmentFocusId} accessibilityRole="button"
+              accessibilityLabel={`Browse category: ${department.name}`}
+              style={styles.departmentLink}
+              onPress={(event) => {
+                rememberDetailFocus(event.target, departmentFocusId);
+                router.push({ pathname: "/category/[category]", params: { category: department.id } });
+              }}>
+              <Text style={styles.departmentLabel}>Category: {categoryLabel}</Text>
+              <Text accessible={false} style={styles.brandChevron}>›</Text>
+            </Pressable>
+          ) : <Text style={styles.meta}>Category: {categoryLabel}</Text>)}
 
           {!!product.catalog_product_id && (
             <View style={styles.catalogBadge}>
@@ -368,7 +381,7 @@ export default function ProductDetailsScreen() {
                 const targetId = `${relatedFocusPrefix}-related-${item.id}`;
                 return <RelatedListingLink key={item.id} item={item} targetId={targetId}
                   onOpen={(event) => {
-                    rememberRelatedFocus(event.target, targetId);
+                    rememberDetailFocus(event.target, targetId);
                     router.push(`/${encodeURIComponent(item.id)}`);
                   }} />;
               })}
@@ -455,6 +468,11 @@ const styles = StyleSheet.create({
   brand: { flexShrink: 1, fontSize: 13, textTransform: "uppercase", color: "#333", fontWeight: "700" },
   brandChevron: { fontSize: 19, color: "#555" },
   title: { fontSize: 26, fontWeight: "800", marginTop: 6, color: "#111" },
+  departmentLink: {
+    alignSelf: "flex-start", maxWidth: "100%", minHeight: 44,
+    flexDirection: "row", alignItems: "center", gap: 8,
+  },
+  departmentLabel: { flexShrink: 1, fontSize: 14, color: "#444", textDecorationLine: "underline" },
   meta: { marginTop: 10, color: "#444", fontSize: 16 },
   catalogBadge: {
     alignSelf: "flex-start",

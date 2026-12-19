@@ -3315,7 +3315,17 @@ test(followingRecoverySmoke
       await page.waitForFunction((targetId) => document.activeElement?.id === targetId, previousRelatedId);
       const relatedAfter = await related.boundingBox();
       assert.ok(relatedAfter && Math.abs(relatedAfter.y - relatedBefore.y) <= 2, "Back must retain the spot in related listings");
+      const departmentLink = page.getByRole("button", { name: "Browse category: Accessories", exact: true });
+      const departmentFocusId = await departmentLink.getAttribute("id");
+      assert.ok(departmentFocusId);
+      await departmentLink.press("Enter");
+      await page.waitForURL(origin + "/category/accessories");
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      await page.getByRole("button", { name: "Back from category", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.waitForFunction((targetId) => document.activeElement?.id === targetId, departmentFocusId);
       const actions = [
+        ["Category", departmentLink],
         ["Open Link", page.getByRole("button", { name: "Open Link", exact: true })],
         ["Like", page.getByRole("button", { name: "Like product", exact: true })],
         ["Save", save],
@@ -3360,6 +3370,10 @@ test(followingRecoverySmoke
       await page.getByRole("button", { name: "Back from listing" }).click();
       await page.waitForURL(origin + "/search");
 
+      state.firstListingCategory = "watch and bags";
+      await page.goto(origin + "/" + productId);
+      await visibleText("Category: watch and bags").waitFor();
+      assert.equal(await page.getByRole("button", { name: /^Browse category:/ }).count(), 0);
       // Repeat in a new tab so no previously loaded route can supply back history.
       const coldPage = await context.newPage();
       coldPage.on("pageerror", (error) => failures.push(error.message));
