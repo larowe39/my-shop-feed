@@ -53,6 +53,8 @@ const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
+const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
+const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
@@ -165,6 +167,10 @@ test(savedActionsSmoke
   ? "Saved does not show a false empty collection after a catalog outage"
   : browseRecoverySmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
+  : emptyFeedSmoke
+  ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
+  : catalogRaceSmoke
+  ? "a delayed catalog error cannot replace a newer successful Feed reload"
   : feedRecoverySmoke
   ? "Feed shows an outage instead of a sample product and loads the real listings after Retry"
   : listingRecoverySmoke
@@ -858,6 +864,70 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (emptyFeedSmoke) {
+      const empty = visibleText("No posts yet");
+      const card = page.getByRole("button", { name: /^View details for / });
+      for (const key of ["emptyCatalog", "hiddenCatalog"]) {
+        state[key] = true;
+        await page.goto(origin);
+        await empty.waitFor();
+        assert.equal(await card.count(), 0);
+        assert.equal(await visibleText("Unable to load feed").count(), 0);
+        state[key] = false;
+      }
+
+      await page.getByRole("button", { name: "Upload a product", exact: true }).click();
+      await page.waitForURL(origin + "/upload");
+      await visibleText("Sign in before starting a listing draft.").waitFor();
+      await page.goto(origin);
+      await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
+      assert.equal(await empty.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (catalogRaceSmoke) {
+      let attempts = 0;
+      let releaseOldRead;
+      const release = new Promise((resolve) => { releaseOldRead = resolve; });
+      const productPath = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+      const controlReplies = async (route) => {
+        assert.equal(route.request().method(), "GET");
+        const attempt = ++attempts;
+        if (attempt === 2) await release;
+        if (attempt <= 2) return route.fulfill({ status: 503, json: { message: "Synthetic late catalog outage" } });
+        return route.fallback();
+      };
+
+      await page.route(productPath, controlReplies);
+      try {
+        await page.goto(origin);
+        const error = page.getByRole("alert").filter({ hasText: "Unable to load feed" });
+        await error.waitFor();
+        const retry = page.getByRole("button", { name: "Try again", exact: true });
+        assert.equal(attempts, 1);
+        const late = page.waitForResponse((response) => productPath(new URL(response.url())) && response.status() === 503);
+        await retry.evaluate((button) => {
+          button.click();
+          button.click();
+        });
+        const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
+        await card.waitFor();
+        assert.equal(attempts, 3);
+        releaseOldRead();
+        assert.equal((await late).status(), 503);
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await error.count(), 0);
+        assert.equal(await card.count(), 1);
+        assert.ok(state.catalogReads > 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        releaseOldRead();
+        await page.unroute(productPath, controlReplies);
+      }
+      return;
+    }
+
     if (feedRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin);
@@ -1685,6 +1755,16 @@ test(savedActionsSmoke
     await page.getByRole("button", { name: "Retry seller", exact: true }).click();
     await listing.waitFor();
     await visibleText("Some follower counts are unavailable.").waitFor();
+    const listingFilter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
+    await listingFilter.fill("TRÁIL bags");
+    await listing.waitFor();
+    await visibleText("1 of 1").waitFor();
+    await listingFilter.fill("a missing product");
+    await visibleText("No listings match").waitFor();
+    await listing.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Clear listing filter", exact: true }).click();
+    await listing.waitFor();
+    assert.equal(await listingFilter.inputValue(), "");
     assert.equal(await followers(0).count(), 0, "an unavailable follower count is not zero");
     await page.getByRole("button", { name: "View followers", exact: true }).waitFor();
 

@@ -216,3 +216,33 @@ listing now on screen.
 ```sh
 PENCHANT_SMOKE_SELLER_EDIT_SESSION=1 npm run beta:smoke:web
 ```
+
+## Empty catalog
+
+An empty catalog, including one with no listings visible after moderation,
+shows the real empty Feed and a way into Upload Product. The app no longer
+substitutes the sample hoodie as if it were a live listing. Catalog errors
+still have their separate retry surface.
+
+```sh
+PENCHANT_SMOKE_EMPTY_FEED=1 npm run beta:smoke:web
+```
+
+## Overlapping catalog reloads
+
+A delayed failure from an older catalog request no longer clears a newer
+successful feed. Only the most recent reload for the current viewer can
+update its catalog and profile display. Browser coverage holds one retry
+open and lets a second attempt finish before releasing the old error.
+
+```sh
+PENCHANT_SMOKE_CATALOG_RACE=1 npm run beta:smoke:web
+```
+
+## Search within one seller’s listings
+
+The seller page can narrow the currently visible listings by title, brand,
+or category without contacting the server again. It retains the seller’s
+overall product count and shows a separate filtered count. An empty search
+has a Clear listing filter action and doesn’t mean that the seller has no
+products.

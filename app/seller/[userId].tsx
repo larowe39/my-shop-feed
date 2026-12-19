@@ -14,12 +14,14 @@ import {
   View,
 } from "react-native";
 import { ProductGrid } from "../../components/ProductGrid";
+import { CategorySearchBar } from "../../components/CategorySearchBar";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { useAuth } from "../../hooks/AuthContext";
 import { sellerSignInHref } from "../../lib/authReturn";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
+import { normalizeSearchQuery } from "../../lib/searchRanking";
 import { supabase } from "../../lib/supabase";
 
 type SellerProfile = {
@@ -56,6 +58,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const [followerCount, setFollowerCount] = useState<number | null>(null);
   const [followingCount, setFollowingCount] = useState<number | null>(null);
   const [blockError, setBlockError] = useState<string | null>(null);
+  const [listingFilter, setListingFilter] = useState("");
 
   const isFollowing = useMemo(() => {
     return Boolean(sellerId && followingIds.includes(sellerId));
@@ -69,6 +72,11 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const visibleProducts = showListings
     ? products.filter((product) => product.user_id === sellerId && canShowSeller(product.user_id))
     : [];
+  const listingQuery = normalizeSearchQuery(listingFilter);
+  const filteredProducts = listingQuery ? visibleProducts.filter((product) => {
+    const searchable = normalizeSearchQuery([product.title, product.brand, product.category].filter(Boolean).join(" "));
+    return listingQuery.split(" ").every((word) => searchable.includes(word));
+  }) : visibleProducts;
 
   const toggleBlock = async () => {
     setBlockError(null);
@@ -411,13 +419,23 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         {/* Products Section Header */}
         {showListings && <>
         <View style={styles.productsHeader}>
-          <Text style={styles.productsTitle}>Products</Text>
-          <Text style={styles.productsCount}>{visibleProducts.length}</Text>
+          <Text accessibilityRole="header" style={styles.productsTitle}>{isOwnProfile ? "Your listings" : "Products"}</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.productsCount}>
+            {listingQuery ? `${filteredProducts.length} of ${visibleProducts.length}` : visibleProducts.length}
+          </Text>
         </View>
+
+        {visibleProducts.length > 0 && (
+          <CategorySearchBar
+            value={listingFilter}
+            onChangeText={setListingFilter}
+            placeholder="Search this seller’s listings"
+          />
+        )}
 
         {/* 2-Column Product Grid */}
         <ProductGrid
-          products={visibleProducts}
+          products={filteredProducts}
           onPressProduct={(product) => {
             trackEvent({
               eventType: "product_open",
@@ -437,8 +455,11 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
               metadata: { source: "seller_profile" },
             })
           }
-          emptyTitle="No products yet"
-          emptyDescription="This seller hasn’t uploaded any products yet."
+          emptyTitle={listingQuery ? "No listings match" : "No products yet"}
+          emptyDescription={listingQuery ? "Try a different title, brand, or category."
+            : isOwnProfile ? "Your published listings will appear here." : "This seller hasn’t uploaded any products yet."}
+          emptyActionLabel={listingQuery ? "Clear listing filter" : undefined}
+          onEmptyAction={listingQuery ? () => setListingFilter("") : undefined}
         />
         </>}
       </ScrollView>
