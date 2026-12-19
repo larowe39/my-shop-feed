@@ -38,11 +38,9 @@ async function readFollows(sellerId: string, signal: AbortSignal) {
     supabase.from("user_follows").select("follower_id").eq("following_id", sellerId).abortSignal(signal),
     supabase.from("user_follows").select("following_id").eq("follower_id", sellerId).abortSignal(signal),
   ]);
-  if (followers.error) throw followers.error;
-  if (following.error) throw following.error;
-  const followerIds = (followers.data ?? []).map((row) => row.follower_id).filter(Boolean);
-  const followingIds = (following.data ?? []).map((row) => row.following_id).filter(Boolean);
-  const ids = [...new Set([...followerIds, ...followingIds])];
+  const followerIds = followers.error ? null : (followers.data ?? []).map((row) => row.follower_id).filter(Boolean);
+  const followingIds = following.error ? null : (following.data ?? []).map((row) => row.following_id).filter(Boolean);
+  const ids = [...new Set([...(followerIds ?? []), ...(followingIds ?? [])])];
   const profiles = new Map<string, FollowUser>();
   if (ids.length && !signal.aborted) {
     const { data, error } = await supabase.from("user_profiles")
@@ -57,8 +55,8 @@ async function readFollows(sellerId: string, signal: AbortSignal) {
     profiles.get(id) ?? { user_id: id, display_name: "Seller", avatar_url: null, bio: null };
   return {
     sellerName: seller.data?.display_name || "Seller",
-    followers: followerIds.map(toProfile),
-    following: followingIds.map(toProfile),
+    followers: followerIds?.map(toProfile) ?? null,
+    following: followingIds?.map(toProfile) ?? null,
   };
 }
 
@@ -68,9 +66,9 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
   const [loading, setLoading] = useState(Boolean(sellerId));
   const [refreshing, setRefreshing] = useState(false);
   const [refreshVersion, setRefreshVersion] = useState(0);
-  const [error, setError] = useState<string | null>(sellerId ? null : "Missing user ID");
+  const [error, setError] = useState<string | null>(sellerId ? null : "Seller information is missing.");
   const [snapshot, setSnapshot] = useState<Awaited<ReturnType<typeof readFollows>>>();
-  const { sellerName = "Seller", followers = [], following = [] } = snapshot ?? {};
+  const { sellerName = "Seller", followers = null, following = null } = snapshot ?? {};
 
   useEffect(() => {
     if (!sellerId) return;
@@ -82,8 +80,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
     }).catch((err: unknown) => {
       if (controller.signal.aborted) return;
       console.log("Error loading follows data", err);
-      setError(err && typeof err === "object" && "message" in err && typeof err.message === "string"
-        ? err.message : "Failed to load follows list.");
+      setError("Couldn’t load this list.");
     }).finally(() => {
       if (!controller.signal.aborted) {
         setLoading(false);
@@ -101,12 +98,19 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
   };
 
   const currentList = activeTab === "followers" ? followers : following;
+  const currentTabLabel = activeTab === "followers" ? "Followers" : "Following";
+  const currentError = error ?? (currentList === null ? `Couldn’t load ${currentTabLabel.toLowerCase()}.` : null);
+  const back = () => {
+    if (router.canGoBack()) router.back();
+    else if (sellerId) router.replace(`/seller/${encodeURIComponent(sellerId)}`);
+    else router.replace("/search");
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       {/* Top App Bar */}
       <View style={styles.navBar}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back from followers" style={styles.backBtn} onPress={back}>
           <Ionicons name="chevron-back" size={22} color="#111" />
           <Text style={styles.backText}>Back</Text>
         </Pressable>
@@ -117,9 +121,11 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
       </View>
 
       {/* Segmented Tab Header */}
-      <View style={styles.tabContainer}>
+      <View style={styles.tabContainer} accessibilityRole="tablist">
         <Pressable
           style={[styles.tabButton, activeTab === "followers" && styles.tabButtonActive]}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: activeTab === "followers" }}
           onPress={() => setActiveTab("followers")}
         >
           <Text
@@ -128,12 +134,14 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
               activeTab === "followers" && styles.tabButtonTextActive,
             ]}
           >
-            Followers ({followers.length})
+            {followers ? `Followers (${followers.length})` : "Followers"}
           </Text>
         </Pressable>
 
         <Pressable
           style={[styles.tabButton, activeTab === "following" && styles.tabButtonActive]}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: activeTab === "following" }}
           onPress={() => setActiveTab("following")}
         >
           <Text
@@ -142,7 +150,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
               activeTab === "following" && styles.tabButtonTextActive,
             ]}
           >
-            Following ({following.length})
+            {following ? `Following (${following.length})` : "Following"}
           </Text>
         </Pressable>
       </View>
@@ -152,16 +160,19 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
           <ActivityIndicator size="large" color="#111" />
           <Text style={styles.muted}>Loading...</Text>
         </View>
-      ) : error ? (
+      ) : currentError ? (
         <View style={styles.center}>
-          <Text style={styles.errorText}>{error}</Text>
-          <Pressable style={styles.retryBtn} onPress={onRefresh}>
-            <Text style={styles.retryBtnText}>Retry</Text>
-          </Pressable>
+          <Text accessibilityRole="alert" style={styles.errorText}>{currentError}</Text>
+          {sellerId && (
+            <Pressable accessibilityRole="button" accessibilityState={{ busy: refreshing, disabled: refreshing }}
+              disabled={refreshing} style={styles.retryBtn} onPress={onRefresh}>
+              <Text style={styles.retryBtnText}>{refreshing ? "Retrying…" : `Retry ${currentTabLabel}`}</Text>
+            </Pressable>
+          )}
         </View>
       ) : (
         <FlatList
-          data={currentList}
+          data={currentList ?? []}
           keyExtractor={(item) => item.user_id}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -191,6 +202,8 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
             const avatarUri = avatarImageUrl(item.avatar_url);
             return (
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`View ${item.display_name}'s profile`}
                 style={({ pressed }) => [
                   styles.userRow,
                   pressed && styles.userRowPressed,

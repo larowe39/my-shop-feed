@@ -57,7 +57,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     profileBio: "Fixture Bio", profileAvatarUrl: null, storedAvatarPath: null, avatarAttempts: 0,
     failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
     failCatalog: false, emptyCatalog: false, hiddenCatalog: false, catalogReads: 0,
-    followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false,
+    followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false, failSellerFollowingList: false,
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
@@ -310,7 +310,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         if (url.searchParams.get("following_id") === `eq.${sellerId}`) {
           sendJson(response, 200, state.followingSeller ? [{ follower_id: userId }] : []);
         } else if (url.searchParams.get("follower_id") === `eq.${sellerId}`) {
-          sendJson(response, 200, []);
+          if (state.failSellerFollowingList) {
+            sendJson(response, 503, { message: "Synthetic following-list outage" });
+          } else {
+            sendJson(response, 200, []);
+          }
         } else {
           assert.equal(url.searchParams.get("follower_id"), `eq.${userId}`);
           state.followReads++;

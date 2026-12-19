@@ -246,3 +246,10 @@ or category without contacting the server again. It retains the seller’s
 overall product count and shows a separate filtered count. An empty search
 has a Clear listing filter action and doesn’t mean that the seller has no
 products.
+
+## Followers and Following recover independently
+
+When one list cannot load, the other remains usable. The failed tab has
+a retry and no misleading zero count. A successful empty response still
+shows the normal empty state. The full browser rehearsal tests a seller
+with one follower and an unavailable Following list, then retries it.

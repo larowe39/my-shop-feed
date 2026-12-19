@@ -1784,11 +1784,22 @@ test(savedActionsSmoke
     await unfollow.waitFor();
     assert.equal(state.followAttempts, 2);
     assert.equal(state.followWrites, 1);
+    state.failSellerFollowingList = true;
     await followers(1).click();
     await page.waitForURL((url) => url.pathname === "/seller-follows" && url.searchParams.get("userId") === sellerId);
     await visibleText("Fixture Tester").waitFor();
-    await visibleText("Following (0)").click();
+    await page.getByRole("tab", { name: "Following", exact: true }).click();
+    await visibleText("Couldn’t load following.").waitFor();
+    assert.equal(await visibleText("Not following anyone yet").count(), 0);
+    assert.equal(await visibleText("Synthetic following-list outage").count(), 0);
+    await page.getByRole("tab", { name: "Followers (1)", exact: true }).click();
+    await visibleText("Fixture Tester").waitFor();
+    await page.getByRole("tab", { name: "Following", exact: true }).click();
+
+    state.failSellerFollowingList = false;
+    await page.getByRole("button", { name: "Retry Following", exact: true }).click();
     await visibleText("Not following anyone yet").waitFor();
+    await page.getByRole("tab", { name: "Following (0)", exact: true }).waitFor();
     await visibleText("Followers (1)").click();
     await visibleText("Fixture Tester").waitFor();
     const readsBeforeFollowingHome = state.followReads;
