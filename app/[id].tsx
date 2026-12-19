@@ -14,6 +14,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
@@ -396,10 +397,18 @@ export default function ProductDetailsScreen() {
             </View>
           )}
           {shareFeedback && shareFeedback.listingId === product.id && shareFeedback.href === storeLink?.href && (
-            <Text accessibilityLiveRegion="polite" accessibilityRole={shareFeedback.kind === "error" ? "alert" : undefined}
-              style={shareFeedback.kind === "error" ? styles.reactionError : styles.storeDestination}>
-              {shareFeedback.kind === "copied" ? "Store link copied." : "Couldn’t share the store link. Try again."}
-            </Text>
+            <>
+              <Text accessibilityLiveRegion="polite" accessibilityRole={shareFeedback.kind === "error" ? "alert" : undefined}
+                style={shareFeedback.kind === "error" ? styles.reactionError : styles.storeDestination}>
+                {shareFeedback.kind === "copied" ? "Store link copied."
+                  : Platform.OS === "web" ? "Couldn’t share automatically. You can copy the link below."
+                    : "Couldn’t share the store link. Try again."}
+              </Text>
+              {Platform.OS === "web" && shareFeedback.kind === "error" && (
+                <TextInput accessibilityLabel="Store link to copy" style={styles.manualStoreLink}
+                  value={shareFeedback.href} readOnly selectTextOnFocus autoCorrect={false} autoCapitalize="none" />
+              )}
+            </>
           )}
           {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
@@ -525,6 +534,10 @@ const styles = StyleSheet.create({
   storeDestination: { color: "#525252", fontSize: 13, marginTop: 7, lineHeight: 19, maxWidth: "100%" },
   storeShare: { minHeight: 44, justifyContent: "center", paddingHorizontal: 7 },
   storeShareText: { color: "#07599b", fontWeight: "700", fontSize: 13 },
+  manualStoreLink: {
+    minHeight: 44, width: "100%", marginTop: 6, borderWidth: 1, borderColor: "#888",
+    borderRadius: 8, paddingHorizontal: 11, color: "#18181b", backgroundColor: "#fafafa",
+  },
   reactionError: { marginTop: 10, color: "#b00020", fontSize: 13 },
   editBtn: {
     marginTop: 14,

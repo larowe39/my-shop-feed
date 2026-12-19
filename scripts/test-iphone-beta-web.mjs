@@ -2647,6 +2647,22 @@ test(discoveryRankingSmoke
       await share.click();
       await visibleText("Store link copied.").waitFor();
       assert.deepEqual(await page.evaluate(() => window.fixtureCopiedStores), [origin + storePath]);
+
+      await page.setViewportSize({ width: 320, height: 560 });
+      await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { configurable: true,
+        value: { writeText: async () => { throw new DOMException("Fixture blocked", "NotAllowedError"); } } }); });
+      await share.press("Enter");
+      await page.getByRole("alert").filter({ hasText: "Couldn’t share automatically." }).waitFor();
+      const manual = page.getByRole("textbox", { name: "Store link to copy", exact: true });
+      await manual.waitFor();
+      assert.equal(await manual.inputValue(), origin + storePath);
+      assert.equal(await manual.getAttribute("readonly"), "");
+      const fieldSize = await manual.boundingBox();
+      assert.ok(fieldSize && fieldSize.height >= 44 && fieldSize.x >= 0 && fieldSize.x + fieldSize.width <= 320);
+      await share.focus();
+      await page.keyboard.press("Tab");
+      assert.equal(await manual.evaluate((element) => element === document.activeElement), true);
+      assert.equal(page.url(), listingUrl);
       assert.equal(state.shopClicks, 0, "sharing must not open the store");
       assert.equal(state.saveWrites, 0);
 
@@ -2654,6 +2670,7 @@ test(discoveryRankingSmoke
       await page.reload();
       await page.getByRole("button", { name: "No Link", exact: true }).waitFor();
       assert.equal(await share.count(), 0);
+      assert.equal(await manual.count(), 0);
       assert.deepEqual(failures, []);
       return;
     }
