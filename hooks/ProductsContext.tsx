@@ -414,6 +414,20 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     setError(null);
 
+    // A catalog outage must not prevent account-specific reads, and a slow
+    // account read must not keep already loaded listings in a loading state.
+    if (user?.id) {
+      void loadUserReactions(user.id);
+      void loadUserFollows(user.id);
+      void loadUserTasteAffinities(user.id).catch((affinityError) => {
+        if (isCurrent()) console.log("Error loading taste affinities", affinityError);
+      });
+    } else {
+      affinityLoadRequestIdRef.current += 1;
+      setAffinityLookup(null);
+      setAffinitySnapshotAt(null);
+    }
+
     try {
       const rows = await loadProducts();
       if (!isCurrent()) return;
@@ -426,26 +440,6 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
           console.log("Error loading seller profiles", profilesError);
           setSellerProfiles({});
         }
-      }
-      if (!isCurrent()) return;
-
-      if (user?.id) {
-        await Promise.all([
-          loadUserReactions(user.id),
-          loadUserFollows(user.id),
-        ]);
-        // Taste Graph load is isolated: its failure must never surface as a
-        // reaction error or break the feed — V1 fallback covers it.
-        if (!isCurrent()) return;
-        try {
-          await loadUserTasteAffinities(user.id);
-        } catch (affinityError) {
-          console.log("Error loading taste affinities", affinityError);
-        }
-      } else {
-        affinityLoadRequestIdRef.current += 1;
-        setAffinityLookup(null);
-        setAffinitySnapshotAt(null);
       }
     } catch (refreshError: any) {
       if (!isCurrent()) return;

@@ -464,3 +464,6 @@ Feed and listing details don’t toggle likes or saves before confirming their
 state. The two reads settle independently, even if one is slow. Only the
 unavailable action is disabled. Retry likes and saves reloads those states
 without reloading the catalog.
+
+A product catalog outage doesn’t stop Search from confirming who the
+viewer follows. A slow account read also doesn’t hide loaded products.

@@ -939,6 +939,14 @@ test(savedActionsSmoke
       await retry.click();
       await page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).waitFor();
       assert.equal(state.catalogReads, catalogReads);
+
+      // Search can still load a seller and the verified relationship if the
+      // product catalog fails before the app has loaded private state.
+      state.failCatalog = true;
+      await page.reload();
+      await page.getByPlaceholder("Products, brands, sellers, categories", { exact: true }).fill("Fixture");
+      await page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." }).waitFor();
+      await page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).waitFor();
       assert.equal(state.followAttempts, 0);
       assert.equal(state.unfollowWrites, 0);
       assert.deepEqual(failures, []);
