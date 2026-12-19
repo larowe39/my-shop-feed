@@ -133,6 +133,23 @@ iPhone buyer pass. No signed-in writes are needed.
 node scripts/pilot-regressions.mjs --suite departmentReturn --suite browseRecovery --suite browsePriceOrder --suite searchBrowseReturn
 ```
 
+## Optional store sharing recovery check
+
+On a synthetic listing with a valid store URL, open **Share store link**.
+While the system share UI is open, the action reads **Sharing…** and cannot
+start again. Canceling does not show an error or copy confirmation.
+
+With browser sharing unavailable, a successful clipboard write confirms
+**Store link copied**. If browser sharing and clipboard access are both
+unavailable, Tab from the share button to **Store link to copy**. The
+read-only field contains the same complete validated URL. This does not
+open the store or save the product. A listing without a valid URL never
+offers either sharing action. Rehearse against the offline fixture only.
+
+```sh
+node scripts/pilot-regressions.mjs --suite storeShare --suite storeDestination --suite shortListing
+```
+
 ## Optional missing-price check
 
 The fixture contains a blank price alongside conventionally priced
