@@ -1,3 +1,4 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { accountDeletionEnabled } from "../../lib/accountDeletion";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
@@ -9,7 +10,6 @@ import React, { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Image,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -66,7 +66,7 @@ export default function ProfileScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.center}>
+      <SafeAreaView edges={["top", "left", "right"]} style={styles.center}>
         <ActivityIndicator size="large" color="#111" />
         <Text style={styles.muted}>Loading…</Text>
       </SafeAreaView>
@@ -75,7 +75,7 @@ export default function ProfileScreen() {
 
   if (!user) {
     return (
-      <SafeAreaView style={styles.center}>
+      <SafeAreaView edges={["top", "left", "right"]} style={styles.center}>
         <Text style={styles.title}>Profile</Text>
         <Text style={styles.muted}>You’re not signed in.</Text>
 
@@ -93,7 +93,7 @@ export default function ProfileScreen() {
   const displayName = profile?.display_name || user.email?.split("@")[0] || "Seller";
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

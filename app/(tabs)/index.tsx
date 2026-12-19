@@ -1,3 +1,4 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../../components/ReactionReadNotice";
 import { listingSignInHref } from "../../lib/listingSignInReturn";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
@@ -12,7 +13,6 @@ import {
   FlatList,
   Pressable,
   RefreshControl,
-  SafeAreaView,
   StatusBar,
   StyleSheet,
   Text,
@@ -398,7 +398,7 @@ export default function FeedScreen() {
 
   if (loading && !refreshing && products.length === 0) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />
         {renderHeader()}
         <View style={styles.center}>
@@ -411,7 +411,7 @@ export default function FeedScreen() {
 
   if (error && products.length === 0) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />
         {renderHeader()}
         <View style={styles.center}>
@@ -427,7 +427,7 @@ export default function FeedScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
       {/* App Header with Segmented Control */}

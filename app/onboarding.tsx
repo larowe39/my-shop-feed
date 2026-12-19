@@ -13,13 +13,13 @@
 // complete_taste_onboarding RPC on completion. Navigation after completion is
 // owned by the centralized gate in app/_layout.tsx (status flips to
 // "completed" and the gate routes into the app).
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,

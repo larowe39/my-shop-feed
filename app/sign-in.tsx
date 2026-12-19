@@ -1,10 +1,10 @@
 // app/sign-in.tsx
+import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   AppState,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,

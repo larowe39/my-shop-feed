@@ -1,6 +1,7 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import React, { useRef, useState } from "react";
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import { accountDeletionEnabled, isAccountDeletionConfirmed, isAccountDeletionSuccess } from "../lib/accountDeletion";
 import { recentlyViewed } from "../lib/recentlyViewed";

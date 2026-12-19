@@ -1,3 +1,4 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { FollowStatusNotice } from "../../components/FollowStatusNotice";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
@@ -11,7 +12,6 @@ import {
   ActivityIndicator,
   Image,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -290,7 +290,7 @@ function SearchContent() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={styles.eyebrow}>PENCHANT</Text>
         <Text style={styles.title}>SEARCH & DISCOVER</Text>

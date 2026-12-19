@@ -1460,10 +1460,17 @@ test(savedActionsSmoke
       await page.goto(origin + "/" + productId);
       await visibleText(fixtureTitle).waitFor();
       await page.getByRole("button", { name: `Open related listing: ${otherFixtureTitle}`, exact: true }).waitFor();
-      await save.evaluate((button) => button.scrollIntoView({ block: "center", inline: "nearest" }));
-      const box = await save.boundingBox();
-      assert.ok(box && box.y >= 0 && box.y + box.height <= 320, "Save must scroll fully into the viewport");
-      assert.ok(box.x >= 0 && box.x + box.width <= 320, "Save must fit across the viewport");
+      const actions = [
+        ["Open Link", page.getByRole("button", { name: "Open Link", exact: true })],
+        ["Like", page.getByRole("button", { name: "Like product", exact: true })],
+        ["Save", save],
+      ];
+      for (const [label, button] of actions) {
+        await button.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
+        const box = await button.boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= 320, `${label} must scroll fully into the viewport`);
+        assert.ok(box.x >= 0 && box.x + box.width <= 320, `${label} must fit across the viewport`);
+      }
       await page.getByRole("button", { name: "Back from listing" }).click();
       await page.waitForURL(origin + "/");
       await page.goto(origin + "/search");

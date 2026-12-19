@@ -1,3 +1,4 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../components/ReactionReadNotice";
 import { displayListingPrice } from "../lib/listingPrice";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
@@ -8,7 +9,6 @@ import React, { useCallback, useMemo } from "react";
 import {
   Linking,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,

@@ -467,3 +467,11 @@ without reloading the catalog.
 
 A product catalog outage doesn’t stop Search from confirming who the
 viewer follows. A slow account read also doesn’t hide loaded products.
+
+## Safe areas on the iPhone
+
+Screens use Expo Router’s existing safe-area provider without the deprecated
+React Native wrapper. Tabs leave bottom insets to the tab bar; standalone
+screens protect all four edges. The short-screen browser check still exercises
+the store, Like, Save, and Back controls. Physical notch and home-indicator
+spacing should be checked on the new candidate before calling it verified.

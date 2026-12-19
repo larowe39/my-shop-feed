@@ -13,6 +13,7 @@ const suites = Object.freeze({
   reactionReadGuard: { PENCHANT_SMOKE_REACTION_READ_GUARD: "1" },
   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
   savedOrder: { PENCHANT_SMOKE_SAVED_ORDER: "1" },
+  shortListing: { PENCHANT_SMOKE_LISTING_MOBILE: "1" },
   listingPrice: { PENCHANT_SMOKE_LISTING_PRICE: "1" },
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },

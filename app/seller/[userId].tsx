@@ -1,3 +1,4 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { FollowStatusNotice } from "../../components/FollowStatusNotice";
 import { listingMediaPolicy } from "../../lib/listingMediaPolicy";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
@@ -9,7 +10,6 @@ import {
   Image,
   Pressable,
   RefreshControl,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,

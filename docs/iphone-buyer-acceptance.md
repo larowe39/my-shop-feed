@@ -17,6 +17,19 @@ Mark each check **Pass**, **Fail**, or **Not run**, and record the first
 unexpected visible result. Do not include passwords, tokens, or account
 identifiers.
 
+## First signed-in device run
+
+On December 18, 2026, the SDK 58 candidate
+[`e6e7938`](https://github.com/larowe39/my-shop-feed/commit/e6e7938758f7fd045e125b406fa4bb36748b18ec)
+opened on a physical iPhone through Expo Go. A disposable staging buyer
+signed in, found and saved the synthetic listing, confirmed it was still
+under Saved after a restart, removed and restored it once, and opened the
+fixture store link. Exact iOS and Expo Go versions were not recorded.
+
+Guest browsing and the return-after-sign-in path were not verified on the
+phone. Neither was private listing photo preview or replacement. Those and
+any newer candidate require separate device verification.
+
 ## Buyer checks
 
 - [ ] Cold launch opens the staging app in Expo Go and renders the Feed.

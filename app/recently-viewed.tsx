@@ -1,7 +1,8 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BrowseCatalogStatus } from "../components/BrowseCatalogStatus";
 import { ProductGrid } from "../components/ProductGrid";
 import { SellerListingStatus } from "../components/SellerListingStatus";

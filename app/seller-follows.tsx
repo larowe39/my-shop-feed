@@ -1,3 +1,4 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 // app/seller-follows.tsx
 import { Ionicons } from "@expo/vector-icons";
@@ -9,7 +10,6 @@ import {
   Image,
   Pressable,
   RefreshControl,
-  SafeAreaView,
   StyleSheet,
   Text,
   View,

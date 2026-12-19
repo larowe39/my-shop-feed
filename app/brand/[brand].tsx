@@ -1,7 +1,8 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRoute, useRouter } from "expo-router";
 import React, { useMemo } from "react";
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BrowseCatalogStatus } from "../../components/BrowseCatalogStatus";
 import { ProductGrid } from "../../components/ProductGrid";
 import { type Product, useProducts } from "../../hooks/ProductsContext";

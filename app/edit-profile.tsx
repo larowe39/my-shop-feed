@@ -1,3 +1,4 @@
+import { SafeAreaView } from "react-native-safe-area-context";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 // app/edit-profile.tsx
 import { Ionicons } from "@expo/vector-icons";
@@ -12,7 +13,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
