@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
     borderRadius: 999, backgroundColor: "#111", paddingHorizontal: 18,
   },
 
-  backBtn: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10 },
+  backBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 10 },
   backText: { fontSize: 16, color: "#111", fontWeight: "600" },
 
   imageWrap: {
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   catalogBadgeText: { color: "#166534", fontSize: 12, fontWeight: "700" },
   price: { marginTop: 10, fontSize: 18, fontWeight: "800", color: "#111" },
   storeActions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 },
-  storeDestination: { color: "#525252", fontSize: 13, marginTop: 7, lineHeight: 19 },
+  storeDestination: { color: "#525252", fontSize: 13, marginTop: 7, lineHeight: 19, maxWidth: "100%" },
   storeShare: { minHeight: 44, justifyContent: "center", paddingHorizontal: 7 },
   storeShareText: { color: "#07599b", fontWeight: "700", fontSize: 13 },
   reactionError: { marginTop: 10, color: "#b00020", fontSize: 13 },
@@ -430,6 +430,8 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 14,
     paddingVertical: 8,
+    minHeight: 44,
+    justifyContent: "center",
   },
   editBtnText: { color: "#111", fontWeight: "700" },
 
@@ -438,6 +440,8 @@ const styles = StyleSheet.create({
   btn: {
     flexGrow: 1,
     minWidth: 80,
+    minHeight: 44,
+    maxWidth: "100%",
     backgroundColor: "#111",
     paddingVertical: 12,
     borderRadius: 999,
@@ -445,11 +449,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   btnDisabled: { opacity: 0.4 },
-  btnText: { color: "#fff", fontWeight: "700" },
+  btnText: { color: "#fff", fontWeight: "700", textAlign: "center" },
 
   reactionBtn: {
     minWidth: 92,
     minHeight: 44,
+    maxWidth: "100%",
+    paddingVertical: 8,
     borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
@@ -457,10 +463,10 @@ const styles = StyleSheet.create({
     borderColor: "#ddd",
     paddingHorizontal: 14,
   },
-  reactionText: { fontSize: 16, color: "#999", fontWeight: "700" },
+  reactionText: { fontSize: 16, color: "#656565", fontWeight: "700", textAlign: "center" },
   likeTextLiked: { color: "#e0245e" },
   saveTextActive: { color: "#111" },
-  reportBtn: { marginTop: 18, alignSelf: "flex-start", paddingVertical: 6 },
+  reportBtn: { marginTop: 12, minHeight: 44, justifyContent: "center", alignSelf: "flex-start", paddingVertical: 6 },
   reportBtnText: { color: "#b00020", fontWeight: "700" },
   related: { marginTop: 26 },
   relatedHeading: { fontSize: 18, fontWeight: "800", color: "#111", marginBottom: 8 },

@@ -547,3 +547,8 @@ Listing dwell counts only while the focused screen is foregrounded.
 Grid impressions do not emit from background routes or apps. Native grids
 still use their existing mount-based signal once focused; web grids also
 require the card to be in the viewport.
+
+Listing Back, store, share, Like, Save, Edit and Report controls allow a
+44-point tap height. The short-screen browser check simulates larger action
+labels and verifies five buyer controls can still scroll into view. Native
+Dynamic Type still needs a physical iPhone check.

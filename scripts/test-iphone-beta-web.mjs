@@ -1687,12 +1687,23 @@ test(savedActionsSmoke
         ["Open Link", page.getByRole("button", { name: "Open Link", exact: true })],
         ["Like", page.getByRole("button", { name: "Like product", exact: true })],
         ["Save", save],
+        ["Share", page.getByRole("button", { name: "Share store link", exact: true })],
+        ["Back", page.getByRole("button", { name: "Back from listing", exact: true })],
       ];
+      // Simulate larger text while keeping the same narrow viewport.
+      for (const [, button] of actions) {
+        await button.evaluate((node) => {
+          for (const label of node.querySelectorAll("div, span")) {
+            if (label instanceof HTMLElement && label.childElementCount === 0) label.style.fontSize = "24px";
+          }
+        });
+      }
       for (const [label, button] of actions) {
         await button.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
         const box = await button.boundingBox();
         assert.ok(box && box.y >= 0 && box.y + box.height <= 320, `${label} must scroll fully into the viewport`);
         assert.ok(box.x >= 0 && box.x + box.width <= 320, `${label} must fit across the viewport`);
+        assert.ok(box.height >= 44, `${label} must preserve a full-height touch target`);
       }
       await page.getByRole("button", { name: "Back from listing" }).click();
       await page.waitForURL(origin + "/");
