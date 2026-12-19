@@ -214,7 +214,7 @@ test(savedActionsSmoke
   : searchMetadataSmoke
   ? "search analytics keep result counts and targets without recording typed terms"
   : searchPrivacySmoke
-  ? "Search does not expose one account’s submitted terms after signing out"
+  ? "Search removes individual and all recent terms without leaking them after sign-out"
   : storeShareSmoke
   ? "a buyer can share or copy only the validated external store link"
   : storeRetrySmoke
@@ -1468,6 +1468,29 @@ test(savedActionsSmoke
       await page.waitForURL(origin + "/search");
       assert.equal(await termInput.inputValue(), "fashion");
       assert.equal(await categories.getAttribute("aria-pressed"), "true");
+      await clear.click();
+
+      const removeFashion = page.getByRole("button", { name: "Remove fashion", exact: true });
+      await removeFashion.focus();
+      await removeFashion.press("Enter");
+      await removeFashion.waitFor({ state: "detached" });
+      await recent.waitFor();
+      assert.equal(await termInput.inputValue(), "", "removal must not run the search");
+
+      const clearHistory = page.getByRole("button", { name: "Clear all recent searches", exact: true });
+      await clearHistory.focus();
+      await clearHistory.press("Enter");
+      await recent.waitFor({ state: "detached" });
+      await visibleText("RECENT SEARCHES").waitFor({ state: "detached" });
+      await homeCategory.waitFor();
+      await page.reload();
+      await homeCategory.waitFor();
+      assert.equal(await recent.count(), 0, "cleared terms must not return after reloading");
+
+      await termInput.fill("Private sample search");
+      await termInput.press("Enter");
+      await clear.click();
+      await recent.waitFor();
       await page.getByRole("tab", { name: /Profile$/ }).click();
       await visibleText("Sign Out").click();
       await visibleText("You’re not signed in.").waitFor();
