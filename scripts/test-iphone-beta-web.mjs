@@ -659,9 +659,16 @@ test(discoveryRankingSmoke
       assert.equal(await askDiscard.evaluate((node) => node === document.activeElement), true);
       assert.equal(await title.inputValue(), "Fixture Studio Lamp");
       assert.equal(await blocksUnload(), true);
+      // The browser fixture can hold a picker result while the draft is
+      // cleared. No late preview or write should recreate that draft.
+      const delayedPicker = await openPicker(changePhoto);
       await askDiscard.press("Enter");
       await discard.press("Enter");
       await askDiscard.waitFor({ state: "detached" });
+      await delayedPicker.setFiles({ name: "late-photo.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+      await page.getByTestId("file-input").waitFor({ state: "detached" });
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(await visibleText("Photo Ready").count(), 0);
       assert.equal(await title.inputValue(), "");
       assert.equal(await price.inputValue(), "");
       assert.equal(await link.inputValue(), "");
