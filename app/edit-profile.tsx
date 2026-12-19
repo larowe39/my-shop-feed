@@ -3,7 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import type { User } from "@supabase/supabase-js";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -93,8 +93,11 @@ function OwnedProfileEditor({ user }: { user: User }) {
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loadStatus, setLoadStatus] = useState<"loading" | "error" | "ready">("loading");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "error" | "saved" | null>(null);
+  const saveLock = useRef(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
@@ -112,15 +115,20 @@ function OwnedProfileEditor({ user }: { user: User }) {
         setDisplayName(data ? data.display_name ?? "" : fallbackName);
         setBio(data?.bio ?? "");
         setAvatarUrl(data?.avatar_url ?? "");
-      } catch (err) {
-        if (!controller.signal.aborted) console.log("Error loading profile to edit", err);
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        setLoadStatus("ready");
+      } catch {
+        if (!controller.signal.aborted) setLoadStatus("error");
       }
     };
     void fetchProfile();
     return () => controller.abort();
-  }, [userId, fallbackName]);
+  }, [userId, fallbackName, loadAttempt]);
+
+  const goBack = () => {
+    if (saveLock.current) return;
+    if (router.canGoBack()) router.back();
+    else router.replace("/profile");
+  };
 
   const handlePickImage = async () => {
     try {
@@ -170,6 +178,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
 
       if (data?.publicUrl) {
         setAvatarUrl(data.publicUrl);
+        setSaveFeedback(null);
       }
     } catch (e: any) {
       console.log("Avatar upload error:", e);
@@ -183,59 +192,56 @@ function OwnedProfileEditor({ user }: { user: User }) {
   };
 
   const handleSave = async () => {
-    if (!user) {
-      Alert.alert("Sign in required", "Please sign in to edit your profile.");
-      return;
-    }
-
+    if (loadStatus !== "ready" || uploadingImage || saveLock.current) return;
     const trimmedName = displayName.trim();
     if (!trimmedName) {
-      Alert.alert("Display name required", "Please enter a display name.");
+      setSaveFeedback("missing-name");
       return;
     }
 
+    saveLock.current = true;
     setSaving(true);
+    setSaveFeedback(null);
     try {
-      const trimmedBio = bio.trim();
-      const trimmedAvatar = avatarUrl.trim();
-
-      const payload = {
-        user_id: user.id,
+      const { error } = await supabase.from("user_profiles").upsert({
+        user_id: userId,
         display_name: trimmedName,
-        bio: trimmedBio.length ? trimmedBio : null,
-        avatar_url: trimmedAvatar.length ? trimmedAvatar : null,
+        bio: bio.trim() || null,
+        avatar_url: avatarUrl.trim() || null,
         updated_at: new Date().toISOString(),
-      };
-
-      const { error } = await supabase.from("user_profiles").upsert(payload, {
-        onConflict: "user_id",
-      });
+      }, { onConflict: "user_id" });
 
       if (error) throw error;
-
-      // refresh products context so feed seller profiles update
-      try {
-        await refresh();
-      } catch (refErr) {
-        console.log("Error refreshing products after profile edit", refErr);
-      }
-
-      Alert.alert("Saved", "Your profile has been updated successfully.", [
-        {
-          text: "OK",
-          onPress: () => router.back(),
-        },
-      ]);
-    } catch (err: any) {
-      console.log("Error updating profile", err);
-      Alert.alert("Update failed", err?.message ?? "Failed to save profile.");
+      setSaveFeedback("saved");
+      // A follow-up feed refresh cannot turn a confirmed write into a failure.
+      void refresh().catch(() => {});
+    } catch {
+      setSaveFeedback("error");
     } finally {
+      saveLock.current = false;
       setSaving(false);
     }
   };
 
-  if (loading) return <ProfileLoading />;
-
+  if (loadStatus === "loading") return <ProfileLoading />;
+  if (loadStatus === "error") {
+    return (
+      <SafeAreaView style={styles.center}>
+        <Text accessibilityRole="header" style={styles.title}>Edit Profile</Text>
+        <Text accessibilityRole="alert" style={styles.muted}>Couldn’t load your profile. Try again before editing.</Text>
+        <Pressable accessibilityRole="button" style={styles.btnPrimary} onPress={() => {
+          setLoadStatus("loading");
+          setLoadAttempt((attempt) => attempt + 1);
+        }}>
+          <Text style={styles.btnPrimaryText}>Retry profile</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" style={styles.btnSecondary} onPress={goBack}>
+          <Text style={styles.btnSecondaryText}>Back</Text>
+        </Pressable>
+      </SafeAreaView>
+    );
+  }
+  const busy = saving || uploadingImage;
   const previewAvatarUri = safeImageUri(avatarUrl);
 
   return (
@@ -245,7 +251,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <View style={styles.navBar}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} onPress={() => router.back()}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn} disabled={saving} accessibilityState={{ disabled: saving }} onPress={goBack}>
             <Ionicons name="chevron-back" size={22} color="#111" />
             <Text style={styles.backText}>Back</Text>
           </Pressable>
@@ -279,8 +285,10 @@ function OwnedProfileEditor({ user }: { user: User }) {
 
             <Pressable
               style={styles.changePhotoBtn}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: busy }}
               onPress={handlePickImage}
-              disabled={uploadingImage}
+              disabled={busy}
             >
               <Ionicons name="camera-outline" size={18} color="#111" />
               <Text style={styles.changePhotoText}>
@@ -295,7 +303,8 @@ function OwnedProfileEditor({ user }: { user: User }) {
             <TextInput
               style={styles.input}
               value={displayName}
-              onChangeText={setDisplayName}
+              editable={!saving}
+              onChangeText={(value) => { setDisplayName(value); setSaveFeedback(null); }}
               placeholder="e.g. Vintage Vault"
               placeholderTextColor="#999"
               autoCapitalize="words"
@@ -307,7 +316,8 @@ function OwnedProfileEditor({ user }: { user: User }) {
             <TextInput
               style={[styles.input, styles.textArea]}
               value={bio}
-              onChangeText={setBio}
+              editable={!saving}
+              onChangeText={(value) => { setBio(value); setSaveFeedback(null); }}
               placeholder="Tell shoppers about your store, drops, and curation style…"
               placeholderTextColor="#999"
               multiline
@@ -321,7 +331,8 @@ function OwnedProfileEditor({ user }: { user: User }) {
             <TextInput
               style={styles.input}
               value={avatarUrl}
-              onChangeText={setAvatarUrl}
+              editable={!saving}
+              onChangeText={(value) => { setAvatarUrl(value); setSaveFeedback(null); }}
               placeholder="https://..."
               placeholderTextColor="#999"
               autoCapitalize="none"
@@ -332,11 +343,24 @@ function OwnedProfileEditor({ user }: { user: User }) {
             </Text>
           </View>
 
-          {/* Action Buttons */}
+          {saveFeedback && (
+            <Text
+              accessibilityRole={saveFeedback === "saved" ? undefined : "alert"}
+              accessibilityLiveRegion="polite"
+              style={saveFeedback === "saved" ? styles.saved : styles.failure}
+            >
+              {saveFeedback === "saved" ? "Profile saved."
+                : saveFeedback === "missing-name" ? "Enter a display name before saving."
+                : "Couldn’t save your profile. Your edits are still here. Try again."}
+            </Text>
+          )}
           <View style={styles.actionRow}>
             <Pressable
-              style={[styles.btnPrimary, saving && styles.btnDisabled]}
-              disabled={saving}
+              accessibilityRole="button"
+              accessibilityLabel="Save Changes"
+              accessibilityState={{ disabled: busy, busy: saving }}
+              style={[styles.btnPrimary, busy && styles.btnDisabled]}
+              disabled={busy}
               onPress={handleSave}
             >
               {saving ? (
@@ -347,11 +371,13 @@ function OwnedProfileEditor({ user }: { user: User }) {
             </Pressable>
 
             <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: saving }}
               style={styles.btnSecondary}
               disabled={saving}
-              onPress={() => router.back()}
+              onPress={goBack}
             >
-              <Text style={styles.btnSecondaryText}>Cancel</Text>
+              <Text style={styles.btnSecondaryText}>{saveFeedback === "saved" ? "Done" : "Cancel"}</Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -414,6 +440,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
   },
+  saved: { color: "#116543" },
+  failure: { color: "#b00020" },
   avatarSection: {
     alignItems: "center",
     justifyContent: "center",
