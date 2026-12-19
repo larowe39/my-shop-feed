@@ -22,6 +22,7 @@ import { CATEGORIES } from "../../constants/categories";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
 import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
+import { useWebDraftUnloadWarning } from "../../hooks/useWebDraftUnloadWarning";
 import { trackEvent } from "../../lib/analytics";
 import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
 import { supabase } from "../../lib/supabase";
@@ -30,6 +31,9 @@ import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../..
 import { getListingPhotoFormat, listingInsertWasRejected, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
+
+const DEFAULT_BRAND = "PENCHANT";
+const DEFAULT_CATEGORY = "fashion";
 
 const POPULAR_BRANDS = [
   "PENCHANT",
@@ -91,8 +95,8 @@ function SignedInUpload() {
   }, [ownerId]);
   const uploadedPhoto = useRef<{ photo: PickedPhoto; ownerId: string; url: string } | null>(null);
   const [title, setTitle] = useState("");
-  const [brand, setBrand] = useState("PENCHANT");
-  const [selectedCategory, setSelectedCategory] = useState("fashion");
+  const [brand, setBrand] = useState(DEFAULT_BRAND);
+  const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
   const [customCategory, setCustomCategory] = useState("");
   const [price, setPrice] = useState("");
   const [url, setUrl] = useState("");
@@ -102,6 +106,10 @@ function SignedInUpload() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [catalogConfirmation, setCatalogConfirmation] = useState<string | null>(null);
+  useWebDraftUnloadWarning(Boolean(
+    photo || title.trim() || brand.trim() !== DEFAULT_BRAND || selectedCategory !== DEFAULT_CATEGORY ||
+    customCategory.trim() || price.trim() || url.trim() || submitting || needsPublishReview
+  ));
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const fields = useListingFieldErrors(formErrors);
   const reviewButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
@@ -223,8 +231,8 @@ function SignedInUpload() {
     uploadedPhoto.current = null;
     setPhoto(null);
     setTitle("");
-    setBrand("PENCHANT");
-    setSelectedCategory("fashion");
+    setBrand(DEFAULT_BRAND);
+    setSelectedCategory(DEFAULT_CATEGORY);
     setCustomCategory("");
     setPrice("");
     setUrl("");

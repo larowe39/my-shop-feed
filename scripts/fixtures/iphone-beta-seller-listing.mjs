@@ -97,8 +97,11 @@ export async function exerciseSellerListing({ page, origin }) {
     res.request().method() === "POST");
   const photoPost = () => waitPost((path) => path.startsWith(storageRoot + "/"));
   const productPost = () => waitPost((path) => path === productRoot);
+  const blocksUnload = () => page.evaluate(() =>
+    !window.dispatchEvent(new Event("beforeunload", { cancelable: true })));
   const assertDraft = async () => {
     await publish.waitFor();
+    assert.equal(await blocksUnload(), true, "a retained draft continues to warn");
     assert.equal(await titleInput.inputValue(), "  " + title + "  ");
     assert.equal(await brandInput.inputValue(), "  " + brand + "  ");
     await visibleText("Photo Ready").waitFor();
@@ -112,15 +115,16 @@ export async function exerciseSellerListing({ page, origin }) {
     await visibleText("Product title is required.").waitFor();
     assert.deepEqual(counts, { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 });
 
-    await titleInput.fill("  " + title + "  ");
-    await brandInput.fill("  " + brand + "  ");
-    await priceInput.fill("29.50");
-    await storeLink.fill("fixture-store.example.invalid/item");
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser"), visibleText("Photo Library").click(),
     ]);
     await chooser.setFiles({ name: "listing.png", mimeType: "image/png", buffer: png });
     await visibleText("Photo Ready").waitFor();
+    assert.equal(await blocksUnload(), true, "an unsent photo alone is a draft");
+    await titleInput.fill("  " + title + "  ");
+    await brandInput.fill("  " + brand + "  ");
+    await priceInput.fill("29.50");
+    await storeLink.fill("fixture-store.example.invalid/item");
     await priceInput.fill("-10");
     await storeLink.fill("https://name@fixture-store.example.invalid/item");
     await publish.click();
@@ -158,6 +162,7 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.equal(moderated.status(), 200);
     await publish.waitFor();
     await visibleText("Listing saved.").waitFor();
+    assert.equal(await blocksUnload(), false, "successful publish removes the warning");
     assert.equal(await titleInput.inputValue(), "");
     assert.equal(await brandInput.inputValue(), "PENCHANT");
     await visibleText("Select a Product Photo").waitFor();
@@ -253,6 +258,7 @@ export async function exerciseSellerListing({ page, origin }) {
     const picker = page.getByRole("button", { name: "Photo Library", exact: true });
     assert.equal(await picker.evaluate((node) => node === document.activeElement), true);
     assert.equal(await titleInput.inputValue(), "");
+    assert.equal(await blocksUnload(), false, "confirmed discard removes the warning");
     assert.equal(await brandInput.inputValue(), "PENCHANT");
     assert.equal(await publishControl.isDisabled(), false);
     await visibleText("Select a Product Photo").waitFor();

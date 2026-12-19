@@ -558,6 +558,20 @@ test(discoveryRankingSmoke
       const description = (control) => control.evaluate((node) =>
         document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent);
       assert.equal(await title.getAttribute("aria-required"), "true");
+      const blocksUnload = () => page.evaluate(() =>
+        !window.dispatchEvent(new Event("beforeunload", { cancelable: true })));
+      assert.equal(await blocksUnload(), false, "untouched upload does not warn");
+      await title.fill("Unfinished listing");
+      assert.equal(await blocksUnload(), true, "a text draft warns before unload");
+      await title.click();
+      const browserWarning = page.waitForEvent("dialog");
+      await page.evaluate(() => { setTimeout(() => window.location.reload(), 0); });
+      const dialog = await browserWarning;
+      assert.equal(dialog.type(), "beforeunload");
+      await dialog.dismiss();
+      assert.equal(await title.inputValue(), "Unfinished listing");
+      await title.fill("");
+      assert.equal(await blocksUnload(), false, "clearing the draft removes the warning");
       await price.fill("not a price");
       await link.fill("mailto:fixture@example.invalid");
       await publish.press("Enter");
