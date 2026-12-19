@@ -336,11 +336,15 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             {error === "missing" ? "Seller not found" : "Couldn’t load this seller"}
           </Text>
           <Text style={styles.errorText}>
-            {error === "missing" ? "This seller page is unavailable." : "Try again to reload the seller’s profile and listings."}
+            {error === "missing" ? "This seller page is unavailable. You can search for another seller." : "Try again to reload the seller’s profile and listings."}
           </Text>
-          {error === "unavailable" && (
+          {error === "unavailable" ? (
             <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => void loadSeller()}>
               <Text style={styles.backText}>Retry seller</Text>
+            </Pressable>
+          ) : (
+            <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => router.replace("/search")}>
+              <Text style={styles.backText}>Go to Search</Text>
             </Pressable>
           )}
         </View>

@@ -113,7 +113,8 @@ const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
 const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const missingSellerId = "00000000-0000-4000-8000-000000000099";
+const routes = new Set(["/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 if (brandEncodingSmoke) {
   for (const b of literalBrandFixtures) {
     const encoded = encodeURIComponent(b.brand);
@@ -1643,6 +1644,7 @@ test(discoveryRankingSmoke
       assert.equal(await back.count(), 1);
       const tile = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       assert.equal(await tile.count(), 0, "an unverified seller must not show stale listings");
+      assert.equal(await page.getByRole("button", { name: "Go to Search", exact: true }).count(), 0);
       state.failSellerProfile = false;
       state.failSellerCounts = "followers";
       await page.getByRole("button", { name: "Retry seller", exact: true }).press("Enter");
@@ -1691,6 +1693,21 @@ test(discoveryRankingSmoke
       assert.deepEqual(sellerReads, [], "retry must not reload the profile or listings");
       await page.unroute(countQuery);
       page.off("request", pageRead);
+      const missing = await context.newPage();
+      missing.on("pageerror", (error) => failures.push(error.message));
+      await missing.setViewportSize({ width: 320, height: 560 });
+      await missing.goto(origin + "/seller/" + missingSellerId);
+      await missing.getByRole("alert").filter({ hasText: "Seller not found" }).waitFor();
+      assert.equal(await missing.getByRole("button", { name: "Retry seller", exact: true }).count(), 0);
+      assert.equal(await missing.getByRole("button", { name: "Back from seller", exact: true }).count(), 1);
+      const search = missing.getByRole("button", { name: "Go to Search", exact: true });
+      const target = await search.boundingBox();
+      assert.ok(target && target.height >= 44 && target.width >= 44);
+      await search.press("Enter");
+      await missing.waitForURL(origin + "/search");
+      await missing.getByPlaceholder("Products, brands, sellers, categories", { exact: true }).waitFor();
+      assert.equal(state.followWrites, 0);
+      await missing.close();
       assert.deepEqual(failures, []);
       return;
     }
