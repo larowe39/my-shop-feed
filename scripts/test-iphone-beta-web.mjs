@@ -1588,7 +1588,34 @@ test(savedActionsSmoke
       const photo2 = page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-moderation-2.png");
       await reveal.click();
       assert.equal((await photo2).status(), 200);
-      assert.deepEqual([...new Set(state.moderationPhotoReads)], ["/fixture-moderation-1.png", "/fixture-moderation-2.png"]);
+      const firstDisclosures = ["/fixture-moderation-1.png", "/fixture-moderation-2.png"];
+      assert.deepEqual([...new Set(state.moderationPhotoReads)], firstDisclosures);
+
+      state.moderationPhotoVersion = 3;
+      await page.setViewportSize({ width: 320, height: 400 });
+      await page.goto(origin + "/search");
+      const gridOpen = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await gridOpen.waitFor();
+      await reveal.waitFor();
+      await reveal.getByText("View anyway", { exact: true }).evaluate((label) => { label.style.fontSize = "20px"; });
+      const revealBox = await reveal.boundingBox();
+      assert.ok(revealBox && revealBox.width >= 44 && revealBox.height >= 44);
+      assert.ok(revealBox.x >= 0 && revealBox.x + revealBox.width <= 320);
+      assert.equal(await gridOpen.getByRole("button", { name: "View anyway", exact: true }).count(), 0);
+      await gridOpen.focus();
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await reveal.evaluate((button) => document.activeElement === button), true);
+      assert.deepEqual([...new Set(state.moderationPhotoReads)], firstDisclosures);
+      await Promise.all([
+        page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/fixture-moderation-3.png" && response.ok()),
+        page.keyboard.press("Enter"),
+      ]);
+      assert.equal(page.url(), origin + "/search", "opening the photo should not open the listing");
+      assert.deepEqual([...new Set(state.moderationPhotoReads)], [...firstDisclosures, "/fixture-moderation-3.png"]);
+      await gridOpen.click();
+      await page.waitForURL(origin + "/" + productId);
+      await reveal.waitFor();
       assert.deepEqual(failures, []);
       return;
     }

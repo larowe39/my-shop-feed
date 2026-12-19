@@ -561,6 +561,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         return true;
       case "GET /fixture-moderation-1.png":
       case "GET /fixture-moderation-2.png":
+      case "GET /fixture-moderation-3.png":
         state.moderationPhotoReads.push(url.pathname);
         response.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" });
         response.end(fixtureAvatarPng);

@@ -564,3 +564,8 @@ The short-screen check includes Feed with larger Shop now text.
 View anyway on a covered Feed photo is its own keyboard stop, not nested
 in listing navigation. The title still opens the listing. The browser
 checks that photo bytes are not requested before deliberate disclosure.
+
+Covered Search, Browse, and Saved grid tiles also keep View anyway and
+Open listing as separate actions. Search smoke confirms both are reachable
+by keyboard and disclosure does not navigate to the listing. The reveal
+button keeps a 44-point tap target, including on narrow screens.

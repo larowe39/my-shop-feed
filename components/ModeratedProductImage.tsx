@@ -106,7 +106,10 @@ const styles = StyleSheet.create({
   publicRetry: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12 },
   publicRetryText: { color: "#07599b", fontWeight: "700" },
   cover: { overflow: "hidden", backgroundColor: "#222", alignItems: "center", justifyContent: "center", padding: 12 },
-  warning: { color: "#fff", fontWeight: "700", marginBottom: 8 },
-  revealButton: { borderWidth: 1, borderColor: "rgba(255,255,255,0.8)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
-  revealText: { color: "#fff", fontWeight: "600", fontSize: 12 },
+  warning: { color: "#fff", fontWeight: "700", marginBottom: 8, textAlign: "center", flexShrink: 1 },
+  revealButton: {
+    minWidth: 44, minHeight: 44, maxWidth: "100%", alignItems: "center", justifyContent: "center",
+    borderWidth: 1, borderColor: "rgba(255,255,255,0.8)", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7,
+  },
+  revealText: { color: "#fff", fontWeight: "600", fontSize: 12, textAlign: "center" },
 });

@@ -1,3 +1,4 @@
+import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { displayListingPrice } from "../lib/listingPrice";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
@@ -139,6 +140,20 @@ export function ProductGrid({
       renderItem={({ item }) => {
         const imageUri = safeImageUri(item.image_url);
         const priceLabel = displayListingPrice(item.price);
+        const coveredPhoto = !!imageUri && listingMediaPolicy(item.moderation) === "covered";
+        const photo = imageUri ? (
+          <ModeratedProductImage
+            uri={imageUri}
+            style={styles.image}
+            moderation={item.moderation}
+            productId={item.id}
+            sellerId={item.user_id}
+          />
+        ) : (
+          <View style={[styles.image, styles.imagePlaceholder]}>
+            <Text style={styles.imagePlaceholderText}>No Image</Text>
+          </View>
+        );
 
         const handleSeen = onImpression && routeFocused && foreground ? () => {
           if (!focusRef.current || !isAppForeground() || impressedIdsRef.current.has(item.id)) return;
@@ -148,24 +163,13 @@ export function ProductGrid({
 
         return (
           <ProductGridCell id={item.id} onSeen={handleSeen}>
+            {coveredPhoto && photo}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Open ${item.title}`}
               onPress={() => onPressProduct(item)}
             >
-              {imageUri ? (
-                <ModeratedProductImage
-                  uri={imageUri}
-                  style={styles.image}
-                  moderation={item.moderation}
-                  productId={item.id}
-                  sellerId={item.user_id}
-                />
-              ) : (
-                <View style={[styles.image, styles.imagePlaceholder]}>
-                  <Text style={styles.imagePlaceholderText}>No Image</Text>
-                </View>
-              )}
+              {!coveredPhoto && photo}
               <View style={styles.meta}>
                 <Text style={styles.brand} numberOfLines={1}>
                   {item.brand || "PENCHANT"}
