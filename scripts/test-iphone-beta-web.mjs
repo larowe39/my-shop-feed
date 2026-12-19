@@ -64,6 +64,7 @@ const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP ===
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
+const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
@@ -175,6 +176,8 @@ test(followingRecoverySmoke
   ? "Saved displays products in bookmark order rather than listing order"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : sellerImpressionSmoke
+  ? "seller listing impressions count once on return, and again on a fresh visit"
   : sellerPriceOrderSmoke
   ? "seller profiles sort by price without changing search or listing visibility"
   : sellerEditSessionSmoke
@@ -987,6 +990,47 @@ test(followingRecoverySmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (sellerImpressionSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+
+      const sellerUrl = origin + "/seller/" + sellerId;
+      const tile = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      const events = [];
+      const isListingView = (request) => {
+        if (request.method() !== "POST" || new URL(request.url()).pathname !== "/rest/v1/user_events") return false;
+        const event = request.postDataJSON();
+        return event.event_type === "product_impression" && event.product_id === productId &&
+          event.metadata?.source === "seller_profile";
+      };
+      page.on("request", (request) => {
+        if (isListingView(request)) events.push(request.postDataJSON());
+      });
+      const visitSeller = async () => {
+        const firstView = page.waitForResponse((response) => isListingView(response.request()));
+        await page.goto(sellerUrl);
+        await tile.scrollIntoViewIfNeeded();
+        assert.equal((await firstView).status(), 201);
+      };
+      await visitSeller();
+      assert.equal(events.length, 1);
+      await tile.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(sellerUrl);
+      await tile.scrollIntoViewIfNeeded();
+      // Give an accidental remount impression longer than the viewability threshold.
+      await page.waitForTimeout(650);
+      assert.equal(events.length, 1, "going Back must not count the same visible tile twice");
+      await visitSeller();
+      assert.equal(events.length, 2, "a new visit can count the listing again");
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (sellerPriceOrderSmoke) {
       state.sellerPriceFixture = true;
       await page.goto(origin + "/seller/" + sellerId);

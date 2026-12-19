@@ -24,7 +24,7 @@ import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useAuth } from "../../hooks/AuthContext";
 import { sellerSignInHref } from "../../lib/authReturn";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
-import { trackEvent } from "../../lib/analytics";
+import { createImpressionTracker, trackEvent } from "../../lib/analytics";
 import { normalizeSearchQuery } from "../../lib/searchRanking";
 import { sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 import { supabase } from "../../lib/supabase";
@@ -55,6 +55,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const { status, blockedSellerIds, pendingSellerId, canShowSeller, setSellerBlocked } = useSellerBlocks();
   const loadController = useRef<AbortController | null>(null);
   const followTap = useRef(false);
+  const listingImpressions = useRef(createImpressionTracker());
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<"unavailable" | "missing" | null>(null);
@@ -470,15 +471,18 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             });
             router.push(`/${encodeURIComponent(String(product.id))}`);
           }}
-          onImpression={(product) =>
-            trackEvent({
-              eventType: "product_impression",
-              productId: product.id,
-              sellerId: product.user_id ?? sellerId,
-              category: product.category ?? null,
-              metadata: { source: "seller_profile" },
-            })
-          }
+          onImpression={user ? (product) => {
+            listingImpressions.current(product.id, () => {
+              void trackEvent({
+                eventType: "product_impression",
+                productId: product.id,
+                sellerId: product.user_id ?? sellerId,
+                category: product.category ?? null,
+                metadata: { source: "seller_profile" },
+                expectedViewerId: user.id,
+              });
+            });
+          } : undefined}
           emptyTitle={listingQuery ? "No listings match" : "No products yet"}
           emptyDescription={listingQuery ? "Try a different title, brand, or category."
             : isOwnProfile ? "Your published listings will appear here." : "This seller hasn’t uploaded any products yet."}
