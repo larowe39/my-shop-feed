@@ -98,15 +98,33 @@ export function SavedCollection({
     scope: JSON.stringify([query, selectedCategory, sort]),
   });
   const waiting = readsPending || savedRetry.retrying;
-  const showControls = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready" && products.length > 0;
-  const hasFilters = showControls && (!!normalizeSearchQuery(query) || category !== ALL_SAVED_CATEGORIES);
+  const hasSearch = !!normalizeSearchQuery(query);
+  const filtersActive = hasSearch || category !== ALL_SAVED_CATEGORIES;
+  const showControls = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready" &&
+    (products.length > 0 || filtersActive);
+  const hasFilters = showControls && filtersActive;
+  const focusAfterClear = (controlsWillHide: boolean) => {
+    if (Platform.OS !== "web") return;
+    if (!controlsWillHide) savedSearch.current?.focus();
+    else {
+      const heading: unknown = savedHeading.current;
+      if (heading instanceof HTMLElement) heading.focus();
+    }
+  };
   const clearSavedSearch = () => {
-    if (Platform.OS === "web") savedSearch.current?.focus();
+    focusAfterClear(products.length === 0 && category === ALL_SAVED_CATEGORIES);
     setQuery("");
   };
   const clearFilters = () => {
-    clearSavedSearch();
+    focusAfterClear(products.length === 0);
+    setQuery("");
     setSelectedCategory(ALL_SAVED_CATEGORIES);
+  };
+  const changeCategory = (id: string) => {
+    if (id === ALL_SAVED_CATEGORIES && products.length === 0 && !hasSearch) {
+      focusAfterClear(true);
+    }
+    setSelectedCategory(id);
   };
 
   return (
@@ -161,7 +179,7 @@ export function SavedCollection({
                   <Pressable key={item.id} accessibilityRole="button"
                     accessibilityLabel={item.id === ALL_SAVED_CATEGORIES ? item.name : `Saved category: ${item.name}`}
                     accessibilityState={{ selected }} aria-pressed={selected}
-                    onPress={() => setSelectedCategory(item.id)}
+                    onPress={() => changeCategory(item.id)}
                     style={[styles.chip, selected && styles.activeChip]}>
                     <Text style={[styles.chipText, selected && styles.activeChipText]}>{item.name}</Text>
                   </Pressable>

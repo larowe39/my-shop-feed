@@ -4097,6 +4097,28 @@ test(discoveryRankingSmoke
         assert.equal(state.savedDeleteAttempts, 2);
         assert.deepEqual(new Set(state.savedActionIds), new Set([productId, otherProductId]));
         assert.equal(state.saveWrites, 0);
+
+        // A subsequent isolated read starts with only one bookmark.
+        state.savedActionIds = [productId];
+        await page.reload();
+        await first.waitFor();
+        await selectedCategory.press("Enter");
+        await remove.press("Enter");
+        await visibleText("Removed from Saved.").waitFor();
+        await visibleText("No matches in Saved").waitFor();
+        await search.waitFor();
+        assert.equal(await selectedCategory.getAttribute("aria-pressed"), "true");
+        assert.equal(await first.count(), 0);
+        await page.getByRole("button", { name: "Clear saved filters", exact: true }).press("Enter");
+        await visibleText("No saved products yet").waitFor();
+        const savedHeading = page.getByRole("heading", { name: "Saved", exact: true });
+        assert.equal(await savedHeading.evaluate((node) => node === document.activeElement), true);
+        await page.getByRole("button", { name: "Browse Feed", exact: true }).waitFor();
+        await undo.press("Enter");
+        await first.waitFor();
+        assert.deepEqual(state.savedActionIds, [productId]);
+        assert.equal(await page.getByRole("button", { name: "All saved", exact: true }).getAttribute("aria-pressed"), "true");
+
         assert.deepEqual(failures, []);
         return;
       }
