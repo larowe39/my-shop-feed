@@ -331,7 +331,20 @@ export async function exerciseCatalogReview({ page, origin }) {
     assert.deepEqual(writes, []);
     await publish.press("Enter");
     await dialog.waitFor();
-    await page.getByRole("button", { name: "Publish with this match", exact: true }).press("Enter");
+    await page.getByRole("tab", { name: /Search$/ }).click();
+    await page.waitForURL(origin + "/search");
+    await page.getByRole("tab", { name: /Upload$/ }).click();
+    await page.waitForURL(origin + "/upload");
+    await dialog.waitFor({ state: "hidden" });
+    await page.getByText("Photo Ready", { exact: true }).waitFor();
+    assert.equal(await titleInput.inputValue(), draftName);
+    assert.deepEqual(writes, [], "leaving review must not upload or publish anything");
+    await publish.press("Enter");
+    await dialog.waitFor();
+    await page.getByRole("button", { name: "Publish with this match", exact: true }).evaluate((button) => {
+      button.click();
+      button.click();
+    });
     await page.getByText("Listing saved with the catalog match.", { exact: true }).waitFor();
     assert.deepEqual(writes, ["photo", catalogId]);
     await fillDraft();
