@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useFocusEffect } from "expo-router";
+import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Product, SavedReadStatus } from "../hooks/ProductsContext";
 import type { SellerBlockStatus } from "../lib/sellerListingVisibility";
 import { normalizeSearchQuery } from "../lib/searchRanking";
@@ -31,16 +32,44 @@ export function SavedCollection({
   const [busy, setBusy] = useState(false);
   const undoId = notice?.undoId;
   const mutation = useRef(false);
-  const setItemSaved = async (id: string, saved: boolean) => {
+  const undoButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const noticeText = useRef<React.ComponentRef<typeof Text>>(null);
+  const focusSession = useRef(0);
+  const removeIdPrefix = useId();
+  const focusAfterSave = useRef<{ source: HTMLElement; target: "undo" | "notice" | "remove"; id: string; session: number }>(null);
+  useFocusEffect(useCallback(() => {
+    return () => { focusSession.current += 1; };
+  }, []));
+  useLayoutEffect(() => {
+    const focus = focusAfterSave.current;
+    if (!focus || Platform.OS !== "web") return;
+    focusAfterSave.current = null;
+    // Restore focus only if the initiating control had it and the viewer
+    // has not tabbed elsewhere or left this screen during the request.
+    if (focus.session !== focusSession.current ||
+      (document.activeElement !== focus.source && document.activeElement !== document.body)) return;
+    const target = focus.target === "undo" ? undoButton.current :
+      focus.target === "remove" ? document.getElementById(`${removeIdPrefix}-remove-${focus.id}`) ?? noticeText.current :
+        noticeText.current;
+    if (target instanceof HTMLElement) target.focus();
+  }, [notice, removeIdPrefix]);
+
+  const setItemSaved = async (id: string, saved: boolean, activator: unknown) => {
     if (mutation.current) return;
     mutation.current = true;
     setBusy(true);
+    const session = focusSession.current;
+    const button = Platform.OS === "web" && activator instanceof HTMLElement
+      ? activator.closest<HTMLElement>('[role="button"]') : null;
+    const source = button && document.activeElement === button ? button : null;
     try {
       const ok = await onSetSaved(id, saved);
       if (!ok) throw new Error("Save change not confirmed");
+      if (source) focusAfterSave.current = { source, target: saved ? "notice" : "undo", id, session };
       setNotice(saved ? { message: "Added back to Saved." } :
         { message: "Removed from Saved.", undoId: id });
     } catch {
+      if (source) focusAfterSave.current = { source, target: saved ? "undo" : "remove", id, session };
       setNotice(saved ? { message: "Couldn’t undo the removal. Try again.", undoId: id, error: true } :
         { message: "Couldn’t remove that item from Saved. Try again.", error: true });
     } finally {
@@ -125,11 +154,12 @@ export function SavedCollection({
       )}
       {!!notice && !catalogError && !savedUnavailable && !waiting && (
         <View style={styles.notice}>
-          <Text accessibilityRole={notice.error ? "alert" : undefined} accessibilityLiveRegion="polite"
+          <Text ref={noticeText} {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
+            accessibilityRole={notice.error ? "alert" : undefined} accessibilityLiveRegion="polite"
             style={notice.error ? styles.error : styles.muted}>{notice.message}</Text>
           {!!undoId && (
-            <Pressable accessibilityRole="button" disabled={busy}
-              style={styles.noticeAction} onPress={() => void setItemSaved(undoId, true)}>
+            <Pressable ref={undoButton} accessibilityRole="button" disabled={busy}
+              style={styles.noticeAction} onPress={(event) => void setItemSaved(undoId, true, event.target)}>
               <Text style={styles.clearText}>Undo</Text>
             </Pressable>
           )}
@@ -153,8 +183,9 @@ export function SavedCollection({
           onPressProduct={onOpen}
           onImpression={onImpression}
           renderItemAction={listingStatus === "ready" ? (product) => (
-            <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${product.title} from Saved`}
-              disabled={busy} onPress={() => void setItemSaved(product.id, false)} style={styles.remove}>
+            <Pressable nativeID={`${removeIdPrefix}-remove-${product.id}`} accessibilityRole="button"
+              accessibilityLabel={`Remove ${product.title} from Saved`}
+              disabled={busy} onPress={(event) => void setItemSaved(product.id, false, event.target)} style={styles.remove}>
               <Ionicons name="bookmark-outline" size={15} color="#555" accessible={false} />
               <Text style={styles.removeText}>Remove</Text>
             </Pressable>

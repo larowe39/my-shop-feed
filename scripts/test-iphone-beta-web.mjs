@@ -2954,11 +2954,8 @@ test(followingRecoverySmoke
       page.getByRole("button", { name: "Sign in", exact: true }).click(),
     ]);
     assert.equal(signInResponse.status(), 200);
-    await page.waitForURL(`${origin}/`);
-    await page.getByLabel("For You feed", { exact: true }).waitFor();
+    await page.waitForURL(`${origin}/profile`);
     if (savedCollectionSmoke) {
-      await page.getByRole("tab", { name: /Profile$/ }).click();
-      await page.waitForURL(`${origin}/profile`);
       const search = page.getByRole("textbox", { name: "Search saved products", exact: true });
       const first = page.getByRole("button", { name: "Open Café Trail Pack", exact: true });
       const second = page.getByRole("button", { name: "Open Fixture Reading Lamp", exact: true });
@@ -2968,21 +2965,31 @@ test(followingRecoverySmoke
       assert.equal(await unsaved.count(), 0);
       if (savedActionsSmoke) {
         const remove = page.getByRole("button", { name: "Remove Café Trail Pack from Saved", exact: true });
-        await remove.click();
+        await remove.press("Enter");
         await visibleText("Couldn’t remove that item from Saved. Try again.").waitFor();
+        assert.equal(await remove.evaluate((node) => node === document.activeElement), true);
         await first.waitFor();
         await second.waitFor();
         assert.equal(state.savedDeleteAttempts, 1);
         assert.equal(state.savedDeletes, 0);
         assert.equal(state.saveWrites, 0);
-        await remove.click();
+        await page.keyboard.press("Enter");
         await visibleText("Removed from Saved.").waitFor();
         await first.waitFor({ state: "hidden" });
         await second.waitFor();
         assert.equal(state.savedDeletes, 1);
         const undo = page.getByRole("button", { name: "Undo", exact: true });
-        await undo.click();
-        await visibleText("Added back to Saved.").waitFor();
+        await undo.waitFor();
+        assert.equal(await undo.evaluate((node) => node === document.activeElement), true);
+        state.failNextSave = true;
+        await page.keyboard.press("Enter");
+        await visibleText("Couldn’t undo the removal. Try again.").waitFor();
+        assert.equal(await undo.evaluate((node) => node === document.activeElement), true);
+        assert.equal(state.restores, 0);
+        await page.keyboard.press("Enter");
+        const restored = visibleText("Added back to Saved.");
+        await restored.waitFor();
+        assert.equal(await restored.evaluate((node) => node === document.activeElement), true);
         await first.waitFor();
         await second.waitFor();
         await undo.waitFor({ state: "hidden" });
@@ -3021,6 +3028,9 @@ test(followingRecoverySmoke
       assert.deepEqual(failures, []);
       return;
     }
+    await page.getByRole("tab", { name: /Feed$/ }).click();
+    await page.waitForURL(`${origin}/`);
+    await page.getByLabel("For You feed", { exact: true }).waitFor();
     await visibleText(fixtureTitle).waitFor();
     assert.equal(await visibleText("Staging test build").count(), mockStagingHost ? 1 : 0,
       "show the Staging label only on the designated backend");

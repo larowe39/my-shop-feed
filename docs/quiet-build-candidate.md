@@ -184,6 +184,14 @@ Tab reaches the inline options; Escape and canceling a report return focus
 to the same listing’s More options button. The isolated `feedOptions` suite
 verifies focus, guest access, and that opening or canceling sends nothing.
 
+## Saved keyboard removal and Undo
+
+On web, successfully removing a saved item moves focus to Undo if the
+viewer is still focused on that action. Successful Undo moves focus to
+its confirmation. Failed actions remain retryable without removing the
+control or saving again. Run `node scripts/pilot-regressions.mjs --suite
+savedActions` against mocks.
+
 ## Profile controls on small screens
 
 Profile actions wrap instead of squeezing labels at narrow widths. Edit
