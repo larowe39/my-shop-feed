@@ -14,6 +14,7 @@ export function useBrowseCatalogRetry({
   fallback?: RefObject<unknown>;
 }) {
   const [retrying, setRetrying] = useState(false);
+  const inFlight = useRef(false);
   const originRef = useRef<{ button: HTMLElement; scope: string } | null>(null);
   useLayoutEffect(() => {
     const origin = originRef.current;
@@ -35,7 +36,8 @@ export function useBrowseCatalogRetry({
   }, [failed, fallback, loading, primary, retrying, scope]);
 
   const retry = async (event: RetryPress) => {
-    if (retrying || loading) return;
+    if (inFlight.current || loading) return;
+    inFlight.current = true;
     const target = event.target;
     const button = Platform.OS === "web" && target instanceof HTMLElement
       ? target.closest<HTMLElement>('[role="button"]') : null;
@@ -44,6 +46,7 @@ export function useBrowseCatalogRetry({
     try {
       await refresh();
     } finally {
+      inFlight.current = false;
       setRetrying(false);
     }
   };

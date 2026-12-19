@@ -3035,11 +3035,36 @@ test(discoveryRankingSmoke
 
       const catalogReads = state.catalogReads;
       const earlierFollowReads = state.followReads;
+      const retry = page.getByRole("button", { name: "Retry Following", exact: true });
+      const followRead = (url) => url.origin === origin && url.pathname === "/rest/v1/user_follows";
+      let releaseFollowRead;
+      const followGate = new Promise((resolve) => { releaseFollowRead = resolve; });
+      let retryRequests = 0;
+      const gateFollowRead = async (route) => {
+        retryRequests++;
+        await followGate;
+        await route.fallback();
+      };
+      await page.route(followRead, gateFollowRead);
+      try {
+        await retry.focus();
+        await retry.evaluate((button) => { button.click(); button.click(); });
+        await visibleText("Checking followed sellers…").waitFor();
+        assert.equal(await retry.getAttribute("aria-busy"), "true");
+        assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
+      } finally {
+        releaseFollowRead();
+        await page.unroute(followRead, gateFollowRead);
+      }
+      await failed.waitFor();
+      assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
+      assert.equal(retryRequests, 1, "two rapid presses make one read");
       state.failFollowReads = false;
-      await page.getByRole("button", { name: "Retry Following", exact: true }).click();
+      await retry.press("Enter");
       await card.waitFor();
       assert.equal(await other.count(), 0, "Following must not insert a recommendation from another seller");
-      assert.ok(state.followReads > earlierFollowReads);
+      assert.equal(await following.evaluate((control) => control === document.activeElement), true);
+      assert.equal(state.followReads, earlierFollowReads + 2);
       assert.equal(state.catalogReads, catalogReads, "Following retry should refresh follows only");
       await card.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).click();
       await page.waitForURL(origin + "/" + productId);

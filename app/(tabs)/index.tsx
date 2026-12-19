@@ -24,6 +24,7 @@ import {
 } from "react-native";
 import { ProductFeedCard } from "../../components/ProductFeedCard";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
+import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
 import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
 import { useAuth } from "../../hooks/AuthContext";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
@@ -73,6 +74,13 @@ export default function FeedScreen() {
   const rememberListingFocus = useListingReturnFocus(`${userId ?? "guest"}:${activeFeedMode}`);
   const forYouTab = useRef<React.ComponentRef<typeof Pressable>>(null);
   const followingTab = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const followingRetry = useBrowseCatalogRetry({
+    loading: followsStatus === "loading",
+    failed: followsStatus !== "ready",
+    refresh: refreshFollows,
+    scope: JSON.stringify([userId, activeFeedMode]),
+    primary: followingTab,
+  });
   const feedTabId = (mode: FeedMode) => `${feedControlsId}-feed-tab-${mode}`;
   const feedPanelId = `${feedControlsId}-feed-panel`;
   const webFeedTab = (mode: FeedMode) => Platform.OS === "web" ? {
@@ -310,7 +318,7 @@ export default function FeedScreen() {
         );
       }
 
-      if (followsStatus === "loading") {
+      if (followsStatus === "loading" && !followingRetry.retrying) {
         return (
           <View style={styles.emptyContainer}>
             <ActivityIndicator size="small" color="#18181b" />
@@ -319,13 +327,23 @@ export default function FeedScreen() {
         );
       }
 
-      if (followsStatus === "error") {
+      if (followsStatus === "error" || followingRetry.retrying) {
         return (
           <View style={styles.emptyContainer}>
-            <Text accessibilityRole="alert" style={styles.emptyTitle}>Couldn’t load followed sellers</Text>
+            {followingRetry.retrying
+              ? <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptyTitle}>Checking followed sellers…</Text>
+              : <Text accessibilityRole="alert" style={styles.emptyTitle}>Couldn’t load followed sellers</Text>}
             <Text style={styles.emptyDescription}>Try again to see posts from the sellers you follow.</Text>
-            <Pressable style={styles.emptyActionButton} accessibilityRole="button" onPress={refreshFollows}>
-              <Text style={styles.emptyActionText}>Retry Following</Text>
+            <Pressable
+              style={styles.emptyActionButton}
+              accessibilityRole="button"
+              accessibilityLabel="Retry Following"
+              accessibilityState={{ busy: followingRetry.retrying, disabled: followingRetry.retrying }}
+              aria-busy={followingRetry.retrying}
+              disabled={Platform.OS !== "web" && followingRetry.retrying}
+              onPress={(event) => void followingRetry.retry(event)}
+            >
+              <Text style={styles.emptyActionText}>{followingRetry.retrying ? "Retrying…" : "Retry Following"}</Text>
             </Pressable>
             {renderFollowingFallback()}
           </View>
@@ -517,7 +535,7 @@ export default function FeedScreen() {
               colors={["#18181b"]}
             />
           }
-          ListEmptyComponent={blocksStatus === "loading" || blocksStatus === "error" ? undefined : renderEmptyState}
+          ListEmptyComponent={blocksStatus === "loading" || blocksStatus === "error" ? undefined : renderEmptyState()}
         />
       </View>
     </SafeAreaView>
