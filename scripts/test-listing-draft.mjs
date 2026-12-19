@@ -75,7 +75,10 @@ test("listing edits send only changed normalized fields", () => {
     price: "19.99", url: "https://fixture-store.example.invalid/product" };
   assert.deepEqual(prepareListingEdit(starting, { ...starting, title: " New Item " }).patch, { title: "New Item" });
   assert.deepEqual(prepareListingEdit(starting, { ...starting, price: " ", url: "" }).patch, { price: null, url: null });
-  assert.deepEqual(prepareListingEdit(starting, { ...starting, brand: " Maker ", category: " Fashion " }).patch, {});
+  assert.deepEqual(prepareListingEdit(starting, { ...starting,
+    title: " Original Item ", brand: " Maker ", category: " Fashion ", price: "$19.99",
+    url: "fixture-store.example.invalid/product",
+  }).patch, {});
   assert.equal(prepareListingEdit(starting, { ...starting, price: "-1" }).patch, null);
 });
 

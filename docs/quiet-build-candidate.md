@@ -794,3 +794,20 @@ Run the eight checks together with
 to list the cases. These checks use an isolated fixture, not Staging. On
 an explicitly approved iPhone pilot, use the separate
 [device checklist](./iphone-buyer-acceptance.md).
+
+## Listing validation and draft decisions
+
+On web, Publish and Save move keyboard focus to the first field that
+needs correction and keep its error associated with the control. In the
+local discard confirmation after an unconfirmed publish, focus starts on
+Keep this draft; cancel returns to the opener, and explicit discard
+returns to Photo Library for a fresh draft. No confirmation action
+retries an upload or deletes a published listing.
+
+The editor uses the same normalization for Save and its unsaved-changes
+warning. Equivalent price, URL, and whitespace changes do not send a
+write or trigger that warning; invalid and genuinely changed edits still do.
+
+Run `node scripts/pilot-regressions.mjs --group sellerStudio` to rehearse
+the seller workflows against local fixtures. This does not demonstrate
+native keyboard behavior or confirm a write in hosted Staging.

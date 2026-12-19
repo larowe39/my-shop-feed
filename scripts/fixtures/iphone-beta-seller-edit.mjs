@@ -140,6 +140,15 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
       return event.defaultPrevented;
     });
     assert.equal(await refreshWouldWarn(), false, "clean editors leave without a browser warning");
+    await fields.title.fill("  " + original.title + " ");
+    await fields.price.fill("$" + original.price);
+    await fields.category.fill(original.category.toUpperCase());
+    await fields.url.fill(original.url.replace(/^https:\/\//, ""));
+    assert.equal(await refreshWouldWarn(), false, "equivalent listing values need no discard warning");
+    await save.click();
+    await visible("No changes to save.").waitFor();
+    await assertValues(original);
+    assert.deepEqual(counts, { attempts: 0, writes: 0 });
     const back = page.getByRole("button", { name: "← Back", exact: true });
     await fields.title.fill("Unsaved change for the Back check");
     assert.equal(await refreshWouldWarn(), true, "a dirty draft requests the browser warning");
@@ -169,6 +178,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await assertValues(original);
     assert.equal(await refreshWouldWarn(), false, "leaving the old editor removes the browser warning");
     await fields.price.fill("-9");
+    assert.equal(await refreshWouldWarn(), true, "an invalid edit still needs a discard warning");
     await fields.url.fill("https://name@fixture-store.example.invalid/item");
     await save.click();
     await visible("Enter a price like 29.99, or leave it blank.").waitFor();

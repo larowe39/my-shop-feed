@@ -51,7 +51,12 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     url: product.url ?? "",
   };
   const draft = { ...current, ...edits };
-  const hasDraft = fields.some(({ name }) => draft[name] !== current[name]);
+  // Leaving and saving use the same normalization. Formatting-only
+  // edits do not change the listing, but invalid edits are still drafts.
+  const checkedDraft = fields.some(({ name }) => draft[name] !== current[name])
+    ? prepareListingEdit(current, draft) : null;
+  const hasDraft = checkedDraft !== null &&
+    (checkedDraft.patch === null || Object.keys(checkedDraft.patch).length > 0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const fieldErrors = useListingFieldErrors(errors);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -74,7 +79,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
 
   const handleSave = async () => {
     if (savingRef.current || refreshingRef.current || photoSaving || conflictSnapshot || listingCheck !== "verified") return;
-    const checked = prepareListingEdit(current, draft);
+    const checked = checkedDraft ?? { errors: {}, patch: {} };
     setErrors(checked.errors);
     setSaveError(null);
     setSaveNotice(null);
@@ -83,6 +88,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
       return;
     }
     if (!Object.keys(checked.patch).length) {
+      setEdits({});
       setSaveNotice("No changes to save.");
       return;
     }
