@@ -171,3 +171,11 @@ The Feed’s More options button opens the listing details and lets signed-in
 buyers report another seller’s listing without leaving the Feed. This uses
 the same draft, retry, and confirmation flow as listing details. The full
 isolated browser smoke verifies that opening and canceling it sends nothing.
+
+## Profile photo drafts
+
+Choosing an avatar previews it locally; no storage write occurs until Save
+Changes. An upload failure keeps the photo and text edits. If the upload
+succeeds but saving the profile fails, retry uses the already uploaded photo.
+The browser uses one generated PNG fixture; the iPhone photo picker still
+needs a physical device check.

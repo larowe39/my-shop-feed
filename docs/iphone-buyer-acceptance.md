@@ -53,3 +53,9 @@ turn off Wi-Fi/data before tapping Like or Save. The control should restore
 its prior state and show retry text if the request fails. Reconnect before
 retrying, and verify the final state rather than relying on the button’s
 first animation. This is optional; do not change any hosted settings.
+
+For a disposable seller profile, select a synthetic avatar from Photos.
+Back out without saving and reopen Edit Profile; the old avatar should
+still be there. Then select the synthetic image again, choose Save Changes,
+and reopen the profile to verify the saved avatar. Note the input image
+format. This is separate from listing-photo and HEIC verification.

@@ -13,6 +13,7 @@ import { exerciseSellerListing } from "./fixtures/iphone-beta-seller-listing.mjs
 import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
   fixtureReportDetails,
+  fixtureAvatarPng,
   fixtureTitle,
   literalBrandFixtures,
   otherFixtureTitle,
@@ -1348,12 +1349,23 @@ test(savedActionsSmoke
     await editableName.waitFor();
     assert.equal(await editableBio.inputValue(), "Fixture Bio");
     assert.equal(await editableName.inputValue(), "Fixture Tester");
+    const chooseAvatar = async () => {
+      const [chooser] = await Promise.all([
+        page.waitForEvent("filechooser"), page.getByRole("button", { name: "Change Photo", exact: true }).click(),
+      ]);
+      await chooser.setFiles({ name: "avatar.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+      await visibleText("Photo selected. It uploads when you save.").waitFor();
+    };
     await editableName.fill("Unsaved profile draft");
+    await chooseAvatar();
+    assert.equal(state.avatarAttempts, 0, "selecting or previewing a photo cannot upload it");
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await page.waitForURL(`${origin}/profile`);
     await visibleText("Edit Profile").click();
     await editableName.waitFor();
     assert.equal(await editableName.inputValue(), "Fixture Tester", "reopening restores only the saved profile");
+    assert.equal(state.avatarAttempts, 0);
+    assert.equal(await visibleText("Photo selected. It uploads when you save.").count(), 0);
 
     await editableName.fill("   ");
     await profileSave.click();
@@ -1367,6 +1379,17 @@ test(savedActionsSmoke
     assert.equal(state.profileSaveAttempts, 0, "invalid avatar input must not send a profile write");
     await avatarField.fill("");
     await editableBio.fill("  Updated fixture bio  ");
+    await chooseAvatar();
+    const waitForAvatarUpload = () => page.waitForResponse((response) =>
+      new URL(response.url()).origin === origin &&
+      /^\/storage\/v1\/object\/product-images\/[^/]+\/avatar-/.test(new URL(response.url()).pathname) &&
+      response.request().method() === "POST");
+    const [avatarRejected] = await Promise.all([waitForAvatarUpload(), profileSave.click()]);
+    assert.equal(avatarRejected.status(), 503);
+    await visibleText("Couldn’t upload the photo. Your edits are still here. Try again.").waitFor();
+    assert.equal(state.avatarAttempts, 1);
+    assert.equal(state.profileSaveAttempts, 0);
+
     const waitForProfileWrite = () => page.waitForResponse((response) =>
       new URL(response.url()).origin === origin &&
       new URL(response.url()).pathname === "/rest/v1/user_profiles" &&
@@ -1379,6 +1402,7 @@ test(savedActionsSmoke
     await visibleText("Couldn’t save your profile. Your edits are still here. Try again.").waitFor();
     assert.equal(state.profileSaveAttempts, 1);
     assert.equal(state.profileWrites, 0);
+    assert.equal(state.avatarAttempts, 2);
     assert.equal(await editableBio.inputValue(), "  Updated fixture bio  ");
 
     const [profileSaved] = await Promise.all([waitForProfileWrite(), profileSave.click()]);
@@ -1386,11 +1410,13 @@ test(savedActionsSmoke
     await visibleText("Profile saved.").waitFor();
     assert.equal(state.profileSaveAttempts, 2);
     assert.equal(state.profileWrites, 1);
+    assert.equal(state.avatarAttempts, 2, "retry after profile rejection must reuse the same stored photo");
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await page.waitForURL(`${origin}/profile`);
     await visibleText("Edit Profile").click();
     await editableBio.waitFor();
     assert.equal(await editableBio.inputValue(), "Updated fixture bio", "reopening reads the stored, trimmed bio");
+    assert.equal(await avatarField.inputValue(), origin + state.storedAvatarPath);
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await savedProduct.click();
     await page.getByRole("button", { name: `Open related listing: ${otherFixtureTitle}`, exact: true }).click();

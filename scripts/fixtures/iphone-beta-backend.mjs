@@ -4,6 +4,9 @@ export const testerEmail = "tester@example.invalid";
 export const testerPassword = "offline-fixture-only";
 export const fixtureTitle = "Fixture Trail Pack";
 export const fixtureReportDetails = "The listing has repeated text.";
+export const fixtureAvatarPng = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOQT1sAAAHNASZwADQdAAAAAElFTkSuQmCC", "base64",
+);
 const userId = "00000000-0000-4000-8000-000000000001";
 export const productId = "00000000-0000-4000-8000-000000000002";
 export const sellerId = "00000000-0000-4000-8000-000000000003";
@@ -51,7 +54,8 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
     failNextSave: false, likeAttempts: 0, likeWrites: 0, liked: false,
     reportAttempts: 0, reportWrites: 0, reportEvents: 0, failNextReport: false,
-    profileBio: "Fixture Bio", failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
+    profileBio: "Fixture Bio", profileAvatarUrl: null, storedAvatarPath: null, avatarAttempts: 0,
+    failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
     failCatalog: false, catalogReads: 0,
     followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false,
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
@@ -68,6 +72,31 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   async function handle(request, response, url) {
     const method = request.method;
     const key = `${method} ${url.pathname}`;
+    const avatarPrefix = `/storage/v1/object/product-images/${userId}/avatar-`;
+    const publicAvatarPrefix = `/storage/v1/object/public/product-images/${userId}/avatar-`;
+    if (method === "POST" && url.pathname.startsWith(avatarPrefix)) {
+      expectSignedIn(request);
+      assert.match(url.pathname.slice(avatarPrefix.length), /^[0-9]+-[a-f0-9]+\.png$/);
+      assert.equal(request.headers["content-type"], "image/png");
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      assert.deepEqual(Buffer.concat(chunks), fixtureAvatarPng);
+      state.avatarAttempts++;
+      if (state.avatarAttempts === 1) {
+        sendJson(response, 503, { statusCode: "503", message: "Fixture upload unavailable" });
+      } else {
+        assert.equal(state.storedAvatarPath, null, "saved draft should reuse its uploaded photo on retry");
+        state.storedAvatarPath = url.pathname.replace("/object/", "/object/public/");
+        sendJson(response, 200, { Key: url.pathname.split("/object/")[1] });
+      }
+      return true;
+    }
+    if (method === "GET" && url.pathname.startsWith(publicAvatarPrefix)) {
+      assert.equal(url.pathname, state.storedAvatarPath);
+      response.writeHead(200, { "Content-Type": "image/png" });
+      response.end(fixtureAvatarPng);
+      return true;
+    }
     switch (key) {
       case "POST /auth/v1/token": {
         assert.equal(url.searchParams.get("grant_type"), "password");
@@ -211,14 +240,14 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         const profile = {
           user_id: userId,
           display_name: "Fixture Tester",
-          avatar_url: null,
+          avatar_url: state.profileAvatarUrl,
           bio: state.profileBio,
           taste_onboarding_version: guestOnboarding ? 1 : null,
         };
         const profiles = [
           profile,
-          { ...profile, user_id: sellerId, display_name: sellerName, bio: null },
-          { ...profile, user_id: otherSellerId, display_name: "Fixture Supply", bio: null },
+          { ...profile, user_id: sellerId, display_name: sellerName, bio: null, avatar_url: null },
+          { ...profile, user_id: otherSellerId, display_name: "Fixture Supply", bio: null, avatar_url: null },
         ];
         if (sellerAccent) profiles.push(cafeSeller, cafeImports);
         const search = url.searchParams.get("or");
@@ -393,7 +422,8 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           const { updated_at, ...row } = payload;
           assert.ok(Number.isFinite(Date.parse(updated_at)));
           assert.deepEqual(row, {
-            user_id: userId, display_name: "Fixture Tester", bio: "Updated fixture bio", avatar_url: null,
+            user_id: userId, display_name: "Fixture Tester", bio: "Updated fixture bio",
+            avatar_url: url.origin + state.storedAvatarPath,
           });
           state.profileSaveAttempts++;
           if (state.profileSaveAttempts === 1) {
@@ -401,6 +431,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             return true;
           }
           state.profileBio = row.bio;
+          state.profileAvatarUrl = row.avatar_url;
           state.profileWrites++;
         }
         response.writeHead(201).end();

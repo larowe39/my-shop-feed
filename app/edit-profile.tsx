@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import type { User } from "@supabase/supabase-js";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,28 +22,7 @@ import {
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
 import { supabase } from "../lib/supabase";
-
-function getExt(uri: string) {
-  const clean = uri.split("?")[0];
-  const parts = clean.split(".");
-  const ext = parts.length > 1 ? parts[parts.length - 1].toLowerCase() : "jpg";
-  if (ext === "jpeg") return "jpg";
-  return ext;
-}
-
-function getContentType(ext: string) {
-  switch (ext) {
-    case "png":
-      return "image/png";
-    case "webp":
-      return "image/webp";
-    case "heic":
-      return "image/heic";
-    case "jpg":
-    default:
-      return "image/jpeg";
-  }
-}
+import { getListingPhotoFormat } from "../lib/listingDraft";
 
 function makeFileName(ext: string) {
   return `avatar-${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`;
@@ -85,10 +64,19 @@ function OwnedProfileEditor({ user }: { user: User }) {
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const initialAvatar = useRef("");
+  const [avatarDraft, setAvatarDraft] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const storedDraft = useRef<{ photo: ImagePicker.ImagePickerAsset; url: string } | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerLock = useRef(false);
+  const editorActive = useRef(false);
+  useLayoutEffect(() => {
+    editorActive.current = true;
+    return () => { editorActive.current = false; };
+  }, []);
   const [loadStatus, setLoadStatus] = useState<"loading" | "error" | "ready">("loading");
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "bad-avatar" | "error" | "saved" | null>(null);
+  const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "bad-avatar" | "bad-photo" | "upload-error" | "error" | "saved" | null>(null);
   const saveLock = useRef(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
@@ -124,68 +112,69 @@ function OwnedProfileEditor({ user }: { user: User }) {
   };
 
   const handlePickImage = async () => {
+    if (saveLock.current || pickerLock.current) return;
+    pickerLock.current = true;
     try {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) {
-        Alert.alert(
-          "Permission needed",
-          "Please allow photo library access to change your avatar."
-        );
-        return;
+      if (Platform.OS !== "web") {
+        setPickerOpen(true);
+        const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!editorActive.current) return;
+        if (!permission.granted) {
+          Alert.alert("Permission needed", "Please allow photo library access to change your avatar.");
+          return;
+        }
       }
 
-      const result = await ImagePicker.launchImageLibraryAsync({
+      // Browsers require the chooser to open directly in the tap handler,
+      // before waiting on a permission promise or disabling the control.
+      const picker = ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
         quality: 0.85,
         allowsEditing: true,
         aspect: [1, 1],
       });
-
-      if (result.canceled || !result.assets[0]?.uri) return;
-
-      const localUri = result.assets[0].uri;
-      setUploadingImage(true);
-
-      const ext = getExt(localUri);
-      const fileName = makeFileName(ext);
-      const path = `${user.id}/${fileName}`;
-
-      const fileRes = await fetch(localUri);
-      const arrayBuffer = await fileRes.arrayBuffer();
-      const fileData = new Uint8Array(arrayBuffer);
-      const contentType = getContentType(ext);
-
-      const { error: upErr } = await supabase.storage
-        .from("product-images")
-        .upload(path, fileData, {
-          contentType,
-          cacheControl: "3600",
-          upsert: true,
-        });
-
-      if (upErr) throw upErr;
-
-      const { data } = supabase.storage
-        .from("product-images")
-        .getPublicUrl(path);
-
-      if (data?.publicUrl) {
-        setAvatarUrl(data.publicUrl);
-        setSaveFeedback(null);
+      if (Platform.OS === "web") setPickerOpen(true);
+      const result = await picker;
+      if (!editorActive.current || result.canceled || !result.assets[0]?.uri) return;
+      const selected = result.assets[0];
+      if (!getListingPhotoFormat(selected)) {
+        setSaveFeedback("bad-photo");
+        return;
       }
-    } catch (e: any) {
-      console.log("Avatar upload error:", e);
-      Alert.alert(
-        "Upload failed",
-        e?.message ?? "Could not upload image. You can enter an image URL instead."
-      );
+      storedDraft.current = null;
+      setAvatarDraft(selected);
+      setSaveFeedback(null);
+    } catch {
+      if (editorActive.current) setSaveFeedback("bad-photo");
     } finally {
-      setUploadingImage(false);
+      pickerLock.current = false;
+      if (editorActive.current) setPickerOpen(false);
     }
   };
 
+  const uploadAvatarDraft = async (selected: ImagePicker.ImagePickerAsset) => {
+    const cached = storedDraft.current;
+    if (cached?.photo === selected) return cached.url;
+
+    const response = await fetch(selected.uri);
+    if (!response.ok) throw new Error("Could not read the selected photo");
+    const format = getListingPhotoFormat(selected, response.headers.get("content-type"));
+    if (!format) throw new Error("Unsupported avatar format");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.length === 0 || !editorActive.current) throw new Error("No photo to upload");
+
+    const path = `${userId}/${makeFileName(format.extension)}`;
+    const bucket = supabase.storage.from("product-images");
+    const { error } = await bucket.upload(path, bytes, { contentType: format.contentType, cacheControl: "3600" });
+    if (error || !editorActive.current) throw new Error("Could not finish the upload");
+    const url = avatarImageUrl(bucket.getPublicUrl(path).data.publicUrl);
+    if (!url) throw new Error("Could not confirm the photo address");
+    storedDraft.current = { photo: selected, url };
+    return url;
+  };
+
   const handleSave = async () => {
-    if (loadStatus !== "ready" || uploadingImage || saveLock.current) return;
+    if (loadStatus !== "ready" || pickerLock.current || saveLock.current) return;
     const trimmedName = displayName.trim();
     if (!trimmedName) {
       setSaveFeedback("missing-name");
@@ -194,7 +183,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
 
     const changedAvatar = avatarUrl.trim() !== initialAvatar.current.trim();
     const checkedAvatar = avatarImageUrl(avatarUrl);
-    if (changedAvatar && avatarUrl.trim() && !checkedAvatar) {
+    if (!avatarDraft && changedAvatar && avatarUrl.trim() && !checkedAvatar) {
       setSaveFeedback("bad-avatar");
       return;
     }
@@ -202,26 +191,39 @@ function OwnedProfileEditor({ user }: { user: User }) {
     saveLock.current = true;
     setSaving(true);
     setSaveFeedback(null);
+    let awaitingAvatar = Boolean(avatarDraft);
     try {
+      setUploadingImage(awaitingAvatar && storedDraft.current?.photo !== avatarDraft);
+      const nextAvatar = avatarDraft ? await uploadAvatarDraft(avatarDraft)
+        : changedAvatar ? checkedAvatar : initialAvatar.current || null;
+      if (!editorActive.current) return;
+      awaitingAvatar = false;
+      setUploadingImage(false);
       const { error } = await supabase.from("user_profiles").upsert({
         user_id: userId,
         display_name: trimmedName,
         bio: bio.trim() || null,
-        avatar_url: changedAvatar ? checkedAvatar : initialAvatar.current || null,
+        avatar_url: nextAvatar,
         updated_at: new Date().toISOString(),
       }, { onConflict: "user_id" });
 
       if (error) throw error;
-      initialAvatar.current = changedAvatar ? checkedAvatar ?? "" : initialAvatar.current;
+      if (!editorActive.current) return;
+      initialAvatar.current = nextAvatar ?? "";
       setAvatarUrl(initialAvatar.current);
+      setAvatarDraft(null);
+      storedDraft.current = null;
       setSaveFeedback("saved");
       // A follow-up feed refresh cannot turn a confirmed write into a failure.
       void refresh().catch(() => {});
     } catch {
-      setSaveFeedback("error");
+      if (editorActive.current) setSaveFeedback(awaitingAvatar ? "upload-error" : "error");
     } finally {
       saveLock.current = false;
-      setSaving(false);
+      if (editorActive.current) {
+        setUploadingImage(false);
+        setSaving(false);
+      }
     }
   };
 
@@ -243,8 +245,8 @@ function OwnedProfileEditor({ user }: { user: User }) {
       </SafeAreaView>
     );
   }
-  const busy = saving || uploadingImage;
-  const previewAvatarUri = avatarImageUrl(avatarUrl);
+  const busy = saving || pickerOpen;
+  const previewAvatarUri = avatarDraft?.uri ?? avatarImageUrl(avatarUrl);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -288,15 +290,30 @@ function OwnedProfileEditor({ user }: { user: User }) {
             <Pressable
               style={styles.changePhotoBtn}
               accessibilityRole="button"
-              accessibilityState={{ disabled: busy }}
+              accessibilityLabel="Change Photo"
+              accessibilityState={{ disabled: busy, busy: pickerOpen }}
               onPress={handlePickImage}
               disabled={busy}
             >
               <Ionicons name="camera-outline" size={18} color="#111" />
               <Text style={styles.changePhotoText}>
-                {uploadingImage ? "Uploading…" : "Change Photo"}
+                {pickerOpen ? "Choosing photo…" : "Change Photo"}
               </Text>
             </Pressable>
+            {avatarDraft && (
+              <>
+                <Text accessibilityLiveRegion="polite" style={styles.fieldHint}>
+                  Photo selected. It uploads when you save.
+                </Text>
+                <Pressable accessibilityRole="button" disabled={busy} style={styles.changePhotoBtn} onPress={() => {
+                  storedDraft.current = null;
+                  setAvatarDraft(null);
+                  setSaveFeedback(null);
+                }}>
+                  <Text style={styles.changePhotoText}>Remove selected photo</Text>
+                </Pressable>
+              </>
+            )}
           </View>
 
           {/* Form Fields */}
@@ -334,7 +351,12 @@ function OwnedProfileEditor({ user }: { user: User }) {
               style={styles.input}
               value={avatarUrl}
               editable={!saving}
-              onChangeText={(value) => { setAvatarUrl(value); setSaveFeedback(null); }}
+              onChangeText={(value) => {
+                storedDraft.current = null;
+                setAvatarDraft(null);
+                setAvatarUrl(value);
+                setSaveFeedback(null);
+              }}
               placeholder="https://..."
               placeholderTextColor="#999"
               autoCapitalize="none"
@@ -354,6 +376,8 @@ function OwnedProfileEditor({ user }: { user: User }) {
               {saveFeedback === "saved" ? "Profile saved."
                 : saveFeedback === "missing-name" ? "Enter a display name before saving."
                 : saveFeedback === "bad-avatar" ? "Enter a full HTTP or HTTPS image URL, or leave it blank."
+                : saveFeedback === "bad-photo" ? "Choose a supported photo from your library."
+                : saveFeedback === "upload-error" ? "Couldn’t upload the photo. Your edits are still here. Try again."
                 : "Couldn’t save your profile. Your edits are still here. Try again."}
             </Text>
           )}
