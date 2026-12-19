@@ -106,10 +106,11 @@ function SignedInUpload() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [catalogConfirmation, setCatalogConfirmation] = useState<string | null>(null);
-  useWebDraftUnloadWarning(Boolean(
+  const hasListingDraft = Boolean(
     photo || title.trim() || brand.trim() !== DEFAULT_BRAND || selectedCategory !== DEFAULT_CATEGORY ||
-    customCategory.trim() || price.trim() || url.trim() || submitting || needsPublishReview
-  ));
+    customCategory.trim() || price.trim() || url.trim()
+  );
+  useWebDraftUnloadWarning(hasListingDraft || submitting || needsPublishReview);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const fields = useListingFieldErrors(formErrors);
   const reviewButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
@@ -863,29 +864,33 @@ function SignedInUpload() {
           {submitError ? (
             <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
           ) : null}
-          {needsPublishReview && ownerId && (
+          {!submitting && (hasListingDraft || needsPublishReview || confirmDraftDiscard) && (
             <View style={styles.reviewBox}>
-              <TouchableOpacity ref={reviewButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
-                router.push(`/seller/${encodeURIComponent(ownerId)}`);
-              }}>
-                <Text style={styles.reviewLink}>Check my listings</Text>
-              </TouchableOpacity>
-              <Text style={styles.reviewHint}>
-                If the listing is there, don’t publish it again. If it’s missing, the first attempt still might go through.
-              </Text>
-              <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
-                uncertainOwnerRef.current = null;
-                setUncertainOwner(null);
-                setSubmitError(null);
-                setConfirmDraftDiscard(false);
-              }}>
-                <Text style={styles.reviewLink}>Allow another publish attempt</Text>
-              </TouchableOpacity>
+              {needsPublishReview && ownerId && (<>
+                <TouchableOpacity ref={reviewButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
+                  router.push(`/seller/${encodeURIComponent(ownerId)}`);
+                }}>
+                  <Text style={styles.reviewLink}>Check my listings</Text>
+                </TouchableOpacity>
+                <Text style={styles.reviewHint}>
+                  If the listing is there, don’t publish it again. If it’s missing, the first attempt still might go through.
+                </Text>
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
+                  uncertainOwnerRef.current = null;
+                  setUncertainOwner(null);
+                  setSubmitError(null);
+                  setConfirmDraftDiscard(false);
+                }}>
+                  <Text style={styles.reviewLink}>Allow another publish attempt</Text>
+                </TouchableOpacity>
+              </>)}
               {confirmDraftDiscard ? (
-                <View style={styles.discardReview}>
+                <View style={needsPublishReview ? styles.discardReview : styles.discardConfirmation}>
                   <Text accessibilityRole="header" style={styles.reviewTitle}>Discard the draft on this device?</Text>
                   <Text accessibilityLiveRegion="polite" style={styles.reviewHint}>
-                    This clears the draft and selected photo. It won’t delete a listing that already published.
+                    {needsPublishReview
+                      ? "This clears the draft and selected photo. It won’t delete a listing that already published."
+                      : "This clears the text and any selected photo without publishing anything."}
                   </Text>
                   <TouchableOpacity ref={keepDraftButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
                     nextDraftFocus.current = "discard";
@@ -980,6 +985,7 @@ const styles = StyleSheet.create({
   reviewButton: { minHeight: 44, justifyContent: "center", alignSelf: "stretch", paddingVertical: 6 },
   reviewLink: { color: "#0b4ea2", fontWeight: "700" },
   reviewTitle: { color: "#111827", fontSize: 16, fontWeight: "700" },
+  discardConfirmation: { gap: 6 },
   discardReview: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#d1d5db", paddingTop: 10, gap: 6 },
   discardLink: { color: "#b00020", fontWeight: "700" },
   reviewHint: { color: "#4b5563", lineHeight: 20 },
