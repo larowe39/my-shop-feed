@@ -19,6 +19,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -47,6 +48,7 @@ type CompleteResult = { ok: true } | { ok: false; error: string };
 type TasteOnboardingContextType = {
   status: OnboardingStatus;
   state: TasteOnboardingStateRow | null;
+  loadUnavailable: boolean;
   // Re-read profile + onboarding state (e.g. after completion).
   refresh: () => Promise<void>;
   // Persist in-progress selections to the state row (no taste events).
@@ -68,112 +70,102 @@ const PROFILE_RETRY_DELAY_MS = 500;
 
 export function TasteOnboardingProvider({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useAuth();
-  const [profile, setProfile] = useState<{ taste_onboarding_version: number | null } | null | undefined>(undefined);
-  const [state, setState] = useState<TasteOnboardingStateRow | null | undefined>(undefined);
+  const viewerId = user?.id;
+  const [snapshot, setSnapshot] = useState<{
+    viewerId: string;
+    profile?: { taste_onboarding_version: number | null } | null;
+    state?: TasteOnboardingStateRow | null;
+    unavailable?: boolean;
+  } | null>(null);
   const loadSeqRef = useRef(0);
-  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const viewerRef = useRef(viewerId);
+  const epochRef = useRef(0);
+
+  useLayoutEffect(() => {
+    viewerRef.current = viewerId;
+    setSnapshot(null);
+    return () => {
+      viewerRef.current = undefined;
+      epochRef.current += 1;
+      loadSeqRef.current += 1;
+    };
+  }, [viewerId]);
 
   const load = useCallback(async () => {
+    if (!viewerId || viewerRef.current !== viewerId) return;
     const seq = ++loadSeqRef.current;
-    if (retryTimerRef.current) {
-      clearTimeout(retryTimerRef.current);
-      retryTimerRef.current = null;
-    }
-
-    if (!user) {
-      setProfile(undefined);
-      setState(undefined);
-      return;
-    }
+    const isCurrent = () => viewerRef.current === viewerId && seq === loadSeqRef.current;
+    setSnapshot((current) => current?.unavailable ? null : current);
 
     const fetchOnce = async () => {
       const [profileResult, stateResult] = await Promise.all([
         supabase
           .from("user_profiles")
           .select("taste_onboarding_version")
-          .eq("user_id", user.id)
+          .eq("user_id", viewerId)
           .maybeSingle(),
         supabase
           .from("user_taste_onboarding")
           .select(
             "user_id, version, status, selected_categories, selected_product_ids, started_at, completed_at"
           )
-          .eq("user_id", user.id)
+          .eq("user_id", viewerId)
           .maybeSingle(),
       ]);
       return { profileResult, stateResult };
     };
 
-    let attempts = 0;
     let profileRow: { taste_onboarding_version: number | null } | null = null;
     let stateRow: TasteOnboardingStateRow | null = null;
+    try {
+      for (let attempt = 0; attempt < PROFILE_RETRY_LIMIT; attempt++) {
+        const { profileResult, stateResult } = await fetchOnce();
+        if (!isCurrent()) return;
+        if (profileResult.error || stateResult.error) throw new Error("Setup state unavailable");
 
-    for (;;) {
-      attempts += 1;
-      const { profileResult, stateResult } = await fetchOnce();
-      if (seq !== loadSeqRef.current) return; // superseded by a newer load
-
-      stateRow = (stateResult.data as TasteOnboardingStateRow | null) ?? null;
-      if (stateResult.error && __DEV__) {
-        console.log("[onboarding] failed to load onboarding state", stateResult.error);
+        stateRow = (stateResult.data as TasteOnboardingStateRow | null) ?? null;
+        if (profileResult.data) {
+          profileRow = profileResult.data as { taste_onboarding_version: number | null };
+          break;
+        }
+        if (attempt + 1 < PROFILE_RETRY_LIMIT) {
+          await new Promise((resolve) => setTimeout(resolve, PROFILE_RETRY_DELAY_MS));
+          if (!isCurrent()) return;
+        }
       }
-
-      if (profileResult.data) {
-        profileRow = profileResult.data as { taste_onboarding_version: number | null };
-        break;
-      }
-      // Profile row not visible yet: the trigger-enrolled placeholder for a
-      // new account (or AuthContext's ensure-insert) can land asynchronously
-      // — retry briefly so a genuinely eligible new user is never bypassed
-      // by a creation race.
-      if (attempts >= PROFILE_RETRY_LIMIT) break;
-      await new Promise((resolve) => {
-        retryTimerRef.current = setTimeout(resolve, PROFILE_RETRY_DELAY_MS);
-      });
-      if (seq !== loadSeqRef.current) return;
+    } catch {
+      if (isCurrent()) setSnapshot({ viewerId, unavailable: true });
+      return;
     }
 
-    if (seq !== loadSeqRef.current) return;
-
-    // Definitively missing profile: eligibility comes from the DB marker,
-    // NOT from profile existence. A historical account without a profile
-    // resolves to marker NULL -> grandfathered. A new account's marker was
-    // already written by the auth.users trigger; if its placeholder row is
-    // somehow absent here, the account simply appears grandfathered for this
-    // load and the next load (or the completion RPC's own eligibility check)
-    // resolves it — no path ever FABRICATES eligibility from a missing row.
-    setProfile(profileRow);
-    setState(stateRow);
-  }, [user]);
+    // A successful read with no profile preserves existing historical-account
+    // behavior. An errored read above can never look like a missing marker.
+    if (isCurrent()) setSnapshot({ viewerId, profile: profileRow, state: stateRow });
+  }, [viewerId]);
 
   useEffect(() => {
-    if (authLoading) return;
-    load();
-    return () => {
-      if (retryTimerRef.current) {
-        clearTimeout(retryTimerRef.current);
-        retryTimerRef.current = null;
-      }
-    };
+    if (!authLoading) void load();
   }, [authLoading, load]);
 
+  const current = snapshot?.viewerId === viewerId ? snapshot : null;
+  const state = current?.state;
+  const loadUnavailable = Boolean(current?.unavailable);
   const status = useMemo<OnboardingStatus>(
-    () =>
-      resolveOnboardingStatus({
-        userId: user?.id ?? null,
-        profile,
-        state,
-      }),
-    [user?.id, profile, state]
+    () => resolveOnboardingStatus({
+      userId: viewerId ?? null,
+      profile: current?.profile,
+      state,
+    }),
+    [viewerId, current, state]
   );
 
   const saveProgress = useCallback(
     async (categories: string[], productIds: string[]) => {
-      if (!user) return;
+      if (!viewerId || viewerRef.current !== viewerId) return;
       if (status !== "required") return; // never demote a completed row
       const { error } = await supabase.from("user_taste_onboarding").upsert(
         {
-          user_id: user.id,
+          user_id: viewerId,
           version: ONBOARDING_VERSION,
           status: "in_progress",
           selected_categories: categories,
@@ -185,7 +177,7 @@ export function TasteOnboardingProvider({ children }: { children: React.ReactNod
         console.log("[onboarding] failed to save progress", error);
       }
     },
-    [user, status]
+    [viewerId, status]
   );
 
   const completeOnboarding = useCallback(
@@ -194,7 +186,9 @@ export function TasteOnboardingProvider({ children }: { children: React.ReactNod
       productIds: string[];
       availableProductCount: number;
     }): Promise<CompleteResult> => {
-      if (!user) return { ok: false, error: "Not signed in." };
+      if (!viewerId || viewerRef.current !== viewerId) return { ok: false, error: "Not signed in." };
+      const epoch = epochRef.current;
+      const sameSession = () => viewerRef.current === viewerId && epochRef.current === epoch;
 
       const validation = validateOnboardingCompletion({
         categoryIds: args.categories,
@@ -208,10 +202,11 @@ export function TasteOnboardingProvider({ children }: { children: React.ReactNod
       // transaction. Intentional narrow exception to the
       // lib/analytics.ts-only client insert path (see docs/taste-onboarding.md).
       const { error } = await supabase.rpc("complete_taste_onboarding", {
-        p_user_id: user.id,
+        p_user_id: viewerId,
         p_categories: validation.categories,
         p_product_ids: validation.productIds,
       });
+      if (!sameSession()) return { ok: false, error: "Sign-in changed." };
       if (error) {
         return { ok: false, error: error.message ?? "Could not finish onboarding." };
       }
@@ -219,18 +214,19 @@ export function TasteOnboardingProvider({ children }: { children: React.ReactNod
       await load();
       return { ok: true };
     },
-    [user, load]
+    [viewerId, load]
   );
 
   const value = useMemo(
     () => ({
       status,
       state: state ?? null,
+      loadUnavailable,
       refresh: load,
       saveProgress,
       completeOnboarding,
     }),
-    [status, state, load, saveProgress, completeOnboarding]
+    [status, state, loadUnavailable, load, saveProgress, completeOnboarding]
   );
 
   return (

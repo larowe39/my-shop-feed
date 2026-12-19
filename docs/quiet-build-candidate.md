@@ -204,3 +204,14 @@ PENCHANT_SMOKE_LISTING_OWNERSHIP=1 npm run beta:smoke:web
 Signing in from Upload returns to the Studio to start a fresh draft.
 The fixed return destination survives required onboarding; it cannot
 carry a draft, arbitrary URL, or automatic publish action.
+
+## Setup-status recovery
+
+A failed setup-status lookup offers Retry setup check and Sign out. A network
+failure is not treated as a missing enrollment record. Profile and progress
+state are accepted only for the current signed-in viewer; a delayed result
+from a previous session cannot decide what screen to show.
+
+```sh
+PENCHANT_SMOKE_ONBOARDING_STATE_RETRY=1 npm run beta:smoke:web
+```
