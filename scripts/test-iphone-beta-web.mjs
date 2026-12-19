@@ -567,9 +567,16 @@ test(savedActionsSmoke
       assert.deepEqual(await labels(), expected);
       await page.getByPlaceholder("Search Saved", { exact: true }).fill("Trail");
       assert.deepEqual(await labels(), expected);
-      await page.getByRole("button", { name: "Sort Saved: Price: high to low", exact: true }).click();
+      const newest = page.getByRole("button", { name: "Sort Saved: Default order", exact: true });
+      const high = page.getByRole("button", { name: "Sort Saved: Price: high to low", exact: true });
+      const low = page.getByRole("button", { name: "Sort Saved: Price: low to high", exact: true });
+      assert.equal(await newest.getAttribute("aria-pressed"), "true");
+      await high.click();
+      assert.equal(await high.getAttribute("aria-pressed"), "true");
+      assert.equal(await newest.getAttribute("aria-pressed"), "false");
       assert.deepEqual(await labels(), [...expected].reverse());
-      await page.getByRole("button", { name: "Sort Saved: Price: low to high", exact: true }).click();
+      await low.click();
+      assert.equal(await low.getAttribute("aria-pressed"), "true");
       assert.deepEqual(await labels(), expected);
       await page.reload();
       await rows.nth(1).waitFor();
@@ -735,7 +742,12 @@ test(savedActionsSmoke
       assert.deepEqual(await titles(), newest);
       assert.equal(await page.getByRole("button", { name: "Open Fixture Unknown Price", exact: true }).getAttribute("aria-describedby"),
         null, "an unpriced listing has no price description");
-      await page.getByRole("button", { name: "Sort seller listings: Price: low to high", exact: true }).click();
+      const recent = page.getByRole("button", { name: "Sort seller listings: Newest first", exact: true });
+      const low = page.getByRole("button", { name: "Sort seller listings: Price: low to high", exact: true });
+      assert.equal(await recent.getAttribute("aria-pressed"), "true");
+      await low.click();
+      assert.equal(await low.getAttribute("aria-pressed"), "true");
+      assert.equal(await recent.getAttribute("aria-pressed"), "false");
       assert.deepEqual(await titles(), ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`, "Open Fixture Unknown Price"]);
       const filter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
       await filter.fill("pack");
@@ -749,7 +761,9 @@ test(savedActionsSmoke
       await filter.waitFor();
       assert.equal(await filter.inputValue(), "pack", "Back keeps the seller's active filter");
       assert.deepEqual(await titles(), lowToHigh, "Back keeps the seller's active price order");
-      await page.getByRole("button", { name: "Sort seller listings: Price: high to low", exact: true }).click();
+      const high = page.getByRole("button", { name: "Sort seller listings: Price: high to low", exact: true });
+      await high.click();
+      assert.equal(await high.getAttribute("aria-pressed"), "true");
       assert.equal(await filter.inputValue(), "pack");
       assert.deepEqual(await titles(), newest.slice(0, 2));
       await filter.fill("");
