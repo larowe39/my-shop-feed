@@ -103,6 +103,7 @@ export function SavedCollection({
   const showControls = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready" &&
     (products.length > 0 || filtersActive);
   const hasFilters = showControls && filtersActive;
+  const savedProductLabel = products.length === 1 ? "saved product" : "saved products";
   const focusAfterClear = (controlsWillHide: boolean) => {
     if (Platform.OS !== "web") return;
     if (!controlsWillHide) savedSearch.current?.focus();
@@ -135,7 +136,8 @@ export function SavedCollection({
         {!waiting && !catalogError && !savedUnavailable && listingStatus === "ready" && (
           <Text
             accessibilityLiveRegion="polite"
-            accessibilityLabel={hasFilters ? `${matches.length} of ${products.length} saved products` : `${products.length} saved products`}
+            aria-live="polite"
+            accessibilityLabel={`${hasFilters ? `${matches.length} of ` : ""}${products.length} ${savedProductLabel}`}
             style={styles.count}
           >
             {hasFilters ? `${matches.length} of ${products.length}` : products.length}
@@ -166,7 +168,7 @@ export function SavedCollection({
             )}
           </View>
           {products.length > 1 && (
-            <ListingPriceSort label="Sort Saved" defaultLabel="Default order"
+            <ListingPriceSort label="Sort Saved" defaultLabel="Recently saved"
               order={sort === "recent" ? "default" : sort}
               onChange={(order) => setSort(order === "default" ? "recent" : order)} />
           )}

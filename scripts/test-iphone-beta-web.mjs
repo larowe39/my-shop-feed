@@ -1035,7 +1035,8 @@ test(discoveryRankingSmoke
       assert.deepEqual(await labels(), expected);
       await page.getByPlaceholder("Search Saved", { exact: true }).fill("Trail");
       assert.deepEqual(await labels(), expected);
-      const newest = page.getByRole("button", { name: "Sort Saved: Default order", exact: true });
+      const newest = page.getByRole("button", { name: "Sort Saved: Recently saved", exact: true });
+      await page.getByLabel("2 of 2 saved products", { exact: true }).waitFor();
       const high = page.getByRole("button", { name: "Sort Saved: Price: high to low", exact: true });
       const low = page.getByRole("button", { name: "Sort Saved: Price: low to high", exact: true });
       assert.equal(await newest.getAttribute("aria-pressed"), "true");
@@ -1050,7 +1051,7 @@ test(discoveryRankingSmoke
       const all = page.getByRole("button", { name: "All saved", exact: true });
       const category = page.getByRole("button", { name: "Saved category: Home", exact: true });
       const clear = page.getByRole("button", { name: "Clear saved search", exact: true });
-      for (const target of [clear, all, category]) {
+      for (const target of [clear, all, category, newest]) {
         await target.scrollIntoViewIfNeeded();
         const box = await target.boundingBox();
         assert.ok(box && box.width >= 44 && box.height >= 44, "Saved controls need full-size targets");
@@ -1062,6 +1063,8 @@ test(discoveryRankingSmoke
       assert.equal(await category.getAttribute("aria-pressed"), "true");
       assert.equal(await all.getAttribute("aria-pressed"), "false");
       assert.deepEqual(await labels(), [`Open ${otherFixtureTitle}`]);
+      const filteredCount = page.getByLabel("1 of 2 saved products", { exact: true });
+      assert.equal(await filteredCount.getAttribute("aria-live"), "polite");
       const listing = page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
       await listing.press("Enter");
       await page.waitForURL(origin + "/" + otherProductId);
@@ -4102,6 +4105,7 @@ test(discoveryRankingSmoke
         state.savedActionIds = [productId];
         await page.reload();
         await first.waitFor();
+        await page.getByLabel("1 saved product", { exact: true }).waitFor();
         await selectedCategory.press("Enter");
         await remove.press("Enter");
         await visibleText("Removed from Saved.").waitFor();
