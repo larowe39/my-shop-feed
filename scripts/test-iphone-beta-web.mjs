@@ -4019,13 +4019,42 @@ test(discoveryRankingSmoke
       await second.waitFor();
       assert.equal(await unsaved.count(), 0);
       if (savedActionsSmoke) {
+        const holdMutation = async (method, run, during) => {
+          let resolveGate;
+          const gate = new Promise((resolve) => { resolveGate = resolve; });
+          let requests = 0;
+          const savePath = (url) => url.origin === origin && url.pathname === "/rest/v1/product_saves";
+          const hold = async (route) => {
+            if (route.request().method() === method) {
+              requests++;
+              await gate;
+            }
+            await route.fallback();
+          };
+          await page.route(savePath, hold);
+          try {
+            await run();
+            await during();
+          } finally {
+            resolveGate();
+            await page.unroute(savePath, hold);
+          }
+          return () => requests;
+        };
         const remove = page.getByRole("button", { name: "Remove Café Trail Pack from Saved", exact: true });
-        await remove.press("Enter");
+        const deleteRequests = await holdMutation("DELETE", async () => {
+          await remove.focus();
+          await remove.evaluate((button) => { button.click(); button.click(); });
+        }, async () => {
+          await visibleText("Removing from Saved…").waitFor();
+          assert.equal(await visibleText("Removed from Saved.").count(), 0);
+        });
         await visibleText("Couldn’t remove that item from Saved. Try again.").waitFor();
         assert.equal(await remove.evaluate((node) => node === document.activeElement), true);
         await first.waitFor();
         await second.waitFor();
         assert.equal(state.savedDeleteAttempts, 1);
+        assert.equal(deleteRequests(), 1);
         assert.equal(state.savedDeletes, 0);
         assert.equal(state.saveWrites, 0);
         const selectedCategory = page.getByRole("button", { name: "Saved category: Accessories", exact: true });
@@ -4042,8 +4071,16 @@ test(discoveryRankingSmoke
         await undo.waitFor();
         assert.equal(await undo.evaluate((node) => node === document.activeElement), true);
         state.failNextSave = true;
-        await page.keyboard.press("Enter");
+        const restoreRequests = await holdMutation("POST", async () => {
+          await undo.evaluate((button) => { button.click(); button.click(); });
+        }, async () => {
+          await visibleText("Adding back to Saved…").waitFor();
+          assert.equal(await undo.getAttribute("aria-busy"), "true");
+          assert.equal(await undo.evaluate((node) => node === document.activeElement), true);
+          assert.equal(await visibleText("Added back to Saved.").count(), 0);
+        });
         await visibleText("Couldn’t undo the removal. Try again.").waitFor();
+        assert.equal(restoreRequests(), 1);
         assert.equal(await undo.evaluate((node) => node === document.activeElement), true);
         assert.equal(state.restores, 0);
         await page.keyboard.press("Enter");

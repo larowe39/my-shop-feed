@@ -33,7 +33,8 @@ export function SavedCollection({
   const savedHeading = useRef<React.ComponentRef<typeof Text>>(null);
   const [sort, setSort] = useState<SavedSort>("recent");
   const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean }>();
-  const [busy, setBusy] = useState(false);
+  const [pendingAction, setPendingAction] = useState<"remove" | "undo" | null>(null);
+  const busy = pendingAction !== null;
   const undoId = notice?.undoId;
   const mutation = useRef(false);
   const undoButton = useRef<React.ComponentRef<typeof Pressable>>(null);
@@ -61,7 +62,7 @@ export function SavedCollection({
   const setItemSaved = async (id: string, saved: boolean, activator: unknown) => {
     if (mutation.current) return;
     mutation.current = true;
-    setBusy(true);
+    setPendingAction(saved ? "undo" : "remove");
     const session = focusSession.current;
     const button = Platform.OS === "web" && activator instanceof HTMLElement
       ? activator.closest<HTMLElement>('[role="button"]') : null;
@@ -78,7 +79,7 @@ export function SavedCollection({
         { message: "Couldn’t remove that item from Saved. Try again.", error: true });
     } finally {
       mutation.current = false;
-      setBusy(false);
+      setPendingAction(null);
     }
   };
   const [selectedCategory, setSelectedCategory] = useState(ALL_SAVED_CATEGORIES);
@@ -170,15 +171,23 @@ export function SavedCollection({
           )}
         </>
       )}
+      {pendingAction && (
+        <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.muted}>
+          {pendingAction === "remove" ? "Removing from Saved…" : "Adding back to Saved…"}
+        </Text>
+      )}
       {!!notice && !catalogError && !savedUnavailable && !waiting && (
         <View style={styles.notice}>
           <Text ref={noticeText} {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
             accessibilityRole={notice.error ? "alert" : undefined} accessibilityLiveRegion="polite"
             style={notice.error ? styles.error : styles.muted}>{notice.message}</Text>
           {!!undoId && (
-            <Pressable ref={undoButton} accessibilityRole="button" disabled={busy}
+            <Pressable ref={undoButton} accessibilityRole="button" accessibilityLabel="Undo"
+              accessibilityState={{ busy: pendingAction === "undo", disabled: busy }}
+              aria-busy={pendingAction === "undo"}
+              disabled={Platform.OS !== "web" && busy}
               style={styles.noticeAction} onPress={(event) => void setItemSaved(undoId, true, event.target)}>
-              <Text style={styles.clearText}>Undo</Text>
+              <Text style={styles.clearText}>{pendingAction === "undo" ? "Restoring…" : "Undo"}</Text>
             </Pressable>
           )}
         </View>
