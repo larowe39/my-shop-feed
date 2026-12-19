@@ -3,7 +3,7 @@ import { avatarImageUrl } from "../lib/avatarImageUrl";
 // app/seller-follows.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -14,6 +14,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import { supabase } from "../lib/supabase";
 
 type FollowUser = {
@@ -98,6 +99,8 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
   };
 
   const currentList = activeTab === "followers" ? followers : following;
+  const rowFocusPrefix = useId();
+  const rememberRowFocus = useListingReturnFocus(JSON.stringify([sellerId, activeTab]));
   const currentTabLabel = activeTab === "followers" ? "Followers" : "Following";
   const currentError = error ?? (currentList === null ? `Couldn’t load ${currentTabLabel.toLowerCase()}.` : null);
   const back = () => {
@@ -126,6 +129,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
           style={[styles.tabButton, activeTab === "followers" && styles.tabButtonActive]}
           accessibilityRole="tab"
           accessibilityState={{ selected: activeTab === "followers" }}
+          aria-selected={activeTab === "followers"}
           onPress={() => setActiveTab("followers")}
         >
           <Text
@@ -142,6 +146,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
           style={[styles.tabButton, activeTab === "following" && styles.tabButtonActive]}
           accessibilityRole="tab"
           accessibilityState={{ selected: activeTab === "following" }}
+          aria-selected={activeTab === "following"}
           onPress={() => setActiveTab("following")}
         >
           <Text
@@ -200,6 +205,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
           }
           renderItem={({ item }) => {
             const avatarUri = avatarImageUrl(item.avatar_url);
+            const rowFocusId = `${rowFocusPrefix}-${activeTab}-${item.user_id}`;
             return (
               <Pressable
                 accessibilityRole="button"
@@ -208,7 +214,9 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
                   styles.userRow,
                   pressed && styles.userRowPressed,
                 ]}
-                onPress={() => {
+                nativeID={rowFocusId}
+                onPress={(event) => {
+                  rememberRowFocus(event.target, rowFocusId);
                   router.push(`/seller/${encodeURIComponent(item.user_id)}`);
                 }}
               >

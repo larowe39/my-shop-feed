@@ -64,6 +64,7 @@ const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP ===
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
+const sellerFollowersReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOWERS_RETURN === "1";
 const sellerScrollReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_SCROLL_RETURN === "1";
 const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY === "1";
 const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
@@ -178,6 +179,8 @@ test(followingRecoverySmoke
   ? "Saved displays products in bookmark order rather than listing order"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : sellerFollowersReturnSmoke
+  ? "Back restores the focused follower row without switching tabs"
   : sellerScrollReturnSmoke
   ? "seller Back retains the listing scroll position on a short screen"
   : sellerLoadRecoverySmoke
@@ -996,6 +999,33 @@ test(followingRecoverySmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (sellerFollowersReturnSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      state.followingSeller = true;
+      const directory = `${origin}/seller-follows?userId=${sellerId}&type=following`;
+      await page.goto(directory);
+      const following = page.getByRole("tab", { name: "Following (0)", exact: true });
+      await following.waitFor();
+      assert.equal(await following.getAttribute("aria-selected"), "true");
+      const followers = page.getByRole("tab", { name: "Followers (1)", exact: true });
+      await followers.click();
+      const row = page.getByRole("button", { name: "View Fixture Tester's profile", exact: true });
+      const id = await row.getAttribute("id");
+      assert.ok(id);
+      await row.press("Enter");
+      await page.waitForURL((url) => url.pathname.startsWith("/seller/") && url.pathname !== `/seller/${sellerId}`);
+      await page.getByRole("button", { name: "Back from seller", exact: true }).click();
+      await page.waitForURL(directory);
+      await page.waitForFunction((target) => document.activeElement?.id === target, id);
+      assert.equal(await followers.getAttribute("aria-selected"), "true");
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (sellerScrollReturnSmoke) {
       state.sellerPriceFixture = true;
       await page.setViewportSize({ width: 320, height: 500 });
