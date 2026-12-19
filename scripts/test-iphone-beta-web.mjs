@@ -1173,7 +1173,15 @@ test(discoveryRankingSmoke
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
-      await page.getByRole("tab", { name: /Profile$/ }).click();
+      const upload = page.getByRole("tab", { name: /Upload$/ });
+      const profile = page.getByRole("tab", { name: /Profile$/ });
+      const title = page.getByRole("textbox", { name: "Product title", exact: true });
+      const blocksUnload = () => page.evaluate(() =>
+        !window.dispatchEvent(new Event("beforeunload", { cancelable: true })));
+      await upload.click();
+      await title.fill("Unpublished local seller draft");
+      assert.equal(await blocksUnload(), true);
+      await profile.click();
       await visibleText(testerEmail).waitFor();
       const signOut = page.getByRole("button", { name: "Sign Out", exact: true });
       const waitForLogout = () => page.waitForResponse((response) =>
@@ -1187,12 +1195,29 @@ test(discoveryRankingSmoke
       await visibleText("Couldn’t sign out. You’re still signed in. Try again.").waitFor();
       assert.equal(await visibleText("You’re not signed in.").count(), 0);
       assert.equal(state.logoutAttempts, 1);
+      await upload.click();
+      assert.equal(await title.inputValue(), "Unpublished local seller draft");
+      assert.equal(await blocksUnload(), true, "a failed sign-out must not discard the local draft");
+      await profile.click();
+      await signOut.waitFor();
 
       const [success] = await Promise.all([waitForLogout(), signOut.click()]);
       assert.equal(success.status(), 204);
       await visibleText("You’re not signed in.").waitFor();
       assert.equal(await visibleText(testerEmail).count(), 0);
       assert.equal(state.logoutAttempts, 2);
+      await upload.click();
+      const uploadGate = visibleText("Sign in before starting a listing draft.");
+      await uploadGate.waitFor();
+      assert.equal(await title.count(), 0);
+      assert.equal(await blocksUnload(), false, "signed-out form must not inherit the previous draft");
+      await page.goto(origin + "/sign-in?upload=1");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await title.waitFor();
+      assert.equal(await title.inputValue(), "", "signing in again begins a fresh draft");
+      assert.equal(await blocksUnload(), false);
       assert.deepEqual(failures, []);
       return;
     }
