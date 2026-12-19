@@ -45,6 +45,7 @@ PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
 PENCHANT_SMOKE_BRAND_ENCODING=1 npm run beta:smoke:web
 PENCHANT_SMOKE_SEARCH_FOLLOW=1 npm run beta:smoke:web
 PENCHANT_SMOKE_PASSWORD_VISIBILITY=1 npm run beta:smoke:web
+PENCHANT_SMOKE_SIGN_IN_REQUIRED=1 npm run beta:smoke:web
 PENCHANT_SMOKE_LISTING_MOBILE=1 npm run beta:smoke:web
 PENCHANT_SMOKE_BROWSE_BACK=1 npm run beta:smoke:web
 PENCHANT_SMOKE_LISTING_RECOVERY=1 npm run beta:smoke:web

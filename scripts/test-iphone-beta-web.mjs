@@ -56,6 +56,7 @@ const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
+const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const routes = new Set(["/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
@@ -136,6 +137,8 @@ test(savedActionsSmoke
   ? "real brand links preserve accents, punctuation, and literal percent sequences"
   : searchFollowSmoke
   ? "Search exposes a failed seller follow and allows retry without leaving the results"
+  : signInRequiredSmoke
+  ? "sign-in shows required fields inline without sending incomplete credentials"
   : passwordSmoke
   ? "password reveal is deliberate and sign-in re-hides the field on retry and mode switches"
   : searchPrivacySmoke
@@ -461,6 +464,29 @@ test(savedActionsSmoke
       assert.equal(state.followAttempts, 2);
       assert.equal(state.followWrites, 1);
       assert.equal(await input.inputValue(), "Outfitters");
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (signInRequiredSmoke) {
+      await page.goto(origin + "/sign-in");
+      const signIn = page.getByRole("button", { name: "Sign in", exact: true });
+      const alert = page.getByRole("alert");
+      let requests = 0;
+      page.on("request", (request) => {
+        if (request.method() === "POST" && new URL(request.url()).pathname === "/auth/v1/token") requests++;
+      });
+      await signIn.click();
+      await alert.filter({ hasText: "Enter your email and password." }).waitFor();
+      await page.getByRole("textbox", { name: "Email", exact: true }).fill(testerEmail);
+      await signIn.click();
+      await alert.filter({ hasText: "Enter your password." }).waitFor();
+      assert.equal(requests, 0);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await signIn.click();
+      await page.waitForURL(origin + "/");
+      assert.equal(requests, 1);
+      assert.equal(state.signIns, 1);
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

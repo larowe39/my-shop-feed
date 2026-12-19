@@ -1,5 +1,5 @@
 // app/sign-in.tsx
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   AppState,
@@ -27,6 +27,7 @@ export default function SignInScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
+  const submitInFlight = useRef(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   useFocusEffect(useCallback(() => () => setShowPassword(false), []));
@@ -38,17 +39,18 @@ export default function SignInScreen() {
   }, []);
 
   const onSubmit = async () => {
-    if (busy) return;
+    if (submitInFlight.current) return;
     setShowPassword(false);
+    const e = email.trim();
+    if (!e || !password) {
+      setAuthError(!e && !password ? "Enter your email and password."
+        : !e ? "Enter your email." : "Enter your password.");
+      return;
+    }
+    submitInFlight.current = true;
+    setBusy(true);
+    setAuthError(null);
     try {
-      setBusy(true);
-      setAuthError(null);
-
-      const e = email.trim();
-      if (!e || !password) {
-        Alert.alert("Missing info", "Enter email + password.");
-        return;
-      }
 
       if (mode === "signin") {
         await signInWithEmail(e, password);
@@ -78,6 +80,7 @@ export default function SignInScreen() {
         ? "Couldn’t sign in. Check your email and password, then try again."
         : "Couldn’t create your account. Check your information and try again.");
     } finally {
+      submitInFlight.current = false;
       setBusy(false);
     }
   };
@@ -97,6 +100,8 @@ export default function SignInScreen() {
         <TextInput
           style={styles.input}
           placeholder="Email"
+          accessibilityLabel="Email"
+          autoComplete="email"
           autoCapitalize="none"
           keyboardType="email-address"
           value={email}
@@ -106,6 +111,7 @@ export default function SignInScreen() {
           <TextInput
             style={styles.passwordInput}
             placeholder="Password"
+            accessibilityLabel="Password"
             autoCapitalize="none"
             autoCorrect={false}
             autoComplete={mode === "signin" ? "current-password" : "new-password"}
