@@ -1722,6 +1722,13 @@ test(discoveryRankingSmoke
       const sellerUrl = origin + "/seller/" + sellerId;
       const tile = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       const events = [];
+      const sellerOpens = [];
+      const isSellerOpen = (request) => {
+        if (request.method() !== "POST" || new URL(request.url()).pathname !== "/rest/v1/user_events") return false;
+        const event = request.postDataJSON();
+        return event.event_type === "seller_open" && event.seller_id === sellerId &&
+          event.metadata?.source === "seller_profile";
+      };
       const isListingView = (request) => {
         if (request.method() !== "POST" || new URL(request.url()).pathname !== "/rest/v1/user_events") return false;
         const event = request.postDataJSON();
@@ -1730,15 +1737,18 @@ test(discoveryRankingSmoke
       };
       page.on("request", (request) => {
         if (isListingView(request)) events.push(request.postDataJSON());
+        if (isSellerOpen(request)) sellerOpens.push(request.postDataJSON());
       });
       const visitSeller = async () => {
         const firstView = page.waitForResponse((response) => isListingView(response.request()));
+        const firstOpen = page.waitForResponse((response) => isSellerOpen(response.request()));
         await page.goto(sellerUrl);
         await tile.scrollIntoViewIfNeeded();
-        assert.equal((await firstView).status(), 201);
+        assert.deepEqual((await Promise.all([firstView, firstOpen])).map((response) => response.status()), [201, 201]);
       };
       await visitSeller();
       assert.equal(events.length, 1);
+      assert.equal(sellerOpens.length, 1);
       await tile.press("Enter");
       await page.waitForURL(origin + "/" + productId);
       await page.getByRole("button", { name: "Back from listing", exact: true }).click();
@@ -1747,8 +1757,10 @@ test(discoveryRankingSmoke
       // Give an accidental remount impression longer than the viewability threshold.
       await page.waitForTimeout(650);
       assert.equal(events.length, 1, "going Back must not count the same visible tile twice");
+      assert.equal(sellerOpens.length, 1, "going Back must not create a second seller visit");
       await visitSeller();
       assert.equal(events.length, 2, "a new visit can count the listing again");
+      assert.equal(sellerOpens.length, 2, "a fresh seller visit can count once");
       assert.deepEqual(failures, []);
       return;
     }

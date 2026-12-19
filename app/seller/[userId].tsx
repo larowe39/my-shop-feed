@@ -4,7 +4,7 @@ import { listingMediaPolicy } from "../../lib/listingMediaPolicy";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import React, { useCallback, useId, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -96,7 +96,9 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
 
   const followPending = isFollowPending(sellerId);
 
-  const isOwnProfile = Boolean(user?.id && sellerId && user.id === sellerId);
+  const viewerId = user?.id;
+  const countedSellerVisit = useRef(false);
+  const isOwnProfile = Boolean(viewerId && sellerId && viewerId === sellerId);
   const isBlocked = blockedSellerIds.has(sellerId);
   const showListings = canShowSeller(sellerId);
   const visibleProducts = showListings
@@ -202,9 +204,6 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         setFollowerCount(followersError ? null : followers);
         setFollowingCount(followingError ? null : following);
 
-        if (!isOwnProfile) {
-          trackEvent({ eventType: "seller_open", sellerId, metadata: { source: "seller_profile" } });
-        }
       } catch {
         if (!attempt.signal.aborted) setError("unavailable");
       } finally {
@@ -227,6 +226,17 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
       };
     }, [loadSeller])
   );
+
+  useEffect(() => {
+    // A mounted seller visit can reload its data on Back or refresh.
+    // Count only its first verified, visible view for the initiating account.
+    if (countedSellerVisit.current || !viewerId || !profile || loading || error || isOwnProfile || !showListings) return;
+    countedSellerVisit.current = true;
+    void trackEvent({
+      eventType: "seller_open", sellerId, expectedViewerId: viewerId,
+      metadata: { source: "seller_profile" },
+    });
+  }, [error, isOwnProfile, loading, profile, sellerId, showListings, viewerId]);
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
