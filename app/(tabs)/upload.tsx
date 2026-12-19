@@ -9,6 +9,7 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -28,7 +29,7 @@ import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
 import { supabase } from "../../lib/supabase";
 import { StagingHeicUploadError } from "../../lib/stagingHeicUpload";
 import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
-import { getListingPhotoFormat, listingInsertWasRejected, prepareListingDraft } from "../../lib/listingDraft";
+import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
 
@@ -83,7 +84,7 @@ function SignedInUpload() {
 
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const imageUri = photo?.uri ?? null;
-  const [pickerNotice, setPickerNotice] = useState<{ text: string; error?: boolean } | null>(null);
+  const [pickerNotice, setPickerNotice] = useState<{ text: string; error?: boolean; offerSettings?: boolean } | null>(null);
   const pickerAttempt = useRef(0);
   const nativePickerOpen = useRef(false);
   const submitLock = useRef(false);
@@ -173,12 +174,7 @@ function SignedInUpload() {
           : ImagePicker.requestMediaLibraryPermissionsAsync());
         if (!stillCurrent()) return;
         if (!permission.granted) {
-          setPickerNotice({
-            text: fromCamera
-              ? "Camera access wasn’t granted. Choose a photo from your library instead."
-              : "Photo library access wasn’t granted. You can try again or use the camera.",
-            error: true,
-          });
+          setPickerNotice({ ...listingPhotoPermissionRecovery(source, permission.canAskAgain, !!photo), error: true });
           return;
         }
       }
@@ -212,6 +208,16 @@ function SignedInUpload() {
       });
     } finally {
       nativePickerOpen.current = false;
+    }
+  };
+
+  const openPickerSettings = async () => {
+    try {
+      await Linking.openSettings();
+    } catch {
+      if (ownerId && currentOwnerId.current === ownerId) {
+        setPickerNotice({ text: "Couldn’t open Settings. Open your device’s Settings and find PENCHANT.", error: true });
+      }
     }
   };
 
@@ -606,10 +612,18 @@ function SignedInUpload() {
             )}
 
             {pickerNotice && (
-              <Text accessibilityRole={pickerNotice.error ? "alert" : undefined}
-                accessibilityLiveRegion="polite"
-                {...(Platform.OS === "web" && !pickerNotice.error ? { "aria-live": "polite" as const } : {})}
-                style={pickerNotice.error ? styles.errorText : styles.emptySubtitle}>{pickerNotice.text}</Text>
+              <View>
+                <Text accessibilityRole={pickerNotice.error ? "alert" : undefined}
+                  accessibilityLiveRegion="polite"
+                  {...(Platform.OS === "web" && !pickerNotice.error ? { "aria-live": "polite" as const } : {})}
+                  style={pickerNotice.error ? styles.errorText : styles.emptySubtitle}>{pickerNotice.text}</Text>
+                {Platform.OS !== "web" && pickerNotice.offerSettings && (
+                  <TouchableOpacity accessibilityRole="button" style={styles.photoSettingsButton}
+                    onPress={() => void openPickerSettings()}>
+                    <Text style={styles.pickerActionBtnText}>Open app settings</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
             )}
             {!!formErrors.image && (
               <Text nativeID={fields.errorId("image")} style={styles.errorText}>
@@ -1188,6 +1202,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 8,
   },
+  photoSettingsButton: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: 8 },
   pickerActionsRow: {
     flexDirection: "row",
     gap: 10,

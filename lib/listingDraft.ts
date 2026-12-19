@@ -113,3 +113,12 @@ export function listingInsertWasRejected(error: unknown): boolean {
   if (!error || typeof error !== "object" || !("code" in error)) return false;
   return typeof error.code === "string" && /^(22|23|42)[A-Z0-9]{3}$/.test(error.code);
 }
+
+
+export function listingPhotoPermissionRecovery(source: "camera" | "library", canAskAgain: boolean, hasPhoto: boolean) {
+  const permission = source === "camera" ? "Camera" : "Photo library";
+  const nextStep = canAskAgain ? "You can try again." : "To enable access, open this app’s settings.";
+  const fallback = hasPhoto ? " Your current photo was kept." : source === "camera"
+    ? " You can also use the photo library." : " You can also use the camera.";
+  return { text: permission + " access wasn’t granted. " + nextStep + fallback, offerSettings: !canAskAgain };
+}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getListingPhotoFormat, listingInsertWasRejected, ownsListing, prepareListingDraft, prepareListingFields, prepareListingEdit } from "../lib/listingDraft.ts";
+import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, ownsListing, prepareListingDraft, prepareListingFields, prepareListingEdit } from "../lib/listingDraft.ts";
 
 const draft = {
   hasPhoto: true, title: "  Wood Desk Lamp  ", brand: "  Example Brand   ",
@@ -93,4 +93,20 @@ test("editing one field preserves invalid legacy values in other fields", () => 
   const invalidChange = prepareListingEdit(original, { ...original, title: "New title", price: "-25" });
   assert.equal(invalidChange.patch, null);
   assert.deepEqual(Object.keys(invalidChange.errors), ["price"]);
+});
+
+
+test("photo permission recovery offers Settings only when the device cannot prompt again", () => {
+  const camera = listingPhotoPermissionRecovery("camera", true, false);
+  assert.equal(camera.offerSettings, false);
+  assert.match(camera.text, /try again/);
+  assert.match(camera.text, /use the photo library/);
+  const library = listingPhotoPermissionRecovery("library", false, false);
+  assert.equal(library.offerSettings, true);
+  assert.match(library.text, /open this app’s settings/);
+  assert.match(library.text, /use the camera/);
+  const replacement = listingPhotoPermissionRecovery("library", false, true);
+  assert.equal(replacement.offerSettings, true);
+  assert.match(replacement.text, /current photo was kept/);
+  assert.doesNotMatch(replacement.text, /use the camera/);
 });
