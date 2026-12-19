@@ -48,6 +48,7 @@ const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
+const searchMetadataSmoke = process.env.PENCHANT_SMOKE_SEARCH_METADATA === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
@@ -180,6 +181,8 @@ test(savedActionsSmoke
   ? "listing dwell belongs to the signed-in viewer and never to a guest view"
   : reportOwnershipSmoke
   ? "an unfinished report does not reopen or log an event after signing out in another tab"
+  : searchMetadataSmoke
+  ? "search analytics keep result counts and targets without recording typed terms"
   : searchPrivacySmoke
   ? "Search does not expose one account’s submitted terms after signing out"
   : storeRetrySmoke
@@ -866,6 +869,42 @@ test(savedActionsSmoke
       }
       return;
     }
+    if (searchMetadataSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Search$/ }).click();
+      await page.waitForURL(origin + "/search");
+
+      const waitForEvent = (name) => page.waitForResponse((response) => {
+        const request = response.request();
+        return new URL(response.url()).pathname === "/rest/v1/user_events" && request.method() === "POST" &&
+          request.postDataJSON().event_type === name && request.postDataJSON().metadata?.source === "search";
+      });
+      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const [query, impression] = await Promise.all([
+        waitForEvent("search_query"), waitForEvent("product_impression"), search.fill("Trail Pack"),
+      ]);
+      assert.deepEqual(impression.request().postDataJSON().metadata, { source: "search" });
+      const measurement = query.request().postDataJSON().metadata;
+      assert.equal(query.status(), 201);
+      assert.equal(measurement.source, "search");
+      assert.ok(measurement.product_result_count >= 1);
+      assert.equal(Object.hasOwn(measurement, "query"), false);
+      assert.equal(JSON.stringify(measurement).includes("trail pack"), false);
+
+      const [opened] = await Promise.all([waitForEvent("search_result_open"),
+        page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click()]);
+      assert.equal(opened.status(), 201);
+      const event = opened.request().postDataJSON();
+      assert.equal(event.product_id, productId);
+      assert.deepEqual(event.metadata, { source: "search", result_type: "product", target_id: productId });
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (searchPrivacySmoke) {
       const openSearch = async () => {
         await page.getByRole("tab", { name: /Search$/ }).click();

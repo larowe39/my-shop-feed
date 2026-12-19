@@ -389,3 +389,11 @@ that screen instead of hunting through Profile afterward. The return route
 does not enable history or carry history between accounts. The
 `viewingHistory` pilot suite verifies that history remains off afterward
 and that opt-in, persistence, blocking, and clearing still work.
+
+## Search analytics data
+
+Search still submits the term to the seller lookup when needed to find
+matches. Analytics keeps only result counts and opened result IDs, not the
+typed search terms. Recent search history retains its existing per-account,
+device-local behavior. The `searchMetadata` browser suite checks the event
+payloads.

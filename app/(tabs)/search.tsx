@@ -64,8 +64,7 @@ function SearchContent() {
     products, sellerProfiles, followingIds, toggleFollow, isFollowPending,
     likedIds, savedIds, affinityLookup, loading: productsLoading, error: catalogError, refresh,
   } = useProducts();
-  // The feed can fall back to a demo product when the catalog fails. Search
-  // must not present that placeholder as a result or announce a false miss.
+  // A catalog failure is not an empty collection or a confirmed miss.
   const catalogUnavailable = !!catalogError;
   const catalogPending = catalogUnavailable || productsLoading;
   const [input, setInput] = useState("");
@@ -168,13 +167,14 @@ function SearchContent() {
       }
       const nextSellers = rankSearchSellers([...merged.values()], query).slice(0, 20);
       setSellerResults({ query, matches: nextSellers });
-      if (lastTrackedQuery.current !== query) {
+      if (viewerId && lastTrackedQuery.current !== query) {
         lastTrackedQuery.current = query;
-        trackEvent({
+        // Search needs the term to find results, but analytics only needs counts.
+        void trackEvent({
           eventType: "search_query",
+          expectedViewerId: viewerId,
           metadata: {
             source: "search",
-            query,
             result_count: productResults.length + nextSellers.length + brandResults.length + categoryResults.length,
             product_result_count: productResults.length,
             seller_result_count: nextSellers.length,
@@ -202,12 +202,14 @@ function SearchContent() {
   };
 
   const openProduct = (product: Product) => {
-    trackEvent({ eventType: "search_result_open", productId: product.id, metadata: { source: "search", query, result_type: "product", target_id: product.id } });
+    if (viewerId) void trackEvent({ eventType: "search_result_open", expectedViewerId: viewerId,
+      productId: product.id, metadata: { source: "search", result_type: "product", target_id: product.id } });
     router.push(`/${encodeURIComponent(product.id)}`);
   };
 
   const openSeller = (seller: SellerProfile) => {
-    trackEvent({ eventType: "search_result_open", sellerId: seller.user_id, metadata: { source: "search", query, result_type: "seller", target_id: seller.user_id } });
+    if (viewerId) void trackEvent({ eventType: "search_result_open", expectedViewerId: viewerId,
+      sellerId: seller.user_id, metadata: { source: "search", result_type: "seller", target_id: seller.user_id } });
     router.push(`/seller/${encodeURIComponent(seller.user_id)}`);
   };
 
@@ -322,7 +324,10 @@ function SearchContent() {
             {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
             {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text>{visibleSellers.map(renderSeller)}</View>}
             {waitingForResults && <ActivityIndicator color="#111" style={styles.loader} />}
-            {shows("products") && !!productResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>PRODUCTS</Text><ProductGrid products={productResults} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search", query } })} emptyTitle="No products" emptyDescription="" /></View>}
+            {shows("products") && !!productResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>PRODUCTS</Text><ProductGrid products={productResults} onPressProduct={openProduct} onImpression={(product) => {
+              if (viewerId) void trackEvent({ eventType: "product_impression", expectedViewerId: viewerId,
+                productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search" } });
+            }} emptyTitle="No products" emptyDescription="" /></View>}
             {counts[resultFilter] === 0 && !waitingForResults && !blockedListingsPending && !(catalogRelevant && catalogUnavailable) && (
               <View style={styles.empty}>
                 <Ionicons name="search-outline" size={34} color="#999" />
