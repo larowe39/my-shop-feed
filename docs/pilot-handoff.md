@@ -6,7 +6,8 @@ This is an Expo Go buyer pilot, not a signed build, TestFlight release, or deplo
 | Evidence | What it covers |
 | --- | --- |
 | [Physical iPhone run: `e6e7938`](https://github.com/larowe39/my-shop-feed/commit/e6e7938758f7fd045e125b406fa4bb36748b18ec) | A staging buyer signed in, saved a synthetic listing, reopened the app and found it, removed and restored it, and opened its test store link. |
-| [Current Feed candidate: `1ea3a06`](https://github.com/larowe39/my-shop-feed/commit/1ea3a06ea8a8539c205e92a4fe6aabe419130e4c) | Synthetic browser checks cover the Feed's single store action, long prices, catalog-only sellers, and store launch retry and deduplication. Exact source verification passed on offline iOS and Android exports. |
+| [Feed candidate: `1ea3a06`](https://github.com/larowe39/my-shop-feed/commit/1ea3a06ea8a8539c205e92a4fe6aabe419130e4c) | Synthetic browser checks cover the Feed's single store action, long prices, catalog-only sellers, and store launch retry and deduplication. Exact source verification passed on offline iOS and Android exports. |
+| [Draft and history candidate: `840624d`](https://github.com/larowe39/my-shop-feed/commit/840624de9b304f696183bf3a53d8fccfab465afe) | Seller draft reload and discard, plus Recently Viewed confirmation and cleanup retry, passed isolated browser checks. Exact changed application sources were verified in offline iOS and Android exports. |
 
 The current candidate has not been run on an iPhone. The offline build and
 synthetic browser evidence say nothing about current hosted Staging access
@@ -71,6 +72,32 @@ they have not been confirmed on an iPhone.
 
 For the isolated browser equivalent, run
 `node scripts/pilot-regressions.mjs --suite core`.
+
+## Optional draft and history checks
+
+Use only a disposable account and a synthetic listing if a device pass has
+been separately approved. Alternatively, use the isolated browser checks
+below, which need no Expo login or hosted staging data.
+
+- **Upload:** Begin a listing with synthetic text. Select **Discard this local
+  draft**, then **Keep this draft**; the text should remain. Open the prompt
+  again, confirm **Discard draft**, and verify the form resets without
+  publishing. This is not a check of photo storage or permissions.
+- **Browser only:** With an unfinished upload, try reloading and dismiss
+  the browser's warning. The draft should remain. A clean form should not
+  warn. Browser support depends on prior interaction and the platform;
+  this is not persistence after closing the tab or the mobile app.
+- **Recently Viewed:** Enable history only in a disposable account, view a
+  synthetic listing, and open **Clear history**. **Keep history** should
+  preserve it. Confirming the clear should empty the local list without
+  switching off recording. Leave the test account with its prior setting.
+
+[Upload candidate](https://github.com/larowe39/my-shop-feed/commit/5c821e80ced4ce3fac6405a82da1b6bcdd674a70).
+To rehearse locally:
+
+```sh
+node scripts/pilot-regressions.mjs --suite uploadValidation --suite sellerPublish --suite viewingHistory --suite historyRecovery
+```
 
 ## Offline rerun
 
