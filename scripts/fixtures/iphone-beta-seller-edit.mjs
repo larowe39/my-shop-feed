@@ -22,6 +22,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
   const counts = { attempts: 0, writes: 0 };
   let current = original;
   let catalogUnavailable = true;
+  let omitOwnedListing = false;
   let holdingLastEdit = false;
   let releaseEdit;
   const releaseEditReply = new Promise((resolve) => { releaseEdit = resolve; });
@@ -39,7 +40,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
       const rows = await response.json();
       const seller = url.searchParams.get("user_id");
       const id = url.searchParams.get("id");
-      if ((!seller || seller === "eq." + userId) && (!id || id === "eq." + current.id)) rows.push(current);
+      if (!omitOwnedListing && (!seller || seller === "eq." + userId) && (!id || id === "eq." + current.id)) rows.push(current);
       return route.fulfill({ response, json: rows });
     }
     assert.equal(request.method(), "PATCH");
@@ -117,6 +118,21 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await visible("Enter an HTTP(S) store link, like brand.com/product.").waitFor();
     assert.deepEqual(counts, { attempts: 0, writes: 0 });
     for (const [key, field] of Object.entries(fields)) await field.fill(draft[key]);
+
+    // A failed refresh is not a deletion and must not discard the private draft.
+    const refresh = page.getByRole("button", { name: "Refresh listing", exact: true });
+    const saveButton = page.getByRole("button", { name: "Save changes", exact: true });
+    catalogUnavailable = true;
+    await refresh.click();
+    await visible("Couldn’t refresh this listing. Your unsaved changes are still here.").waitFor();
+    await assertValues(draft);
+    assert.equal(await saveButton.isDisabled(), true);
+    assert.deepEqual(counts, { attempts: 0, writes: 0 });
+    catalogUnavailable = false;
+    await page.getByRole("button", { name: "Retry listing refresh", exact: true }).click();
+    await refresh.waitFor();
+    await assertValues(draft);
+
     await saveAndWait(503, true);
     await visible("Couldn’t save those changes. Your edits are still here. Try again.").waitFor();
     await save.waitFor();
@@ -171,6 +187,16 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
         await authTab.close();
       }
     }
+
+    await page.goto(editUrl);
+    await heading.waitFor();
+    await fields.title.fill("Unsent edit on a removed listing");
+    omitOwnedListing = true;
+    await page.getByRole("button", { name: "Refresh listing", exact: true }).click();
+    await visible("Product not found").waitFor();
+    assert.equal(await fields.title.count(), 0, "an authoritative removal cannot leave an editable stale listing");
+    assert.equal(await save.count(), 0);
+    assert.deepEqual(counts, { attempts: 2, writes: 1 });
 
     await page.goto(origin + "/" + otherListingId);
     await visible(fixtureTitle).waitFor();

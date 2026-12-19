@@ -26,7 +26,14 @@ const fields = [
   { name: "url", placeholder: "URL (optional)" },
 ] as const;
 
-function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: () => void }) {
+type ListingCheck = "verified" | "loading" | "error";
+
+function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
+  product: Product;
+  onFinish: () => void;
+  onRefresh: () => Promise<void>;
+  listingCheck: ListingCheck;
+}) {
   const { updateProduct } = useProducts();
   // Remount on a listing or owner change, not on a feed refresh for this row.
   const [draft, setDraft] = useState<EditValues>(() => ({
@@ -41,6 +48,7 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
   const [saving, setSaving] = useState(false);
   const [photoSaving, setPhotoSaving] = useState(false);
   const savingRef = useRef(false);
+  const refreshingRef = useRef(false);
   const mounted = useRef(false);
   useLayoutEffect(() => {
     mounted.current = true;
@@ -48,7 +56,7 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
   }, []);
 
   const handleSave = async () => {
-    if (savingRef.current || photoSaving) return;
+    if (savingRef.current || refreshingRef.current || photoSaving || listingCheck !== "verified") return;
     const checked = prepareListingFields(draft);
     setErrors(checked.errors);
     setSaveError(null);
@@ -68,6 +76,16 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
     if (mounted.current) onFinish();
   };
 
+  const requestRefresh = async () => {
+    if (savingRef.current || refreshingRef.current || photoSaving) return;
+    refreshingRef.current = true;
+    try {
+      await onRefresh();
+    } finally {
+      refreshingRef.current = false;
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <Pressable accessibilityRole="button" onPress={onFinish} disabled={saving || photoSaving} style={styles.topBack}>
@@ -80,6 +98,16 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text accessibilityRole="header" style={styles.title}>Edit product</Text>
+          {listingCheck === "error" && (
+            <Text accessibilityRole="alert" style={styles.error}>Couldn’t refresh this listing. Your unsaved changes are still here.</Text>
+          )}
+          {listingCheck === "loading" && (
+            <Text accessibilityLiveRegion="polite" style={styles.note}>Checking the latest listing…</Text>
+          )}
+          <Pressable accessibilityRole="button" accessibilityState={{ disabled: listingCheck === "loading" || saving || photoSaving }}
+            disabled={listingCheck === "loading" || saving || photoSaving} style={styles.refreshAction} onPress={() => void requestRefresh()}>
+            <Text style={styles.refreshText}>{listingCheck === "loading" ? "Checking listing…" : listingCheck === "error" ? "Retry listing refresh" : "Refresh listing"}</Text>
+          </Pressable>
           {fields.map(({ name, placeholder }) => (
             <View key={name} style={styles.field}>
               <TextInput
@@ -99,14 +127,15 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
             </View>
           ))}
           {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
-          <StagingListingPhotoReplacement product={product} disabled={saving} onBusy={setPhotoSaving} />
+          <StagingListingPhotoReplacement product={product} disabled={saving || listingCheck !== "verified"} onBusy={setPhotoSaving} />
 
           <Pressable
             accessibilityRole="button"
-            accessibilityState={{ disabled: saving || photoSaving, busy: saving }}
+            accessibilityLabel="Save changes"
+            accessibilityState={{ disabled: saving || photoSaving || listingCheck !== "verified", busy: saving }}
             style={[styles.saveBtn, saving && { opacity: 0.6 }]}
             onPress={handleSave}
-            disabled={saving || photoSaving}
+            disabled={saving || photoSaving || listingCheck !== "verified"}
           >
             {saving ? <ActivityIndicator /> : <Text style={styles.saveText}>Save changes</Text>}
           </Pressable>
@@ -117,16 +146,35 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
 }
 
 export default function EditProductScreen() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { products, loading: productsLoading, error: catalogError, refresh } = useProducts();
   const { user, loading: authLoading } = useAuth();
-  const product = typeof id === "string" ? products.find((row) => row.id === id) : undefined;
+  const listingId = typeof id === "string" ? id : "";
+  return <EditListingRoute key={JSON.stringify([user?.id, listingId])}
+    listingId={listingId} viewerId={user?.id} authLoading={authLoading} />;
+}
+
+function EditListingRoute({ listingId, viewerId, authLoading }: {
+  listingId: string; viewerId?: string; authLoading: boolean;
+}) {
+  const router = useRouter();
+  const { products, loading: productsLoading, error: catalogError, refresh } = useProducts();
+  const product = products.find((row) => row.id === listingId);
+  const verified = product && ownsListing(product.user_id, viewerId) ? product : null;
+  const [lastVerified, setLastVerified] = useState<Product | null>(verified);
+  // Retain the form only across a failed/in-flight refresh on this same
+  // account and listing. An authoritative removal or owner change clears it.
+  const editable = verified ?? (!product && (productsLoading || catalogError) ? lastVerified : null);
+  if (editable !== lastVerified) setLastVerified(editable);
+  const listingCheck: ListingCheck = productsLoading ? "loading" : catalogError ? "error" : "verified";
   const onFinish = () => {
     if (router.canGoBack()) router.back();
     else if (product) router.replace(`/${encodeURIComponent(product.id)}`);
     else router.replace("/(tabs)");
   };
+
+  if (!authLoading && editable) {
+    return <EditOwnedListing product={editable} onFinish={onFinish} onRefresh={refresh} listingCheck={listingCheck} />;
+  }
 
   if (authLoading || (!product && productsLoading)) {
     return (
@@ -151,8 +199,7 @@ export default function EditProductScreen() {
     );
   }
 
-  if (!product || !ownsListing(product.user_id, user?.id)) {
-    return (
+  return (
       <SafeAreaView style={styles.container}>
         <Text accessibilityRole="header" style={styles.header}>{product ? "Not allowed" : "Product not found"}</Text>
         {product ? <Text style={styles.note}>Only the person who posted this item can edit it.</Text> : null}
@@ -161,9 +208,6 @@ export default function EditProductScreen() {
         </Pressable>
       </SafeAreaView>
     );
-  }
-
-  return <EditOwnedListing key={`${user?.id}:${product.id}`} product={product} onFinish={onFinish} />;
 }
 
 const styles = StyleSheet.create({
@@ -174,6 +218,8 @@ const styles = StyleSheet.create({
   field: { gap: 4 },
   error: { color: "#b00020", lineHeight: 20 },
   inputError: { borderColor: "#b00020" },
+  refreshAction: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  refreshText: { color: "#07599b", fontWeight: "700" },
 
   content: {
     paddingHorizontal: 16,

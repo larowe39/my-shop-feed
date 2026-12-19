@@ -389,3 +389,12 @@ that screen instead of hunting through Profile afterward. The return route
 does not enable history or carry history between accounts. The
 `viewingHistory` pilot suite verifies that history remains off afterward
 and that opt-in, persistence, blocking, and clearing still work.
+
+## Preserve an edit while confirming its listing
+
+Refresh listing checks the latest listing without replacing the current
+unsaved edits. If that request fails, the editor keeps those fields on
+screen and pauses saves and photo changes until it can confirm the listing
+again. Only that editor keeps the last confirmed copy. A successful
+response that no longer includes the listing closes the editor instead
+of letting the seller save a stale draft.
