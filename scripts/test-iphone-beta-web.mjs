@@ -41,6 +41,7 @@ const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHA
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
+const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
@@ -117,6 +118,8 @@ test(savedActionsSmoke
   ? "optional local browsing history stays private, respects blocks, and can be cleared"
   : savedEmptySmoke
   ? "an empty Saved collection takes a buyer back to the Feed without writing anything"
+  : searchPrivacySmoke
+  ? "Search does not expose one account’s submitted terms after signing out"
   : savedRecoverySmoke
   ? "Saved does not show a false empty collection after a catalog outage"
   : browseRecoverySmoke
@@ -388,6 +391,34 @@ test(savedActionsSmoke
       await page.waitForURL(origin + "/");
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
       assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (searchPrivacySmoke) {
+      const openSearch = async () => {
+        await page.getByRole("tab", { name: /Search$/ }).click();
+        await page.waitForURL(origin + "/search");
+      };
+      await page.goto(origin + "/profile");
+      await visibleText("Sign In").click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await openSearch();
+      const termInput = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await termInput.fill("Private sample search");
+      await termInput.press("Enter");
+      await page.getByRole("button", { name: "Clear search", exact: true }).click();
+      await visibleText("RECENT SEARCHES").waitFor();
+      await visibleText("private sample search").waitFor();
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      await visibleText("Sign Out").click();
+      await visibleText("You’re not signed in.").waitFor();
+      await openSearch();
+      assert.equal(await termInput.inputValue(), "");
+      assert.equal(await visibleText("RECENT SEARCHES").count(), 0);
+      assert.equal(await visibleText("private sample search").count(), 0);
       assert.deepEqual(failures, []);
       return;
     }
@@ -1149,6 +1180,14 @@ test(savedActionsSmoke
       assert.equal(state.deletionAttempts, 0);
       assert.equal(state.localSignOuts, 0);
     } else {
+      const fixtureHistoryKey = "penchant.recently-viewed.v1.00000000-0000-4000-8000-000000000001";
+      await page.getByRole("button", { name: "Recently Viewed", exact: true }).click();
+      await page.getByRole("button", { name: "Turn on history", exact: true }).click();
+      await page.getByRole("button", { name: "Turn off and clear", exact: true }).waitFor();
+      await page.goto(origin + "/" + productId);
+      await visibleText(fixtureTitle).waitFor();
+      await page.waitForFunction((key) => !!localStorage.getItem(key), fixtureHistoryKey);
+      await page.goto(origin + "/profile");
       const phrase = page.getByPlaceholder("DELETE", { exact: true });
       const passwordInput = page.getByPlaceholder("Account password", { exact: true });
       await deleteLink.click();
@@ -1190,6 +1229,8 @@ test(savedActionsSmoke
       await visibleText("Deletion not confirmed").waitFor();
       assert.equal(state.deletionAttempts, 2, "HTTP 202 is not deletion confirmation");
       assert.equal(state.accountDeleted, false);
+      assert.ok(await page.evaluate((key) => !!localStorage.getItem(key), fixtureHistoryKey),
+        "an unconfirmed deletion must not wipe local history");
       assert.equal(state.localSignOuts, 0);
 
       await confirmAgain();
@@ -1198,6 +1239,8 @@ test(savedActionsSmoke
       assert.equal(state.signIns, 4);
       assert.equal(state.deletionAttempts, 3);
       assert.equal(state.accountDeleted, true);
+      assert.equal(await page.evaluate((key) => localStorage.getItem(key), fixtureHistoryKey), null);
+      assert.equal(await page.evaluate((key) => localStorage.getItem(key + ".permission"), fixtureHistoryKey), null);
       assert.equal(state.localSignOuts, 1);
       await page.getByRole("button", { name: "Retry sign out", exact: true }).click();
       const done = page.getByRole("button", { name: "Done", exact: true });

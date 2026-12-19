@@ -4,6 +4,7 @@ import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput } from
 import { useAuth } from "../hooks/AuthContext";
 import { accountDeletionEnabled, isAccountDeletionConfirmed, isAccountDeletionSuccess } from "../lib/accountDeletion";
 import { recentlyViewed } from "../lib/recentlyViewed";
+import { recentSearchesStore } from "../lib/recentSearches";
 import { supabase } from "../lib/supabase";
 
 type Phase = "confirm" | "unconfirmed" | "deleted" | "cleanup_failed";
@@ -73,7 +74,10 @@ export default function DeleteAccountScreen() {
 
       // Only after a confirmed server deletion. A local storage error must
       // not prevent the existing session cleanup from running.
-      await recentlyViewed.removeForDeletedAccount(user.id).catch(() => {});
+      await Promise.allSettled([
+        recentlyViewed.removeForDeletedAccount(user.id),
+        recentSearchesStore.clear(user.id),
+      ]);
       await clearLocalSession();
     } finally {
       inFlight.current = false;
