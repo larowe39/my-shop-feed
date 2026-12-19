@@ -50,6 +50,10 @@ any newer candidate require separate device verification.
   selected order should remain. On a matching category or brand page,
   verify both orders there too. Unknown prices stay last; no purchase is
   needed to verify sorting.
+- [ ] In Search, use VoiceOver to check that the selected result type is
+  announced and a category can be opened. Try using and removing one recent
+  search, then clearing the rest. Check that recent searches disappear on
+  sign-out. Use sample search terms only.
 - [ ] Open a seller from Search and check Back returns to Search. If testing
   the seller sign-in path, confirm it returns to the seller without following
   automatically.

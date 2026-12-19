@@ -341,11 +341,34 @@ function SearchContent() {
           </View>
         ) : !query ? (
           <>
-            {!!recentSearches.length && <View style={styles.section}><View style={styles.sectionHeader}><Text style={styles.sectionLabel}>RECENT SEARCHES</Text><Pressable accessibilityRole="button" accessibilityLabel="Clear all recent searches" onPress={async () => { setRecentSearches(await recentSearchesStore.clear(viewerId)); }}><Text style={styles.clearText}>Clear All</Text></Pressable></View>{recentSearches.map((recent) => <View style={styles.recentRow} key={recent}><Pressable accessibilityRole="button" accessibilityLabel={`Use recent search: ${recent}`} style={styles.recentValue} onPress={() => selectRecentSearch(recent)}><Ionicons name="time-outline" size={16} color="#999" /><Text style={styles.recentText}>{recent}</Text></Pressable><Pressable onPress={async () => setRecentSearches(await recentSearchesStore.remove(viewerId, recent))} accessibilityRole="button" accessibilityLabel={`Remove ${recent}`} style={styles.clearInput}><Ionicons name="close" size={16} color="#999" /></Pressable></View>)}</View>}
+            {!!recentSearches.length && (
+              <View style={styles.section}>
+                <View style={styles.sectionHeader}>
+                  <Text style={styles.historyLabel}>RECENT SEARCHES</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Clear all recent searches" style={styles.clearAll}
+                    onPress={async () => { setRecentSearches(await recentSearchesStore.clear(viewerId)); }}>
+                    <Text style={styles.clearText}>Clear All</Text>
+                  </Pressable>
+                </View>
+                {recentSearches.map((recent) => (
+                  <View style={styles.recentRow} key={recent}>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Use recent search: ${recent}`}
+                      style={styles.recentValue} onPress={() => selectRecentSearch(recent)}>
+                      <Ionicons name="time-outline" size={16} color="#999" accessible={false} />
+                      <Text style={styles.recentText} numberOfLines={2}>{recent}</Text>
+                    </Pressable>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${recent}`} style={styles.clearInput}
+                      onPress={async () => setRecentSearches(await recentSearchesStore.remove(viewerId, recent))}>
+                      <Ionicons name="close" size={16} color="#666" accessible={false} />
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            )}
             {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
             {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
             {!catalogUnavailable && !!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text><FollowStatusNotice />{suggestedSellers.map(renderSeller)}</View>}
-            <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
+            <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
           </>
         ) : (
           <>
@@ -354,14 +377,14 @@ function SearchContent() {
                 const checked = resultFilter === id;
                 return (
                   <Pressable key={id} accessibilityRole="button" accessibilityLabel={id === "all" ? "All result types" : `Filter results to ${label.toLowerCase()}`}
-                    accessibilityState={{ selected: checked }} onPress={() => setResultFilter(id)}
+                    accessibilityState={{ selected: checked }} aria-pressed={checked} onPress={() => setResultFilter(id)}
                     style={[styles.resultFilter, checked && styles.resultFilterActive]}>
                     <Text style={[styles.chipText, checked && styles.resultFilterTextActive]}>{label}</Text>
                   </Pressable>
                 );
               })}
             </View>
-            {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
+            {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
             {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
             {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text><FollowStatusNotice />{visibleSellers.map(renderSeller)}</View>}
             {shows("sellers") && sellerUnavailable && (
@@ -429,31 +452,33 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sectionLabel: { color: "#777", fontSize: 11, fontWeight: "800", letterSpacing: 1.5, marginBottom: 12 },
   sectionTitle: { color: "#111", fontSize: 21, fontWeight: "700", marginBottom: 16 },
-  clearText: { color: "#555", fontSize: 12, marginBottom: 12 },
-  recentRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: "#eee" },
-  recentValue: { flexDirection: "row", alignItems: "center", gap: 10, flex: 1 },
-  recentText: { color: "#222", fontSize: 15 },
+  historyLabel: { color: "#777", fontSize: 11, fontWeight: "800", letterSpacing: 1.5, flexShrink: 1 },
+  clearAll: { minWidth: 44, minHeight: 44, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
+  clearText: { color: "#555", fontSize: 12 },
+  recentRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: "#eee" },
+  recentValue: { flexDirection: "row", alignItems: "center", gap: 10, flex: 1, minWidth: 0, minHeight: 44, paddingVertical: 5 },
+  recentText: { color: "#222", fontSize: 15, flexShrink: 1 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1, borderColor: "#ddd", paddingHorizontal: 13, paddingVertical: 10, borderRadius: 20 },
-  categoryChip: { backgroundColor: "#f1f1ef", paddingHorizontal: 13, paddingVertical: 10, borderRadius: 20 },
+  chip: { minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: "#ddd", paddingHorizontal: 13, paddingVertical: 10, borderRadius: 20 },
+  categoryChip: { minHeight: 44, justifyContent: "center", backgroundColor: "#f1f1ef", paddingHorizontal: 13, paddingVertical: 10, borderRadius: 20 },
   chipText: { color: "#222", fontSize: 13, fontWeight: "600" },
   resultFilters: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 },
   resultFilter: { minHeight: 44, paddingHorizontal: 13, justifyContent: "center", borderRadius: 22, borderWidth: 1, borderColor: "#ddd" },
   resultFilterActive: { backgroundColor: "#111", borderColor: "#111" },
   resultFilterTextActive: { color: "#fff" },
   sellerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 10 },
-  sellerIdentity: { flex: 1, flexDirection: "row", alignItems: "center", gap: 11 },
+  sellerIdentity: { minHeight: 44, flex: 1, flexDirection: "row", alignItems: "center", gap: 11 },
   avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#eee" },
   avatarFallback: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#eee", alignItems: "center", justifyContent: "center" },
   sellerCopy: { flex: 1 },
   sellerName: { color: "#111", fontWeight: "700", fontSize: 15 },
   sellerBio: { color: "#777", fontSize: 12, marginTop: 3 },
-  followButton: { borderWidth: 1, borderColor: "#111", paddingHorizontal: 13, paddingVertical: 7, borderRadius: 7 },
+  followButton: { minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: "#111", paddingHorizontal: 13, paddingVertical: 7, borderRadius: 7 },
   followError: { color: "#a62222", fontSize: 13, marginBottom: 8 },
   followingButton: { backgroundColor: "#111" },
   followText: { color: "#111", fontSize: 12, fontWeight: "700" },
   followingText: { color: "#fff" },
-  resultRow: { flexDirection: "row", alignItems: "center", gap: 13, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#eee" },
+  resultRow: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 13, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#eee" },
   resultTitle: { color: "#111", fontWeight: "700", fontSize: 15 },
   resultSubtitle: { color: "#777", fontSize: 12, marginTop: 3 },
   catalogNotice: { alignItems: "center", padding: 16, marginTop: 22, backgroundColor: "#f7f7f5", borderRadius: 12 },
@@ -463,6 +488,6 @@ const styles = StyleSheet.create({
   empty: { alignItems: "center", paddingVertical: 70, paddingHorizontal: 20 },
   emptyTitle: { color: "#111", fontSize: 19, fontWeight: "700", marginTop: 14, textAlign: "center" },
   emptyText: { color: "#777", fontSize: 14, lineHeight: 21, textAlign: "center", marginTop: 8 },
-  emptyButton: { backgroundColor: "#111", paddingHorizontal: 18, paddingVertical: 11, borderRadius: 7, marginTop: 20 },
+  emptyButton: { minHeight: 44, justifyContent: "center", backgroundColor: "#111", paddingHorizontal: 18, paddingVertical: 11, borderRadius: 7, marginTop: 20 },
   emptyButtonText: { color: "#fff", fontWeight: "700" },
 });
