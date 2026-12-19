@@ -804,6 +804,10 @@ Keep this draft; cancel returns to the opener, and explicit discard
 returns to Photo Library for a fresh draft. No confirmation action
 retries an upload or deletes a published listing.
 
+If a publish response is uncertain, the browser brings focus to Check my
+listings only when focus is still on the publishing control or was lost
+during the request. Checking never starts another attempt.
+
 The editor uses the same normalization for Save and its unsaved-changes
 warning. Equivalent price, URL, and whitespace changes do not send a
 write or trigger that warning; invalid and genuinely changed edits still do.

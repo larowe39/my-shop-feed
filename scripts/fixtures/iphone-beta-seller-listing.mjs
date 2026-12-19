@@ -15,6 +15,7 @@ export async function exerciseSellerListing({ page, origin }) {
   let rejectedFile;
   let simulateUnconfirmed = false;
   let unconfirmedFile;
+  let beforeUnconfirmedReply;
   const successfulInserts = new Set();
   let releaseUpload;
   const holdFirstUpload = new Promise((resolve) => { releaseUpload = resolve; });
@@ -57,6 +58,7 @@ export async function exerciseSellerListing({ page, origin }) {
     counts.inserts++;
     if (simulateUnconfirmed) {
       unconfirmedFile = file;
+      await beforeUnconfirmedReply?.();
       return browserJson(r, 503, { code: "fixture_unconfirmed", message: "Fixture response unavailable" });
     }
     if (counts.inserts === 1) {
@@ -186,16 +188,18 @@ export async function exerciseSellerListing({ page, origin }) {
     ]);
     await nextChooser.setFiles({ name: "listing.png", mimeType: "image/png", buffer: png });
     await visibleText("Photo Ready").waitFor();
-    const [unknownWrite] = await Promise.all([productPost(), publish.click()]);
+    const publishControl = page.getByRole("button", { name: "Publish to Feed", exact: true });
+    const [unknownWrite] = await Promise.all([productPost(), publishControl.press("Enter")]);
     assert.equal(unknownWrite.status(), 503);
     await visibleText("Couldn’t confirm whether your listing was saved. Check your seller profile before publishing again.").waitFor();
     assert.ok(stored.has(unconfirmedFile));
     await assertDraft();
 
-    const publishControl = page.getByRole("button", { name: "Publish to Feed", exact: true });
+    const checkListings = page.getByRole("button", { name: "Check my listings", exact: true });
     assert.equal(await publishControl.isDisabled(), true);
+    assert.equal(await checkListings.evaluate((node) => node === document.activeElement), true);
     await publishControl.evaluate((button) => button.click());
-    await page.getByRole("button", { name: "Check my listings", exact: true }).click();
+    await checkListings.press("Enter");
     await page.waitForURL(`${origin}/seller/${sellerId}`);
     await page.getByRole("button", { name: "Back from seller", exact: true }).click();
     await page.waitForURL(`${origin}/upload`);
@@ -223,8 +227,24 @@ export async function exerciseSellerListing({ page, origin }) {
     await page.getByRole("button", { name: "Allow another publish attempt", exact: true }).click();
     assert.equal(await publishControl.isDisabled(), false);
     assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
-    const [stillUnknown] = await Promise.all([productPost(), publish.click()]);
-    assert.equal(stillUnknown.status(), 503);
+    let replyRequested;
+    const requested = new Promise((resolve) => { replyRequested = resolve; });
+    let releaseReply;
+    const canReply = new Promise((resolve) => { releaseReply = resolve; });
+    beforeUnconfirmedReply = () => { replyRequested(); return canReply; };
+    const unknownAgain = productPost();
+    const uploadTab = page.getByRole("tab", { name: /Upload$/ });
+    try {
+      await publishControl.press("Enter");
+      await requested;
+      await uploadTab.focus();
+    } finally {
+      releaseReply();
+      beforeUnconfirmedReply = undefined;
+    }
+    assert.equal((await unknownAgain).status(), 503);
+    await checkListings.waitFor();
+    assert.equal(await uploadTab.evaluate((node) => node === document.activeElement), true);
     await askDiscard.press("Enter");
     await confirmDiscard.waitFor();
     assert.equal(await keepDraft.evaluate((node) => node === document.activeElement), true);

@@ -16,6 +16,7 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  type GestureResponderEvent,
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
 import { useAuth } from "../../hooks/AuthContext";
@@ -103,6 +104,17 @@ function SignedInUpload() {
   const [catalogConfirmation, setCatalogConfirmation] = useState<string | null>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const fields = useListingFieldErrors(formErrors);
+  const reviewButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const reviewFocusSource = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || !needsPublishReview) return;
+    const source = reviewFocusSource.current;
+    reviewFocusSource.current = null;
+    if (!source || (document.activeElement !== source && document.activeElement !== document.body)) return;
+    const control: unknown = reviewButton.current;
+    if (control instanceof HTMLElement && control.getClientRects().length &&
+        !control.closest('[aria-hidden="true"], [inert]')) control.focus();
+  }, [needsPublishReview]);
   const discardButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const keepDraftButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const photoLibraryButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
@@ -116,7 +128,6 @@ function SignedInUpload() {
     if (control instanceof HTMLElement && control.getClientRects().length &&
         !control.closest('[aria-hidden="true"], [inert]')) control.focus();
   }, [confirmDraftDiscard, needsPublishReview]);
-
 
   const signedInEmail = useMemo(
     () => session?.user?.email ?? null,
@@ -221,7 +232,7 @@ function SignedInUpload() {
     setFormErrors({});
   };
 
-  const onSubmit = async () => {
+  const onSubmit = async (event: GestureResponderEvent) => {
     if (submitLock.current || (ownerId && uncertainOwnerRef.current === ownerId)) return;
     if (!session) {
       Alert.alert(
@@ -253,6 +264,10 @@ function SignedInUpload() {
       return;
     }
 
+    const target = event.target;
+    const submitButton = Platform.OS === "web" && target instanceof HTMLElement
+      ? target.closest<HTMLElement>('[role="button"]') : null;
+    reviewFocusSource.current = submitButton && submitButton === document.activeElement ? submitButton : null;
     submitLock.current = true;
     let step: "prepare" | "photo" | "insert" | "saved" = "prepare";
     try {
@@ -842,7 +857,7 @@ function SignedInUpload() {
           ) : null}
           {needsPublishReview && ownerId && (
             <View style={styles.reviewBox}>
-              <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
+              <TouchableOpacity ref={reviewButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
                 router.push(`/seller/${encodeURIComponent(ownerId)}`);
               }}>
                 <Text style={styles.reviewLink}>Check my listings</Text>
