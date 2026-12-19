@@ -46,7 +46,7 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const userId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -374,6 +374,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         state.savedReads++;
         if (state.failSavedReads) {
           sendJson(response, 503, { message: "Synthetic Saved read outage" });
+          return true;
+        }
+        if (savedOrder) {
+          assert.equal(url.searchParams.get("order"), "created_at.desc,product_id.asc");
+          sendJson(response, 200, [{ product_id: otherProductId }, { product_id: productId }]);
           return true;
         }
         sendJson(response, 200, savedActions ? state.savedActionIds.map((id) => ({ product_id: id })) : savedCollection ? [{ product_id: productId }, { product_id: otherProductId }] : state.saved ? [{ product_id: productId }] : []);

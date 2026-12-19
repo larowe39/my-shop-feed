@@ -18,6 +18,7 @@ import {
 } from "react-native";
 import { SavedCollection } from "../../components/SavedCollection";
 import { useAuth } from "../../hooks/AuthContext";
+import { orderSavedProducts } from "../../lib/savedCollection";
 import { useSignOutFeedback } from "../../hooks/use-sign-out-feedback";
 import { useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
@@ -61,10 +62,7 @@ export default function ProfileScreen() {
     return () => controller.abort();
   }, [viewerId]));
 
-  const savedProducts = useMemo(() => {
-    const savedSet = new Set(savedIds);
-    return products.filter((product) => savedSet.has(product.id));
-  }, [products, savedIds]);
+  const savedProducts = useMemo(() => orderSavedProducts(products, savedIds), [products, savedIds]);
 
   if (loading) {
     return (

@@ -389,3 +389,11 @@ that screen instead of hunting through Profile afterward. The return route
 does not enable history or carry history between accounts. The
 `viewingHistory` pilot suite verifies that history remains off afterward
 and that opt-in, persistence, blocking, and clearing still work.
+
+## Recently saved first
+
+Saved follows bookmark recency instead of the listing’s publish date. A
+new save appears first, including on older listings, and filtering keeps
+the same bookmark order. Unavailable or blocked listings do not reappear
+through Saved. The `savedOrder` isolated browser check verifies the order,
+filtering, and reload.

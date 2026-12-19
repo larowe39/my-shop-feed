@@ -19,3 +19,12 @@ export function filterSavedCollection(saved: Product[], query: string, category:
   const normalized = normalizeSearchQuery(query);
   return normalized ? rankSearchProducts(scoped, normalized) : scoped;
 }
+
+/** The bookmark order, not the catalog listing order, drives Saved. */
+export function orderSavedProducts<P extends { id: string }>(products: readonly P[], savedIds: readonly string[]): P[] {
+  const visible = new Map(products.map((product) => [product.id, product]));
+  return [...new Set(savedIds)].flatMap((id) => {
+    const product = visible.get(id);
+    return product ? [product] : [];
+  });
+}
