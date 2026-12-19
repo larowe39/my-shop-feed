@@ -12,13 +12,15 @@ import type { CategoryItem } from "../constants/categories";
 export type CategoryCardProps = {
   category: CategoryItem;
   productCount?: number;
-  onPress: () => void;
+  onPress: NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>;
+  nativeID?: string;
 };
 
 export function CategoryCard({
   category,
   productCount,
   onPress,
+  nativeID,
 }: CategoryCardProps) {
   const [imageError, setImageError] = useState(false);
 
@@ -28,6 +30,7 @@ export function CategoryCard({
         styles.card,
         pressed && styles.cardPressed,
       ]}
+      nativeID={nativeID}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Browse ${category.name} category`}

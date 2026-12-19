@@ -2,7 +2,7 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useMemo, useState } from "react";
+import React, { useId, useMemo, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -20,17 +20,24 @@ import {
   type CategoryItem,
   getCategoryProductCount,
 } from "../../constants/categories";
+import { useAuth } from "../../hooks/AuthContext";
+import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useProducts } from "../../hooks/ProductsContext";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { isDiscoveryCategoryVisible } from "../../lib/discoveryTaxonomy";
 
 export default function CategoriesScreen() {
   const router = useRouter();
+  const { user } = useAuth();
   const { products, refresh, loading, error } = useProducts();
   const { status: blocksStatus } = useSellerBlocks();
   const countsAvailable = !loading && !error && (blocksStatus === "ready" || blocksStatus === "signed_out");
   const [filterQuery, setFilterQuery] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const categoryFocusPrefix = useId();
+  const rememberCategoryFocus = useListingReturnFocus(JSON.stringify([user?.id, filterQuery]));
+  const categoryFocusId = (id: string) => `${categoryFocusPrefix}-category-${id}`;
+  type CategoryEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>>[0];
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -65,14 +72,16 @@ export default function CategoriesScreen() {
     });
   }, [allCategories, filterQuery]);
 
-  const handleSelectCategory = (category: CategoryItem) => {
+  const handleSelectCategory = (category: CategoryItem, event: CategoryEvent) => {
+    rememberCategoryFocus(event.target, categoryFocusId(category.id));
     router.push({
       pathname: "/category/[category]",
       params: { category: category.id },
     });
   };
 
-  const handleSearchAll = () => {
+  const handleSearchAll = (event: CategoryEvent) => {
+    rememberCategoryFocus(event.target, categoryFocusId("all"));
     router.push({
       pathname: "/category/[category]",
       params: { category: "all" },
@@ -92,6 +101,7 @@ export default function CategoriesScreen() {
             </View>
             <Pressable
               style={styles.allButton}
+              nativeID={categoryFocusId("all")}
               onPress={handleSearchAll}
               accessibilityRole="button"
               accessibilityLabel="View all products"
@@ -150,7 +160,8 @@ export default function CategoriesScreen() {
                 <CategoryCard
                   category={item}
                   productCount={count}
-                  onPress={() => handleSelectCategory(item)}
+                  nativeID={categoryFocusId(item.id)}
+                  onPress={(event) => handleSelectCategory(item, event)}
                 />
               </View>
             );

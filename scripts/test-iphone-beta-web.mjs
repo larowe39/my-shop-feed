@@ -58,6 +58,7 @@ const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
 const searchMetadataSmoke = process.env.PENCHANT_SMOKE_SEARCH_METADATA === "1";
 const searchPriceOrderSmoke = process.env.PENCHANT_SMOKE_SEARCH_PRICE_ORDER === "1";
+const departmentReturnSmoke = process.env.PENCHANT_SMOKE_DEPARTMENT_RETURN === "1";
 const browsePriceOrderSmoke = process.env.PENCHANT_SMOKE_BROWSE_PRICE_ORDER === "1";
 const followStatusGuardSmoke = process.env.PENCHANT_SMOKE_FOLLOW_STATUS_GUARD === "1";
 const sellerSearchRetrySmoke = process.env.PENCHANT_SMOKE_SELLER_SEARCH_RETRY === "1";
@@ -314,6 +315,8 @@ test(followingRecoverySmoke
   ? "real web app: owner-only staging preview, bounded retry, and no public photo fallback"
   : sellerAccentSmoke
   ? "real web app: accent-aware seller lookup, fallback, search and categories"
+  : departmentReturnSmoke
+  ? "Categories keeps its filter and keyboard focus after opening a department or View All"
   : searchBrowseReturnSmoke
   ? "brand, category, and seller results return keyboard focus to Search"
   : searchBrowseSmoke
@@ -460,7 +463,7 @@ test(followingRecoverySmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((departmentReturnSmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -622,6 +625,30 @@ test(followingRecoverySmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (departmentReturnSmoke) {
+      const directory = origin + "/categories";
+      await page.setViewportSize({ width: 320, height: 600 });
+      await page.goto(directory);
+      const filter = page.getByPlaceholder("Search categories & departments...", { exact: true });
+      await filter.fill("  jewelry  ");
+      const tile = page.getByRole("button", { name: "Browse Accessories category", exact: true });
+      const viewAll = page.getByRole("button", { name: "View all products", exact: true });
+      for (const [control, path] of [[tile, "/category/accessories"], [viewAll, "/category/all"]]) {
+        const target = await control.getAttribute("id");
+        assert.ok(target);
+        await control.press("Enter");
+        await page.waitForURL(origin + path);
+        await page.getByRole("button", { name: "Back from category", exact: true }).press("Enter");
+        await page.waitForURL(directory);
+        await page.waitForFunction((id) => document.activeElement?.id === id, target);
+        assert.equal(await filter.inputValue(), "  jewelry  ");
+      }
+      assert.equal(await page.getByRole("button", { name: "Browse Electronics category", exact: true }).count(), 0);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (searchBrowseReturnSmoke) {
       await page.goto(origin + "/search");
       await page.setViewportSize({ width: 320, height: 640 });
