@@ -397,3 +397,10 @@ matches. Analytics keeps only result counts and opened result IDs, not the
 typed search terms. Recent search history retains its existing per-account,
 device-local behavior. The `searchMetadata` browser suite checks the event
 payloads.
+
+## Seller lookup retry
+
+A failed seller lookup has its own Retry seller search action. It keeps
+the query and the result-type filter, and it doesn’t discard available
+product, brand, or category results. A successful seller query with no
+matches still shows the normal empty state.

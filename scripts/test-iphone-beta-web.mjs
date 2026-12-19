@@ -49,6 +49,7 @@ const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const searchMetadataSmoke = process.env.PENCHANT_SMOKE_SEARCH_METADATA === "1";
+const sellerSearchRetrySmoke = process.env.PENCHANT_SMOKE_SELLER_SEARCH_RETRY === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
@@ -181,6 +182,8 @@ test(savedActionsSmoke
   ? "listing dwell belongs to the signed-in viewer and never to a guest view"
   : reportOwnershipSmoke
   ? "an unfinished report does not reopen or log an event after signing out in another tab"
+  : sellerSearchRetrySmoke
+  ? "seller search can retry without discarding its query or available product results"
   : searchMetadataSmoke
   ? "search analytics keep result counts and targets without recording typed terms"
   : searchPrivacySmoke
@@ -230,7 +233,7 @@ test(savedActionsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke });
+  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -869,6 +872,32 @@ test(savedActionsSmoke
       }
       return;
     }
+    if (sellerSearchRetrySmoke) {
+      state.failSellerSearch = true;
+      await page.goto(origin + "/search");
+      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await input.fill("Fixture");
+      const error = page.getByRole("alert").filter({ hasText: "Couldn’t load seller results right now." });
+      await error.waitFor();
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      assert.ok(state.sellerSearchReads >= 1);
+      await page.getByRole("button", { name: "Filter results to sellers", exact: true }).click();
+      await error.waitFor();
+      assert.equal(await page.getByText(/No sellers match/).count(), 0);
+
+      const catalogReads = state.catalogReads;
+      state.failSellerSearch = false;
+      await page.getByRole("button", { name: "Retry seller search", exact: true }).click();
+      await visibleText(sellerName).waitFor();
+      await error.waitFor({ state: "hidden" });
+      assert.equal(await input.inputValue(), "Fixture");
+      assert.equal(state.catalogReads, catalogReads, "seller retry must not reload the catalog");
+      await page.getByRole("button", { name: "All result types", exact: true }).click();
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (searchMetadataSmoke) {
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);

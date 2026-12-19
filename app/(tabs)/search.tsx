@@ -70,7 +70,10 @@ function SearchContent() {
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
-  const [sellerResults, setSellerResults] = useState<{ query: string; matches: SellerProfile[] }>({ query: "", matches: [] });
+  const [sellerRetry, setSellerRetry] = useState(0);
+  const [sellerResults, setSellerResults] = useState<{
+    query: string; attempt: number; matches: SellerProfile[]; failed?: boolean;
+  }>({ query: "", attempt: 0, matches: [] });
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [followFeedback, setFollowFeedback] = useState<Record<string, string | undefined>>({});
   const lastTrackedQuery = useRef("");
@@ -86,7 +89,7 @@ function SearchContent() {
       const normalized = normalizeSearchQuery(input);
       if (!normalized) {
         setQuery("");
-        setSellerResults({ query: "", matches: [] });
+        setSellerResults({ query: "", attempt: 0, matches: [] });
         return;
       }
       setQuery(normalized);
@@ -153,12 +156,18 @@ function SearchContent() {
         ? supabase.rpc(accentSellerRpc, { search_query: query }, { get: true })
             .abortSignal(abort.signal)
         : null;
-      const [oldMatches, newMatches] = await Promise.all([literal, accent]);
+      const responses = await Promise.allSettled([accent, literal]);
       if (abort.signal.aborted) return;
+      const usable = responses.flatMap((response) =>
+        response.status === "fulfilled" && response.value && !response.value.error &&
+        Array.isArray(response.value.data) ? [response.value.data as SellerProfile[]] : []);
+      if (!usable.length) {
+        setSellerResults({ query, attempt: sellerRetry, matches: [], failed: true });
+        return;
+      }
       const merged = new Map<string, SellerProfile>();
-      for (const candidate of [newMatches, oldMatches]) {
-        if (!candidate || candidate.error || !Array.isArray(candidate.data)) continue;
-        for (const seller of candidate.data as SellerProfile[]) {
+      for (const candidate of usable) {
+        for (const seller of candidate) {
           if (seller?.user_id && typeof seller.display_name === "string" && canShowSeller(seller.user_id) &&
               !merged.has(seller.user_id)) {
             merged.set(seller.user_id, seller);
@@ -166,7 +175,7 @@ function SearchContent() {
         }
       }
       const nextSellers = rankSearchSellers([...merged.values()], query).slice(0, 20);
-      setSellerResults({ query, matches: nextSellers });
+      setSellerResults({ query, attempt: sellerRetry, matches: nextSellers });
       if (viewerId && lastTrackedQuery.current !== query) {
         lastTrackedQuery.current = query;
         // Search needs the term to find results, but analytics only needs counts.
@@ -186,7 +195,7 @@ function SearchContent() {
     };
     fetchSellers();
     return () => abort.abort();
-  }, [accentSellerRpc, viewerId, brandResults.length, canShowSeller, categoryResults.length, productResults.length, query]);
+  }, [accentSellerRpc, viewerId, brandResults.length, canShowSeller, categoryResults.length, productResults.length, query, sellerRetry]);
 
   const submitSearch = async () => {
     const normalized = normalizeSearchQuery(input);
@@ -254,7 +263,8 @@ function SearchContent() {
     );
   };
 
-  const sellerLoading = !!query && sellerResults.query !== query;
+  const sellerLoading = !!query && (sellerResults.query !== query || sellerResults.attempt !== sellerRetry);
+  const sellerUnavailable = !!query && !sellerLoading && sellerResults.failed;
   const visibleSellers = sellerLoading ? [] : sellerResults.matches.filter((seller) => canShowSeller(seller.user_id));
   const blockedListingsPending = blocksStatus === "loading" || blocksStatus === "error";
   const counts: Record<ResultFilter, number> = {
@@ -323,12 +333,21 @@ function SearchContent() {
             {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
             {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
             {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text>{visibleSellers.map(renderSeller)}</View>}
+            {shows("sellers") && sellerUnavailable && (
+              <View style={styles.catalogNotice}>
+                <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load seller results right now.</Text>
+                <Pressable accessibilityRole="button" onPress={() => setSellerRetry((value) => value + 1)} style={styles.emptyButton}>
+                  <Text style={styles.emptyButtonText}>Retry seller search</Text>
+                </Pressable>
+              </View>
+            )}
             {waitingForResults && <ActivityIndicator color="#111" style={styles.loader} />}
             {shows("products") && !!productResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>PRODUCTS</Text><ProductGrid products={productResults} onPressProduct={openProduct} onImpression={(product) => {
               if (viewerId) void trackEvent({ eventType: "product_impression", expectedViewerId: viewerId,
                 productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search" } });
             }} emptyTitle="No products" emptyDescription="" /></View>}
-            {counts[resultFilter] === 0 && !waitingForResults && !blockedListingsPending && !(catalogRelevant && catalogUnavailable) && (
+            {counts[resultFilter] === 0 && !waitingForResults && !blockedListingsPending &&
+              !(catalogRelevant && catalogUnavailable) && !(shows("sellers") && sellerUnavailable) && (
               <View style={styles.empty}>
                 <Ionicons name="search-outline" size={34} color="#999" />
                 <Text style={styles.emptyTitle}>
