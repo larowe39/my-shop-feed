@@ -53,6 +53,7 @@ const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
 const searchMetadataSmoke = process.env.PENCHANT_SMOKE_SEARCH_METADATA === "1";
+const searchPriceOrderSmoke = process.env.PENCHANT_SMOKE_SEARCH_PRICE_ORDER === "1";
 const followStatusGuardSmoke = process.env.PENCHANT_SMOKE_FOLLOW_STATUS_GUARD === "1";
 const sellerSearchRetrySmoke = process.env.PENCHANT_SMOKE_SELLER_SEARCH_RETRY === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
@@ -205,6 +206,8 @@ test(savedActionsSmoke
   ? "Feed, Search and listing details use the same monetary display"
   : sellerSearchRetrySmoke
   ? "seller search can retry without discarding its query or available product results"
+  : searchPriceOrderSmoke
+  ? "product Search sorts known prices and returns to relevance without changing other results"
   : searchMetadataSmoke
   ? "search analytics keep result counts and targets without recording typed terms"
   : searchPrivacySmoke
@@ -1123,6 +1126,60 @@ test(savedActionsSmoke
       await page.getByRole("button", { name: "Clear search", exact: true }).click();
       await visibleText("EXPLORE").waitFor();
       assert.equal(await input.inputValue(), "");
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (searchPriceOrderSmoke) {
+      state.sellerPriceFixture = true;
+      await page.setViewportSize({ width: 320, height: 520 });
+      await page.goto(origin + "/search");
+      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const products = page.getByRole("button", { name: "Filter results to products", exact: true });
+      const all = page.getByRole("button", { name: "All result types", exact: true });
+      const relevance = page.getByRole("button", { name: "Sort product results: Relevance", exact: true });
+      const low = page.getByRole("button", { name: "Sort product results: Price: low to high", exact: true });
+      const high = page.getByRole("button", { name: "Sort product results: Price: high to low", exact: true });
+      const rows = page.getByRole("button", { name: /^Open Fixture / });
+      const labels = () => rows.evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")));
+      await input.fill("Fixture");
+      await products.click();
+      await relevance.waitFor();
+      await rows.nth(3).waitFor();
+      const ranked = await labels();
+      assert.equal(ranked.length, 4);
+      assert.equal(await relevance.getAttribute("aria-pressed"), "true");
+      const lowBox = await low.boundingBox();
+      assert.ok(lowBox && lowBox.height >= 44 && lowBox.x >= 0 && lowBox.x + lowBox.width <= 320);
+      await low.click();
+      const lowOrder = [
+        "Open Fixture Pocket Pack", `Open ${otherFixtureTitle}`, `Open ${fixtureTitle}`, "Open Fixture Unknown Price",
+      ];
+      assert.deepEqual(await labels(), lowOrder);
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click();
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(origin + "/search");
+      await low.waitFor();
+      assert.equal(await input.inputValue(), "Fixture");
+      assert.deepEqual(await labels(), lowOrder, "returning from a listing keeps the search order");
+      await high.click();
+      assert.equal(await high.getAttribute("aria-pressed"), "true");
+      assert.deepEqual(await labels(), [
+        `Open ${fixtureTitle}`, `Open ${otherFixtureTitle}`, "Open Fixture Pocket Pack", "Open Fixture Unknown Price",
+      ]);
+      assert.equal(await input.inputValue(), "Fixture");
+      await all.click();
+      await relevance.waitFor({ state: "hidden" });
+      assert.deepEqual(await labels(), ranked);
+      await page.getByRole("button", { name: "Clear search", exact: true }).click();
+      await input.fill("Fixture");
+      await products.click();
+      await relevance.waitFor();
+      assert.equal(await relevance.getAttribute("aria-pressed"), "true");
+      assert.deepEqual(await labels(), ranked);
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.followWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

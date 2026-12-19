@@ -33,6 +33,7 @@ const suites = Object.freeze({
   gridImpressions: { PENCHANT_SMOKE_GRID_IMPRESSIONS: "1" },
   searchControls: { PENCHANT_SMOKE_SEARCH_PRIVACY: "1" },
   searchMetadata: { PENCHANT_SMOKE_SEARCH_METADATA: "1" },
+  searchPriceOrder: { PENCHANT_SMOKE_SEARCH_PRICE_ORDER: "1" },
   followStatusGuard: { PENCHANT_SMOKE_FOLLOW_STATUS_GUARD: "1" },
   sellerSearchRetry: { PENCHANT_SMOKE_SELLER_SEARCH_RETRY: "1" },
   coveredPhoto: { PENCHANT_SMOKE_MODERATED_PHOTO: "1" },

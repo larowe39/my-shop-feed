@@ -589,3 +589,7 @@ preview uses its own unchanged loading and retry behavior.
 An empty signed-in Following feed offers Find sellers as a path to Search
 and retains Explore Categories. This is navigation only; no seller is
 followed automatically. Guests still see the sign-in prompt.
+
+Search’s Products filter offers Relevance, Price: low to high, and Price:
+high to low when prices are sortable. Unknown prices go last; other result
+types stay ranked as before. Clearing search restores Relevance.
