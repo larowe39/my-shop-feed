@@ -166,20 +166,24 @@ export default function ProfileScreen() {
         )}
 
         {/* Profile Action Buttons */}
-        <View style={styles.actionButtonsRow}>
+        <View accessibilityRole="group" accessibilityLabel="Profile actions" style={styles.actionButtonsRow}>
           <TouchableOpacity
-            style={styles.actionButton}
+            accessibilityRole="button"
+            accessibilityLabel="Edit Profile"
+            style={[styles.actionButton, styles.compactAction]}
             onPress={() => router.push("/edit-profile")}
           >
-            <Ionicons name="pencil-outline" size={15} color="#111" />
+            <Ionicons accessible={false} name="pencil-outline" size={15} color="#111" />
             <Text style={styles.actionButtonText}>Edit Profile</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.actionButton}
+            accessibilityRole="button"
+            accessibilityLabel="Public Store"
+            style={[styles.actionButton, styles.compactAction]}
             onPress={() => router.push(`/seller/${encodeURIComponent(user.id)}`)}
           >
-            <Ionicons name="storefront-outline" size={15} color="#111" />
+            <Ionicons accessible={false} name="storefront-outline" size={15} color="#111" />
             <Text style={styles.actionButtonText}>Public Store</Text>
           </TouchableOpacity>
 
@@ -187,12 +191,12 @@ export default function ProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel="Sign Out"
             accessibilityState={{ busy: signingOut, disabled: signingOut }}
-            style={[styles.actionButton, styles.signOutActionBtn]}
+            style={[styles.actionButton, styles.compactAction, styles.signOutActionBtn]}
             onPress={() => void requestSignOut()}
             disabled={signingOut}
           >
-            <Ionicons name="log-out-outline" size={15} color="#b00020" />
-            <Text style={styles.signOutActionText}>{signingOut ? "Signing out…" : "Sign Out"}</Text>
+            <Ionicons accessible={false} name="log-out-outline" size={15} color="#b00020" />
+            <Text style={[styles.signOutActionText, styles.flexLabel]}>{signingOut ? "Signing out…" : "Sign Out"}</Text>
           </TouchableOpacity>
         </View>
 
@@ -211,7 +215,7 @@ export default function ProfileScreen() {
         <SellerListingStatus />
         {blocksStatus === "ready" && blockedSellerIds.size > 0 && (
           <View>
-            <Text style={styles.savedTitle}>Blocked sellers</Text>
+            <Text accessibilityRole="header" style={styles.savedTitle}>Blocked sellers</Text>
             {[...blockedSellerIds].map((sellerId) => {
               const name = sellerProfiles[sellerId]?.display_name || `Seller • ${sellerId.slice(-6)}`;
               return (
@@ -231,7 +235,7 @@ export default function ProfileScreen() {
 
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Recently Viewed" style={styles.actionButton}
           onPress={() => router.push("/recently-viewed")}>
-          <Ionicons name="time-outline" size={18} color="#111" />
+          <Ionicons accessible={false} name="time-outline" size={18} color="#111" />
           <Text style={styles.actionButtonText}>Recently Viewed</Text>
         </TouchableOpacity>
         <SavedCollection
@@ -346,10 +350,13 @@ const styles = StyleSheet.create({
     borderColor: "#ddd", borderRadius: 10, backgroundColor: "#fafafa" },
   actionButtonsRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
+  compactAction: { flexGrow: 1, flexBasis: 108 },
   actionButton: {
-    flex: 1,
+    minHeight: 44,
+    paddingHorizontal: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -361,10 +368,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#fafafa",
   },
   actionButtonText: {
+    flexShrink: 1,
+    textAlign: "center",
     fontSize: 13,
     fontWeight: "700",
     color: "#111",
   },
+  flexLabel: { flexShrink: 1, textAlign: "center" },
   signOutActionBtn: {
     borderColor: "#ffcdd2",
     backgroundColor: "#fff5f5",

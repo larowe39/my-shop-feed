@@ -77,6 +77,7 @@ const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY ===
 const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const profileReturnSmoke = process.env.PENCHANT_SMOKE_PROFILE_RETURN === "1";
+const profileControlsSmoke = process.env.PENCHANT_SMOKE_PROFILE_CONTROLS === "1";
 const profileRetrySmoke = process.env.PENCHANT_SMOKE_PROFILE_RETRY === "1";
 const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
@@ -249,6 +250,8 @@ test(followingRecoverySmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
   : followingDiscoverySmoke
   ? "empty Following points to seller discovery without making a follow request"
+  : profileControlsSmoke
+  ? "Profile actions fit a narrow viewport and support keyboard navigation"
   : profileRetrySmoke
   ? "Profile can retry its own details without disrupting the saved collection"
   : reportKeyboardSmoke
@@ -1719,6 +1722,47 @@ test(followingRecoverySmoke
       if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
       assert.equal(state.saveWrites, 0);
       assert.equal(state.profileWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (profileControlsSmoke) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      await page.waitForURL(origin + "/profile");
+      const actions = page.getByRole("group", { name: "Profile actions", exact: true });
+      const action = (name) => actions.getByRole("button", { name, exact: true });
+      const check = async (button, name) => {
+        await button.waitFor();
+        const bounds = await button.boundingBox();
+        assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44 &&
+          bounds.x >= 0 && bounds.x + bounds.width <= 320, `${name} must fit a narrow viewport`);
+        return bounds;
+      };
+      const edit = action("Edit Profile");
+      const store = action("Public Store");
+      const signOut = action("Sign Out");
+      const editBounds = await check(edit, "Edit Profile");
+      await check(store, "Public Store");
+      const signOutBounds = await check(signOut, "Sign Out");
+      assert.ok(signOutBounds.y >= editBounds.y + editBounds.height, "actions wrap instead of squeezing three labels");
+      await check(page.getByRole("button", { name: "Recently Viewed", exact: true }), "Recently Viewed");
+      await edit.focus();
+      await page.keyboard.press("Tab");
+      assert.equal(await store.evaluate((node) => node === document.activeElement), true);
+      await page.keyboard.press("Tab");
+      assert.equal(await signOut.evaluate((node) => node === document.activeElement), true);
+      await edit.press("Enter");
+      await page.waitForURL(origin + "/edit-profile");
+      await page.goBack();
+      await store.press("Enter");
+      await page.waitForURL((url) => url.pathname === "/seller/00000000-0000-4000-8000-000000000001");
+      assert.equal(state.profileWrites, 0);
+      assert.equal(state.logoutAttempts, 0);
       assert.deepEqual(failures, []);
       return;
     }

@@ -184,6 +184,13 @@ Tab reaches the inline options; Escape and canceling a report return focus
 to the same listing’s More options button. The isolated `feedOptions` suite
 verifies focus, guest access, and that opening or canceling sends nothing.
 
+## Profile controls on small screens
+
+Profile actions wrap instead of squeezing labels at narrow widths. Edit
+Profile and Public Store are named buttons, and common actions have at
+least a 44-point target. The isolated `profileControls` suite checks layout,
+tab order, and keyboard navigation without making account changes.
+
 ## Profile sign-in return
 
 Signing in from Profile brings the buyer back to Profile, including after a
