@@ -1963,6 +1963,8 @@ test(followingRecoverySmoke
       await page.waitForURL(origin + "/" + productId);
       await page.goBack();
       await more.waitFor();
+      await page.waitForFunction((id) => document.activeElement?.id === id, await more.getAttribute("id"));
+      assert.equal(await isFocused(more), true);
       assert.equal(await more.getAttribute("aria-expanded"), "false");
 
       await page.goto(origin + "/sign-in");
@@ -2414,6 +2416,7 @@ test(followingRecoverySmoke
       await page.waitForURL(origin + "/");
       await page.getByRole("tabpanel", { name: "For You feed", exact: true }).waitFor();
       await detail.waitFor();
+      await page.waitForFunction((id) => document.activeElement?.id === id, await detail.getAttribute("id"));
       const positionAfter = await viewportOffset();
       assert.ok(Math.abs(positionBefore - positionAfter) <= 12,
         `Back should restore the Feed’s scroll position (before: ${positionBefore}, after: ${positionAfter})`);

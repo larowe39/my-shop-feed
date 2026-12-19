@@ -184,6 +184,13 @@ Tab reaches the inline options; Escape and canceling a report return focus
 to the same listing’s More options button. The isolated `feedOptions` suite
 verifies focus, guest access, and that opening or canceling sends nothing.
 
+## Feed keyboard return from a listing
+
+Opening a listing with a focused Feed card control and going Back restores
+focus to that control without scrolling the list. If the listing was
+opened from its inline options, focus goes back to More options. The
+Feed impression check guards against counting that card twice.
+
 ## Profile, Saved and history smoke checks
 
 `node scripts/pilot-regressions.mjs --group profileLibrary` checks Profile

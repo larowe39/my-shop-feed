@@ -23,6 +23,7 @@ import {
   View,
 } from "react-native";
 import { ProductFeedCard } from "../../components/ProductFeedCard";
+import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
 import { useAuth } from "../../hooks/AuthContext";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
@@ -70,6 +71,7 @@ export default function FeedScreen() {
     if (mode === "for_you" && following === "1") router.setParams({ following: undefined });
   };
   const feedControlsId = useId();
+  const rememberListingFocus = useListingReturnFocus(`${userId ?? "guest"}:${activeFeedMode}`);
   const forYouTab = useRef<React.ComponentRef<typeof Pressable>>(null);
   const followingTab = useRef<React.ComponentRef<typeof Pressable>>(null);
   const feedTabId = (mode: FeedMode) => `${feedControlsId}-feed-tab-${mode}`;
@@ -230,7 +232,9 @@ export default function FeedScreen() {
                 }
               : undefined
           }
-          onProductPress={() => {
+          detailFocusId={`${feedControlsId}-details-${item.id}`}
+          onProductPress={(activator, returnId) => {
+            rememberListingFocus(activator, returnId);
             trackEvent({
               eventType: "product_open",
               productId: item.id,
@@ -245,6 +249,8 @@ export default function FeedScreen() {
     },
     [
       activeFeedMode,
+      feedControlsId,
+      rememberListingFocus,
       userId,
       sellerProfiles,
       likedIds,

@@ -34,7 +34,8 @@ export type ProductFeedCardProps = {
   onLikePress: () => Promise<string | null>;
   onSavePress: () => Promise<string | null>;
   onSellerPress?: () => void;
-  onProductPress: () => void;
+  detailFocusId?: string;
+  onProductPress: (activator: unknown, returnId?: string) => void;
 };
 
 export function safeImageUri(uri?: string | null): string | null {
@@ -60,6 +61,7 @@ export function ProductFeedCard({
   onLikePress,
   onSavePress,
   onSellerPress,
+  detailFocusId,
   onProductPress,
 }: ProductFeedCardProps) {
   const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
@@ -70,6 +72,9 @@ export function ProductFeedCard({
   const [showOptions, setShowOptions] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const optionsId = useId();
+  const moreId = detailFocusId && `${detailFocusId}-more`;
+  const photoDetailsId = detailFocusId && `${detailFocusId}-photo`;
+  const titleDetailsId = detailFocusId && `${detailFocusId}-title`;
   const optionsTrigger = useRef<React.ComponentRef<typeof Pressable>>(null);
   const optionKeyboardProps = Platform.OS === "web" ? {
     onKeyDown: (event: OptionKeyEvent) => {
@@ -201,6 +206,7 @@ export function ProductFeedCard({
 
         <Pressable
           ref={optionsTrigger}
+          nativeID={moreId}
           style={styles.moreButton}
           accessibilityRole="button"
           accessibilityLabel={`More options for ${product.title}`}
@@ -220,7 +226,7 @@ export function ProductFeedCard({
             accessibilityRole="button"
             style={styles.option}
             {...optionKeyboardProps}
-            onPress={() => { setShowOptions(false); onProductPress(); }}
+            onPress={(event) => { setShowOptions(false); onProductPress(event.target, moreId); }}
           >
             <Text style={styles.optionLabel}>View listing details</Text>
           </Pressable>
@@ -242,7 +248,8 @@ export function ProductFeedCard({
         {/* Keep disclosure separate from navigation. The title still opens details. */}
         {coveredPhoto ? photo : (
           <Pressable
-            onPress={onProductPress}
+            nativeID={photoDetailsId}
+            onPress={(event) => onProductPress(event.target, photoDetailsId)}
             style={styles.imageDetails}
             accessibilityRole="button"
             accessibilityLabel={`View details for ${product.title}`}
@@ -333,7 +340,8 @@ export function ProductFeedCard({
       {/* 4. Product Information */}
       <View style={styles.productInfo}>
         <Pressable
-          onPress={onProductPress}
+          nativeID={titleDetailsId}
+          onPress={(event) => onProductPress(event.target, titleDetailsId)}
           style={styles.detailsPressable}
           accessibilityRole="button"
           accessibilityLabel={titleWithPrice}
