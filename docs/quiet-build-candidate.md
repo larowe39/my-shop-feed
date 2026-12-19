@@ -406,3 +406,9 @@ only the fields the seller changed; whitespace-only differences do not
 rewrite the listing. A title edit does not replace a price saved separately.
 The browser fixture checks this, along with a no-change save that makes no
 request.
+
+When another session has changed a field since the listing was read, the
+editor does not silently overwrite it. It refreshes the listing, keeps
+the local draft, and shows the latest touched values. The seller can use
+those latest values or explicitly keep the local edits before retrying.
+Edits to other fields do not prevent a save.

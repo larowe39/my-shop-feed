@@ -25,6 +25,9 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
   let omitOwnedListing = false;
   let partialEdit = false;
   let partialWrites = 0;
+  let simultaneousEdit = false;
+  const serverTitle = "Seller title saved elsewhere";
+  const unsentTitle = "My competing title edit";
   const nextTitle = "Title-only Seller Edit";
   const otherDevicePrice = "61.00";
   let holdingLastEdit = false;
@@ -58,8 +61,16 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
       // snapshot is already visible in another session in the same browser.
       return route.fulfill({ status: 200, json: { ...current, title: lateTitle } });
     }
+    if (simultaneousEdit) {
+      assert.deepEqual(request.postDataJSON(), { title: unsentTitle });
+      assert.equal(url.searchParams.get("title"), "eq." + nextTitle, "the touched field is checked atomically");
+      current = { ...current, title: serverTitle };
+      return route.fulfill({ status: 200, json: null });
+    }
     if (partialEdit) {
       assert.deepEqual(request.postDataJSON(), { title: nextTitle });
+      assert.equal(url.searchParams.get("title"), "eq." + expected.title);
+      assert.equal(url.searchParams.get("price"), null, "an independent price edit cannot block a title-only write");
       // Simulate another legitimate seller session saving a separate field.
       current = { ...current, title: nextTitle, price: otherDevicePrice };
       partialWrites++;
@@ -215,6 +226,16 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
 
     await page.goto(editUrl);
     await heading.waitFor();
+    await fields.title.fill(unsentTitle);
+    simultaneousEdit = true;
+    await saveAndWait(200);
+    await visible("This listing changed before your save. Your edits are still here.").waitFor();
+    await visible(`Latest Title: ${serverTitle}`).waitFor();
+    assert.equal(await fields.title.inputValue(), unsentTitle);
+    assert.equal(await saveButton.isDisabled(), true);
+    await page.getByRole("button", { name: "Use latest values", exact: true }).click();
+    assert.equal(await fields.title.inputValue(), serverTitle);
+    assert.equal(partialWrites, 1, "checking a conflicting edit must not write it");
     await fields.title.fill("Unsent edit on a removed listing");
     omitOwnedListing = true;
     await page.getByRole("button", { name: "Refresh listing", exact: true }).click();

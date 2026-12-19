@@ -48,8 +48,11 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [conflictSnapshot, setConflictSnapshot] = useState<EditValues | null>(null);
   const [saving, setSaving] = useState(false);
   const [photoSaving, setPhotoSaving] = useState(false);
+  const conflicts = conflictSnapshot ? fields.filter(({ name }) =>
+    edits[name] !== undefined && conflictSnapshot[name] !== current[name] && edits[name] !== current[name]) : [];
   const savingRef = useRef(false);
   const refreshingRef = useRef(false);
   const mounted = useRef(false);
@@ -59,7 +62,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   }, []);
 
   const handleSave = async () => {
-    if (savingRef.current || refreshingRef.current || photoSaving || listingCheck !== "verified") return;
+    if (savingRef.current || refreshingRef.current || photoSaving || conflictSnapshot || listingCheck !== "verified") return;
     const checked = prepareListingEdit(current, draft);
     setErrors(checked.errors);
     setSaveError(null);
@@ -73,7 +76,20 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     savingRef.current = true;
     setSaving(true);
     try {
-      await updateProduct(product.id, checked.patch);
+      const result = await updateProduct(product.id, checked.patch, {
+        title: product.title,
+        brand: product.brand,
+        category: product.category,
+        price: product.price,
+        url: product.url,
+      });
+      if (result === "changed") {
+        if (mounted.current) {
+          setConflictSnapshot(current);
+          await onRefresh();
+        }
+        return;
+      }
     } catch {
       if (mounted.current) setSaveError("Couldn’t save those changes. Your edits are still here. Try again.");
       return;
@@ -92,6 +108,18 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     } finally {
       refreshingRef.current = false;
     }
+  };
+
+  const resolveConflict = (useLatest: boolean) => {
+    if (listingCheck !== "verified") return;
+    if (useLatest) {
+      setEdits((previous) => {
+        const next = { ...previous };
+        for (const { name } of conflicts) delete next[name];
+        return next;
+      });
+    }
+    setConflictSnapshot(null);
   };
 
   return (
@@ -139,6 +167,25 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
               {errors[name] ? <Text accessibilityRole="alert" style={styles.error}>{errors[name]}</Text> : null}
             </View>
           ))}
+          {conflictSnapshot && (
+            <View style={styles.conflict}>
+              <Text accessibilityRole="alert" style={styles.error}>This listing changed before your save. Your edits are still here.</Text>
+              {conflicts.map(({ name, placeholder }) => (
+                <Text key={name} style={styles.note}>{`Latest ${placeholder}: ${current[name] || "blank"}`}</Text>
+              ))}
+              {listingCheck === "verified" && (
+                <>
+                  {conflicts.length > 0 && <Pressable accessibilityRole="button" style={styles.refreshAction}
+                    onPress={() => resolveConflict(true)}>
+                    <Text style={styles.refreshText}>Use latest values</Text>
+                  </Pressable>}
+                  <Pressable accessibilityRole="button" style={styles.refreshAction} onPress={() => resolveConflict(false)}>
+                    <Text style={styles.refreshText}>Keep my edits</Text>
+                  </Pressable>
+                </>
+              )}
+            </View>
+          )}
           {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
           {saveNotice && <Text accessibilityLiveRegion="polite" style={styles.refreshText}>{saveNotice}</Text>}
           <StagingListingPhotoReplacement product={product} disabled={saving || listingCheck !== "verified"} onBusy={setPhotoSaving} />
@@ -146,10 +193,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Save changes"
-            accessibilityState={{ disabled: saving || photoSaving || listingCheck !== "verified", busy: saving }}
+            accessibilityState={{ disabled: saving || photoSaving || !!conflictSnapshot || listingCheck !== "verified", busy: saving }}
             style={[styles.saveBtn, saving && { opacity: 0.6 }]}
             onPress={handleSave}
-            disabled={saving || photoSaving || listingCheck !== "verified"}
+            disabled={saving || photoSaving || !!conflictSnapshot || listingCheck !== "verified"}
           >
             {saving ? <ActivityIndicator /> : <Text style={styles.saveText}>Save changes</Text>}
           </Pressable>
@@ -232,6 +279,7 @@ const styles = StyleSheet.create({
   field: { gap: 4 },
   error: { color: "#b00020", lineHeight: 20 },
   inputError: { borderColor: "#b00020" },
+  conflict: { gap: 6, borderLeftWidth: 2, borderColor: "#a32323", paddingLeft: 12 },
   refreshAction: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   refreshText: { color: "#07599b", fontWeight: "700" },
 

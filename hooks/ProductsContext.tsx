@@ -78,8 +78,9 @@ type ProductsContextType = {
   addProduct: (input: Omit<Product, "id" | "created_at">) => Promise<void>;
   updateProduct: (
     id: string,
-    input: Partial<EditableListing>
-  ) => Promise<void>;
+    input: Partial<EditableListing>,
+    expected: EditableListing,
+  ) => Promise<"saved" | "changed">;
   loading: boolean;
   error: string | null;
   reactionError: string | null;
@@ -691,8 +692,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   const updateProduct = async (
     id: string,
-    input: Partial<EditableListing>
-  ): Promise<void> => {
+    input: Partial<EditableListing>,
+    expected: EditableListing,
+  ): Promise<"saved" | "changed"> => {
     const owner = user?.id;
     if (!owner || viewerRef.current !== owner) {
       throw new Error("Not signed in");
@@ -700,17 +702,18 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     const actorSession = viewerSessionRef.current;
     const sameActor = () => viewerRef.current === owner && viewerSessionRef.current === actorSession;
 
-    const patch = Object.fromEntries((["title", "brand", "category", "price", "url"] as const)
-      .filter((field) => input[field] !== undefined)
-      .map((field) => [field, input[field]])) as Partial<EditableListing>;
-    if (!Object.keys(patch).length) return;
-    const { data, error: updateError } = await supabase
-      .from("products")
-      .update(patch)
-      .eq("id", id)
-      .eq("user_id", owner)
-      .select()
-      .single();
+    const fields = (["title", "brand", "category", "price", "url"] as const)
+      .filter((field) => input[field] !== undefined);
+    if (!fields.length) return "saved";
+    const patch = Object.fromEntries(fields.map((field) => [field, input[field]])) as Partial<EditableListing>;
+    let update = supabase.from("products").update(patch).eq("id", id).eq("user_id", owner);
+    // Compare only the fields being edited, so unrelated seller changes
+    // don't block this save. These predicates and the write are one query.
+    for (const field of fields) {
+      const previous = expected[field];
+      update = previous === null ? update.is(field, null) : update.eq(field, previous);
+    }
+    const { data, error: updateError } = await update.select().maybeSingle();
 
     if (!sameActor()) throw new Error("Listing edit session changed");
 
@@ -718,7 +721,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       throw updateError;
     }
 
-    if (data?.id !== id || data.user_id !== owner) {
+    if (!data) return "changed";
+    if (data.id !== id || data.user_id !== owner) {
       throw new Error("Could not confirm the updated listing");
     }
     setProducts((prev) =>
@@ -726,6 +730,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         product.id === id ? ({ ...product, ...(data as Product) } as Product) : product
       )
     );
+    return "saved";
   };
 
   const visibleProducts = useMemo(() =>
