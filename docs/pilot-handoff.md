@@ -73,6 +73,26 @@ they have not been confirmed on an iPhone.
 For the isolated browser equivalent, run
 `node scripts/pilot-regressions.mjs --suite core`.
 
+## Optional Following and Feed recovery check
+
+[Following and recovery candidate `7dc6f9a`](https://github.com/larowe39/my-shop-feed/commit/7dc6f9a6d9b15e76246b91143842b71b6e6fd929)
+was checked in local fixtures. This does not verify current hosted Staging
+access or a physical phone.
+
+1. Signed out, open Following, then **Browse all products**. Back should
+   return to Following without a sign-in. With a keyboard in a browser,
+   focus should return to the control that opened the catalog.
+2. With an approved disposable account that follows nobody, try **Find
+   sellers** and **Explore Categories**. Back should keep Following
+   selected. A browser keyboard user should return to the original control.
+3. Rehearse failures only in the local fixture below. Following retry
+   should make one request while pending; the catalog-wide error should
+   have a usable Retry target, not a fake product or an empty-feed message.
+
+```sh
+node scripts/pilot-regressions.mjs --suite followingDiscovery --suite followingRecovery --suite feedRecovery --suite catalogRace
+```
+
 ## Optional signed-out Categories check
 
 [Categories candidate `c1b6bc2`](https://github.com/larowe39/my-shop-feed/commit/c1b6bc20425f11bbcae106b779ec8c4bdfebcf11)
