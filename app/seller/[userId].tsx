@@ -1,3 +1,4 @@
+import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useMemo, useRef, useState } from "react";
@@ -27,16 +28,6 @@ type SellerProfile = {
   avatar_url: string | null;
   bio: string | null;
 };
-
-function safeImageUri(uri?: string | null) {
-  const value = (uri ?? "").trim();
-  if (!value) return null;
-  try {
-    return encodeURI(value);
-  } catch {
-    return value;
-  }
-}
 
 export default function SellerProfileScreen() {
   const { user } = useAuth();
@@ -219,7 +210,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     }
   };
 
-  const avatarUri = safeImageUri(profile?.avatar_url);
+  const avatarUri = avatarImageUrl(profile?.avatar_url);
   const leaveSeller = () => {
     if (router.canGoBack()) router.back();
     else router.replace("/search");

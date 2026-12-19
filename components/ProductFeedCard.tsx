@@ -1,3 +1,4 @@
+import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
@@ -59,7 +60,7 @@ export function ProductFeedCard({
 
   const rawImageUri = safeImageUri(product.image_url);
   const sellerName = sellerProfile?.display_name?.trim() || product.brand || "Seller";
-  const sellerAvatarUri = safeImageUri(sellerProfile?.avatar_url);
+  const sellerAvatarUri = avatarImageUrl(sellerProfile?.avatar_url);
   const storeLink = resolveStoreLink(product.url);
   const canOpenSeller = Boolean(product.user_id && onSellerPress);
 

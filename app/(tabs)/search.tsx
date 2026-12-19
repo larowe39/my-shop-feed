@@ -1,3 +1,4 @@
+import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
 import { useAuth } from "../../hooks/AuthContext";
@@ -37,11 +38,6 @@ const RESULT_FILTERS = [
 ] as const;
 
 type ResultFilter = typeof RESULT_FILTERS[number]["id"];
-
-function imageUri(value?: string | null) {
-  const trimmed = (value ?? "").trim();
-  return trimmed ? encodeURI(trimmed) : null;
-}
 
 export default function SearchScreen() {
   const { user } = useAuth();
@@ -216,7 +212,7 @@ function SearchContent() {
   };
 
   const renderSeller = (seller: SellerProfile) => {
-    const avatar = imageUri(seller.avatar_url);
+    const avatar = avatarImageUrl(seller.avatar_url);
     const sellerId = seller.user_id;
     const name = seller.display_name || "Seller";
     const following = followingIds.includes(sellerId);

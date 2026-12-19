@@ -1,3 +1,4 @@
+import { avatarImageUrl } from "../lib/avatarImageUrl";
 // app/edit-profile.tsx
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
@@ -21,16 +22,6 @@ import {
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
 import { supabase } from "../lib/supabase";
-
-function safeImageUri(uri?: string | null) {
-  const value = (uri ?? "").trim();
-  if (!value) return null;
-  try {
-    return encodeURI(value);
-  } catch {
-    return value;
-  }
-}
 
 function getExt(uri: string) {
   const clean = uri.split("?")[0];
@@ -93,10 +84,11 @@ function OwnedProfileEditor({ user }: { user: User }) {
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
+  const initialAvatar = useRef("");
   const [loadStatus, setLoadStatus] = useState<"loading" | "error" | "ready">("loading");
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
-  const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "error" | "saved" | null>(null);
+  const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "bad-avatar" | "error" | "saved" | null>(null);
   const saveLock = useRef(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
@@ -114,7 +106,8 @@ function OwnedProfileEditor({ user }: { user: User }) {
         if (controller.signal.aborted) return;
         setDisplayName(data ? data.display_name ?? "" : fallbackName);
         setBio(data?.bio ?? "");
-        setAvatarUrl(data?.avatar_url ?? "");
+        initialAvatar.current = data?.avatar_url ?? "";
+        setAvatarUrl(initialAvatar.current);
         setLoadStatus("ready");
       } catch {
         if (!controller.signal.aborted) setLoadStatus("error");
@@ -199,6 +192,13 @@ function OwnedProfileEditor({ user }: { user: User }) {
       return;
     }
 
+    const changedAvatar = avatarUrl.trim() !== initialAvatar.current.trim();
+    const checkedAvatar = avatarImageUrl(avatarUrl);
+    if (changedAvatar && avatarUrl.trim() && !checkedAvatar) {
+      setSaveFeedback("bad-avatar");
+      return;
+    }
+
     saveLock.current = true;
     setSaving(true);
     setSaveFeedback(null);
@@ -207,11 +207,13 @@ function OwnedProfileEditor({ user }: { user: User }) {
         user_id: userId,
         display_name: trimmedName,
         bio: bio.trim() || null,
-        avatar_url: avatarUrl.trim() || null,
+        avatar_url: changedAvatar ? checkedAvatar : initialAvatar.current || null,
         updated_at: new Date().toISOString(),
       }, { onConflict: "user_id" });
 
       if (error) throw error;
+      initialAvatar.current = changedAvatar ? checkedAvatar ?? "" : initialAvatar.current;
+      setAvatarUrl(initialAvatar.current);
       setSaveFeedback("saved");
       // A follow-up feed refresh cannot turn a confirmed write into a failure.
       void refresh().catch(() => {});
@@ -242,7 +244,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
     );
   }
   const busy = saving || uploadingImage;
-  const previewAvatarUri = safeImageUri(avatarUrl);
+  const previewAvatarUri = avatarImageUrl(avatarUrl);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -351,6 +353,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
             >
               {saveFeedback === "saved" ? "Profile saved."
                 : saveFeedback === "missing-name" ? "Enter a display name before saving."
+                : saveFeedback === "bad-avatar" ? "Enter a full HTTP or HTTPS image URL, or leave it blank."
                 : "Couldn’t save your profile. Your edits are still here. Try again."}
             </Text>
           )}

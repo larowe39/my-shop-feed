@@ -1,3 +1,4 @@
+import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { accountDeletionEnabled } from "../../lib/accountDeletion";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
@@ -26,16 +27,6 @@ type UserProfile = {
   avatar_url: string | null;
   bio: string | null;
 };
-
-function safeImageUri(uri?: string | null) {
-  const value = (uri ?? "").trim();
-  if (!value) return null;
-  try {
-    return encodeURI(value);
-  } catch {
-    return value;
-  }
-}
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -98,7 +89,7 @@ export default function ProfileScreen() {
     );
   }
 
-  const avatarUri = safeImageUri(profile?.avatar_url);
+  const avatarUri = avatarImageUrl(profile?.avatar_url);
   const displayName = profile?.display_name || user.email?.split("@")[0] || "Seller";
 
   return (

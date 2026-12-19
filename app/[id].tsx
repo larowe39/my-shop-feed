@@ -41,7 +41,6 @@ export default function ProductDetailsScreen() {
     error: catalogError,
     refresh,
   } = useProducts();
-  const [reportVisible, setReportVisible] = React.useState(false);
   const [mutationMessage, setMutationMessage] = React.useState<{
     viewerId: string; listingId: string; message: string;
   } | null>(null);
@@ -195,11 +194,9 @@ export default function ProductDetailsScreen() {
             </Pressable>
           ) : null}
 
-          {!isOwner && user ? (
-            <Pressable accessibilityRole="button" style={styles.reportBtn} onPress={() => setReportVisible(true)}>
-              <Text style={styles.reportBtnText}>Report</Text>
-            </Pressable>
-          ) : null}
+          {!isOwner && viewerId && (
+            <ListingReportAction key={`${viewerId}:${product.id}`} productId={product.id} />
+          )}
 
           {storeLink && failedStoreUrl === storeLink.href && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
@@ -297,8 +294,21 @@ export default function ProductDetailsScreen() {
           )}
         </View>
       </ScrollView>
-      <ReportProductModal visible={reportVisible} productId={product.id} onClose={() => setReportVisible(false)} />
     </SafeAreaView>
+  );
+}
+
+// The keyed parent remounts this action when the viewer or listing changes.
+// Signing out removes it entirely, so signing back in never restores a draft.
+function ListingReportAction({ productId }: { productId: string }) {
+  const [visible, setVisible] = React.useState(false);
+  return (
+    <>
+      <Pressable accessibilityRole="button" style={styles.reportBtn} onPress={() => setVisible(true)}>
+        <Text style={styles.reportBtnText}>Report</Text>
+      </Pressable>
+      {visible && <ReportProductModal visible productId={productId} onClose={() => setVisible(false)} />}
+    </>
   );
 }
 

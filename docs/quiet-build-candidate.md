@@ -149,3 +149,18 @@ controls or fetch the previous viewer’s reactions.
 ```sh
 PENCHANT_SMOKE_REACTION_OWNERSHIP=1 npm run beta:smoke:web
 ```
+
+## Avatar links
+
+Seller avatars render only from full HTTP(S) image URLs. Invalid stored
+values fall back to initials or the normal placeholder. A newly entered
+invalid link shows a validation message before any save, while editing
+unrelated fields does not silently rewrite the previously stored link.
+`node --test scripts/test-avatar-image-url.mjs` checks the URL rules.
+
+## Report drafts after sign-out
+
+A report draft closes when its viewer or listing changes. A report response
+arriving after sign-out cannot reopen or populate another session’s report,
+and its analytics cannot be attributed to a different viewer. Verify with
+`PENCHANT_SMOKE_REPORT_OWNERSHIP=1 npm run beta:smoke:web`.

@@ -1,3 +1,4 @@
+import { avatarImageUrl } from "../lib/avatarImageUrl";
 // app/seller-follows.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -21,16 +22,6 @@ type FollowUser = {
   avatar_url: string | null;
   bio: string | null;
 };
-
-function safeImageUri(uri?: string | null) {
-  const value = (uri ?? "").trim();
-  if (!value) return null;
-  try {
-    return encodeURI(value);
-  } catch {
-    return value;
-  }
-}
 
 type FollowTab = "followers" | "following";
 
@@ -197,7 +188,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
             </View>
           }
           renderItem={({ item }) => {
-            const avatarUri = safeImageUri(item.avatar_url);
+            const avatarUri = avatarImageUrl(item.avatar_url);
             return (
               <Pressable
                 style={({ pressed }) => [
