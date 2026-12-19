@@ -88,10 +88,10 @@ export const CATEGORY_SECONDARY_FACTOR = 0.25;
 
 // Identity de-duplication (repair): an exact product that has BOTH direct
 // product affinity and canonical affinity must not nearly double the same
-// preference evidence. The stronger direct product identity is primary; the
-// canonical dimension contributes only its excess over the product signal,
-// and remains the full-strength GENERALIZATION path for unseen sibling
-// products sharing the canonical identity.
+// preference evidence. Direct product identity wins a conflict; when the
+// signals agree, the canonical dimension adds only its signed excess.
+// With no direct signal, the whole canonical preference (or aversion)
+// generalizes to sibling listings sharing the same identity.
 export const CANONICAL_EXCESS_FACTOR = 1.0;
 
 // Retained V1 signals (unchanged values).
@@ -184,6 +184,13 @@ function lookupSaturated(
   return saturateAffinity(
     blendAffinityScores(entry.recentScore, entry.longTermScore)
   );
+}
+
+/** Keep the direct signal when identities disagree; de-duplicate same-sign evidence. */
+export function canonicalIdentityExcess(productSat: number, canonicalSat: number): number {
+  if (canonicalSat === 0 || productSat * canonicalSat < 0) return 0;
+  const magnitude = Math.max(0, Math.abs(canonicalSat) - Math.abs(productSat));
+  return magnitude === 0 ? 0 : Math.sign(canonicalSat) * magnitude;
 }
 
 // ---------------------------------------------------------------------------
@@ -302,12 +309,7 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
     const canonicalRaw = product.catalog_product_id
       ? lookupSaturated(affinityLookup, "canonical_product", product.catalog_product_id) ?? 0
       : 0;
-    // Identity de-duplication: the direct product identity is primary; the
-    // canonical dimension only adds its EXCESS over the product signal, so
-    // the exact engaged product is not double-counted, while an unseen
-    // sibling sharing the canonical identity (productSat = 0) still receives
-    // the full canonical generalization.
-    const canonicalExcess = Math.max(0, canonicalRaw - productSat);
+    const canonicalExcess = canonicalIdentityExcess(productSat, canonicalRaw);
     const brandSat = lookupSaturated(affinityLookup, "brand", product.brand) ?? 0;
     const categorySat = combineCategorySignals(
       collectCategorySignals(product, affinityLookup)

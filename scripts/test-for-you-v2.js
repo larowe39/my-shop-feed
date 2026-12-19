@@ -823,10 +823,34 @@ async function main() {
     assert.strictEqual(out[0].id, uuid(700)); // direct product affinity dominates
     assert.strictEqual(out[1].id, uuid(701)); // canonical generalization beats nothing
     // Quantify: exact identity taste = 1.0*sat(4) (no near-double).
-    const exactTaste = 1.0 * sat(4) + 0.9 * Math.max(0, sat(4) - sat(4));
+    const exactTaste = 1.0 * sat(4) + 0.9 * v2.canonicalIdentityExcess(sat(4), sat(4));
     approxEqual(exactTaste, sat(4)); // NOT 1.9 * sat(4)
     const siblingTaste = 0.9 * sat(4);
     assert.ok(siblingTaste > 0.5); // strong canonical generalization for sibling
+  }
+
+  // Signed identity: avoid an unseen sibling when the canonical signal is negative,
+  // and do not let a positive sibling wash out an exact-product aversion.
+  {
+    const { affinityRows, entityRows } = lookupFrom([
+      { type: "canonical_product", key: CANON_1, recent: -7, long: -7, pos: 0, neg: 3 },
+      { type: "canonical_product", key: "canon-positive", recent: 10, long: 10 },
+      { type: "product", key: uuid(703), recent: -4, long: -4, pos: 0, neg: 2 },
+      { type: "product", key: uuid(704), recent: 4, long: 4 },
+    ]);
+    const lookup = aff.buildTasteAffinityLookup(affinityRows, entityRows);
+    const plain = makeProduct({ id: uuid(705) });
+    const avoidedSibling = makeProduct({ id: uuid(706), catalog_product_id: CANON_1 });
+    const directAvoid = makeProduct({ id: uuid(703), catalog_product_id: "canon-positive" });
+    const directPrefer = makeProduct({ id: uuid(704), catalog_product_id: CANON_1 });
+    const out = rank(v2, [avoidedSibling, directAvoid, plain, directPrefer], lookup);
+    assert.deepStrictEqual(out.slice(0, 2).map((row) => row.id), [directPrefer.id, plain.id]);
+    approxEqual(v2.canonicalIdentityExcess(0, sat(-7)), sat(-7));
+    approxEqual(v2.canonicalIdentityExcess(sat(-4), sat(-7)), sat(-7) - sat(-4));
+    approxEqual(v2.canonicalIdentityExcess(sat(-7), sat(-4)), 0);
+    approxEqual(v2.canonicalIdentityExcess(sat(-4), 0), 0);
+    approxEqual(v2.canonicalIdentityExcess(sat(-4), sat(10)), 0);
+    approxEqual(v2.canonicalIdentityExcess(sat(4), sat(-7)), 0);
   }
 
   // AL2. Scalable diversity window --------------------------------------------------------------------------

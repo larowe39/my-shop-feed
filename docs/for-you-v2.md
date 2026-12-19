@@ -112,20 +112,19 @@ Each dimension contributes `saturate(blend) × weight`, individually bounded:
 | category | combined raw+curated (below) | 0.7 |
 | seller | `product.user_id` | 0.4 |
 
-**Product/canonical identity de-duplication (repair):** an exact product that
-has BOTH direct product affinity and canonical affinity must not nearly
-double the same preference evidence. The direct product identity is primary;
-the canonical dimension contributes only its **excess** over the product
-signal:
+**Product/canonical identity de-duplication:** direct product evidence wins
+when its sign conflicts with the canonical signal. When signs agree, only
+the canonical magnitude beyond the direct signal is added, with its
+original sign. When the product has no direct signal, the canonical
+preference or aversion generalizes at its full weight:
 
 ```
-identityTaste = 1.0 × productSat + 0.9 × max(0, canonicalSat − productSat)
+canonicalExcess = signsConflict ? 0 : sign(canonicalSat) × max(0, |canonicalSat| − |productSat|)
+identityTaste = 1.0 × productSat + 0.9 × canonicalExcess
 ```
 
-So the exact engaged product (productSat = canonicalSat) is NOT double
-counted, while an **unseen sibling** sharing the canonical identity
-(productSat = 0) still receives the full `0.9 × canonicalSat`
-generalization.
+An identical signed signal is never counted twice. An unseen sibling with
+negative canonical evidence is ranked lower rather than treated as neutral.
 
 Total taste contribution is bounded by the sum of weights (**≤ 3.6**) even
 when every dimension matches. Exact/canonical identity are the strongest
