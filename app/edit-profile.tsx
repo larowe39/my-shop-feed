@@ -55,6 +55,39 @@ function ProfileLoading() {
   );
 }
 
+function AvatarPreview({ uri, initial, uploading }: { uri: string | null; initial: string; uploading: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <>
+      <View style={styles.avatarWrapper}>
+        {uri && !failed ? (
+          <Image
+            accessibilityLabel="Profile photo preview"
+            accessible
+            source={{ uri }}
+            style={styles.avatarImage}
+            onError={() => setFailed(true)}
+          />
+        ) : (
+          <View style={styles.avatarPlaceholder} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <Text style={styles.avatarPlaceholderText}>{initial}</Text>
+          </View>
+        )}
+        {uploading && (
+          <View style={styles.avatarLoadingOverlay}>
+            <ActivityIndicator color="#fff" />
+          </View>
+        )}
+      </View>
+      {failed && (
+        <Text accessibilityRole="alert" style={styles.previewHint}>
+          Couldn’t load this photo preview. Try another image.
+        </Text>
+      )}
+    </>
+  );
+}
+
 function OwnedProfileEditor({ user }: { user: User }) {
   const router = useRouter();
   const { refresh } = useProducts();
@@ -274,22 +307,12 @@ function OwnedProfileEditor({ user }: { user: User }) {
         >
           {/* Avatar Section */}
           <View style={styles.avatarSection}>
-            <View style={styles.avatarWrapper}>
-              {previewAvatarUri ? (
-                <Image source={{ uri: previewAvatarUri }} style={styles.avatarImage} />
-              ) : (
-                <View style={styles.avatarPlaceholder}>
-                  <Text style={styles.avatarPlaceholderText}>
-                    {(displayName.trim() || "S").charAt(0).toUpperCase()}
-                  </Text>
-                </View>
-              )}
-              {uploadingImage && (
-                <View style={styles.avatarLoadingOverlay}>
-                  <ActivityIndicator color="#fff" />
-                </View>
-              )}
-            </View>
+            <AvatarPreview
+              key={previewAvatarUri ?? "no-avatar"}
+              uri={previewAvatarUri}
+              initial={(displayName.trim() || "S").charAt(0).toUpperCase()}
+              uploading={uploadingImage}
+            />
 
             <Pressable
               style={styles.changePhotoBtn}
@@ -565,6 +588,7 @@ const styles = StyleSheet.create({
     color: "#888",
     lineHeight: 16,
   },
+  previewHint: { color: "#666", fontSize: 13, textAlign: "center" },
   actionRow: {
     marginTop: 10,
     gap: 10,

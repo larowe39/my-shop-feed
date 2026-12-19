@@ -4126,6 +4126,24 @@ test(followingRecoverySmoke
     assert.equal(state.profileSaveAttempts, 0, "invalid avatar input must not send a profile write");
     await avatarField.fill("");
     assert.notEqual(await avatarField.getAttribute("aria-invalid"), "true");
+    const brokenPreview = origin + "/profile-preview-broken.png";
+    const workingPreview = origin + "/profile-preview-working.png";
+    await page.route(brokenPreview, (route) => route.fulfill({ status: 404, body: "" }));
+    await page.route(workingPreview, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+    await avatarField.fill(brokenPreview);
+    const previewMessage = page.getByRole("alert").filter({ hasText: "Couldn’t load this photo preview." });
+    await previewMessage.waitFor();
+    assert.equal(await avatarField.inputValue(), brokenPreview, "a preview failure does not erase the draft");
+    assert.equal(await page.getByRole("img", { name: "Profile photo preview", exact: true }).count(), 0);
+    const [previewResponse] = await Promise.all([
+      page.waitForResponse((response) => response.url() === workingPreview),
+      avatarField.fill(workingPreview),
+    ]);
+    assert.equal(previewResponse.status(), 200);
+    await page.getByRole("img", { name: "Profile photo preview", exact: true }).waitFor();
+    assert.equal(await previewMessage.count(), 0, "a new image gets an independent preview");
+    assert.equal(state.profileSaveAttempts, 0, "previewing an image does not save it");
+    await avatarField.fill("");
     await editableBio.fill("  Updated fixture bio  ");
     await chooseAvatar();
     const waitForAvatarUpload = () => page.waitForResponse((response) =>
