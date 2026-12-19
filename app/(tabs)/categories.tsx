@@ -13,6 +13,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { CategoryCard } from "../../components/CategoryCard";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
@@ -30,6 +31,8 @@ import { isDiscoveryCategoryVisible } from "../../lib/discoveryTaxonomy";
 
 export default function CategoriesScreen() {
   const router = useRouter();
+  const { width, fontScale } = useWindowDimensions();
+  const columns = width < 350 || fontScale >= 1.3 ? 1 : 2;
   const { user } = useAuth();
   const { products, refresh, loading, error } = useProducts();
   const { status: blocksStatus } = useSellerBlocks();
@@ -134,7 +137,7 @@ export default function CategoriesScreen() {
           <View style={styles.headerTop}>
             <View>
               <Text style={styles.eyebrow}>PENCHANT</Text>
-              <Text style={styles.title}>CATEGORIES</Text>
+              <Text accessibilityRole="header" aria-level={1} style={styles.title}>CATEGORIES</Text>
             </View>
             <Pressable
               style={styles.allButton}
@@ -189,8 +192,9 @@ export default function CategoriesScreen() {
         <FlatList
           data={filteredCategories}
           keyExtractor={(item) => item.id}
-          numColumns={2}
-          columnWrapperStyle={styles.row}
+          key={columns}
+          numColumns={columns}
+          columnWrapperStyle={columns > 1 ? styles.row : undefined}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
@@ -203,7 +207,7 @@ export default function CategoriesScreen() {
           renderItem={({ item }) => {
             const count = counts.get(item.id);
             return (
-              <View style={styles.gridCol}>
+              <View style={[styles.gridCol, columns === 1 && styles.singleCol]}>
                 <CategoryCard
                   category={item}
                   productCount={count}
@@ -257,8 +261,11 @@ const styles = StyleSheet.create({
   },
   headerTop: {
     flexDirection: "row",
-    alignItems: "flex-end",
+    flexWrap: "wrap",
+    alignItems: "center",
     justifyContent: "space-between",
+    columnGap: 12,
+    rowGap: 4,
   },
   eyebrow: {
     fontSize: 10,
@@ -283,6 +290,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    minHeight: 44,
+    minWidth: 44,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
@@ -316,6 +325,7 @@ const styles = StyleSheet.create({
   gridCol: {
     flex: 1,
   },
+  singleCol: { marginBottom: 12 },
   emptyState: {
     paddingVertical: 48,
     paddingHorizontal: 24,

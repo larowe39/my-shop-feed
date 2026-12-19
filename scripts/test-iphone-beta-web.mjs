@@ -700,10 +700,35 @@ test(discoveryRankingSmoke
       const directory = origin + "/categories";
       await page.setViewportSize({ width: 320, height: 600 });
       await page.goto(directory);
+      const categoriesHeading = page.getByRole("heading", { name: "CATEGORIES", exact: true, level: 1 });
+      await categoriesHeading.waitFor();
+      const fashion = page.getByRole("button", { name: "Browse Fashion category", exact: true });
+      const shoes = page.getByRole("button", { name: "Browse Shoes category", exact: true });
+      const size = async (control) => {
+        await control.waitFor();
+        const box = await control.boundingBox();
+        assert.ok(box);
+        return box;
+      };
+      const narrow = await size(fashion);
+      const second = await size(shoes);
+      assert.ok(narrow.width >= 270 && second.y >= narrow.y + narrow.height, "narrow cards use one column");
+      await fashion.getByText("Fashion", { exact: true }).evaluate((node) => { node.style.fontSize = "42px"; });
+      const largeTitle = await size(fashion.getByText("Fashion", { exact: true }));
+      const largeCard = await size(fashion);
+      assert.ok(largeTitle.y + largeTitle.height <= largeCard.y + largeCard.height, "larger text fits inside the card");
+      await page.setViewportSize({ width: 760, height: 700 });
+      await page.waitForFunction(() => {
+        const controls = document.querySelectorAll('[aria-label="Browse Fashion category"], [aria-label="Browse Shoes category"]');
+        return controls.length === 2 && controls[0].getBoundingClientRect().y === controls[1].getBoundingClientRect().y;
+      });
+      await page.setViewportSize({ width: 320, height: 600 });
       const filter = page.getByPlaceholder("Search categories & departments...", { exact: true });
       await filter.fill("  jewelry  ");
       const tile = page.getByRole("button", { name: "Browse Accessories category", exact: true });
       const viewAll = page.getByRole("button", { name: "View all products", exact: true });
+      const allTarget = await size(viewAll);
+      assert.ok(allTarget.width >= 44 && allTarget.height >= 44 && allTarget.x + allTarget.width <= 320);
       for (const [control, path] of [[tile, "/category/accessories"], [viewAll, "/category/all"]]) {
         const target = await control.getAttribute("id");
         assert.ok(target);

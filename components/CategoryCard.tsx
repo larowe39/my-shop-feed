@@ -69,11 +69,11 @@ export function CategoryCard({
         </View>
 
         <View style={styles.bottomMeta}>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={styles.title}>
             {category.name}
           </Text>
           {!!category.subtitle && (
-            <Text style={styles.subtitle} numberOfLines={2}>
+            <Text style={styles.subtitle}>
               {category.subtitle}
             </Text>
           )}
@@ -85,7 +85,7 @@ export function CategoryCard({
 
 const styles = StyleSheet.create({
   card: {
-    height: 170,
+    minHeight: 170,
     borderRadius: 16,
     overflow: "hidden",
     backgroundColor: "#1a1a1a",
@@ -115,16 +115,19 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.42)",
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     padding: 14,
+    gap: 16,
     justifyContent: "space-between",
   },
   topRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
   countBadge: {
+    flexShrink: 1,
     backgroundColor: "rgba(255, 255, 255, 0.22)",
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -140,6 +143,7 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
   exploreBadge: {
+    flexShrink: 1,
     backgroundColor: "rgba(0, 0, 0, 0.35)",
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -154,6 +158,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   arrowIconWrap: {
+    flexShrink: 0,
     width: 26,
     height: 26,
     borderRadius: 13,
@@ -179,6 +184,6 @@ const styles = StyleSheet.create({
     color: "rgba(255, 255, 255, 0.82)",
     fontSize: 11,
     fontWeight: "500",
-    lineHeight: 14,
+
   },
 });
