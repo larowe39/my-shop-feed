@@ -38,6 +38,7 @@ const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_AC
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
 const sellerReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_RETURN === "1";
 const onboardingRecoverySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RECOVERY === "1";
 const onboardingStateRetrySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_STATE_RETRY === "1";
@@ -136,6 +137,8 @@ function exportWeb(dir, origin, tempRoot) {
 
 test(savedActionsSmoke
   ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
+  : savedOrderSmoke
+  ? "Saved displays products in bookmark order rather than listing order"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
   : sellerEditSessionSmoke
@@ -227,7 +230,7 @@ test(savedActionsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke });
+  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -466,6 +469,28 @@ test(savedActionsSmoke
       await visibleText("Nothing to show yet").waitFor();
       await page.getByRole("button", { name: "Turn off and clear", exact: true }).click();
       await page.getByRole("button", { name: "Turn on history", exact: true }).waitFor();
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (savedOrderSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      await page.waitForURL(origin + "/profile");
+      const rows = page.getByRole("button", { name: /^Open Fixture Trail/ });
+      await rows.nth(1).waitFor();
+      const expected = [`Open ${otherFixtureTitle}`, `Open ${fixtureTitle}`];
+      const labels = () => rows.evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")));
+      assert.deepEqual(await labels(), expected);
+      await page.getByPlaceholder("Search Saved", { exact: true }).fill("Trail");
+      assert.deepEqual(await labels(), expected);
+      await page.reload();
+      await rows.nth(1).waitFor();
+      assert.deepEqual(await labels(), expected);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;

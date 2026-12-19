@@ -272,7 +272,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     setSavedHealth((status) => status === "ready" ? status : "loading");
     const [likes, saves] = await Promise.allSettled([
       supabase.from("product_likes").select("product_id").eq("user_id", userId),
-      supabase.from("product_saves").select("product_id").eq("user_id", userId),
+      supabase.from("product_saves").select("product_id").eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .order("product_id", { ascending: true }),
     ]);
     if (viewerRef.current !== userId || requestId !== reactionLoadRequestIdRef.current) return;
 
@@ -285,11 +287,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
     const combine = (rows: ProductReactionRow[] | null, reaction: ProductReaction) => {
       const ids = new Set((rows ?? []).map((row) => row.product_id));
+      const newSaves: string[] = [];
       for (const [productId, isActive] of pendingReactionValuesRef.current[reaction].entries()) {
-        if (isActive) ids.add(productId);
-        else ids.delete(productId);
+        if (!isActive) ids.delete(productId);
+        else if (reaction === "save" && !ids.has(productId)) newSaves.push(productId);
+        else ids.add(productId);
       }
-      return [...ids];
+      return [...newSaves.reverse(), ...ids];
     };
     if (likesReady) {
       const ids = combine(likes.value.data, "like");
@@ -461,11 +465,12 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   );
 
   const setReactionActive = useCallback(
-    (reaction: ProductReaction, productId: string, active: boolean) => {
+    (reaction: ProductReaction, productId: string, active: boolean, originalPosition = 0) => {
       updateReactionIds(reaction, (prev) => {
         const hasProduct = prev.includes(productId);
         if (active && !hasProduct) {
-          return [...prev, productId];
+          return reaction === "save" ? [...prev.slice(0, originalPosition), productId, ...prev.slice(originalPosition)]
+            : [...prev, productId];
         }
         if (!active && hasProduct) {
           return prev.filter((id) => id !== productId);
@@ -522,7 +527,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       const sameActor = () => viewerRef.current === user.id && viewerSessionRef.current === actorSession;
       const table = reaction === "like" ? "product_likes" : "product_saves";
       const idsRef = reaction === "like" ? likedIdsRef : savedIdsRef;
-      const wasActive = idsRef.current.includes(productId);
+      const originalPosition = idsRef.current.indexOf(productId);
+      const wasActive = originalPosition >= 0;
       const nextActive = desiredActive ?? !wasActive;
 
       setPending(reaction, productId, true);
@@ -553,7 +559,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       } catch (mutationError) {
         if (!sameActor()) return "auth_required";
         console.log(`Error toggling ${reaction}`, mutationError);
-        setReactionActive(reaction, productId, wasActive);
+        setReactionActive(reaction, productId, wasActive, Math.max(0, originalPosition));
         pendingReactionValuesRef.current[reaction].set(productId, wasActive);
         return "error";
       } finally {

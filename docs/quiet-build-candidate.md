@@ -412,3 +412,11 @@ editor does not silently overwrite it. It refreshes the listing, keeps
 the local draft, and shows the latest touched values. The seller can use
 those latest values or explicitly keep the local edits before retrying.
 Edits to other fields do not prevent a save.
+
+## Recently saved first
+
+Saved follows bookmark recency instead of the listing’s publish date. A
+new save appears first, including on older listings, and category filters preserve
+that order. Search still prioritizes relevance, using bookmark order for ties. Unavailable or blocked listings do not reappear
+through Saved. The `savedOrder` isolated browser check verifies the order,
+filtering, and reload.

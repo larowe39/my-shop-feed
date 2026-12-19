@@ -11,6 +11,7 @@ const suites = Object.freeze({
   catalogRace: { PENCHANT_SMOKE_CATALOG_RACE: "1" },
   emptyFeed: { PENCHANT_SMOKE_EMPTY_FEED: "1" },
   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
+  savedOrder: { PENCHANT_SMOKE_SAVED_ORDER: "1" },
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },
   viewingHistory: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1" },
