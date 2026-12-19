@@ -184,6 +184,29 @@ To rehearse locally:
 node scripts/pilot-regressions.mjs --suite uploadValidation --suite sellerPublish --suite viewingHistory --suite historyRecovery
 ```
 
+## Optional listing edit recovery check
+
+[Verified edit candidate `193c0e8`](https://github.com/larowe39/my-shop-feed/commit/193c0e8f98b4d589204d3b67ee8490e5544d4cfe).
+Use the isolated fixture below for conflict or outage rehearsal. Do not
+cause a conflict or an outage on hosted Staging. Use only synthetic
+listings and a disposable account if a device pass is separately approved.
+
+1. From an owned listing, begin an edit and select **Back**. The discard
+   prompt should make **Keep editing** the first keyboard choice. Escape
+   on desktop should return to the editor, keep the draft, and restore
+   keyboard focus. Only **Discard changes** should leave without saving.
+2. In the conflict fixture, type a title and an unrelated brand edit
+   while the stored title is changed separately. If the refresh fails,
+   the editor retains both entries and offers **Retry listing refresh**.
+   Save and conflict choices stay unavailable until refresh succeeds.
+3. After retry, compare the latest and unsaved title. Select **Use latest
+   values** and verify only the title changes. The brand edit remains
+   unsaved. Neither the refresh nor the conflict choice submits a write.
+
+```sh
+node scripts/pilot-regressions.mjs --suite sellerEdit --suite studio
+```
+
 ## Offline rerun
 
 Run these from the checkout containing this handoff.
