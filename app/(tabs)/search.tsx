@@ -11,6 +11,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -72,6 +73,7 @@ function SearchContent() {
   const catalogUnavailable = !!catalogError;
   const catalogPending = catalogUnavailable || productsLoading;
   const [input, setInput] = useState("");
+  const inputControl = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [query, setQuery] = useState("");
   const normalizedInput = normalizeSearchQuery(input);
   const inputIsAhead = !!normalizedInput && normalizedInput !== query;
@@ -319,6 +321,11 @@ function SearchContent() {
     }
   };
 
+  const clearSearch = () => {
+    if (Platform.OS === "web") inputControl.current?.focus();
+    updateInput("");
+  };
+
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -327,13 +334,14 @@ function SearchContent() {
         <View style={styles.searchBox}>
           <Ionicons name="search-outline" size={20} color="#777" accessible={false} />
           <TextInput
+            ref={inputControl}
             accessibilityLabel="Search products, brands, sellers, and categories"
             value={input} onChangeText={updateInput} onSubmitEditing={submitSearch} returnKeyType="search"
             placeholder="Products, brands, sellers, categories" placeholderTextColor="#696969"
             autoCorrect={false} autoCapitalize="none" maxLength={120} style={styles.input}
           />
           {!!input && (
-            <Pressable onPress={() => updateInput("")} accessibilityRole="button"
+            <Pressable onPress={clearSearch} accessibilityRole="button"
               accessibilityLabel="Clear search" style={styles.clearInput}>
               <Ionicons name="close-circle" size={18} color="#666" accessible={false} />
             </Pressable>
@@ -445,7 +453,7 @@ function SearchContent() {
                     : "Check other result types or try a broader search."}
                 </Text>
                 <Pressable accessibilityRole="button" style={styles.emptyButton}
-                  onPress={() => resultFilter === "all" ? updateInput("") : setResultFilter("all")}>
+                  onPress={() => resultFilter === "all" ? clearSearch() : setResultFilter("all")}>
                   <Text style={styles.emptyButtonText}>{resultFilter === "all" ? "Explore" : "Show all results"}</Text>
                 </Pressable>
               </View>

@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import React, { useRef } from "react";
 import {
+  Platform,
   Pressable,
   StyleSheet,
   TextInput,
@@ -20,7 +21,9 @@ export function CategorySearchBar({
   placeholder = "Search items or brands...",
   onClear,
 }: CategorySearchBarProps) {
+  const inputControl = useRef<React.ComponentRef<typeof TextInput>>(null);
   const handleClear = () => {
+    if (Platform.OS === "web") inputControl.current?.focus();
     onChangeText("");
     if (onClear) onClear();
   };
@@ -29,6 +32,7 @@ export function CategorySearchBar({
     <View style={styles.container}>
       <Ionicons name="search-outline" size={16} color="#666" style={styles.icon} accessible={false} />
       <TextInput
+        ref={inputControl}
         value={value}
         onChangeText={onChangeText}
         accessibilityLabel={placeholder.replace(/\.{3}$/, "")}

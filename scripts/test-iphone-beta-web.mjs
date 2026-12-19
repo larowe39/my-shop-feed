@@ -644,6 +644,9 @@ test(followingRecoverySmoke
         assert.equal(await filter.inputValue(), "  jewelry  ");
       }
       assert.equal(await page.getByRole("button", { name: "Browse Electronics category", exact: true }).count(), 0);
+      await page.getByRole("button", { name: "Clear search text", exact: true }).press("Enter");
+      assert.equal(await filter.inputValue(), "");
+      assert.equal(await filter.evaluate((node) => node === document.activeElement), true);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
@@ -1783,9 +1786,10 @@ test(followingRecoverySmoke
       assert.equal(await fixtureProduct.count(), 0, "hide stale products while the new query is debounced");
       await page.getByText(`No results for “${noMatch}”`, { exact: true }).waitFor();
       assert.equal(await fixtureProduct.count(), 0, "the previous query’s products must not remain visible");
-      await page.getByRole("button", { name: "Clear search", exact: true }).click();
+      await page.getByRole("button", { name: "Explore", exact: true }).press("Enter");
       await visibleText("EXPLORE").waitFor();
       assert.equal(await input.inputValue(), "");
+      assert.equal(await input.evaluate((node) => node === document.activeElement), true);
       assert.deepEqual(failures, []);
       return;
     }
@@ -2055,8 +2059,9 @@ test(followingRecoverySmoke
       const hitArea = await clear.boundingBox();
       assert.ok(hitArea && hitArea.width >= 44 && hitArea.height >= 44, "Clear requires a full-size tap target");
       assert.ok(hitArea.x >= 0 && hitArea.x + hitArea.width <= 320, "Clear must fit a narrow screen");
-      await clear.click();
+      await clear.press("Enter");
       await visibleText("RECENT SEARCHES").waitFor();
+      assert.equal(await termInput.evaluate((input) => input === document.activeElement), true);
       const narrowTarget = async (button, label) => {
         await button.waitFor();
         const box = await button.boundingBox();
