@@ -268,3 +268,78 @@ export async function exerciseSellerListing({ page, origin }) {
     for (const [match, handler] of routes) await page.unroute(match, handler);
   }
 }
+
+export async function exerciseCatalogReview({ page, origin }) {
+  const catalogId = "00000000-0000-4000-8000-000000000061";
+  const brandId = "00000000-0000-4000-8000-000000000062";
+  const catalogName = "Vintage Canvas Weekend Tote";
+  const draftName = "Canvas Weekend Tote Limited";
+  const routes = [];
+  const writes = [];
+  const addRoute = async (match, action) => {
+    const predicate = (url) => url.origin === origin && match(url.pathname);
+    routes.push([predicate, action]);
+    await page.route(predicate, action);
+  };
+  await addRoute((path) => path.startsWith("/rest/v1/catalog_"), (route) => {
+    const { pathname } = new URL(route.request().url());
+    const rows = pathname.endsWith("catalog_brands") ? [{ id: brandId, name: brand }] :
+      pathname.endsWith("catalog_products") ? [{ id: catalogId, brand_id: brandId, name: catalogName, status: "active" }] : [];
+    return browserJson(route, 200, rows);
+  });
+  await addRoute((path) => path.startsWith(storageRoot + "/"), (route) => {
+    writes.push("photo");
+    return browserJson(route, 200, { Key: "product-images/fixture.png" });
+  });
+  await addRoute((path) => path === productRoot, (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    const row = route.request().postDataJSON();
+    writes.push(row.catalog_product_id);
+    assert.equal(row.title, draftName);
+    assert.equal(row.catalog_variant_id, null);
+    return browserJson(route, 201, { id: listingId, catalog_product_id: row.catalog_product_id, catalog_variant_id: null });
+  });
+  await addRoute((path) => path === "/rest/v1/product_moderation" || path === "/functions/v1/moderate-product-image",
+    (route) => route.request().method() === "POST" ? browserJson(route, 200, { ok: true }) : route.fallback());
+  const titleInput = page.getByRole("textbox", { name: "Product title", exact: true });
+  const brandInput = page.getByRole("textbox", { name: "Brand", exact: true });
+  const dialog = page.getByRole("heading", { name: "Possible catalog match", exact: true });
+  const publish = page.getByRole("button", { name: "Publish to Feed", exact: true });
+  const fillDraft = async () => {
+    await titleInput.fill(draftName);
+    await brandInput.fill(brand);
+    const [chooser] = await Promise.all([
+      page.waitForEvent("filechooser"), page.getByRole("button", { name: "Photo Library", exact: true }).click(),
+    ]);
+    await chooser.setFiles({ name: "listing.png", mimeType: "image/png", buffer: png });
+    await page.getByText("Photo Ready", { exact: true }).waitFor();
+  };
+  try {
+    await page.goto(origin + "/upload");
+    await fillDraft();
+    await publish.press("Enter");
+    await dialog.waitFor();
+    await page.getByText(catalogName, { exact: true }).waitFor();
+    assert.equal(await dialog.evaluate((node) => node === document.activeElement), true);
+    assert.deepEqual(writes, []);
+    await page.getByRole("button", { name: "Back to draft", exact: true }).press("Enter");
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(await publish.evaluate((node) => node === document.activeElement), true);
+    assert.equal(await titleInput.inputValue(), draftName);
+    await page.getByText("Photo Ready", { exact: true }).waitFor();
+    assert.deepEqual(writes, []);
+    await publish.press("Enter");
+    await dialog.waitFor();
+    await page.getByRole("button", { name: "Publish with this match", exact: true }).press("Enter");
+    await page.getByText("Listing saved.", { exact: true }).waitFor();
+    assert.deepEqual(writes, ["photo", catalogId]);
+    await fillDraft();
+    await publish.press("Enter");
+    await dialog.waitFor();
+    await page.getByRole("button", { name: "Publish without a match", exact: true }).press("Enter");
+    await page.getByText("Listing saved.", { exact: true }).waitFor();
+    assert.deepEqual(writes, ["photo", catalogId, "photo", null]);
+  } finally {
+    for (const [match, action] of routes) await page.unroute(match, action);
+  }
+}

@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
-import { exerciseSellerListing } from "./fixtures/iphone-beta-seller-listing.mjs";
+import { exerciseCatalogReview, exerciseSellerListing } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
   fixtureReportDetails,
@@ -533,6 +533,7 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
       await exerciseSellerListing({ page, origin });
+      await exerciseCatalogReview({ page, origin });
       assert.deepEqual(failures, []);
       return;
     }

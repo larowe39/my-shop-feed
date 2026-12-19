@@ -2,12 +2,13 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import { useRouter } from "expo-router";
-import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -35,6 +36,7 @@ import { uploadSignInHref } from "../../lib/authReturn";
 
 const DEFAULT_BRAND = "PENCHANT";
 const DEFAULT_CATEGORY = "fashion";
+type CatalogReviewChoice = "accept" | "skip" | "edit";
 const supportedPhotoMessage = "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo.";
 
 const POPULAR_BRANDS = [
@@ -111,6 +113,33 @@ function SignedInUpload() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [catalogConfirmation, setCatalogConfirmation] = useState<string | null>(null);
+  const [catalogSuggestion, setCatalogSuggestion] = useState<ResolvedCatalogMatch | null>(null);
+  const catalogReviewReply = useRef<((choice: CatalogReviewChoice) => void) | null>(null);
+  const catalogReviewHeading = useRef<React.ComponentRef<typeof Text>>(null);
+  const publishControl = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const uploadFocused = useRef(false);
+  const restorePublishFocus = useRef(false);
+  const closeCatalogReview = useCallback((choice: CatalogReviewChoice) => {
+    const reply = catalogReviewReply.current;
+    if (!reply) return;
+    catalogReviewReply.current = null;
+    reply(choice);
+  }, []);
+  useFocusEffect(useCallback(() => {
+    uploadFocused.current = true;
+    return () => {
+      uploadFocused.current = false;
+      closeCatalogReview("edit");
+    };
+  }, [closeCatalogReview]));
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || !uploadFocused.current) return;
+    const control: unknown = catalogSuggestion ? catalogReviewHeading.current : publishControl.current;
+    if ((catalogSuggestion || (!submitting && restorePublishFocus.current)) && control instanceof HTMLElement) {
+      restorePublishFocus.current = false;
+      control.focus();
+    }
+  }, [catalogSuggestion, submitting]);
   const hasListingDraft = Boolean(
     photo || title.trim() || brand.trim() !== DEFAULT_BRAND || selectedCategory !== DEFAULT_CATEGORY ||
     customCategory.trim() || price.trim() || url.trim()
@@ -357,26 +386,17 @@ function SignedInUpload() {
             variant_matched: Boolean(catalogMatch.variantId),
           },
         });
-        const accepted = Platform.OS !== "web" && await new Promise<boolean>((resolve) => {
-          Alert.alert(
-            "Possible catalog match",
-            `We think this is:\n${catalogMatch?.productName}`,
-            [
-              {
-                text: "Not this product",
-                style: "cancel",
-                onPress: () => resolve(false),
-              },
-              {
-                text: "Use this product",
-                onPress: () => resolve(true),
-              },
-            ],
-            { cancelable: false }
-          );
+        if (!uploadFocused.current || currentOwnerId.current !== session.user.id) return;
+        Keyboard.dismiss();
+        setSubmitStatus("Review the catalog suggestion");
+        setCatalogSuggestion(catalogMatch);
+        const choice = await new Promise<CatalogReviewChoice>((resolve) => {
+          catalogReviewReply.current = resolve;
         });
+        setCatalogSuggestion(null);
+        if (choice === "edit" || currentOwnerId.current !== session.user.id) return;
 
-        if (accepted && catalogMatch) {
+        if (choice === "accept") {
           catalogProductId = catalogMatch.match.productId;
           catalogVariantId = catalogMatch.variantId;
           setCatalogConfirmation(`✓ ${catalogMatch.productName} - Matched to PENCHANT catalog`);
@@ -963,6 +983,30 @@ function SignedInUpload() {
 
           {/* Submit Button */}
           <View style={styles.submitSection}>
+            {catalogSuggestion && (
+              <View style={styles.reviewBox}>
+                <Text ref={catalogReviewHeading} accessibilityRole="header"
+                  {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
+                  style={styles.reviewTitle}>Possible catalog match</Text>
+                <Text style={styles.submitHelperNote}>{catalogSuggestion.productName}
+                  {catalogSuggestion.variantName ? " · " + catalogSuggestion.variantName : ""}</Text>
+                <Text style={styles.submitHelperNote}>Use this match if it describes your item, or publish without linking it.</Text>
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                  onPress={() => closeCatalogReview("accept")}>
+                  <Text style={styles.reviewLink}>Publish with this match</Text>
+                </TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                  onPress={() => closeCatalogReview("skip")}>
+                  <Text style={styles.reviewLink}>Publish without a match</Text>
+                </TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
+                  restorePublishFocus.current = true;
+                  closeCatalogReview("edit");
+                }}>
+                  <Text style={styles.reviewLink}>Back to draft</Text>
+                </TouchableOpacity>
+              </View>
+            )}
             {!!catalogConfirmation && (
               <View style={styles.catalogConfirmation}>
                 <Ionicons name="checkmark-circle" size={16} color="#166534" />
@@ -972,6 +1016,7 @@ function SignedInUpload() {
             <TouchableOpacity
               accessibilityRole="button"
               accessibilityLabel="Publish to Feed"
+              ref={publishControl}
               accessibilityState={{ busy: submitting, disabled: submitting || !session || needsPublishReview }}
               onPress={onSubmit}
               disabled={submitting || !session || needsPublishReview}
