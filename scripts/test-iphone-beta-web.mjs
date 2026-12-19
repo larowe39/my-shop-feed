@@ -36,6 +36,7 @@ const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_AC
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
@@ -106,6 +107,8 @@ test(savedActionsSmoke
   ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : passwordSmoke
+  ? "password reveal is deliberate and sign-in re-hides the field on retry and mode switches"
   : guestOnboardingReturnSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
@@ -294,6 +297,33 @@ test(savedActionsSmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    if (passwordSmoke) {
+      await page.goto(origin + "/sign-in");
+      const password = page.getByPlaceholder("Password", { exact: true });
+      await password.fill("offline-wrong-password");
+      assert.equal(await password.evaluate((input) => input.type), "password");
+      await page.getByRole("button", { name: "Show password", exact: true }).click();
+      assert.equal(await password.evaluate((input) => input.type), "text");
+      assert.equal(await password.inputValue(), "offline-wrong-password");
+      await page.getByRole("button", { name: "Hide password", exact: true }).click();
+      assert.equal(await password.evaluate((input) => input.type), "password");
+      await page.getByRole("button", { name: "Show password", exact: true }).click();
+      await visibleText("Need an account? Sign up").click();
+      assert.equal(await password.evaluate((input) => input.type), "password");
+      assert.equal(await password.inputValue(), "");
+      await visibleText("Have an account? Sign in").click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await password.fill("offline-wrong-password");
+      await page.getByRole("button", { name: "Show password", exact: true }).click();
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t sign in." }).waitFor();
+      assert.equal(await password.evaluate((input) => input.type), "password");
+      assert.equal(state.invalidPasswords, 1);
+      assert.equal(state.signIns, 0);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (searchRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin + "/search");
