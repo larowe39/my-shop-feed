@@ -114,6 +114,30 @@ iPhone buyer pass. No signed-in writes are needed.
 node scripts/pilot-regressions.mjs --suite departmentReturn --suite browseRecovery --suite browsePriceOrder --suite searchBrowseReturn
 ```
 
+## Optional unavailable listing and retry check
+
+Use the isolated browser fixture below. Do not cause a hosted outage or
+change a live listing to create a missing-link case.
+
+1. Open the available fixture's direct product URL while the synthetic
+   catalog read is failing. The page should distinguish the outage from
+   an unavailable listing. Use **Retry listing**. While that request is
+   pending, expect **Retrying listing…**, with Back still available and
+   no second Retry action.
+2. Restore the synthetic catalog response. The same listing URL should
+   load the listing without automatically saving it.
+3. In a fresh tab, open the missing fixture link at a narrow viewport.
+   **Product unavailable** should offer **Search products**, not Retry.
+   Activate Search by keyboard and verify the search field and another
+   fixture listing are available. No listing or bookmark writes are needed.
+4. Separately, verify that a signed-out staging-style fixture configured
+   to require authentication still offers **Sign in**, not the unavailable
+   state. This is not a hosted or physical-device confirmation.
+
+```sh
+node scripts/pilot-regressions.mjs --suite listingRecovery --suite listingPrice --suite stagingGuestListing
+```
+
 ## Optional Saved filters and Undo check
 
 [Saved candidate `a97334f`](https://github.com/larowe39/my-shop-feed/commit/a97334fbfce9245702cba870b7dc2c2b52f2e1c5)
