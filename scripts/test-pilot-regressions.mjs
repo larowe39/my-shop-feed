@@ -228,3 +228,16 @@ test("buyer library groups bookmark, history and reaction recovery without hoste
     assert.equal(env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS, undefined);
   }
 });
+
+test("Search continuation fixtures isolate staging sign-in, required setup and ordinary recovery", () => {
+  assert.deepEqual(selectChecks(["--group", "searchContinuation", "--plan"]).names,
+    ["stagingGuestSearch", "stagingGuestSearchOnboarding", "searchRecovery", "searchBrowseReturn"]);
+  const input = { PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1", EXPO_PUBLIC_SUPABASE_URL: "not-for-tests" };
+  for (const [name, setup] of [["stagingGuestSearch", undefined], ["stagingGuestSearchOnboarding", "1"]]) {
+    const environment = environmentForCheck(input, name);
+    assert.equal(environment.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(environment.EXPO_OFFLINE, "1");
+    assert.equal(environment.PENCHANT_SMOKE_STAGING_GUEST_SEARCH, "1");
+    assert.equal(environment.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN, setup);
+  }
+});

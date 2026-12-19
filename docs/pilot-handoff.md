@@ -93,6 +93,25 @@ access or a physical phone.
 node scripts/pilot-regressions.mjs --suite followingDiscovery --suite followingRecovery --suite feedRecovery --suite catalogRace
 ```
 
+## Optional signed-out Search continuation
+
+The fixture mimics a staging-only catalog permission denial without making
+a network request to Supabase. Do not change hosted permissions to run it.
+
+1. Open Search signed out and type a synthetic term. For a staging-only
+   permission denial, product and brand results should offer **Sign in**,
+   not **Retry product search**. A regular catalog outage still offers Retry.
+2. Sign in with the isolated account. Search opens with a fresh input and
+   can display products. The return link carries only the Search
+   destination, not a guest search term or filter.
+3. Repeat with a synthetic account that requires setup. Complete the
+   scripted picks and verify Search returns without an automatic save.
+   This does not confirm behavior on a physical iPhone or hosted Staging.
+
+```sh
+node scripts/pilot-regressions.mjs --group searchContinuation
+```
+
 ## Optional signed-out Categories check
 
 [Categories candidate `c1b6bc2`](https://github.com/larowe39/my-shop-feed/commit/c1b6bc20425f11bbcae106b779ec8c4bdfebcf11)
