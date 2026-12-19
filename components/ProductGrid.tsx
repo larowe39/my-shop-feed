@@ -1,5 +1,5 @@
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
-import { displayListingPrice } from "../lib/listingPrice";
+import { displayListingPrice, missingListingPriceLabel } from "../lib/listingPrice";
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { isAppForeground, subscribeAppForeground } from "../hooks/foregroundVisibility";
@@ -151,8 +151,9 @@ export function ProductGrid({
         const listingControlId = `${focusIdPrefix ?? gridId}-open-${item.id}`;
         const priceId = `${gridId}-price-${item.id}`;
         const openLabel = `Open ${item.title}`;
-        const describedPrice = Platform.OS === "web" && priceLabel ? { "aria-describedby": priceId } : {};
-        const openWithPrice = Platform.OS !== "web" && priceLabel ? `${openLabel}, price ${priceLabel}` : openLabel;
+        const describedPrice = Platform.OS === "web" ? { "aria-describedby": priceId } : {};
+        const openWithPrice = Platform.OS === "web" ? openLabel :
+          `${openLabel}, ${priceLabel ? `price ${priceLabel}` : missingListingPriceLabel}`;
         const coveredPhoto = !!imageUri && listingMediaPolicy(item.moderation) === "covered";
         const photo = imageUri ? (
           <ModeratedProductImage
@@ -195,7 +196,9 @@ export function ProductGrid({
                 <Text style={styles.title} numberOfLines={2}>
                   {item.title}
                 </Text>
-                {priceLabel && <Text nativeID={priceId} style={styles.price}>{priceLabel}</Text>}
+                <Text nativeID={priceId} style={[styles.price, !priceLabel && styles.missingPrice]}>
+                  {priceLabel ?? missingListingPriceLabel}
+                </Text>
               </View>
             </Pressable>
             {renderItemAction?.(item)}
@@ -253,6 +256,7 @@ const styles = StyleSheet.create({
     color: "#111",
     fontWeight: "800",
   },
+  missingPrice: { color: "#555", fontWeight: "500" },
   emptyCard: {
     borderWidth: 1,
     borderColor: "#ececec",

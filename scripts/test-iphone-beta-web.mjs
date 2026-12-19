@@ -1780,8 +1780,10 @@ test(discoveryRankingSmoke
       const newest = [`Open ${fixtureTitle}`, "Open Fixture Pocket Pack", "Open Fixture Unknown Price"];
       await listings.nth(2).waitFor();
       assert.deepEqual(await titles(), newest);
-      assert.equal(await page.getByRole("button", { name: "Open Fixture Unknown Price", exact: true }).getAttribute("aria-describedby"),
-        null, "an unpriced listing has no price description");
+      const unknown = page.getByRole("button", { name: "Open Fixture Unknown Price", exact: true });
+      await unknown.getByText("Price not listed", { exact: true }).waitFor();
+      assert.equal(await unknown.evaluate((row) =>
+        document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent), "Price not listed");
       const recent = page.getByRole("button", { name: "Sort seller listings: Newest first", exact: true });
       const low = page.getByRole("button", { name: "Sort seller listings: Price: low to high", exact: true });
       assert.equal(await recent.getAttribute("aria-pressed"), "true");
@@ -3804,7 +3806,9 @@ test(discoveryRankingSmoke
       assert.equal(priceDescription, "$18.25", "screen readers get the same price shown on the row");
       await unpriced.waitFor();
       assert.equal(await related.count(), 1, "the same title and store destination must not appear twice");
-      assert.equal(await unpriced.getAttribute("aria-describedby"), null);
+      await unpriced.getByText("Price not listed", { exact: true }).waitFor();
+      assert.equal(await unpriced.evaluate((row) =>
+        document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent), "Price not listed");
       assert.equal(await unpriced.getByText(/\$/).count(), 0);
       await related.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
       const relatedBefore = await related.boundingBox();

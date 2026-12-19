@@ -7,6 +7,8 @@ function parseDollarAmount(value: string) {
 }
 
 /** Existing listing prices are USD unless they explicitly carry other text. */
+export const missingListingPriceLabel = "Price not listed";
+
 export function displayListingPrice(price: string | number | null | undefined): string | null {
   const raw = price == null ? "" : String(price).trim();
   if (!raw) return null;
