@@ -858,9 +858,31 @@ test(followingRecoverySmoke
       const retry = page.getByRole("button", { name: "Retry products", exact: true });
       await retry.waitFor();
       assert.equal(await browseFeed.count(), 0, "an outage must not look like empty history");
+      const localHistoryKey = "penchant.recently-viewed.v1.00000000-0000-4000-8000-000000000001";
+      const storedHistory = await page.evaluate((key) => localStorage.getItem(key), localHistoryKey);
+      assert.ok(storedHistory);
+      const historyAlert = page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." });
+      let release;
+      const pending = new Promise((resolve) => { release = resolve; });
+      state.beforeCatalogReply = () => pending;
+      try {
+        await retry.press("Enter");
+        await visibleText("Retrying products…").waitFor();
+        assert.equal(await retry.getAttribute("aria-busy"), "true");
+        assert.equal(await retry.evaluate((control) => control === document.activeElement), true);
+      } finally {
+        delete state.beforeCatalogReply;
+        release();
+      }
+      await historyAlert.waitFor();
+      assert.equal(await retry.evaluate((control) => control === document.activeElement), true);
       state.failCatalog = false;
-      await retry.click();
+      await retry.press("Enter");
       await row(otherFixtureTitle).waitFor();
+      await retry.waitFor({ state: "hidden" });
+      const back = page.getByRole("button", { name: "Back from Recently Viewed", exact: true });
+      assert.equal(await back.evaluate((control) => control === document.activeElement), true);
+      assert.equal(await page.evaluate((key) => localStorage.getItem(key), localHistoryKey), storedHistory);
       assert.equal(await row(fixtureTitle).count(), 0);
       await page.getByRole("button", { name: "Clear history", exact: true }).click();
       await visibleText("Nothing to show yet").waitFor();

@@ -1,11 +1,12 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type ComponentRef } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BrowseCatalogStatus } from "../components/BrowseCatalogStatus";
 import { ProductGrid } from "../components/ProductGrid";
 import { SellerListingStatus } from "../components/SellerListingStatus";
+import { useBrowseCatalogRetry } from "../hooks/use-browse-catalog-retry";
 import { useAuth } from "../hooks/AuthContext";
 import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import { useProducts } from "../hooks/ProductsContext";
@@ -39,6 +40,11 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
   const mutation = useRef(false);
   const current = snapshot?.viewerId === viewerId ? snapshot : undefined;
   const history = current?.history;
+  const backButton = useRef<ComponentRef<typeof Pressable>>(null);
+  const catalogRetry = useBrowseCatalogRetry({
+    loading: productsLoading, failed: !!catalogError, refresh, primary: backButton,
+    scope: JSON.stringify([viewerId, blocksStatus, history?.enabled, history?.ids]),
+  });
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([viewerId, blocksStatus, history?.enabled]));
 
   useFocusEffect(useCallback(() => {
@@ -98,7 +104,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back from Recently Viewed" onPress={leave} style={styles.button}>
+        <Pressable ref={backButton} accessibilityRole="button" accessibilityLabel="Back from Recently Viewed" onPress={leave} style={styles.button}>
           <Text style={styles.action}>Back</Text>
         </Pressable>
         <Text accessibilityRole="header" style={styles.title}>Recently Viewed</Text>
@@ -153,7 +159,8 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
                 </Pressable>
               </View>
               <SellerListingStatus />
-              {productsLoading || catalogError ? <BrowseCatalogStatus loading={productsLoading} onRetry={() => void refresh()} />
+              {productsLoading || catalogError || catalogRetry.retrying
+                ? <BrowseCatalogStatus loading={productsLoading} retrying={catalogRetry.retrying} onRetry={catalogRetry.retry} />
                 : blocksStatus !== "ready" ? null
                 : <ProductGrid products={entries}
                     emptyTitle="Nothing to show yet"
