@@ -107,9 +107,9 @@ export default function CategoryProductsScreen() {
         <View style={styles.header}>
           <Pressable
             style={styles.backButton}
-            onPress={() => router.back()}
+            onPress={() => router.canGoBack() ? router.back() : router.replace("/categories")}
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel="Back from category"
             hitSlop={8}
           >
             <Ionicons name="chevron-back" size={24} color="#111" />

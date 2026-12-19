@@ -17,7 +17,8 @@ export default function BrandProductsScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Pressable style={styles.back} onPress={() => router.back()}><Ionicons name="chevron-back" size={21} color="#111" /><Text style={styles.backText}>Back</Text></Pressable>
+        <Pressable style={styles.back} accessibilityRole="button" accessibilityLabel="Back from brand"
+          onPress={() => router.canGoBack() ? router.back() : router.replace("/search")}><Ionicons name="chevron-back" size={21} color="#111" /><Text style={styles.backText}>Back</Text></Pressable>
         <Text style={styles.eyebrow}>BRAND EDIT</Text>
         <Text style={styles.title}>{brandName || "Brand"}</Text>
         {!loading && !error && <Text style={styles.count}>{brandProducts.length} {brandProducts.length === 1 ? "product" : "products"}</Text>}
