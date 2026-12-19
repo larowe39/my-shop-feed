@@ -66,6 +66,22 @@ test("seller Studio covers draft validation, publish, edits, and sign-in recover
   }
 });
 
+test("Feed navigation groups keyboard, following return, and outage checks", () => {
+  const plan = selectChecks(["--group", "feedNavigation", "--suite", "followingRecovery", "--plan"]);
+  assert.deepEqual(plan.names, [
+    "followingDiscovery", "followingOnboarding", "followingRecovery", "emptyFeed", "feedImpressions", "stagingGuestFeed",
+  ]);
+  assert.equal(plan.plan, true);
+  for (const suite of plan.names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", SUPABASE_SERVICE_ROLE_KEY: "not-for-tests",
+    }, suite);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_SERVICE_ROLE_KEY, undefined);
+  }
+});
+
 test("clears inherited hosted keys and smoke flags but keeps the browser override", () => {
   const env = environmentForCheck({
     PATH: "/bin", PENCHANT_CHROMIUM_PATH: "/tmp/chromium", EXPO_PUBLIC_SUPABASE_URL: "not-for-tests",

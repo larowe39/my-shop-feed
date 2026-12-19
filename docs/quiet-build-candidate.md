@@ -386,6 +386,7 @@ node scripts/pilot-regressions.mjs --group discovery
 node scripts/pilot-regressions.mjs --group buyerBrowse
 node scripts/pilot-regressions.mjs --group listingDetails
 node scripts/pilot-regressions.mjs --group sellerStudio
+node scripts/pilot-regressions.mjs --group feedNavigation
 node scripts/pilot-regressions.mjs --group media
 ```
 
@@ -415,6 +416,12 @@ It uses only synthetic listings and photos. For VoiceOver verification
 on an authorized test device, submit an intentionally incomplete draft
 and check that the invalid control explains what to fix; no new listing
 needs to be published for that check.
+
+The `feedNavigation` group checks the For You and Following tab keyboard
+behavior, return after sign-in and onboarding, fallback and retry when
+Following is down, guest Staging messaging, and keeping the same scroll
+position after opening a listing without double-counting the card. It uses
+the isolated browser fixture, not a real Staging account or iPhone.
 
 A signed-out visitor who chooses Sign in from Following returns to
 Following after sign-in or required onboarding. It is a fixed Feed

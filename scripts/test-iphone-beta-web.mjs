@@ -2087,6 +2087,27 @@ test(followingRecoverySmoke
       }))]);
       assert.equal(secondSeen.request().postDataJSON().product_id, second);
       assert.deepEqual(state.feedImpressions, [firstShown, second]);
+
+      const detail = card.getByRole("button", {
+        name: `View details for ${second === productId ? fixtureTitle : otherFixtureTitle}`, exact: true,
+      });
+      const viewportOffset = () => detail.evaluate((node) => node.getBoundingClientRect().top);
+      await detail.evaluate((node) => {
+        node.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+        node.focus({ preventScroll: true });
+      });
+      const positionBefore = await viewportOffset();
+      await detail.press("Enter");
+      await page.waitForURL(origin + "/" + second);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tabpanel", { name: "For You feed", exact: true }).waitFor();
+      await detail.waitFor();
+      const positionAfter = await viewportOffset();
+      assert.ok(Math.abs(positionBefore - positionAfter) <= 12,
+        `Back should restore the Feed’s scroll position (before: ${positionBefore}, after: ${positionAfter})`);
+      await page.waitForTimeout(500);
+      assert.deepEqual(state.feedImpressions, [firstShown, second], "returning to the Feed must not double-count visible cards");
       assert.deepEqual(failures, []);
       return;
     }

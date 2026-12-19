@@ -64,6 +64,9 @@ const groups = Object.freeze({
     "storeDestination", "storeShare", "reactionReadGuard", "listingPhotoRetry",
   ],
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerEdit", "studio", "signOutRetry"],
+  feedNavigation: [
+    "followingDiscovery", "followingOnboarding", "followingRecovery", "emptyFeed", "feedImpressions", "stagingGuestFeed",
+  ],
   all: Object.keys(suites),
 });
 
