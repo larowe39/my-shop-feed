@@ -64,6 +64,7 @@ const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP ===
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
+const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY === "1";
 const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
@@ -176,6 +177,8 @@ test(followingRecoverySmoke
   ? "Saved displays products in bookmark order rather than listing order"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : sellerLoadRecoverySmoke
+  ? "seller Back stays available while loading, and a failed seller can be retried"
   : sellerImpressionSmoke
   ? "seller listing impressions count once on return, and again on a fresh visit"
   : sellerPriceOrderSmoke
@@ -990,6 +993,44 @@ test(followingRecoverySmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (sellerLoadRecoverySmoke) {
+      const sellerUrl = origin + "/seller/" + sellerId;
+      const sellerProducts = (url) => url.pathname === "/rest/v1/products" &&
+        url.searchParams.get("user_id") === `eq.${sellerId}`;
+      let releaseSeller;
+      const holdRequest = new Promise((resolve) => { releaseSeller = resolve; });
+      await page.setViewportSize({ width: 320, height: 560 });
+      await page.route(sellerProducts, async (route) => {
+        await holdRequest;
+        await route.continue().catch(() => {}); // Leaving the route may abort its read.
+      });
+      const back = page.getByRole("button", { name: "Back from seller", exact: true });
+      try {
+        await page.goto(sellerUrl);
+        await visibleText("Loading seller profile…").waitFor();
+        const hitArea = await back.boundingBox();
+        assert.ok(hitArea && hitArea.height >= 44);
+        await back.press("Enter");
+        await page.waitForURL(origin + "/search");
+      } finally {
+        releaseSeller();
+      }
+      await page.unroute(sellerProducts);
+
+      state.failSellerProfile = true;
+      await page.goto(sellerUrl);
+      await page.getByRole("alert").filter({ hasText: "Couldn’t load this seller" }).waitFor();
+      assert.equal(await back.count(), 1);
+      const tile = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      assert.equal(await tile.count(), 0, "an unverified seller must not show stale listings");
+      state.failSellerProfile = false;
+      await page.getByRole("button", { name: "Retry seller", exact: true }).press("Enter");
+      await tile.waitFor();
+      assert.equal(await back.count(), 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (sellerImpressionSmoke) {
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);

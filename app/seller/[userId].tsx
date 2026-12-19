@@ -240,36 +240,6 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     else router.replace("/search");
   };
 
-  if (loading && !refreshing) {
-    return (
-      <SafeAreaView style={styles.center}>
-        <ActivityIndicator size="large" color="#111" />
-        <Text style={styles.muted}>Loading seller profile…</Text>
-      </SafeAreaView>
-    );
-  }
-
-  if (error) {
-    return (
-      <SafeAreaView style={styles.center}>
-        <Text accessibilityRole="alert" style={styles.errorTitle}>
-          {error === "missing" ? "Seller not found" : "Couldn’t load this seller"}
-        </Text>
-        <Text style={styles.errorText}>
-          {error === "missing" ? "This seller page is unavailable." : "Try again to reload the seller’s profile and listings."}
-        </Text>
-        {error === "unavailable" && (
-          <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => void loadSeller()}>
-            <Text style={styles.backText}>Retry seller</Text>
-          </Pressable>
-        )}
-        <Pressable style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from seller" onPress={leaveSeller}>
-          <Text style={styles.backText}>Go back</Text>
-        </Pressable>
-      </SafeAreaView>
-    );
-  }
-
   return (
     <SafeAreaView style={styles.container}>
       {/* Top App Bar */}
@@ -279,12 +249,31 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           <Text style={styles.backText}>Back</Text>
         </Pressable>
         <Text style={styles.navTitle} numberOfLines={1}>
-          {profile?.display_name ?? "Seller Profile"}
+          {loading || error ? "Seller Profile" : profile?.display_name ?? "Seller Profile"}
         </Text>
         <View style={{ width: 60 }} />
       </View>
 
-      <ScrollView
+      {loading && !refreshing ? (
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color="#111" />
+          <Text accessibilityLiveRegion="polite" style={styles.muted}>Loading seller profile…</Text>
+        </View>
+      ) : error ? (
+        <View style={styles.center}>
+          <Text accessibilityRole="alert" style={styles.errorTitle}>
+            {error === "missing" ? "Seller not found" : "Couldn’t load this seller"}
+          </Text>
+          <Text style={styles.errorText}>
+            {error === "missing" ? "This seller page is unavailable." : "Try again to reload the seller’s profile and listings."}
+          </Text>
+          {error === "unavailable" && (
+            <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => void loadSeller()}>
+              <Text style={styles.backText}>Retry seller</Text>
+            </Pressable>
+          )}
+        </View>
+      ) : <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -490,7 +479,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           onEmptyAction={listingQuery ? () => setListingFilter("") : undefined}
         />
         </>}
-      </ScrollView>
+      </ScrollView>}
     </SafeAreaView>
   );
 }
@@ -543,6 +532,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 2,
     minWidth: 60,
+    minHeight: 44,
   },
   backText: {
     fontSize: 16,
