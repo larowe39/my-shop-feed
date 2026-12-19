@@ -3,14 +3,16 @@ import { avatarImageUrl } from "../lib/avatarImageUrl";
 // app/edit-profile.tsx
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
-import { useRouter } from "expo-router";
+import { usePreventRemove, useRouter } from "expo-router";
 import type { User } from "@supabase/supabase-js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -23,6 +25,7 @@ import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
 import { supabase } from "../lib/supabase";
 import { getListingPhotoFormat } from "../lib/listingDraft";
+import { draftExitDecision } from "../lib/draftExit";
 
 function makeFileName(ext: string) {
   return `avatar-${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`;
@@ -96,7 +99,10 @@ function OwnedProfileEditor({ user }: { user: User }) {
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
-  const initialAvatar = useRef("");
+  const [initialProfile, setInitialProfile] = useState({ name: "", bio: "", avatar: "" });
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [approvedExit, setApprovedExit] = useState(false);
+  const pendingExit = useRef<(() => void) | null>(null);
   const [avatarDraft, setAvatarDraft] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const storedDraft = useRef<{ photo: ImagePicker.ImagePickerAsset; url: string } | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -127,10 +133,15 @@ function OwnedProfileEditor({ user }: { user: User }) {
           .maybeSingle();
         if (error) throw error;
         if (controller.signal.aborted) return;
-        setDisplayName(data ? data.display_name ?? "" : fallbackName);
-        setBio(data?.bio ?? "");
-        initialAvatar.current = data?.avatar_url ?? "";
-        setAvatarUrl(initialAvatar.current);
+        const initial = {
+          name: data ? data.display_name ?? "" : fallbackName,
+          bio: data?.bio ?? "",
+          avatar: data?.avatar_url ?? "",
+        };
+        setInitialProfile(initial);
+        setDisplayName(initial.name);
+        setBio(initial.bio);
+        setAvatarUrl(initial.avatar);
         setLoadStatus("ready");
       } catch {
         if (!controller.signal.aborted) setLoadStatus("error");
@@ -140,10 +151,48 @@ function OwnedProfileEditor({ user }: { user: User }) {
     return () => controller.abort();
   }, [userId, fallbackName, loadAttempt]);
 
-  const goBack = () => {
-    if (saveLock.current) return;
+  const hasDraft = loadStatus === "ready" && (
+    displayName.trim() !== initialProfile.name.trim() ||
+    bio.trim() !== initialProfile.bio.trim() ||
+    avatarUrl.trim() !== initialProfile.avatar.trim() ||
+    avatarDraft !== null
+  );
+  const exitDecision = () => draftExitDecision(hasDraft, saveLock.current);
+  const promptToDiscard = () => {
+    Keyboard.dismiss();
+    setConfirmLeave(true);
+  };
+  const disablePrevention = usePreventRemove(
+    !approvedExit && draftExitDecision(hasDraft, saving) !== "leave",
+    ({ repeat }) => {
+      if (exitDecision() !== "confirm") return;
+      pendingExit.current = repeat;
+      promptToDiscard();
+    },
+  );
+  const leaveEditor = () => {
     if (router.canGoBack()) router.back();
     else router.replace("/profile");
+  };
+  const goBack = () => {
+    const decision = exitDecision();
+    if (decision === "confirm") promptToDiscard();
+    if (decision === "leave") leaveEditor();
+  };
+  const keepEditing = () => {
+    pendingExit.current = null;
+    setConfirmLeave(false);
+  };
+  const discardChanges = () => {
+    const repeat = pendingExit.current;
+    pendingExit.current = null;
+    setApprovedExit(true);
+    setConfirmLeave(false);
+    if (repeat) repeat();
+    else {
+      disablePrevention();
+      leaveEditor();
+    }
   };
 
   const handlePickImage = async () => {
@@ -217,7 +266,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
       return;
     }
 
-    const changedAvatar = avatarUrl.trim() !== initialAvatar.current.trim();
+    const changedAvatar = avatarUrl.trim() !== initialProfile.avatar.trim();
     const checkedAvatar = avatarImageUrl(avatarUrl);
     if (!avatarDraft && changedAvatar && avatarUrl.trim() && !checkedAvatar) {
       setSaveFeedback("bad-avatar");
@@ -232,7 +281,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
     try {
       setUploadingImage(awaitingAvatar && storedDraft.current?.photo !== avatarDraft);
       const nextAvatar = avatarDraft ? await uploadAvatarDraft(avatarDraft)
-        : changedAvatar ? checkedAvatar : initialAvatar.current || null;
+        : changedAvatar ? checkedAvatar : initialProfile.avatar || null;
       if (!editorActive.current) return;
       awaitingAvatar = false;
       setUploadingImage(false);
@@ -246,8 +295,8 @@ function OwnedProfileEditor({ user }: { user: User }) {
 
       if (error) throw error;
       if (!editorActive.current) return;
-      initialAvatar.current = nextAvatar ?? "";
-      setAvatarUrl(initialAvatar.current);
+      setInitialProfile({ name: trimmedName, bio: bio.trim(), avatar: nextAvatar ?? "" });
+      setAvatarUrl(nextAvatar ?? "");
       setAvatarDraft(null);
       storedDraft.current = null;
       setSaveFeedback("saved");
@@ -287,6 +336,20 @@ function OwnedProfileEditor({ user }: { user: User }) {
 
   return (
     <SafeAreaView style={styles.container}>
+      <Modal visible={confirmLeave} transparent onRequestClose={keepEditing}>
+        <View style={styles.leaveOverlay}>
+          <View accessibilityViewIsModal style={styles.leaveCard}>
+            <Text accessibilityRole="header" style={styles.title}>Discard unsaved profile edits?</Text>
+            <Text style={styles.leaveBody}>Leaving now will discard your unsaved text and photo changes.</Text>
+            <Pressable accessibilityRole="button" style={styles.btnPrimary} onPress={keepEditing}>
+              <Text style={styles.btnPrimaryText}>Keep editing</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" style={styles.btnSecondary} onPress={discardChanges}>
+              <Text style={styles.btnSecondaryText}>Discard changes</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -454,6 +517,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff",
   },
+  leaveOverlay: {
+    flex: 1, justifyContent: "center", alignItems: "center", padding: 20, backgroundColor: "rgba(0,0,0,0.4)",
+  },
+  leaveCard: { width: "100%", maxWidth: 380, padding: 20, gap: 12, borderRadius: 16, backgroundColor: "#fff" },
+  leaveBody: { color: "#555", fontSize: 15, lineHeight: 21 },
   center: {
     flex: 1,
     alignItems: "center",

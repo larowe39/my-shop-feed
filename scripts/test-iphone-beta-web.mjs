@@ -4102,8 +4102,18 @@ test(followingRecoverySmoke
     await editableName.fill("Unsaved profile draft");
     await chooseAvatar();
     assert.equal(state.avatarAttempts, 0, "selecting or previewing a photo cannot upload it");
+    const confirmProfileDiscard = page.getByRole("heading", { name: "Discard unsaved profile edits?", exact: true });
     await page.getByRole("button", { name: "Back", exact: true }).click();
+    await confirmProfileDiscard.waitFor();
+    await page.getByRole("button", { name: "Keep editing", exact: true }).click();
+    await confirmProfileDiscard.waitFor({ state: "hidden" });
+    assert.equal(await editableName.inputValue(), "Unsaved profile draft");
+    await visibleText("Photo selected. It uploads when you save.").waitFor();
+    await page.evaluate(() => window.history.back());
+    await confirmProfileDiscard.waitFor();
+    await page.getByRole("button", { name: "Discard changes", exact: true }).click();
     await page.waitForURL(`${origin}/profile`);
+    assert.equal(state.profileSaveAttempts, 0, "discarding a profile draft does not write");
     await visibleText("Edit Profile").click();
     await editableName.waitFor();
     assert.equal(await editableName.inputValue(), "Fixture Tester", "reopening restores only the saved profile");
