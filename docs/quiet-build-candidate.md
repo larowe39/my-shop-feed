@@ -204,3 +204,14 @@ PENCHANT_SMOKE_LISTING_OWNERSHIP=1 npm run beta:smoke:web
 Signing in from Upload returns to the Studio to start a fresh draft.
 The fixed return destination survives required onboarding; it cannot
 carry a draft, arbitrary URL, or automatic publish action.
+
+## Overlapping catalog reloads
+
+A delayed failure from an older catalog request no longer clears a newer
+successful feed. Only the most recent reload for the current viewer can
+update its catalog and profile display. Browser coverage holds one retry
+open and lets a second attempt finish before releasing the old error.
+
+```sh
+PENCHANT_SMOKE_CATALOG_RACE=1 npm run beta:smoke:web
+```

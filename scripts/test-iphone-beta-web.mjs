@@ -52,6 +52,7 @@ const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
+const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
@@ -162,6 +163,8 @@ test(savedActionsSmoke
   ? "Saved does not show a false empty collection after a catalog outage"
   : browseRecoverySmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
+  : catalogRaceSmoke
+  ? "a delayed catalog error cannot replace a newer successful Feed reload"
   : feedRecoverySmoke
   ? "Feed shows an outage instead of a sample product and loads the real listings after Retry"
   : listingRecoverySmoke
@@ -843,6 +846,48 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (catalogRaceSmoke) {
+      let attempts = 0;
+      let releaseOldRead;
+      const release = new Promise((resolve) => { releaseOldRead = resolve; });
+      const productPath = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+      const controlReplies = async (route) => {
+        assert.equal(route.request().method(), "GET");
+        const attempt = ++attempts;
+        if (attempt === 2) await release;
+        if (attempt <= 2) return route.fulfill({ status: 503, json: { message: "Synthetic late catalog outage" } });
+        return route.fallback();
+      };
+
+      await page.route(productPath, controlReplies);
+      try {
+        await page.goto(origin);
+        const error = page.getByRole("alert").filter({ hasText: "Unable to load feed" });
+        await error.waitFor();
+        const retry = page.getByRole("button", { name: "Try again", exact: true });
+        assert.equal(attempts, 1);
+        const late = page.waitForResponse((response) => productPath(new URL(response.url())) && response.status() === 503);
+        await retry.evaluate((button) => {
+          button.click();
+          button.click();
+        });
+        const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
+        await card.waitFor();
+        assert.equal(attempts, 3);
+        releaseOldRead();
+        assert.equal((await late).status(), 503);
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await error.count(), 0);
+        assert.equal(await card.count(), 1);
+        assert.ok(state.catalogReads > 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        releaseOldRead();
+        await page.unroute(productPath, controlReplies);
+      }
+      return;
+    }
+
     if (feedRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin);

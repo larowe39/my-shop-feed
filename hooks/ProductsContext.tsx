@@ -171,6 +171,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const pendingFollowsRef = useRef<Set<string>>(new Set<string>());
   const pendingFollowValuesRef = useRef<Map<string, boolean>>(new Map<string, boolean>());
 
+  const refreshRequestIdRef = useRef(0);
   const reactionLoadRequestIdRef = useRef(0);
   const followLoadRequestIdRef = useRef(0);
   const affinityLoadRequestIdRef = useRef(0);
@@ -365,14 +366,17 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   // a request id; any failure resolves to null (V1 fallback) and never breaks
   // the feed. Zero writes.
   const loadUserTasteAffinities = useCallback(async (userId: string) => {
+    if (viewerRef.current !== userId) return;
+    const sessionId = viewerSessionRef.current;
     const requestId = ++affinityLoadRequestIdRef.current;
     const snapshot = await loadTasteAffinities(tasteAffinityStore, userId);
-    if (requestId !== affinityLoadRequestIdRef.current) return;
+    if (viewerRef.current !== userId || sessionId !== viewerSessionRef.current ||
+      requestId !== affinityLoadRequestIdRef.current) return;
     setAffinityLookup(snapshot?.lookup ?? null);
     setAffinitySnapshotAt(snapshot?.latestUpdatedAt ?? null);
   }, []);
 
-  const loadSellerProfiles = useCallback(async (rows: Product[]) => {
+  const loadSellerProfiles = useCallback(async (rows: Product[]): Promise<Record<string, SellerProfile>> => {
     const userIds = Array.from(
       new Set(
         rows
@@ -381,10 +385,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       )
     );
 
-    if (!userIds.length) {
-      setSellerProfiles({});
-      return;
-    }
+    if (!userIds.length) return {};
 
     const { data, error: profilesError } = await supabase
       .from("user_profiles")
@@ -401,24 +402,32 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       nextProfiles[row.user_id] = row;
     }
 
-    setSellerProfiles(nextProfiles);
+    return nextProfiles;
   }, []);
 
   const refresh = useCallback(async () => {
-    const reactionViewerSession = viewerSessionRef.current;
+    if (viewerRef.current !== user?.id) return;
+    const actorSession = viewerSessionRef.current;
+    const requestId = ++refreshRequestIdRef.current;
+    const isCurrent = () => actorSession === viewerSessionRef.current && requestId === refreshRequestIdRef.current;
     setLoading(true);
     setError(null);
     setReactionError(null);
 
     try {
       const rows = await loadProducts();
+      if (!isCurrent()) return;
       setProducts(rows);
       try {
-        await loadSellerProfiles(rows);
+        const profiles = await loadSellerProfiles(rows);
+        if (isCurrent()) setSellerProfiles(profiles);
       } catch (profilesError) {
-        console.log("Error loading seller profiles", profilesError);
-        setSellerProfiles({});
+        if (isCurrent()) {
+          console.log("Error loading seller profiles", profilesError);
+          setSellerProfiles({});
+        }
       }
+      if (!isCurrent()) return;
 
       if (user?.id) {
         try {
@@ -428,12 +437,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
           ]);
         } catch (reactionsError) {
           console.log("Error loading product reactions", reactionsError);
-          if (viewerRef.current === user.id && viewerSessionRef.current === reactionViewerSession) {
+          if (isCurrent()) {
             setReactionError("We couldn't load your likes or saves right now.");
           }
         }
         // Taste Graph load is isolated: its failure must never surface as a
         // reaction error or break the feed — V1 fallback covers it.
+        if (!isCurrent()) return;
         try {
           await loadUserTasteAffinities(user.id);
         } catch (affinityError) {
@@ -445,6 +455,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         setAffinitySnapshotAt(null);
       }
     } catch (refreshError: any) {
+      if (!isCurrent()) return;
       console.log("Error loading products", refreshError);
       setError(refreshError?.message ?? "Failed to load products.");
       // A failed request is not an empty, healthy catalog. A demo card here
@@ -452,7 +463,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       setProducts([]);
       setSellerProfiles({});
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }, [loadProducts, loadSellerProfiles, loadUserReactions, loadUserFollows, loadUserTasteAffinities, user?.id]);
 
