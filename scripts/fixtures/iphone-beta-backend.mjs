@@ -52,6 +52,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
+    dwellEvents: [],
     failNextSave: false, likeAttempts: 0, likeWrites: 0, liked: false,
     reportAttempts: 0, reportWrites: 0, reportEvents: 0, failNextReport: false,
     profileBio: "Fixture Bio", profileAvatarUrl: null, storedAvatarPath: null, avatarAttempts: 0,
@@ -414,6 +415,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         if (event.event_type === "shop_click") {
           assert.equal(event.product_id, productId);
           state.shopClicks++;
+        } else if (event.event_type === "product_dwell") {
+          assert.equal(event.user_id, userId);
+          assert.equal(event.metadata.source, "product_detail");
+          assert.ok(event.metadata.duration_ms > 0);
+          state.dwellEvents.push(event.product_id);
         } else if (event.event_type === "product_report") {
           assert.equal(event.product_id, productId);
           assert.deepEqual(event.metadata, { reason: "spam" });

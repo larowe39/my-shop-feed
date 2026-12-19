@@ -246,3 +246,15 @@ or category without contacting the server again. It retains the seller’s
 overall product count and shows a separate filtered count. An empty search
 has a Clear listing filter action and doesn’t mean that the seller has no
 products.
+
+## Listing view measurement
+
+Viewing the same listing keeps one timer even if a catalog refresh replaces
+the listing object. The timer is scoped to the current signed-in viewer.
+Guest browsing and time from a different account are not attributed to
+the next viewer. The isolated browser check covers guest and signed-in
+listing visits as well as leaving the screen after signing out.
+
+```sh
+PENCHANT_SMOKE_DWELL_VIEWER=1 npm run beta:smoke:web
+```

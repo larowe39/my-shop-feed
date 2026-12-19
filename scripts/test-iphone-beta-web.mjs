@@ -47,6 +47,7 @@ const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
+const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
@@ -157,6 +158,8 @@ test(savedActionsSmoke
   ? "password reveal is deliberate and sign-in re-hides the field on retry and mode switches"
   : reactionOwnershipSmoke
   ? "a save finishing after sign-out never reloads the prior viewer’s reactions"
+  : dwellViewerSmoke
+  ? "listing dwell belongs to the signed-in viewer and never to a guest view"
   : reportOwnershipSmoke
   ? "an unfinished report does not reopen or log an event after signing out in another tab"
   : searchPrivacySmoke
@@ -678,6 +681,52 @@ test(savedActionsSmoke
       }
       return;
     }
+    if (dwellViewerSmoke) {
+      const listingUrl = origin + "/" + productId;
+      const back = page.getByRole("button", { name: "Back from listing", exact: true });
+      await page.goto(listingUrl);
+      await visibleText(fixtureTitle).waitFor();
+      await back.click();
+      await page.waitForURL(origin + "/");
+      assert.deepEqual(state.dwellEvents, []);
+
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
+      await card.click();
+      await page.waitForURL(listingUrl);
+      await visibleText(fixtureTitle).waitFor();
+      const [dwell] = await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/user_events" &&
+          response.request().method() === "POST" &&
+          response.request().postDataJSON().event_type === "product_dwell"),
+        back.click(),
+      ]);
+      assert.equal(dwell.status(), 201);
+      assert.deepEqual(state.dwellEvents, [productId]);
+
+      await card.click();
+      await page.waitForURL(listingUrl);
+      const authTab = await context.newPage();
+      try {
+        await authTab.goto(origin + "/profile");
+        await authTab.getByText(testerEmail, { exact: true }).waitFor();
+        await authTab.getByText("Sign Out", { exact: true }).click();
+        await page.getByRole("button", { name: "Report", exact: true }).waitFor({ state: "hidden" });
+        const afterSignOut = state.dwellEvents.length;
+        await back.click();
+        await page.waitForURL(origin + "/");
+        assert.equal(state.dwellEvents.length, afterSignOut, "leaving the listing as a guest records no extra dwell");
+        assert.deepEqual(failures, []);
+      } finally {
+        await authTab.close();
+      }
+      return;
+    }
+
     if (reportOwnershipSmoke) {
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
