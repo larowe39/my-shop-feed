@@ -1,5 +1,5 @@
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
-import { displayListingPrice } from "../lib/listingPrice";
+import { displayListingPrice, missingListingPriceLabel } from "../lib/listingPrice";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
@@ -146,8 +146,9 @@ export function ProductFeedCard({
   const priceLabel = displayListingPrice(product.price);
   const priceId = useId();
   const titleLabel = `View ${product.title}`;
-  const describedPrice = Platform.OS === "web" && priceLabel ? { "aria-describedby": priceId } : {};
-  const titleWithPrice = Platform.OS !== "web" && priceLabel ? `${titleLabel}, price ${priceLabel}` : titleLabel;
+  const describedPrice = Platform.OS === "web" ? { "aria-describedby": priceId } : {};
+  const titleWithPrice = Platform.OS === "web" ? titleLabel :
+    `${titleLabel}, ${priceLabel ? `price ${priceLabel}` : missingListingPriceLabel}`;
   const canOpenSeller = Boolean(product.user_id && onSellerPress);
 
   const { openStore, storeLaunchFailed } = useListingStoreLaunch(product.id, storeLink, () => {
@@ -341,7 +342,9 @@ export function ProductFeedCard({
             <Text style={styles.productTitle} numberOfLines={2}>
               {product.title}
             </Text>
-            {priceLabel && <Text nativeID={priceId} style={styles.productPrice}>{priceLabel}</Text>}
+            <Text nativeID={priceId} style={[styles.productPrice, !priceLabel && styles.missingPrice]}>
+              {priceLabel ?? missingListingPriceLabel}
+            </Text>
           </View>
 
           <View style={styles.metaRow}>
@@ -545,6 +548,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#18181b",
   },
+  missingPrice: { color: "#555", fontWeight: "500" },
   metaRow: {
     flexDirection: "row",
     alignItems: "center",

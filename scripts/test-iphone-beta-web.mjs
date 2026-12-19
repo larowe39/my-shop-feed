@@ -3893,6 +3893,17 @@ test(discoveryRankingSmoke
       const priceHint = await feedCard.getByRole("button", { name: `View ${fixtureTitle}`, exact: true }).evaluate((button) =>
         document.getElementById(button.getAttribute("aria-describedby") ?? "")?.textContent);
       assert.equal(priceHint, longPrice, "the full price remains accessible");
+
+      state.firstListingPrice = "   ";
+      await page.reload();
+      await feedCard.getByText("Price not listed", { exact: true }).waitFor();
+      const missingPriceHint = await feedCard.getByRole("button", { name: `View ${fixtureTitle}`, exact: true }).evaluate((button) =>
+        document.getElementById(button.getAttribute("aria-describedby") ?? "")?.textContent);
+      assert.equal(missingPriceHint, "Price not listed");
+      await feedCard.getByRole("button", { name: `View ${fixtureTitle}`, exact: true }).click();
+      await page.waitForURL(origin + "/" + productId);
+      assert.equal(await page.getByTestId("listing-main-price").innerText(), "Price not listed");
+      await page.getByRole("button", { name: "Open Link", exact: true }).waitFor();
       await page.goto(origin + "/search");
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click();
       await page.waitForURL(origin + "/" + productId);
