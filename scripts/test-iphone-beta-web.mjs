@@ -44,6 +44,7 @@ const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
+const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
@@ -121,6 +122,8 @@ test(savedActionsSmoke
   ? "Feed shows an outage instead of a sample product and loads the real listings after Retry"
   : listingRecoverySmoke
   ? "a direct listing link can retry a catalog outage and still distinguishes genuinely missing listings"
+  : browseBackSmoke
+  ? "direct collection and seller links have a Back destination without losing in-app history"
   : listingMobileSmoke
   ? "listing actions remain reachable on short screens and detail links have a way home"
   : combinedPhotoSmoke
@@ -275,7 +278,7 @@ test(savedActionsSmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((searchBrowseSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((searchBrowseSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -415,6 +418,29 @@ test(savedActionsSmoke
       await page.goto(origin + "/" + missingListingId);
       await visibleText("Product unavailable").waitFor();
       assert.equal(await retry.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (browseBackSmoke) {
+      for (const [path, label, fallback] of [
+        ["/category/accessories", "Back from category", "/categories"],
+        ["/brand/" + encodeURIComponent(sellerName), "Back from brand", "/search"],
+        ["/seller/" + sellerId, "Back from seller", "/search"],
+      ]) {
+        const fresh = await context.newPage();
+        fresh.on("pageerror", (error) => failures.push(error.message));
+        await fresh.goto(origin + path);
+        await fresh.getByRole("button", { name: label, exact: true }).click();
+        await fresh.waitForURL(origin + fallback);
+        await fresh.close();
+      }
+      await page.goto(origin + "/search");
+      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await search.fill("jewelry");
+      await visibleText("Accessories").click();
+      await page.waitForURL(origin + "/category/accessories");
+      await page.getByRole("button", { name: "Back from category", exact: true }).click();
+      await page.waitForURL(origin + "/search");
       assert.deepEqual(failures, []);
       return;
     }

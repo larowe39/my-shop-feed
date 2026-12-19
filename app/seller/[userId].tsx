@@ -196,6 +196,10 @@ export default function SellerProfileScreen() {
   };
 
   const avatarUri = safeImageUri(profile?.avatar_url);
+  const leaveSeller = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/search");
+  };
 
   if (loading && !refreshing) {
     return (
@@ -211,7 +215,7 @@ export default function SellerProfileScreen() {
       <SafeAreaView style={styles.center}>
         <Text style={styles.errorTitle}>Profile Error</Text>
         <Text style={styles.errorText}>{error}</Text>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
+        <Pressable style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from seller" onPress={leaveSeller}>
           <Text style={styles.backText}>Go back</Text>
         </Pressable>
       </SafeAreaView>
@@ -222,7 +226,7 @@ export default function SellerProfileScreen() {
     <SafeAreaView style={styles.container}>
       {/* Top App Bar */}
       <View style={styles.navBar}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()}>
+        <Pressable style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from seller" onPress={leaveSeller}>
           <Ionicons name="chevron-back" size={22} color="#111" />
           <Text style={styles.backText}>Back</Text>
         </Pressable>

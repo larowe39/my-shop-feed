@@ -5,6 +5,12 @@ listing fixes, result-type filters in Search, and search, category filters,
 quick removal and undo in Profile → Saved. Guest sign-in still returns to
 the same listing after onboarding without performing a save automatically.
 
+This candidate also combines catalog-outage recovery on Feed, Search,
+listing details, Saved, and the category and brand pages. An empty Saved
+collection can return to Feed, and direct brand, category, and seller links
+have a sensible Back destination. In-app Back still returns to the previous
+screen.
+
 Start a physical iPhone test with the [staging-only pilot instructions](iphone-expo-go-pilot.md).
 Product details can also show up to three visible items that share a category,
 department, or brand. Recommendations use already-loaded listings; blocked
@@ -37,6 +43,7 @@ PENCHANT_SMOKE_SAVED_EMPTY=1 npm run beta:smoke:web
 PENCHANT_SMOKE_BROWSE_RECOVERY=1 npm run beta:smoke:web
 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
 PENCHANT_SMOKE_LISTING_MOBILE=1 npm run beta:smoke:web
+PENCHANT_SMOKE_BROWSE_BACK=1 npm run beta:smoke:web
 PENCHANT_SMOKE_LISTING_RECOVERY=1 npm run beta:smoke:web
 ```
 
