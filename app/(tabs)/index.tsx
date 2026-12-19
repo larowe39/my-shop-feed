@@ -1,3 +1,4 @@
+import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../../components/ReactionReadNotice";
 import { listingSignInHref } from "../../lib/listingSignInReturn";
@@ -337,6 +338,7 @@ export default function FeedScreen() {
         <View>
           <Text style={styles.brandTitle}>PENCHANT</Text>
           <Text style={styles.brandSubtitle}>CURATED FEED</Text>
+          <StagingEnvironmentNotice />
         </View>
         <Pressable
           style={styles.headerIconButton}

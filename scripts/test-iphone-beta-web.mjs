@@ -75,7 +75,8 @@ const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
-const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
+const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
+const mockStagingHost = stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
@@ -224,6 +225,8 @@ test(savedActionsSmoke
   ? "a direct listing link can retry a catalog outage and still distinguishes genuinely missing listings"
   : browseBackSmoke
   ? "direct collection and seller links have a Back destination without losing in-app history"
+  : stagingIndicatorSmoke
+  ? "Feed and Sign In label the exact staging test environment"
   : listingMobileSmoke
   ? "listing actions remain reachable on short screens and detail links have a way home"
   : combinedPhotoSmoke
@@ -394,6 +397,15 @@ test(savedActionsSmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    if (stagingIndicatorSmoke) {
+      await page.goto(origin);
+      await visibleText("Staging test build").waitFor();
+      await page.goto(origin + "/sign-in");
+      await visibleText("Staging test build").waitFor();
+      await page.getByPlaceholder("Email", { exact: true }).waitFor();
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (searchRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin + "/search");
@@ -1772,6 +1784,7 @@ test(savedActionsSmoke
       return;
     }
     await visibleText(fixtureTitle).waitFor();
+    assert.equal(await visibleText("Staging test build").count(), 0, "non-staging Feed must not show the staging label");
     const fixtureFeedCard = page.getByRole("button", {
       name: `View details for ${fixtureTitle}`, exact: true,
     }).locator("..");

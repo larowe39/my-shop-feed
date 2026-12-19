@@ -1,3 +1,4 @@
+import { StagingEnvironmentNotice } from "../components/StagingEnvironmentNotice";
 // app/sign-in.tsx
 import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -96,6 +97,7 @@ export default function SignInScreen() {
         <Text style={styles.title}>
           {mode === "signin" ? "Sign in" : "Create account"}
         </Text>
+        <StagingEnvironmentNotice />
         {target && <Text style={styles.hint}>
           {target.kind === "listing" ? "After signing in, you’ll return to this listing."
             : target.kind === "upload" ? "After signing in, you’ll return to Upload Product."

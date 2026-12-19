@@ -475,3 +475,9 @@ React Native wrapper. Tabs leave bottom insets to the tab bar; standalone
 screens protect all four edges. The short-screen browser check still exercises
 the store, Like, Save, and Back controls. Physical notch and home-indicator
 spacing should be checked on the new candidate before calling it verified.
+
+## Identify the staging pilot
+
+Feed and Sign In show a Staging test build label only when compiled for
+the designated staging endpoint. It does not enable any feature, change
+permissions, or infer how the underlying database branch is labeled.
