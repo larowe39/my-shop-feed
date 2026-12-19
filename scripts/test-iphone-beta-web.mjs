@@ -76,6 +76,7 @@ const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
 const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
+const profileReturnSmoke = process.env.PENCHANT_SMOKE_PROFILE_RETURN === "1";
 const profileRetrySmoke = process.env.PENCHANT_SMOKE_PROFILE_RETRY === "1";
 const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
@@ -192,6 +193,8 @@ test(followingRecoverySmoke
   ? guestOnboardingReturnSmoke
     ? "history sign-in survives onboarding and remains opt-in"
     : "history sign-in returns to the private, opt-in browsing history"
+  : profileReturnSmoke
+  ? "a buyer signing in from Profile returns there whether or not setup is required"
   : guestOnboardingReturnSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
@@ -1683,6 +1686,39 @@ test(followingRecoverySmoke
       await page.reload();
       await page.getByRole("button", { name: "No Link", exact: true }).waitFor();
       assert.equal(await share.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (profileReturnSmoke) {
+      state.saved = true;
+      await page.goto(origin + "/profile");
+      const signIn = page.getByRole("button", { name: "Sign In", exact: true });
+      await signIn.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("profile") === "1");
+      await visibleText("After signing in, you’ll return to Profile.").waitFor();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      if (guestOnboardingReturnSmoke) {
+        const profileSetup = (url) => url.pathname === "/onboarding" && url.searchParams.get("profile") === "1";
+        await page.waitForURL(profileSetup);
+        await page.reload();
+        await page.waitForURL(profileSetup);
+        await visibleText("What are you into?").waitFor();
+        for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+        await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+        await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+        await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      }
+      await page.waitForURL(origin + "/profile");
+      await page.getByRole("heading", { name: "Fixture Tester", exact: true }).waitFor();
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.profileWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

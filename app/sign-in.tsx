@@ -19,7 +19,7 @@ import { afterAuthReturnHref, authReturnTarget } from "../lib/authReturn";
 
 export default function SignInScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[]; following?: string | string[] }>();
+  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[] }>();
   const target = authReturnTarget(params);
   const { signInWithEmail, signUpWithEmail } = useAuth();
 
@@ -40,7 +40,7 @@ export default function SignInScreen() {
   }, []);
 
   const finishSignIn = () => {
-    if (target?.kind === "upload" || target?.kind === "history") router.dismissTo(afterAuthReturnHref(target));
+    if (target?.kind === "upload" || target?.kind === "history" || target?.kind === "profile") router.dismissTo(afterAuthReturnHref(target));
     else router.replace(afterAuthReturnHref(target));
   };
 
@@ -102,6 +102,7 @@ export default function SignInScreen() {
           {target.kind === "listing" ? "After signing in, you’ll return to this listing."
             : target.kind === "upload" ? "After signing in, you’ll return to Upload Product."
             : target.kind === "history" ? "After signing in, you’ll return to Recently Viewed."
+            : target.kind === "profile" ? "After signing in, you’ll return to Profile."
             : target.kind === "following" ? "After signing in, you’ll return to Following."
             : "After signing in, you’ll return to this seller."}
         </Text>}

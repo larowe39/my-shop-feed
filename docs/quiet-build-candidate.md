@@ -184,6 +184,13 @@ Tab reaches the inline options; Escape and canceling a report return focus
 to the same listing’s More options button. The isolated `feedOptions` suite
 verifies focus, guest access, and that opening or canceling sends nothing.
 
+## Profile sign-in return
+
+Signing in from Profile brings the buyer back to Profile, including after a
+reload during required setup. No account change, edit or save is performed
+by the return itself. Run `node scripts/pilot-regressions.mjs --suite
+profileSignIn --suite profileOnboarding` against mocks.
+
 ## Profile details recovery
 
 Saved stays usable if display name, photo or bio cannot be refreshed. The

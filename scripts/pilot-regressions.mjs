@@ -35,6 +35,8 @@ const suites = Object.freeze({
   viewingHistory: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1" },
   viewingHistoryOnboarding: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   foregroundDwell: { PENCHANT_SMOKE_DWELL_VIEWER: "1" },
+  profileSignIn: { PENCHANT_SMOKE_PROFILE_RETURN: "1" },
+  profileOnboarding: { PENCHANT_SMOKE_PROFILE_RETURN: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   profileRetry: { PENCHANT_SMOKE_PROFILE_RETRY: "1" },
   reportKeyboard: { PENCHANT_SMOKE_REPORT_KEYBOARD: "1" },
   feedOptions: { PENCHANT_SMOKE_FEED_OPTIONS: "1" },

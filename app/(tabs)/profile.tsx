@@ -1,4 +1,5 @@
 import { SafeAreaView } from "react-native-safe-area-context";
+import { profileSignInHref } from "../../lib/authReturn";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { accountDeletionEnabled } from "../../lib/accountDeletion";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
@@ -100,12 +101,13 @@ export default function ProfileScreen() {
   if (!user) {
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={styles.center}>
-        <Text style={styles.title}>Profile</Text>
+        <Text accessibilityRole="header" style={styles.title}>Profile</Text>
         <Text style={styles.muted}>You’re not signed in.</Text>
 
         <TouchableOpacity
+          accessibilityRole="button"
           style={styles.button}
-          onPress={() => router.push("/sign-in")}
+          onPress={() => router.push(profileSignInHref)}
         >
           <Text style={styles.buttonText}>Sign In</Text>
         </TouchableOpacity>
