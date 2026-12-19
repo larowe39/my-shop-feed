@@ -78,6 +78,8 @@ function OwnedProfileEditor({ user }: { user: User }) {
   const [saving, setSaving] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "bad-avatar" | "bad-photo" | "upload-error" | "error" | "saved" | null>(null);
   const saveLock = useRef(false);
+  const nameInput = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const avatarInput = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
@@ -178,6 +180,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
     const trimmedName = displayName.trim();
     if (!trimmedName) {
       setSaveFeedback("missing-name");
+      nameInput.current?.focus();
       return;
     }
 
@@ -185,6 +188,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
     const checkedAvatar = avatarImageUrl(avatarUrl);
     if (!avatarDraft && changedAvatar && avatarUrl.trim() && !checkedAvatar) {
       setSaveFeedback("bad-avatar");
+      avatarInput.current?.focus();
       return;
     }
 
@@ -259,7 +263,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
             <Ionicons name="chevron-back" size={22} color="#111" />
             <Text style={styles.backText}>Back</Text>
           </Pressable>
-          <Text style={styles.navTitle}>Edit Profile</Text>
+          <Text accessibilityRole="header" style={styles.navTitle}>Edit Profile</Text>
           <View style={{ width: 60 }} />
         </View>
 
@@ -321,6 +325,10 @@ function OwnedProfileEditor({ user }: { user: User }) {
             <Text style={styles.label}>Display Name *</Text>
             <TextInput
               style={styles.input}
+              ref={nameInput}
+              accessibilityLabel="Display Name"
+              aria-required={true}
+              aria-invalid={saveFeedback === "missing-name"}
               value={displayName}
               editable={!saving}
               onChangeText={(value) => { setDisplayName(value); setSaveFeedback(null); }}
@@ -334,6 +342,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
             <Text style={styles.label}>Bio</Text>
             <TextInput
               style={[styles.input, styles.textArea]}
+              accessibilityLabel="Bio"
               value={bio}
               editable={!saving}
               onChangeText={(value) => { setBio(value); setSaveFeedback(null); }}
@@ -349,6 +358,10 @@ function OwnedProfileEditor({ user }: { user: User }) {
             <Text style={styles.label}>Avatar Image URL (Optional)</Text>
             <TextInput
               style={styles.input}
+              ref={avatarInput}
+              accessibilityLabel="Avatar Image URL"
+              aria-invalid={saveFeedback === "bad-avatar"}
+              inputMode="url"
               value={avatarUrl}
               editable={!saving}
               onChangeText={(value) => {

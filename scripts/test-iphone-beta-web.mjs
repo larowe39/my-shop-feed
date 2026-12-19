@@ -4080,14 +4080,16 @@ test(followingRecoverySmoke
     state.failProfileRead = true;
     await visibleText("Edit Profile").click();
     await page.waitForURL(`${origin}/edit-profile`);
-    const editableName = page.getByPlaceholder("e.g. Vintage Vault", { exact: true });
-    const editableBio = page.getByPlaceholder(/Tell shoppers about your store/);
+    const editableName = page.getByRole("textbox", { name: "Display Name", exact: true });
+    const editableBio = page.getByRole("textbox", { name: "Bio", exact: true });
     const profileSave = page.getByRole("button", { name: "Save Changes", exact: true });
     await page.getByRole("alert").filter({ hasText: "Couldn’t load your profile" }).waitFor();
     assert.equal(await profileSave.count(), 0, "failed profile load must not expose an empty overwrite form");
     state.failProfileRead = false;
     await page.getByRole("button", { name: "Retry profile", exact: true }).click();
     await editableName.waitFor();
+    await page.getByRole("heading", { name: "Edit Profile", exact: true }).waitFor();
+    assert.equal(await editableName.getAttribute("aria-required"), "true");
     assert.equal(await editableBio.inputValue(), "Fixture Bio");
     assert.equal(await editableName.inputValue(), "Fixture Tester");
     const chooseAvatar = async () => {
@@ -4111,14 +4113,19 @@ test(followingRecoverySmoke
     await editableName.fill("   ");
     await profileSave.click();
     await visibleText("Enter a display name before saving.").waitFor();
+    assert.equal(await editableName.evaluate((input) => input === document.activeElement), true);
+    assert.equal(await editableName.getAttribute("aria-invalid"), "true");
     assert.equal(state.profileSaveAttempts, 0);
     await editableName.fill("  Fixture Tester  ");
-    const avatarField = page.getByPlaceholder("https://...", { exact: true });
+    const avatarField = page.getByRole("textbox", { name: "Avatar Image URL", exact: true });
     await avatarField.fill("photo.png");
     await profileSave.click();
     await visibleText("Enter a full HTTP or HTTPS image URL, or leave it blank.").waitFor();
+    assert.equal(await avatarField.evaluate((input) => input === document.activeElement), true);
+    assert.equal(await avatarField.getAttribute("aria-invalid"), "true");
     assert.equal(state.profileSaveAttempts, 0, "invalid avatar input must not send a profile write");
     await avatarField.fill("");
+    assert.notEqual(await avatarField.getAttribute("aria-invalid"), "true");
     await editableBio.fill("  Updated fixture bio  ");
     await chooseAvatar();
     const waitForAvatarUpload = () => page.waitForResponse((response) =>
