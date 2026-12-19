@@ -760,3 +760,17 @@ node scripts/pilot-regressions.mjs --group sellerNavigation
 ```
 
 Add `--plan` to list the seven checks without running them.
+
+## Search and department navigation
+
+Back from a seller, brand, category, or product returns focus to the
+original Search result when it is still visible, without resetting the
+query or result type. Back from a department or View All does the same
+in Categories. Clearing a search field returns keyboard focus to that
+field. Retrying category counts leaves the current filter intact, keeps
+focus on Retry if the outage remains, and returns focus to the filter
+when counts recover.
+
+Run the eight isolated checks together with
+`node scripts/pilot-regressions.mjs --group discoveryNavigation`.
+Add `--plan` to list them without starting a browser.

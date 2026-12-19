@@ -84,6 +84,10 @@ const groups = Object.freeze({
     "shortListing", "listingPrice", "brandLink", "listingRecovery", "stagingGuestListing",
     "storeDestination", "storeShare", "reactionReadGuard", "listingPhotoRetry", "reportKeyboard",
   ],
+  discoveryNavigation: [
+    "searchControls", "searchBrowseReturn", "searchPriceOrder", "sellerSearchRetry",
+    "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink",
+  ],
   sellerNavigation: [
     "sellerLoadRecovery", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
     "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",

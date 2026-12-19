@@ -188,3 +188,23 @@ test("seller navigation isolates the full buyer-facing seller regression set", (
     assert.equal(env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS, undefined);
   }
 });
+
+test("discovery navigation groups keyboard return and browse outages without hosted settings", () => {
+  const plan = selectChecks(["--group", "discoveryNavigation", "--suite", "browseRecovery", "--plan"]);
+  assert.equal(plan.plan, true);
+  assert.deepEqual(plan.names, [
+    "searchControls", "searchBrowseReturn", "searchPriceOrder", "sellerSearchRetry",
+    "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink",
+  ]);
+  for (const name of plan.names) {
+    const env = environmentForCheck({
+      SUPABASE_ACCESS_TOKEN: "not-for-tests",
+      EXPO_PUBLIC_SUPABASE_URL: "not-for-tests",
+      PENCHANT_SMOKE_STAGING_GUEST_FEED: "1",
+    }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.PENCHANT_SMOKE_STAGING_GUEST_FEED, undefined);
+  }
+});
