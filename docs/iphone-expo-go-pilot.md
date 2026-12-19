@@ -14,14 +14,18 @@ native behavior. Keep the production project and live app unchanged.
    or sample listing still exists. If either is missing, pause the device
    trial rather than using production data or changing staging permissions.
 3. Connect the Windows PC and iPhone to the same trusted Wi-Fi. Install the
-   repo dependencies, then check the Expo CLI identity:
+   repo dependencies from the PENCHANT checkout, then check the Expo CLI identity:
 
 ```powershell
-npm ci --no-audit --no-fund
-npx expo whoami
+git rev-parse --short HEAD
+node --version
+npm.cmd ci --no-audit --no-fund
+npx.cmd expo whoami
 ```
 
-   If signed out, run `npx expo login`. Sign in to Expo Go on the iPhone with
+   Use the `.cmd` commands in PowerShell; they do not require changing the
+   PowerShell script execution policy. If signed out, run `npx.cmd expo login`.
+   Sign in to Expo Go on the iPhone with
    the **same Expo account** before scanning. That account is separate from
    the PENCHANT Staging buyer account. See [Expo's iOS sign-in requirement](https://docs.expo.dev/get-started/start-developing/#open-the-app-on-your-device).
 
@@ -31,8 +35,8 @@ npx expo whoami
 
 ```powershell
 $env:PENCHANT_STAGING_PUBLIC_KEY = Read-Host "PENCHANT Staging publishable key"
-npm run pilot:iphone -- --check
-npm run pilot:iphone
+npm.cmd run pilot:iphone -- --check
+npm.cmd run pilot:iphone
 ```
 
    `--check` validates the installed SDK and local key configuration only. It
@@ -45,7 +49,7 @@ npm run pilot:iphone
    devices are on the same Wi-Fi and that the network permits devices to
    reach one another. Do not disable the firewall or expose the pilot on a
    public network. If Expo Go reports a login mismatch, compare its account
-   with `npx expo whoami` before retrying.
+   with `npx.cmd expo whoami` before retrying.
 
 ## Device checks in order
 
