@@ -170,34 +170,17 @@ function SearchContent() {
       const merged = new Map<string, SellerProfile>();
       for (const candidate of usable) {
         for (const seller of candidate) {
-          if (seller?.user_id && typeof seller.display_name === "string" && canShowSeller(seller.user_id) &&
+          if (seller?.user_id && typeof seller.display_name === "string" &&
               !merged.has(seller.user_id)) {
             merged.set(seller.user_id, seller);
           }
         }
       }
-      const nextSellers = rankSearchSellers([...merged.values()], query).slice(0, 20);
-      setSellerResults({ query, attempt: sellerRetry, matches: nextSellers });
-      if (viewerId && lastTrackedQuery.current !== query) {
-        lastTrackedQuery.current = query;
-        // Search needs the term to find results, but analytics only needs counts.
-        void trackEvent({
-          eventType: "search_query",
-          expectedViewerId: viewerId,
-          metadata: {
-            source: "search",
-            result_count: productResults.length + nextSellers.length + brandResults.length + categoryResults.length,
-            product_result_count: productResults.length,
-            seller_result_count: nextSellers.length,
-            brand_result_count: brandResults.length,
-            category_result_count: categoryResults.length,
-          },
-        });
-      }
+      setSellerResults({ query, attempt: sellerRetry, matches: rankSearchSellers([...merged.values()], query) });
     };
-    fetchSellers();
+    void fetchSellers();
     return () => abort.abort();
-  }, [accentSellerRpc, viewerId, brandResults.length, canShowSeller, categoryResults.length, inputIsAhead, productResults.length, query, sellerRetry]);
+  }, [accentSellerRpc, inputIsAhead, query, sellerRetry]);
 
   const submitSearch = async () => {
     const normalized = normalizeSearchQuery(input);
@@ -268,8 +251,28 @@ function SearchContent() {
 
   const sellerLoading = !!query && (sellerResults.query !== query || sellerResults.attempt !== sellerRetry);
   const sellerUnavailable = !!query && !sellerLoading && sellerResults.failed;
-  const visibleSellers = sellerLoading ? [] : sellerResults.matches.filter((seller) => canShowSeller(seller.user_id));
+  const visibleSellers = sellerLoading ? [] : sellerResults.matches.filter((seller) => canShowSeller(seller.user_id)).slice(0, 20);
   const blockedListingsPending = blocksStatus === "loading" || blocksStatus === "error";
+  // Wait for comparable counts without restarting the seller lookup when the
+  // local catalog or seller visibility changes. Never record the search text.
+  useEffect(() => {
+    if (!viewerId || !query || inputIsAhead || sellerLoading || sellerUnavailable ||
+        catalogPending || blockedListingsPending || lastTrackedQuery.current === query) return;
+    lastTrackedQuery.current = query;
+    void trackEvent({
+      eventType: "search_query",
+      expectedViewerId: viewerId,
+      metadata: {
+        source: "search",
+        result_count: productResults.length + visibleSellers.length + brandResults.length + categoryResults.length,
+        product_result_count: productResults.length,
+        seller_result_count: visibleSellers.length,
+        brand_result_count: brandResults.length,
+        category_result_count: categoryResults.length,
+      },
+    });
+  }, [viewerId, query, inputIsAhead, sellerLoading, sellerUnavailable, catalogPending, blockedListingsPending,
+    productResults.length, visibleSellers.length, brandResults.length, categoryResults.length]);
   const counts: Record<ResultFilter, number> = {
     all: productResults.length + visibleSellers.length + brandResults.length + categoryResults.length,
     categories: categoryResults.length,

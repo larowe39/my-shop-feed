@@ -251,7 +251,7 @@ test(savedActionsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke });
+  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -1041,6 +1041,7 @@ test(savedActionsSmoke
     }
 
     if (searchMetadataSmoke) {
+      state.failCatalog = true;
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
@@ -1055,16 +1056,32 @@ test(savedActionsSmoke
           request.postDataJSON().event_type === name && request.postDataJSON().metadata?.source === "search";
       });
       const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const queryEvents = [];
+      page.on("request", (request) => {
+        if (request.method() === "POST" && new URL(request.url()).pathname === "/rest/v1/user_events" &&
+            request.postDataJSON().event_type === "search_query") queryEvents.push(request.postDataJSON());
+      });
+      await search.fill("Fixture");
+      await visibleText(sellerName).waitFor();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." }).waitFor();
+      const sellerReads = state.sellerSearchReads;
+      assert.ok(sellerReads >= 1);
+      assert.equal(queryEvents.length, 0, "do not report an outage as zero product matches");
+      state.failCatalog = false;
       const [query, impression] = await Promise.all([
-        waitForEvent("search_query"), waitForEvent("product_impression"), search.fill("Trail Pack"),
+        waitForEvent("search_query"), waitForEvent("product_impression"),
+        page.getByRole("button", { name: "Retry product search", exact: true }).click(),
       ]);
+      assert.equal(state.sellerSearchReads, sellerReads, "a local catalog retry must not repeat seller search");
+      assert.equal(queryEvents.length, 1);
       assert.deepEqual(impression.request().postDataJSON().metadata, { source: "search" });
       const measurement = query.request().postDataJSON().metadata;
       assert.equal(query.status(), 201);
       assert.equal(measurement.source, "search");
       assert.ok(measurement.product_result_count >= 1);
+      assert.ok(measurement.seller_result_count >= 1);
       assert.equal(Object.hasOwn(measurement, "query"), false);
-      assert.equal(JSON.stringify(measurement).includes("trail pack"), false);
+      assert.equal(JSON.stringify(measurement).toLowerCase().includes("fixture"), false);
 
       const [opened] = await Promise.all([waitForEvent("search_result_open"),
         page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click()]);

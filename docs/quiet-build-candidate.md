@@ -485,3 +485,8 @@ permissions, or infer how the underlying database branch is labeled.
 When Staging explicitly denies a guest product read, Feed offers Sign In
 for the test account. Routine failures, signed-in denials and non-Staging
 builds retain the normal Feed retry. No guest permissions are changed.
+
+Seller lookup no longer repeats on product catalog refresh or changes in
+local block visibility. Search totals wait for confirmed results rather
+than reporting a catalog outage as zero product matches. Typed search terms
+remain absent from analytics.
