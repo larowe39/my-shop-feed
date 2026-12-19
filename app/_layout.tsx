@@ -3,6 +3,7 @@ import React, { useEffect } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Stack, useGlobalSearchParams, useRouter, useSegments } from "expo-router";
 import { AuthProvider, useAuth } from "../hooks/AuthContext";
+import { useSignOutFeedback } from "../hooks/use-sign-out-feedback";
 import { ProductsProvider } from "../hooks/ProductsContext";
 import { SellerBlocksProvider } from "../hooks/SellerBlocksContext";
 import {
@@ -22,7 +23,8 @@ import {
 // state is still loading — an opaque veil covers the navigator so a required
 // onboarding user never sees a flash of the normal app.
 function OnboardingGate() {
-  const { loading: authLoading, signOut } = useAuth();
+  const { loading: authLoading } = useAuth();
+  const { requestSignOut, signingOut, signOutError } = useSignOutFeedback();
   const { status, loadUnavailable, refresh } = useTasteOnboarding();
   const segments = useSegments();
   const router = useRouter();
@@ -56,9 +58,11 @@ function OnboardingGate() {
           <Pressable accessibilityRole="button" style={styles.recoveryAction} onPress={() => void refresh()}>
             <Text style={styles.actionText}>Retry setup check</Text>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => void signOut()}>
-            <Text style={styles.actionText}>Sign out</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Sign out" disabled={signingOut}
+            accessibilityState={{ busy: signingOut, disabled: signingOut }} onPress={() => void requestSignOut()}>
+            <Text style={styles.actionText}>{signingOut ? "Signing out…" : "Sign out"}</Text>
           </Pressable>
+          {signOutError && <Text accessibilityRole="alert" style={styles.recoveryCopy}>Couldn’t sign out. You’re still signed in. Try again.</Text>}
         </View>
       </View>
     );

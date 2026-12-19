@@ -18,6 +18,7 @@ import {
 } from "react-native";
 import { SavedCollection } from "../../components/SavedCollection";
 import { useAuth } from "../../hooks/AuthContext";
+import { useSignOutFeedback } from "../../hooks/use-sign-out-feedback";
 import { useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { supabase } from "../../lib/supabase";
@@ -30,10 +31,11 @@ type UserProfile = {
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, loading, signOut } = useAuth();
+  const { user, loading } = useAuth();
   const { products, sellerProfiles, savedIds, savedReadStatus, refreshReactions, setProductSaved, loading: productsLoading, error, refresh } = useProducts();
   const { blockedSellerIds, status: blocksStatus } = useSellerBlocks();
   const [profileResult, setProfileResult] = useState<{ userId: string; profile: UserProfile | null }>();
+  const { requestSignOut, signingOut, signOutError } = useSignOutFeedback();
   const viewerId = user?.id;
   const profile = profileResult?.userId === viewerId ? profileResult?.profile : null;
 
@@ -139,16 +141,19 @@ export default function ProfileScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Sign Out"
+            accessibilityState={{ busy: signingOut, disabled: signingOut }}
             style={[styles.actionButton, styles.signOutActionBtn]}
-            onPress={async () => {
-              await signOut();
-              router.replace("/profile");
-            }}
+            onPress={() => void requestSignOut()}
+            disabled={signingOut}
           >
             <Ionicons name="log-out-outline" size={15} color="#b00020" />
-            <Text style={styles.signOutActionText}>Sign Out</Text>
+            <Text style={styles.signOutActionText}>{signingOut ? "Signing out…" : "Sign Out"}</Text>
           </TouchableOpacity>
         </View>
+
+        {signOutError && <Text accessibilityRole="alert" style={styles.signOutActionText}>Couldn’t sign out. You’re still signed in. Try again.</Text>}
 
         {accountDeletionEnabled && (
           <TouchableOpacity

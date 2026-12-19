@@ -63,6 +63,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
+    failNextLogout: false, logoutAttempts: 0,
   };
   const cafeSeller = { user_id: "00000000-0000-4000-8000-000000000071", display_name: "Café Noël", avatar_url: null, bio: "Seasonal goods" };
   const cafeImports = { user_id: "00000000-0000-4000-8000-000000000072", display_name: "Cafe Imports", avatar_url: null, bio: null };
@@ -137,7 +138,13 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           }
           return true;
         }
-        response.writeHead(204).end();
+        state.logoutAttempts++;
+        if (state.failNextLogout) {
+          state.failNextLogout = false;
+          sendJson(response, 503, { error_code: "temporarily_unavailable", message: "Synthetic sign-out failure" });
+        } else {
+          response.writeHead(204).end();
+        }
         return true;
       case "POST /functions/v1/delete-account": {
         assert.equal(request.headers.authorization, `Bearer ${tokenForSignIn(state.signIns)}`);

@@ -28,6 +28,7 @@ import {
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
 import { SellerListingStatus } from "../components/SellerListingStatus";
 import { useAuth } from "../hooks/AuthContext";
+import { useSignOutFeedback } from "../hooks/use-sign-out-feedback";
 import { useProducts } from "../hooks/ProductsContext";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 import { useTasteOnboarding, type TasteOnboardingStateRow } from "../hooks/TasteOnboardingContext";
@@ -67,7 +68,7 @@ export default function OnboardingScreen() {
 }
 
 function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRow | null }) {
-  const { signOut } = useAuth();
+  const { requestSignOut, signingOut, signOutError } = useSignOutFeedback();
   const { products, loading: catalogLoading, error: catalogError, refresh } = useProducts();
   const { status: blocksStatus } = useSellerBlocks();
   const { saveProgress, completeOnboarding } = useTasteOnboarding();
@@ -181,15 +182,18 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
             ))}
           </View>
           <Pressable
-            onPress={() => signOut()}
+            onPress={() => void requestSignOut()}
+            disabled={signingOut}
             accessibilityRole="button"
+            accessibilityState={{ busy: signingOut, disabled: signingOut }}
             accessibilityLabel="Sign out"
             hitSlop={8}
           >
-            <Text style={styles.signOut}>Sign out</Text>
+            <Text style={styles.signOut}>{signingOut ? "Signing out…" : "Sign out"}</Text>
           </Pressable>
         </View>
 
+        {signOutError && <Text accessibilityRole="alert" style={styles.recoveryError}>Couldn’t sign out. You’re still signed in. Try again.</Text>}
         <Text style={styles.headline}>{STAGE_HEADLINES[stage]}</Text>
 
         {stage === 0 && (

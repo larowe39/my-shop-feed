@@ -353,3 +353,15 @@ interpret the existing moderation fields consistently. Either a hidden
 status or the hidden flag keeps a listing out of shopper discovery, and a
 hidden decision takes precedence over a cover. This does not change any
 server policy or the staging-photo switch.
+
+## Sign-out retry
+
+Profile, onboarding, and setup recovery now show when sign-out fails
+instead of navigating or silently assuming it succeeded. Repeated taps
+while a request is pending are ignored. The isolated browser check shows
+the account remains signed in after a rejected request, then signs out
+normally on retry.
+
+```sh
+PENCHANT_SMOKE_SIGN_OUT_RETRY=1 npm run beta:smoke:web
+```
