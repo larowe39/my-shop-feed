@@ -48,6 +48,13 @@ bytes that do not have a real `no-store` directive.
 
 ## Staging acceptance after authorized CLI login
 
+The Windows CLI verified registration of `private-listing-photo` on
+December 18, 2026 without enabling preview. Don't redeploy just to begin
+a test if the reviewed deployment is already present. The normal
+`pilot:iphone` launcher strips client preview flags by design; setting
+that flag before the regular launch will not enable preview. Use a
+separately reviewed Staging-only launch for an approved photo trial.
+
 1. On a trusted computer, sign into the CLI with `supabase login`. Use
    [PENCHANT Staging](https://supabase.com/dashboard/project/vmyxehlsuxkgfebbbzmv)
    only. Check the exact project ref before touching any flags. Never put
@@ -71,8 +78,9 @@ bytes that do not have a real `no-store` directive.
    support tested. If any denial fails, set the staging function flag
    back to 0 and stop.
 
-Hosted and iPhone verification are separate from local tests. A working
-browser mock does not mean this staging function is deployed.
+Hosted and iPhone verification are separate from local tests. The
+registered function and fixture browser passes are not proof that a live
+owner can view a private photo or that the native HEIC path works.
 
 
 ## Before declaring iPhone HEIC support verified
