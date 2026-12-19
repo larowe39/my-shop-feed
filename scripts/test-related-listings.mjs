@@ -29,3 +29,24 @@ test("excludes hidden, blurred and duplicate catalog listings, and caps the list
   assert.deepEqual(relatedListings({ ...pack, moderation: { is_blurred: true } }, [a]), []);
   assert.deepEqual(relatedListings(product("no-category", "Other Bag", null), [b]), []);
 });
+
+test("keeps the highest-ranked repost and does not confuse storefronts or variants", () => {
+  const anchor = product("anchor", "Canvas Trail Pack", "Bags", "Studio",
+    { url: "https://store.example/packs?color=olive#gallery" });
+  const repost = { ...anchor, id: "repost", title: "canvas trail pack", url:
+    "store.example/packs?utm_source=fixture&color=olive#gallery" };
+  assert.deepEqual(relatedListings(anchor, [repost]), []);
+  const otherTitle = { ...anchor, id: "bottle", title: "Steel Bottle" };
+  const variant = { ...anchor, id: "variant", url: "store.example/packs?color=cream#gallery" };
+  const weaker = product("weak", "Canvas Accessory", "Belts", "Studio",
+    { url: "store.example/accessories?utm_campaign=fixture" });
+  const better = { ...weaker, id: "better", category: "Bags", url: "https://store.example/accessories" };
+  assert.deepEqual(relatedListings(anchor, [repost, weaker, otherTitle, variant, better]), [variant, better, otherTitle]);
+  assert.deepEqual(relatedListings(anchor, [weaker, better]), [better]);
+  assert.deepEqual(relatedListings(anchor, [{ ...repost, id: "other-screen", url: "store.example/packs?color=olive#variant" }]).map((item) => item.id),
+    ["other-screen"]);
+  assert.match(weaker.url, /utm_campaign/, "ranking must not alter buyer-facing links");
+  const a = { ...weaker, url: null };
+  const b = { ...a, id: "no-link" };
+  assert.deepEqual(relatedListings(anchor, [a, b]), [a, b]);
+});

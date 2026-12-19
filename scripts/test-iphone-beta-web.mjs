@@ -3301,6 +3301,7 @@ test(followingRecoverySmoke
         document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent);
       assert.equal(priceDescription, "$18.25", "screen readers get the same price shown on the row");
       await unpriced.waitFor();
+      assert.equal(await related.count(), 1, "the same title and store destination must not appear twice");
       assert.equal(await unpriced.getAttribute("aria-describedby"), null);
       assert.equal(await unpriced.getByText(/\$/).count(), 0);
       await related.focus();
