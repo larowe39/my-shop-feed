@@ -43,6 +43,7 @@ export default function ProductDetailsScreen() {
     refresh,
   } = useProducts();
   const [reportVisible, setReportVisible] = React.useState(false);
+  const [failedStoreUrl, setFailedStoreUrl] = React.useState<string | null>(null);
 
   const product = useMemo(() => {
     return products.find((p) => String(p.id) === String(id));
@@ -198,6 +199,11 @@ export default function ProductDetailsScreen() {
             </Pressable>
           ) : null}
 
+          {storeLink && failedStoreUrl === storeLink.href && (
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
+              Couldn’t open the store link. Try again.
+            </Text>
+          )}
           <View style={styles.row}>
             <Pressable
               style={[styles.btn, !storeLink && styles.btnDisabled]}
@@ -205,6 +211,7 @@ export default function ProductDetailsScreen() {
               accessibilityRole="button"
               onPress={async () => {
                 if (!storeLink) return;
+                setFailedStoreUrl(null);
                 trackEvent({
                   eventType: "shop_click",
                   productId: product.id,
@@ -215,7 +222,7 @@ export default function ProductDetailsScreen() {
                 try {
                   await Linking.openURL(storeLink.href);
                 } catch {
-                  Alert.alert("Link error", "Unable to open this store link.");
+                  setFailedStoreUrl(storeLink.href);
                 }
               }}
             >

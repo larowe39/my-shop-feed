@@ -9,7 +9,8 @@ This candidate also combines catalog-outage recovery on Feed, Search,
 listing details, Saved, and the category and brand pages. An empty Saved
 collection can return to Feed, and direct brand, category, and seller links
 have a sensible Back destination. In-app Back still returns to the previous
-screen.
+screen. The sign-in form shows missing fields before making a request, and
+a failed store link offers a visible retry.
 
 Start a physical iPhone test with the [staging-only pilot instructions](iphone-expo-go-pilot.md).
 Product details can also show up to three visible items that share a category,
@@ -49,6 +50,7 @@ PENCHANT_SMOKE_SIGN_IN_REQUIRED=1 npm run beta:smoke:web
 PENCHANT_SMOKE_LISTING_MOBILE=1 npm run beta:smoke:web
 PENCHANT_SMOKE_BROWSE_BACK=1 npm run beta:smoke:web
 PENCHANT_SMOKE_LISTING_RECOVERY=1 npm run beta:smoke:web
+PENCHANT_SMOKE_STORE_RETRY=1 npm run beta:smoke:web
 ```
 
 These runs and an iOS bundle export are not a real iPhone test. This

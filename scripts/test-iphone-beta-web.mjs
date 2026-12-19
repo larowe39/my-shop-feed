@@ -44,6 +44,7 @@ const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
+const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
@@ -143,6 +144,8 @@ test(savedActionsSmoke
   ? "password reveal is deliberate and sign-in re-hides the field on retry and mode switches"
   : searchPrivacySmoke
   ? "Search does not expose one account’s submitted terms after signing out"
+  : storeRetrySmoke
+  ? "a failed store link can be retried on Feed and listing details"
   : savedRecoverySmoke
   ? "Saved does not show a false empty collection after a catalog outage"
   : browseRecoverySmoke
@@ -542,6 +545,37 @@ test(savedActionsSmoke
       assert.equal(await termInput.inputValue(), "");
       assert.equal(await visibleText("RECENT SEARCHES").count(), 0);
       assert.equal(await visibleText("private sample search").count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (storeRetrySmoke) {
+      await page.addInitScript(({ path }) => {
+        const nativeOpen = window.open;
+        let failNext = true;
+        window.open = function (url, ...args) {
+          const destination = new URL(String(url), window.location.href);
+          if (failNext && destination.origin === window.location.origin && destination.pathname === path) {
+            failNext = false;
+            throw new Error("Synthetic store-opening failure");
+          }
+          return nativeOpen.call(window, url, ...args);
+        };
+      }, { path: storePath.split("?")[0] });
+      const failure = page.getByRole("alert").filter({ hasText: "Couldn’t open the store link. Try again." });
+      const tryAgain = async (button) => {
+        await button.click();
+        await failure.waitFor();
+        const [popup] = await Promise.all([context.waitForEvent("page"), button.click()]);
+        await popup.getByRole("heading", { name: "Fixture Store", exact: true }).waitFor();
+        assert.equal(popup.url(), origin + storePath);
+        await popup.close();
+        await failure.waitFor({ state: "hidden" });
+      };
+      await page.goto(origin);
+      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).locator("..");
+      await tryAgain(card.getByRole("button", { name: "Open product website", exact: true }));
+      await page.goto(origin + "/" + productId);
+      await tryAgain(page.getByRole("button", { name: "Open Link", exact: true }));
       assert.deepEqual(failures, []);
       return;
     }
