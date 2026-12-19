@@ -1532,18 +1532,24 @@ test(savedActionsSmoke
       await page.goto(origin);
       const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
       await card.waitFor();
-      const retry = card.getByRole("button", { name: "Retry image", exact: true });
+      const retry = page.getByRole("button", { name: "Retry image", exact: true });
       await retry.waitFor();
+      assert.equal(await card.getByRole("button", { name: "Retry image", exact: true }).count(), 0);
+      await card.focus();
+      await page.keyboard.press("Tab");
+      assert.equal(await retry.evaluate((button) => document.activeElement === button), true);
       assert.equal(state.retryPhotoReads, 1);
       const [retryResponse] = await Promise.all([
         page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-image-retry.png"),
-        retry.click(),
+        page.keyboard.press("Enter"),
       ]);
       assert.equal(retryResponse.status(), 200);
       await retry.waitFor({ state: "hidden" });
       assert.equal(state.retryPhotoReads, 2);
       assert.equal(page.url(), origin + "/");
       assert.equal(await card.count(), 1);
+      await card.click();
+      await page.waitForURL(origin + "/" + productId);
       assert.deepEqual(failures, []);
       return;
     }

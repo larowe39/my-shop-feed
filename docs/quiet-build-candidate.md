@@ -552,3 +552,7 @@ Listing Back, store, share, Like, Save, Edit and Report controls allow a
 44-point tap height. The short-screen browser check simulates larger action
 labels and verifies five buyer controls can still scroll into view. Native
 Dynamic Type still needs a physical iPhone check.
+
+Retry image on a failed Feed photo has its own keyboard stop, separate
+from opening the listing. Retrying stays on Feed; the photo still opens
+the listing once it loads. Concealed photo behavior is unchanged.

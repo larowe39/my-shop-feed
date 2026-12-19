@@ -166,38 +166,43 @@ export function ProductFeedCard({
       )}
 
       {/* 2. Product Image */}
-      <Pressable
-        onPress={onProductPress}
-        style={styles.imageContainer}
-        accessibilityRole="button"
-        accessibilityLabel={`View details for ${product.title}`}
-      >
-        {rawImageUri && !imageError ? (
-          <ModeratedProductImage
-            key={photoKey}
-            uri={rawImageUri}
-            style={styles.productImage}
-            moderation={product.moderation}
-            productId={product.id}
-            sellerId={product.user_id}
-            onError={() => setFailedPhotoKey(photoKey)}
-          />
-        ) : (
-          <View style={styles.imagePlaceholder}>
-            <Ionicons name="bag-handle-outline" size={44} color="#b0b0b8" />
-            <Text style={styles.imagePlaceholderText}>PENCHANT</Text>
-            <Text style={styles.imagePlaceholderSubtext}>{imageError ? "Couldn’t load the image" : "No image available"}</Text>
-            {imageError && (
-              <Pressable accessibilityRole="button" style={styles.photoRetry} onPress={(event) => {
-                event.stopPropagation();
-                setPhotoAttempt((attempt) => attempt + 1);
-              }}>
-                <Text style={styles.photoRetryText}>Retry image</Text>
-              </Pressable>
-            )}
-          </View>
+      <View style={styles.imageContainer}>
+        <Pressable
+          onPress={onProductPress}
+          style={styles.imageDetails}
+          accessibilityRole="button"
+          accessibilityLabel={`View details for ${product.title}`}
+        >
+          {rawImageUri && !imageError ? (
+            <ModeratedProductImage
+              key={photoKey}
+              uri={rawImageUri}
+              style={styles.productImage}
+              moderation={product.moderation}
+              productId={product.id}
+              sellerId={product.user_id}
+              onError={() => setFailedPhotoKey(photoKey)}
+            />
+          ) : (
+            <View style={styles.imagePlaceholder}>
+              <Ionicons name="bag-handle-outline" size={44} color="#b0b0b8" />
+              <Text style={styles.imagePlaceholderText}>PENCHANT</Text>
+              <Text accessibilityLiveRegion="polite" style={styles.imagePlaceholderSubtext}>
+                {imageError ? "Couldn’t load the image" : "No image available"}
+              </Text>
+            </View>
+          )}
+        </Pressable>
+        {imageError && (
+          <Pressable
+            accessibilityRole="button"
+            style={styles.photoRetry}
+            onPress={() => setPhotoAttempt((attempt) => attempt + 1)}
+          >
+            <Text style={styles.photoRetryText}>Retry image</Text>
+          </Pressable>
         )}
-      </Pressable>
+      </View>
 
       {/* 3. Action Row */}
       <View style={styles.actionRow}>
@@ -387,6 +392,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#f7f7f8",
     overflow: "hidden",
   },
+  imageDetails: { flex: 1 },
   productImage: {
     width: "100%",
     height: "100%",
@@ -406,7 +412,7 @@ const styles = StyleSheet.create({
     color: "#8e8e93",
     marginTop: 6,
   },
-  photoRetry: { minHeight: 44, justifyContent: "center", paddingHorizontal: 10 },
+  photoRetry: { minHeight: 44, justifyContent: "center", alignItems: "center", backgroundColor: "#f6f6f8", paddingHorizontal: 10 },
   photoRetryText: { color: "#07599b", fontWeight: "700" },
   imagePlaceholderSubtext: {
     fontSize: 12,
