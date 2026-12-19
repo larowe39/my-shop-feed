@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 const title = "Offline Seller Listing Fixture";
 const brand = "Offline Studio";
 const listingId = "00000000-0000-4000-8000-000000000006";
+const recoveredListingId = "00000000-0000-4000-8000-000000000086";
 const sellerId = "00000000-0000-4000-8000-000000000001";
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOQT1sAAAHNASZwADQdAAAAAElFTkSuQmCC", "base64");
 const storageRoot = "/storage/v1/object/product-images";
@@ -16,6 +17,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   let simulateUnconfirmed = false;
   let unconfirmedFile;
   let beforeUnconfirmedReply;
+  let committedWithoutReceipt;
   const successfulInserts = new Set();
   let releaseUpload;
   const holdFirstUpload = new Promise((resolve) => { releaseUpload = resolve; });
@@ -42,8 +44,14 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     stored.add(file);
     return browserJson(r, 200, { Key: "product-images/" + file });
   });
+  await route((path) => path.startsWith("/storage/v1/object/public/product-images/"), (r) =>
+    r.fulfill({ status: 200, contentType: "image/png", body: png }));
   await route((path) => path === productRoot, async (r) => {
     const request = r.request();
+    if (request.method() === "GET" && committedWithoutReceipt &&
+        new URL(request.url()).searchParams.get("user_id") === `eq.${sellerId}`) {
+      return browserJson(r, 200, [committedWithoutReceipt]);
+    }
     if (request.method() !== "POST") return r.fallback();
     const product = request.postDataJSON();
     const folder = origin + "/storage/v1/object/public/product-images/";
@@ -58,7 +66,12 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     counts.inserts++;
     if (simulateUnconfirmed) {
       unconfirmedFile = file;
-      await beforeUnconfirmedReply?.();
+      if (beforeUnconfirmedReply) {
+        // The listing reached storage and committed before the client lost the reply.
+        committedWithoutReceipt = { ...product, id: recoveredListingId,
+          created_at: "2026-12-19T00:00:00.000Z", product_moderation: null };
+        await beforeUnconfirmedReply();
+      }
       return browserJson(r, 503, { code: "fixture_unconfirmed", message: "Fixture response unavailable" });
     }
     if (counts.inserts === 1) {
@@ -264,6 +277,16 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal((await unknownAgain).status(), 503);
     await checkListings.waitFor();
     assert.equal(await uploadTab.evaluate((node) => node === document.activeElement), true);
+    await checkListings.press("Enter");
+    await page.waitForURL(`${origin}/seller/${sellerId}`);
+    await page.getByRole("heading", { name: "Your listings", exact: true }).waitFor();
+    const recovered = page.getByRole("button", { name: `Open ${title}`, exact: true });
+    await recovered.waitFor();
+    assert.equal(await recovered.count(), 1, "a committed listing can be found without posting again");
+    assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
+    await page.getByRole("button", { name: "Back from seller", exact: true }).click();
+    await page.waitForURL(`${origin}/upload`);
+    assert.equal(await publishControl.isDisabled(), true);
     await askDiscard.press("Enter");
     await confirmDiscard.waitFor();
     assert.equal(await keepDraft.evaluate((node) => node === document.activeElement), true);
@@ -276,6 +299,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await brandInput.inputValue(), "PENCHANT");
     assert.equal(await publishControl.isDisabled(), false);
     await visibleText("Select a Product Photo").waitFor();
+    assert.ok(stored.has(unconfirmedFile), "discard must not delete the committed listing photo");
     assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
   } finally {
     releaseUpload();
