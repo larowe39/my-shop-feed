@@ -78,7 +78,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     setErrors(checked.errors);
     setSaveError(null);
     setSaveNotice(null);
-    if (!checked.patch) return;
+    if (!checked.patch) {
+      fieldErrors.requestErrorFocus();
+      return;
+    }
     if (!Object.keys(checked.patch).length) {
       setSaveNotice("No changes to save.");
       return;

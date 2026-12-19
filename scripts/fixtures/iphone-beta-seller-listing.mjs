@@ -124,6 +124,7 @@ export async function exerciseSellerListing({ page, origin }) {
     await publish.click();
     await visibleText("Enter a price like 29.99, or leave it blank.").waitFor();
     await visibleText("Enter an HTTP(S) store link, like brand.com/product.").waitFor();
+    assert.equal(await priceInput.evaluate((node) => node === document.activeElement), true);
     assert.deepEqual(counts, { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 });
     await priceInput.fill("29.50");
     await storeLink.fill("fixture-store.example.invalid/item");

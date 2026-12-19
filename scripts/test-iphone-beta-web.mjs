@@ -523,8 +523,9 @@ test(followingRecoverySmoke
       assert.equal(await title.getAttribute("aria-required"), "true");
       await price.fill("not a price");
       await link.fill("mailto:fixture@example.invalid");
-      await publish.click();
+      await publish.press("Enter");
       await page.getByRole("alert").filter({ hasText: "Check the highlighted fields before publishing." }).waitFor();
+      assert.equal(await photo.evaluate((node) => node === document.activeElement), true);
       assert.equal(await description(title), "Product title is required.");
       assert.equal(await description(price), "Enter a price like 29.99, or leave it blank.");
       assert.equal(await description(link), "Enter an HTTP(S) store link, like brand.com/product.");

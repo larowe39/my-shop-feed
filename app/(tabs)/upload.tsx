@@ -228,10 +228,12 @@ function SignedInUpload() {
     setSubmitError(null);
     setSubmitSuccess(null);
     if (!listing || !photo) {
+      fields.requestErrorFocus();
       setSubmitError("Check the highlighted fields before publishing.");
       return;
     }
     if (!getListingPhotoFormat(photo)) {
+      fields.requestErrorFocus();
       setFormErrors({ image: "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo." });
       setSubmitError("Choose a supported photo before publishing.");
       return;
@@ -493,7 +495,7 @@ function SignedInUpload() {
                 <View style={styles.previewOverlay}>
                   <TouchableOpacity
                     style={styles.overlayButton}
-                    accessibilityRole="button" accessibilityLabel="Change product photo" {...fields.describe("image")}
+                    nativeID={fields.controlId("image")} accessibilityRole="button" accessibilityLabel="Change product photo" {...fields.describe("image")}
                     onPress={pickImageFromLibrary}
                     disabled={submitting}
                   >
@@ -535,7 +537,7 @@ function SignedInUpload() {
                 <View style={styles.pickerActionsRow}>
                   <TouchableOpacity
                     style={styles.pickerActionBtn}
-                    accessibilityRole="button" accessibilityLabel="Photo Library" {...fields.describe("image")}
+                    nativeID={fields.controlId("image")} accessibilityRole="button" accessibilityLabel="Photo Library" {...fields.describe("image")}
                     onPress={pickImageFromLibrary}
                     disabled={submitting}
                   >

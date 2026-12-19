@@ -177,6 +177,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
       document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent);
     const priceBox = page.getByRole("textbox", { name: "Price (optional)", exact: true });
     const linkBox = page.getByRole("textbox", { name: "URL (optional)", exact: true });
+    assert.equal(await priceBox.evaluate((node) => node === document.activeElement), true);
     assert.equal(await priceBox.getAttribute("aria-invalid"), "true");
     assert.equal(await description(priceBox), "Enter a price like 29.99, or leave it blank.");
     assert.equal(await linkBox.getAttribute("aria-invalid"), "true");
