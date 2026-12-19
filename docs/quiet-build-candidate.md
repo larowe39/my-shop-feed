@@ -747,8 +747,16 @@ same listing impression twice in that visit.
 On a short screen, Back restores the seller scroll position if the opened
 listing is still available.
 
-Run the isolated seller checks with:
+On the Followers and Following screen, arrow keys, Home, and End move
+and select tabs on the web. Going Back after opening a follower restores
+focus to that row. Retry keeps focus on a failed read and returns focus
+to the selected tab after recovery. Signing out in another tab discards
+the former viewer’s results, even if an older request is still pending.
+
+Run the isolated seller navigation and recovery checks with:
 
 ```sh
-node scripts/pilot-regressions.mjs --suite sellerLoadRecovery --suite sellerPriceOrder --suite sellerImpressions --suite sellerScrollReturn
+node scripts/pilot-regressions.mjs --group sellerNavigation
 ```
+
+Add `--plan` to list the seven checks without running them.

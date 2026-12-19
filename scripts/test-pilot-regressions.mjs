@@ -167,3 +167,24 @@ test("a dry plan performs no processes or environment actions", () => {
   assert.equal(status, 0);
   assert.deepEqual(messages, ["Would run viewingHistory (isolated browser fixture)"]);
 });
+
+test("seller navigation isolates the full buyer-facing seller regression set", () => {
+  const args = ["--group", "sellerNavigation", "--suite", "sellerFollowersReturn", "--plan"];
+  const plan = selectChecks(args);
+  assert.equal(plan.plan, true);
+  assert.deepEqual(plan.names, [
+    "sellerLoadRecovery", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
+    "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",
+  ]);
+  for (const name of plan.names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "not-for-tests",
+      SUPABASE_ACCESS_TOKEN: "not-for-tests",
+      PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1",
+    }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS, undefined);
+  }
+});
