@@ -64,6 +64,7 @@ const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP ===
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
+const sellerScrollReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_SCROLL_RETURN === "1";
 const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY === "1";
 const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
@@ -177,6 +178,8 @@ test(followingRecoverySmoke
   ? "Saved displays products in bookmark order rather than listing order"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : sellerScrollReturnSmoke
+  ? "seller Back retains the listing scroll position on a short screen"
   : sellerLoadRecoverySmoke
   ? "seller Back stays available while loading, and a failed seller can be retried"
   : sellerImpressionSmoke
@@ -993,6 +996,42 @@ test(followingRecoverySmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (sellerScrollReturnSmoke) {
+      state.sellerPriceFixture = true;
+      await page.setViewportSize({ width: 320, height: 500 });
+      const sellerUrl = origin + "/seller/" + sellerId;
+      await page.goto(sellerUrl);
+      const tile = page.getByRole("button", { name: "Open Fixture Unknown Price", exact: true });
+      await tile.scrollIntoViewIfNeeded();
+      const scrollPosition = (element) => {
+        for (let parent = element?.parentElement; parent; parent = parent.parentElement) {
+          if (parent.scrollHeight > parent.clientHeight &&
+              /auto|scroll/.test(getComputedStyle(parent).overflowY)) return parent.scrollTop;
+        }
+        return 0;
+      };
+      const listingId = await tile.getAttribute("id");
+      const previous = await tile.evaluate(scrollPosition);
+      assert.ok(previous > 100, "the fixture must scroll far enough to detect a reset");
+      await tile.click();
+      await page.waitForURL(origin + "/00000000-0000-4000-8000-000000000092");
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(sellerUrl);
+      await tile.waitFor();
+      await page.waitForFunction(({ id, y }) => {
+        const element = document.getElementById(id);
+        for (let parent = element?.parentElement; parent; parent = parent.parentElement) {
+          if (parent.scrollHeight > parent.clientHeight &&
+              /auto|scroll/.test(getComputedStyle(parent).overflowY)) return Math.abs(parent.scrollTop - y) < 4;
+        }
+        return false;
+      }, { id: listingId, y: previous }, { timeout: 2000 }).catch(async (error) => {
+        throw new Error(`Back scroll expected ${previous}; observed ${await tile.evaluate(scrollPosition)}`, { cause: error });
+      });
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (sellerLoadRecoverySmoke) {
       const sellerUrl = origin + "/seller/" + sellerId;
       const sellerProducts = (url) => url.pathname === "/rest/v1/products" &&

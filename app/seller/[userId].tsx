@@ -8,6 +8,7 @@ import React, { useCallback, useId, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -55,6 +56,10 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const { status, blockedSellerIds, pendingSellerId, canShowSeller, setSellerBlocked } = useSellerBlocks();
   const loadController = useRef<AbortController | null>(null);
   const followTap = useRef(false);
+  const listingScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrollY = useRef(0);
+  const restoreListingScroll = useRef(false);
+  const pendingListingScroll = useRef<{ id: string; y: number } | null>(null);
   const listingImpressions = useRef(createImpressionTracker());
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -114,6 +119,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
       const attempt = new AbortController();
       loadController.current = attempt;
       if (!isPullToRefresh) {
+        restoreListingScroll.current = pendingListingScroll.current !== null;
         setLoading(true);
       }
       setError(null);
@@ -274,6 +280,17 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           )}
         </View>
       ) : <ScrollView
+        ref={listingScroll}
+        scrollEventThrottle={16}
+        onScroll={(event) => { scrollY.current = event.nativeEvent.contentOffset.y; }}
+        onContentSizeChange={() => {
+          const saved = pendingListingScroll.current;
+          if (!saved || !listingScroll.current || !restoreListingScroll.current) return;
+          restoreListingScroll.current = false;
+          pendingListingScroll.current = null;
+          if (!filteredProducts.some((product) => product.id === saved.id)) return;
+          listingScroll.current.scrollTo({ y: saved.y, animated: false });
+        }}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -451,6 +468,9 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           focusIdPrefix={listingFocusPrefix}
           onOpenFocus={rememberListingFocus}
           onPressProduct={(product) => {
+            const scrollNode: unknown = Platform.OS === "web" ? listingScroll.current?.getScrollableNode() : null;
+            const y = Platform.OS === "web" && scrollNode instanceof HTMLElement ? scrollNode.scrollTop : scrollY.current;
+            pendingListingScroll.current = { id: product.id, y: Math.max(0, y) };
             trackEvent({
               eventType: "product_open",
               productId: product.id,

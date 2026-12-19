@@ -735,3 +735,20 @@ stays applied while changing order. Catalog outages still offer Retry.
 
 Empty-grid actions and category filter reset have 44-point tap targets.
 Clearing a category’s filters does not change its selected price order.
+
+## Seller listing return and recovery
+
+The seller page keeps Back available during the initial load, a slow
+return from a listing, or a failed request. Retry waits for confirmed
+seller data before showing listings again. Web keyboard focus returns
+to the original listing control after a successful reload. The seller’s
+search and price sort stay selected, and returning doesn’t count the
+same listing impression twice in that visit.
+On a short screen, Back restores the seller scroll position if the opened
+listing is still available.
+
+Run the isolated seller checks with:
+
+```sh
+node scripts/pilot-regressions.mjs --suite sellerLoadRecovery --suite sellerPriceOrder --suite sellerImpressions --suite sellerScrollReturn
+```
