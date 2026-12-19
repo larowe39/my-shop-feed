@@ -236,6 +236,10 @@ reload during required setup. No account change, edit or save is performed
 by the return itself. Run `node scripts/pilot-regressions.mjs --suite
 profileSignIn --suite profileOnboarding` against mocks.
 
+Run `node scripts/pilot-regressions.mjs --group profileSignInContexts`
+to verify Saved, Search, reaction and seller draft scenarios that enter
+through Profile. Each fixture verifies its landing before navigating on.
+
 ## Profile details recovery
 
 Saved stays usable if display name, photo or bio cannot be refreshed. The

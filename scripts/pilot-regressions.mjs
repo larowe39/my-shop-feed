@@ -37,6 +37,10 @@ const suites = Object.freeze({
   viewingHistory: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1" },
   viewingHistoryOnboarding: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   foregroundDwell: { PENCHANT_SMOKE_DWELL_VIEWER: "1" },
+  savedEmpty: { PENCHANT_SMOKE_SAVED_EMPTY: "1" },
+  savedCatalogRecovery: { PENCHANT_SMOKE_SAVED_RECOVERY: "1" },
+  searchFollow: { PENCHANT_SMOKE_SEARCH_FOLLOW: "1" },
+  reactionSession: { PENCHANT_SMOKE_REACTION_OWNERSHIP: "1" },
   profileSignIn: { PENCHANT_SMOKE_PROFILE_RETURN: "1" },
   profileOnboarding: { PENCHANT_SMOKE_PROFILE_RETURN: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   profileControls: { PENCHANT_SMOKE_PROFILE_CONTROLS: "1" },
@@ -72,6 +76,9 @@ const groups = Object.freeze({
     "storeDestination", "storeShare", "reactionReadGuard", "listingPhotoRetry", "reportKeyboard",
   ],
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerEdit", "studio", "signOutRetry"],
+  profileSignInContexts: [
+    "savedEmpty", "savedCatalogRecovery", "searchControls", "searchFollow", "reactionSession", "studio",
+  ],
   profileLibrary: [
     "profileControls", "profileOnboarding", "profileRetry", "savedActions", "savedRetry", "historyRecovery",
   ],

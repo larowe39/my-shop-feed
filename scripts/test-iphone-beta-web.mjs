@@ -455,6 +455,15 @@ test(followingRecoverySmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    const signInFromProfile = async () => {
+      await page.goto(origin + "/profile");
+      await page.getByRole("button", { name: "Sign In", exact: true }).click();
+      await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("profile") === "1");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/profile");
+    };
     if (sellerPublishSmoke) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/sign-in");
@@ -810,14 +819,7 @@ test(followingRecoverySmoke
       return;
     }
     if (savedEmptySmoke) {
-      await page.goto(origin + "/profile");
-      await visibleText("Sign In").click();
-      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
-      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
-      await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await page.waitForURL(origin + "/");
-      await page.getByRole("tab", { name: /Profile$/ }).click();
-      await page.waitForURL(origin + "/profile");
+      await signInFromProfile();
       await visibleText("No saved products yet").waitFor();
       await page.getByRole("button", { name: "Browse Feed", exact: true }).click();
       await page.waitForURL(origin + "/");
@@ -861,12 +863,7 @@ test(followingRecoverySmoke
       return;
     }
     if (searchFollowSmoke) {
-      await page.goto(origin + "/profile");
-      await visibleText("Sign In").click();
-      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
-      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
-      await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await page.waitForURL(origin + "/");
+      await signInFromProfile();
       await page.getByRole("tab", { name: /Search$/ }).click();
       await page.waitForURL(origin + "/search");
       const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
@@ -1077,7 +1074,7 @@ test(followingRecoverySmoke
         await visibleText("Sign in before starting a listing draft.").waitFor();
         await title.waitFor({ state: "hidden" });
         await authTab.getByText("Sign In", { exact: true }).click();
-        await signIn(authTab);
+        await signIn(authTab, "/profile");
         await title.waitFor();
         assert.equal(await title.inputValue(), "");
         await visibleText("Select a Product Photo").waitFor();
@@ -1091,11 +1088,8 @@ test(followingRecoverySmoke
     }
 
     if (reactionOwnershipSmoke) {
-      await page.goto(origin + "/profile");
-      await visibleText("Sign In").click();
-      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
-      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
-      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await signInFromProfile();
+      await page.getByRole("tab", { name: /Feed$/ }).click();
       await page.waitForURL(origin + "/");
 
       const productSaves = (url) => url.origin === origin && url.pathname === "/rest/v1/product_saves";
@@ -1631,12 +1625,7 @@ test(followingRecoverySmoke
         await page.waitForURL(origin + "/search");
       };
       await page.setViewportSize({ width: 320, height: 640 });
-      await page.goto(origin + "/profile");
-      await visibleText("Sign In").click();
-      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
-      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
-      await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await page.waitForURL(origin + "/");
+      await signInFromProfile();
       await openSearch();
       const termInput = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
       await termInput.fill("Private sample search");
@@ -2134,14 +2123,7 @@ test(followingRecoverySmoke
     if (savedRecoverySmoke) {
       state.failCatalog = true;
       state.saved = true;
-      await page.goto(origin + "/profile");
-      await visibleText("Sign In").click();
-      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
-      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
-      await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await page.waitForURL(origin + "/");
-      await page.getByRole("tab", { name: /Profile$/ }).click();
-      await page.waitForURL(origin + "/profile");
+      await signInFromProfile();
       const savedError = page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." });
       await savedError.waitFor();
       assert.equal(await visibleText("No saved products yet").count(), 0);

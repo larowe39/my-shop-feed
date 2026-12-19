@@ -76,6 +76,23 @@ test("seller Studio covers draft validation, publish, edits, and sign-in recover
   }
 });
 
+test("Profile sign-in contexts include browsing and session fixture checks without hosted configuration", () => {
+  const args = ["--group", "profileSignInContexts", "--suite", "studio", "--plan"];
+  const plan = selectChecks(args);
+  assert.deepEqual(plan.names, ["savedEmpty", "savedCatalogRecovery", "searchControls", "searchFollow", "reactionSession", "studio"]);
+  assert.equal(plan.plan, true);
+  for (const name of plan.names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", SUPABASE_ACCESS_TOKEN: "not-for-tests",
+      EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1",
+    }, name);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+    assert.equal(env.EXPO_OFFLINE, "1");
+  }
+});
+
 test("Profile library groups account navigation, Saved recovery, and local history cleanup", () => {
   const plan = selectChecks(["--group", "profileLibrary", "--suite", "savedActions", "--plan"]);
   assert.deepEqual(plan.names, [
