@@ -770,7 +770,9 @@ in Categories. Clearing a search field returns keyboard focus to that
 field, including when resetting an empty result. Retrying category counts,
 product search, or seller search leaves the current filter intact, keeps
 focus on Retry if the outage remains, and returns focus to the search
-field on recovery if the shopper hasn't moved focus.
+field on recovery if the shopper hasn't moved focus. Category and
+brand product grids keep their Retry controls during an outage too;
+brand grids without a search field return focus to Back.
 
 Run the nine isolated checks together with
 `node scripts/pilot-regressions.mjs --group discoveryNavigation`.

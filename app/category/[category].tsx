@@ -21,6 +21,7 @@ import {
   getCategoryInfo,
   matchProductCategory,
 } from "../../constants/categories";
+import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
 import { useAuth } from "../../hooks/AuthContext";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
@@ -39,6 +40,10 @@ export default function CategoryProductsScreen() {
   const categorySearch = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
+  const catalogRetry = useBrowseCatalogRetry({
+    loading, failed: !!error, refresh, primary: categorySearch,
+    scope: JSON.stringify([user?.id, categoryParam, selectedBrand, searchQuery, listingOrder]),
+  });
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([
     user?.id, categoryParam, selectedBrand, searchQuery, listingOrder,
   ]));
@@ -198,8 +203,8 @@ export default function CategoryProductsScreen() {
           )}
 
           {/* Product Grid or Loading */}
-          {loading || error ? (
-            <BrowseCatalogStatus loading={loading} onRetry={() => void refresh()} />
+          {loading || error || catalogRetry.retrying ? (
+            <BrowseCatalogStatus loading={loading} retrying={catalogRetry.retrying} onRetry={catalogRetry.retry} />
           ) : (
             <ProductGrid
               products={orderedProducts}

@@ -1,12 +1,13 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRoute, useRouter } from "expo-router";
-import React, { useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import React, { useMemo, useRef, useState } from "react";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { BrowseCatalogStatus } from "../../components/BrowseCatalogStatus";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
+import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
 import { useAuth } from "../../hooks/AuthContext";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
@@ -31,6 +32,16 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
   const [search, setSearch] = useState("");
   const query = normalizeSearchQuery(search);
+  const brandSearch = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const backButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const catalogRetry = useBrowseCatalogRetry({
+    loading, failed: !!error, refresh, primary: brandSearch, fallback: backButton,
+    scope: JSON.stringify([user?.id, brandName, search, listingOrder]),
+  });
+  const clearBrandSearch = () => {
+    if (Platform.OS === "web") brandSearch.current?.focus();
+    setSearch("");
+  };
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([user?.id, brandName, query, listingOrder]));
   const brandProducts = useMemo(() =>
     products.filter((product) => product.brand.trim().toLowerCase() === brandName.toLowerCase()),
@@ -54,7 +65,7 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <Pressable style={styles.back} accessibilityRole="button" accessibilityLabel="Back from brand"
+        <Pressable ref={backButton} style={styles.back} accessibilityRole="button" accessibilityLabel="Back from brand"
           onPress={() => router.canGoBack() ? router.back() : router.replace("/search")}><Ionicons name="chevron-back" size={21} color="#111" /><Text style={styles.backText}>Back</Text></Pressable>
         <Text style={styles.eyebrow}>BRAND EDIT</Text>
         <Text accessibilityRole="header" style={styles.title}>{brandName || "Brand"}</Text>
@@ -67,7 +78,7 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
         <View style={styles.grid}>
           {showSearch && (
             <View style={styles.sortSection}>
-              <CategorySearchBar value={search} onChangeText={setSearch} placeholder="Search this brand’s products" />
+              <CategorySearchBar inputRef={brandSearch} value={search} onChangeText={setSearch} placeholder="Search this brand’s products" />
             </View>
           )}
           {canSort && (
@@ -75,11 +86,11 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
               <ListingPriceSort label="Sort brand listings" defaultLabel="Default order" order={listingOrder} onChange={setListingOrder} />
             </View>
           )}
-          {loading || error ? <BrowseCatalogStatus loading={loading} onRetry={() => void refresh()} /> : (
+          {loading || error || catalogRetry.retrying ? <BrowseCatalogStatus loading={loading} retrying={catalogRetry.retrying} onRetry={catalogRetry.retry} /> : (
             <ProductGrid products={orderedProducts} onOpenFocus={rememberListingFocus} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No products from this brand"}
               emptyDescription={query && brandProducts.length ? "Try a different product name." : "Explore another brand or browse the full catalog."}
               emptyActionLabel={query && brandProducts.length ? "Clear brand search" : undefined}
-              onEmptyAction={() => setSearch("")} />
+              onEmptyAction={clearBrandSearch} />
           )}
         </View>
       </ScrollView>

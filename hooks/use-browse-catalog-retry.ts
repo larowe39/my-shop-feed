@@ -1,0 +1,51 @@
+import { useLayoutEffect, useRef, useState, type ComponentProps, type RefObject } from "react";
+import { Platform, type Pressable } from "react-native";
+
+type RetryPress = Parameters<NonNullable<ComponentProps<typeof Pressable>["onPress"]>>[0];
+
+export function useBrowseCatalogRetry({
+  loading, failed, refresh, scope, primary, fallback,
+}: {
+  loading: boolean;
+  failed: boolean;
+  refresh: () => Promise<void>;
+  scope: string;
+  primary: RefObject<unknown>;
+  fallback?: RefObject<unknown>;
+}) {
+  const [retrying, setRetrying] = useState(false);
+  const originRef = useRef<{ button: HTMLElement; scope: string } | null>(null);
+  useLayoutEffect(() => {
+    const origin = originRef.current;
+    if (!origin) return;
+    if (origin.scope !== scope) {
+      originRef.current = null;
+      return;
+    }
+    if (retrying || loading) return;
+    originRef.current = null;
+    if (failed || (document.activeElement !== origin.button && document.activeElement !== document.body)) return;
+    for (const node of [primary.current, fallback?.current]) {
+      if (node instanceof HTMLElement && node.getClientRects().length &&
+          !node.closest('[aria-hidden="true"], [inert]')) {
+        node.focus({ preventScroll: true });
+        return;
+      }
+    }
+  }, [failed, fallback, loading, primary, retrying, scope]);
+
+  const retry = async (event: RetryPress) => {
+    if (retrying || loading) return;
+    const target = event.target;
+    const button = Platform.OS === "web" && target instanceof HTMLElement
+      ? target.closest<HTMLElement>('[role="button"]') : null;
+    originRef.current = button && button === document.activeElement ? { button, scope } : null;
+    setRetrying(true);
+    try {
+      await refresh();
+    } finally {
+      setRetrying(false);
+    }
+  };
+  return { retrying, retry };
+}

@@ -1,22 +1,24 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import type { ComponentProps } from "react";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
-type Props = { loading: boolean; onRetry: () => void };
+type Props = { loading: boolean; retrying?: boolean; onRetry: NonNullable<ComponentProps<typeof Pressable>["onPress"]> };
 
-export function BrowseCatalogStatus({ loading, onRetry }: Props) {
+export function BrowseCatalogStatus({ loading, retrying = false, onRetry }: Props) {
   return (
     <View style={styles.panel}>
-      {loading ? (
+      {loading || retrying ? (
         <>
           <ActivityIndicator color="#111" />
-          <Text accessibilityLiveRegion="polite" style={styles.hint}>Loading products…</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.hint}>{retrying ? "Retrying products…" : "Loading products…"}</Text>
         </>
-      ) : (
-        <>
-          <Text accessibilityRole="alert" style={styles.title}>Couldn’t load products right now.</Text>
-          <Pressable accessibilityRole="button" onPress={onRetry} style={styles.retry}>
-            <Text style={styles.retryLabel}>Retry products</Text>
-          </Pressable>
-        </>
+      ) : <Text accessibilityRole="alert" style={styles.title}>Couldn’t load products right now.</Text>}
+      {(!loading || retrying) && (
+        <Pressable accessibilityRole="button" accessibilityLabel="Retry products"
+          accessibilityState={{ busy: retrying, disabled: retrying }}
+          aria-busy={retrying} disabled={Platform.OS !== "web" && retrying}
+          onPress={onRetry} style={styles.retry}>
+          <Text style={styles.retryLabel}>{retrying ? "Retrying…" : "Retry products"}</Text>
+        </Pressable>
       )}
     </View>
   );

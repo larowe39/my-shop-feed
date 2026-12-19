@@ -1934,8 +1934,9 @@ test(followingRecoverySmoke
       await brandSearch.fill("no matching fixture");
       await visibleText("No matches in this brand").waitFor();
       assert.equal(await listings.count(), 0);
-      await page.getByRole("button", { name: "Clear brand search", exact: true }).click();
+      await page.getByRole("button", { name: "Clear brand search", exact: true }).press("Enter");
       assert.equal(await brandSearch.inputValue(), "");
+      assert.equal(await brandSearch.evaluate((field) => field === document.activeElement), true);
       assert.equal(await brandLow.getAttribute("aria-pressed"), "true");
       assert.deepEqual(await ordered(), priceOrder);
       state.failCatalog = true;
@@ -1946,8 +1947,10 @@ test(followingRecoverySmoke
       assert.equal(await brandSearch.count(), 0);
       assert.equal(await visibleText("No products from this brand").count(), 0);
       state.failCatalog = false;
-      await retry.click();
+      await retry.press("Enter");
       await brandLow.waitFor();
+      await retry.waitFor({ state: "hidden" });
+      assert.equal(await brandSearch.evaluate((field) => field === document.activeElement), true);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
@@ -2649,11 +2652,28 @@ test(followingRecoverySmoke
         assert.equal(await visibleText("No products from this brand").count(), 0);
         const categorySearch = page.getByPlaceholder("Search in Accessories...", { exact: true });
         if (mayFilter) await categorySearch.fill("Trail Pack");
+        const retry = page.getByRole("button", { name: "Retry products", exact: true });
+        let release;
+        const gate = new Promise((resolve) => { release = resolve; });
+        state.beforeCatalogReply = () => gate;
+        try {
+          await retry.press("Enter");
+          await visibleText("Retrying products…").waitFor();
+          assert.equal(await retry.getAttribute("aria-busy"), "true");
+          assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
+        } finally {
+          delete state.beforeCatalogReply;
+          release();
+        }
+        await alert.waitFor();
+        assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
         state.failCatalog = false;
-        await page.getByRole("button", { name: "Retry products", exact: true }).click();
+        await retry.press("Enter");
         await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
-        await alert.waitFor({ state: "hidden" });
+        await retry.waitFor({ state: "hidden" });
         assert.equal(page.url(), origin + path);
+        const focusTarget = mayFilter ? categorySearch : page.getByRole("button", { name: "Back from brand", exact: true });
+        assert.equal(await focusTarget.evaluate((node) => node === document.activeElement), true);
         if (mayFilter) assert.equal(await categorySearch.inputValue(), "Trail Pack");
       };
       await recover("/category/accessories", true);
