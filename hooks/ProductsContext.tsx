@@ -713,9 +713,12 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     id: string,
     input: EditableListing
   ): Promise<void> => {
-    if (!user?.id) {
+    const owner = user?.id;
+    if (!owner || viewerRef.current !== owner) {
       throw new Error("Not signed in");
     }
+    const actorSession = viewerSessionRef.current;
+    const sameActor = () => viewerRef.current === owner && viewerSessionRef.current === actorSession;
 
     const { data, error: updateError } = await supabase
       .from("products")
@@ -727,19 +730,21 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         url: input.url,
       })
       .eq("id", id)
-      .eq("user_id", user.id)
+      .eq("user_id", owner)
       .select()
       .single();
+
+    if (!sameActor()) throw new Error("Listing edit session changed");
 
     if (updateError) {
       throw updateError;
     }
 
-    if (data?.id !== id || data.user_id !== user.id) {
+    if (data?.id !== id || data.user_id !== owner) {
       throw new Error("Could not confirm the updated listing");
     }
     setProducts((prev) =>
-      prev.map((product) =>
+      !sameActor() ? prev : prev.map((product) =>
         product.id === id ? ({ ...product, ...(data as Product) } as Product) : product
       )
     );

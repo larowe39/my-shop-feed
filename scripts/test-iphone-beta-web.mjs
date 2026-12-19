@@ -48,6 +48,7 @@ const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
+const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
@@ -126,6 +127,8 @@ test(savedActionsSmoke
   ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : sellerEditSessionSmoke
+  ? "seller edit restores the listing after an outage and ignores replies from an old session"
   : listingOwnershipSmoke
   ? guestOnboardingReturnSmoke
     ? "a new seller returns to Upload after onboarding without publishing"
@@ -532,6 +535,18 @@ test(savedActionsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (sellerEditSessionSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await exerciseSellerEdit({ page, origin, lateEdit: true });
+      assert.equal(state.signIns, 2);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (listingOwnershipSmoke) {
       const signIn = async (authPage, destination = "/") => {
         await authPage.getByPlaceholder("Email", { exact: true }).fill(testerEmail);

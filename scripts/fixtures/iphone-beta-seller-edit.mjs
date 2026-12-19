@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { fixtureTitle, productId as otherListingId } from "./iphone-beta-backend.mjs";
+import { fixtureTitle, testerEmail, testerPassword, productId as otherListingId } from "./iphone-beta-backend.mjs";
 
 export const ownedEditListingId = "00000000-0000-4000-8000-000000000007";
 const userId = "00000000-0000-4000-8000-000000000001";
 
-export async function exerciseSellerEdit({ page, origin }) {
+export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
   const original = {
     id: ownedEditListingId, user_id: userId, title: "Existing Seller Fixture",
     brand: "Original Studio", price: "39.95", category: "fashion",
@@ -21,12 +21,18 @@ export async function exerciseSellerEdit({ page, origin }) {
   draft.category = "  OUTDOORS  ";
   const counts = { attempts: 0, writes: 0 };
   let current = original;
+  let catalogUnavailable = true;
+  let holdingLastEdit = false;
+  let releaseEdit;
+  const releaseEditReply = new Promise((resolve) => { releaseEdit = resolve; });
+  const lateTitle = "Old session edit response";
   const isProducts = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
 
   const handleProducts = async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() === "GET") {
+      if (catalogUnavailable) return route.fulfill({ status: 503, json: { code: "PGRST000" } });
       // Delegate to the normal loopback fixture first. Only add our own listing.
       const response = await route.fetch({ maxRedirects: 0 });
       assert.equal(response.status(), 200);
@@ -40,6 +46,13 @@ export async function exerciseSellerEdit({ page, origin }) {
     assert.match(request.headers().authorization, /^Bearer .+/);
     assert.equal(url.searchParams.get("id"), "eq." + ownedEditListingId);
     assert.equal(url.searchParams.get("user_id"), "eq." + userId);
+    if (holdingLastEdit) {
+      assert.deepEqual(request.postDataJSON(), { ...expected, title: lateTitle });
+      await releaseEditReply;
+      // The old write's reply arrives after a newer authoritative listing
+      // snapshot is already visible in another session in the same browser.
+      return route.fulfill({ status: 200, json: { ...current, title: lateTitle } });
+    }
     assert.deepEqual(request.postDataJSON(), expected, "only the intended listing fields may be submitted");
     counts.attempts++;
     if (counts.attempts === 1) {
@@ -78,8 +91,19 @@ export async function exerciseSellerEdit({ page, origin }) {
 
   await page.route(isProducts, handleProducts);
   try {
-    // Existing ordinary detail screen is the entry point to editing.
     const ownedPath = "/" + ownedEditListingId;
+    const editUrl = origin + "/edit" + ownedPath;
+    await page.goto(editUrl);
+    await visible("Couldn’t load this listing to edit.").waitFor();
+    assert.equal(await visible("Product not found").count(), 0);
+    assert.equal(await fields.title.count(), 0);
+    catalogUnavailable = false;
+    await page.getByRole("button", { name: "Retry listing", exact: true }).click();
+    await heading.waitFor();
+    await assertValues(original);
+    assert.equal(page.url(), editUrl);
+
+    // Existing ordinary detail screen is also an entry point to editing.
     await page.goto(origin + ownedPath);
     await visible(original.title).waitFor();
     await edit.click();
@@ -112,6 +136,42 @@ export async function exerciseSellerEdit({ page, origin }) {
     await assertValues(expected);
     assert.deepEqual(counts, { attempts: 2, writes: 1 });
 
+    if (lateEdit) {
+      const authTab = await page.context().newPage();
+      try {
+        await authTab.goto(origin + "/profile");
+        await authTab.getByText(testerEmail, { exact: true }).waitFor();
+        await fields.title.fill(lateTitle);
+        holdingLastEdit = true;
+        await Promise.all([
+          page.waitForRequest((request) => isProducts(new URL(request.url())) && request.method() === "PATCH"),
+          save.click(),
+        ]);
+        await authTab.getByText("Sign Out", { exact: true }).click();
+        await visible("Not allowed").waitFor();
+        await authTab.getByText("Sign In", { exact: true }).click();
+        await authTab.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await authTab.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await authTab.getByRole("button", { name: "Sign in", exact: true }).click();
+        await heading.waitFor();
+        await assertValues(expected);
+
+        const finished = page.waitForResponse((reply) => isProducts(new URL(reply.url())) && reply.request().method() === "PATCH");
+        releaseEdit();
+        assert.equal((await finished).status(), 200);
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(page.url(), editUrl, "an old reply cannot navigate the new session");
+        await assertValues(expected);
+        await page.getByRole("button", { name: "← Back", exact: true }).click();
+        await page.waitForURL(origin + ownedPath);
+        await visible(expected.title).waitFor();
+        assert.equal(await visible(lateTitle).count(), 0, "a late reply cannot replace the new session's listing");
+      } finally {
+        releaseEdit();
+        await authTab.close();
+      }
+    }
+
     await page.goto(origin + "/" + otherListingId);
     await visible(fixtureTitle).waitFor();
     assert.equal(await edit.count(), 0, "another shopper’s listing has no edit action");
@@ -122,6 +182,7 @@ export async function exerciseSellerEdit({ page, origin }) {
     assert.equal(await fields.title.count(), 0);
     assert.deepEqual(counts, { attempts: 2, writes: 1 });
   } finally {
+    releaseEdit();
     await page.unroute(isProducts, handleProducts);
   }
 }

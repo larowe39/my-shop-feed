@@ -204,3 +204,15 @@ PENCHANT_SMOKE_LISTING_OWNERSHIP=1 npm run beta:smoke:web
 Signing in from Upload returns to the Studio to start a fresh draft.
 The fixed return destination survives required onboarding; it cannot
 carry a draft, arbitrary URL, or automatic publish action.
+
+## Seller listing edit recovery
+
+The editor can retry a listing load instead of saying the item does not
+exist during an outage. A late edit reply from a signed-out session is
+ignored by the next session, even if the seller signs back into the same
+account. Its old screen cannot redirect the new session or overwrite the
+listing now on screen.
+
+```sh
+PENCHANT_SMOKE_SELLER_EDIT_SESSION=1 npm run beta:smoke:web
+```

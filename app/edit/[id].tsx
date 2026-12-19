@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -42,7 +42,7 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
   const [photoSaving, setPhotoSaving] = useState(false);
   const savingRef = useRef(false);
   const mounted = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
@@ -119,7 +119,7 @@ function EditOwnedListing({ product, onFinish }: { product: Product; onFinish: (
 export default function EditProductScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { products, loading: productsLoading } = useProducts();
+  const { products, loading: productsLoading, error: catalogError, refresh } = useProducts();
   const { user, loading: authLoading } = useAuth();
   const product = typeof id === "string" ? products.find((row) => row.id === id) : undefined;
   const onFinish = () => {
@@ -132,6 +132,21 @@ export default function EditProductScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <Text style={styles.header}>Loading listing…</Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (!product && catalogError) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text accessibilityRole="alert" style={styles.header}>Couldn’t load this listing to edit.</Text>
+        <Text style={styles.note}>Try loading the listing again.</Text>
+        <Pressable accessibilityRole="button" style={styles.btn} onPress={() => void refresh()}>
+          <Text style={styles.btnText}>Retry listing</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" style={styles.topBack} onPress={onFinish}>
+          <Text style={styles.topBackText}>Back</Text>
+        </Pressable>
       </SafeAreaView>
     );
   }
