@@ -57,7 +57,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     profileBio: "Fixture Bio", profileAvatarUrl: null, storedAvatarPath: null, avatarAttempts: 0,
     failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
     failCatalog: false, emptyCatalog: false, hiddenCatalog: false, catalogReads: 0,
-    moderationPhotoVersion: 0, moderationPhotoReads: [],
+    moderationPhotoVersion: 0, moderationPhotoReads: [], retryPhotoEnabled: false, retryPhotoReads: 0,
     followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false,
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
@@ -212,6 +212,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         if (state.hiddenCatalog) for (const product of products) product.product_moderation = {
           is_hidden: true, is_blurred: false, status: "hidden",
         };
+        if (state.retryPhotoEnabled) products[0].image_url = new URL("/fixture-image-retry.png", url.origin).href;
         if (state.moderationPhotoVersion > 0) {
           products[0].image_url = new URL(`/fixture-moderation-${state.moderationPhotoVersion}.png`, url.origin).href;
           products[0].product_moderation = { is_hidden: false, is_blurred: true, status: "blurred" };
@@ -492,6 +493,15 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         sendJson(response, 200, { completed: true });
         return true;
       }
+      case "GET /fixture-image-retry.png":
+        if (++state.retryPhotoReads === 1) {
+          response.writeHead(503, { "Cache-Control": "no-store" });
+          response.end();
+        } else {
+          response.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" });
+          response.end(fixtureAvatarPng);
+        }
+        return true;
       case "GET /fixture-moderation-1.png":
       case "GET /fixture-moderation-2.png":
         state.moderationPhotoReads.push(url.pathname);

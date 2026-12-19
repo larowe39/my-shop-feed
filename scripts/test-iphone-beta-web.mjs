@@ -58,6 +58,7 @@ const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
+const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
@@ -176,6 +177,8 @@ test(savedActionsSmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
   : emptyFeedSmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
+  : photoRetrySmoke
+  ? "a broken Feed photo can retry without leaving the listing card"
   : moderatedPhotoSmoke
   ? "sensitive photo bytes are requested only after the viewer chooses to reveal them"
   : catalogRaceSmoke
@@ -891,6 +894,27 @@ test(savedActionsSmoke
       await page.goto(origin);
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
       assert.equal(await empty.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (photoRetrySmoke) {
+      state.retryPhotoEnabled = true;
+      await page.goto(origin);
+      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
+      await card.waitFor();
+      const retry = card.getByRole("button", { name: "Retry image", exact: true });
+      await retry.waitFor();
+      assert.equal(state.retryPhotoReads, 1);
+      const [retryResponse] = await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-image-retry.png"),
+        retry.click(),
+      ]);
+      assert.equal(retryResponse.status(), 200);
+      await retry.waitFor({ state: "hidden" });
+      assert.equal(state.retryPhotoReads, 2);
+      assert.equal(page.url(), origin + "/");
+      assert.equal(await card.count(), 1);
       assert.deepEqual(failures, []);
       return;
     }

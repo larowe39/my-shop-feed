@@ -280,3 +280,14 @@ unavailable, even if the image component is handed one.
 ```sh
 PENCHANT_SMOKE_MODERATED_PHOTO=1 npm run beta:smoke:web
 ```
+
+## Feed photo retry
+
+An image failure belongs to the exact photo that failed, not the entire
+listing. Retry image rereads that photo without navigating, while a changed
+photo can load normally rather than inheriting the previous failure. The
+same moderation cover still applies before a sensitive photo can load.
+
+```sh
+PENCHANT_SMOKE_FEED_PHOTO_RETRY=1 npm run beta:smoke:web
+```
