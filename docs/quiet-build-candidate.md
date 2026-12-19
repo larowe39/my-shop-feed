@@ -439,3 +439,6 @@ A failed seller lookup has its own Retry seller search action. It keeps
 the query and the result-type filter, and it doesn’t discard available
 product, brand, or category results. A successful seller query with no
 matches still shows the normal empty state.
+
+Editing a search briefly shows an updating message instead of results or
+an empty state for the old query. Clearing returns straight to Explore.

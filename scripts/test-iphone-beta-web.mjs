@@ -923,6 +923,17 @@ test(savedActionsSmoke
       assert.equal(state.catalogReads, catalogReads, "seller retry must not reload the catalog");
       await page.getByRole("button", { name: "All result types", exact: true }).click();
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      const fixtureProduct = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      const noMatch = "nothinglikethis";
+      await fixtureProduct.waitFor();
+      await input.fill(noMatch);
+      await visibleText("Updating search results…").waitFor();
+      assert.equal(await fixtureProduct.count(), 0, "hide stale products while the new query is debounced");
+      await page.getByText(`No results for “${noMatch}”`, { exact: true }).waitFor();
+      assert.equal(await fixtureProduct.count(), 0, "the previous query’s products must not remain visible");
+      await page.getByRole("button", { name: "Clear search", exact: true }).click();
+      await visibleText("EXPLORE").waitFor();
+      assert.equal(await input.inputValue(), "");
       assert.deepEqual(failures, []);
       return;
     }

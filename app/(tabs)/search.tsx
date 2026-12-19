@@ -69,6 +69,8 @@ function SearchContent() {
   const catalogPending = catalogUnavailable || productsLoading;
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
+  const normalizedInput = normalizeSearchQuery(input);
+  const inputIsAhead = !!normalizedInput && normalizedInput !== query;
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
   const [sellerRetry, setSellerRetry] = useState(0);
   const [sellerResults, setSellerResults] = useState<{
@@ -86,16 +88,15 @@ function SearchContent() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const normalized = normalizeSearchQuery(input);
-      if (!normalized) {
+      if (!normalizedInput) {
         setQuery("");
         setSellerResults({ query: "", attempt: 0, matches: [] });
         return;
       }
-      setQuery(normalized);
+      setQuery(normalizedInput);
     }, 350);
     return () => clearTimeout(timer);
-  }, [input]);
+  }, [normalizedInput]);
 
   const indexedSearch = useMemo(() => prepareProductSearch(products), [products]);
   const productResults = useMemo(() => catalogPending ? [] : indexedSearch(query), [catalogPending, indexedSearch, query]);
@@ -139,7 +140,7 @@ function SearchContent() {
   [sellerProfiles, canShowSeller]);
 
   useEffect(() => {
-    if (!query) return;
+    if (!query || inputIsAhead) return;
     const abort = new AbortController();
     const fetchSellers = async () => {
       const safeQuery = query.replace(/[%,]/g, " ");
@@ -195,7 +196,7 @@ function SearchContent() {
     };
     fetchSellers();
     return () => abort.abort();
-  }, [accentSellerRpc, viewerId, brandResults.length, canShowSeller, categoryResults.length, productResults.length, query, sellerRetry]);
+  }, [accentSellerRpc, viewerId, brandResults.length, canShowSeller, categoryResults.length, inputIsAhead, productResults.length, query, sellerRetry]);
 
   const submitSearch = async () => {
     const normalized = normalizeSearchQuery(input);
@@ -307,8 +308,13 @@ function SearchContent() {
             </Pressable>
           </View>
         )}
-        {catalogRelevant && !query && productsLoading && <ActivityIndicator color="#111" style={styles.loader} />}
-        {!query ? (
+        {catalogRelevant && !query && !inputIsAhead && productsLoading && <ActivityIndicator color="#111" style={styles.loader} />}
+        {inputIsAhead ? (
+          <View style={styles.searchUpdating} accessibilityLiveRegion="polite">
+            <ActivityIndicator color="#111" />
+            <Text style={styles.emptyText}>Updating search results…</Text>
+          </View>
+        ) : !query ? (
           <>
             {!!recentSearches.length && <View style={styles.section}><View style={styles.sectionHeader}><Text style={styles.sectionLabel}>RECENT SEARCHES</Text><Pressable onPress={async () => { setRecentSearches(await recentSearchesStore.clear(viewerId)); }}><Text style={styles.clearText}>Clear All</Text></Pressable></View>{recentSearches.map((recent) => <View style={styles.recentRow} key={recent}><Pressable style={styles.recentValue} onPress={() => selectRecentSearch(recent)}><Ionicons name="time-outline" size={16} color="#999" /><Text style={styles.recentText}>{recent}</Text></Pressable><Pressable onPress={async () => setRecentSearches(await recentSearchesStore.remove(viewerId, recent))} accessibilityLabel={`Remove ${recent}`}><Ionicons name="close" size={16} color="#999" /></Pressable></View>)}</View>}
             {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
@@ -412,6 +418,7 @@ const styles = StyleSheet.create({
   catalogNotice: { alignItems: "center", padding: 16, marginTop: 22, backgroundColor: "#f7f7f5", borderRadius: 12 },
   catalogNoticeTitle: { color: "#111", fontWeight: "700", fontSize: 16, textAlign: "center" },
   loader: { marginTop: 18 },
+  searchUpdating: { alignItems: "center", marginTop: 26 },
   empty: { alignItems: "center", paddingVertical: 70, paddingHorizontal: 20 },
   emptyTitle: { color: "#111", fontSize: 19, fontWeight: "700", marginTop: 14, textAlign: "center" },
   emptyText: { color: "#777", fontSize: 14, lineHeight: 21, textAlign: "center", marginTop: 8 },
