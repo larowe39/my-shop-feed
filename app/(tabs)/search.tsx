@@ -27,7 +27,7 @@ import { trackEvent } from "../../lib/analytics";
 import { recentSearchesStore } from "../../lib/recentSearches";
 import { normalizeSearchQuery, prepareProductSearch, rankSearchSellers } from "../../lib/searchRanking";
 import { rankDiscoveryFeed } from "../../lib/discoveryFeed";
-import { suggestUnfollowedSellers } from "../../lib/searchSuggestions";
+import { suggestUnfollowedSellers, visibleBrandNames } from "../../lib/searchSuggestions";
 import { sellerSearchRpc } from "../../lib/sellerSearchMode";
 import { supabase } from "../../lib/supabase";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
@@ -119,13 +119,13 @@ function SearchContent() {
   const canSortProducts = resultFilter === "products" && hasSortableListingPrices(productResults);
   const orderedProducts = useMemo(() => canSortProducts && productOrder !== "default"
     ? sortListingsByPrice(productResults, productOrder) : productResults, [canSortProducts, productOrder, productResults]);
+  const catalogBrands = useMemo(() => visibleBrandNames(products), [products]);
   const brandResults = useMemo(() => {
     if (!query || catalogPending) return [];
-    const brands = Array.from(new Set(products.map((product) => product.brand.trim()).filter(Boolean)));
-    return brands
+    return catalogBrands
       .filter((brand) => normalizeSearchQuery(brand).includes(query))
       .sort((a, b) => (normalizeSearchQuery(a).startsWith(query) ? -1 : 1) - (normalizeSearchQuery(b).startsWith(query) ? -1 : 1));
-  }, [catalogPending, products, query]);
+  }, [catalogPending, catalogBrands, query]);
   const categoryResults = useMemo(() => {
     if (!query) return [];
     return CATEGORIES.filter((category) =>
@@ -139,10 +139,7 @@ function SearchContent() {
     }).slice(0, 6),
     [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime]
   );
-  const suggestedBrands = useMemo(
-    () => Array.from(new Set(products.map((product) => product.brand.trim()).filter(Boolean))).slice(0, 6),
-    [products]
-  );
+  const suggestedBrands = catalogBrands.slice(0, 6);
   const sellerSuggestionsPending = Boolean(viewerId && followsStatus !== "ready");
   const suggestedSellers = useMemo(() => sellerSuggestionsPending ? []
     : suggestUnfollowedSellers(products, sellerProfiles, viewerId, followingIds),

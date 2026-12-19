@@ -2031,6 +2031,19 @@ test(discoveryRankingSmoke
       await brandLow.waitFor();
       await retry.waitFor({ state: "hidden" });
       assert.equal(await brandSearch.evaluate((field) => field === document.activeElement), true);
+
+      await page.goto(origin + "/search");
+      const recommended = page.getByRole("button", { name: "Browse brand: All", exact: true });
+      await recommended.waitFor();
+      assert.equal(await page.getByRole("button", { name: "Browse brand: ALL", exact: true }).count(), 0);
+      await page.getByPlaceholder("Products, brands, sellers, categories", { exact: true }).fill("all");
+      await page.getByRole("button", { name: "Filter results to brands", exact: true }).click();
+      await recommended.waitFor();
+      assert.equal(await page.getByRole("button", { name: "Browse brand: ALL", exact: true }).count(), 0);
+      await recommended.click();
+      await page.waitForURL(origin + "/brand/All");
+      await page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true }).waitFor();
+      await page.getByRole("button", { name: "Open Fixture Case Variant", exact: true }).waitFor();
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;

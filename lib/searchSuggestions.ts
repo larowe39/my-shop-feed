@@ -22,3 +22,15 @@ export function suggestUnfollowedSellers(
   }
   return result;
 }
+
+// Match brand pages' grouping rule. Case variants share a destination;
+// preserve punctuation and accents because those still identify distinct pages.
+export function visibleBrandNames(products: readonly Pick<Product, "brand">[]): string[] {
+  const byKey = new Map<string, string>();
+  for (const { brand } of products) {
+    const label = brand.trim();
+    const key = label.toLowerCase();
+    if (key && !byKey.has(key)) byKey.set(key, label);
+  }
+  return [...byKey.values()];
+}

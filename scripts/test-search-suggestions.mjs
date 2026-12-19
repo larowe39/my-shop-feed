@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { suggestUnfollowedSellers } from "../lib/searchSuggestions.ts";
+import { suggestUnfollowedSellers, visibleBrandNames } from "../lib/searchSuggestions.ts";
 
 const profile = (id) => ({ user_id: id, display_name: id });
 const listings = (...ids) => ids.map((user_id) => ({ user_id }));
@@ -20,4 +20,11 @@ test("seller suggestions do not use cached profiles or rows with corrupt identit
 test("guest seller suggestions are bounded after deduplicating", () => {
   const result = suggestUnfollowedSellers(listings("h", "h", "g", "f", "e", "d", "c", "b", "a"), profiles, null, []);
   assert.deepEqual(result.map((seller) => seller.user_id), ["h", "g", "f", "e", "d", "c"]);
+});
+
+test("brand names merge case and edge whitespace without conflating accents or punctuation", () => {
+  const brands = ["  ALL ", "all", " ", "Café & Field", "CAFÉ & FIELD", "Cafe & Field", "Cafe Field", "Studio %20"];
+  assert.deepEqual(visibleBrandNames(brands.map((brand) => ({ brand }))), [
+    "ALL", "Café & Field", "Cafe & Field", "Cafe Field", "Studio %20",
+  ]);
 });
