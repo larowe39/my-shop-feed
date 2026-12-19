@@ -72,6 +72,8 @@ function SearchContent() {
   const [query, setQuery] = useState("");
   const normalizedInput = normalizeSearchQuery(input);
   const inputIsAhead = !!normalizedInput && normalizedInput !== query;
+  const sellerQueryLength = Array.from(query).length;
+  const canLookUpSellers = sellerQueryLength >= 2;
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
   const [sellerRetry, setSellerRetry] = useState(0);
   const [sellerResults, setSellerResults] = useState<{
@@ -141,7 +143,7 @@ function SearchContent() {
   [sellerProfiles, canShowSeller]);
 
   useEffect(() => {
-    if (!query || inputIsAhead) return;
+    if (!canLookUpSellers || inputIsAhead) return;
     const abort = new AbortController();
     const fetchSellers = async () => {
       const safeQuery = query.replace(/[%,]/g, " ");
@@ -153,8 +155,7 @@ function SearchContent() {
         .abortSignal(abort.signal);
       // Keep literal/bio search available, including when the staging RPC
       // hasn't been installed yet. Do not query it for a guest or production.
-      const count = Array.from(query).length;
-      const accent = accentSellerRpc && count >= 2 && count <= 80
+      const accent = accentSellerRpc && sellerQueryLength <= 80
         ? supabase.rpc(accentSellerRpc, { search_query: query }, { get: true })
             .abortSignal(abort.signal)
         : null;
@@ -180,7 +181,7 @@ function SearchContent() {
     };
     void fetchSellers();
     return () => abort.abort();
-  }, [accentSellerRpc, inputIsAhead, query, sellerRetry]);
+  }, [accentSellerRpc, canLookUpSellers, inputIsAhead, query, sellerQueryLength, sellerRetry]);
 
   const submitSearch = async () => {
     const normalized = normalizeSearchQuery(input);
@@ -249,14 +250,15 @@ function SearchContent() {
     );
   };
 
-  const sellerLoading = !!query && (sellerResults.query !== query || sellerResults.attempt !== sellerRetry);
-  const sellerUnavailable = !!query && !sellerLoading && sellerResults.failed;
-  const visibleSellers = sellerLoading ? [] : sellerResults.matches.filter((seller) => canShowSeller(seller.user_id)).slice(0, 20);
+  const sellerLoading = canLookUpSellers && (sellerResults.query !== query || sellerResults.attempt !== sellerRetry);
+  const sellerUnavailable = canLookUpSellers && !sellerLoading && sellerResults.failed;
+  const visibleSellers = !canLookUpSellers || sellerLoading
+    ? [] : sellerResults.matches.filter((seller) => canShowSeller(seller.user_id)).slice(0, 20);
   const blockedListingsPending = blocksStatus === "loading" || blocksStatus === "error";
   // Wait for comparable counts without restarting the seller lookup when the
   // local catalog or seller visibility changes. Never record the search text.
   useEffect(() => {
-    if (!viewerId || !query || inputIsAhead || sellerLoading || sellerUnavailable ||
+    if (!viewerId || !canLookUpSellers || inputIsAhead || sellerLoading || sellerUnavailable ||
         catalogPending || blockedListingsPending || lastTrackedQuery.current === query) return;
     lastTrackedQuery.current = query;
     void trackEvent({
@@ -271,7 +273,7 @@ function SearchContent() {
         category_result_count: categoryResults.length,
       },
     });
-  }, [viewerId, query, inputIsAhead, sellerLoading, sellerUnavailable, catalogPending, blockedListingsPending,
+  }, [viewerId, query, canLookUpSellers, inputIsAhead, sellerLoading, sellerUnavailable, catalogPending, blockedListingsPending,
     productResults.length, visibleSellers.length, brandResults.length, categoryResults.length]);
   const counts: Record<ResultFilter, number> = {
     all: productResults.length + visibleSellers.length + brandResults.length + categoryResults.length,
@@ -357,7 +359,17 @@ function SearchContent() {
               if (viewerId) void trackEvent({ eventType: "product_impression", expectedViewerId: viewerId,
                 productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search" } });
             }} emptyTitle="No products" emptyDescription="" /></View>}
+            {resultFilter === "sellers" && !canLookUpSellers && (
+              <View style={styles.empty}>
+                <Text accessibilityLiveRegion="polite" style={styles.emptyTitle}>Type at least two characters to find sellers</Text>
+                <Text style={styles.emptyText}>You can still search products, brands, and categories with a shorter term.</Text>
+                <Pressable accessibilityRole="button" style={styles.emptyButton} onPress={() => setResultFilter("all")}>
+                  <Text style={styles.emptyButtonText}>Show all results</Text>
+                </Pressable>
+              </View>
+            )}
             {counts[resultFilter] === 0 && !waitingForResults && !blockedListingsPending &&
+              !(resultFilter === "sellers" && !canLookUpSellers) &&
               !(catalogRelevant && catalogUnavailable) && !(shows("sellers") && sellerUnavailable) && (
               <View style={styles.empty}>
                 <Ionicons name="search-outline" size={34} color="#999" />

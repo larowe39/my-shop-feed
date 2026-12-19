@@ -501,3 +501,7 @@ remain absent from analytics.
 A failed public listing photo can be retried twice from the detail page
 without reopening the listing. Missing images, concealed content and private
 Staging photos keep their separate display and access rules.
+
+Seller lookup starts at two characters. With one character, local product,
+brand, and category matches still work. The Sellers filter explains the
+minimum instead of claiming there are no matches.

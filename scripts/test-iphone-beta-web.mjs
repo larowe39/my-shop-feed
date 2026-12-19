@@ -1010,6 +1010,14 @@ test(savedActionsSmoke
       state.failSellerSearch = true;
       await page.goto(origin + "/search");
       const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await input.fill("F");
+      await page.getByRole("button", { name: "Filter results to sellers", exact: true }).click();
+      await visibleText("Type at least two characters to find sellers").waitFor();
+      assert.equal(state.sellerSearchReads, 0);
+      assert.equal(await page.getByText(/No sellers match/).count(), 0);
+      await page.getByRole("button", { name: "Show all results", exact: true }).click();
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      assert.equal(state.sellerSearchReads, 0, "local results remain available with no seller lookup");
       await input.fill("Fixture");
       const error = page.getByRole("alert").filter({ hasText: "Couldn’t load seller results right now." });
       await error.waitFor();
@@ -1857,7 +1865,8 @@ test(savedActionsSmoke
       return;
     }
     await visibleText(fixtureTitle).waitFor();
-    assert.equal(await visibleText("Staging test build").count(), 0, "non-staging Feed must not show the staging label");
+    assert.equal(await visibleText("Staging test build").count(), mockStagingHost ? 1 : 0,
+      "show the Staging label only on the designated backend");
     const fixtureFeedCard = page.getByRole("button", {
       name: `View details for ${fixtureTitle}`, exact: true,
     }).locator("..");
