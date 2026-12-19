@@ -6,14 +6,11 @@ This is an Expo Go buyer pilot, not a signed build, TestFlight release, or deplo
 | Evidence | What it covers |
 | --- | --- |
 | [Physical iPhone run: `e6e7938`](https://github.com/larowe39/my-shop-feed/commit/e6e7938758f7fd045e125b406fa4bb36748b18ec) | A staging buyer signed in, saved a synthetic listing, reopened the app and found it, removed and restored it, and opened its test store link. |
-| [Newer application code: `d7f40a4`](https://github.com/larowe39/my-shop-feed/commit/d7f40a4d2a713243e17e0ece7a6eed0e4095b2f6) | Synthetic browser fixtures exercise buyer browsing, Save and Likes read recovery, and Recently Viewed. Offline iOS and Android exports check bundling only. |
+| [Current Feed candidate: `1ea3a06`](https://github.com/larowe39/my-shop-feed/commit/1ea3a06ea8a8539c205e92a4fe6aabe419130e4c) | Synthetic browser checks cover the Feed's single store action, long prices, catalog-only sellers, and store launch retry and deduplication. Exact source verification passed on offline iOS and Android exports. |
 
-The newer application revision is 91 commits ahead of the phone-tested
-revision, with no divergence. The reviewed diff includes application,
-documentation, and fixture changes. It contains no changes to dependency
-manifests or lockfile, Expo/EAS configuration, native projects, workflow
-files, or the Supabase directory. This is not a statement about the
-current condition of hosted Staging.
+The current candidate has not been run on an iPhone. The offline build and
+synthetic browser evidence say nothing about current hosted Staging access
+or Apple signing.
 
 ## Next device pass, only when explicitly approved
 
@@ -35,6 +32,25 @@ current condition of hosted Staging.
    If access or test data is missing, stop and record the first blocker.
    Don't widen permissions, switch to production, or turn on photo preview
    to get a pass.
+
+## Optional compact Feed check
+
+Only after an iPhone pass is approved, use a known synthetic listing and
+test destination, never a live merchant or checkout.
+
+1. With larger text enabled, scroll to the card. Confirm the full price and
+   title are readable, Like and Save remain separate, and a single **Shop
+   now** action shows the expected destination.
+2. Double-tap Shop now. Record whether just one browser destination opens,
+   whether its URL matches exactly, and whether you can return to the Feed.
+3. If the approved catalog contains a synthetic listing with no seller
+   account, verify the brand is readable without a dead profile button.
+   If either fixture is unavailable, record that check as Not run.
+
+To rehearse locally, run
+`node scripts/pilot-regressions.mjs --suite shortListing --suite storeDestination --suite feedOptions`.
+The failure/retry sequence is synthetic and does not require changing a phone
+or opening a third-party store.
 
 ## Optional profile editor check
 
