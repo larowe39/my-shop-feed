@@ -828,3 +828,16 @@ Related products skip catalog duplicates and reposts with the same title
 and store link, ignoring common campaign tags for the comparison only.
 Distinct product titles at one storefront and distinct URL variants stay
 eligible. Ranking, outgoing links, and seller visibility rules are unchanged.
+
+## First-run setup steps
+
+Continue saves only one onboarding step at a time. If a draft save is
+unavailable, the selected interests and products stay on the screen and
+a warning explains that they might not survive leaving. A later
+successful draft save clears that warning. Finishing setup still uses
+the same explicit completion action.
+
+The current step number stays visible. In the browser, moving forward or
+back focuses the new step heading, and selection counts and toggle state
+are announced. Test with the isolated onboardingResume and onboardingRetry
+fixtures; this does not establish VoiceOver behavior on a real iPhone.

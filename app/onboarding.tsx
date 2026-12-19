@@ -15,10 +15,11 @@
 // "completed" and the gate routes into the app).
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -75,6 +76,16 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
 
   const [savedCategories] = useState(() => normalizeOnboardingCategoryIds(initialState?.selected_categories));
   const [stage, setStage] = useState(savedCategories.length >= ONBOARDING_MIN_CATEGORY_SELECTIONS ? 1 : 0);
+  const stepHeading = useRef<React.ComponentRef<typeof Text>>(null);
+  const previousStage = useRef(stage);
+  useLayoutEffect(() => {
+    if (previousStage.current === stage) return;
+    previousStage.current = stage;
+    if (Platform.OS !== "web") return;
+    const heading: unknown = stepHeading.current;
+    if (heading instanceof HTMLElement && heading.getClientRects().length &&
+        !heading.closest('[aria-hidden="true"], [inert]')) heading.focus();
+  }, [stage]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>(savedCategories);
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>(() =>
     Array.isArray(initialState?.selected_product_ids)
@@ -187,7 +198,10 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
           <Text style={styles.wordmark}>PENCHANT</Text>
           <View
             style={styles.progressDots}
-            accessibilityLabel={`Step ${stage + 1} of 3`}
+            accessible={false}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            aria-hidden
           >
             {STAGE_HEADLINES.map((_, i) => (
               <View
@@ -209,12 +223,16 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
         </View>
 
         {signOutError && <Text accessibilityRole="alert" style={styles.recoveryError}>Couldn’t sign out. You’re still signed in. Try again.</Text>}
-        <Text style={styles.headline}>{STAGE_HEADLINES[stage]}</Text>
+        <Text style={styles.stepLabel}>{`Step ${stage + 1} of ${STAGE_HEADLINES.length}`}</Text>
+        <Text ref={stepHeading} accessibilityRole="header"
+          {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
+          accessibilityLiveRegion={Platform.OS === "android" ? "polite" : undefined}
+          style={styles.headline}>{STAGE_HEADLINES[stage]}</Text>
         {progressError && <Text accessibilityRole="alert" style={styles.recoveryError}>{progressError}</Text>}
 
         {stage === 0 && (
           <>
-            <Text style={styles.subcopy}>
+            <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.subcopy}>
               {canContinueCategories
                 ? `${selectedCategories.length} selected`
                 : `Choose at least ${ONBOARDING_MIN_CATEGORY_SELECTIONS} — ${
@@ -235,6 +253,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                     accessibilityRole="button"
                     disabled={advancing}
                     accessibilityState={{ selected, disabled: advancing }}
+                    aria-pressed={selected}
                     accessibilityLabel={`${selected ? "Deselect" : "Select"} ${category.name}`}
                   >
                     <Image
@@ -290,7 +309,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                 </Pressable>
               </View>
             ) : productStepReady ? (
-              <Text style={styles.subcopy}>
+              <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.subcopy}>
                 {canContinueProducts ? `${eligibleIds.length} picked`
                   : `Pick at least ${productMinimum} — ${productMinimum - eligibleIds.length} to go`}
               </Text>
@@ -310,6 +329,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                     accessibilityRole="button"
                     disabled={advancing}
                     accessibilityState={{ selected, disabled: advancing }}
+                    aria-pressed={selected}
                     accessibilityLabel={`${selected ? "Deselect" : "Select"} ${
                       product.title ?? "product"
                     }`}
@@ -463,6 +483,7 @@ const styles = StyleSheet.create({
   },
   dotActive: { backgroundColor: "#111" },
   signOut: { fontSize: 12, fontWeight: "600", color: "#888" },
+  stepLabel: { fontSize: 14, fontWeight: "600", color: "#555", marginTop: 6 },
   headline: {
     fontSize: 30,
     fontWeight: "800",

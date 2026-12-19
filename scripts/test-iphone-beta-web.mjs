@@ -3397,6 +3397,7 @@ test(followingRecoverySmoke
       return;
     }
     if (onboardingResumeSmoke) {
+      await page.setViewportSize({ width: 320, height: 560 });
       await page.goto(origin + "/upload");
       await page.getByRole("button", { name: "Sign In", exact: true }).click();
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
@@ -3404,7 +3405,9 @@ test(followingRecoverySmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       const onboardingUrl = (url) => url.pathname === "/onboarding" && url.searchParams.get("upload") === "1";
       await page.waitForURL(onboardingUrl);
-      await visibleText("What are you into?").waitFor();
+      const categoriesHeading = page.getByRole("heading", { name: "What are you into?", exact: true });
+      await categoriesHeading.waitFor();
+      await visibleText("Step 1 of 3").waitFor();
       for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
       const assertOneProgressSave = async (label, verifyLocked) => {
         const progressRoute = (url) => url.pathname === "/rest/v1/user_taste_onboarding";
@@ -3438,13 +3441,28 @@ test(followingRecoverySmoke
       await assertOneProgressSave("Continue to product picks", async () => {
         assert.equal(await page.getByRole("button", { name: /^Deselect / }).first().isDisabled(), true);
       });
-      await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+      const picksHeading = page.getByRole("heading", { name: "Pick what catches your eye.", exact: true });
+      await picksHeading.waitFor();
+      await visibleText("Step 2 of 3").waitFor();
+      assert.equal(await picksHeading.evaluate((node) => node === document.activeElement), true);
+      const firstPick = page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true });
+      assert.equal(await firstPick.getAttribute("aria-pressed"), "false");
+      await firstPick.press("Enter");
+      assert.equal(await page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true }).getAttribute("aria-pressed"), "true");
       await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
       await assertOneProgressSave("Continue to summary", async () => {
         assert.equal(await page.getByRole("button", { name: "Back to categories", exact: true }).isDisabled(), true);
         assert.equal(await page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true }).isDisabled(), true);
       });
+      const summaryHeading = page.getByRole("heading", { name: "Your Penchant is taking shape.", exact: true });
+      await summaryHeading.waitFor();
+      await visibleText("Step 3 of 3").waitFor();
+      assert.equal(await summaryHeading.evaluate((node) => node === document.activeElement), true);
       await visibleText("2 products").waitFor();
+      await page.getByRole("button", { name: "Back to product picks", exact: true }).press("Enter");
+      await picksHeading.waitFor();
+      assert.equal(await picksHeading.evaluate((node) => node === document.activeElement), true);
+      await visibleText("2 picked").waitFor();
       assert.equal(state.onboardingCompletions, 0);
 
       await page.reload();
