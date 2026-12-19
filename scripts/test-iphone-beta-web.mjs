@@ -1528,6 +1528,7 @@ test(savedActionsSmoke
     }
     if (photoRetrySmoke) {
       state.retryPhotoEnabled = true;
+      state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
       await page.goto(origin);
       const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
       await card.waitFor();
@@ -1537,14 +1538,18 @@ test(savedActionsSmoke
       await card.focus();
       await page.keyboard.press("Tab");
       assert.equal(await retry.evaluate((button) => document.activeElement === button), true);
-      assert.equal(state.retryPhotoReads, 1);
-      const [retryResponse] = await Promise.all([
-        page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-image-retry.png"),
+      const readsBeforeRetry = state.retryPhotoReads;
+      assert.ok(readsBeforeRetry > 0, "the image should have failed to load");
+      state.retryPhotoFailures = readsBeforeRetry;
+      await Promise.all([
+        page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/fixture-image-retry.png" && response.ok()),
         page.keyboard.press("Enter"),
       ]);
-      assert.equal(retryResponse.status(), 200);
       await retry.waitFor({ state: "hidden" });
-      assert.equal(state.retryPhotoReads, 2);
+      // React Native Web can fetch the same URL for its preload, CSS, and
+      // accessibility image. Check the recovered UI, not the HTTP count.
+      await card.locator('img[src$="/fixture-image-retry.png"]').evaluate((image) => image.decode());
       assert.equal(page.url(), origin + "/");
       assert.equal(await card.count(), 1);
       await card.click();
