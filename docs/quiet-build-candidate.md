@@ -385,6 +385,7 @@ node scripts/pilot-regressions.mjs --group recovery --plan
 node scripts/pilot-regressions.mjs --group discovery
 node scripts/pilot-regressions.mjs --group buyerBrowse
 node scripts/pilot-regressions.mjs --group listingDetails
+node scripts/pilot-regressions.mjs --group sellerStudio
 node scripts/pilot-regressions.mjs --group media
 ```
 
@@ -405,6 +406,15 @@ listing announcements, the brand link and Back navigation, loading, retry
 and simulated Staging guest sign-in, opening or sharing a synthetic store link, likes and saves when a
 read fails, and retries for public photos. It does not enable private photo
 preview or need a Staging login.
+
+The `sellerStudio` group tests labeled Upload and Edit fields, keyboard
+access to brand and category choices, custom-category feedback, publish
+refusal and ambiguity recovery, local draft discard and cancellation,
+edit refresh and unsaved changes, and the account boundary at sign-out.
+It uses only synthetic listings and photos. For VoiceOver verification
+on an authorized test device, submit an intentionally incomplete draft
+and check that the invalid control explains what to fix; no new listing
+needs to be published for that check.
 
 A signed-out visitor who opens Recently Viewed can sign in and return to
 that screen instead of hunting through Profile afterward. The return route
