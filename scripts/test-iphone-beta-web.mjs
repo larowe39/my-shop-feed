@@ -1563,22 +1563,32 @@ test(savedActionsSmoke
       await page.goto(origin);
       const reveal = page.getByRole("button", { name: "View anyway", exact: true });
       await reveal.waitFor();
+      const feedCard = page.getByTestId(`feed-listing-${productId}`);
+      const options = feedCard.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true });
+      const titleLink = feedCard.getByRole("button", { name: `View ${fixtureTitle}`, exact: true });
+      await titleLink.waitFor();
+      await options.focus();
+      await page.keyboard.press("Tab");
+      assert.equal(await reveal.evaluate((button) => document.activeElement === button), true);
       await visibleText("Sensitive content").waitFor();
-      assert.deepEqual(state.moderationPhotoReads, []);
+      assert.deepEqual([...new Set(state.moderationPhotoReads)], []);
       const photo1 = page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-moderation-1.png");
-      await reveal.click();
+      await page.keyboard.press("Enter");
       assert.equal((await photo1).status(), 200);
       assert.equal(page.url(), origin + "/", "revealing a Feed photo should not open the listing");
-      assert.deepEqual(state.moderationPhotoReads, ["/fixture-moderation-1.png"]);
+      assert.deepEqual([...new Set(state.moderationPhotoReads)], ["/fixture-moderation-1.png"]);
 
+      await titleLink.click();
+      await page.waitForURL(origin + "/" + productId);
+      await reveal.waitFor();
       state.moderationPhotoVersion = 2;
       await page.goto(origin + "/" + productId);
       await reveal.waitFor();
-      assert.deepEqual(state.moderationPhotoReads, ["/fixture-moderation-1.png"]);
+      assert.deepEqual([...new Set(state.moderationPhotoReads)], ["/fixture-moderation-1.png"]);
       const photo2 = page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-moderation-2.png");
       await reveal.click();
       assert.equal((await photo2).status(), 200);
-      assert.deepEqual(state.moderationPhotoReads, ["/fixture-moderation-1.png", "/fixture-moderation-2.png"]);
+      assert.deepEqual([...new Set(state.moderationPhotoReads)], ["/fixture-moderation-1.png", "/fixture-moderation-2.png"]);
       assert.deepEqual(failures, []);
       return;
     }

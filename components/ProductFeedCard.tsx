@@ -1,3 +1,4 @@
+import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { displayListingPrice } from "../lib/listingPrice";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
@@ -72,6 +73,26 @@ export function ProductFeedCard({
   const rawImageUri = safeImageUri(product.image_url);
   const photoKey = JSON.stringify([rawImageUri, photoAttempt]);
   const imageError = rawImageUri !== null && failedPhotoKey === photoKey;
+  const coveredPhoto = rawImageUri !== null && !imageError && listingMediaPolicy(product.moderation) === "covered";
+  const photo = rawImageUri && !imageError ? (
+    <ModeratedProductImage
+      key={photoKey}
+      uri={rawImageUri}
+      style={styles.productImage}
+      moderation={product.moderation}
+      productId={product.id}
+      sellerId={product.user_id}
+      onError={() => setFailedPhotoKey(photoKey)}
+    />
+  ) : (
+    <View style={styles.imagePlaceholder}>
+      <Ionicons name="bag-handle-outline" size={44} color="#b0b0b8" />
+      <Text style={styles.imagePlaceholderText}>PENCHANT</Text>
+      <Text accessibilityLiveRegion="polite" style={styles.imagePlaceholderSubtext}>
+        {imageError ? "Couldn’t load the image" : "No image available"}
+      </Text>
+    </View>
+  );
   const sellerName = sellerProfile?.display_name?.trim() || product.brand || "Seller";
   const sellerAvatarUri = avatarImageUrl(sellerProfile?.avatar_url);
   const storeLink = resolveStoreLink(product.url);
@@ -166,32 +187,17 @@ export function ProductFeedCard({
 
       {/* 2. Product Image */}
       <View style={styles.imageContainer}>
-        <Pressable
-          onPress={onProductPress}
-          style={styles.imageDetails}
-          accessibilityRole="button"
-          accessibilityLabel={`View details for ${product.title}`}
-        >
-          {rawImageUri && !imageError ? (
-            <ModeratedProductImage
-              key={photoKey}
-              uri={rawImageUri}
-              style={styles.productImage}
-              moderation={product.moderation}
-              productId={product.id}
-              sellerId={product.user_id}
-              onError={() => setFailedPhotoKey(photoKey)}
-            />
-          ) : (
-            <View style={styles.imagePlaceholder}>
-              <Ionicons name="bag-handle-outline" size={44} color="#b0b0b8" />
-              <Text style={styles.imagePlaceholderText}>PENCHANT</Text>
-              <Text accessibilityLiveRegion="polite" style={styles.imagePlaceholderSubtext}>
-                {imageError ? "Couldn’t load the image" : "No image available"}
-              </Text>
-            </View>
-          )}
-        </Pressable>
+        {/* Keep disclosure separate from navigation. The title still opens details. */}
+        {coveredPhoto ? photo : (
+          <Pressable
+            onPress={onProductPress}
+            style={styles.imageDetails}
+            accessibilityRole="button"
+            accessibilityLabel={`View details for ${product.title}`}
+          >
+            {photo}
+          </Pressable>
+        )}
         {imageError && (
           <Pressable
             accessibilityRole="button"

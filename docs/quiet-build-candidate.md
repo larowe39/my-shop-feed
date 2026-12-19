@@ -560,3 +560,7 @@ the listing once it loads. Concealed photo behavior is unchanged.
 Feed Like, Save, store and options controls also have their own 44-point
 tap targets; the store pill can wrap below the icons on narrow screens.
 The short-screen check includes Feed with larger Shop now text.
+
+View anyway on a covered Feed photo is its own keyboard stop, not nested
+in listing navigation. The title still opens the listing. The browser
+checks that photo bytes are not requested before deliberate disclosure.
