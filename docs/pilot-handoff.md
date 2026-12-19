@@ -230,6 +230,28 @@ Staging during this check.
 node scripts/pilot-regressions.mjs --suite uploadValidation --suite sellerPublish --suite studio
 ```
 
+## Optional catalog suggestion rehearsal
+
+[Catalog review candidate `5082643`](https://github.com/larowe39/my-shop-feed/commit/5082643ea9de95c80b007fe8aafa17186cfe2414).
+Use the isolated seller fixture to try a medium-confidence catalog suggestion
+without writing to hosted Staging.
+
+1. Publish the synthetic draft. The catalog suggestion should show the
+   product name and offer three actions. No photo upload or listing write
+   occurs until choosing one of the publishing actions.
+2. Choose **Back to draft**, then repeat and switch tabs before deciding.
+   The photo and text should remain. Return to Upload and start again;
+   nothing should publish or reopen its review on its own.
+3. Choose **Publish with this match**. Extra presses must not create a
+   duplicate listing. A confirmed catalog link should say it was saved.
+   If the server creates the listing but does not return the catalog link,
+   the app says the listing was saved without it. **Publish without a
+   match** should send no association.
+
+```sh
+node scripts/pilot-regressions.mjs --suite sellerPublish --suite studio --suite uploadValidation
+```
+
 ## Offline rerun
 
 Run these from the checkout containing this handoff.
