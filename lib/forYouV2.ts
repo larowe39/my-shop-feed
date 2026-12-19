@@ -259,13 +259,13 @@ export function combineCategorySignals(
 // Scored candidate carried through interleaving. `exploreScore` is the
 // taste-independent base (quality + freshness + follow/engagement + own-item
 // penalty) used to pick the most REASONABLE product among exploration
-// candidates; `categorySat` gates eligibility (negative category affinity
-// disqualifies deliberate exploration).
+// candidates; exploration eligibility requires a named category and no
+// negative taste dimension. Ineligible items can still rank organically.
 type ScoredCandidate = {
   product: ForYouProduct;
   score: number;
   exploreScore: number;
-  categorySat: number;
+  canExplore: boolean;
   category: string;
   sellerId: string;
   brand: string;
@@ -321,9 +321,10 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
       ? 0
       : lookupSaturated(affinityLookup, "seller", product.user_id) ?? 0;
 
-    const tasteBonus =
+    const identityTaste =
       DIMENSION_WEIGHTS.product * productSat +
-      DIMENSION_WEIGHTS.canonical_product * CANONICAL_EXCESS_FACTOR * canonicalExcess +
+      DIMENSION_WEIGHTS.canonical_product * CANONICAL_EXCESS_FACTOR * canonicalExcess;
+    const tasteBonus = identityTaste +
       DIMENSION_WEIGHTS.brand * brandSat +
       DIMENSION_WEIGHTS.category * categorySat +
       DIMENSION_WEIGHTS.seller * sellerSat;
@@ -362,12 +363,14 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
       engagementBonus +
       ownItemPenalty;
 
+    const category = (product.category ?? "").toLowerCase().trim();
     return {
       product,
       score: totalScore,
       exploreScore,
-      categorySat,
-      category: (product.category ?? "").toLowerCase().trim(),
+      canExplore: category.length > 0 && identityTaste >= 0 &&
+        categorySat >= 0 && brandSat >= 0 && sellerSat >= 0,
+      category,
       sellerId: (product.user_id ?? "").trim(),
       brand: (product.brand ?? "").toLowerCase().trim(),
     };
@@ -380,8 +383,8 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
   //    positions.
   //
   //    Exploration slot algorithm (deterministic):
-  //      a. eligible = remaining candidates whose combined category signal is
-  //         NOT negative;
+  //      a. eligible = candidates with a named category and no negative
+  //         identity, category, brand, or seller signal;
   //      b. recent window = the last EXPLORATION_RECENT_WINDOW output cards;
   //         primary candidates = eligible whose category is ABSENT from that
   //         window (unseen / weak / moderate-but-underrepresented all qualify);
@@ -449,13 +452,7 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
 
     for (let i = 0; i < remaining.length; i++) {
       const candidate = remaining[i];
-      if (candidate.categorySat < 0) continue; // negative taste: never explore
-      if (
-        candidate.category.length > 0 &&
-        recentCategories.has(candidate.category)
-      ) {
-        continue; // category already present in the recent window
-      }
+      if (!candidate.canExplore || recentCategories.has(candidate.category)) continue;
       if (
         candidate.exploreScore > bestExploreScore ||
         (candidate.exploreScore === bestExploreScore && candidate.score > bestTotal)

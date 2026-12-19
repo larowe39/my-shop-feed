@@ -786,6 +786,36 @@ async function main() {
     assert.strictEqual(new Set(out.map((p) => p.id)).size, out.length);
   }
 
+  // An exploration slot must not promote uncategorized or discouraged cards
+  // merely because their taste-independent quality score is higher.
+  {
+    const avoidedSeller = "seller-not-for-this-viewer";
+    const { affinityRows, entityRows } = lookupFrom([
+      { type: "category", key: "watches", recent: 12, long: 12 },
+      { type: "canonical_product", key: "avoid-siblings", recent: -6, long: -6 },
+      { type: "product", key: uuid(594), recent: -8, long: -8 },
+      { type: "brand", key: "skipco", recent: -8, long: -8 },
+      { type: "seller", key: avoidedSeller, recent: -8, long: -8 },
+    ]);
+    const lookup = aff.buildTasteAffinityLookup(affinityRows, entityRows);
+    const watches = Array.from({ length: 8 }, (_, i) =>
+      makeProduct({ id: uuid(519 + i), brand: `WatchCo${i}`, user_id: `watch-${i}` })
+    );
+    const eligible = makeProduct({ id: uuid(592), category: "camping", brand: "CampCo", image_url: null });
+    const other = [
+      makeProduct({ id: uuid(593), category: "  " }),
+      makeProduct({ id: uuid(594), category: "lighting" }),
+      makeProduct({ id: uuid(595), category: "shoes", catalog_product_id: "avoid-siblings" }),
+      makeProduct({ id: uuid(596), category: "kitchen", brand: "SkipCo" }),
+      makeProduct({ id: uuid(597), category: "garden", user_id: avoidedSeller }),
+    ];
+    for (const candidate of other) {
+      const out = rank(v2, [...watches, candidate, eligible], lookup);
+      assert.strictEqual(out[8].id, eligible.id, `skip deliberate promotion of ${candidate.id}`);
+      assert.ok(out.some((row) => row.id === candidate.id), "did not hide the candidate from the feed");
+    }
+  }
+
   // AJ2. Moderate underrepresented category receives discovery ---------------------------------------
   {
     const { affinityRows, entityRows } = lookupFrom([

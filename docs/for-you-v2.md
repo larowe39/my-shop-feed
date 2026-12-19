@@ -198,8 +198,9 @@ taste gap, and the prefixed djb2 hash clustered on structured keys). Every
 8th output position (0-based positions 8, 16, 24, …) is an exploration
 opportunity. At an exploration slot:
 
-1. eligible = remaining candidates whose combined category signal is NOT
-   negative (negative category affinity disqualifies deliberate exploration);
+1. eligible = remaining candidates with a nonempty category and no negative
+   combined identity, category, brand, or seller signal. Ineligible products
+   remain available to ordinary ranking; this is not a visibility filter;
 2. recent window = the last 7 output cards; primary candidates = eligible
    whose category is ABSENT from that window (unseen, weak, and
    moderate-but-underrepresented categories all qualify);
