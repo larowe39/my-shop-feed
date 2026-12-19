@@ -40,6 +40,7 @@ const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_R
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
+const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
@@ -48,7 +49,7 @@ const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEME
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const repo = fileURLToPath(new URL("..", import.meta.url));
-const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set(["/", "/profile", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -111,6 +112,8 @@ test(savedActionsSmoke
   ? "Search explains a catalog outage and retries without losing the query"
   : savedRecoverySmoke
   ? "Saved does not show a false empty collection after a catalog outage"
+  : browseRecoverySmoke
+  ? "category and brand pages can retry a catalog outage without falsely showing empty results"
   : feedRecoverySmoke
   ? "Feed shows an outage instead of a sample product and loads the real listings after Retry"
   : listingRecoverySmoke
@@ -269,7 +272,7 @@ test(savedActionsSmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((searchBrowseSmoke || guestOnboardingReturnSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((searchBrowseSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -331,6 +334,28 @@ test(savedActionsSmoke
       await savedError.waitFor({ state: "hidden" });
       assert.equal(state.saveWrites, 0);
       assert.ok(state.saved);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (browseRecoverySmoke) {
+      const recover = async (path, mayFilter) => {
+        state.failCatalog = true;
+        await page.goto(origin + path);
+        const alert = page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." });
+        await alert.waitFor();
+        assert.equal(await page.getByRole("button", { name: /^Open / }).count(), 0);
+        assert.equal(await visibleText("No products from this brand").count(), 0);
+        const categorySearch = page.getByPlaceholder("Search in Accessories...", { exact: true });
+        if (mayFilter) await categorySearch.fill("Trail Pack");
+        state.failCatalog = false;
+        await page.getByRole("button", { name: "Retry products", exact: true }).click();
+        await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+        await alert.waitFor({ state: "hidden" });
+        assert.equal(page.url(), origin + path);
+        if (mayFilter) assert.equal(await categorySearch.inputValue(), "Trail Pack");
+      };
+      await recover("/category/accessories", true);
+      await recover("/brand/" + encodeURIComponent(sellerName), false);
       assert.deepEqual(failures, []);
       return;
     }
