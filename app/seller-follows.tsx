@@ -3,7 +3,7 @@ import { avatarImageUrl } from "../lib/avatarImageUrl";
 // app/seller-follows.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -93,9 +93,9 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
     return () => controller.abort();
   }, [sellerId, refreshVersion]);
 
+  const focusedRetry = useRef<{ tab: FollowTab; button: HTMLElement } | null>(null);
   const onRefresh = () => {
-    if (!sellerId) return;
-    setError(null);
+    if (!sellerId || refreshing) return;
     setRefreshing(true);
     setRefreshVersion((version) => version + 1);
   };
@@ -116,6 +116,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
           : null;
       if (!target) return;
       event.preventDefault();
+      focusedRetry.current = null;
       setActiveTab(target);
       (target === "followers" ? followersControl : followingControl).current?.focus();
     },
@@ -127,6 +128,15 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
   const rememberRowFocus = useListingReturnFocus(JSON.stringify([sellerId, activeTab]));
   const currentTabLabel = activeTab === "followers" ? "Followers" : "Following";
   const currentError = error ?? (currentList === null ? `Couldn’t load ${currentTabLabel.toLowerCase()}.` : null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || refreshing) return;
+    const saved = focusedRetry.current;
+    focusedRetry.current = null;
+    if (!saved || currentError || saved.tab !== activeTab) return;
+    if (document.activeElement === document.body || document.activeElement === saved.button) {
+      (activeTab === "followers" ? followersControl : followingControl).current?.focus();
+    }
+  }, [activeTab, currentError, refreshing]);
   const back = () => {
     if (router.canGoBack()) router.back();
     else if (sellerId) router.replace(`/seller/${encodeURIComponent(sellerId)}`);
@@ -157,7 +167,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
           ref={followersControl}
           nativeID={tabId("followers")}
           {...webTabProps("followers")}
-          onPress={() => setActiveTab("followers")}
+          onPress={() => { focusedRetry.current = null; setActiveTab("followers"); }}
         >
           <Text
             style={[
@@ -177,7 +187,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
           ref={followingControl}
           nativeID={tabId("following")}
           {...webTabProps("following")}
-          onPress={() => setActiveTab("following")}
+          onPress={() => { focusedRetry.current = null; setActiveTab("following"); }}
         >
           <Text
             style={[
@@ -200,8 +210,21 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
         <View style={styles.center}>
           <Text accessibilityRole="alert" style={styles.errorText}>{currentError}</Text>
           {sellerId && (
-            <Pressable accessibilityRole="button" accessibilityState={{ busy: refreshing, disabled: refreshing }}
-              disabled={refreshing} style={styles.retryBtn} onPress={onRefresh}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ busy: refreshing, disabled: refreshing }}
+              disabled={Platform.OS !== "web" && refreshing}
+              aria-disabled={refreshing}
+              style={styles.retryBtn}
+              onPress={(event) => {
+                if (refreshing) return;
+                const target = event.target;
+                const button = Platform.OS === "web" && target instanceof HTMLElement
+                  ? target.closest<HTMLElement>('[role="button"]') : null;
+                focusedRetry.current = button && button === document.activeElement ? { tab: activeTab, button } : null;
+                onRefresh();
+              }}
+            >
               <Text style={styles.retryBtnText}>{refreshing ? "Retrying…" : `Retry ${currentTabLabel}`}</Text>
             </Pressable>
           )}

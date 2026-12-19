@@ -64,6 +64,7 @@ const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP ===
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
+const sellerFollowRetryFocusSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOW_RETRY_FOCUS === "1";
 const sellerFollowersReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOWERS_RETURN === "1";
 const sellerScrollReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_SCROLL_RETURN === "1";
 const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY === "1";
@@ -179,6 +180,8 @@ test(followingRecoverySmoke
   ? "Saved displays products in bookmark order rather than listing order"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : sellerFollowRetryFocusSmoke
+  ? "seller follow-list retries keep keyboard focus and restore it on recovery"
   : sellerFollowersReturnSmoke
   ? "Back restores the focused follower row without switching tabs"
   : sellerScrollReturnSmoke
@@ -999,6 +1002,46 @@ test(followingRecoverySmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (sellerFollowRetryFocusSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      state.failSellerFollowingList = true;
+      await page.goto(`${origin}/seller-follows?userId=${sellerId}&type=following`);
+      const alert = page.getByRole("alert").filter({ hasText: "Couldn’t load following." });
+      await alert.waitFor();
+      const retry = page.getByRole("button", { name: "Retry Following", exact: true });
+      const retrying = page.getByRole("button", { name: "Retrying…", exact: true });
+      const readFollowing = (url) => url.pathname === "/rest/v1/user_follows" &&
+        url.searchParams.get("follower_id") === `eq.${sellerId}`;
+      let release;
+      const gate = new Promise((resolve) => { release = resolve; });
+      const delayed = async (route) => { await gate; await route.continue(); };
+      await page.route(readFollowing, delayed);
+      try {
+        await retry.press("Enter");
+        await retrying.waitFor();
+        assert.equal(await retrying.evaluate((node) => node === document.activeElement), true);
+        await alert.waitFor();
+        assert.equal(await visibleText("Not following anyone yet").count(), 0);
+      } finally {
+        release();
+      }
+      await retry.waitFor();
+      assert.equal(await retry.evaluate((node) => node === document.activeElement), true);
+      await page.unroute(readFollowing, delayed);
+      state.failSellerFollowingList = false;
+      await retry.press("Enter");
+      await visibleText("Not following anyone yet").waitFor();
+      const tab = page.getByRole("tab", { name: "Following (0)", exact: true });
+      await page.waitForFunction((id) => document.activeElement?.id === id, await tab.getAttribute("id"));
+      assert.equal(await tab.getAttribute("aria-selected"), "true");
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (sellerFollowersReturnSmoke) {
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
