@@ -81,6 +81,7 @@ function SignedInUpload() {
   const uncertainOwnerRef = useRef<string | null>(null);
   const ownerId = session?.user.id;
   const [uncertainOwner, setUncertainOwner] = useState<string | null>(null);
+  const [confirmDraftDiscard, setConfirmDraftDiscard] = useState(false);
   const needsPublishReview = Boolean(ownerId && uncertainOwner === ownerId);
   const currentOwnerId = useRef(ownerId);
   useLayoutEffect(() => {
@@ -193,6 +194,7 @@ function SignedInUpload() {
   };
 
   const resetListingDraft = () => {
+    setConfirmDraftDiscard(false);
     uploadedPhoto.current = null;
     setPhoto(null);
     setTitle("");
@@ -823,7 +825,7 @@ function SignedInUpload() {
           ) : null}
           {needsPublishReview && ownerId && (
             <View style={styles.reviewBox}>
-              <TouchableOpacity accessibilityRole="button" onPress={() => {
+              <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
                 router.push(`/seller/${encodeURIComponent(ownerId)}`);
               }}>
                 <Text style={styles.reviewLink}>Check my listings</Text>
@@ -831,21 +833,37 @@ function SignedInUpload() {
               <Text style={styles.reviewHint}>
                 If the listing is there, don’t publish it again. If it’s missing, the first attempt still might go through.
               </Text>
-              <TouchableOpacity accessibilityRole="button" onPress={() => {
+              <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
                 uncertainOwnerRef.current = null;
                 setUncertainOwner(null);
                 setSubmitError(null);
+                setConfirmDraftDiscard(false);
               }}>
                 <Text style={styles.reviewLink}>Allow another publish attempt</Text>
               </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" onPress={() => {
-                uncertainOwnerRef.current = null;
-                setUncertainOwner(null);
-                setSubmitError(null);
-                resetListingDraft();
-              }}>
-                <Text style={styles.reviewLink}>Discard this local draft</Text>
-              </TouchableOpacity>
+              {confirmDraftDiscard ? (
+                <View style={styles.discardReview}>
+                  <Text accessibilityRole="header" style={styles.reviewTitle}>Discard the draft on this device?</Text>
+                  <Text accessibilityLiveRegion="polite" style={styles.reviewHint}>
+                    This clears the draft and selected photo. It won’t delete a listing that already published.
+                  </Text>
+                  <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => setConfirmDraftDiscard(false)}>
+                    <Text style={styles.reviewLink}>Keep this draft</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
+                    uncertainOwnerRef.current = null;
+                    setUncertainOwner(null);
+                    setSubmitError(null);
+                    resetListingDraft();
+                  }}>
+                    <Text style={styles.discardLink}>Discard draft</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => setConfirmDraftDiscard(true)}>
+                  <Text style={styles.reviewLink}>Discard this local draft</Text>
+                </TouchableOpacity>
+              )}
             </View>
           )}
           {submitSuccess ? (
@@ -906,7 +924,11 @@ function SignedInUpload() {
 
 const styles = StyleSheet.create({
   reviewBox: { borderRadius: 8, padding: 12, gap: 10, backgroundColor: "#f7f7f7" },
-  reviewLink: { color: "#0b4ea2", fontWeight: "700", paddingVertical: 6 },
+  reviewButton: { minHeight: 44, justifyContent: "center", alignSelf: "stretch", paddingVertical: 6 },
+  reviewLink: { color: "#0b4ea2", fontWeight: "700" },
+  reviewTitle: { color: "#111827", fontSize: 16, fontWeight: "700" },
+  discardReview: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#d1d5db", paddingTop: 10, gap: 6 },
+  discardLink: { color: "#b00020", fontWeight: "700" },
   reviewHint: { color: "#4b5563", lineHeight: 20 },
   publishError: { color: "#b00020", marginVertical: 8, lineHeight: 21 },
   publishSuccess: { backgroundColor: "#eaf7ee", borderRadius: 8, padding: 12, gap: 6, marginVertical: 8 },

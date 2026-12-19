@@ -26,6 +26,7 @@ const suites = Object.freeze({
   shortListing: { PENCHANT_SMOKE_LISTING_MOBILE: "1" },
   listingPrice: { PENCHANT_SMOKE_LISTING_PRICE: "1" },
   sellerPriceOrder: { PENCHANT_SMOKE_SELLER_PRICE_ORDER: "1" },
+  sellerPublish: { PENCHANT_SMOKE_SELLER_PUBLISH: "1" },
   uploadValidation: { PENCHANT_SMOKE_UPLOAD_VALIDATION: "1" },
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },

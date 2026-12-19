@@ -38,6 +38,7 @@ const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_AC
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const uploadValidationSmoke = process.env.PENCHANT_SMOKE_UPLOAD_VALIDATION === "1";
 const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
 const sellerReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_RETURN === "1";
@@ -153,7 +154,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(uploadValidationSmoke
+test(sellerPublishSmoke
+  ? "Upload preserves draft recovery and never retries or discards without the seller’s choice"
+  : uploadValidationSmoke
   ? "Upload associates draft validation errors with the controls that fix them"
   : savedActionsSmoke
   ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
@@ -429,6 +432,17 @@ test(uploadValidationSmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    if (sellerPublishSmoke) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await exerciseSellerListing({ page, origin });
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (uploadValidationSmoke) {
       const writes = [];
       page.on("request", (request) => {

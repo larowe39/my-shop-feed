@@ -188,9 +188,36 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.equal(await publishControl.isDisabled(), true);
     await assertDraft();
     assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
+    const askDiscard = page.getByRole("button", { name: "Discard this local draft", exact: true });
+    const confirmDiscard = page.getByRole("heading", { name: "Discard the draft on this device?", exact: true });
+    const keepDraft = page.getByRole("button", { name: "Keep this draft", exact: true });
+    const discardDraft = page.getByRole("button", { name: "Discard draft", exact: true });
+    await askDiscard.click();
+    await confirmDiscard.waitFor();
+    for (const control of [keepDraft, discardDraft]) {
+      const box = await control.boundingBox();
+      assert.ok(box && box.height >= 44 && box.width >= 44);
+    }
+    await keepDraft.click();
+    await confirmDiscard.waitFor({ state: "detached" });
+    await assertDraft();
+    assert.equal(await publishControl.isDisabled(), true);
+    assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
+
     await page.getByRole("button", { name: "Allow another publish attempt", exact: true }).click();
     assert.equal(await publishControl.isDisabled(), false);
     assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
+    const [stillUnknown] = await Promise.all([productPost(), publish.click()]);
+    assert.equal(stillUnknown.status(), 503);
+    await askDiscard.click();
+    await confirmDiscard.waitFor();
+    await discardDraft.click();
+    await confirmDiscard.waitFor({ state: "detached" });
+    assert.equal(await titleInput.inputValue(), "");
+    assert.equal(await brandInput.inputValue(), "PENCHANT");
+    assert.equal(await publishControl.isDisabled(), false);
+    await visibleText("Select a Product Photo").waitFor();
+    assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
   } finally {
     releaseUpload();
     for (const [match, handler] of routes) await page.unroute(match, handler);

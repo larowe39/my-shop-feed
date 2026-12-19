@@ -188,9 +188,12 @@ An explicit write rejection still permits retry. A transport interruption
 after submitting the insert is different: Publish pauses for that draft and
 links the seller to their own listings to check first. The local draft
 remains available to discard or explicitly unlock for another attempt.
-This is a duplicate-prevention prompt, not proof the server saved or did
-not save the listing. The isolated seller fixture verifies no second insert
-occurs through repeat taps, viewing listings, or unlocking alone.
+Discarding opens a confirmation first. Keep this draft leaves publishing
+paused and preserves the text and photo. Confirming discard clears only
+this device’s draft; it does not delete a listing that already published.
+The isolated seller fixture checks that repeat taps, viewing listings,
+unlocking or discarding alone never post a second listing. The prompt is
+not proof the server saved or did not save the original listing.
 
 ## Listing drafts belong to the signed-in seller
 
