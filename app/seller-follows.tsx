@@ -15,6 +15,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { useAuth } from "../hooks/AuthContext";
 import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import { supabase } from "../lib/supabase";
 
@@ -29,10 +30,20 @@ type FollowTab = "followers" | "following";
 type FollowTabKeyEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onKeyDown"]>>[0];
 
 export default function SellerFollowsScreen() {
+  const { user, loading: authPending } = useAuth();
   const { userId, type } = useLocalSearchParams<{ userId?: string | string[]; type?: string | string[] }>();
   const sellerId = String((Array.isArray(userId) ? userId[0] : userId) ?? "").trim();
   const initialTab = (Array.isArray(type) ? type[0] : type) === "following" ? "following" : "followers";
-  return <SellerFollowsList key={JSON.stringify([sellerId, initialTab])} sellerId={sellerId} initialTab={initialTab} />;
+  // A route can stay mounted during sign-out on another tab. Keep rows and
+  // in-flight reads scoped to the auth state that originally loaded them.
+  return (
+    <SellerFollowsList
+      key={JSON.stringify([sellerId, initialTab, authPending, user?.id])}
+      sellerId={sellerId}
+      initialTab={initialTab}
+      authPending={authPending}
+    />
+  );
 }
 
 async function readFollows(sellerId: string, signal: AbortSignal) {
@@ -63,7 +74,9 @@ async function readFollows(sellerId: string, signal: AbortSignal) {
   };
 }
 
-function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initialTab: FollowTab }) {
+function SellerFollowsList({ sellerId, initialTab, authPending }: {
+  sellerId: string; initialTab: FollowTab; authPending: boolean;
+}) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<FollowTab>(initialTab);
   const [loading, setLoading] = useState(Boolean(sellerId));
@@ -74,7 +87,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
   const { sellerName = "Seller", followers = null, following = null } = snapshot ?? {};
 
   useEffect(() => {
-    if (!sellerId) return;
+    if (!sellerId || authPending) return;
     const controller = new AbortController();
     void readFollows(sellerId, controller.signal).then((data) => {
       if (controller.signal.aborted) return;
@@ -91,7 +104,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
       }
     });
     return () => controller.abort();
-  }, [sellerId, refreshVersion]);
+  }, [authPending, sellerId, refreshVersion]);
 
   const focusedRetry = useRef<{ tab: FollowTab; button: HTMLElement } | null>(null);
   const onRefresh = () => {
@@ -204,7 +217,7 @@ function SellerFollowsList({ sellerId, initialTab }: { sellerId: string; initial
       {loading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#111" />
-          <Text style={styles.muted}>Loading...</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.muted}>Loading...</Text>
         </View>
       ) : currentError ? (
         <View style={styles.center}>

@@ -64,6 +64,7 @@ const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP ===
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
 const listingOwnershipSmoke = process.env.PENCHANT_SMOKE_LISTING_OWNERSHIP === "1";
+const sellerFollowSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOW_SESSION === "1";
 const sellerFollowRetryFocusSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOW_RETRY_FOCUS === "1";
 const sellerFollowersReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOWERS_RETURN === "1";
 const sellerScrollReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_SCROLL_RETURN === "1";
@@ -180,6 +181,8 @@ test(followingRecoverySmoke
   ? "Saved displays products in bookmark order rather than listing order"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : sellerFollowSessionSmoke
+  ? "a seller follow list discards the old viewer’s rows and pending requests after sign-out"
   : sellerFollowRetryFocusSmoke
   ? "seller follow-list retries keep keyboard focus and restore it on recovery"
   : sellerFollowersReturnSmoke
@@ -1002,6 +1005,71 @@ test(followingRecoverySmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (sellerFollowSessionSmoke) {
+      const signIn = async (target) => {
+        await target.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await target.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await target.getByRole("button", { name: "Sign in", exact: true }).click();
+      };
+      await page.goto(origin + "/sign-in");
+      await signIn(page);
+      await page.waitForURL(origin + "/");
+      state.followingSeller = true;
+      state.failSellerFollowingList = true;
+      const followList = `${origin}/seller-follows?userId=${sellerId}`;
+      await page.goto(followList);
+      const row = page.getByRole("button", { name: "View Fixture Tester's profile", exact: true });
+      await row.waitFor();
+      const authTab = await context.newPage();
+      const isFollowRead = (url) => url.pathname === "/rest/v1/user_follows";
+      let release;
+      const gate = new Promise((resolve) => { release = resolve; });
+      let oldReadObserved;
+      const readInProgress = new Promise((resolve) => { oldReadObserved = resolve; });
+      let holdOld = true;
+      const pendingReads = [];
+      const handleRead = async (route) => {
+        const signedIn = route.request().headers().authorization?.includes("local-fixture-not-a-signature");
+        if (!signedIn) return route.fulfill({ status: 403, json: { message: "Synthetic guest follow read denied" } });
+        if (!holdOld) return route.continue();
+        // Snapshot the original response while authorized, then delay delivery.
+        const reply = await route.fetch();
+        oldReadObserved();
+        await gate;
+        try { await route.fulfill({ response: reply }); } catch { /* old request can abort on sign-out */ }
+      };
+      const trackedRead = (route) => {
+        const request = handleRead(route);
+        pendingReads.push(request);
+        return request;
+      };
+      try {
+        await authTab.goto(origin + "/profile");
+        await authTab.getByText(testerEmail, { exact: true }).waitFor();
+        await page.route(isFollowRead, trackedRead);
+        await page.getByRole("tab", { name: "Following", exact: true }).click();
+        await page.getByRole("button", { name: "Retry Following", exact: true }).click();
+        await Promise.race([readInProgress, page.waitForTimeout(3000).then(() => assert.fail("no old follow read"))]);
+        await authTab.getByText("Sign Out", { exact: true }).click();
+        await page.getByRole("alert").filter({ hasText: "Couldn’t load followers." }).waitFor();
+        await row.waitFor({ state: "hidden" });
+        holdOld = false;
+        release();
+        await Promise.all(pendingReads);
+        assert.equal(await row.count(), 0, "late reads cannot repopulate the former viewer’s rows");
+        state.failSellerFollowingList = false;
+        await authTab.getByText("Sign In", { exact: true }).click();
+        await signIn(authTab);
+        await row.waitFor();
+        assert.equal(state.signIns, 2);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await authTab.close();
+      }
+      return;
+    }
+
     if (sellerFollowRetryFocusSmoke) {
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
