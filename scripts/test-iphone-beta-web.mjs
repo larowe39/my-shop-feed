@@ -73,6 +73,7 @@ const savedReadRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_READ_RETRY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
+const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
 const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
@@ -154,7 +155,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(followingDiscoverySmoke && guestOnboardingReturnSmoke
+test(followingRecoverySmoke
+  ? "Following can recover its read outage or switch to For You without changing follows"
+  : followingDiscoverySmoke && guestOnboardingReturnSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : sellerPublishSmoke
   ? "Upload preserves draft recovery and never retries or discards without the seller’s choice"
@@ -1871,6 +1874,47 @@ test(followingDiscoverySmoke && guestOnboardingReturnSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (followingRecoverySmoke) {
+      state.followingSeller = true;
+      state.failFollowReads = true;
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      const following = page.getByRole("tab", { name: "Following feed", exact: true });
+      const failed = page.getByRole("alert").filter({ hasText: "Couldn’t load followed sellers" });
+      const card = page.getByTestId(`feed-listing-${productId}`);
+      const other = page.getByTestId(`feed-listing-${otherProductId}`);
+      await card.waitFor();
+      await following.click();
+      await failed.waitFor();
+      assert.equal(await card.count(), 0, "an outage must not show a stale following list");
+      await page.getByRole("button", { name: "Browse For You", exact: true }).click();
+      await card.waitFor();
+      await following.click();
+      await failed.waitFor();
+
+      const catalogReads = state.catalogReads;
+      const earlierFollowReads = state.followReads;
+      state.failFollowReads = false;
+      await page.getByRole("button", { name: "Retry Following", exact: true }).click();
+      await card.waitFor();
+      assert.equal(await other.count(), 0, "Following must not insert a recommendation from another seller");
+      assert.ok(state.followReads > earlierFollowReads);
+      assert.equal(state.catalogReads, catalogReads, "Following retry should refresh follows only");
+      await card.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).click();
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      assert.equal(await following.getAttribute("aria-selected"), "true");
+      await card.waitFor();
+      assert.equal(state.followAttempts, 0);
+      assert.equal(state.unfollowWrites, 0);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (followingDiscoverySmoke) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin);
@@ -1903,6 +1947,15 @@ test(followingDiscoverySmoke && guestOnboardingReturnSmoke
       await forYou.press("ArrowRight");
       await visibleText("Sign in to see Following").waitFor();
       assert.equal(await findSellers.count(), 0);
+      const browseForYou = page.getByRole("button", { name: "Browse For You", exact: true });
+      await browseForYou.scrollIntoViewIfNeeded();
+      const fallbackTarget = await browseForYou.boundingBox();
+      assert.ok(fallbackTarget && fallbackTarget.height >= 44 && fallbackTarget.width >= 44);
+      await browseForYou.focus();
+      await browseForYou.press("Enter");
+      assert.equal(await forYou.getAttribute("aria-selected"), "true");
+      assert.equal(await forYou.evaluate((tab) => document.activeElement === tab), true);
+      await following.click();
       await page.getByRole("button", { name: "Sign in to PENCHANT", exact: true }).click();
       await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("following") === "1");
       await visibleText("After signing in, you’ll return to Following.").waitFor();
@@ -1926,6 +1979,12 @@ test(followingDiscoverySmoke && guestOnboardingReturnSmoke
       await visibleText("You're not following anyone yet").waitFor();
       assert.equal(await following.getAttribute("aria-selected"), "true");
       if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
+      await browseForYou.click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tabpanel", { name: "For You feed", exact: true }).waitFor();
+      await page.reload();
+      assert.equal(await forYou.getAttribute("aria-selected"), "true", "leaving Following clears the old return hint");
+      await following.click();
       await page.getByRole("button", { name: "Explore categories from Following", exact: true }).waitFor();
       await findSellers.click();
       await page.waitForURL(origin + "/search");

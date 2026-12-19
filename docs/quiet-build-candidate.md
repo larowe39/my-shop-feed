@@ -420,7 +420,10 @@ A signed-out visitor who chooses Sign in from Following returns to
 Following after sign-in or required onboarding. It is a fixed Feed
 destination, not an external redirect, and does not follow anyone on the
 buyer’s behalf. The `followingOnboarding` suite also checks a reload
-during onboarding before returning to Following.
+during onboarding before returning to Following. Browse For You is
+available from empty and unavailable Following views, including for guests.
+Choosing it clears the previous Following return hint so a reload stays
+in For You.
 
 A signed-out visitor who opens Recently Viewed can sign in and return to
 that screen instead of hunting through Profile afterward. The return route

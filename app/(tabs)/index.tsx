@@ -259,6 +259,15 @@ export default function FeedScreen() {
     ]
   );
 
+  const renderFollowingFallback = () => (
+    <Pressable style={styles.emptySecondaryAction} accessibilityRole="button" onPress={() => {
+      selectFeedMode("for_you");
+      if (Platform.OS === "web") forYouTab.current?.focus();
+    }}>
+      <Text style={styles.emptySecondaryText}>Browse For You</Text>
+    </Pressable>
+  );
+
   const renderFollowingDiscovery = () => (
     <>
       <Pressable style={styles.emptyActionButton} onPress={() => router.push("/search")}
@@ -269,6 +278,7 @@ export default function FeedScreen() {
         accessibilityRole="button" accessibilityLabel="Explore categories from Following">
         <Text style={styles.emptySecondaryText}>Explore Categories</Text>
       </Pressable>
+      {renderFollowingFallback()}
     </>
   );
 
@@ -292,6 +302,7 @@ export default function FeedScreen() {
             >
               <Text style={styles.emptyActionText}>Sign in</Text>
             </Pressable>
+            {renderFollowingFallback()}
           </View>
         );
       }
@@ -313,6 +324,7 @@ export default function FeedScreen() {
             <Pressable style={styles.emptyActionButton} accessibilityRole="button" onPress={refreshFollows}>
               <Text style={styles.emptyActionText}>Retry Following</Text>
             </Pressable>
+            {renderFollowingFallback()}
           </View>
         );
       }
