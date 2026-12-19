@@ -87,11 +87,12 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
         !heading.closest('[aria-hidden="true"], [inert]')) heading.focus();
   }, [stage]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>(savedCategories);
-  const [selectedProductIds, setSelectedProductIds] = useState<string[]>(() =>
+  const [savedProductIds] = useState<string[]>(() =>
     Array.isArray(initialState?.selected_product_ids)
       ? [...new Set(initialState.selected_product_ids.map(listingSignInReturnId).filter((id): id is string => !!id))]
       : []
   );
+  const [selectedProductIds, setSelectedProductIds] = useState<string[]>(savedProductIds);
   const [submitting, setSubmitting] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
   const finishLock = useRef(false);
@@ -106,9 +107,10 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
       selectOnboardingCandidates({
         products,
         selectedCategoryIds: selectedCategories,
+        retainProductIds: savedProductIds,
         count: ONBOARDING_PRODUCT_CANDIDATE_COUNT,
       }),
-    [products, selectedCategories]
+    [products, savedProductIds, selectedCategories]
   );
 
   const productMinimum = requiredProductMinimum(candidates.length);

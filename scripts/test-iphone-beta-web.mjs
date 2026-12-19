@@ -3465,6 +3465,15 @@ test(followingRecoverySmoke
       await visibleText("2 picked").waitFor();
       assert.equal(state.onboardingCompletions, 0);
 
+      state.fillOnboardingCatalog = true;
+      await page.reload();
+      await page.waitForURL(onboardingUrl);
+      await page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true }).waitFor();
+      await page.getByRole("button", { name: `Deselect ${otherFixtureTitle}`, exact: true }).waitFor();
+      assert.equal(await page.getByRole("button", { name: /^(Select|Deselect) / }).count(), 24);
+      await visibleText("Pick at least 5 — 3 to go").waitFor();
+      assert.equal(state.onboardingCompletions, 0);
+      state.fillOnboardingCatalog = false;
       await page.reload();
       await page.waitForURL(onboardingUrl);
       await page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true }).waitFor();

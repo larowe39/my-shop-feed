@@ -264,6 +264,12 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           products[1].price = "12.50";
           products[1].category = "Home";
         }
+        if (state.fillOnboardingCatalog) {
+          for (let n = 0; n < 26; n++) {
+            products.push({ ...products[0], id: "00000000-0000-4000-8000-" + String(1000 + n).padStart(12, "0"),
+              title: "New Setup Fixture " + n, category: "hoodies", created_at: "2026-02-01T00:00:00.000Z" });
+          }
+        }
         if (state.singleListingOnboarding) products.splice(1);
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter

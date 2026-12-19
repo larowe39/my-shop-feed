@@ -244,6 +244,7 @@ function compareCandidates(
 export function selectOnboardingCandidates<T extends OnboardingCandidateProduct>(args: {
   products: readonly T[];
   selectedCategoryIds: readonly string[];
+  retainProductIds?: readonly string[];
   count?: number;
 }): T[] {
   const count = args.count ?? ONBOARDING_PRODUCT_CANDIDATE_COUNT;
@@ -312,6 +313,21 @@ export function selectOnboardingCandidates<T extends OnboardingCandidateProduct>
     }
   }
 
+  // A reopened setup may have saved choices that no longer rank in the
+  // current pick window. Preserve eligible choices without widening visibility
+  // or moving the rest of the ranked choices on every tap.
+  const retained = new Set((args.retainProductIds ?? []).filter(isUuid).map((id) => id.trim().toLowerCase()));
+  if (retained.size) {
+    const key = (product: T) => product.id.trim().toLowerCase();
+    const alreadyPicked = new Set(picked.map(key));
+    const missing = eligible.filter((product) => retained.has(key(product)) && !alreadyPicked.has(key(product)))
+      .sort(compareCandidates);
+    if (missing.length > 0) {
+      const slots = picked.flatMap((product, index) => retained.has(key(product)) ? [] : [index])
+        .slice(-missing.length);
+      slots.forEach((slot, index) => { picked[slot] = missing[index]; });
+    }
+  }
   return picked;
 }
 

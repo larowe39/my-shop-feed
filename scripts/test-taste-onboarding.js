@@ -380,6 +380,23 @@ async function main() {
     assert.strictEqual(picked[0].id, UUID(1), "match first, then stable fill");
   }
 
+  // Resuming keeps eligible saved selections without overwriting fresh slots
+  // with hidden or imageless products.
+  {
+    const saved = product(500, { category: "sneakers", created_at: "2026-01-01" });
+    const hidden = product(501, { moderation: { is_hidden: true } });
+    const imageless = product(502, { image_url: null });
+    const fresh = [1, 2, 3, 4].map((id) => product(id, { category: "hoodies" }));
+    const args = { products: [saved, hidden, imageless, ...fresh], selectedCategoryIds: ["fashion"], count: 3 };
+    const baseline = selectOnboardingCandidates(args);
+    assert.ok(!baseline.some((item) => item.id === saved.id));
+    const retained = selectOnboardingCandidates({
+      ...args, retainProductIds: [saved.id, hidden.id, imageless.id, UUID(999)],
+    });
+    assert.deepStrictEqual(retained, [...baseline.slice(0, 2), saved]);
+    assert.deepStrictEqual(selectOnboardingCandidates({ ...args, count: 0, retainProductIds: [saved.id] }), []);
+  }
+
   // 20. Fake/demo/non-UUID products are never candidates.
   {
     const products = [

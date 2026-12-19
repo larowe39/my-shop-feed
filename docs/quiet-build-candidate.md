@@ -835,7 +835,9 @@ Continue saves only one onboarding step at a time. If a draft save is
 unavailable, the selected interests and products stay on the screen and
 a warning explains that they might not survive leaving. A later
 successful draft save clears that warning. Finishing setup still uses
-the same explicit completion action.
+the same explicit completion action. Reopening setup keeps eligible
+saved product picks even when newer items would otherwise fill the grid.
+Hidden, unavailable, or imageless products are still excluded.
 
 The current step number stays visible. In the browser, moving forward or
 back focuses the new step heading, and selection counts and toggle state
