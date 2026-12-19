@@ -522,3 +522,7 @@ before; logs never include the API message, session, or account details.
 The sparse onboarding smoke check uses one available fixture listing. A
 required buyer can finish with that one selection, return to the same
 listing, and explicitly Save without sign-in performing any write.
+
+Listing details identify the store host before Open Link, without displaying
+URL paths or query parameters. Invalid store links remain disabled and
+do not display a destination.

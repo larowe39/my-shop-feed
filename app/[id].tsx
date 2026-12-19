@@ -118,6 +118,7 @@ export default function ProductDetailsScreen() {
   }
 
   const storeLink = resolveStoreLink(product.url);
+  const destinationHost = storeLink?.host;
   const priceLabel = displayListingPrice(product.price);
   const liked = likedIds.includes(product.id);
   const saved = savedIds.includes(product.id);
@@ -215,6 +216,7 @@ export default function ProductDetailsScreen() {
               style={[styles.btn, !storeLink && styles.btnDisabled]}
               disabled={!storeLink}
               accessibilityRole="button"
+              accessibilityHint={destinationHost ? `Opens ${destinationHost} outside PENCHANT` : undefined}
               onPress={async () => {
                 if (!storeLink) return;
                 setFailedStoreUrl(null);
@@ -277,6 +279,7 @@ export default function ProductDetailsScreen() {
               </Text>
             </Pressable>
           </View>
+          {destinationHost && <Text style={styles.storeDestination}>Store site: {destinationHost}</Text>}
           {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
               {mutationMessage.message}
@@ -360,6 +363,7 @@ const styles = StyleSheet.create({
   },
   catalogBadgeText: { color: "#166534", fontSize: 12, fontWeight: "700" },
   price: { marginTop: 10, fontSize: 18, fontWeight: "800", color: "#111" },
+  storeDestination: { color: "#525252", fontSize: 13, marginTop: 7, lineHeight: 19 },
   reactionError: { marginTop: 10, color: "#b00020", fontSize: 13 },
   editBtn: {
     marginTop: 14,

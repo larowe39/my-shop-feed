@@ -1197,8 +1197,16 @@ test(savedActionsSmoke
       await page.goto(origin);
       const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).locator("..");
       await tryAgain(card.getByRole("button", { name: "Open product website", exact: true }));
-      await page.goto(origin + "/" + productId);
+      const listingUrl = origin + "/" + productId;
+      await page.goto(listingUrl);
+      await visibleText(`Store site: ${new URL(origin).host}`).waitFor();
       await tryAgain(page.getByRole("button", { name: "Open Link", exact: true }));
+      state.firstListingUrl = "mailto:fixture@example.invalid";
+      await page.reload();
+      const disabled = page.getByRole("button", { name: "No Link", exact: true });
+      await disabled.waitFor();
+      assert.equal(await disabled.isDisabled(), true);
+      assert.equal(await page.getByText(/^Store site:/).count(), 0);
       assert.deepEqual(failures, []);
       return;
     }
