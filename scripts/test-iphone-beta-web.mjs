@@ -503,6 +503,10 @@ test(discoveryRankingSmoke
       await expectFirst(fixtureTitle);
       await openSearch();
       await expectFirst(fixtureTitle);
+      await page.getByRole("heading", { name: "SEARCH & DISCOVER", exact: true, level: 1 }).waitFor();
+      for (const label of ["EXPLORE", "BRANDS TO KNOW", "SELLERS TO FOLLOW", "CATEGORIES"]) {
+        await page.getByRole("heading", { name: label, exact: true, level: 2 }).waitFor();
+      }
 
       await signInFromProfile();
       await openFeed();
@@ -2173,6 +2177,8 @@ test(discoveryRankingSmoke
       });
       await search.fill("Fixture");
       await visibleText(sellerName).waitFor();
+      await page.getByRole("heading", { name: "SELLERS", exact: true, level: 2 }).waitFor();
+      assert.equal(await page.getByRole("heading", { name: "EXPLORE", exact: true }).count(), 0);
       await page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." }).waitFor();
       const sellerReads = state.sellerSearchReads;
       assert.ok(sellerReads >= 1);

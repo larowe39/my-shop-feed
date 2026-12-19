@@ -42,6 +42,12 @@ const RESULT_FILTERS = [
   { id: "categories", label: "Categories" },
 ] as const;
 
+// React Native exposes a header; React Native Web also receives the hierarchy.
+const searchHeading = (level: 1 | 2) => ({
+  accessibilityRole: "header" as const,
+  ...(Platform.OS === "web" ? { "aria-level": level } : {}),
+});
+
 type ResultFilter = typeof RESULT_FILTERS[number]["id"];
 type SearchRetryKind = "products" | "sellers";
 type SearchPressEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>>[0];
@@ -399,7 +405,7 @@ function SearchContent() {
     <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={styles.eyebrow}>PENCHANT</Text>
-        <Text style={styles.title}>SEARCH & DISCOVER</Text>
+        <Text {...searchHeading(1)} style={styles.title}>SEARCH & DISCOVER</Text>
         <View style={styles.searchBox}>
           <Ionicons name="search-outline" size={20} color="#777" accessible={false} />
           <TextInput
@@ -443,7 +449,7 @@ function SearchContent() {
             {!!recentSearches.length && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Text style={styles.historyLabel}>RECENT SEARCHES</Text>
+                  <Text {...searchHeading(2)} style={styles.historyLabel}>RECENT SEARCHES</Text>
                   <Pressable accessibilityRole="button" accessibilityLabel="Clear all recent searches" style={styles.clearAll}
                     onPress={async () => { setRecentSearches(await recentSearchesStore.clear(viewerId)); }}>
                     <Text style={styles.clearText}>Clear All</Text>
@@ -464,8 +470,8 @@ function SearchContent() {
                 ))}
               </View>
             )}
-            {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
-            {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
+            {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
+            {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
             {suggestionConfirmation && followingIds.includes(suggestionConfirmation.sellerId) &&
               <View nativeID={suggestionConfirmationId} accessibilityLiveRegion="polite"
                 role={Platform.OS === "web" ? "status" : undefined} tabIndex={Platform.OS === "web" ? -1 : undefined}>
@@ -473,11 +479,11 @@ function SearchContent() {
               </View>}
             {!catalogPending && (suggestedSellers.length > 0 || (sellerSuggestionsPending && products.some((product) => product.user_id))) &&
               <View style={styles.section}>
-                <Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>
+                <Text {...searchHeading(2)} style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>
                 <FollowStatusNotice />
                 {suggestedSellers.map((seller) => renderSeller(seller, true))}
               </View>}
-            <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
+            <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
           </>
         ) : (
           <>
@@ -493,9 +499,9 @@ function SearchContent() {
                 );
               })}
             </View>
-            {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
-            {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
-            {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text><FollowStatusNotice />{visibleSellers.map((seller) => renderSeller(seller))}</View>}
+            {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
+            {shows("brands") && !!brandResults.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
+            {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>SELLERS</Text><FollowStatusNotice />{visibleSellers.map((seller) => renderSeller(seller))}</View>}
             {shows("sellers") && (sellerUnavailable || retryingSellers) && (
               <View style={styles.catalogNotice}>
                 {retryingSellers
@@ -511,7 +517,7 @@ function SearchContent() {
             )}
             {waitingForResults && <ActivityIndicator color="#111" style={styles.loader} />}
             {shows("products") && !!productResults.length && <View style={styles.section}>
-              <Text style={styles.sectionLabel}>PRODUCTS</Text>
+              <Text {...searchHeading(2)} style={styles.sectionLabel}>PRODUCTS</Text>
               {canSortProducts && (
                 <ListingPriceSort label="Sort product results" defaultLabel="Relevance" order={productOrder} onChange={setProductOrder} />
               )}
