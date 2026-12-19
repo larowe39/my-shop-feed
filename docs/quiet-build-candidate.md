@@ -179,3 +179,13 @@ Changes. An upload failure keeps the photo and text edits. If the upload
 succeeds but saving the profile fails, retry uses the already uploaded photo.
 The browser uses one generated PNG fixture; the iPhone photo picker still
 needs a physical device check.
+
+## Unconfirmed listing publishes
+
+An explicit write rejection still permits retry. A transport interruption
+after submitting the insert is different: Publish pauses for that draft and
+links the seller to their own listings to check first. The local draft
+remains available to discard or explicitly unlock for another attempt.
+This is a duplicate-prevention prompt, not proof the server saved or did
+not save the listing. The isolated seller fixture verifies no second insert
+occurs through repeat taps, viewing listings, or unlocking alone.

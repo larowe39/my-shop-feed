@@ -48,7 +48,10 @@ export default function UploadScreen() {
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const imageUri = photo?.uri ?? null;
   const submitLock = useRef(false);
+  const uncertainOwnerRef = useRef<string | null>(null);
   const ownerId = session?.user.id;
+  const [uncertainOwner, setUncertainOwner] = useState<string | null>(null);
+  const needsPublishReview = Boolean(ownerId && uncertainOwner === ownerId);
   const currentOwnerId = useRef(ownerId);
   useLayoutEffect(() => {
     currentOwnerId.current = ownerId;
@@ -158,8 +161,21 @@ export default function UploadScreen() {
     return stored.locator;
   };
 
+  const resetListingDraft = () => {
+    uploadedPhoto.current = null;
+    setPhoto(null);
+    setTitle("");
+    setBrand("PENCHANT");
+    setSelectedCategory("fashion");
+    setCustomCategory("");
+    setPrice("");
+    setUrl("");
+    setCatalogConfirmation(null);
+    setFormErrors({});
+  };
+
   const onSubmit = async () => {
-    if (submitLock.current) return;
+    if (submitLock.current || (ownerId && uncertainOwnerRef.current === ownerId)) return;
     if (!session) {
       Alert.alert(
         "Authentication Required",
@@ -342,16 +358,7 @@ export default function UploadScreen() {
       step = "saved";
 
       const associationMissing = Boolean(catalogProductId && product.catalog_product_id !== catalogProductId);
-      uploadedPhoto.current = null;
-      setPhoto(null);
-      setTitle("");
-      setBrand("PENCHANT");
-      setSelectedCategory("fashion");
-      setCustomCategory("");
-      setPrice("");
-      setUrl("");
-      setCatalogConfirmation(null);
-      setFormErrors({});
+      resetListingDraft();
       setSubmitSuccess(associationMissing ? "Listing saved without the catalog match." : "Listing saved.");
 
       // A confirmed insert is success even if later services fail.
@@ -372,6 +379,9 @@ export default function UploadScreen() {
       if (step === "saved") {
         setSubmitSuccess("Listing saved.");
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
+        if (currentOwnerId.current !== session.user.id) return;
+        uncertainOwnerRef.current = session.user.id;
+        setUncertainOwner(session.user.id);
         setSubmitError("Couldn’t confirm whether your listing was saved. Check your seller profile before publishing again.");
       } else if (step === "insert") {
         setSubmitError("The listing wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
@@ -758,6 +768,33 @@ export default function UploadScreen() {
           {submitError ? (
             <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
           ) : null}
+          {needsPublishReview && ownerId && (
+            <View style={styles.reviewBox}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => {
+                router.push(`/seller/${encodeURIComponent(ownerId)}`);
+              }}>
+                <Text style={styles.reviewLink}>Check my listings</Text>
+              </TouchableOpacity>
+              <Text style={styles.reviewHint}>
+                If the listing is there, don’t publish it again. If it’s missing, the first attempt still might go through.
+              </Text>
+              <TouchableOpacity accessibilityRole="button" onPress={() => {
+                uncertainOwnerRef.current = null;
+                setUncertainOwner(null);
+                setSubmitError(null);
+              }}>
+                <Text style={styles.reviewLink}>Allow another publish attempt</Text>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={() => {
+                uncertainOwnerRef.current = null;
+                setUncertainOwner(null);
+                setSubmitError(null);
+                resetListingDraft();
+              }}>
+                <Text style={styles.reviewLink}>Discard this local draft</Text>
+              </TouchableOpacity>
+            </View>
+          )}
           {submitSuccess ? (
             <View style={styles.publishSuccess}>
               <Text accessibilityLiveRegion="polite" style={styles.publishSuccessText}>{submitSuccess}</Text>
@@ -777,12 +814,13 @@ export default function UploadScreen() {
             )}
             <TouchableOpacity
               accessibilityRole="button"
-              accessibilityState={{ busy: submitting, disabled: submitting || !session }}
+              accessibilityLabel="Publish to Feed"
+              accessibilityState={{ busy: submitting, disabled: submitting || !session || needsPublishReview }}
               onPress={onSubmit}
-              disabled={submitting || !session}
+              disabled={submitting || !session || needsPublishReview}
               style={[
                 styles.submitButton,
-                (!session || submitting) && styles.submitButtonDisabled,
+                (!session || submitting || needsPublishReview) && styles.submitButtonDisabled,
               ]}
               activeOpacity={0.85}
             >
@@ -814,6 +852,9 @@ export default function UploadScreen() {
 }
 
 const styles = StyleSheet.create({
+  reviewBox: { borderRadius: 8, padding: 12, gap: 10, backgroundColor: "#f7f7f7" },
+  reviewLink: { color: "#0b4ea2", fontWeight: "700", paddingVertical: 6 },
+  reviewHint: { color: "#4b5563", lineHeight: 20 },
   publishError: { color: "#b00020", marginVertical: 8, lineHeight: 21 },
   publishSuccess: { backgroundColor: "#eaf7ee", borderRadius: 8, padding: 12, gap: 6, marginVertical: 8 },
   publishSuccessText: { color: "#07552a", fontWeight: "600" },

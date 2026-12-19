@@ -13,6 +13,8 @@ export async function exerciseSellerListing({ page, origin }) {
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
   const stored = new Set();
   let rejectedFile;
+  let simulateUnconfirmed = false;
+  let unconfirmedFile;
   const successfulInserts = new Set();
   let releaseUpload;
   const holdFirstUpload = new Promise((resolve) => { releaseUpload = resolve; });
@@ -53,6 +55,10 @@ export async function exerciseSellerListing({ page, origin }) {
       catalog_product_id: null, catalog_variant_id: null,
     });
     counts.inserts++;
+    if (simulateUnconfirmed) {
+      unconfirmedFile = file;
+      return browserJson(r, 503, { code: "fixture_unconfirmed", message: "Fixture response unavailable" });
+    }
     if (counts.inserts === 1) {
       rejectedFile = file;
       return browserJson(r, 403, { code: "42501", message: "Fixture listing rejected" });
@@ -153,6 +159,38 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.equal(await brandInput.inputValue(), "PENCHANT");
     await visibleText("Select a Product Photo").waitFor();
     assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
+
+    // A transport error could mean a committed write. Neither an impatient
+    // tap nor looking at the seller page may automatically submit this draft.
+    simulateUnconfirmed = true;
+    await titleInput.fill("  " + title + "  ");
+    await brandInput.fill("  " + brand + "  ");
+    await priceInput.fill("29.50");
+    await storeLink.fill("fixture-store.example.invalid/item");
+    const [nextChooser] = await Promise.all([
+      page.waitForEvent("filechooser"), visibleText("Photo Library").click(),
+    ]);
+    await nextChooser.setFiles({ name: "listing.png", mimeType: "image/png", buffer: png });
+    await visibleText("Photo Ready").waitFor();
+    const [unknownWrite] = await Promise.all([productPost(), publish.click()]);
+    assert.equal(unknownWrite.status(), 503);
+    await visibleText("Couldn’t confirm whether your listing was saved. Check your seller profile before publishing again.").waitFor();
+    assert.ok(stored.has(unconfirmedFile));
+    await assertDraft();
+
+    const publishControl = page.getByRole("button", { name: "Publish to Feed", exact: true });
+    assert.equal(await publishControl.isDisabled(), true);
+    await publishControl.evaluate((button) => button.click());
+    await page.getByRole("button", { name: "Check my listings", exact: true }).click();
+    await page.waitForURL(`${origin}/seller/${sellerId}`);
+    await page.getByRole("button", { name: "Back from seller", exact: true }).click();
+    await page.waitForURL(`${origin}/upload`);
+    assert.equal(await publishControl.isDisabled(), true);
+    await assertDraft();
+    assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
+    await page.getByRole("button", { name: "Allow another publish attempt", exact: true }).click();
+    assert.equal(await publishControl.isDisabled(), false);
+    assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
   } finally {
     releaseUpload();
     for (const [match, handler] of routes) await page.unroute(match, handler);
