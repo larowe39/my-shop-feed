@@ -57,6 +57,7 @@ const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
+const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
@@ -175,6 +176,8 @@ test(savedActionsSmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
   : emptyFeedSmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
+  : moderatedPhotoSmoke
+  ? "sensitive photo bytes are requested only after the viewer chooses to reveal them"
   : catalogRaceSmoke
   ? "a delayed catalog error cannot replace a newer successful Feed reload"
   : feedRecoverySmoke
@@ -888,6 +891,31 @@ test(savedActionsSmoke
       await page.goto(origin);
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
       assert.equal(await empty.count(), 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (moderatedPhotoSmoke) {
+      state.moderationPhotoVersion = 1;
+      await page.goto(origin);
+      const reveal = page.getByRole("button", { name: "View anyway", exact: true });
+      await reveal.waitFor();
+      await visibleText("Sensitive content").waitFor();
+      assert.deepEqual(state.moderationPhotoReads, []);
+      const photo1 = page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-moderation-1.png");
+      await reveal.click();
+      assert.equal((await photo1).status(), 200);
+      assert.equal(page.url(), origin + "/", "revealing a Feed photo should not open the listing");
+      assert.deepEqual(state.moderationPhotoReads, ["/fixture-moderation-1.png"]);
+
+      state.moderationPhotoVersion = 2;
+      await page.goto(origin + "/" + productId);
+      await reveal.waitFor();
+      assert.deepEqual(state.moderationPhotoReads, ["/fixture-moderation-1.png"]);
+      const photo2 = page.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-moderation-2.png");
+      await reveal.click();
+      assert.equal((await photo2).status(), 200);
+      assert.deepEqual(state.moderationPhotoReads, ["/fixture-moderation-1.png", "/fixture-moderation-2.png"]);
       assert.deepEqual(failures, []);
       return;
     }

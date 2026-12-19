@@ -269,3 +269,14 @@ from a previous session cannot decide what screen to show.
 ```sh
 PENCHANT_SMOKE_ONBOARDING_STATE_RETRY=1 npm run beta:smoke:web
 ```
+
+## Moderated photo covers
+
+A sensitive photo is not fetched or rendered behind its cover. View
+anyway explicitly reveals that photo, without opening the listing from
+the Feed. A different photo requires its own reveal. Hidden photos remain
+unavailable, even if the image component is handed one.
+
+```sh
+PENCHANT_SMOKE_MODERATED_PHOTO=1 npm run beta:smoke:web
+```
