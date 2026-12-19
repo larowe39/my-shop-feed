@@ -198,6 +198,13 @@ without changing the search text, product filter, or price sort. Browse
 positions are not changed by the focus restore. The isolated
 `searchPriceOrder` fixture verifies the keyboard round trip.
 
+## Category and Brand keyboard return from a result
+
+Back from a listing returns keyboard focus to the original Category or
+Brand product card. The selected brand filter, in-brand search and price
+sort stay in place. Run `node scripts/pilot-regressions.mjs --suite
+browsePriceOrder` to exercise both routes and existing outage recovery.
+
 ## Profile, Saved and history smoke checks
 
 `node scripts/pilot-regressions.mjs --group profileLibrary` checks Profile

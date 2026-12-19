@@ -7,6 +7,8 @@ import { BrowseCatalogStatus } from "../../components/BrowseCatalogStatus";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
+import { useAuth } from "../../hooks/AuthContext";
+import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
@@ -24,10 +26,12 @@ export default function BrandProductsScreen() {
 
 function BrandProductsContent({ brandName }: { brandName: string }) {
   const router = useRouter();
+  const { user } = useAuth();
   const { products, loading, error, refresh } = useProducts();
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
   const [search, setSearch] = useState("");
   const query = normalizeSearchQuery(search);
+  const rememberListingFocus = useListingReturnFocus(JSON.stringify([user?.id, brandName, query, listingOrder]));
   const brandProducts = useMemo(() =>
     products.filter((product) => product.brand.trim().toLowerCase() === brandName.toLowerCase()),
   [products, brandName]);
@@ -72,7 +76,7 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
             </View>
           )}
           {loading || error ? <BrowseCatalogStatus loading={loading} onRetry={() => void refresh()} /> : (
-            <ProductGrid products={orderedProducts} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No products from this brand"}
+            <ProductGrid products={orderedProducts} onOpenFocus={rememberListingFocus} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No products from this brand"}
               emptyDescription={query && brandProducts.length ? "Try a different product name." : "Explore another brand or browse the full catalog."}
               emptyActionLabel={query && brandProducts.length ? "Clear brand search" : undefined}
               onEmptyAction={() => setSearch("")} />

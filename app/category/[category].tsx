@@ -19,6 +19,8 @@ import {
   getCategoryInfo,
   matchProductCategory,
 } from "../../constants/categories";
+import { useAuth } from "../../hooks/AuthContext";
+import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
@@ -29,10 +31,14 @@ export default function CategoryProductsScreen() {
   const categoryParam = params.category ?? "all";
   const initialBrand = params.brand ?? "";
 
+  const { user } = useAuth();
   const { products, loading, error, refresh } = useProducts();
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
+  const rememberListingFocus = useListingReturnFocus(JSON.stringify([
+    user?.id, categoryParam, selectedBrand, searchQuery, listingOrder,
+  ]));
 
   const categoryInfo = useMemo(
     () => getCategoryInfo(categoryParam),
@@ -192,6 +198,7 @@ export default function CategoryProductsScreen() {
           ) : (
             <ProductGrid
               products={orderedProducts}
+              onOpenFocus={rememberListingFocus}
               onPressProduct={(product: Product) => {
                 trackEvent({
                   eventType: "product_open",
