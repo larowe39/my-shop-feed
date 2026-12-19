@@ -44,6 +44,8 @@ export type TasteOnboardingStateRow = {
   completed_at: string | null;
 };
 
+type ProgressResult = "saved" | "unavailable" | "cancelled";
+
 type CompleteResult = { ok: true } | { ok: false; error: string };
 
 type TasteOnboardingContextType = {
@@ -53,7 +55,7 @@ type TasteOnboardingContextType = {
   // Re-read profile + onboarding state (e.g. after completion).
   refresh: () => Promise<void>;
   // Persist in-progress selections to the state row (no taste events).
-  saveProgress: (categories: string[], productIds: string[]) => Promise<void>;
+  saveProgress: (categories: string[], productIds: string[]) => Promise<ProgressResult>;
   // Atomically validate + persist completion via the RPC (state + events).
   completeOnboarding: (args: {
     categories: string[];
@@ -166,22 +168,27 @@ export function TasteOnboardingProvider({ children }: { children: React.ReactNod
   );
 
   const saveProgress = useCallback(
-    async (categories: string[], productIds: string[]) => {
-      if (!viewerId || viewerRef.current !== viewerId) return;
-      if (status !== "required") return; // never demote a completed row
-      const { error } = await supabase.from("user_taste_onboarding").upsert(
-        {
-          user_id: viewerId,
-          version: ONBOARDING_VERSION,
-          status: "in_progress",
-          selected_categories: categories,
-          selected_product_ids: productIds,
-        },
-        { onConflict: "user_id" }
-      );
-      if (error && __DEV__) {
-        console.log("[onboarding] failed to save progress", error);
+    async (categories: string[], productIds: string[]): Promise<ProgressResult> => {
+      if (!viewerId || viewerRef.current !== viewerId || status !== "required") return "cancelled";
+      const epoch = epochRef.current;
+      let failed = false;
+      try {
+        const { error } = await supabase.from("user_taste_onboarding").upsert(
+          {
+            user_id: viewerId,
+            version: ONBOARDING_VERSION,
+            status: "in_progress",
+            selected_categories: categories,
+            selected_product_ids: productIds,
+          },
+          { onConflict: "user_id" }
+        );
+        failed = !!error;
+      } catch {
+        failed = true;
       }
+      if (viewerRef.current !== viewerId || epochRef.current !== epoch) return "cancelled";
+      return failed ? "unavailable" : "saved";
     },
     [viewerId, status]
   );

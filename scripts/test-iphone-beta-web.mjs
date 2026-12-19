@@ -3472,7 +3472,12 @@ test(followingRecoverySmoke
       await page.waitForURL(origin + "/onboarding");
       await visibleText("What are you into?").waitFor();
       for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+      state.failNextOnboardingProgress = true;
       await next("Continue to product picks").click();
+      const draftWarning = page.getByRole("alert").filter({ hasText: "this step couldn’t be saved" });
+      await draftWarning.waitFor();
+      assert.equal(state.onboardingProgressFailures, 1);
+      assert.equal(state.onboardingProgress, null);
       await visibleText("Couldn’t load product picks.").waitFor();
       assert.equal(await next("Continue to summary").isDisabled(), true);
       assert.equal(state.onboardingCompletions, 0);
@@ -3483,6 +3488,10 @@ test(followingRecoverySmoke
       await next(`Select ${otherFixtureTitle}`).click();
       await visibleText("2 picked").waitFor();
       await next("Continue to summary").click();
+      await visibleText("2 products").waitFor();
+      await draftWarning.waitFor({ state: "hidden" });
+      assert.equal(state.onboardingProgress.selected_categories.length, 3);
+      assert.deepEqual(new Set(state.onboardingProgress.selected_product_ids), new Set([productId, otherProductId]));
       state.failOnboardingCompletion = true;
       await next("Enter PENCHANT").evaluate((button) => { button.click(); button.click(); });
       await visibleText("Couldn’t finish setup. Your picks are still here. Try again.").waitFor();

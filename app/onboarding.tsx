@@ -143,7 +143,11 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
     setAdvancing(true);
     setProgressError(null);
     try {
-      await saveProgress(selectedCategories, next === 1 ? selectedProductIds : eligibleIds);
+      const result = await saveProgress(selectedCategories, next === 1 ? selectedProductIds : eligibleIds);
+      if (result === "cancelled") return;
+      if (result === "unavailable") {
+        setProgressError("Your picks are still here, but this step couldn’t be saved. Leaving before setup is finished may lose these changes.");
+      }
       setFinishError(null);
       setStage(next);
     } catch {
@@ -206,7 +210,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
 
         {signOutError && <Text accessibilityRole="alert" style={styles.recoveryError}>Couldn’t sign out. You’re still signed in. Try again.</Text>}
         <Text style={styles.headline}>{STAGE_HEADLINES[stage]}</Text>
-        {progressError && stage < 2 && <Text accessibilityRole="alert" style={styles.recoveryError}>{progressError}</Text>}
+        {progressError && <Text accessibilityRole="alert" style={styles.recoveryError}>{progressError}</Text>}
 
         {stage === 0 && (
           <>
@@ -339,7 +343,6 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
               <Pressable
                 onPress={() => {
                   if (advanceLock.current) return;
-                  setProgressError(null);
                   setStage(0);
                 }}
                 disabled={advancing}

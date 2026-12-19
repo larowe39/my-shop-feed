@@ -71,7 +71,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   if (savedActions) Object.assign(state, { savedActionIds: [productId, otherProductId], savedDeleteAttempts: 0, savedDeletes: 0, restores: 0 });
   if (guestOnboarding) Object.assign(state, {
     onboardingProgress: null, onboardingCompletions: 0, onboardingCompletionAttempts: 0,
-    failOnboardingCompletion: false, failEligibilityRead: false, failSetupStateRead: false,
+    onboardingProgressFailures: 0, failNextOnboardingProgress: false, failOnboardingCompletion: false, failEligibilityRead: false, failSetupStateRead: false,
   });
   if (sellerAccent) Object.assign(state, { accentReads: [], failAccentRead: false });
   const issued = new Set();
@@ -551,6 +551,12 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         const row = await readJson(request);
         assert.equal(row.user_id, userId);
         assert.equal(row.status, "in_progress");
+        if (state.failNextOnboardingProgress) {
+          state.failNextOnboardingProgress = false;
+          state.onboardingProgressFailures++;
+          sendJson(response, 503, { message: "Synthetic draft save failure" });
+          return true;
+        }
         state.onboardingProgress = row;
         response.writeHead(201).end();
         return true;
