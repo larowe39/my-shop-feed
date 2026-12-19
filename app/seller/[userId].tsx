@@ -14,6 +14,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -68,6 +69,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const loadController = useRef<AbortController | null>(null);
   const countsController = useRef<AbortController | null>(null);
   const followTap = useRef(false);
+  const listingSearch = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const listingHeading = useRef<React.ComponentRef<typeof Text>>(null);
   const listingScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollY = useRef(0);
   const restoreListingScroll = useRef(false);
@@ -289,6 +292,17 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     } finally {
       followTap.current = false;
     }
+  };
+
+  const clearListingFilter = () => {
+    if (Platform.OS === "web") {
+      if (listingSearch.current) listingSearch.current.focus();
+      else {
+        const heading: unknown = listingHeading.current;
+        if (heading instanceof HTMLElement) heading.focus();
+      }
+    }
+    setListingFilter("");
   };
 
   const avatarUri = avatarImageUrl(profile?.avatar_url);
@@ -513,7 +527,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         {/* Products Section Header */}
         {showListings && <>
         <View style={styles.productsHeader}>
-          <Text accessibilityRole="header" style={styles.productsTitle}>{isOwnProfile ? "Your listings" : "Products"}</Text>
+          <Text ref={listingHeading} {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
+            accessibilityRole="header" style={styles.productsTitle}>{isOwnProfile ? "Your listings" : "Products"}</Text>
           <Text accessibilityLiveRegion="polite" style={styles.productsCount}>
             {listingQuery ? `${filteredProducts.length} of ${visibleProducts.length}` : visibleProducts.length}
           </Text>
@@ -521,6 +536,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
 
         {visibleProducts.length > 0 && (
           <CategorySearchBar
+            inputRef={listingSearch}
             value={listingFilter}
             onChangeText={setListingFilter}
             placeholder="Search this seller’s listings"
@@ -566,7 +582,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           emptyDescription={listingQuery ? "Try a different title, brand, or category."
             : isOwnProfile ? "Your published listings will appear here." : "This seller hasn’t uploaded any products yet."}
           emptyActionLabel={listingQuery ? "Clear listing filter" : undefined}
-          onEmptyAction={listingQuery ? () => setListingFilter("") : undefined}
+          onEmptyAction={listingQuery ? clearListingFilter : undefined}
         />
         </>}
       </ScrollView>}

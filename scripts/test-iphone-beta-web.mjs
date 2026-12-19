@@ -1680,6 +1680,13 @@ test(discoveryRankingSmoke
       assert.equal(await recent.getAttribute("aria-pressed"), "false");
       assert.deepEqual(await titles(), ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`, "Open Fixture Unknown Price"]);
       const filter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
+      await filter.fill("no matching product");
+      await visibleText("No listings match").waitFor();
+      await page.getByRole("button", { name: "Clear listing filter", exact: true }).press("Enter");
+      await listings.nth(2).waitFor();
+      assert.equal(await filter.inputValue(), "");
+      assert.equal(await filter.evaluate((node) => node === document.activeElement), true);
+      assert.equal(await low.getAttribute("aria-pressed"), "true", "clearing does not reset price sort");
       await filter.fill("pack");
       await listings.nth(2).waitFor({ state: "hidden" });
       const lowToHigh = ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`];
