@@ -36,7 +36,7 @@ import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 export default function ProductDetailsScreen() {
   const router = useRouter();
   const storeDestinationId = React.useId();
-  const relatedFocusPrefix = React.useId();
+  const detailFocusPrefix = React.useId();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const { status: blocksStatus } = useSellerBlocks();
@@ -71,7 +71,9 @@ export default function ProductDetailsScreen() {
 
   const categoryLabel = product?.category?.trim();
   const department = useMemo(() => resolveListingDepartment(categoryLabel), [categoryLabel]);
-  const departmentFocusId = `${relatedFocusPrefix}-department`;
+  const departmentFocusId = `${detailFocusPrefix}-department`;
+  const brandFocusId = `${detailFocusPrefix}-brand`;
+  const sellerFocusId = `${detailFocusPrefix}-seller`;
   const suggestions = useMemo(() => product && (blocksStatus === "ready" || blocksStatus === "signed_out")
     ? relatedListings(product, products) : [], [product, products, blocksStatus]);
 
@@ -218,18 +220,22 @@ export default function ProductDetailsScreen() {
 
         <View style={styles.content}>
           {!!brandName && (
-            <Pressable accessibilityRole="button" accessibilityLabel={`Browse brand: ${brandName}`}
-              style={styles.brandLink} onPress={() => router.push(`/brand/${encodeURIComponent(brandName)}`)}>
+            <Pressable nativeID={brandFocusId} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brandName}`}
+              style={styles.brandLink} onPress={(event) => {
+                rememberDetailFocus(event.target, brandFocusId);
+                router.push(`/brand/${encodeURIComponent(brandName)}`);
+              }}>
               <Text style={styles.brand}>{brandName}</Text>
               <Text accessible={false} style={styles.brandChevron}>›</Text>
             </Pressable>
           )}
           {!!product.user_id && (
-            <Pressable
-              style={styles.backBtn}
-              accessibilityRole="button"
-              onPress={() => router.push(`/seller/${encodeURIComponent(String(product.user_id))}`)}
-            >
+            <Pressable nativeID={sellerFocusId} style={styles.backBtn} accessibilityRole="button"
+              onPress={(event) => {
+                rememberDetailFocus(event.target, sellerFocusId);
+                router.push(`/seller/${encodeURIComponent(String(product.user_id))}`);
+              }}>
+
               <Text style={styles.backText}>View seller profile</Text>
             </Pressable>
           )}
@@ -378,7 +384,7 @@ export default function ProductDetailsScreen() {
             <View style={styles.related}>
               <Text accessibilityRole="header" style={styles.relatedHeading}>You might also like</Text>
               {suggestions.map((item) => {
-                const targetId = `${relatedFocusPrefix}-related-${item.id}`;
+                const targetId = `${detailFocusPrefix}-related-${item.id}`;
                 return <RelatedListingLink key={item.id} item={item} targetId={targetId}
                   onOpen={(event) => {
                     rememberDetailFocus(event.target, targetId);

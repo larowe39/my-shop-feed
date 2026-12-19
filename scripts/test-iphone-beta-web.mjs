@@ -1005,7 +1005,8 @@ test(followingRecoverySmoke
       await detailBrand.scrollIntoViewIfNeeded();
       const box = await detailBrand.boundingBox();
       assert.ok(box && box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x + box.width <= 320);
-      await detailBrand.focus();
+      const detailBrandId = await detailBrand.getAttribute("id");
+      assert.ok(detailBrandId);
       await detailBrand.press("Enter");
       await page.waitForURL(brandUrl(studio.brand));
       await page.getByRole("heading", { name: studio.brand, exact: true }).waitFor();
@@ -1013,6 +1014,7 @@ test(followingRecoverySmoke
       await page.getByRole("button", { name: "Back from brand", exact: true }).click();
       await page.waitForURL(origin + "/" + studio.id);
       await detailBrand.waitFor();
+      await page.waitForFunction((targetId) => document.activeElement?.id === targetId, detailBrandId);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
@@ -3324,7 +3326,16 @@ test(followingRecoverySmoke
       await page.getByRole("button", { name: "Back from category", exact: true }).press("Enter");
       await page.waitForURL(origin + "/" + productId);
       await page.waitForFunction((targetId) => document.activeElement?.id === targetId, departmentFocusId);
+      const sellerLink = page.getByRole("button", { name: "View seller profile", exact: true });
+      const detailSellerId = await sellerLink.getAttribute("id");
+      assert.ok(detailSellerId);
+      await sellerLink.press("Enter");
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await page.getByRole("button", { name: "Back from seller", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.waitForFunction((targetId) => document.activeElement?.id === targetId, detailSellerId);
       const actions = [
+        ["Seller", sellerLink],
         ["Category", departmentLink],
         ["Open Link", page.getByRole("button", { name: "Open Link", exact: true })],
         ["Like", page.getByRole("button", { name: "Like product", exact: true })],
