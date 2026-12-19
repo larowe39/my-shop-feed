@@ -58,6 +58,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     profileBio: "Fixture Bio", profileAvatarUrl: null, storedAvatarPath: null, avatarAttempts: 0,
     failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
     failCatalog: false, emptyCatalog: false, hiddenCatalog: false, hiddenByStatusCatalog: false, catalogReads: 0,
+    failSellerSearch: false, sellerSearchReads: 0,
     moderationPhotoVersion: 0, moderationPhotoReads: [], retryPhotoEnabled: false, retryPhotoReads: 0,
     followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false, failSellerFollowingList: false,
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
@@ -225,6 +226,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           products[0].image_url = new URL(`/fixture-moderation-${state.moderationPhotoVersion}.png`, url.origin).href;
           products[0].product_moderation = { is_hidden: false, is_blurred: true, status: "blurred" };
         }
+        if (savedOrder) {
+          products[0].price = "30.00";
+          products[1].price = "12.50";
+        }
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)
@@ -280,6 +285,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         if (sellerAccent) profiles.push(cafeSeller, cafeImports);
         const search = url.searchParams.get("or");
         if (searchBrowse && search) {
+          state.sellerSearchReads++;
+          if (state.failSellerSearch) {
+            sendJson(response, 503, { message: "Synthetic seller search outage" });
+            return true;
+          }
           const query = /display_name\.ilike\.%([^%]*)%/.exec(search)?.[1];
           sendJson(response, 200, profiles.filter((row) => query && row.display_name.toLowerCase().includes(query)));
           return true;

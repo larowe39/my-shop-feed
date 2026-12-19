@@ -416,7 +416,26 @@ Edits to other fields do not prevent a save.
 ## Recently saved first
 
 Saved follows bookmark recency instead of the listing’s publish date. A
-new save appears first, including on older listings, and category filters preserve
-that order. Search still prioritizes relevance, using bookmark order for ties. Unavailable or blocked listings do not reappear
-through Saved. The `savedOrder` isolated browser check verifies the order,
+new save appears first, including on older listings, and category filters
+preserve that order. Search still prioritizes relevance, using bookmark
+order for ties. Unavailable or blocked listings do not reappear through Saved. The `savedOrder` isolated browser check verifies the order,
 filtering, and reload.
+
+Saved also offers Price: low to high and Price: high to low. Unknown prices
+stay at the end. Changing the order neither changes any bookmark nor resets
+the active search or department filter.
+
+## Search analytics data
+
+Search still submits the term to the seller lookup when needed to find
+matches. Analytics keeps only result counts and opened result IDs, not the
+typed search terms. Recent search history retains its existing per-account,
+device-local behavior. The `searchMetadata` browser suite checks the event
+payloads.
+
+## Seller lookup retry
+
+A failed seller lookup has its own Retry seller search action. It keeps
+the query and the result-type filter, and it doesn’t discard available
+product, brand, or category results. A successful seller query with no
+matches still shows the normal empty state.

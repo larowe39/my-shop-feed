@@ -49,6 +49,8 @@ const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
+const searchMetadataSmoke = process.env.PENCHANT_SMOKE_SEARCH_METADATA === "1";
+const sellerSearchRetrySmoke = process.env.PENCHANT_SMOKE_SELLER_SEARCH_RETRY === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
 const dwellViewerSmoke = process.env.PENCHANT_SMOKE_DWELL_VIEWER === "1";
@@ -183,6 +185,10 @@ test(savedActionsSmoke
   ? "listing dwell belongs to the signed-in viewer and never to a guest view"
   : reportOwnershipSmoke
   ? "an unfinished report does not reopen or log an event after signing out in another tab"
+  : sellerSearchRetrySmoke
+  ? "seller search can retry without discarding its query or available product results"
+  : searchMetadataSmoke
+  ? "search analytics keep result counts and targets without recording typed terms"
   : searchPrivacySmoke
   ? "Search does not expose one account’s submitted terms after signing out"
   : storeRetrySmoke
@@ -230,7 +236,7 @@ test(savedActionsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke });
+  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -487,6 +493,10 @@ test(savedActionsSmoke
       const labels = () => rows.evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")));
       assert.deepEqual(await labels(), expected);
       await page.getByPlaceholder("Search Saved", { exact: true }).fill("Trail");
+      assert.deepEqual(await labels(), expected);
+      await page.getByRole("button", { name: "Sort Saved: Price: high to low", exact: true }).click();
+      assert.deepEqual(await labels(), [...expected].reverse());
+      await page.getByRole("button", { name: "Sort Saved: Price: low to high", exact: true }).click();
       assert.deepEqual(await labels(), expected);
       await page.reload();
       await rows.nth(1).waitFor();
@@ -891,6 +901,68 @@ test(savedActionsSmoke
       }
       return;
     }
+    if (sellerSearchRetrySmoke) {
+      state.failSellerSearch = true;
+      await page.goto(origin + "/search");
+      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await input.fill("Fixture");
+      const error = page.getByRole("alert").filter({ hasText: "Couldn’t load seller results right now." });
+      await error.waitFor();
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      assert.ok(state.sellerSearchReads >= 1);
+      await page.getByRole("button", { name: "Filter results to sellers", exact: true }).click();
+      await error.waitFor();
+      assert.equal(await page.getByText(/No sellers match/).count(), 0);
+
+      const catalogReads = state.catalogReads;
+      state.failSellerSearch = false;
+      await page.getByRole("button", { name: "Retry seller search", exact: true }).click();
+      await visibleText(sellerName).waitFor();
+      await error.waitFor({ state: "hidden" });
+      assert.equal(await input.inputValue(), "Fixture");
+      assert.equal(state.catalogReads, catalogReads, "seller retry must not reload the catalog");
+      await page.getByRole("button", { name: "All result types", exact: true }).click();
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (searchMetadataSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Search$/ }).click();
+      await page.waitForURL(origin + "/search");
+
+      const waitForEvent = (name) => page.waitForResponse((response) => {
+        const request = response.request();
+        return new URL(response.url()).pathname === "/rest/v1/user_events" && request.method() === "POST" &&
+          request.postDataJSON().event_type === name && request.postDataJSON().metadata?.source === "search";
+      });
+      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const [query, impression] = await Promise.all([
+        waitForEvent("search_query"), waitForEvent("product_impression"), search.fill("Trail Pack"),
+      ]);
+      assert.deepEqual(impression.request().postDataJSON().metadata, { source: "search" });
+      const measurement = query.request().postDataJSON().metadata;
+      assert.equal(query.status(), 201);
+      assert.equal(measurement.source, "search");
+      assert.ok(measurement.product_result_count >= 1);
+      assert.equal(Object.hasOwn(measurement, "query"), false);
+      assert.equal(JSON.stringify(measurement).includes("trail pack"), false);
+
+      const [opened] = await Promise.all([waitForEvent("search_result_open"),
+        page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click()]);
+      assert.equal(opened.status(), 201);
+      const event = opened.request().postDataJSON();
+      assert.equal(event.product_id, productId);
+      assert.deepEqual(event.metadata, { source: "search", result_type: "product", target_id: productId });
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (searchPrivacySmoke) {
       const openSearch = async () => {
         await page.getByRole("tab", { name: /Search$/ }).click();
