@@ -39,6 +39,7 @@ const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAV
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
+const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
@@ -108,6 +109,8 @@ test(savedActionsSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
   : searchRecoverySmoke
   ? "Search explains a catalog outage and retries without losing the query"
+  : savedRecoverySmoke
+  ? "Saved does not show a false empty collection after a catalog outage"
   : feedRecoverySmoke
   ? "Feed shows an outage instead of a sample product and loads the real listings after Retry"
   : listingRecoverySmoke
@@ -305,6 +308,29 @@ test(savedActionsSmoke
       await unavailable.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "Fixture Trail Pack");
       assert.ok(state.catalogReads > readsBeforeRetry);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (savedRecoverySmoke) {
+      state.failCatalog = true;
+      state.saved = true;
+      await page.goto(origin + "/profile");
+      await visibleText("Sign In").click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      await page.waitForURL(origin + "/profile");
+      const savedError = page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." });
+      await savedError.waitFor();
+      assert.equal(await visibleText("No saved products yet").count(), 0);
+      state.failCatalog = false;
+      await page.getByRole("button", { name: "Retry Saved", exact: true }).click();
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      await savedError.waitFor({ state: "hidden" });
+      assert.equal(state.saveWrites, 0);
+      assert.ok(state.saved);
       assert.deepEqual(failures, []);
       return;
     }

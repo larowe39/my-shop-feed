@@ -11,7 +11,8 @@ type Props = {
   products: Product[];
   loading: boolean;
   listingStatus: SellerBlockStatus;
-  searchError?: string | null;
+  catalogError?: string | null;
+  onRetry: () => void;
   reactionError?: string | null;
   onOpen: (product: Product) => void;
   onImpression: (product: Product) => void;
@@ -19,7 +20,7 @@ type Props = {
 };
 
 export function SavedCollection({
-  products, loading, listingStatus, searchError, reactionError, onOpen, onImpression, onSetSaved,
+  products, loading, listingStatus, catalogError, reactionError, onRetry, onOpen, onImpression, onSetSaved,
 }: Props) {
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean }>();
@@ -49,7 +50,7 @@ export function SavedCollection({
     ? selectedCategory : ALL_SAVED_CATEGORIES;
   const matches = useMemo(() => filterSavedCollection(products, query, category), [products, query, category]);
   const waiting = loading || listingStatus === "loading";
-  const showControls = !waiting && listingStatus === "ready" && products.length > 0;
+  const showControls = !waiting && !catalogError && listingStatus === "ready" && products.length > 0;
   const hasFilters = showControls && (!!normalizeSearchQuery(query) || category !== ALL_SAVED_CATEGORIES);
   const clearFilters = () => {
     setQuery("");
@@ -60,16 +61,17 @@ export function SavedCollection({
     <View style={styles.collection}>
       <View style={styles.header}>
         <Text accessibilityRole="header" style={styles.heading}>Saved</Text>
-        <Text
-          accessibilityLiveRegion="polite"
-          accessibilityLabel={hasFilters ? `${matches.length} of ${products.length} saved products` : `${products.length} saved products`}
-          style={styles.count}
-        >
-          {hasFilters ? `${matches.length} of ${products.length}` : products.length}
-        </Text>
+        {!waiting && !catalogError && listingStatus === "ready" && (
+          <Text
+            accessibilityLiveRegion="polite"
+            accessibilityLabel={hasFilters ? `${matches.length} of ${products.length} saved products` : `${products.length} saved products`}
+            style={styles.count}
+          >
+            {hasFilters ? `${matches.length} of ${products.length}` : products.length}
+          </Text>
+        )}
       </View>
       {!!reactionError && <Text style={styles.error}>{reactionError}</Text>}
-      {!!searchError && <Text style={styles.error}>{searchError}</Text>}
       {showControls && (
         <>
           <View style={styles.inputRow}>
@@ -111,7 +113,7 @@ export function SavedCollection({
           )}
         </>
       )}
-      {!!notice && (
+      {!!notice && !catalogError && !waiting && (
         <View style={styles.notice}>
           <Text accessibilityRole={notice.error ? "alert" : undefined} accessibilityLiveRegion="polite"
             style={notice.error ? styles.error : styles.muted}>{notice.message}</Text>
@@ -127,6 +129,13 @@ export function SavedCollection({
         <View style={styles.loading}>
           <ActivityIndicator size="small" color="#111" />
           <Text style={styles.muted}>Loading saved products…</Text>
+        </View>
+      ) : catalogError ? (
+        <View style={styles.notice}>
+          <Text accessibilityRole="alert" style={styles.error}>Couldn’t load Saved right now.</Text>
+          <Pressable accessibilityRole="button" style={styles.noticeAction} onPress={onRetry}>
+            <Text style={styles.clearText}>Retry Saved</Text>
+          </Pressable>
         </View>
       ) : listingStatus === "error" && products.length === 0 ? null : (
         <ProductGrid
