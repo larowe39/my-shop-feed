@@ -622,6 +622,26 @@ test(discoveryRankingSmoke
       assert.equal(await custom.count(), 0);
       assert.equal(await fashion.getAttribute("aria-pressed"), "true");
       assert.equal(await title.inputValue(), "Fixture Studio Lamp");
+      const openPicker = async (control) => (await Promise.all([
+        page.waitForEvent("filechooser"), control.press("Enter"),
+      ]))[0];
+      const cancelPicker = async (control) => {
+        const chooser = await openPicker(control);
+        await chooser.element().evaluate((input) => input.dispatchEvent(new Event("cancel")));
+      };
+      await cancelPicker(photo);
+      await visibleText("No photo selected. Your draft is still here.").waitFor();
+      assert.match(await description(photo), /Please select or take a product photo/);
+      assert.equal(await title.inputValue(), "Fixture Studio Lamp");
+      const chooser = await openPicker(photo);
+      await chooser.setFiles({ name: "listing.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+      await visibleText("Photo Ready").waitFor();
+      const changePhoto = page.getByRole("button", { name: "Change product photo", exact: true });
+      await cancelPicker(changePhoto);
+      await visibleText("Kept your current photo.").waitFor();
+      await visibleText("Photo Ready").waitFor();
+      assert.equal(await title.inputValue(), "Fixture Studio Lamp");
+      assert.deepEqual(writes, [], "choosing and canceling photos do not write remotely");
       const askDiscard = page.getByRole("button", { name: "Discard this local draft", exact: true });
       const keep = page.getByRole("button", { name: "Keep this draft", exact: true });
       const discard = page.getByRole("button", { name: "Discard draft", exact: true });

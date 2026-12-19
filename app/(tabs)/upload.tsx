@@ -82,6 +82,9 @@ function SignedInUpload() {
 
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const imageUri = photo?.uri ?? null;
+  const [pickerNotice, setPickerNotice] = useState<{ text: string; error?: boolean } | null>(null);
+  const pickerAttempt = useRef(0);
+  const nativePickerOpen = useRef(false);
   const submitLock = useRef(false);
   const uncertainOwnerRef = useRef<string | null>(null);
   const ownerId = session?.user.id;
@@ -153,67 +156,60 @@ function SignedInUpload() {
     }
   };
 
-  const pickImageFromLibrary = async () => {
+  const pickListingPhoto = async (source: "library" | "camera") => {
+    if (!ownerId || submitLock.current || nativePickerOpen.current) return;
+    const version = ++pickerAttempt.current;
+    nativePickerOpen.current = Platform.OS !== "web";
+    const stillCurrent = () => pickerAttempt.current === version &&
+      currentOwnerId.current === ownerId && !submitLock.current;
+    const fromCamera = source === "camera";
+    setPickerNotice(null);
     try {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) {
-        Alert.alert(
-          "Permission Required",
-          "Please grant photo library permissions to upload product photos."
-        );
+      // Start the web file chooser in the original user gesture. No web
+      // permission request is needed before the user picks a file.
+      if (Platform.OS !== "web") {
+        const permission = await (fromCamera ? ImagePicker.requestCameraPermissionsAsync()
+          : ImagePicker.requestMediaLibraryPermissionsAsync());
+        if (!stillCurrent()) return;
+        if (!permission.granted) {
+          setPickerNotice({
+            text: fromCamera
+              ? "Camera access wasn’t granted. Choose a photo from your library instead."
+              : "Photo library access wasn’t granted. You can try again or use the camera.",
+            error: true,
+          });
+          return;
+        }
+      }
+
+      const opts: ImagePicker.ImagePickerOptions = {
+        mediaTypes: ["images"], quality: 0.9, allowsEditing: true, aspect: [4, 5],
+      };
+      const result = await (fromCamera ? ImagePicker.launchCameraAsync(opts) : ImagePicker.launchImageLibraryAsync(opts));
+      if (!stillCurrent()) return;
+      const selection = result.assets?.[0];
+      if (result.canceled || !selection?.uri) {
+        setPickerNotice({ text: photo ? "Kept your current photo." : "No photo selected. Your draft is still here." });
         return;
       }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        quality: 0.9,
-        allowsEditing: true,
-        aspect: [4, 5],
+      uploadedPhoto.current = null;
+      setPhoto(selection);
+      setSubmitSuccess(null);
+      clearError("image");
+    } catch {
+      if (stillCurrent()) setPickerNotice({
+        text: fromCamera ? "Couldn’t take a photo. Try again or pick one from your library."
+          : "Couldn’t open a photo. Try again or choose a different image.",
+        error: true,
       });
-
-      if (!result.canceled && result.assets && result.assets[0]?.uri) {
-        uploadedPhoto.current = null;
-        setPhoto(result.assets[0]);
-        setSubmitSuccess(null);
-        clearError("image");
-      }
-    } catch (err: any) {
-      console.log("Error selecting image from library:", err);
-      Alert.alert("Picker error", err?.message ?? "Unable to select photo.");
-    }
-  };
-
-  const takePhotoWithCamera = async () => {
-    try {
-      const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (!perm.granted) {
-        Alert.alert(
-          "Permission Required",
-          "Please grant camera access to take product photos."
-        );
-        return;
-      }
-
-      const result = await ImagePicker.launchCameraAsync({
-        mediaTypes: ["images"],
-        quality: 0.9,
-        allowsEditing: true,
-        aspect: [4, 5],
-      });
-
-      if (!result.canceled && result.assets && result.assets[0]?.uri) {
-        uploadedPhoto.current = null;
-        setPhoto(result.assets[0]);
-        setSubmitSuccess(null);
-        clearError("image");
-      }
-    } catch (err: any) {
-      console.log("Error taking photo:", err);
-      Alert.alert("Camera error", err?.message ?? "Unable to capture photo.");
+    } finally {
+      nativePickerOpen.current = false;
     }
   };
 
   const handleRemoveImage = () => {
+    pickerAttempt.current++;
+    setPickerNotice(null);
     uploadedPhoto.current = null;
     setPhoto(null);
   };
@@ -228,6 +224,8 @@ function SignedInUpload() {
   };
 
   const resetListingDraft = () => {
+    pickerAttempt.current++;
+    setPickerNotice(null);
     setConfirmDraftDiscard(false);
     uploadedPhoto.current = null;
     setPhoto(null);
@@ -277,6 +275,8 @@ function SignedInUpload() {
     const submitButton = Platform.OS === "web" && target instanceof HTMLElement
       ? target.closest<HTMLElement>('[role="button"]') : null;
     reviewFocusSource.current = submitButton && submitButton === document.activeElement ? submitButton : null;
+    pickerAttempt.current++;
+    setPickerNotice(null);
     submitLock.current = true;
     let step: "prepare" | "photo" | "insert" | "saved" = "prepare";
     try {
@@ -534,7 +534,7 @@ function SignedInUpload() {
                   <TouchableOpacity
                     style={styles.overlayButton}
                     nativeID={fields.controlId("image")} accessibilityRole="button" accessibilityLabel="Change product photo" {...fields.describe("image")}
-                    onPress={pickImageFromLibrary}
+                    onPress={() => void pickListingPhoto("library")}
                     disabled={submitting}
                   >
                     <Ionicons name="image-outline" size={16} color="#fff" />
@@ -577,7 +577,7 @@ function SignedInUpload() {
                     style={styles.pickerActionBtn}
                     ref={photoLibraryButton}
                     nativeID={fields.controlId("image")} accessibilityRole="button" accessibilityLabel="Photo Library" {...fields.describe("image")}
-                    onPress={pickImageFromLibrary}
+                    onPress={() => void pickListingPhoto("library")}
                     disabled={submitting}
                   >
                     <Ionicons name="images-outline" size={18} color="#111" />
@@ -587,7 +587,7 @@ function SignedInUpload() {
                   <TouchableOpacity
                     style={[styles.pickerActionBtn, styles.pickerActionBtnOutline]}
                     accessibilityRole="button" accessibilityLabel="Camera" {...fields.describe("image")}
-                    onPress={takePhotoWithCamera}
+                    onPress={() => void pickListingPhoto("camera")}
                     disabled={submitting}
                   >
                     <Ionicons name="camera-outline" size={18} color="#111" />
@@ -597,6 +597,12 @@ function SignedInUpload() {
               </View>
             )}
 
+            {pickerNotice && (
+              <Text accessibilityRole={pickerNotice.error ? "alert" : undefined}
+                accessibilityLiveRegion="polite"
+                {...(Platform.OS === "web" && !pickerNotice.error ? { "aria-live": "polite" as const } : {})}
+                style={pickerNotice.error ? styles.errorText : styles.emptySubtitle}>{pickerNotice.text}</Text>
+            )}
             {!!formErrors.image && (
               <Text nativeID={fields.errorId("image")} style={styles.errorText}>
                 <Ionicons name="alert-circle" size={12} color="#ef4444" />{" "}
