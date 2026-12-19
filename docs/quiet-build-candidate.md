@@ -37,6 +37,7 @@ npm run beta:smoke:web
 PENCHANT_SMOKE_SAVED_ACTIONS=1 npm run beta:smoke:web
 PENCHANT_SMOKE_SEARCH_BROWSE=1 npm run beta:smoke:web
 PENCHANT_SMOKE_SEARCH_RECOVERY=1 npm run beta:smoke:web
+PENCHANT_SMOKE_SEARCH_FOLLOW=1 npm run beta:smoke:web
 PENCHANT_SMOKE_FEED_RECOVERY=1 npm run beta:smoke:web
 PENCHANT_SMOKE_SAVED_RECOVERY=1 npm run beta:smoke:web
 PENCHANT_SMOKE_SAVED_EMPTY=1 npm run beta:smoke:web

@@ -70,6 +70,7 @@ export default function SearchScreen() {
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
   const [sellerResults, setSellerResults] = useState<{ query: string; matches: SellerProfile[] }>({ query: "", matches: [] });
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [followFeedback, setFollowFeedback] = useState<Record<string, string | undefined>>({});
   const lastTrackedQuery = useRef("");
 
   useEffect(() => {
@@ -206,26 +207,44 @@ export default function SearchScreen() {
 
   const renderSeller = (seller: SellerProfile) => {
     const avatar = imageUri(seller.avatar_url);
-    const following = followingIds.includes(seller.user_id);
+    const sellerId = seller.user_id;
+    const name = seller.display_name || "Seller";
+    const following = followingIds.includes(sellerId);
+    const pending = isFollowPending(sellerId);
+    const feedback = followFeedback[sellerId];
     return (
-      <View style={styles.sellerRow} key={seller.user_id}>
-        <Pressable style={styles.sellerIdentity} onPress={() => openSeller(seller)}>
-          {avatar ? <Image source={{ uri: avatar }} style={styles.avatar} /> : <View style={styles.avatarFallback}><Ionicons name="person" size={16} color="#777" /></View>}
-          <View style={styles.sellerCopy}>
-            <Text style={styles.sellerName} numberOfLines={1}>{seller.display_name || "Seller"}</Text>
-            {!!seller.bio && <Text style={styles.sellerBio} numberOfLines={1}>{seller.bio}</Text>}
-          </View>
-        </Pressable>
-        <Pressable
-          style={[styles.followButton, following && styles.followingButton]}
-          disabled={isFollowPending(seller.user_id)}
-          onPress={async () => {
-            const result = await toggleFollow(seller.user_id);
-            if (result === "auth_required") Alert.alert("Sign in required", "Please sign in to follow sellers.", [{ text: "Cancel", style: "cancel" }, { text: "Sign In", onPress: () => router.push("/sign-in") }]);
-          }}
-        >
-          <Text style={[styles.followText, following && styles.followingText]}>{following ? "Following" : "Follow"}</Text>
-        </Pressable>
+      <View key={sellerId}>
+        <View style={styles.sellerRow}>
+          <Pressable style={styles.sellerIdentity} onPress={() => openSeller(seller)}>
+            {avatar ? <Image source={{ uri: avatar }} style={styles.avatar} /> : <View style={styles.avatarFallback}><Ionicons name="person" size={16} color="#777" /></View>}
+            <View style={styles.sellerCopy}>
+              <Text style={styles.sellerName} numberOfLines={1}>{name}</Text>
+              {!!seller.bio && <Text style={styles.sellerBio} numberOfLines={1}>{seller.bio}</Text>}
+            </View>
+          </Pressable>
+          <Pressable
+            style={[styles.followButton, following && styles.followingButton]}
+            accessibilityRole="button"
+            accessibilityLabel={`${following ? "Unfollow" : "Follow"} ${name}`}
+            accessibilityState={{ disabled: pending }}
+            disabled={pending}
+            onPress={async () => {
+              setFollowFeedback((previous) => ({ ...previous, [sellerId]: undefined }));
+              const result = await toggleFollow(sellerId);
+              if (result === "error") {
+                const verb = following ? "unfollow" : "follow";
+                setFollowFeedback((previous) => ({ ...previous, [sellerId]: `Couldn’t ${verb} this seller. Try again.` }));
+              }
+              if (result === "auth_required") Alert.alert("Sign in required", "Please sign in to follow sellers.", [
+                { text: "Cancel", style: "cancel" },
+                { text: "Sign In", onPress: () => router.push("/sign-in") },
+              ]);
+            }}
+          >
+            <Text style={[styles.followText, following && styles.followingText]}>{following ? "Following" : "Follow"}</Text>
+          </Pressable>
+        </View>
+        {!!feedback && <Text accessibilityRole="alert" style={styles.followError}>{feedback}</Text>}
       </View>
     );
   };
@@ -356,6 +375,7 @@ const styles = StyleSheet.create({
   sellerName: { color: "#111", fontWeight: "700", fontSize: 15 },
   sellerBio: { color: "#777", fontSize: 12, marginTop: 3 },
   followButton: { borderWidth: 1, borderColor: "#111", paddingHorizontal: 13, paddingVertical: 7, borderRadius: 7 },
+  followError: { color: "#a62222", fontSize: 13, marginBottom: 8 },
   followingButton: { backgroundColor: "#111" },
   followText: { color: "#111", fontSize: 12, fontWeight: "700" },
   followingText: { color: "#fff" },

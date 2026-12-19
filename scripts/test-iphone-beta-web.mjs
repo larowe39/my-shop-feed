@@ -38,6 +38,7 @@ const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
+const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
@@ -110,6 +111,8 @@ test(savedActionsSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
+  : searchFollowSmoke
+  ? "Search exposes a failed seller follow and allows retry without leaving the results"
   : searchRecoverySmoke
   ? "Search explains a catalog outage and retries without losing the query"
   : savedEmptySmoke
@@ -145,7 +148,7 @@ test(savedActionsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke });
+  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -278,7 +281,7 @@ test(savedActionsSmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((searchBrowseSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -294,6 +297,37 @@ test(savedActionsSmoke
     page.setDefaultTimeout(12_000);
     page.on("pageerror", (error) => failures.push(error.message));
     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+    if (searchFollowSmoke) {
+      await page.goto(origin + "/profile");
+      await visibleText("Sign In").click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Search$/ }).click();
+      await page.waitForURL(origin + "/search");
+      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await input.fill("Outfitters");
+      await page.getByRole("button", { name: "Filter results to sellers", exact: true }).click();
+      const follow = page.getByRole("button", { name: `Follow ${sellerName}`, exact: true });
+      const failure = page.getByRole("alert").filter({ hasText: "Couldn’t follow this seller. Try again." });
+      await follow.click();
+      await failure.waitFor();
+      assert.equal(state.followWrites, 0);
+      const [retry] = await Promise.all([
+        page.waitForResponse((response) => response.url() === origin + "/rest/v1/user_follows" &&
+          response.request().method() === "POST"),
+        follow.click(),
+      ]);
+      assert.equal(retry.status(), 201);
+      await page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).waitFor();
+      await failure.waitFor({ state: "hidden" });
+      assert.equal(state.followAttempts, 2);
+      assert.equal(state.followWrites, 1);
+      assert.equal(await input.inputValue(), "Outfitters");
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (searchRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin + "/search");
