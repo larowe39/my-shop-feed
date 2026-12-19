@@ -4028,10 +4028,15 @@ test(discoveryRankingSmoke
         assert.equal(state.savedDeleteAttempts, 1);
         assert.equal(state.savedDeletes, 0);
         assert.equal(state.saveWrites, 0);
-        await page.keyboard.press("Enter");
+        const selectedCategory = page.getByRole("button", { name: "Saved category: Accessories", exact: true });
+        await selectedCategory.click();
+        await second.waitFor({ state: "hidden" });
+        await remove.press("Enter");
         await visibleText("Removed from Saved.").waitFor();
         await first.waitFor({ state: "hidden" });
-        await second.waitFor();
+        await visibleText("No matches in Saved").waitFor();
+        assert.equal(await selectedCategory.getAttribute("aria-pressed"), "true");
+        assert.equal(await second.count(), 0, "removing the last category item does not widen the filter");
         assert.equal(state.savedDeletes, 1);
         const undo = page.getByRole("button", { name: "Undo", exact: true });
         await undo.waitFor();
@@ -4046,6 +4051,9 @@ test(discoveryRankingSmoke
         await restored.waitFor();
         assert.equal(await restored.evaluate((node) => node === document.activeElement), true);
         await first.waitFor();
+        assert.equal(await selectedCategory.getAttribute("aria-pressed"), "true");
+        assert.equal(await second.count(), 0);
+        await page.getByRole("button", { name: "Clear saved filters", exact: true }).click();
         await second.waitFor();
         await undo.waitFor({ state: "hidden" });
         assert.equal(state.restores, 1);

@@ -5,9 +5,9 @@ import { normalizeSearchQuery, rankSearchProducts } from "./searchRanking.ts";
 
 export const ALL_SAVED_CATEGORIES = "all";
 
-export function savedCollectionCategories(saved: Product[]) {
+export function savedCollectionCategories(saved: Product[], selected = ALL_SAVED_CATEGORIES) {
   return CATEGORIES.filter((category) =>
-    saved.some((product) => matchProductCategory(product.category, category.id))
+    category.id === selected || saved.some((product) => matchProductCategory(product.category, category.id))
   ).map(({ id, name }) => ({ id, name }));
 }
 

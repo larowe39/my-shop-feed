@@ -83,9 +83,10 @@ export function SavedCollection({
   };
   const [selectedCategory, setSelectedCategory] = useState(ALL_SAVED_CATEGORIES);
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([query, selectedCategory, sort, listingStatus]));
-  const categories = useMemo(() => savedCollectionCategories(products), [products]);
-  const category = categories.some((item) => item.id === selectedCategory)
-    ? selectedCategory : ALL_SAVED_CATEGORIES;
+  // An empty selected category is still a filter. Removing its final item
+  // should not silently display another category, and Undo should stay here.
+  const categories = useMemo(() => savedCollectionCategories(products, selectedCategory), [products, selectedCategory]);
+  const category = selectedCategory;
   const matches = useMemo(() => sortSavedMatches(filterSavedCollection(products, query, category), sort),
     [products, query, category, sort]);
   const savedUnavailable = savedReadStatus === "error";

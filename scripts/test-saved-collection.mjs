@@ -22,6 +22,12 @@ test("search and category intersect only within the supplied saved items", () =>
   assert.deepEqual(filterSavedCollection([], "cafe", "all"), []);
 });
 
+test("keeps only the explicitly selected empty category in the visible filter choices", () => {
+  assert.deepEqual(savedCollectionCategories([lamp], "accessories").map(({ id }) => id), ["home", "accessories"]);
+  assert.deepEqual(savedCollectionCategories([lamp], "unknown").map(({ id }) => id), ["home"]);
+  assert.deepEqual(filterSavedCollection([lamp], "", "accessories"), []);
+});
+
 test("Saved follows bookmark order and skips duplicate or unavailable ids", () => {
   const products = [{ id: "old-listing" }, { id: "new-listing" }, { id: "never-saved" }];
   assert.deepEqual(orderSavedProducts(products, ["old-listing", "hidden", "old-listing", "new-listing"]),
