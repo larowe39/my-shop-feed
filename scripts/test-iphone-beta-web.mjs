@@ -724,7 +724,7 @@ test(discoveryRankingSmoke
       });
       await page.setViewportSize({ width: 320, height: 600 });
       const filter = page.getByPlaceholder("Search categories & departments...", { exact: true });
-      await filter.fill("  jewelry  ");
+      await filter.fill("  jéwelry  ");
       const tile = page.getByRole("button", { name: "Browse Accessories category", exact: true });
       const viewAll = page.getByRole("button", { name: "View all products", exact: true });
       const allTarget = await size(viewAll);
@@ -737,7 +737,7 @@ test(discoveryRankingSmoke
         await page.getByRole("button", { name: "Back from category", exact: true }).press("Enter");
         await page.waitForURL(directory);
         await page.waitForFunction((id) => document.activeElement?.id === id, target);
-        assert.equal(await filter.inputValue(), "  jewelry  ");
+        assert.equal(await filter.inputValue(), "  jéwelry  ");
       }
       assert.equal(await page.getByRole("button", { name: "Browse Electronics category", exact: true }).count(), 0);
       await page.getByRole("button", { name: "Clear search text", exact: true }).press("Enter");

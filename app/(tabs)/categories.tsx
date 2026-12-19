@@ -28,6 +28,7 @@ import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useProducts } from "../../hooks/ProductsContext";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { isDiscoveryCategoryVisible } from "../../lib/discoveryTaxonomy";
+import { normalizeSearchQuery } from "../../lib/searchRanking";
 
 export default function CategoriesScreen() {
   const router = useRouter();
@@ -94,18 +95,17 @@ export default function CategoriesScreen() {
     ? new Map(allCategories.map((category) => [category.id, getCategoryProductCount(products, category.id)]))
     : new Map<string, number>(), [allCategories, countsAvailable, products]);
 
-  // Filter categories by query
+  const categoryDirectory = useMemo(() => allCategories.map((category) => ({
+    category,
+    searchFields: [category.name, category.subtitle, ...category.keywords].map(normalizeSearchQuery),
+  })), [allCategories]);
   const filteredCategories = useMemo(() => {
-    const q = filterQuery.trim().toLowerCase();
-    if (!q) return allCategories;
-
-    return allCategories.filter((cat) => {
-      const nameMatch = cat.name.toLowerCase().includes(q);
-      const subMatch = cat.subtitle.toLowerCase().includes(q);
-      const kwMatch = cat.keywords.some((k) => k.toLowerCase().includes(q));
-      return nameMatch || subMatch || kwMatch;
-    });
-  }, [allCategories, filterQuery]);
+    const query = normalizeSearchQuery(filterQuery);
+    return query
+      ? categoryDirectory.filter(({ searchFields }) => searchFields.some((field) => field.includes(query)))
+        .map(({ category }) => category)
+      : allCategories;
+  }, [allCategories, categoryDirectory, filterQuery]);
 
   const handleSelectCategory = (category: CategoryItem, event: CategoryEvent) => {
     rememberCategoryFocus(event.target, categoryFocusId(category.id));
