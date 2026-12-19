@@ -603,6 +603,22 @@ test(savedActionsSmoke
       return;
     }
     if (browseRecoverySmoke) {
+      state.failCatalog = true;
+      await page.goto(origin + "/categories");
+      const countError = page.getByRole("alert").filter({ hasText: "Couldn’t load category counts." });
+      await countError.waitFor();
+      const categoryFilter = page.getByPlaceholder("Search categories & departments...", { exact: true });
+      await categoryFilter.fill("Accessories");
+      const accessories = page.getByRole("button", { name: "Browse Accessories category", exact: true });
+      await accessories.waitFor();
+      await accessories.getByText("DISCOVER", { exact: true }).waitFor();
+      assert.equal(await accessories.getByText(/^[0-9]+ items?$/).count(), 0, "unknown counts must not look like totals");
+      state.failCatalog = false;
+      await page.getByRole("button", { name: "Retry category counts", exact: true }).click();
+      await accessories.getByText(/^[1-9][0-9]* items?$/).waitFor();
+      await countError.waitFor({ state: "hidden" });
+      assert.equal(await categoryFilter.inputValue(), "Accessories");
+
       const recover = async (path, mayFilter) => {
         state.failCatalog = true;
         await page.goto(origin + path);
@@ -1167,10 +1183,18 @@ test(savedActionsSmoke
     assert.equal(state.saveWrites, 1, "save must be recorded by the fixture backend");
     assert.ok(state.savedReads > readsBeforeReload, "reload must hydrate saves from the backend");
 
+    state.failProfileRead = true;
     await visibleText("Edit Profile").click();
     await page.waitForURL(`${origin}/edit-profile`);
     const editableName = page.getByPlaceholder("e.g. Vintage Vault", { exact: true });
+    const editableBio = page.getByPlaceholder(/Tell shoppers about your store/);
+    const profileSave = page.getByRole("button", { name: "Save Changes", exact: true });
+    await page.getByRole("alert").filter({ hasText: "Couldn’t load your profile" }).waitFor();
+    assert.equal(await profileSave.count(), 0, "failed profile load must not expose an empty overwrite form");
+    state.failProfileRead = false;
+    await page.getByRole("button", { name: "Retry profile", exact: true }).click();
     await editableName.waitFor();
+    assert.equal(await editableBio.inputValue(), "Fixture Bio");
     assert.equal(await editableName.inputValue(), "Fixture Tester");
     await editableName.fill("Unsaved profile draft");
     await page.getByRole("button", { name: "Back", exact: true }).click();
@@ -1178,6 +1202,37 @@ test(savedActionsSmoke
     await visibleText("Edit Profile").click();
     await editableName.waitFor();
     assert.equal(await editableName.inputValue(), "Fixture Tester", "reopening restores only the saved profile");
+
+    await editableName.fill("   ");
+    await profileSave.click();
+    await visibleText("Enter a display name before saving.").waitFor();
+    assert.equal(state.profileSaveAttempts, 0);
+    await editableName.fill("  Fixture Tester  ");
+    await editableBio.fill("  Updated fixture bio  ");
+    const waitForProfileWrite = () => page.waitForResponse((response) =>
+      new URL(response.url()).origin === origin &&
+      new URL(response.url()).pathname === "/rest/v1/user_profiles" &&
+      response.request().method() === "POST");
+    const [profileRejected] = await Promise.all([waitForProfileWrite(), profileSave.evaluate((button) => {
+      button.click();
+      button.click();
+    })]);
+    assert.equal(profileRejected.status(), 503);
+    await visibleText("Couldn’t save your profile. Your edits are still here. Try again.").waitFor();
+    assert.equal(state.profileSaveAttempts, 1);
+    assert.equal(state.profileWrites, 0);
+    assert.equal(await editableBio.inputValue(), "  Updated fixture bio  ");
+
+    const [profileSaved] = await Promise.all([waitForProfileWrite(), profileSave.click()]);
+    assert.equal(profileSaved.status(), 201);
+    await visibleText("Profile saved.").waitFor();
+    assert.equal(state.profileSaveAttempts, 2);
+    assert.equal(state.profileWrites, 1);
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.waitForURL(`${origin}/profile`);
+    await visibleText("Edit Profile").click();
+    await editableBio.waitFor();
+    assert.equal(await editableBio.inputValue(), "Updated fixture bio", "reopening reads the stored, trimmed bio");
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await savedProduct.click();
     await page.getByRole("button", { name: `Open related listing: ${otherFixtureTitle}`, exact: true }).click();
@@ -1199,6 +1254,7 @@ test(savedActionsSmoke
     assert.equal(state.shopClicks, 1);
     await popup.close();
 
+    await page.setViewportSize({ width: 320, height: 455 });
     const report = page.getByRole("button", { name: "Report", exact: true });
     const submit = page.getByRole("button", { name: "Submit", exact: true });
     const details = page.getByRole("textbox", { name: "Add details (optional)", exact: true });
@@ -1208,6 +1264,10 @@ test(savedActionsSmoke
     assert.equal(await submit.isDisabled(), true, "a report needs a reason");
     await spam.click();
     await details.fill("Discarded draft");
+    await details.scrollIntoViewIfNeeded();
+    const submitBounds = await submit.boundingBox();
+    assert.ok(submitBounds && submitBounds.y + submitBounds.height <= 455,
+      "the footer remains reachable with the details field in view");
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await visibleText("Report product").waitFor({ state: "hidden" });
     assert.equal(state.reportWrites, 0);
@@ -1218,10 +1278,23 @@ test(savedActionsSmoke
     assert.equal(await details.inputValue(), "");
     await spam.click();
     await details.fill(`  ${fixtureReportDetails}  `);
+    const waitForReportWrite = () => page.waitForResponse((response) =>
+      response.url() === `${origin}/rest/v1/product_reports` &&
+      response.request().method() === "POST");
+    state.failNextReport = true;
+    const [failedReport] = await Promise.all([waitForReportWrite(), submit.evaluate((button) => {
+      button.click();
+      button.click();
+    })]);
+    assert.equal(failedReport.status(), 503);
+    await page.getByRole("alert").filter({ hasText: "We couldn't submit your report" }).waitFor();
+    assert.equal(state.reportAttempts, 1, "double taps send just one attempt");
+    assert.equal(state.reportWrites, 0);
+    assert.equal(state.reportEvents, 0);
+    assert.equal(await spam.getAttribute("aria-checked"), "true");
+    assert.equal(await details.inputValue(), `  ${fixtureReportDetails}  `);
     const [reportResponse, reportEvent] = await Promise.all([
-      page.waitForResponse((response) =>
-        response.url() === `${origin}/rest/v1/product_reports` &&
-        response.request().method() === "POST"),
+      waitForReportWrite(),
       page.waitForResponse((response) =>
         response.url() === `${origin}/rest/v1/user_events` &&
         response.request().method() === "POST" &&
@@ -1235,6 +1308,18 @@ test(savedActionsSmoke
     assert.equal(state.reportEvents, 1);
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await visibleText("Report submitted").waitFor({ state: "hidden" });
+
+    await report.click();
+    await spam.click();
+    await details.fill(fixtureReportDetails);
+    const [duplicateReport] = await Promise.all([waitForReportWrite(), submit.click()]);
+    assert.equal(duplicateReport.status(), 409);
+    await visibleText("You’ve already sent a report with this reason.").waitFor();
+    assert.equal(state.reportAttempts, 3);
+    assert.equal(state.reportWrites, 1);
+    assert.equal(state.reportEvents, 1);
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await page.setViewportSize({ width: 390, height: 844 });
 
     await page.getByRole("button", { name: "View seller profile", exact: true }).click();
     const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
@@ -1307,10 +1392,25 @@ test(savedActionsSmoke
     await page.goto(origin);
     await followingFeed.click();
     await emptyFollowing.waitFor();
+    state.failSellerProfile = true;
     await page.goto(sellerUrl);
+    await visibleText("Couldn’t load this seller").waitFor();
+    assert.equal(await page.getByText("Internal seller fixture").count(), 0);
+    assert.equal(await listing.count(), 0);
+    state.failSellerProfile = false;
+    state.failSellerCounts = true;
+    await page.getByRole("button", { name: "Retry seller", exact: true }).click();
+    await listing.waitFor();
+    await visibleText("Some follower counts are unavailable.").waitFor();
+    assert.equal(await followers(0).count(), 0, "an unavailable follower count is not zero");
+    await page.getByRole("button", { name: "View followers", exact: true }).waitFor();
+
+    state.failSellerCounts = false;
+    await page.reload();
     await follow.waitFor();
     await followers(0).waitFor();
     await toggleFollow(follow, "POST", 503);
+    await visibleText("Couldn’t update this follow. Try again.").waitFor();
     await follow.waitFor();
     await followers(0).waitFor();
     assert.equal(state.followAttempts, 1);
@@ -1336,11 +1436,24 @@ test(savedActionsSmoke
     assert.ok(state.followReads > readsBeforeFollowingHome);
 
     const readsBeforeFollowingReload = state.followReads;
+    state.failFollowReads = true;
     await page.reload();
     await followingFeed.click();
+    await visibleText("Couldn’t load followed sellers").waitFor();
+    await emptyFollowing.waitFor({ state: "hidden" });
+    await visibleText(fixtureTitle).waitFor({ state: "hidden" });
+    await page.getByLabel("For You feed", { exact: true }).click();
+    await visibleText(fixtureTitle).waitFor();
+    await followingFeed.click();
+    await visibleText("Couldn’t load followed sellers").waitFor();
+
+    state.failFollowReads = false;
+    const catalogReadsBeforeFollowRetry = state.catalogReads;
+    await page.getByRole("button", { name: "Retry Following", exact: true }).click();
     await visibleText(fixtureTitle).waitFor();
     await visibleText(otherFixtureTitle).waitFor({ state: "hidden" });
     assert.ok(state.followReads > readsBeforeFollowingReload);
+    assert.equal(state.catalogReads, catalogReadsBeforeFollowRetry, "retry reloads follows, not the product catalog");
     assert.equal(state.signIns, 1, "follow state should reload without requiring sign-in again");
 
     await page.goto(sellerUrl);

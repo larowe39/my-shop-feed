@@ -38,3 +38,12 @@ If anything fails, record the last successful step and the text on screen.
 Pause that check rather than widening staging permissions, changing the
 backend URL, or moving to production. Seller HEIC and private-photo behavior
 are separate checks.
+
+## Optional profile and reporting checks
+
+- [ ] Open Edit Profile. Save a test bio, close with Done, and reopen;
+  the saved bio should be present.
+- [ ] On a synthetic listing set aside for moderation testing, open Report.
+  Tap the optional details field and confirm the form can scroll and you can
+  still reach Cancel and Submit with the keyboard open. Cancel unless the
+  staging fixture is explicitly intended to receive an actual test report.

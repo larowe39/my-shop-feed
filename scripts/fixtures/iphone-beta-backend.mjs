@@ -49,9 +49,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
-    reportWrites: 0, reportEvents: 0,
+    reportAttempts: 0, reportWrites: 0, reportEvents: 0, failNextReport: false,
+    profileBio: "Fixture Bio", failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
     failCatalog: false, catalogReads: 0,
-    followingSeller: false, followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
+    followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false,
+    followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
     blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
   };
@@ -195,17 +197,27 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         return true;
       }
       case "GET /rest/v1/user_profiles": {
+        if (state.failProfileRead && url.searchParams.get("user_id") === `eq.${userId}` &&
+          url.searchParams.get("select") === "display_name,avatar_url,bio") {
+          sendJson(response, 503, { code: "fixture_unavailable" });
+          return true;
+        }
+        if (state.failSellerProfile && url.searchParams.get("user_id") === `eq.${sellerId}` &&
+          url.searchParams.get("select") === "user_id,display_name,avatar_url,bio") {
+          sendJson(response, 503, { code: "fixture_unavailable", message: "Internal seller fixture" });
+          return true;
+        }
         const profile = {
           user_id: userId,
           display_name: "Fixture Tester",
           avatar_url: null,
-          bio: null,
+          bio: state.profileBio,
           taste_onboarding_version: guestOnboarding ? 1 : null,
         };
         const profiles = [
           profile,
-          { ...profile, user_id: sellerId, display_name: sellerName },
-          { ...profile, user_id: otherSellerId, display_name: "Fixture Supply" },
+          { ...profile, user_id: sellerId, display_name: sellerName, bio: null },
+          { ...profile, user_id: otherSellerId, display_name: "Fixture Supply", bio: null },
         ];
         if (sellerAccent) profiles.push(cafeSeller, cafeImports);
         const search = url.searchParams.get("or");
@@ -247,6 +259,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         return true;
       case "HEAD /rest/v1/user_follows": {
         const followsTarget = url.searchParams.get("following_id") === `eq.${sellerId}`;
+        if (state.failSellerCounts && (followsTarget || url.searchParams.get("follower_id") === `eq.${sellerId}`)) {
+          response.writeHead(503).end();
+          return true;
+        }
         const followsFromViewer = url.searchParams.get("follower_id") === `eq.${userId}`;
         const count = state.followingSeller && (followsTarget || followsFromViewer) ? 1 : 0;
         response.writeHead(200, { "Content-Range": `*/${count}` }).end();
@@ -261,6 +277,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         } else {
           assert.equal(url.searchParams.get("follower_id"), `eq.${userId}`);
           state.followReads++;
+          if (state.failFollowReads) {
+            sendJson(response, 503, { code: "fixture_follow_unavailable", message: "Try again." });
+            return true;
+          }
           sendJson(response, 200, state.followingSeller ? [{ following_id: sellerId }] : []);
         }
         return true;
@@ -332,6 +352,16 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           reason: "spam",
           details: fixtureReportDetails,
         });
+        state.reportAttempts++;
+        if (state.failNextReport) {
+          state.failNextReport = false;
+          sendJson(response, 503, { code: "fixture_unavailable" });
+          return true;
+        }
+        if (state.reportWrites > 0) {
+          sendJson(response, 409, { code: "23505" });
+          return true;
+        }
         state.reportWrites++;
         response.writeHead(201).end();
         return true;
@@ -350,10 +380,26 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         response.writeHead(201).end();
         return true;
       }
-      case "POST /rest/v1/user_profiles":
+      case "POST /rest/v1/user_profiles": {
         expectSignedIn(request);
+        const payload = await readJson(request);
+        if (url.searchParams.get("on_conflict") === "user_id" && Object.hasOwn(payload, "updated_at")) {
+          const { updated_at, ...row } = payload;
+          assert.ok(Number.isFinite(Date.parse(updated_at)));
+          assert.deepEqual(row, {
+            user_id: userId, display_name: "Fixture Tester", bio: "Updated fixture bio", avatar_url: null,
+          });
+          state.profileSaveAttempts++;
+          if (state.profileSaveAttempts === 1) {
+            sendJson(response, 503, { code: "fixture_unavailable" });
+            return true;
+          }
+          state.profileBio = row.bio;
+          state.profileWrites++;
+        }
         response.writeHead(201).end();
         return true;
+      }
       case "GET /rest/v1/user_taste_onboarding":
         expectSignedIn(request);
         sendJson(response, 200, state.onboardingProgress ? [state.onboardingProgress] : []);

@@ -94,3 +94,41 @@ onboarding, without automatically following.
 node --test scripts/test-search-ranking.mjs scripts/test-seller-sign-in-return.mjs
 PENCHANT_SMOKE_SELLER_RETURN=1 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
 ```
+
+## Profile edit recovery
+
+The editor does not let an unavailable profile load turn into an empty
+overwrite form. Retry loads the stored fields. A failed save keeps the
+draft, and a confirmed save can be closed with Done. The full loopback
+browser smoke checks the load failure, retry, canceled and invalid edits,
+repeated submit taps, a rejected save, and reopening after confirmation.
+## Report recovery on small screens
+
+The report reasons and optional details scroll without moving Cancel and
+Submit off the screen. A failed request leaves the draft intact. Repeated
+taps while submitting create just one request, and a report already sent for
+the same reason is acknowledged without a second analytics event. The full
+loopback browser smoke covers failure, retry, cancellation and the duplicate
+response at a 320 × 455 viewport. Native keyboard behavior still needs a
+physical device check.
+
+## Following feed recovery
+
+If followed sellers cannot load, Following shows Retry Following instead
+of claiming you follow nobody. For You still works. The full loopback
+browser smoke verifies that retry restores followed sellers’ listings
+without reloading the catalog or making another follow request.
+
+## Seller page recovery
+
+A failed seller read offers an inline retry without leaving the page.
+Unavailable follower counts show a placeholder rather than zero and no
+longer hide the seller’s listings. A failed follow shows feedback on the
+page. The full isolated browser smoke checks those paths.
+
+## Category overview recovery
+
+Curated category buttons remain usable during an outage. Category counts
+stay hidden until listing visibility is known and can be retried without
+clearing the category filter. The browse-recovery browser check covers this
+overview plus the category and brand detail screens.

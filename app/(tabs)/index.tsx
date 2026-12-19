@@ -39,6 +39,8 @@ export default function FeedScreen() {
     likedIds,
     savedIds,
     followingIds,
+    followsStatus,
+    refreshFollows,
     affinityLookup,
     isLikePending,
     isSavePending,
@@ -117,10 +119,10 @@ export default function FeedScreen() {
 
   // Chronological newest-first feed of followed sellers for "FOLLOWING" feed
   const followingProducts = useMemo(() => {
-    if (!user || followingIds.length === 0) return [];
+    if (!user || followsStatus !== "ready" || followingIds.length === 0) return [];
     const followingSet = new Set(followingIds);
     return products.filter((p) => p.user_id && followingSet.has(p.user_id));
-  }, [products, followingIds, user]);
+  }, [products, followingIds, followsStatus, user]);
 
   const displayedProducts =
     activeFeedMode === "for_you" ? forYouProducts : followingProducts;
@@ -210,6 +212,27 @@ export default function FeedScreen() {
               accessibilityLabel="Sign in to PENCHANT"
             >
               <Text style={styles.emptyActionText}>Sign in</Text>
+            </Pressable>
+          </View>
+        );
+      }
+
+      if (followsStatus === "loading") {
+        return (
+          <View style={styles.emptyContainer}>
+            <ActivityIndicator size="small" color="#18181b" />
+            <Text accessibilityLiveRegion="polite" style={styles.loadingText}>Loading followed sellers…</Text>
+          </View>
+        );
+      }
+
+      if (followsStatus === "error") {
+        return (
+          <View style={styles.emptyContainer}>
+            <Text accessibilityRole="alert" style={styles.emptyTitle}>Couldn’t load followed sellers</Text>
+            <Text style={styles.emptyDescription}>Try again to see posts from the sellers you follow.</Text>
+            <Pressable style={styles.emptyActionButton} accessibilityRole="button" onPress={refreshFollows}>
+              <Text style={styles.emptyActionText}>Retry Following</Text>
             </Pressable>
           </View>
         );
