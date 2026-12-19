@@ -442,3 +442,10 @@ matches still shows the normal empty state.
 
 Editing a search briefly shows an updating message instead of results or
 an empty state for the old query. Clearing returns straight to Explore.
+
+## Follow only after confirmation
+
+Seller profiles and Search no longer offer a potentially incorrect Follow
+action while the viewer’s follow status is unknown. A read outage offers
+a separate retry without losing seller or product results. Guests can
+still use Follow to sign in.

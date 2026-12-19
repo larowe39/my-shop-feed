@@ -50,6 +50,7 @@ const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const searchMetadataSmoke = process.env.PENCHANT_SMOKE_SEARCH_METADATA === "1";
+const followStatusGuardSmoke = process.env.PENCHANT_SMOKE_FOLLOW_STATUS_GUARD === "1";
 const sellerSearchRetrySmoke = process.env.PENCHANT_SMOKE_SELLER_SEARCH_RETRY === "1";
 const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
 const reportOwnershipSmoke = process.env.PENCHANT_SMOKE_REPORT_OWNERSHIP === "1";
@@ -185,6 +186,8 @@ test(savedActionsSmoke
   ? "listing dwell belongs to the signed-in viewer and never to a guest view"
   : reportOwnershipSmoke
   ? "an unfinished report does not reopen or log an event after signing out in another tab"
+  : followStatusGuardSmoke
+  ? "seller profile and Search confirm follow state before allowing a change"
   : sellerSearchRetrySmoke
   ? "seller search can retry without discarding its query or available product results"
   : searchMetadataSmoke
@@ -236,7 +239,7 @@ test(savedActionsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke });
+  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -901,6 +904,41 @@ test(savedActionsSmoke
       }
       return;
     }
+    if (followStatusGuardSmoke) {
+      state.followingSeller = true;
+      state.failFollowReads = true;
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+
+      const retry = page.getByRole("button", { name: "Retry follow status", exact: true });
+      await page.goto(origin + "/seller/" + sellerId);
+      await retry.waitFor();
+      assert.equal(await page.getByRole("button", { name: "Follow seller", exact: true }).count(), 0);
+      state.failFollowReads = false;
+      await retry.click();
+      await page.getByRole("button", { name: "Unfollow seller", exact: true }).waitFor();
+
+      state.failFollowReads = true;
+      await page.goto(origin + "/search");
+      await page.getByPlaceholder("Products, brands, sellers, categories", { exact: true }).fill("Fixture");
+      await retry.waitFor();
+      assert.equal(await page.getByRole("button", { name: `Follow ${sellerName}`, exact: true }).count(), 0);
+      assert.equal(await page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).count(), 0);
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      const catalogReads = state.catalogReads;
+      state.failFollowReads = false;
+      await retry.click();
+      await page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).waitFor();
+      assert.equal(state.catalogReads, catalogReads);
+      assert.equal(state.followAttempts, 0);
+      assert.equal(state.unfollowWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (sellerSearchRetrySmoke) {
       state.failSellerSearch = true;
       await page.goto(origin + "/search");

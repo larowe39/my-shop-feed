@@ -147,6 +147,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const [reactionOwner, setReactionOwner] = useState<string>();
   const [followingIds, setFollowingIds] = useState<string[]>([]);
   const [followsLoad, setFollowsLoad] = useState<{ viewerId: string; status: Exclude<FollowsStatus, "signed_out"> } | null>(null);
+  const followsLoadRef = useRef<typeof followsLoad>(null);
   const followsStatus: FollowsStatus = !viewerId ? "signed_out" : followsLoad?.viewerId === viewerId ? followsLoad.status : "loading";
   const [affinityLookup, setAffinityLookup] = useState<TasteAffinityLookup | null>(null);
   const [affinitySnapshotAt, setAffinitySnapshotAt] = useState<string | null>(null);
@@ -196,6 +197,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     pendingFollowValuesRef.current.clear();
     setPendingFollows(new Set());
     setFollowingIds([]);
+    followsLoadRef.current = null;
     setFollowsLoad(null);
     return () => {
       viewerRef.current = undefined;
@@ -316,8 +318,12 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     const requestId = ++followLoadRequestIdRef.current;
     const isCurrent = () => viewerRef.current === userId && requestId === followLoadRequestIdRef.current;
     // Keep a known feed visible during routine refresh.
-    setFollowsLoad((current) => current?.viewerId === userId && current.status === "ready"
-      ? current : { viewerId: userId, status: "loading" });
+    const previous = followsLoadRef.current;
+    if (previous?.viewerId !== userId || previous.status !== "ready") {
+      const loading = { viewerId: userId, status: "loading" } as const;
+      followsLoadRef.current = loading;
+      setFollowsLoad(loading);
+    }
 
     try {
       const { data: followsData, error: followsError } = await supabase
@@ -337,9 +343,15 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       const nextFollowingIds = [...nextIds];
       followingIdsRef.current = nextFollowingIds;
       setFollowingIds(nextFollowingIds);
-      setFollowsLoad({ viewerId: userId, status: "ready" });
+      const ready = { viewerId: userId, status: "ready" } as const;
+      followsLoadRef.current = ready;
+      setFollowsLoad(ready);
     } catch {
-      if (isCurrent()) setFollowsLoad({ viewerId: userId, status: "error" });
+      if (isCurrent()) {
+        const failed = { viewerId: userId, status: "error" } as const;
+        followsLoadRef.current = failed;
+        setFollowsLoad(failed);
+      }
     }
   }, []);
 
@@ -604,6 +616,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         return "error";
       }
 
+      const followState = followsLoadRef.current;
+      if (followState?.viewerId !== user.id || followState.status !== "ready") return "error";
+
       if (pendingFollowsRef.current.has(sellerId)) {
         return "pending";
       }
@@ -644,7 +659,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
           if (insertError) throw insertError;
         }
 
-        return "updated";
+        return sameActor() ? "updated" : "error";
       } catch (mutationError) {
         if (!sameActor()) return "error";
         console.log("Error toggling follow", mutationError);

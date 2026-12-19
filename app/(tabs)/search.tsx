@@ -1,3 +1,4 @@
+import { FollowStatusNotice } from "../../components/FollowStatusNotice";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
@@ -61,7 +62,7 @@ function SearchContent() {
   });
   const { canShowSeller, status: blocksStatus } = useSellerBlocks();
   const {
-    products, sellerProfiles, followingIds, toggleFollow, isFollowPending,
+    products, sellerProfiles, followingIds, followsStatus, toggleFollow, isFollowPending,
     likedIds, savedIds, affinityLookup, loading: productsLoading, error: catalogError, refresh,
   } = useProducts();
   // A catalog failure is not an empty collection or a confirmed miss.
@@ -229,6 +230,7 @@ function SearchContent() {
     const name = seller.display_name || "Seller";
     const following = followingIds.includes(sellerId);
     const pending = isFollowPending(sellerId);
+    const canChangeFollow = followsStatus === "ready" || followsStatus === "signed_out";
     const feedback = followFeedback[sellerId];
     return (
       <View key={sellerId}>
@@ -240,7 +242,7 @@ function SearchContent() {
               {!!seller.bio && <Text style={styles.sellerBio} numberOfLines={1}>{seller.bio}</Text>}
             </View>
           </Pressable>
-          <Pressable
+          {canChangeFollow && <Pressable
             style={[styles.followButton, following && styles.followingButton]}
             accessibilityRole="button"
             accessibilityLabel={`${following ? "Unfollow" : "Follow"} ${name}`}
@@ -257,7 +259,7 @@ function SearchContent() {
             }}
           >
             <Text style={[styles.followText, following && styles.followingText]}>{following ? "Following" : "Follow"}</Text>
-          </Pressable>
+          </Pressable>}
         </View>
         {!!feedback && <Text accessibilityRole="alert" style={styles.followError}>{feedback}</Text>}
       </View>
@@ -319,7 +321,7 @@ function SearchContent() {
             {!!recentSearches.length && <View style={styles.section}><View style={styles.sectionHeader}><Text style={styles.sectionLabel}>RECENT SEARCHES</Text><Pressable onPress={async () => { setRecentSearches(await recentSearchesStore.clear(viewerId)); }}><Text style={styles.clearText}>Clear All</Text></Pressable></View>{recentSearches.map((recent) => <View style={styles.recentRow} key={recent}><Pressable style={styles.recentValue} onPress={() => selectRecentSearch(recent)}><Ionicons name="time-outline" size={16} color="#999" /><Text style={styles.recentText}>{recent}</Text></Pressable><Pressable onPress={async () => setRecentSearches(await recentSearchesStore.remove(viewerId, recent))} accessibilityLabel={`Remove ${recent}`}><Ionicons name="close" size={16} color="#999" /></Pressable></View>)}</View>}
             {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
             {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
-            {!catalogUnavailable && !!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>{suggestedSellers.map(renderSeller)}</View>}
+            {!catalogUnavailable && !!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text><FollowStatusNotice />{suggestedSellers.map(renderSeller)}</View>}
             <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
           </>
         ) : (
@@ -338,7 +340,7 @@ function SearchContent() {
             </View>
             {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
             {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
-            {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text>{visibleSellers.map(renderSeller)}</View>}
+            {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text><FollowStatusNotice />{visibleSellers.map(renderSeller)}</View>}
             {shows("sellers") && sellerUnavailable && (
               <View style={styles.catalogNotice}>
                 <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load seller results right now.</Text>

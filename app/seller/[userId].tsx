@@ -1,3 +1,4 @@
+import { FollowStatusNotice } from "../../components/FollowStatusNotice";
 import { listingMediaPolicy } from "../../lib/listingMediaPolicy";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
@@ -46,7 +47,7 @@ export default function SellerProfileScreen() {
 function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const router = useRouter();
   const { user } = useAuth();
-  const { followingIds, toggleFollow, isFollowPending } = useProducts();
+  const { followingIds, followsStatus, toggleFollow, isFollowPending } = useProducts();
   const { status, blockedSellerIds, pendingSellerId, canShowSeller, setSellerBlocked } = useSellerBlocks();
   const loadController = useRef<AbortController | null>(null);
   const followTap = useRef(false);
@@ -198,7 +199,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
       router.push(sellerSignInHref(sellerId));
       return;
     }
-    if (!sellerId || user.id === sellerId || followPending || followTap.current) return;
+    if (!sellerId || user.id === sellerId || followsStatus !== "ready" || followPending || followTap.current) return;
 
     followTap.current = true;
     setFollowError(null);
@@ -355,6 +356,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             <Ionicons name="pencil-outline" size={16} color="#111" />
             <Text style={styles.editProfileButtonText}>Edit Profile</Text>
           </Pressable>
+        ) : showListings && (followsStatus === "loading" || followsStatus === "error") ? (
+          <FollowStatusNotice />
         ) : showListings ? (
           <Pressable
             style={[
