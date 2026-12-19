@@ -1,7 +1,9 @@
 // app/sign-in.tsx
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Alert,
+  AppState,
+  Pressable,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -9,7 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../hooks/AuthContext";
 import { afterListingSignInHref, listingSignInReturnId } from "../lib/listingSignInReturn";
@@ -22,11 +24,22 @@ export default function SignInScreen() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  useFocusEffect(useCallback(() => () => setShowPassword(false), []));
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active") setShowPassword(false);
+    });
+    return () => sub.remove();
+  }, []);
+
   const onSubmit = async () => {
+    if (busy) return;
+    setShowPassword(false);
     try {
       setBusy(true);
       setAuthError(null);
@@ -86,13 +99,28 @@ export default function SignInScreen() {
           value={email}
           onChangeText={setEmail}
         />
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-        />
+        <View style={styles.passwordRow}>
+          <TextInput
+            style={styles.passwordInput}
+            placeholder="Password"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete={mode === "signin" ? "current-password" : "new-password"}
+            secureTextEntry={!showPassword}
+            value={password}
+            onChangeText={setPassword}
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={showPassword ? "Hide password" : "Show password"}
+            accessibilityState={{ disabled: busy }}
+            disabled={busy}
+            style={styles.passwordToggle}
+            onPress={() => setShowPassword((show) => !show)}
+          >
+            <Text style={styles.passwordToggleText}>{showPassword ? "Hide" : "Show"}</Text>
+          </Pressable>
+        </View>
 
         <TouchableOpacity
           style={styles.button}
@@ -109,6 +137,8 @@ export default function SignInScreen() {
         <TouchableOpacity
           onPress={() => {
             setAuthError(null);
+            setShowPassword(false);
+            setPassword("");
             setMode((m) => (m === "signin" ? "signup" : "signin"));
           }}
           style={{ marginTop: 14 }}
@@ -135,6 +165,13 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 10,
   },
+  passwordRow: {
+    flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "#ddd",
+    borderRadius: 10, marginBottom: 10,
+  },
+  passwordInput: { flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 12, paddingVertical: 10 },
+  passwordToggle: { minHeight: 44, minWidth: 56, justifyContent: "center", alignItems: "center", paddingHorizontal: 10 },
+  passwordToggleText: { color: "#07599b", fontWeight: "700" },
   button: { backgroundColor: "#111", padding: 14, borderRadius: 12, alignItems: "center", marginTop: 4 },
   buttonText: { color: "#fff", fontWeight: "800" },
   link: { color: "#0a66c2", fontWeight: "700", textAlign: "center" },

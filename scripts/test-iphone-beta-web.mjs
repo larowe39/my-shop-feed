@@ -14,6 +14,7 @@ import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-s
 import {
   fixtureReportDetails,
   fixtureTitle,
+  literalBrandFixtures,
   otherFixtureTitle,
   otherProductId,
   productId,
@@ -52,8 +53,18 @@ const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const mockStagingHost = privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
+const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
+const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
+const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const routes = new Set(["/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+if (brandEncodingSmoke) {
+  for (const b of literalBrandFixtures) {
+    const encoded = encodeURIComponent(b.brand);
+    routes.add(`/brand/${encoded}`);
+    routes.add(`/brand/${encoded.replaceAll("%26", "&")}`);
+  }
+}
 const exerciseAccountDeletion = process.env.PENCHANT_SMOKE_ACCOUNT_DELETION !== "off";
 const mimeTypes = {
   ".css": "text/css",
@@ -118,6 +129,12 @@ test(savedActionsSmoke
   ? "optional local browsing history stays private, respects blocks, and can be cleared"
   : savedEmptySmoke
   ? "an empty Saved collection takes a buyer back to the Feed without writing anything"
+  : brandEncodingSmoke
+  ? "real brand links preserve accents, punctuation, and literal percent sequences"
+  : searchFollowSmoke
+  ? "Search exposes a failed seller follow and allows retry without leaving the results"
+  : passwordSmoke
+  ? "password reveal is deliberate and sign-in re-hides the field on retry and mode switches"
   : searchPrivacySmoke
   ? "Search does not expose one account’s submitted terms after signing out"
   : savedRecoverySmoke
@@ -151,7 +168,7 @@ test(savedActionsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke });
+  } : { searchBrowse: searchBrowseSmoke || searchFollowSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -284,7 +301,7 @@ test(savedActionsSmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((searchBrowseSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -390,6 +407,83 @@ test(savedActionsSmoke
       await page.getByRole("button", { name: "Browse Feed", exact: true }).click();
       await page.waitForURL(origin + "/");
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (brandEncodingSmoke) {
+      const [cafe, studio] = literalBrandFixtures;
+      const brandUrl = (brand) => origin + "/brand/" + encodeURIComponent(brand);
+      const listing = (title) => page.getByRole("button", { name: `Open ${title}`, exact: true });
+      await page.goto(origin + "/search");
+      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await search.fill("cafe field");
+      await visibleText("BRANDS").waitFor();
+      await page.getByRole("button", { name: `Browse brand: ${cafe.brand}`, exact: true }).click();
+      await page.waitForURL((url) => url.origin === origin && decodeURIComponent(url.pathname) === "/brand/" + cafe.brand);
+      await listing(cafe.title).waitFor();
+      await page.reload();
+      await listing(cafe.title).waitFor();
+      await page.goto(brandUrl(studio.brand));
+      await page.getByRole("heading", { name: studio.brand, exact: true }).waitFor();
+      await listing(studio.title).waitFor();
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (searchFollowSmoke) {
+      await page.goto(origin + "/profile");
+      await visibleText("Sign In").click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Search$/ }).click();
+      await page.waitForURL(origin + "/search");
+      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await input.fill("Outfitters");
+      await page.getByRole("button", { name: "Filter results to sellers", exact: true }).click();
+      const follow = page.getByRole("button", { name: `Follow ${sellerName}`, exact: true });
+      const failure = page.getByRole("alert").filter({ hasText: "Couldn’t follow this seller. Try again." });
+      await follow.click();
+      await failure.waitFor();
+      assert.equal(state.followWrites, 0);
+      const [retry] = await Promise.all([
+        page.waitForResponse((response) => response.url() === origin + "/rest/v1/user_follows" &&
+          response.request().method() === "POST"),
+        follow.click(),
+      ]);
+      assert.equal(retry.status(), 201);
+      await page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).waitFor();
+      await failure.waitFor({ state: "hidden" });
+      assert.equal(state.followAttempts, 2);
+      assert.equal(state.followWrites, 1);
+      assert.equal(await input.inputValue(), "Outfitters");
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (passwordSmoke) {
+      await page.goto(origin + "/sign-in");
+      const password = page.getByPlaceholder("Password", { exact: true });
+      await password.fill("offline-wrong-password");
+      assert.equal(await password.evaluate((input) => input.type), "password");
+      await page.getByRole("button", { name: "Show password", exact: true }).click();
+      assert.equal(await password.evaluate((input) => input.type), "text");
+      assert.equal(await password.inputValue(), "offline-wrong-password");
+      await page.getByRole("button", { name: "Hide password", exact: true }).click();
+      assert.equal(await password.evaluate((input) => input.type), "password");
+      await page.getByRole("button", { name: "Show password", exact: true }).click();
+      await visibleText("Need an account? Sign up").click();
+      assert.equal(await password.evaluate((input) => input.type), "password");
+      assert.equal(await password.inputValue(), "");
+      await visibleText("Have an account? Sign in").click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await password.fill("offline-wrong-password");
+      await page.getByRole("button", { name: "Show password", exact: true }).click();
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t sign in." }).waitFor();
+      assert.equal(await password.evaluate((input) => input.type), "password");
+      assert.equal(state.invalidPasswords, 1);
+      assert.equal(state.signIns, 0);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;

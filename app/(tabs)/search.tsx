@@ -77,6 +77,7 @@ function SearchContent() {
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
   const [sellerResults, setSellerResults] = useState<{ query: string; matches: SellerProfile[] }>({ query: "", matches: [] });
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [followFeedback, setFollowFeedback] = useState<Record<string, string | undefined>>({});
   const lastTrackedQuery = useRef("");
 
   useEffect(() => {
@@ -215,26 +216,44 @@ function SearchContent() {
 
   const renderSeller = (seller: SellerProfile) => {
     const avatar = imageUri(seller.avatar_url);
-    const following = followingIds.includes(seller.user_id);
+    const sellerId = seller.user_id;
+    const name = seller.display_name || "Seller";
+    const following = followingIds.includes(sellerId);
+    const pending = isFollowPending(sellerId);
+    const feedback = followFeedback[sellerId];
     return (
-      <View style={styles.sellerRow} key={seller.user_id}>
-        <Pressable style={styles.sellerIdentity} onPress={() => openSeller(seller)}>
-          {avatar ? <Image source={{ uri: avatar }} style={styles.avatar} /> : <View style={styles.avatarFallback}><Ionicons name="person" size={16} color="#777" /></View>}
-          <View style={styles.sellerCopy}>
-            <Text style={styles.sellerName} numberOfLines={1}>{seller.display_name || "Seller"}</Text>
-            {!!seller.bio && <Text style={styles.sellerBio} numberOfLines={1}>{seller.bio}</Text>}
-          </View>
-        </Pressable>
-        <Pressable
-          style={[styles.followButton, following && styles.followingButton]}
-          disabled={isFollowPending(seller.user_id)}
-          onPress={async () => {
-            const result = await toggleFollow(seller.user_id);
-            if (result === "auth_required") Alert.alert("Sign in required", "Please sign in to follow sellers.", [{ text: "Cancel", style: "cancel" }, { text: "Sign In", onPress: () => router.push("/sign-in") }]);
-          }}
-        >
-          <Text style={[styles.followText, following && styles.followingText]}>{following ? "Following" : "Follow"}</Text>
-        </Pressable>
+      <View key={sellerId}>
+        <View style={styles.sellerRow}>
+          <Pressable style={styles.sellerIdentity} onPress={() => openSeller(seller)}>
+            {avatar ? <Image source={{ uri: avatar }} style={styles.avatar} /> : <View style={styles.avatarFallback}><Ionicons name="person" size={16} color="#777" /></View>}
+            <View style={styles.sellerCopy}>
+              <Text style={styles.sellerName} numberOfLines={1}>{name}</Text>
+              {!!seller.bio && <Text style={styles.sellerBio} numberOfLines={1}>{seller.bio}</Text>}
+            </View>
+          </Pressable>
+          <Pressable
+            style={[styles.followButton, following && styles.followingButton]}
+            accessibilityRole="button"
+            accessibilityLabel={`${following ? "Unfollow" : "Follow"} ${name}`}
+            accessibilityState={{ disabled: pending }}
+            disabled={pending}
+            onPress={async () => {
+              setFollowFeedback((previous) => ({ ...previous, [sellerId]: undefined }));
+              const result = await toggleFollow(sellerId);
+              if (result === "error") {
+                const verb = following ? "unfollow" : "follow";
+                setFollowFeedback((previous) => ({ ...previous, [sellerId]: `Couldn’t ${verb} this seller. Try again.` }));
+              }
+              if (result === "auth_required") Alert.alert("Sign in required", "Please sign in to follow sellers.", [
+                { text: "Cancel", style: "cancel" },
+                { text: "Sign In", onPress: () => router.push("/sign-in") },
+              ]);
+            }}
+          >
+            <Text style={[styles.followText, following && styles.followingText]}>{following ? "Following" : "Follow"}</Text>
+          </Pressable>
+        </View>
+        {!!feedback && <Text accessibilityRole="alert" style={styles.followError}>{feedback}</Text>}
       </View>
     );
   };
@@ -287,7 +306,7 @@ function SearchContent() {
           <>
             {!!recentSearches.length && <View style={styles.section}><View style={styles.sectionHeader}><Text style={styles.sectionLabel}>RECENT SEARCHES</Text><Pressable onPress={async () => { setRecentSearches(await recentSearchesStore.clear(viewerId)); }}><Text style={styles.clearText}>Clear All</Text></Pressable></View>{recentSearches.map((recent) => <View style={styles.recentRow} key={recent}><Pressable style={styles.recentValue} onPress={() => selectRecentSearch(recent)}><Ionicons name="time-outline" size={16} color="#999" /><Text style={styles.recentText}>{recent}</Text></Pressable><Pressable onPress={async () => setRecentSearches(await recentSearchesStore.remove(viewerId, recent))} accessibilityLabel={`Remove ${recent}`}><Ionicons name="close" size={16} color="#999" /></Pressable></View>)}</View>}
             {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
-            {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
+            {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
             {!catalogUnavailable && !!suggestedSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>{suggestedSellers.map(renderSeller)}</View>}
             <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
           </>
@@ -306,7 +325,7 @@ function SearchContent() {
               })}
             </View>
             {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} onPress={() => router.push(`/category/${encodeURIComponent(category.id)}`)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
-            {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
+            {shows("brands") && !!brandResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} onPress={() => router.push(`/brand/${encodeURIComponent(brand)}`)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
             {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text style={styles.sectionLabel}>SELLERS</Text>{visibleSellers.map(renderSeller)}</View>}
             {waitingForResults && <ActivityIndicator color="#111" style={styles.loader} />}
             {shows("products") && !!productResults.length && <View style={styles.section}><Text style={styles.sectionLabel}>PRODUCTS</Text><ProductGrid products={productResults} onPressProduct={openProduct} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search", query } })} emptyTitle="No products" emptyDescription="" /></View>}
@@ -365,6 +384,7 @@ const styles = StyleSheet.create({
   sellerName: { color: "#111", fontWeight: "700", fontSize: 15 },
   sellerBio: { color: "#777", fontSize: 12, marginTop: 3 },
   followButton: { borderWidth: 1, borderColor: "#111", paddingHorizontal: 13, paddingVertical: 7, borderRadius: 7 },
+  followError: { color: "#a62222", fontSize: 13, marginBottom: 8 },
   followingButton: { backgroundColor: "#111" },
   followText: { color: "#111", fontSize: 12, fontWeight: "700" },
   followingText: { color: "#fff" },

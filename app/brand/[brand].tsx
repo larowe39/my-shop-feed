@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRoute, useRouter } from "expo-router";
 import React, { useMemo } from "react";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BrowseCatalogStatus } from "../../components/BrowseCatalogStatus";
@@ -9,9 +9,13 @@ import { trackEvent } from "../../lib/analytics";
 
 export default function BrandProductsScreen() {
   const router = useRouter();
-  const { brand } = useLocalSearchParams<{ brand?: string }>();
+  const route = useRoute();
   const { products, loading, error, refresh } = useProducts();
-  const brandName = useMemo(() => decodeURIComponent(String(brand ?? "")).trim(), [brand]);
+  // The navigator's route value is already decoded. The search-params hook
+  // decodes again, which would turn a literal %20 in a brand name into a space.
+  const param = (route.params as { brand?: unknown } | undefined)?.brand;
+  const brand = Array.isArray(param) ? param[0] : param;
+  const brandName = typeof brand === "string" ? brand.trim() : "";
   const brandProducts = useMemo(() => products.filter((product) => product.brand.trim().toLowerCase() === brandName.toLowerCase()), [products, brandName]);
 
   return (
@@ -20,7 +24,7 @@ export default function BrandProductsScreen() {
         <Pressable style={styles.back} accessibilityRole="button" accessibilityLabel="Back from brand"
           onPress={() => router.canGoBack() ? router.back() : router.replace("/search")}><Ionicons name="chevron-back" size={21} color="#111" /><Text style={styles.backText}>Back</Text></Pressable>
         <Text style={styles.eyebrow}>BRAND EDIT</Text>
-        <Text style={styles.title}>{brandName || "Brand"}</Text>
+        <Text accessibilityRole="header" style={styles.title}>{brandName || "Brand"}</Text>
         {!loading && !error && <Text style={styles.count}>{brandProducts.length} {brandProducts.length === 1 ? "product" : "products"}</Text>}
         <View style={styles.grid}>
           {loading || error ? <BrowseCatalogStatus loading={loading} onRetry={() => void refresh()} /> : (
