@@ -48,6 +48,10 @@ const groups = Object.freeze({
   recovery: ["studio", "onboardingResume", "setupRetry", "onboardingRetry", "catalogRace", "emptyFeed", "savedRetry", "sellerEdit", "signOutRetry", "viewingHistory"],
   media: ["coveredPhoto", "photoRetry", "mockPrivatePhoto"],
   discovery: ["emptyFeed", "catalogRace", "feedImpressions"],
+  buyerBrowse: [
+    "searchControls", "searchMetadata", "sellerSearchRetry", "followingDiscovery",
+    "searchPriceOrder", "browsePriceOrder", "sellerPriceOrder", "savedOrder", "viewingHistory",
+  ],
   all: Object.keys(suites),
 });
 

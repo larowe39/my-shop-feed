@@ -376,6 +376,7 @@ Preview the plan or run a group against the isolated browser fixture:
 node scripts/pilot-regressions.mjs --list
 node scripts/pilot-regressions.mjs --group recovery --plan
 node scripts/pilot-regressions.mjs --group discovery
+node scripts/pilot-regressions.mjs --group buyerBrowse
 node scripts/pilot-regressions.mjs --group media
 ```
 
@@ -385,6 +386,11 @@ other smoke flags, keeps the optional Chromium path, and stops on the
 first failure. The “mockPrivatePhoto” run still intercepts the staging
 hostname entirely in the fixture. None of these checks is a physical
 iPhone test.
+
+The `buyerBrowse` group checks narrow-screen Search controls, on-device
+search history and sign-out, seller discovery, price sorting and filtering
+across Search, category, brand and seller pages, Saved, and Recently
+Viewed in the isolated web fixture. It does not contact Staging.
 
 A signed-out visitor who opens Recently Viewed can sign in and return to
 that screen instead of hunting through Profile afterward. The return route

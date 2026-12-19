@@ -11,6 +11,23 @@ test("picks an explicit deduplicated group in a stable order", () => {
   assert.throws(() => selectChecks(["--group"]), /Unknown group/);
 });
 
+test("buyer browsing groups the isolated Search, category, brand, Saved, and history checks", () => {
+  const options = selectChecks(["--group", "buyerBrowse", "--suite", "browsePriceOrder"]);
+  assert.deepEqual(options, {
+    names: [
+      "searchControls", "searchMetadata", "sellerSearchRetry", "followingDiscovery",
+      "searchPriceOrder", "browsePriceOrder", "sellerPriceOrder", "savedOrder", "viewingHistory",
+    ],
+    list: false, plan: false,
+  });
+  for (const name of options.names) {
+    const env = environmentForCheck({ SUPABASE_ACCESS_TOKEN: "not-for-tests", EXPO_PUBLIC_SUPABASE_URL: "not-for-tests" }, name);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_OFFLINE, "1");
+  }
+});
+
 test("clears inherited hosted keys and smoke flags but keeps the browser override", () => {
   const env = environmentForCheck({
     PATH: "/bin", PENCHANT_CHROMIUM_PATH: "/tmp/chromium", EXPO_PUBLIC_SUPABASE_URL: "not-for-tests",
