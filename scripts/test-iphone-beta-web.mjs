@@ -39,6 +39,7 @@ const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAV
 const guestOnboardingReturnSmoke = process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
+const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
@@ -110,6 +111,8 @@ test(savedActionsSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
   : searchRecoverySmoke
   ? "Search explains a catalog outage and retries without losing the query"
+  : savedEmptySmoke
+  ? "an empty Saved collection takes a buyer back to the Feed without writing anything"
   : savedRecoverySmoke
   ? "Saved does not show a false empty collection after a catalog outage"
   : browseRecoverySmoke
@@ -311,6 +314,23 @@ test(savedActionsSmoke
       await unavailable.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "Fixture Trail Pack");
       assert.ok(state.catalogReads > readsBeforeRetry);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (savedEmptySmoke) {
+      await page.goto(origin + "/profile");
+      await visibleText("Sign In").click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      await page.waitForURL(origin + "/profile");
+      await visibleText("No saved products yet").waitFor();
+      await page.getByRole("button", { name: "Browse Feed", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

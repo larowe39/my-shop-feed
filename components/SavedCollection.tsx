@@ -13,6 +13,7 @@ type Props = {
   listingStatus: SellerBlockStatus;
   catalogError?: string | null;
   onRetry: () => void;
+  onBrowseFeed: () => void;
   reactionError?: string | null;
   onOpen: (product: Product) => void;
   onImpression: (product: Product) => void;
@@ -20,7 +21,7 @@ type Props = {
 };
 
 export function SavedCollection({
-  products, loading, listingStatus, catalogError, reactionError, onRetry, onOpen, onImpression, onSetSaved,
+  products, loading, listingStatus, catalogError, reactionError, onRetry, onBrowseFeed, onOpen, onImpression, onSetSaved,
 }: Props) {
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean }>();
@@ -153,9 +154,12 @@ export function SavedCollection({
           emptyDescription={showControls && hasFilters
             ? "Try a different search or category."
             : "Tap ☆ Save on products in your feed to build your collection."}
+          emptyActionLabel={listingStatus === "ready" && !reactionError
+            ? (hasFilters ? "Clear saved filters" : "Browse Feed") : undefined}
+          onEmptyAction={hasFilters ? clearFilters : onBrowseFeed}
         />
       )}
-      {showControls && hasFilters && (
+      {showControls && hasFilters && matches.length > 0 && (
         <Pressable accessibilityRole="button" onPress={clearFilters} style={styles.clearAll}>
           <Text style={styles.clearText}>Clear saved filters</Text>
         </Pressable>

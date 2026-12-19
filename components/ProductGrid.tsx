@@ -43,7 +43,7 @@ export function ProductGrid({
         <Text style={styles.emptyTitle}>{emptyTitle}</Text>
         <Text style={styles.emptyDescription}>{emptyDescription}</Text>
         {!!emptyActionLabel && !!onEmptyAction && (
-          <Pressable style={styles.emptyActionButton} onPress={onEmptyAction}>
+          <Pressable accessibilityRole="button" style={styles.emptyActionButton} onPress={onEmptyAction}>
             <Text style={styles.emptyActionButtonText}>{emptyActionLabel}</Text>
           </Pressable>
         )}
