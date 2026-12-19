@@ -154,9 +154,10 @@ normalized key), then combined **without naive double counting**:
 combined = strongest + 0.25 × (sum of additional distinct signals), clamped to [-1, 1]
 ```
 
-The strongest signal is primary; additional distinct category evidence
-contributes a smaller incremental amount. Entity keys are NOT rewritten and
-no migration is involved.
+The signal with the largest absolute strength is primary, so a weak positive
+department match does not mask a stronger category aversion. Equal opposing
+signals give priority to the aversion. Other distinct evidence contributes a
+smaller signed amount. Entity keys are NOT rewritten and no migration is involved.
 
 ## Self-seller protection
 

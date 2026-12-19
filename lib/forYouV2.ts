@@ -241,14 +241,14 @@ export function collectCategorySignals(
 }
 
 // Combine distinct category signals without naive double counting: the
-// strongest signal is primary at full strength, every additional distinct
-// signal contributes CATEGORY_SECONDARY_FACTOR, and the total is clamped to
-// the per-dimension saturation bound [-1, 1].
+// strongest signal by magnitude is primary at full strength, every additional
+// distinct signal contributes CATEGORY_SECONDARY_FACTOR, and the total is
+// clamped to [-1, 1]. At equal opposing strength, prefer the aversion.
 export function combineCategorySignals(
   signals: readonly CategorySignal[]
 ): number {
   if (!signals || signals.length === 0) return 0;
-  const sorted = [...signals].sort((a, b) => b.value - a.value);
+  const sorted = [...signals].sort((a, b) => Math.abs(b.value) - Math.abs(a.value) || a.value - b.value);
   let combined = sorted[0].value;
   for (let i = 1; i < sorted.length; i++) {
     combined += CATEGORY_SECONDARY_FACTOR * sorted[i].value;

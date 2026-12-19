@@ -199,6 +199,26 @@ async function main() {
     assert.strictEqual(out[0].category, "headphones");
   }
 
+  // A broader positive department should not make a stronger raw category
+  // aversion rank as positive or put the item in front of a neutral listing.
+  {
+    const { affinityRows, entityRows } = lookupFrom([
+      { type: "category", key: "electronics", recent: 2, long: 2 },
+      { type: "category", key: "headphones", recent: -10, long: -10, pos: 0, neg: 3 },
+    ]);
+    const lookup = aff.buildTasteAffinityLookup(affinityRows, entityRows);
+    const headphones = makeProduct({ id: uuid(62), category: "headphones" });
+    const watch = makeProduct({ id: uuid(63), category: "watches" });
+    const signals = v2.collectCategorySignals(headphones, lookup);
+    assert.equal(signals.length, 2);
+    assert.ok(v2.combineCategorySignals(signals) < 0);
+    assert.equal(rank(v2, [headphones, watch], lookup)[0].id, watch.id);
+    const tie = [{ key: "curated", value: 0.6 }, { key: "raw", value: -0.6 }];
+    approxEqual(v2.combineCategorySignals(tie), -0.45);
+    approxEqual(v2.combineCategorySignals([...tie].reverse()), -0.45);
+    approxEqual(v2.combineCategorySignals([{ key: "a", value: -0.9 }, { key: "b", value: -0.9 }]), -1);
+  }
+
   // I. Raw + curated combination never naively double counts --------------------
   {
     // Product category "sneakers": raw key "sneakers" + curated key "shoes".
