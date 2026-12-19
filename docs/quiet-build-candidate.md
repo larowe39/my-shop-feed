@@ -510,3 +510,7 @@ On web, product grids record an impression only when at least half the
 card stays in view for 350 ms while the page is visible. Rendering below
 the fold does not count. Native grid impression behavior is unchanged;
 Feed already has its own viewport tracking.
+
+Search and recent-search controls have explicit screen-reader labels. Clear
+uses a 44-point tap target that still fits on a narrow screen. Recent terms
+remain out of the signed-out view.

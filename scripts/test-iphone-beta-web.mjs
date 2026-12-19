@@ -1099,6 +1099,23 @@ test(savedActionsSmoke
         productResult.evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" })),
       ]);
       assert.deepEqual(impression.request().postDataJSON().metadata, { source: "search" });
+      const impressionsForListing = () => impressionEvents.filter((event) => event.product_id === productId).length;
+      await productResult.evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" }));
+      await page.waitForFunction(
+        ({ title }) => [...document.querySelectorAll('[role="button"]')].some((el) => {
+          if (el.getAttribute("aria-label") !== `Open ${title}`) return false;
+          const r = el.getBoundingClientRect();
+          return r.bottom > 0 && r.top < window.innerHeight;
+        }),
+        { title: fixtureTitle }
+      );
+      const initialViews = impressionsForListing();
+      assert.equal(initialViews, 1, "the first confirmed view is counted once");
+      await search.evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await productResult.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      // Wait past the dwell threshold after both scrolls have been applied.
+      await page.waitForTimeout(450);
+      assert.equal(impressionsForListing(), 1, "scrolling the same card away and back must not double-count it");
       const measurement = query.request().postDataJSON().metadata;
       assert.equal(query.status(), 201);
       assert.equal(measurement.source, "search");
@@ -1122,6 +1139,7 @@ test(savedActionsSmoke
         await page.getByRole("tab", { name: /Search$/ }).click();
         await page.waitForURL(origin + "/search");
       };
+      await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/profile");
       await visibleText("Sign In").click();
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
@@ -1129,12 +1147,18 @@ test(savedActionsSmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
       await openSearch();
-      const termInput = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const termInput = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
       await termInput.fill("Private sample search");
       await termInput.press("Enter");
-      await page.getByRole("button", { name: "Clear search", exact: true }).click();
+      const clear = page.getByRole("button", { name: "Clear search", exact: true });
+      const hitArea = await clear.boundingBox();
+      assert.ok(hitArea && hitArea.width >= 44 && hitArea.height >= 44, "Clear requires a full-size tap target");
+      assert.ok(hitArea.x >= 0 && hitArea.x + hitArea.width <= 320, "Clear must fit a narrow screen");
+      await clear.click();
       await visibleText("RECENT SEARCHES").waitFor();
-      await visibleText("private sample search").waitFor();
+      await page.getByRole("button", { name: "Use recent search: private sample search", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Remove private sample search", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Clear all recent searches", exact: true }).waitFor();
       await page.getByRole("tab", { name: /Profile$/ }).click();
       await visibleText("Sign Out").click();
       await visibleText("You’re not signed in.").waitFor();
@@ -1393,17 +1417,25 @@ test(savedActionsSmoke
 
       const nextPage = await context.newPage();
       try {
-        state.retryPhotoFailures = state.retryPhotoReads + 3;
-        const before = state.retryPhotoReads;
-        await nextPage.route((url) => url.pathname === "/fixture-image-retry.png", (route) => route.continue());
+        let deniedRequests = 0;
+        await nextPage.route((url) => url.pathname === "/fixture-image-retry.png", (route) => {
+          deniedRequests += 1;
+          return route.fulfill({ status: 503, headers: { "Cache-Control": "no-store" }, body: "" });
+        });
         await nextPage.goto(listingUrl);
         const pending = nextPage.getByRole("button", { name: "Retry photo", exact: true });
         for (let attempt = 0; attempt < 2; attempt++) {
-          await pending.click();
+          await pending.waitFor();
+          const before = deniedRequests;
+          await Promise.all([
+            nextPage.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-image-retry.png"),
+            pending.click(),
+          ]);
+          assert.ok(deniedRequests > before, "each available retry attempts another public read");
         }
         await nextPage.getByText("This photo is unavailable.", { exact: true }).waitFor();
         assert.equal(await pending.count(), 0, "two retries is the limit");
-        assert.equal(state.retryPhotoReads - before, 3);
+        assert.ok(deniedRequests >= 3);
       } finally {
         await nextPage.close();
       }
