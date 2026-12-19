@@ -14,17 +14,21 @@ import {
 } from "react-native";
 import { CategoryCard } from "../../components/CategoryCard";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
+import { SellerListingStatus } from "../../components/SellerListingStatus";
 import {
   CATEGORIES,
   type CategoryItem,
   getCategoryProductCount,
 } from "../../constants/categories";
 import { useProducts } from "../../hooks/ProductsContext";
+import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { isDiscoveryCategoryVisible } from "../../lib/discoveryTaxonomy";
 
 export default function CategoriesScreen() {
   const router = useRouter();
-  const { products, refresh, loading } = useProducts();
+  const { products, refresh, loading, error } = useProducts();
+  const { status: blocksStatus } = useSellerBlocks();
+  const countsAvailable = !loading && !error && (blocksStatus === "ready" || blocksStatus === "signed_out");
   const [filterQuery, setFilterQuery] = useState("");
   const [refreshing, setRefreshing] = useState(false);
 
@@ -42,6 +46,11 @@ export default function CategoriesScreen() {
   const allCategories = useMemo(() => {
     return CATEGORIES.filter((category) => isDiscoveryCategoryVisible(category.id));
   }, []);
+
+  // Recategorize only when the visible catalog changes, not on each keystroke.
+  const counts = useMemo(() => countsAvailable
+    ? new Map(allCategories.map((category) => [category.id, getCategoryProductCount(products, category.id)]))
+    : new Map<string, number>(), [allCategories, countsAvailable, products]);
 
   // Filter categories by query
   const filteredCategories = useMemo(() => {
@@ -105,6 +114,20 @@ export default function CategoriesScreen() {
           </View>
         </View>
 
+        {(error || blocksStatus === "loading" || blocksStatus === "error") && (
+          <View style={styles.catalogNotice}>
+            <SellerListingStatus />
+            {!!error && (
+              <View style={styles.catalogError}>
+                <Text accessibilityRole="alert" style={styles.catalogErrorText}>Couldn’t load category counts.</Text>
+                <Pressable accessibilityRole="button" onPress={() => void onRefresh()}>
+                  <Text style={styles.catalogRetry}>Retry category counts</Text>
+                </Pressable>
+              </View>
+            )}
+          </View>
+        )}
+
         {/* Categories Grid */}
         <FlatList
           data={filteredCategories}
@@ -121,7 +144,7 @@ export default function CategoriesScreen() {
             />
           }
           renderItem={({ item }) => {
-            const count = getCategoryProductCount(products, item.id);
+            const count = counts.get(item.id);
             return (
               <View style={styles.gridCol}>
                 <CategoryCard
@@ -143,6 +166,7 @@ export default function CategoriesScreen() {
               </Text>
               <Pressable
                 style={styles.emptyButton}
+                accessibilityRole="button"
                 onPress={() => setFilterQuery("")}
               >
                 <Text style={styles.emptyButtonText}>Clear Filter</Text>
@@ -217,6 +241,10 @@ const styles = StyleSheet.create({
   searchWrap: {
     marginTop: 12,
   },
+  catalogNotice: { paddingHorizontal: 16, paddingTop: 12, gap: 8 },
+  catalogError: { padding: 12, gap: 6, backgroundColor: "#f7f7f7", borderRadius: 8 },
+  catalogErrorText: { color: "#802323" },
+  catalogRetry: { color: "#0b4ea2", fontWeight: "700" },
   listContent: {
     paddingHorizontal: 16,
     paddingTop: 16,

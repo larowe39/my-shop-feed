@@ -603,6 +603,22 @@ test(savedActionsSmoke
       return;
     }
     if (browseRecoverySmoke) {
+      state.failCatalog = true;
+      await page.goto(origin + "/categories");
+      const countError = page.getByRole("alert").filter({ hasText: "Couldn’t load category counts." });
+      await countError.waitFor();
+      const categoryFilter = page.getByPlaceholder("Search categories & departments...", { exact: true });
+      await categoryFilter.fill("Accessories");
+      const accessories = page.getByRole("button", { name: "Browse Accessories category", exact: true });
+      await accessories.waitFor();
+      await accessories.getByText("DISCOVER", { exact: true }).waitFor();
+      assert.equal(await accessories.getByText(/^[0-9]+ items?$/).count(), 0, "unknown counts must not look like totals");
+      state.failCatalog = false;
+      await page.getByRole("button", { name: "Retry category counts", exact: true }).click();
+      await accessories.getByText(/^[1-9][0-9]* items?$/).waitFor();
+      await countError.waitFor({ state: "hidden" });
+      assert.equal(await categoryFilter.inputValue(), "Accessories");
+
       const recover = async (path, mayFilter) => {
         state.failCatalog = true;
         await page.goto(origin + path);

@@ -94,3 +94,10 @@ onboarding, without automatically following.
 node --test scripts/test-search-ranking.mjs scripts/test-seller-sign-in-return.mjs
 PENCHANT_SMOKE_SELLER_RETURN=1 PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN=1 npm run beta:smoke:web
 ```
+
+## Category overview recovery
+
+Curated category buttons remain usable during an outage. Category counts
+stay hidden until listing visibility is known and can be retried without
+clearing the category filter. The browse-recovery browser check covers this
+overview plus the category and brand detail screens.
