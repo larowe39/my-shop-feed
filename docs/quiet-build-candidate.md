@@ -407,7 +407,9 @@ untouched. A successful save still returns directly to the listing. The
 draft remains scoped to the current seller and listing. Android system Back
 uses the same decision while the editor is focused; an iOS swipe is
 disabled while there is an unsaved edit or a write is active. Native
-gestures still need a physical device check.
+gestures still need a physical device check. A dirty web editor requests
+the browser’s own confirmation before refresh or closing the tab when the
+browser supports it. Clean editors do not register a warning.
 
 ## Seller edits update just the changed fields
 

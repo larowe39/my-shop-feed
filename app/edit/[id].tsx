@@ -1,6 +1,6 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
-import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
@@ -152,12 +152,22 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
 
   // A disabled swipe still leaves programmatic navigation available after a
   // save, discard, or account change. Clean editors keep the normal gesture.
-  const allowNativeSwipe = draftExitDecision(hasDraft, saving || photoSaving) === "leave";
+  const canLeaveWithoutPrompt = draftExitDecision(hasDraft, saving || photoSaving) === "leave";
   useLayoutEffect(() => {
     if (Platform.OS !== "ios") return;
-    navigation.setOptions({ gestureEnabled: allowNativeSwipe });
+    navigation.setOptions({ gestureEnabled: canLeaveWithoutPrompt });
     return () => navigation.setOptions({ gestureEnabled: true });
-  }, [allowNativeSwipe, navigation]);
+  }, [canLeaveWithoutPrompt, navigation]);
+
+  useEffect(() => {
+    if (Platform.OS !== "web" || canLeaveWithoutPrompt || typeof window === "undefined") return;
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => window.removeEventListener("beforeunload", beforeUnload);
+  }, [canLeaveWithoutPrompt]);
 
   return (
     <SafeAreaView style={styles.container}>

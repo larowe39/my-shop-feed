@@ -134,8 +134,15 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await heading.waitFor();
     await assertValues(original);
 
+    const refreshWouldWarn = () => page.evaluate(() => {
+      const event = new Event("beforeunload", { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    });
+    assert.equal(await refreshWouldWarn(), false, "clean editors leave without a browser warning");
     const back = page.getByRole("button", { name: "← Back", exact: true });
     await fields.title.fill("Unsaved change for the Back check");
+    assert.equal(await refreshWouldWarn(), true, "a dirty draft requests the browser warning");
     await back.click();
     await page.getByRole("heading", { name: "Discard unsaved changes?", exact: true }).waitFor();
     await page.getByRole("button", { name: "Keep editing", exact: true }).click();
@@ -150,6 +157,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await page.waitForURL(editUrl);
     await fields.title.waitFor();
     await assertValues(original);
+    assert.equal(await refreshWouldWarn(), false, "leaving the old editor removes the browser warning");
     await fields.price.fill("-9");
     await fields.url.fill("https://name@fixture-store.example.invalid/item");
     await save.click();
