@@ -28,6 +28,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
   let simultaneousEdit = false;
   const serverTitle = "Seller title saved elsewhere";
   const unsentTitle = "My competing title edit";
+  const unsentBrand = "My independent brand edit";
   const nextTitle = "Title-only Seller Edit";
   const otherDevicePrice = "61.00";
   let holdingLastEdit = false;
@@ -62,7 +63,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
       return route.fulfill({ status: 200, json: { ...current, title: lateTitle } });
     }
     if (simultaneousEdit) {
-      assert.deepEqual(request.postDataJSON(), { title: unsentTitle });
+      assert.deepEqual(request.postDataJSON(), { title: unsentTitle, brand: unsentBrand });
       assert.equal(url.searchParams.get("title"), "eq." + nextTitle, "the touched field is checked atomically");
       current = { ...current, title: serverTitle };
       return route.fulfill({ status: 200, json: null });
@@ -308,14 +309,22 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await page.goto(editUrl);
     await heading.waitFor();
     await fields.title.fill(unsentTitle);
+    await fields.brand.fill(unsentBrand);
     simultaneousEdit = true;
     await saveAndWait(200);
     await visible("This listing changed before your save. Your edits are still here.").waitFor();
     await visible(`Latest Title: ${serverTitle}`).waitFor();
     assert.equal(await fields.title.inputValue(), unsentTitle);
     assert.equal(await saveButton.isDisabled(), true);
-    await page.getByRole("button", { name: "Use latest values", exact: true }).click();
+    await visible(`Your Title: ${unsentTitle}`).waitFor();
+    await visible("Using the latest values only replaces the fields shown here.").waitFor();
+    await page.getByRole("button", { name: "Use latest values", exact: true }).press("Enter");
+    const applied = visible("Latest values applied. Other edits were kept.");
+    await applied.waitFor();
+    assert.equal(await applied.getAttribute("aria-live"), "polite");
     assert.equal(await fields.title.inputValue(), serverTitle);
+    assert.equal(await fields.brand.inputValue(), unsentBrand);
+    assert.equal(await fields.title.evaluate((node) => node === document.activeElement), true);
     assert.equal(partialWrites, 1, "checking a conflicting edit must not write it");
     await fields.title.fill("Unsent edit on a removed listing");
     omitOwnedListing = true;

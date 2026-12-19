@@ -138,6 +138,9 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
 
   const resolveConflict = (useLatest: boolean) => {
     if (listingCheck !== "verified") return;
+    if (Platform.OS === "web" && conflicts.length > 0) {
+      document.getElementById(fieldErrors.controlId(conflicts[0].name))?.focus();
+    }
     if (useLatest) {
       setEdits((previous) => {
         const next = { ...previous };
@@ -145,6 +148,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         return next;
       });
     }
+    setSaveNotice(useLatest ? "Latest values applied. Other edits were kept."
+      : "Your edits were kept. Review them, then choose Save changes.");
     setConflictSnapshot(null);
   };
 
@@ -303,15 +308,21 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
           {conflictSnapshot && (
             <View style={styles.conflict}>
               <Text accessibilityRole="alert" style={styles.error}>This listing changed before your save. Your edits are still here.</Text>
-              {conflicts.map(({ name, placeholder }) => (
-                <Text key={name} style={styles.note}>{`Latest ${placeholder}: ${current[name] || "blank"}`}</Text>
-              ))}
               {listingCheck === "verified" && (
                 <>
-                  {conflicts.length > 0 && <Pressable accessibilityRole="button" style={styles.refreshAction}
-                    onPress={() => resolveConflict(true)}>
-                    <Text style={styles.refreshText}>Use latest values</Text>
-                  </Pressable>}
+                  {conflicts.map(({ name, placeholder }) => (
+                    <View key={name}>
+                      <Text style={styles.note}>{`Latest ${placeholder}: ${current[name] || "blank"}`}</Text>
+                      <Text style={styles.note}>{`Your ${placeholder}: ${draft[name] || "blank"}`}</Text>
+                    </View>
+                  ))}
+                  {conflicts.length > 0 && <>
+                    <Text style={styles.note}>Using the latest values only replaces the fields shown here.</Text>
+                    <Pressable accessibilityRole="button" style={styles.refreshAction}
+                      onPress={() => resolveConflict(true)}>
+                      <Text style={styles.refreshText}>Use latest values</Text>
+                    </Pressable>
+                  </>}
                   <Pressable accessibilityRole="button" style={styles.refreshAction} onPress={() => resolveConflict(false)}>
                     <Text style={styles.refreshText}>Keep my edits</Text>
                   </Pressable>
@@ -320,7 +331,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
             </View>
           )}
           {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
-          {saveNotice && <Text accessibilityLiveRegion="polite" style={styles.refreshText}>{saveNotice}</Text>}
+          {saveNotice && <Text accessibilityLiveRegion="polite" {...(Platform.OS === "web" ? { "aria-live": "polite" as const } : {})}
+            style={styles.refreshText}>{saveNotice}</Text>}
           <StagingListingPhotoReplacement product={product} disabled={saving || listingCheck !== "verified"} onBusy={setPhotoSaving} />
 
           <Pressable
