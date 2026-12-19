@@ -13,6 +13,13 @@ import { recentlyViewed } from "../lib/recentlyViewed";
 import { historySignInHref } from "../lib/authReturn";
 import type { RecentlyViewed } from "../lib/recentlyViewedStore";
 
+type HistoryAction = "enable" | "disable" | "clear" | "retry";
+const actionErrors = {
+  enable: "Couldn’t turn on history on this device. Try again.",
+  disable: "Couldn’t finish turning off and clearing history on this device.",
+  clear: "Couldn’t finish clearing history on this device.",
+} as const;
+
 type Snapshot = { viewerId: string; history?: RecentlyViewed; error?: boolean };
 
 export default function RecentlyViewedScreen() {
@@ -26,7 +33,8 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
   const { status: blocksStatus } = useSellerBlocks();
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [busy, setBusy] = useState(false);
-  const [localError, setLocalError] = useState(false);
+  const [failedAction, setFailedAction] = useState<Exclude<HistoryAction, "retry">>();
+  const [confirmation, setConfirmation] = useState<string>();
   const mutation = useRef(false);
   const current = snapshot?.viewerId === viewerId ? snapshot : undefined;
   const history = current?.history;
@@ -52,18 +60,33 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
   }, [blocksStatus, catalogError, history, products]);
 
   const leave = () => router.canGoBack() ? router.back() : router.replace("/profile");
-  const changeHistory = async (action: "enable" | "disable" | "clear" | "retry") => {
+  const changeHistory = async (action: HistoryAction) => {
     if (!viewerId || mutation.current) return;
     mutation.current = true;
     setBusy(true);
-    setLocalError(false);
+    setConfirmation(undefined);
+    // A read retry does not resolve a previously failed cleanup.
+    if (action !== "retry") setFailedAction(undefined);
     try {
       const value = action === "retry" ? await recentlyViewed.read(viewerId)
         : action === "clear" ? await recentlyViewed.clear(viewerId)
         : await recentlyViewed.setEnabled(viewerId, action === "enable");
       setSnapshot({ viewerId, history: value });
+      if (action === "clear") setConfirmation("History cleared on this device.");
+      if (action === "disable") setConfirmation("History turned off and cleared on this device.");
     } catch {
-      setLocalError(true);
+      // A multi-step local change can fail after removing permission or
+      // invalidating entries. Do not display the previous snapshot as truth.
+      setSnapshot({ viewerId, error: true });
+      if (action !== "retry") {
+        setFailedAction(action);
+        try {
+          const actual = await recentlyViewed.read(viewerId);
+          setSnapshot({ viewerId, history: actual });
+        } catch {
+          // Keep the history hidden until the current device state is readable.
+        }
+      }
     } finally {
       mutation.current = false;
       setBusy(false);
@@ -78,7 +101,22 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
         </Pressable>
         <Text accessibilityRole="header" style={styles.title}>Recently Viewed</Text>
         <Text style={styles.hint}>Optional browsing history for this account, stored only on this device.</Text>
-        {localError && <Text accessibilityRole="alert" style={styles.error}>Couldn’t change history on this device. Try again.</Text>}
+        {confirmation && (
+          <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>{confirmation}</Text>
+        )}
+        {failedAction && (
+          <View>
+            <Text accessibilityRole="alert" style={styles.error}>{actionErrors[failedAction]}</Text>
+            {(failedAction === "clear" || failedAction === "disable") && (
+              <Pressable accessibilityRole="button" disabled={busy}
+                onPress={() => void changeHistory(failedAction)} style={styles.button}>
+                <Text style={styles.action}>
+                  {failedAction === "clear" ? "Retry clearing history" : "Retry turning off and clearing history"}
+                </Text>
+              </Pressable>
+            )}
+          </View>
+        )}
         {authLoading || (viewerId && !current) ? <ActivityIndicator color="#111" />
           : !viewerId ? (
             <>

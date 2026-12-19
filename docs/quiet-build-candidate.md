@@ -184,6 +184,14 @@ Tab reaches the inline options; Escape and canceling a report return focus
 to the same listing’s More options button. The isolated `feedOptions` suite
 verifies focus, guest access, and that opening or canceling sends nothing.
 
+## Recovering from a local history cleanup error
+
+If clearing or turning off Recently Viewed fails partway through, the
+screen checks what this device actually saved, hides invalidated history,
+and offers to retry the unfinished cleanup even if no items remain visible.
+`node scripts/pilot-regressions.mjs --suite historyRecovery` covers both
+partial failures using browser storage fixtures.
+
 ## Saved keyboard removal and Undo
 
 On web, successfully removing a saved item moves focus to Undo if the

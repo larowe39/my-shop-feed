@@ -50,7 +50,8 @@ const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "
 const guestOnboardingReturnSmoke = sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
-const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
+const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
+const recentlyViewedSmoke = historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
@@ -190,6 +191,8 @@ test(followingRecoverySmoke
   ? "setup status can recover from both eligibility and progress read errors"
   : onboardingResumeSmoke
   ? "required onboarding restores saved choices after reopening and returns to Upload"
+  : historyRecoverySmoke
+  ? "local history cleanup can retry after failing partway without showing stale entries"
   : recentlyViewedSmoke
   ? guestOnboardingReturnSmoke
     ? "history sign-in survives onboarding and remains opt-in"
@@ -674,6 +677,55 @@ test(followingRecoverySmoke
       await page.reload();
       await row(otherFixtureTitle).waitFor();
       await row(fixtureTitle).waitFor();
+
+      if (historyRecoverySmoke) {
+        const key = "penchant.recently-viewed.v1.00000000-0000-4000-8000-000000000001";
+        const failNextRemoval = () => page.evaluate((historyKey) => {
+          const original = Storage.prototype.removeItem;
+          Storage.prototype.removeItem = function (key) {
+            if (key === historyKey) {
+              Storage.prototype.removeItem = original;
+              throw new Error("Synthetic local history cleanup failure");
+            }
+            return original.call(this, key);
+          };
+        }, key);
+        const readStored = (name) => page.evaluate((key) => localStorage.getItem(key), name);
+
+        await failNextRemoval();
+        await page.getByRole("button", { name: "Clear history", exact: true }).click();
+        await page.getByRole("alert").filter({ hasText: "Couldn’t finish clearing history" }).waitFor();
+        await row(fixtureTitle).waitFor({ state: "hidden" });
+        await row(otherFixtureTitle).waitFor({ state: "hidden" });
+        await visibleText("Nothing to show yet").waitFor();
+        assert.ok(await readStored(key + ".permission"), "clear keeps consent enabled");
+        assert.ok(await readStored(key), "synthetic storage error leaves old data to retry");
+        await page.getByRole("button", { name: "Retry clearing history", exact: true }).click();
+        await visibleText("History cleared on this device.").waitFor();
+        assert.equal(await readStored(key), null);
+        await browseFeed.click();
+        await page.waitForURL(origin + "/");
+        await viewItem(fixtureTitle, productId);
+        await openHistory();
+        await row(fixtureTitle).waitFor();
+
+        await failNextRemoval();
+        await page.getByRole("button", { name: "Turn off and clear", exact: true }).click();
+        await page.getByRole("alert").filter({ hasText: "Couldn’t finish turning off and clearing history" }).waitFor();
+        await page.getByRole("button", { name: "Turn on history", exact: true }).waitFor();
+        await row(fixtureTitle).waitFor({ state: "hidden" });
+        assert.equal(await readStored(key + ".permission"), null, "disable already revoked consent");
+        assert.ok(await readStored(key), "cleanup still needs an explicit retry");
+        await page.getByRole("button", { name: "Retry turning off and clearing history", exact: true }).click();
+        await visibleText("History turned off and cleared on this device.").waitFor();
+        assert.equal(await readStored(key), null);
+        await page.reload();
+        await page.getByRole("button", { name: "Turn on history", exact: true }).waitFor();
+        assert.equal(await row(fixtureTitle).count(), 0);
+        assert.equal(state.saveWrites, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
 
       // Simulate the same account blocking a seller on another device.
       state.blocked = true;
