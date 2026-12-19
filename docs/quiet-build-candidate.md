@@ -777,3 +777,17 @@ brand grids without a search field return focus to Back.
 Run the nine isolated checks together with
 `node scripts/pilot-regressions.mjs --group discoveryNavigation`.
 Add `--plan` to list them without starting a browser.
+
+## Saved and Recently Viewed recovery
+
+Saved's clear-search and clear-filters buttons return keyboard focus to
+the search field. Clear-search keeps the category; both actions keep the
+price order. Saved and Recently Viewed keep the Retry button reachable
+while checking an outage. A failed retry must not be reported as an empty
+collection or change the buyer's saved products or local history.
+
+Run the eight checks together with
+`node scripts/pilot-regressions.mjs --group buyerLibrary`. Add `--plan`
+to list the cases. These checks use an isolated fixture, not Staging. On
+an explicitly approved iPhone pilot, use the separate
+[device checklist](./iphone-buyer-acceptance.md).
