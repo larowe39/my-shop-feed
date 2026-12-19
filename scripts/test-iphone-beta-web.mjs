@@ -44,6 +44,7 @@ const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const recentlyViewedSmoke = process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
+const reactionOwnershipSmoke = process.env.PENCHANT_SMOKE_REACTION_OWNERSHIP === "1";
 const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
@@ -142,6 +143,8 @@ test(savedActionsSmoke
   ? "sign-in shows required fields inline without sending incomplete credentials"
   : passwordSmoke
   ? "password reveal is deliberate and sign-in re-hides the field on retry and mode switches"
+  : reactionOwnershipSmoke
+  ? "a save finishing after sign-out never reloads the prior viewer’s reactions"
   : searchPrivacySmoke
   ? "Search does not expose one account’s submitted terms after signing out"
   : storeRetrySmoke
@@ -518,6 +521,65 @@ test(savedActionsSmoke
       assert.equal(state.signIns, 0);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
+      return;
+    }
+    if (reactionOwnershipSmoke) {
+      await page.goto(origin + "/profile");
+      await visibleText("Sign In").click();
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+
+      const productSaves = (url) => url.origin === origin && url.pathname === "/rest/v1/product_saves";
+      const reactionPaths = new Set(["/rest/v1/product_likes", "/rest/v1/product_saves"]);
+      const lateReads = [];
+      let afterSignOut = false;
+      page.on("request", (request) => {
+        const url = new URL(request.url());
+        if (afterSignOut && request.method() === "GET" && url.origin === origin && reactionPaths.has(url.pathname)) {
+          lateReads.push(url.pathname);
+        }
+      });
+      let releaseWrite;
+      const release = new Promise((resolve) => { releaseWrite = resolve; });
+      const holdWrite = async (route) => {
+        if (route.request().method() !== "POST") return route.fallback();
+        await release;
+        return route.fulfill({ status: 503, json: { code: "fixture_save_unavailable" } });
+      };
+      await page.route(productSaves, holdWrite);
+      try {
+        const card = page.getByText(fixtureTitle, { exact: true });
+        await card.waitFor();
+        const save = page.getByRole("button", { name: "Save product", exact: true }).first();
+        await Promise.all([
+          page.waitForRequest((request) => productSaves(new URL(request.url())) && request.method() === "POST"),
+          save.click(),
+        ]);
+        await page.getByRole("tab", { name: /Profile$/ }).click();
+        await visibleText("Sign Out").click();
+        await visibleText("You’re not signed in.").waitFor();
+        afterSignOut = true;
+        const responsePromise = page.waitForResponse((response) => productSaves(new URL(response.url())) &&
+          response.request().method() === "POST");
+        releaseWrite();
+        const rejected = await responsePromise;
+        assert.equal(rejected.status(), 503);
+        await rejected.finished();
+
+        await page.getByRole("tab", { name: /Feed$/ }).click();
+        await page.waitForURL(origin + "/");
+        await visibleText(fixtureTitle).waitFor();
+        await page.getByRole("button", { name: "Save product", exact: true }).first().waitFor();
+        assert.equal(await page.getByRole("button", { name: "Remove from saved", exact: true }).count(), 0);
+        assert.deepEqual(lateReads, [], "finishing an old save must not fetch the prior viewer’s reactions");
+        assert.equal(state.saveWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        releaseWrite();
+        await page.unroute(productSaves, holdWrite);
+      }
       return;
     }
     if (searchPrivacySmoke) {

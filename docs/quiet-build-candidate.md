@@ -101,3 +101,13 @@ If followed sellers cannot load, Following shows Retry Following instead
 of claiming you follow nobody. For You still works. The full loopback
 browser smoke verifies that retry restores followed sellers’ listings
 without reloading the catalog or making another follow request.
+
+## Reactions after sign-out
+
+Likes, saves, and pending controls belong to the current viewer. A save
+request that finishes after sign-out cannot update the next viewer’s
+controls or fetch the previous viewer’s reactions.
+
+```sh
+PENCHANT_SMOKE_REACTION_OWNERSHIP=1 npm run beta:smoke:web
+```
