@@ -4,7 +4,13 @@ import { useProducts } from "../hooks/ProductsContext";
 export function ReactionReadNotice() {
   const { reactionError, likesReadStatus, savedReadStatus, refreshReactions } = useProducts();
   const checking = likesReadStatus === "loading" || savedReadStatus === "loading";
-  const failed = likesReadStatus === "error" || savedReadStatus === "error";
+  const likesFailed = likesReadStatus === "error";
+  const savedFailed = savedReadStatus === "error";
+  const failed = likesFailed || savedFailed;
+  const retryFailedReads = () => {
+    if (likesFailed && savedFailed) return refreshReactions();
+    return refreshReactions(likesFailed ? "like" : "save");
+  };
   if (!reactionError && !checking) return null;
   return (
     <View style={styles.notice}>
@@ -12,8 +18,10 @@ export function ReactionReadNotice() {
         {failed ? reactionError : "Checking your likes and saves…"}
       </Text>
       {failed && (
-        <Pressable accessibilityRole="button" style={styles.button} onPress={() => void refreshReactions()}>
-          <Text style={styles.label}>Retry likes and saves</Text>
+        <Pressable accessibilityRole="button" style={styles.button} onPress={() => void retryFailedReads()}>
+          <Text style={styles.label}>
+            {likesFailed && savedFailed ? "Retry likes and saves" : likesFailed ? "Retry likes" : "Retry saves"}
+          </Text>
         </Pressable>
       )}
     </View>

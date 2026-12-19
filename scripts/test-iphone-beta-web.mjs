@@ -2554,7 +2554,7 @@ test(followingRecoverySmoke
       await page.waitForURL(origin + "/");
       const detail = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
       const card = page.getByTestId(`feed-listing-${productId}`);
-      const retry = page.getByRole("button", { name: "Retry likes and saves", exact: true });
+      const retry = page.getByRole("button", { name: "Retry saves", exact: true });
       await retry.waitFor();
       await card.getByRole("button", { name: "Unlike product", exact: true }).waitFor();
       assert.equal(await card.getByRole("button", { name: "Save status unavailable", exact: true }).isDisabled(), true);
@@ -2565,9 +2565,13 @@ test(followingRecoverySmoke
       assert.equal(await page.getByRole("button", { name: "Unlike product", exact: true }).isEnabled(), true);
       state.failSavedReads = false;
       const catalogReads = state.catalogReads;
+      const likeReads = state.likeReads;
+      const savedReads = state.savedReads;
       await retry.click();
       await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
       assert.equal(state.catalogReads, catalogReads);
+      assert.equal(state.likeReads, likeReads, "retrying Saved must not reread confirmed Likes");
+      assert.equal(state.savedReads, savedReads + 1);
 
       state.failLikesReads = true;
       const likeRead = (url) => url.pathname === "/rest/v1/product_likes";
@@ -2588,10 +2592,31 @@ test(followingRecoverySmoke
         releaseRead();
         await page.unroute(likeRead, holdRead);
       }
-      await retry.waitFor();
+      const retryLikes = page.getByRole("button", { name: "Retry likes", exact: true });
+      await retryLikes.waitFor();
       state.failLikesReads = false;
-      await retry.click();
+      const savedReadsAfterReload = state.savedReads;
+      const likeReadsAfterReload = state.likeReads;
+      await retryLikes.click();
       await page.getByRole("button", { name: "Unlike product", exact: true }).waitFor();
+      assert.equal(state.savedReads, savedReadsAfterReload, "retrying Likes must not reread confirmed Saved");
+      assert.equal(state.likeReads, likeReadsAfterReload + 1);
+
+      state.failLikesReads = true;
+      state.failSavedReads = true;
+      await page.reload();
+      const retryBoth = page.getByRole("button", { name: "Retry likes and saves", exact: true });
+      await retryBoth.waitFor();
+      assert.equal(await page.getByRole("button", { name: "Like status unavailable", exact: true }).isDisabled(), true);
+      assert.equal(await page.getByRole("button", { name: "Save status unavailable", exact: true }).isDisabled(), true);
+      const beforeBoth = { like: state.likeReads, save: state.savedReads };
+      state.failLikesReads = false;
+      state.failSavedReads = false;
+      await retryBoth.click();
+      await page.getByRole("button", { name: "Unlike product", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+      assert.equal(state.likeReads, beforeBoth.like + 1);
+      assert.equal(state.savedReads, beforeBoth.save + 1);
       assert.equal(state.likeAttempts, 0);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
@@ -2613,6 +2638,7 @@ test(followingRecoverySmoke
       assert.equal(await visibleText("No saved products yet").count(), 0);
       assert.equal(await page.getByLabel("0 saved products", { exact: true }).count(), 0);
       const readsBeforeRetry = state.catalogReads;
+      const likesBeforeRetry = state.likeReads;
       const retrySaved = page.getByRole("button", { name: "Retry Saved", exact: true });
       let releaseSaved;
       const blockedReply = new Promise((resolve) => { releaseSaved = resolve; });
@@ -2639,7 +2665,8 @@ test(followingRecoverySmoke
       const saved = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       await saved.waitFor();
       await error.waitFor({ state: "hidden" });
-      assert.equal(state.catalogReads, readsBeforeRetry, "Saved retry only reloads reactions");
+      assert.equal(state.catalogReads, readsBeforeRetry, "Saved retry does not reload the catalog");
+      assert.equal(state.likeReads, likesBeforeRetry, "Saved retry does not request or wait on Likes");
       assert.equal(state.saveWrites, 0);
 
       const filter = page.getByPlaceholder("Search Saved", { exact: true });
@@ -2648,6 +2675,17 @@ test(followingRecoverySmoke
       await saved.waitFor();
       await filter.fill("No matching product");
       await visibleText("No matches in Saved").waitFor();
+
+      state.saved = false;
+      state.failSavedReads = true;
+      await page.reload();
+      await error.waitFor();
+      state.failSavedReads = false;
+      await retrySaved.press("Enter");
+      await visibleText("No saved products yet").waitFor();
+      const heading = page.getByRole("heading", { name: "Saved", exact: true });
+      assert.equal(await heading.evaluate((target) => target === document.activeElement), true);
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

@@ -53,7 +53,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
     dwellEvents: [], feedImpressions: [],
-    failNextSave: false, failSavedReads: false, failLikesReads: false, likeAttempts: 0, likeWrites: 0, liked: false,
+    failNextSave: false, failSavedReads: false, failLikesReads: false, likeReads: 0, likeAttempts: 0, likeWrites: 0, liked: false,
     reportAttempts: 0, reportWrites: 0, reportEvents: 0, failNextReport: false,
     profileBio: "Fixture Bio", profileAvatarUrl: null, storedAvatarPath: null, avatarAttempts: 0,
     failProfileRead: false, profileSaveAttempts: 0, profileWrites: 0,
@@ -594,6 +594,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         return true;
       case "GET /rest/v1/product_likes":
         expectSignedIn(request);
+        state.likeReads++;
         assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
         if (state.failLikesReads) {
           sendJson(response, 503, { message: "Synthetic Likes read outage" });

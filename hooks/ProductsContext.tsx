@@ -63,7 +63,7 @@ type ProductsContextType = {
   savedIds: string[];
   savedReadStatus: SavedReadStatus;
   likesReadStatus: ReactionReadStatus;
-  refreshReactions: () => Promise<void>;
+  refreshReactions: (only?: ProductReaction) => Promise<void>;
   followingIds: string[];
   followsStatus: FollowsStatus;
   // Resolved Taste Graph affinities for the signed-in user (PR #36). Null
@@ -319,8 +319,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     else await Promise.all([readOne("like"), readOne("save")]);
   }, []);
 
-  const refreshReactions = useCallback(async () => {
-    if (viewerId) await loadUserReactions(viewerId);
+  const refreshReactions = useCallback(async (only?: ProductReaction) => {
+    if (viewerId) await loadUserReactions(viewerId, only);
   }, [viewerId, loadUserReactions]);
 
   const loadUserFollows = useCallback(async (userId: string) => {

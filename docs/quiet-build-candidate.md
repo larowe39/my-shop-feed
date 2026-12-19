@@ -400,7 +400,7 @@ PENCHANT_SMOKE_DWELL_VIEWER=1 npm run beta:smoke:web
 ## Saved list read retry
 
 Saved distinguishes an unavailable bookmark list from a healthy empty list.
-Retry reloads account reactions without fetching the product catalog again.
+Retry reloads bookmarks without fetching Likes or the product catalog again.
 A separate likes outage cannot hide a successfully loaded set of saved
 items. The browser test keeps that likes outage active through the retry.
 
@@ -612,8 +612,8 @@ The price sort uses the same dollar amount rules.
 
 Feed and listing details don’t toggle likes or saves before confirming their
 state. The two reads settle independently, even if one is slow. Only the
-unavailable action is disabled. Retry likes and saves reloads those states
-without reloading the catalog.
+unavailable action is disabled. Retry names and reloads only the failed
+read or reads, without fetching the catalog.
 
 A product catalog outage doesn’t stop Search from confirming who the
 viewer follows. A slow account read also doesn’t hide loaded products.
