@@ -393,7 +393,11 @@ and that opt-in, persistence, blocking, and clearing still work.
 ## Recently saved first
 
 Saved follows bookmark recency instead of the listing’s publish date. A
-new save appears first, including on older listings, and filtering keeps
-the same bookmark order. Unavailable or blocked listings do not reappear
+new save appears first, including on older listings, and category filters preserve
+that order. Searches still rank more relevant matches first. Unavailable or blocked listings do not reappear
 through Saved. The `savedOrder` isolated browser check verifies the order,
 filtering, and reload.
+
+Saved also offers Price: low to high and Price: high to low. Unknown prices
+stay at the end. Changing the order neither changes any bookmark nor resets
+the active search or department filter.

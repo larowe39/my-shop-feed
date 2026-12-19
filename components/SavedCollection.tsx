@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import type { Product, SavedReadStatus } from "../hooks/ProductsContext";
 import type { SellerBlockStatus } from "../lib/sellerListingVisibility";
 import { normalizeSearchQuery } from "../lib/searchRanking";
-import { ALL_SAVED_CATEGORIES, filterSavedCollection, savedCollectionCategories } from "../lib/savedCollection";
+import { ALL_SAVED_CATEGORIES, filterSavedCollection, savedCollectionCategories, sortSavedMatches, type SavedSort } from "../lib/savedCollection";
 import { ProductGrid } from "./ProductGrid";
 
 type Props = {
@@ -20,10 +20,17 @@ type Props = {
   onSetSaved: (productId: string, saved: boolean) => Promise<boolean>;
 };
 
+const savedSortOptions: { id: SavedSort; label: string }[] = [
+  { id: "recent", label: "Default order" },
+  { id: "price_low", label: "Price: low to high" },
+  { id: "price_high", label: "Price: high to low" },
+];
+
 export function SavedCollection({
   products, loading, listingStatus, catalogError, savedReadStatus, onRetry, onBrowseFeed, onOpen, onImpression, onSetSaved,
 }: Props) {
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SavedSort>("recent");
   const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean }>();
   const [busy, setBusy] = useState(false);
   const undoId = notice?.undoId;
@@ -49,7 +56,8 @@ export function SavedCollection({
   const categories = useMemo(() => savedCollectionCategories(products), [products]);
   const category = categories.some((item) => item.id === selectedCategory)
     ? selectedCategory : ALL_SAVED_CATEGORIES;
-  const matches = useMemo(() => filterSavedCollection(products, query, category), [products, query, category]);
+  const matches = useMemo(() => sortSavedMatches(filterSavedCollection(products, query, category), sort),
+    [products, query, category, sort]);
   const savedUnavailable = savedReadStatus === "error";
   const waiting = loading || listingStatus === "loading" || (!catalogError && savedReadStatus === "loading");
   const showControls = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready" && products.length > 0;
@@ -95,6 +103,19 @@ export function SavedCollection({
               </Pressable>
             )}
           </View>
+          {products.length > 1 && (
+            <View style={styles.sortRow} accessibilityLabel="Saved listing order">
+              {savedSortOptions.map(({ id, label }) => (
+                <Pressable key={id} accessibilityRole="button"
+                  accessibilityLabel={`Sort Saved: ${label}`}
+                  accessibilityState={{ selected: id === sort }}
+                  style={[styles.chip, id === sort && styles.activeChip]}
+                  onPress={() => setSort(id)}>
+                  <Text style={[styles.chipText, id === sort && styles.activeChipText]}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
           {categories.length > 0 && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false}
               keyboardShouldPersistTaps="handled" contentContainerStyle={styles.chips}>
@@ -183,6 +204,7 @@ const styles = StyleSheet.create({
   input: { minHeight: 44, flex: 1, color: "#111", fontSize: 16 },
   clearIcon: { minWidth: 30, minHeight: 36, alignItems: "center", justifyContent: "center" },
   chips: { gap: 8, paddingVertical: 2 },
+  sortRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { minHeight: 38, justifyContent: "center", borderRadius: 18, paddingHorizontal: 12, backgroundColor: "#f4f4f4" },
   activeChip: { backgroundColor: "#1c1c1c" },
   chipText: { color: "#1c1c1c", fontSize: 13, fontWeight: "600" },

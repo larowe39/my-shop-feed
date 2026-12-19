@@ -225,6 +225,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           products[0].image_url = new URL(`/fixture-moderation-${state.moderationPhotoVersion}.png`, url.origin).href;
           products[0].product_moderation = { is_hidden: false, is_blurred: true, status: "blurred" };
         }
+        if (savedOrder) {
+          products[0].price = "30.00";
+          products[1].price = "12.50";
+        }
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)

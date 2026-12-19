@@ -488,6 +488,10 @@ test(savedActionsSmoke
       assert.deepEqual(await labels(), expected);
       await page.getByPlaceholder("Search Saved", { exact: true }).fill("Trail");
       assert.deepEqual(await labels(), expected);
+      await page.getByRole("button", { name: "Sort Saved: Price: high to low", exact: true }).click();
+      assert.deepEqual(await labels(), [...expected].reverse());
+      await page.getByRole("button", { name: "Sort Saved: Price: low to high", exact: true }).click();
+      assert.deepEqual(await labels(), expected);
       await page.reload();
       await rows.nth(1).waitFor();
       assert.deepEqual(await labels(), expected);

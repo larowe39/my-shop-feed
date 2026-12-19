@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { filterSavedCollection, orderSavedProducts, savedCollectionCategories } from "../lib/savedCollection.ts";
+import { filterSavedCollection, orderSavedProducts, sortSavedMatches, savedCollectionCategories } from "../lib/savedCollection.ts";
 
 const bag = { id: "bag", title: "Café Trail Pack", brand: "Field Company", category: "Bags" };
 const lamp = { id: "lamp", title: "Reading Lamp", brand: "Room Company", category: "Home" };
@@ -28,4 +28,18 @@ test("Saved follows bookmark order and skips duplicate or unavailable ids", () =
     [{ id: "old-listing" }, { id: "new-listing" }]);
   assert.deepEqual(orderSavedProducts(products, ["new-listing", "old-listing"]),
     [{ id: "new-listing" }, { id: "old-listing" }]);
+});
+
+test("price sorting keeps unavailable prices last in either direction", () => {
+  const products = [
+    { id: "unknown", price: null },
+    { id: "low", price: "0" },
+    { id: "high", price: "$1,200.50" },
+    { id: "invalid", price: "from 20" },
+    { id: "tie", price: "1200.50" },
+  ];
+  const ids = (items) => items.map((row) => row.id);
+  assert.deepEqual(ids(sortSavedMatches(products, "price_low")), ["low", "high", "tie", "unknown", "invalid"]);
+  assert.deepEqual(ids(sortSavedMatches(products, "price_high")), ["high", "tie", "low", "unknown", "invalid"]);
+  assert.equal(sortSavedMatches(products, "recent"), products);
 });
