@@ -637,6 +637,7 @@ test(savedActionsSmoke
       const [cafe, studio] = literalBrandFixtures;
       const brandUrl = (brand) => origin + "/brand/" + encodeURIComponent(brand);
       const listing = (title) => page.getByRole("button", { name: `Open ${title}`, exact: true });
+      await page.setViewportSize({ width: 320, height: 530 });
       await page.goto(origin + "/search");
       const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
       await search.fill("cafe field");
@@ -648,7 +649,21 @@ test(savedActionsSmoke
       await listing(cafe.title).waitFor();
       await page.goto(brandUrl(studio.brand));
       await page.getByRole("heading", { name: studio.brand, exact: true }).waitFor();
+      await listing(studio.title).click();
+      await page.waitForURL(origin + "/" + studio.id);
+      const detailBrand = page.getByRole("button", { name: `Browse brand: ${studio.brand}`, exact: true });
+      await detailBrand.scrollIntoViewIfNeeded();
+      const box = await detailBrand.boundingBox();
+      assert.ok(box && box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x + box.width <= 320);
+      await detailBrand.focus();
+      await detailBrand.press("Enter");
+      await page.waitForURL(brandUrl(studio.brand));
+      await page.getByRole("heading", { name: studio.brand, exact: true }).waitFor();
       await listing(studio.title).waitFor();
+      await page.getByRole("button", { name: "Back from brand", exact: true }).click();
+      await page.waitForURL(origin + "/" + studio.id);
+      await detailBrand.waitFor();
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }
@@ -1128,7 +1143,9 @@ test(savedActionsSmoke
       assert.equal(await describedPrice(gridListing), label);
       await gridListing.click();
       await page.waitForURL(origin + "/" + productId);
-      await visibleText(label).waitFor();
+      const mainPrice = page.getByTestId("listing-main-price");
+      await mainPrice.waitFor({ state: "visible" });
+      assert.equal(await mainPrice.textContent(), label);
       assert.deepEqual(failures, []);
       return;
     }

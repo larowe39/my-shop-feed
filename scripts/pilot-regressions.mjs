@@ -34,6 +34,7 @@ const suites = Object.freeze({
   searchControls: { PENCHANT_SMOKE_SEARCH_PRIVACY: "1" },
   searchMetadata: { PENCHANT_SMOKE_SEARCH_METADATA: "1" },
   searchPriceOrder: { PENCHANT_SMOKE_SEARCH_PRICE_ORDER: "1" },
+  brandLink: { PENCHANT_SMOKE_BRAND_ENCODING: "1" },
   browsePriceOrder: { PENCHANT_SMOKE_BROWSE_PRICE_ORDER: "1" },
   followStatusGuard: { PENCHANT_SMOKE_FOLLOW_STATUS_GUARD: "1" },
   sellerSearchRetry: { PENCHANT_SMOKE_SELLER_SEARCH_RETRY: "1" },

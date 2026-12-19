@@ -167,6 +167,8 @@ export default function ProductDetailsScreen() {
     }
   };
 
+  const brandName = product.brand?.trim();
+
   const requireAuth = () => {
     if (user) return true;
     router.navigate(listingSignInHref(product.id));
@@ -199,7 +201,13 @@ export default function ProductDetailsScreen() {
         </View>
 
         <View style={styles.content}>
-          <Text style={styles.brand}>{product.brand}</Text>
+          {!!brandName && (
+            <Pressable accessibilityRole="button" accessibilityLabel={`Browse brand: ${brandName}`}
+              style={styles.brandLink} onPress={() => router.push(`/brand/${encodeURIComponent(brandName)}`)}>
+              <Text style={styles.brand}>{brandName}</Text>
+              <Text accessible={false} style={styles.brandChevron}>›</Text>
+            </Pressable>
+          )}
           {!!product.user_id && (
             <Pressable
               style={styles.backBtn}
@@ -221,7 +229,7 @@ export default function ProductDetailsScreen() {
             </View>
           )}
 
-          {priceLabel && <Text style={styles.price}>{priceLabel}</Text>}
+          {priceLabel && <Text testID="listing-main-price" style={styles.price}>{priceLabel}</Text>}
 
           <ReactionReadNotice />
 
@@ -416,7 +424,12 @@ const styles = StyleSheet.create({
   imagePlaceholderText: { color: "#777", fontWeight: "600" },
 
   content: { paddingHorizontal: 16, paddingTop: 14 },
-  brand: { fontSize: 12, textTransform: "uppercase", color: "#777" },
+  brandLink: {
+    minWidth: 44, minHeight: 44, alignSelf: "flex-start", maxWidth: "100%",
+    flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6,
+  },
+  brand: { flexShrink: 1, fontSize: 13, textTransform: "uppercase", color: "#333", fontWeight: "700" },
+  brandChevron: { fontSize: 19, color: "#555" },
   title: { fontSize: 26, fontWeight: "800", marginTop: 6, color: "#111" },
   meta: { marginTop: 10, color: "#444", fontSize: 16 },
   catalogBadge: {

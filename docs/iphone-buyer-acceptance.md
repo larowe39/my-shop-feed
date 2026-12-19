@@ -52,6 +52,8 @@ any newer candidate require separate device verification.
   needed to verify sorting. If the category has more than one approved test
   brand, switch brands, then clear the search field. Check that the selected
   brand stays active until you choose All brands or clear all filters.
+- [ ] On a listing, tap its brand name. Check that the brand page matches
+  and Back returns to the same listing.
 - [ ] In a brand with multiple test listings, search by product name after
   picking a price order. Open a match and go Back. Search and sort should
   remain selected. Try a term with no matches and clear it; the same price
