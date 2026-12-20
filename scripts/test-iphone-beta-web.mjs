@@ -217,6 +217,7 @@ const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRefreshSmoke = process.env.PENCHANT_SMOKE_FOLLOWING_REFRESH === "1";
 const followingReadDeadline = process.env.PENCHANT_SMOKE_FOLLOWING_READ_DEADLINE === "1";
 const followingPrivateLedger = followingReadDeadline && process.env.PENCHANT_SMOKE_FOLLOWING_PRIVATE_LEDGER === "1";
+const followingTouchLedger = followingPrivateLedger && process.env.PENCHANT_SMOKE_FOLLOWING_TOUCH_LEDGER === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
 const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
@@ -355,6 +356,8 @@ test(stagingLedgerNarrowSetup
   ? "Home and Search share personalized discovery and reset to guest ranking on sign-out"
   : followingRefreshSmoke
   ? "Following reloads new posts and recovers inline without reloading the entire app or changing a follow"
+  : followingTouchLedger
+  ? "a narrow touch viewer can report and recover a stalled Following feed privately"
   : followingPrivateLedger
   ? "a viewer reports a stalled Following feed privately and retries without losing Saved"
   : followingReadDeadline
@@ -8815,6 +8818,7 @@ test(stagingLedgerNarrowSetup
       return;
     }
     if (followingReadDeadline) {
+      if (followingTouchLedger) await page.setViewportSize({ width: 320, height: 480 });
       state.saved = true;
       state.followingSeller = true;
       let held = true;
@@ -8844,23 +8848,27 @@ test(stagingLedgerNarrowSetup
         await page.getByRole("tab", { name: /Feed$/ }).click();
         await page.waitForURL(origin + "/");
         const following = page.getByRole("tab", { name: "Following feed", exact: true });
-        await following.press("Enter");
+        if (followingTouchLedger) await following.tap();
+        else await following.press("Enter");
         const error = page.getByRole("alert").filter({ hasText: "Couldn’t load Following" });
         await error.waitFor({ timeout: 10_000 });
         assert.ok(requested > 0);
         assert.equal(await card.count(), 0);
         assert.equal(await unrelated.count(), 0);
         if (followingPrivateLedger) {
-          await reportFollowingReadProblem(page, { origin, viewerId: commerceCreatorId });
+          await reportFollowingReadProblem(page, { origin, viewerId: commerceCreatorId, touch: followingTouchLedger });
           assert.equal(await following.getAttribute("aria-selected"), "true");
           assert.equal(await card.count(), 0);
           assert.equal(state.followAttempts + state.unfollowWrites + state.saveWrites, 0);
         }
         const before = [state.catalogReads, state.savedReads, state.followReads];
         held = false;
-        await page.getByRole("button", { name: "Retry Following", exact: true }).press("Enter");
+        const retry = page.getByRole("button", { name: "Retry Following", exact: true });
+        if (followingTouchLedger) await retry.tap();
+        else await retry.press("Enter");
         await card.waitFor();
-        await following.and(page.locator(":focus")).waitFor();
+        if (!followingTouchLedger) await following.and(page.locator(":focus")).waitFor();
+        else assert.equal(await following.getAttribute("aria-selected"), "true");
         assert.deepEqual([state.catalogReads, state.savedReads, state.followReads],
           [before[0], before[1], before[2] + 1]);
         release();

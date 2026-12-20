@@ -168,3 +168,10 @@ and a new private Ledger form at 320 × 530 CSS pixels. At a reduced
 discarded without a write, then the viewer deliberately saves a photo.
 These are simulated browser viewport checks, not a physical iPhone
 or native software keyboard verification.
+
+
+A separate 320 × 480 touch-browser rehearsal reviews the Following
+recovery flow with actual synthetic taps. The main private report
+controls fit the viewport and a lost receipt still produces exactly
+one private operator record after the viewer retries. Closing Ledger
+does not change the selected feed. This is not an iPhone result.

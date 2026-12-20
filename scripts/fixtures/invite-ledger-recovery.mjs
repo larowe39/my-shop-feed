@@ -24,12 +24,23 @@ export function reportFollowingReadProblem(page, context) {
   });
 }
 
-async function reportPrivateReadProblem(page, { origin, viewerId }, {
+async function reportPrivateReadProblem(page, { origin, viewerId, touch = false }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded,
 }) {
   const db = await openFeedbackLedgerFixture();
   const button = (name) => page.getByRole("button", { name, exact: true });
   const exact = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+  const activate = async (name) => {
+    const control = button(name);
+    if (!touch) return control.press("Enter");
+    await control.scrollIntoViewIfNeeded();
+    const box = await control.boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(box && viewport && box.width >= 44 && box.height >= 44 && box.x >= 0 &&
+      box.x + box.width <= viewport.width && box.y + box.height / 2 >= 0 &&
+      box.y + box.height / 2 <= viewport.height, "the intended touch control fits the viewport");
+    return control.tap();
+  };
   const mintPath = (url) => url.origin === origin && url.pathname === "/rest/v1/rpc/new_ledger_request_id";
   const acceptPath = (url) => url.origin === origin && url.pathname === "/rest/v1/rpc/accept_ledger_feedback";
   const requests = [];
@@ -68,20 +79,20 @@ async function reportPrivateReadProblem(page, { origin, viewerId }, {
   await page.route(acceptPath, accept);
   try {
     const startDocument = await page.evaluate(() => performance.timeOrigin);
-    await button("Ledger").press("Enter");
+    await activate("Ledger");
     await exact("Feedback about: " + section).waitFor();
-    await button("I got stuck").press("Enter");
+    await activate("I got stuck");
     const form = page.getByRole("textbox", { name: "Your feedback", exact: true });
     await form.fill(feedbackText);
-    await button("Send privately").press("Enter");
+    await activate("Send privately");
     await page.getByRole("alert").filter({ hasText: "Couldn’t confirm that your feedback was sent." }).waitFor({ timeout: 11_000 });
     assert.equal(await form.inputValue(), feedbackText);
     assert.equal((await readOperatorLedger(db)).length, 1);
-    await button("Retry sending privately").press("Enter");
+    await activate("Retry sending privately");
     await exact("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
-    await button("Close").press("Enter");
+    await activate("Close");
     await form.waitFor({ state: "hidden" });
-    await button("Ledger").and(page.locator(":focus")).waitFor();
+    if (!touch) await button("Ledger").and(page.locator(":focus")).waitFor();
     releaseReceipt();
     await receiptEnded;
     assert.equal(await page.evaluate(() => performance.timeOrigin), startDocument);
