@@ -26,6 +26,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
+  const photoBrand = mode === "photo-barcode-brand";
   const barcodeLookup = mode === "barcode-lookup" || photoBarcode;
   const accentProduct = mode === "accented-product";
   const accentBrand = mode === "accented-brand" || accentProduct;
@@ -53,6 +54,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const productSlugReads = [];
   const postBodies = [];
   const barcodeReads = [];
+  const unscopedReads = [];
+  let photoCatalogPhase = "partial", releaseIndex, indexEntered;
+  const indexHeld = new Promise((resolve) => { releaseIndex = resolve; });
+  const indexStarted = new Promise((resolve) => { indexEntered = resolve; });
   let barcodeCatalog = "matches";
   let releaseRescan;
   const rescanHeld = new Promise((resolve) => { releaseRescan = resolve; });
@@ -93,6 +98,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       json: fallback ? { message: "Fixture aliases unavailable" }
         : alias ? [{ entity_id: audioProduct.id }, { entity_id: motoProduct.id }] : [] });
   });
+  if (photoBrand) await page.route(at("/rest/v1/catalog_product_variants"), () => {
+    assert.fail("barcode matching without a brand must use only indexed product fields");
+  });
   if (barcodeLookup) await page.route(at("/rest/v1/catalog_product_variants"), async (route) => {
     const query = new URL(route.request().url()).searchParams;
     assert.equal(query.get("catalog_products.brand_id"), "eq." + audio.id);
@@ -110,6 +118,26 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await page.route(at("/rest/v1/catalog_products"), async (route) => {
     const query = new URL(route.request().url()).searchParams;
     const id = query.get("brand_id");
+    if (photoBrand && !id) {
+      const index = query.has("gtin") ? "gtin" : "upc";
+      assert.match(query.get(index) ?? "", /^in\.\(012345678905,00012345678905,0012345678905\)$/);
+      assert.equal(query.get("limit"), "4");
+      assert.equal(query.has("name") || query.has("model_number") || query.has("slug"), false);
+      const canonical = { ...codeProduct, [index]: "012345678905", catalog_brands: audio };
+      unscopedReads.push(index);
+      if (photoCatalogPhase === "partial" && index === "upc") {
+        return route.fulfill({ status: 503, json: { message: "Synthetic index unavailable" } });
+      }
+      if (photoCatalogPhase === "empty") return route.fulfill({ status: 200, json: [] });
+      if (photoCatalogPhase === "multiple" && index === "upc") {
+        return route.fulfill({ status: 200, json: [{ ...motoProduct, upc: "012345678905", catalog_brands: moto }] });
+      }
+      if (photoCatalogPhase === "mismatched" && index === "upc") {
+        return route.fulfill({ status: 200, json: [{ ...canonical, catalog_brands: moto }] });
+      }
+      if (photoCatalogPhase === "hold") { indexEntered(); await indexHeld; }
+      return route.fulfill({ status: 200, json: [canonical] }).catch(() => {});
+    }
     if (discovery && !id) {
       assert.equal(query.get("id"), "in.(" + audioProduct.id + ")");
       return route.fulfill({ status: 200, json: [{ id: audioProduct.id, name: audioProduct.name, model_number: null }] });
@@ -356,6 +384,57 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       releaseAlias();
       releaseNike();
     }
+  } else if (photoBrand) {
+    const scan = button("Suggest brand and product from photo");
+    const use = button(`Use suggested product: ${audio.name}, ${codeProduct.name}`);
+    assert.equal(await scan.count(), 0);
+    const [picker] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+    await picker.setFiles({ name: "fixture-picked.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+    await scan.waitFor();
+    await page.clock.install();
+    const tryScan = async () => {
+      await scan.press("Enter");
+      await page.clock.runFor(850);
+    };
+    const unavailable = "The product catalog couldn’t be checked. Retry or enter the brand yourself.";
+    await tryScan();
+    await page.getByText(unavailable, { exact: true }).waitFor();
+    assert.equal(await use.count(), 0, "one working index is insufficient to suggest a unique tag");
+    photoCatalogPhase = "empty";
+    await tryScan();
+    await page.getByText("No exact product match came back. Choose a brand to check more product codes, or skip product details.", { exact: true }).waitFor();
+    photoCatalogPhase = "multiple";
+    await tryScan();
+    await page.getByText("More than one product matches. Choose a brand to narrow the search.", { exact: true }).waitFor();
+    photoCatalogPhase = "mismatched";
+    await tryScan();
+    await page.getByText(unavailable, { exact: true }).waitFor();
+    photoCatalogPhase = "hold";
+    try {
+      await tryScan();
+      await indexStarted;
+      await brand.fill("Brand I typed myself");
+      await scan.waitFor({ state: "hidden" });
+      releaseIndex();
+      await page.clock.runFor(850);
+      assert.equal(await brand.inputValue(), "Brand I typed myself");
+      assert.equal(await use.count(), 0, "a completed index request must not replace manual input");
+    } finally {
+      releaseIndex();
+    }
+    photoCatalogPhase = "matches";
+    await brand.fill("");
+    await tryScan();
+    await use.waitFor();
+    assert.equal(await brand.inputValue(), "");
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(await button("Change selected product").count(), 0);
+    assert.equal(uploads, 0);
+    assert.deepEqual(postBodies, []);
+    await use.press("Enter");
+    await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+    assert.equal(await brand.inputValue(), audio.name);
+    assert.ok(unscopedReads.includes("gtin") && unscopedReads.includes("upc"));
   } else if (barcodeLookup) {
     await brand.fill(audio.name);
     await button("Brand suggestion: " + audio.name).press("Enter");
@@ -522,12 +601,15 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
   }
   assert.equal(await caption.inputValue(), postText);
-  if (!photoBarcode) {
+  if (!photoBarcode && !photoBrand) {
     const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
     await chooser.setFiles({ name: "photo.png", mimeType: "image/png", buffer: fixtureAvatarPng });
   }
   await page.getByText("Photo Ready", { exact: true }).waitFor();
-  if (!photoBarcode) assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
+  if (!photoBarcode && !photoBrand) {
+    assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
+    assert.equal(await button("Suggest brand and product from photo").count(), 0, "default pilot has no photo suggestions");
+  }
   await button("Publish to Feed").press("Enter");
   if (storageRejectsFirst) {
     await page.getByText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.", { exact: true }).waitFor();
@@ -594,7 +676,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(postBodies[0].price, null);
   assert.equal(postBodies[0].category, manualCategory ? "home" : starter || slowCatalog ? "shoes" : fallback || changeBrand ? "uncategorized" : "electronics");
   assert.equal(postBodies[0].catalog_product_id, fallback || changeBrand || slowCatalog
-    ? null : manualCategory ? unclassifiedProduct.id : barcodeLookup ? variantCodeProduct.id
+    ? null : manualCategory ? unclassifiedProduct.id : barcodeLookup ? variantCodeProduct.id : photoBrand ? codeProduct.id
     : accentBrand ? accentedProduct.id : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
   assert.equal(await brand.inputValue(), "", "a confirmed publish resets the catalog draft");

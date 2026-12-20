@@ -142,6 +142,49 @@ function department(row: unknown): string | null {
   return resolveListingDepartment(categoryLabel)?.id ?? null;
 }
 
+export type PhotoCatalogPick =
+  | { state: "match"; brand: UploadBrand; product: UploadProduct }
+  | { state: "missing" | "ambiguous" | "unavailable" };
+
+export async function findIndexedPhotoProduct(code: string, signal: AbortSignal): Promise<PhotoCatalogPick> {
+  const forms = catalogTradeItemForms(code);
+  if (!forms.length || signal.aborted) return { state: "missing" };
+  // Only indexed public product fields are checked without a brand. Do not
+  // scan unindexed variants globally or broaden to fuzzy model/brand terms.
+  const limit = 4;
+  const fields = "id, brand_id, name, model_number, gtin, upc, catalog_brands!inner(id, slug, name), catalog_subcategories(catalog_categories(slug, name)), catalog_product_families(catalog_subcategories(catalog_categories(slug, name)))";
+  const indexes = ["gtin", "upc"] as const;
+  const reads = await Promise.all(indexes.map((index) => boundedCatalogRead(signal, (abort) =>
+    supabase.from("catalog_products").select(fields).in(index, forms).order("id").limit(limit).abortSignal(abort))));
+  if (signal.aborted || reads.some((result) => !result || result.error || !Array.isArray(result.data))) {
+    return { state: "unavailable" };
+  }
+  if (reads.some((result) => (result?.data?.length ?? 0) >= limit)) return { state: "ambiguous" };
+
+  const candidates = new Map<string, { brand: UploadBrand; product: UploadProduct }>();
+  for (const [i, read] of reads.entries()) for (const row of read?.data ?? []) {
+    const persistedCode = row[indexes[i]];
+    const brand = readBrand(relation(row.catalog_brands));
+    if (typeof persistedCode !== "string" || !forms.includes(persistedCode) ||
+        !brand || brand.id !== row.brand_id || typeof row.id !== "string" || !uuid.test(row.id) ||
+        typeof row.name !== "string" || !row.name.trim()) {
+      // Don't turn a malformed or mis-scoped response into a unique match.
+      return { state: "unavailable" };
+    }
+    const existing = candidates.get(row.id);
+    if (existing) {
+      if (existing.brand.id !== brand.id || existing.product.name !== row.name) return { state: "unavailable" };
+      continue;
+    }
+    const family = relation(row.catalog_product_families);
+    candidates.set(row.id, { brand, product: { id: row.id, key: row.id, name: row.name, model: row.model_number ?? null,
+      category: department(row.catalog_subcategories) ?? department(family?.catalog_subcategories) } });
+  }
+  if (candidates.size > 1) return { state: "ambiguous" };
+  const pick = candidates.values().next().value;
+  return pick ? { state: "match", ...pick } : { state: "missing" };
+}
+
 export async function findUploadProducts(brand: UploadBrand, term: string, signal: AbortSignal, exactBarcodeOnly = false): Promise<UploadProduct[]> {
   let id = brand.id;
   if (!id) {

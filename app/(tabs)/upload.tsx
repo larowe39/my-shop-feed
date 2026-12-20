@@ -958,6 +958,12 @@ function SignedInUpload() {
                     setTaggedBrand(choice);
                     setTaggedProduct(null);
                   }}
+                  onPhotoCatalogPick={(nextBrand, nextProduct) => {
+                    setBrand(nextBrand.name);
+                    setTaggedBrand(nextBrand);
+                    setTaggedProduct(nextProduct);
+                    clearError("category");
+                  }}
                   onProduct={(choice) => {
                     // A catalog department controls the linked product, but
                     // does not overwrite the creator's manual fallback choice.

@@ -147,3 +147,21 @@ Omit `--try-photo-barcode` to keep the original path. The option affects
 only this local launch; it does not change hosted settings, open private
 photo preview, enable replacement, or verify the barcode on a phone. The
 existing pinned phone retest is a separate workflow.
+
+### Finding the brand from a readable product code
+
+With the experimental option on, and before typing a brand, a creator can
+ask for **Suggest brand and product from photo**. Only the recognized
+retail number is compared with indexed public product UPC and GTIN fields.
+A unique, fully verified product is offered with its catalog brand. Nothing
+is filled until the creator chooses the suggestion; then the product
+sets its category as normal. The caption and photo are unchanged, and
+there is no destination link added. It does not identify unlabelled
+objects or fill captions.
+
+When an index is unavailable, multiple results disagree, or no direct
+product matches, manual entry and brand-specific lookup remain available.
+Not all catalog variants have a direct product code, so a global no-match
+does not prove the code is absent from every brand or catalog. Web
+rehearsal: `node scripts/pilot-regressions.mjs --suite pickedPhotoSuggestBrand`.
+The native path still awaits measurement and a real iPhone test.

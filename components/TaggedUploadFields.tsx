@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { useFocusEffect } from "expo-router";
 import { AppState, Platform, Pressable, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from "react-native";
 import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
-import { combineUploadBrands, combineUploadProducts, findUploadBrands, findUploadProducts, type UploadBrand, type UploadProduct } from "../lib/uploadCatalog";
+import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, type PhotoCatalogPick, type UploadBrand, type UploadProduct } from "../lib/uploadCatalog";
 
 type Result<T> = { scope: object; rows: readonly T[]; state: "ready" | "error" };
 const noResults: readonly never[] = [];
@@ -91,10 +91,11 @@ type Props = {
   onBrandText: (text: string) => void;
   onBrand: (item: UploadBrand) => void;
   onProduct: (item: UploadProduct | null) => void;
+  onPhotoCatalogPick: (brand: UploadBrand, product: UploadProduct) => void;
 };
 
 export function TaggedUploadFields({
-  brand, selectedBrand, selectedProduct, disabled, barcodePhoto, onBrandText, onBrand, onProduct,
+  brand, selectedBrand, selectedProduct, disabled, barcodePhoto, onBrandText, onBrand, onProduct, onPhotoCatalogPick,
 }: Props) {
   const [focused, setFocused] = useState(false);
   useFocusEffect(useCallback(() => {
@@ -102,13 +103,15 @@ export function TaggedUploadFields({
     return () => setFocused(false);
   }, []));
   const [manualProductSearch, setManualProductSearch] = useState("");
-  const barcodeScope = useMemo(() => ({ barcodePhoto, selectedBrand, selectedProduct, disabled, focused }),
-    [barcodePhoto, selectedBrand, selectedProduct, disabled, focused]);
+  const barcodeScope = useMemo(() => ({ barcodePhoto, brand, selectedBrand, selectedProduct, disabled, focused }),
+    [barcodePhoto, brand, selectedBrand, selectedProduct, disabled, focused]);
   const [barcodeState, setBarcodeState] = useState<{ scope: typeof barcodeScope } & (
-    { outcome: "pending" | "unreadable" | "ambiguous" } | { outcome: "decoded"; code: string }
+    { outcome: "pending" | "unreadable" | "ambiguous" } | { outcome: "decoded"; code: string } |
+    { outcome: "index-read" } | { outcome: "index-result"; result: PhotoCatalogPick }
   )>();
   const currentBarcode = barcodeState?.scope === barcodeScope ? barcodeState : undefined;
-  const barcodePending = currentBarcode?.outcome === "pending";
+  const indexedPhotoPick = currentBarcode?.outcome === "index-result" ? currentBarcode.result : null;
+  const barcodePending = currentBarcode?.outcome === "pending" || currentBarcode?.outcome === "index-read";
   const barcodeDecoded = currentBarcode?.outcome === "decoded";
   const productSearch = currentBarcode?.outcome === "decoded" ? currentBarcode.code : manualProductSearch;
   const activeBarcode = useRef<AbortController | null>(null);
@@ -176,13 +179,21 @@ export function TaggedUploadFields({
   const productKeys = useSuggestionKeys(JSON.stringify([selectedBrand?.id, selectedBrand?.slug, productSearch]),
     !selectedProduct && !disabled ? productChoices : [], (entry) => chooseProduct(entry, true));
   const lookForBarcode = async () => {
-    if (activeBarcode.current || !barcodePhoto || !selectedBrand || selectedProduct || disabled || !focused) return;
+    if (activeBarcode.current || !barcodePhoto || (!selectedBrand && brandTerm) || selectedProduct || disabled || !focused) return;
     if (Platform.OS === "ios" && AppState.currentState && AppState.currentState !== "active") return;
     const attempt = new AbortController();
     activeBarcode.current = attempt;
     setBarcodeState({ scope: barcodeScope, outcome: "pending" });
     const result = await readPickedPhotoBarcode(barcodePhoto, attempt);
     if (activeBarcode.current !== attempt) return;
+    if (result && result !== "ambiguous" && !selectedBrand) {
+      setBarcodeState({ scope: barcodeScope, outcome: "index-read" });
+      const pick = await findIndexedPhotoProduct(result.code, attempt.signal).catch(() => ({ state: "unavailable" } as const));
+      if (activeBarcode.current !== attempt) return;
+      activeBarcode.current = null;
+      setBarcodeState({ scope: barcodeScope, outcome: "index-result", result: pick });
+      return;
+    }
     activeBarcode.current = null;
     if (result && result !== "ambiguous") {
       productKeys.reset();
@@ -208,6 +219,48 @@ export function TaggedUploadFields({
           setManualProductSearch("");
           onBrandText(value);
         }} />
+      {!selectedBrand && !brandTerm && supportsPickedPhotoBarcode(barcodePhoto) && (
+        <>
+          <Pressable accessibilityRole="button" accessibilityLabel="Suggest brand and product from photo"
+            accessibilityState={{ busy: barcodePending, disabled: disabled || barcodePending }}
+            disabled={disabled || barcodePending} onPress={() => void lookForBarcode()} style={styles.option}>
+            <Text style={styles.optionText}>{currentBarcode?.outcome === "index-read" ? "Checking the product catalog…"
+              : barcodePending ? "Checking barcode…" : "Suggest brand and product from photo"}</Text>
+          </Pressable>
+          <Text style={styles.hint}>Reads the printed product number, if visible. It doesn’t upload the photo.</Text>
+          {currentBarcode?.outcome === "unreadable" &&
+            <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
+              No readable product barcode found. You can enter the brand yourself or skip product details.
+            </Text>}
+          {currentBarcode?.outcome === "ambiguous" &&
+            <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
+              More than one product barcode was found. Try a photo with one barcode or enter the brand yourself.
+            </Text>}
+          {indexedPhotoPick && (indexedPhotoPick.state === "match" ? (
+            <>
+              <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
+                One catalog match found. Review it before adding it.
+              </Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Use suggested product: ${indexedPhotoPick.brand.name}, ${indexedPhotoPick.product.name}`}
+                disabled={disabled} style={styles.option} onPress={(event) => {
+                  if (disabled) return;
+                  cancelBarcode();
+                  setManualProductSearch("");
+                  if (ownsWebFocus(event)) focusAfterChoice.current = "change-product";
+                  onPhotoCatalogPick(indexedPhotoPick.brand, indexedPhotoPick.product);
+                }}>
+                <Text style={styles.optionText}>{indexedPhotoPick.brand.name} · {indexedPhotoPick.product.name} · Use suggestion</Text>
+              </Pressable>
+            </>
+          ) : (
+            <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
+              {indexedPhotoPick.state === "ambiguous" ? "More than one product matches. Choose a brand to narrow the search."
+                : indexedPhotoPick.state === "unavailable" ? "The product catalog couldn’t be checked. Retry or enter the brand yourself."
+                  : "No exact product match came back. Choose a brand to check more product codes, or skip product details."}
+            </Text>
+          ))}
+        </>
+      )}
       {!selectedBrand && !brandKeys.closed && brandChoices.length > 0 && (
         <View style={styles.options} accessibilityLabel="Brand suggestions">
           {brandChoices.map((entry, index) => (
