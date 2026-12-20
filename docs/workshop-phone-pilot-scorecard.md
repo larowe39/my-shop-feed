@@ -143,3 +143,5 @@ to list it, or remove `--plan` to run the isolated browser scenarios.
 It covers first posting, return discovery, outside-free photo sharing,
 unavailable invitations, private feedback, and recovering the Feed.
 It does not perform a phone or hosted check.
+
+When a verified collection contains photos the viewer cannot open, Saved distinguishes that from an empty collection. It never reveals hidden photo details. An outage still offers a retry. Restoring availability does not resave anything.

@@ -47,7 +47,8 @@ const searchMissingReturnSmoke = searchMissingActionSmoke || process.env.PENCHAN
 const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
-const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
+const savedCollectionSmoke = savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
@@ -286,6 +287,8 @@ test(discoveryRankingSmoke
   ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
   : savedOrderSmoke
   ? "Saved displays products in bookmark order rather than listing order"
+  : savedUnavailableSmoke
+  ? "prior Saves are not called empty when photos are hidden, and do not expose unavailable content"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
   : sellerFollowSessionSmoke
@@ -6307,6 +6310,58 @@ test(discoveryRankingSmoke
     ]);
     assert.equal(signInResponse.status(), 200);
     await page.waitForURL(`${origin}/profile`);
+    if (savedUnavailableSmoke) {
+      const saved = page.getByRole("button", { name: `Open Café Trail Pack`, exact: true });
+      const other = page.getByRole("button", { name: `Open Fixture Reading Lamp`, exact: true });
+      const someUnavailable = visibleText("Some saved photos aren’t available.");
+      const allUnavailable = visibleText("Your saved photos aren’t available");
+      const trulyEmpty = visibleText("No saved products yet");
+      const profileUrl = origin + "/profile";
+      await page.goto(profileUrl);
+      await saved.waitFor();
+      await other.waitFor();
+      assert.equal(await someUnavailable.count(), 0);
+      state.blocked = true;
+      await page.reload();
+      await someUnavailable.waitFor();
+      await other.waitFor();
+      assert.equal(await saved.count(), 0);
+      assert.equal(await allUnavailable.count(), 0);
+      const filter = page.getByPlaceholder("Search Saved", { exact: true });
+      await filter.fill("Café");
+      await visibleText("No matches in Saved").waitFor();
+      await someUnavailable.waitFor();
+      assert.equal(await saved.count(), 0, "a filter must not reveal a blocked creator’s photo");
+      state.hiddenCatalog = true;
+      await page.reload();
+      await allUnavailable.waitFor();
+      assert.equal(await someUnavailable.count(), 0);
+      assert.equal(await trulyEmpty.count(), 0);
+      assert.equal(await saved.count(), 0);
+      assert.equal(await other.count(), 0);
+      assert.equal(await page.getByLabel("0 saved products", { exact: true }).count(), 0);
+      state.failCatalog = true;
+      await page.reload();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." }).waitFor();
+      assert.equal(await allUnavailable.count(), 0, "an unreadable catalog does not confirm visibility");
+      state.failCatalog = false;
+      state.hiddenCatalog = false;
+      await page.getByRole("button", { name: "Retry Saved", exact: true }).press("Enter");
+      await other.waitFor();
+      await someUnavailable.waitFor();
+      assert.equal(await saved.count(), 0, "catalog retry respects the still-blocked creator");
+      state.blocked = false;
+      await page.reload();
+      await saved.waitFor();
+      await other.waitFor();
+      assert.equal(await allUnavailable.count(), 0);
+      assert.equal(await someUnavailable.count(), 0);
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.blockWrites, 0, "this is a read-only fixture change");
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (savedCollectionSmoke) {
       const search = page.getByRole("textbox", { name: "Search saved products", exact: true });
       const first = page.getByRole("button", { name: "Open Café Trail Pack", exact: true });
