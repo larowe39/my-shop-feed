@@ -42,3 +42,14 @@ raw label text echoed into a caption. The sample confidence threshold is an
 initial guard, not a verified accuracy rate. If text is absent, ambiguous or
 unfamiliar, leave exact tagging optional. A richer connected recognizer is a
 separate decision because it could transmit the creator's unpublished photo.
+
+The local review-evidence module can combine recognized label text and a
+machine-readable product code supplied by a future on-device reader. It uses
+only bounded, canonical catalog candidates. A single indexed code can confirm
+an exact match; competing codes, a different visible brand or a conflicting
+model leave the suggestion empty. A label-only fallback can still offer a
+canonical brand or an exact label match. The review receives catalog values,
+not extracted text, an invented caption, or a store link. Only a creator's
+explicit Apply may use the result, and stale or manually edited fields are
+preserved. This module is covered by synthetic Node tests; no scanner,
+network, or app runtime wiring is enabled.
