@@ -304,3 +304,11 @@ bytes through the saved image URL, and deliberately saves after a failed
 first Save. Reload retains the save and the same image, with no duplicate
 post, unrequested link, or uploaded barcode reference. This is a loopback
 test, not a real device, staging, or distribution result.
+
+The combined recovery rehearsal starts with a synthetic barcode photo
+outside the local recognition size limit. No catalog read happens in
+that state. Choosing a smaller reference allows explicit tag review
+without changing the public photo. Following the simulated Storage
+rejection and a deliberate replacement, a different viewer finds and
+saves the single recovered post. This does not change the post upload
+limits or ship a new supported iPhone configuration.
