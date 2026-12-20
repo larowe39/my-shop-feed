@@ -137,6 +137,7 @@ const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY 
 const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
 const creatorCaptionBrowse = process.env.PENCHANT_SMOKE_CREATOR_CAPTION_BROWSE === "1";
+const creatorCaptionReturn = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_CREATOR_CAPTION_RETURN === "1";
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
@@ -379,6 +380,8 @@ test(clearOptionalDetailsSmoke
   ? "seller Back stays available while loading, and a failed seller can be retried"
   : sellerImpressionSmoke
   ? "seller listing impressions count once on return, and again on a fresh visit"
+  : creatorCaptionReturn
+  ? "creator Back keeps the search and restores usable focus after a caption changes or is withdrawn"
   : creatorCaptionBrowse
   ? "creator profile search finds only its own approved public photo captions and restores focus"
   : sellerPriceOrderSmoke
@@ -5068,11 +5071,40 @@ test(clearOptionalDetailsSmoke
       assert.ok(listingId);
       await listing.press("Enter");
       await page.waitForURL(origin + "/" + id);
-      await button("Back from listing").click();
-      await page.waitForURL(sellerUrl);
-      await page.waitForFunction((activeId) => document.activeElement?.id === activeId, listingId);
-      assert.equal(await filter.inputValue(), "cafe table");
-      await listing.getByText(caption, { exact: true }).waitFor();
+      if (creatorCaptionReturn) {
+        const heading = page.getByRole("heading", { name: "Posts", exact: true });
+        const revise = "Refinished the walnut cabinet.";
+        const back = async () => {
+          await button("Back from listing").click();
+          await page.waitForURL(sellerUrl);
+          await heading.and(page.locator(":focus")).waitFor({ timeout: 10000 });
+          await visibleText("No posts match").waitFor();
+          await listing.waitFor({ state: "hidden" });
+        };
+        state.collectionAdditions[0] = { ...post, caption: revise };
+        await back();
+        assert.equal(await filter.inputValue(), "cafe table");
+        assert.equal(await page.getByText(caption, { exact: true }).count(), 0);
+        await filter.fill("walnut cabinet");
+        await listing.getByText(revise, { exact: true }).waitFor();
+        await listing.press("Enter");
+        await page.waitForURL(origin + "/" + id);
+        await page.getByRole("heading", { name: post.title, exact: true }).waitFor();
+        state.collectionAdditions[0] = { ...post, caption: revise,
+          product_moderation: { ...post.product_moderation, is_hidden: true } };
+        await back();
+        assert.equal(await filter.inputValue(), "walnut cabinet");
+        assert.equal(await page.getByText(revise, { exact: true }).count(), 0);
+        await button("Clear post filter").press("Enter");
+        await filter.and(page.locator(":focus")).waitFor();
+        assert.equal(await filter.inputValue(), "");
+      } else {
+        await button("Back from listing").click();
+        await page.waitForURL(sellerUrl);
+        await page.waitForFunction((activeId) => document.activeElement?.id === activeId, listingId);
+        assert.equal(await filter.inputValue(), "cafe table");
+        await listing.getByText(caption, { exact: true }).waitFor();
+      }
       assert.equal(state.saveWrites, 0);
       assert.equal(state.followWrites, 0);
       assert.equal(state.shopClicks, 0);

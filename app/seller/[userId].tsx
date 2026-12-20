@@ -112,13 +112,14 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   })), [visibleProducts]);
   const listingQuery = normalizeSearchQuery(listingFilter);
   const listingFocusPrefix = useId();
+  const listingHeadingId = `${listingFocusPrefix}-posts-heading`;
   const followersFocusId = `${listingFocusPrefix}-followers`;
   const followingFocusId = `${listingFocusPrefix}-following`;
   // The seller screen reloads on return. Only restore focus to a listing that
   // actually renders again after the visibility checks and catalog load.
   const rememberListingFocus = useListingReturnFocus(
     JSON.stringify([sellerId, user?.id, listingQuery, listingOrder]),
-    2500,
+    2500, listingHeadingId,
   );
   const matchedProducts = useMemo(() => {
     if (!listingQuery) return visibleProducts;
@@ -553,7 +554,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         {/* Products Section Header */}
         {showListings && <>
         <View style={styles.productsHeader}>
-          <Text ref={listingHeading} {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
+          <Text ref={listingHeading} nativeID={listingHeadingId} {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
             accessibilityRole="header" style={styles.productsTitle}>{isOwnProfile ? "Your posts" : "Posts"}</Text>
           <Text accessibilityLiveRegion="polite" style={styles.productsCount}>
             {listingQuery ? `${filteredProducts.length} of ${visibleProducts.length}` : visibleProducts.length}
