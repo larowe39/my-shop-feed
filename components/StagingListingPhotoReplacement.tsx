@@ -5,7 +5,9 @@ import { useAuth } from "../hooks/AuthContext";
 import { useProducts, type Product } from "../hooks/ProductsContext";
 import { getListingPhotoFormat } from "../lib/listingDraft";
 import { storeListingPhoto, type PickedListingPhoto } from "../lib/storeListingPhoto";
-import { photoReplacementConfirmed, photoReplacementEnabled } from "../lib/stagingPhotoReplacement";
+import { expectedReplacementPhoto, photoReplacementConfirmed, photoReplacementEnabled, photoReplacementReadbackMatches,
+  type ConfirmedReplacement } from "../lib/stagingPhotoReplacement";
+import { boundedEarlierPostLookup } from "../lib/earlierPostLookup";
 import { StagingHeicUploadError } from "../lib/stagingHeicUpload";
 import { supabase } from "../lib/supabase";
 
@@ -46,12 +48,23 @@ export function StagingListingPhotoReplacement({
   }, [choosing]);
   const saving = useRef(false);
   const uploaded = useRef<{ draft: Draft; token: string; path: string; locator: string } | null>(null);
-  const confirmedPhoto = useRef<string | null>(null);
+  const confirmedPhoto = useRef<ConfirmedReplacement | null>(null);
+  const catalogPhoto = useRef(product.image_url ?? null);
+  useLayoutEffect(() => {
+    catalogPhoto.current = product.image_url ?? null;
+    const confirmation = confirmedPhoto.current;
+    if (confirmation && catalogPhoto.current !== confirmation.previous) confirmedPhoto.current = null;
+  }, [product.image_url]);
+  const keepConfirmation = (previous: string | null, next: string) => {
+    confirmedPhoto.current = catalogPhoto.current === previous ? { previous, next } : null;
+  };
   const [draft, setDraft] = useState<Draft>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [alert, setAlert] = useState("");
   const [reopen, setReopen] = useState(false);
+  const [awaitingPhoto, setAwaitingPhoto] = useState<string>();
+  const [checkingPhoto, setCheckingPhoto] = useState(false);
   useLayoutEffect(() => {
     onDraft(eligible && !product.moderation && Boolean(draft));
   }, [draft, eligible, product.moderation, onDraft]);
@@ -74,6 +87,7 @@ export function StagingListingPhotoReplacement({
 
   const choose = async () => {
     if (!eligible || disabled || reopen || pendingPick.current !== null || nativePickerOpen.current || saving.current || !token) return;
+    const baseline = expectedReplacementPhoto(catalogPhoto.current, confirmedPhoto.current);
     const attempt = ++pickSequence.current;
     pendingPick.current = attempt;
     nativePickerOpen.current = Platform.OS !== "web";
@@ -105,7 +119,7 @@ export function StagingListingPhotoReplacement({
         return;
       }
       uploaded.current = null;
-      setDraft({ photo: choice.assets[0], expectedPhoto: confirmedPhoto.current ?? product.image_url ?? null });
+      setDraft({ photo: choice.assets[0], expectedPhoto: baseline });
     } catch {
       if (current()) setAlert("Couldn’t select that photo. Your current listing photo is still in place.");
     } finally {
@@ -120,6 +134,41 @@ export function StagingListingPhotoReplacement({
     }
   };
 
+  const checkEarlierReplacement = async () => {
+    if (!eligible || disabled || !awaitingPhoto || !viewerId || !token || saving.current) return;
+    const current = () => mounted.current && liveToken.current === token;
+    saving.current = true;
+    setCheckingPhoto(true);
+    onBusy(true);
+    setAlert("");
+    try {
+      const { data, error } = await boundedEarlierPostLookup(async () =>
+        await supabase.from("products").select("id,user_id,image_url")
+          .eq("id", product.id).eq("user_id", viewerId).limit(2));
+      if (!current()) return;
+      if (error) throw error;
+      if (!photoReplacementReadbackMatches(data, product.id, viewerId, awaitingPhoto)) {
+        setAlert("The latest photo doesn’t confirm this replacement. Nothing was submitted again.");
+        return;
+      }
+      keepConfirmation(draft?.expectedPhoto ?? null, awaitingPhoto);
+      uploaded.current = null;
+      setAwaitingPhoto(undefined);
+      setReopen(false);
+      setDraft(undefined);
+      setMessage("Found the replacement photo. Nothing was saved again.");
+      void refresh().catch(() => {});
+    } catch {
+      if (current()) setAlert("Couldn’t check the replacement. You can try checking again.");
+    } finally {
+      saving.current = false;
+      if (mounted.current) {
+        setCheckingPhoto(false);
+        onBusy(false);
+      }
+    }
+  };
+
   const save = async () => {
     if (!eligible || disabled || reopen || product.moderation || pendingPick.current !== null || saving.current ||
         !draft || !viewerId || !token) return;
@@ -129,7 +178,7 @@ export function StagingListingPhotoReplacement({
     setAlert("");
     setMessage("");
     const current = () => mounted.current && liveToken.current === token;
-    let sentChange = false;
+    let attemptedLocator: string | undefined;
     try {
       let candidate = uploaded.current;
       if (!candidate || candidate.draft !== draft || candidate.token !== token) {
@@ -139,7 +188,7 @@ export function StagingListingPhotoReplacement({
         uploaded.current = candidate;
       }
       if (!current()) return;
-      sentChange = true;
+      attemptedLocator = candidate.locator;
       const { data, error } = await supabase.rpc("replace_staging_listing_photo", {
         listing_id: product.id,
         expected_image_url: draft.expectedPhoto,
@@ -153,20 +202,22 @@ export function StagingListingPhotoReplacement({
         } else if (error?.code === "42501") {
           setAlert("This listing isn’t eligible for a replacement in staging. The existing photo was not changed.");
         } else {
-          setAlert("Couldn’t confirm the replacement. Reopen this listing to check its photo before trying again.");
+          setAwaitingPhoto(candidate.locator);
+          setAlert("Couldn’t confirm the replacement. Check the current photo before trying again.");
         }
         return;
       }
-      confirmedPhoto.current = candidate.locator;
+      keepConfirmation(draft.expectedPhoto, candidate.locator);
       uploaded.current = null;
       setDraft(undefined);
       setMessage("Replacement photo saved.");
       void refresh().catch(() => {});
     } catch (error) {
       if (!current()) return;
-      if (sentChange) {
+      if (attemptedLocator) {
         setReopen(true);
-        setAlert("Couldn’t confirm the replacement. Reopen this listing to check its photo before trying again.");
+        setAwaitingPhoto(attemptedLocator);
+        setAlert("Couldn’t confirm the replacement. Check the current photo before trying again.");
       } else {
         setAlert(error instanceof StagingHeicUploadError ? error.message :
           "Couldn’t upload the replacement. The old photo is still in place. Try again.");
@@ -219,6 +270,13 @@ export function StagingListingPhotoReplacement({
         <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: disabled || busy || choosing }}
           disabled={disabled || busy || choosing} onPress={save} style={styles.primary}>
           <Text style={styles.primaryText}>{busy ? "Saving replacement…" : "Save replacement photo"}</Text>
+        </Pressable>
+      )}
+      {awaitingPhoto && (
+        <Pressable accessibilityRole="button" accessibilityLabel="Check replacement photo"
+          accessibilityState={{ busy: checkingPhoto, disabled: disabled || checkingPhoto }}
+          disabled={disabled || checkingPhoto} onPress={checkEarlierReplacement} style={styles.outline}>
+          <Text>{checkingPhoto ? "Checking replacement photo…" : "Check replacement photo"}</Text>
         </Pressable>
       )}
       {alert ? <Text accessibilityRole="alert" style={styles.alert}>{alert}</Text> : null}

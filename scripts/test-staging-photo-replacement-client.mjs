@@ -23,3 +23,24 @@ test("confirmation requires exactly the requested listing and uploaded photo", (
     assert.equal(photoReplacementConfirmed(value, listingId, photo), false);
   }
 });
+
+test("a readback proves the exact photo only on the intended owner's listing", async () => {
+  const { photoReplacementReadbackMatches: matches } = await import("../lib/stagingPhotoReplacement.ts");
+  const photo = { id: "fixture-post", user_id: "fixture-owner", image_url: "fixture-photo" };
+  assert.equal(matches([photo], photo.id, photo.user_id, photo.image_url), true);
+  assert.equal(matches([photo], photo.id, "another-owner", photo.image_url), false);
+  assert.equal(matches([photo], "another-post", photo.user_id, photo.image_url), false);
+  assert.equal(matches([photo], photo.id, photo.user_id, "older-photo"), false);
+  assert.equal(matches([photo, photo], photo.id, photo.user_id, photo.image_url), false);
+  assert.equal(matches(null, photo.id, photo.user_id, photo.image_url), false);
+});
+
+test("a confirmed local replacement bridges only the unchanged catalog photo", async () => {
+  const { expectedReplacementPhoto: expected } = await import("../lib/stagingPhotoReplacement.ts");
+  assert.equal(expected("old", { previous: "old", next: "new" }), "new");
+  assert.equal(expected("new", { previous: "old", next: "new" }), "new");
+  assert.equal(expected("newer", { previous: "old", next: "new" }), "newer");
+  assert.equal(expected(null, { previous: "old", next: "new" }), null);
+  assert.equal(expected(null, { previous: null, next: "new" }), "new");
+  assert.equal(expected("old", null), "old");
+});

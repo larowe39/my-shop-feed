@@ -262,6 +262,7 @@ const relatedCaptionPreview = listingMobileSmoke && process.env.PENCHANT_SMOKE_R
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
+const replacementLostAck = photoReplacementSmoke && process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK === "1";
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
 const stagingGuestSearchSmoke = stagingFirstViewSmoke || process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
 const stagingGuestFeedSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_FEED === "1";
@@ -870,6 +871,8 @@ test(pendingAuthProbe
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
+  let replacementReadbacks = 0;
+  const replacementBaselines = [];
   const storedReplacement = new Set();
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
   let finishing = false;
@@ -911,6 +914,7 @@ test(pendingAuthProbe
         assert.equal(storedReplacement.has(args.new_object_path), true);
         assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
         replacementCounts.requests++;
+        replacementBaselines.push(args.expected_image_url);
         if (args.expected_image_url !== photoFixture.ownerUrl) {
           response.writeHead(409, { "Content-Type": "application/json" });
           response.end(JSON.stringify({ code: "40001", message: "synthetic concurrent replacement" }));
@@ -918,8 +922,25 @@ test(pendingAuthProbe
         }
         photoFixture.ownerUrl = stage + "/storage/v1/object/public/product-images/" + args.new_object_path;
         replacementCounts.commits++;
+        if (replacementLostAck && replacementCounts.commits === 1) {
+          response.writeHead(503, { "Content-Type": "application/json" });
+          response.end(JSON.stringify({ message: "Synthetic replacement committed without acknowledgement" }));
+          return;
+        }
         response.writeHead(200, { "Content-Type": "application/json" });
         response.end(JSON.stringify([{ id: productId, image_url: photoFixture.ownerUrl }]));
+        return;
+      }
+      if (replacementLostAck && request.method === "GET" && url.pathname === "/rest/v1/products" &&
+          url.searchParams.get("select") === "id,user_id,image_url") {
+        assert.equal(url.searchParams.get("id"), "eq." + productId);
+        assert.equal(url.searchParams.get("user_id"), "eq." + owner);
+        assert.equal(url.searchParams.get("limit"), "2");
+        assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
+        replacementReadbacks++;
+        response.writeHead(200, { "Content-Type": "application/json" });
+        response.end(JSON.stringify([{ id: productId, user_id: owner,
+          image_url: replacementReadbacks === 1 ? oldPhoto : photoFixture.ownerUrl }]));
         return;
       }
       if (privatePhotoSmoke && url.pathname === "/functions/v1/private-listing-photo") {
@@ -11657,6 +11678,7 @@ test(pendingAuthProbe
       await visibleText("Leaving now won’t change the post. The selected replacement photo and any unsaved text edits will be lost.").waitFor();
       await page.getByRole("button", { name: "Keep editing", exact: true }).press("Enter");
       await discard.waitFor({ state: "hidden" });
+      await back.and(page.locator(":focus")).waitFor();
       await visibleText("Replacement selected, not yet saved.").waitFor();
       await page.getByRole("button", { name: "Clear replacement selection", exact: true }).press("Enter");
       await visibleText("Replacement selection cleared. The current photo is unchanged.").waitFor();
@@ -11689,7 +11711,20 @@ test(pendingAuthProbe
       assert.deepEqual(replacementCounts, { uploads: 1, requests: 0, commits: 0 });
       assert.equal(photoFixture.ownerUrl, oldPhoto);
       await savePhoto.evaluate((button) => { button.click(); button.click(); });
-      await visibleText("Replacement photo saved.").waitFor();
+      if (replacementLostAck) {
+        await visibleText("Couldn’t confirm the replacement. Check the current photo before trying again.").waitFor();
+        assert.equal(await savePhoto.count(), 0, "an unconfirmed replacement cannot be submitted again");
+        const check = page.getByRole("button", { name: "Check replacement photo", exact: true });
+        await check.press("Enter");
+        await visibleText("The latest photo doesn’t confirm this replacement. Nothing was submitted again.").waitFor();
+        assert.equal(await savePhoto.count(), 0);
+        await check.press("Enter");
+        await visibleText("Found the replacement photo. Nothing was saved again.").waitFor();
+        assert.equal(await check.count(), 0);
+        assert.equal(replacementReadbacks, 2);
+      } else {
+        await visibleText("Replacement photo saved.").waitFor();
+      }
       assert.deepEqual(replacementCounts, { uploads: 2, requests: 1, commits: 1 });
       assert.notEqual(photoFixture.ownerUrl, oldPhoto);
       assert.equal(await titleField.inputValue(), "Unsaved text edits");
@@ -11721,14 +11756,26 @@ test(pendingAuthProbe
         assert.equal(await titleField.inputValue(), fixtureTitle, "saving a photo must not save the draft title");
       }
 
+      const observed = stagingPath(owner).replace("a1.png", "c3.png");
+      photoFixture.ownerUrl = observed;
+      const loadedObserved = page.waitForResponse(async (response) => {
+        if (response.request().method() !== "GET" || new URL(response.url()).pathname !== "/rest/v1/products" ||
+          !response.ok()) return false;
+        const rows = await response.json().catch(() => null);
+        return Array.isArray(rows) && rows.some((photo) => photo.id === productId && photo.image_url === observed);
+      });
+      await page.getByRole("button", { name: "Refresh post", exact: true }).click();
+      await loadedObserved;
+      await page.getByRole("button", { name: "Refresh post", exact: true }).and(page.locator(":not([aria-disabled='true'])")).waitFor();
       await choose("Choose replacement photo");
       const concurrent = stagingPath(owner).replace("a1.png", "b2.png");
-      photoFixture.ownerUrl = concurrent; // simulate a changed photo in another session
+      photoFixture.ownerUrl = concurrent; // changed again after the new choice
       await savePhoto.click();
       await visibleText("The listing photo changed elsewhere. Reopen this listing and check the current photo before trying again.").waitFor();
       assert.equal(photoFixture.ownerUrl, concurrent);
       assert.equal(await savePhoto.count(), 0);
       assert.deepEqual(replacementCounts, { uploads: 3, requests: 2, commits: 1 });
+      assert.deepEqual(replacementBaselines, [oldPhoto, observed], "a new selection uses the visibly refreshed baseline");
       assert.deepEqual(failures, []);
       return;
     }
