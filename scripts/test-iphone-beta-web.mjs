@@ -2200,6 +2200,10 @@ test(pendingAuthProbe
           await button("Retry sending privately").press("Enter");
           await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
           await button("Close").press("Enter");
+          await button("Close").waitFor({ state: "hidden" });
+          // Match a real keyboard transition: don't press Back while closing
+          // the modal can still restore focus to its Ledger opener.
+          await button("Ledger").and(page.locator(":focus")).waitFor();
           assert.equal(page.url(), start);
         }
         assert.equal(categoryLedgerMints, 1);
