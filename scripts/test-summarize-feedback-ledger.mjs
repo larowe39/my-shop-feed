@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import { parseReportFlags, summarizeLedger } from "./summarize-feedback-ledger.mjs";
+import { compareLedgerWindows, parseReportFlags, summarizeLedger } from "./summarize-feedback-ledger.mjs";
 
 const entry = (n, kind, day, surface) => ({
   id: "f0f0f0f0-0000-4000-8000-" + String(n).padStart(12, "0"),
@@ -39,4 +39,41 @@ test("malformed export never echoes source text in CLI output or errors", () => 
   assert.equal(result.status, 1);
   assert.equal(result.stdout, "");
   assert.doesNotMatch(result.stderr, /PRIVATE_SOURCE_TEXT/);
+});
+
+test("compares a preceding equal window without double-counting the boundary or exposing messages", () => {
+  const current = { from: "2026-10-02T00:00:00Z", until: "2026-10-03T00:00:00Z", expected: 2, expectedPrevious: 1 };
+  const result = compareLedgerWindows(rows, current);
+  assert.deepEqual(result.previousWindow, { from: "2026-10-01T00:00:00.000Z", until: current.from });
+  assert.deepEqual(result.receipts, { current: 2, previous: 1, change: 1 });
+  assert.deepEqual(result.byKind.blocked, { current: 1, previous: 0, change: 1 });
+  assert.deepEqual(result.bySection, [
+    { surface: "search", kind: "blocked", current: 1, previous: 0, change: 1 },
+    { surface: "photo", kind: "disliked", current: 1, previous: 0, change: 1 },
+    { surface: "post", kind: "suggestion", current: 0, previous: 1, change: -1 },
+  ]);
+  assert.equal(result.exportCountsVerified, true);
+  assert.doesNotMatch(JSON.stringify(result), /private fixture|f0f0f0f0/);
+  assert.throws(() => compareLedgerWindows(rows, { ...current, expectedPrevious: 2 }), /count/);
+  assert.throws(() => compareLedgerWindows(rows, { ...current, includeText: true }), /cannot include/);
+  assert.throws(() => compareLedgerWindows(rows, { ...current, from: undefined }), /both window boundaries/);
+  assert.throws(() => compareLedgerWindows(rows, { ...current, expected: undefined }), /verified counts/);
+  assert.throws(() => compareLedgerWindows(rows, { ...current, from: "2026-10-02T00:00:00.000001Z" }), /align/);
+});
+
+test("CLI comparison accepts a confirmed empty prior window and never returns a partial report", () => {
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const args = ["--from", "2026-10-01T00:00:00Z", "--until", "2026-10-02T00:00:00Z",
+    "--expected", "1", "--expected-previous", "0"];
+  const run = (...more) => spawnSync(process.execPath, [script.pathname, ...args, ...more],
+    { input: JSON.stringify(rows), encoding: "utf8" });
+  const ok = run();
+  assert.equal(ok.status, 0);
+  assert.deepEqual(JSON.parse(ok.stdout).receipts, { current: 1, previous: 0, change: 1 });
+  assert.doesNotMatch(ok.stdout, /private fixture|f0f0f0f0/);
+  const denied = run("--include-text");
+  assert.equal(denied.status, 1);
+  assert.equal(denied.stdout, "");
+  assert.doesNotMatch(denied.stderr, /private fixture|f0f0f0f0/);
+  assert.throws(() => parseReportFlags(["--expected-previous", "-1"]));
 });
