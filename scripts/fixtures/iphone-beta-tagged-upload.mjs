@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
+import { commerceBuyerEmail, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
 
 const makeId = (suffix) => "00000000-0000-4000-8000-" + suffix.padStart(12, "0");
+export const taggedPhotoDiscoveryFixtureId = makeId("8301");
 const moto = { id: makeId("8101"), slug: "fixture-moto", name: "Fixture Moto" };
 const accented = { id: makeId("8109"), slug: "cafe-elan", name: "Café Élan" };
 const audio = { id: makeId("8102"), slug: "fixture-audio", name: "Fixture Audio" };
@@ -26,7 +27,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
-  const photoBrand = mode === "photo-barcode-brand";
+  const codeDiscovery = mode === "photo-barcode-viewer";
+  const photoBrand = mode === "photo-barcode-brand" || codeDiscovery;
   const barcodeLookup = mode === "barcode-lookup" || photoBarcode;
   const accentProduct = mode === "accented-product";
   const accentBrand = mode === "accented-brand" || accentProduct;
@@ -35,8 +37,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const manualCategory = mode === "manual-category";
   const reportRejectedPhoto = mode === "discovery-retry-ledger";
   const storageRejectsFirst = mode === "discovery-retry" || reportRejectedPhoto;
-  const discovery = mode === "discovery" || storageRejectsFirst;
-  const taggedPostId = discovery ? makeId("8301") : productId;
+  const discovery = mode === "discovery" || storageRejectsFirst || codeDiscovery;
+  const taggedPostId = discovery ? taggedPhotoDiscoveryFixtureId : productId;
   const approvedPhoto = origin + "/fixture-tagged-catalog-photo.png";
   const fallback = mode === "fallback" || starter;
   const lookupProduct = { ...audioProduct, model_number: "DX-42" };
@@ -118,7 +120,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await page.route(at("/rest/v1/catalog_products"), async (route) => {
     const query = new URL(route.request().url()).searchParams;
     const id = query.get("brand_id");
-    if (photoBrand && !id) {
+    if (photoBrand && !id && (query.has("gtin") || query.has("upc"))) {
       const index = query.has("gtin") ? "gtin" : "upc";
       assert.match(query.get(index) ?? "", /^in\.\(012345678905,00012345678905,0012345678905\)$/);
       assert.equal(query.get("limit"), "4");
@@ -139,8 +141,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       return route.fulfill({ status: 200, json: [canonical] }).catch(() => {});
     }
     if (discovery && !id) {
-      assert.equal(query.get("id"), "in.(" + audioProduct.id + ")");
-      return route.fulfill({ status: 200, json: [{ id: audioProduct.id, name: audioProduct.name, model_number: null }] });
+      const catalogItem = codeDiscovery ? codeProduct : audioProduct;
+      assert.equal(query.get("id"), "in.(" + catalogItem.id + ")");
+      return route.fulfill({ status: 200, json: [{ id: catalogItem.id, name: catalogItem.name, model_number: null }] });
     }
     assert.equal(fallback, false, "a custom brand cannot search unrelated products");
     productReads.push(id);
@@ -684,13 +687,40 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await page.goto(origin + "/profile");
     await button("Sign Out").press("Enter");
     await button("Sign In").waitFor();
+    if (codeDiscovery) {
+      await button("Sign In").press("Enter");
+      await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await button("Sign in").press("Enter");
+      await page.waitForURL(origin + "/profile");
+    }
     await page.goto(origin + "/search");
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
-    await search.fill(audioProduct.name);
+    await search.fill(codeDiscovery ? codeProduct.name : audioProduct.name);
     await button("Filter results to photos").press("Enter");
     await button("Open " + postText).press("Enter");
     await page.waitForURL(origin + "/" + taggedPostId);
     await page.getByRole("heading", { name: postText, exact: true }).waitFor();
-    assert.equal(postBodies.length, 1, "opening a guest result never republishes the post");
+    if (codeDiscovery) {
+      const book = button("Save product");
+      const remove = button("Remove saved product");
+      const incoming = (response) => new URL(response.url()).pathname === "/rest/v1/product_saves" &&
+        response.request().method() === "POST";
+      await page.locator(`img[src="${approvedPhoto}"]`).filter({ visible: true }).first().waitFor();
+      assert.equal(await button("Open Link").count(), 0, "catalog recognition cannot invent a store link");
+      assert.equal(await page.getByText("012345678905", { exact: true }).count(), 0);
+      const [reject] = await Promise.all([page.waitForResponse(incoming), book.press("Enter")]);
+      assert.equal(reject.status(), 503);
+      await book.waitFor();
+      const [saved] = await Promise.all([page.waitForResponse(incoming), book.press("Enter")]);
+      assert.equal(saved.status(), 201);
+      await remove.waitFor();
+      await page.reload();
+      await remove.waitFor();
+      await page.getByRole("heading", { name: postText, exact: true }).waitFor();
+      assert.equal(await button("Open Link").count(), 0);
+      assert.equal(uploads, 1, "neither discovery nor saving reuses the creator’s upload");
+    }
+    assert.equal(postBodies.length, 1, "discovering the photo never republishes the post");
   }
 }

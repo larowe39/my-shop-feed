@@ -165,3 +165,25 @@ Not all catalog variants have a direct product code, so a global no-match
 does not prove the code is absent from every brand or catalog. Web
 rehearsal: `node scripts/pilot-regressions.mjs --suite pickedPhotoSuggestBrand`.
 The native path still awaits measurement and a real iPhone test.
+
+### Proof and device acceptance
+
+- `node scripts/pilot-regressions.mjs --suite pickedPhotoViewerLoop` rehearses
+  an approved synthetic post being discovered by product name and saved by a
+  second fictional account, including one failed save, retry and reload. No
+  guessed retailer link or extracted code is added as post text or metadata.
+  If the creator publishes an image of a barcode, that image is not redacted.
+- `node --test scripts/test-photo-code-catalog-index.mjs` loads the checked-in
+  catalog schema into a local PostgreSQL-compatible fixture. It checks the plans
+  use the two existing UPC/GTIN indexes with synthetic data and that matches
+  remain bounded. It doesn't describe hosted catalog coverage or production
+  performance; it runs with no external connection.
+
+For a later physical iPhone pass on this opt-in candidate, check a clear
+single code, a vertical label, an unreadable photo, and a picture with two
+different visible barcodes. Confirm a manually edited brand stays put if a
+scan finishes late, and make sure replacing the photo clears its old
+suggestion without clearing the caption. A readable label may still return
+no catalog match. Don't move the pinned upload-retake checkout for this
+experiment unless the operator chooses the new candidate. Until verified on
+device, these are offline checks, not a staging or phone pass.
