@@ -219,6 +219,12 @@ browser upload fallback, recently viewed and Saved independence,
 lost publish receipts, and signed-in-only private Ledger. They do not
 start an Expo tunnel or contact Supabase.
 
+The `stagingFirstPhotoOnlyViewer` case removes every brand, price, and
+product destination from the five synthetic kickoff photos in the visual
+setup. A real brand stays visible when it exists; missing brand data is not
+replaced by the app name. The setup summary counts photos, and a source link
+is not required to find, save, or reopen a post.
+
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional
 details. That selection stays with the current draft and resets when the

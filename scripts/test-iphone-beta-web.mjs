@@ -95,6 +95,7 @@ const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
 const stagingSparseGateSmoke = process.env.PENCHANT_SMOKE_STAGE_SPARSE_RECOVERY === "1";
 const stagingFirstViewSmoke = process.env.PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER === "1";
+const stagePhotoOnlySetup = stagingFirstViewSmoke && process.env.PENCHANT_SMOKE_STAGE_PHOTO_ONLY_SETUP === "1";
 const guestOnboardingReturnSmoke = stagingFirstViewSmoke || skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const replacedGridPhotoRace = process.env.PENCHANT_SMOKE_REPLACED_GRID_PHOTO_RACE === "1";
@@ -493,6 +494,8 @@ test(stageBrowserHeicDraft
   ? "a guest can sign in from a gated Staging listing and return without saving it"
   : stagingSparseGateSmoke
   ? "Staging explains its five-photo minimum before submit and keeps four picks until another photo arrives"
+  : stagePhotoOnlySetup
+  ? "a new viewer discovers and keeps a photo without brand, price, or retailer placeholders"
   : stagingFirstViewSmoke
   ? "new Staging viewer completes five-photo setup, finds a photo in Search and reopens a deliberate Save"
   : stagingGuestSearchSmoke
@@ -575,7 +578,7 @@ test(stageBrowserHeicDraft
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoOnlySetup: stagePhotoOnlySetup, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -2686,6 +2689,12 @@ test(stageBrowserHeicDraft
           await photoCount(4);
           assert.equal(await summary.isDisabled(), true);
         } else if (stagingFirstViewSmoke) await photoCount(5);
+        if (stagePhotoOnlySetup) {
+          assert.equal(await candidates.count(), 5);
+          assert.equal(await candidates.getByText("PENCHANT", { exact: true }).count(), 0, "don’t invent a brand for an unbranded photo");
+        } else if (stagingFirstViewSmoke) {
+          await candidates.getByText("Fixture Outfitters", { exact: true }).first().waitFor();
+        }
         for (let i = 0; i < 4; i++) await candidates.first().press("Enter");
         assert.equal(await summary.isDisabled(), true);
         assert.equal(state.onboardingCompletionAttempts, 0);
@@ -2700,6 +2709,10 @@ test(stageBrowserHeicDraft
         }
         await candidates.first().press("Enter");
         await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+        if (stagePhotoOnlySetup) {
+          await visibleText("5 photos").waitFor();
+          assert.equal(await visibleText("BRANDS THAT CAUGHT YOUR EYE").count(), 0);
+        }
         await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
       }
       await page.waitForURL(origin + "/search");
@@ -2720,6 +2733,10 @@ test(stageBrowserHeicDraft
         await page.waitForFunction(() => [...document.images].some((image) =>
           image.src.includes("/fixture-commerce/") && image.complete && image.naturalWidth === 320));
         assert.equal(state.saveWrites, 0, "setup selections and opening a photo do not Save it");
+        if (stagePhotoOnlySetup) {
+          assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+          assert.equal(await page.getByRole("button", { name: /^Browse brand:/ }).count(), 0);
+        }
         const [saved] = await Promise.all([
           page.waitForResponse((reply) => new URL(reply.url()).pathname === "/rest/v1/product_saves" &&
             reply.request().method() === "POST"),
@@ -7239,7 +7256,7 @@ test(stageBrowserHeicDraft
       await summaryHeading.waitFor();
       await visibleText("Step 3 of 3").waitFor();
       assert.equal(await summaryHeading.evaluate((node) => node === document.activeElement), true);
-      await visibleText("2 products").waitFor();
+      await visibleText("2 photos").waitFor();
       await page.getByRole("button", { name: "Back to product picks", exact: true }).press("Enter");
       await picksHeading.waitFor();
       assert.equal(await picksHeading.evaluate((node) => node === document.activeElement), true);
@@ -7296,7 +7313,7 @@ test(stageBrowserHeicDraft
       await next(`Select ${otherFixtureTitle}`).click();
       await visibleText("2 picked").waitFor();
       await next("Continue to summary").click();
-      await visibleText("2 products").waitFor();
+      await visibleText("2 photos").waitFor();
       await draftWarning.waitFor({ state: "hidden" });
       assert.equal(state.onboardingProgress.selected_categories.length, 3);
       assert.deepEqual(new Set(state.onboardingProgress.selected_product_ids), new Set([productId, otherProductId]));
@@ -7305,7 +7322,7 @@ test(stageBrowserHeicDraft
       await visibleText("Couldn’t finish setup. Your picks are still here. Try again.").waitFor();
       assert.equal(state.onboardingCompletionAttempts, 1);
       assert.equal(state.onboardingCompletions, 0);
-      await visibleText("2 products").waitFor();
+      await visibleText("2 photos").waitFor();
 
       await next("Enter PENCHANT").click();
       await page.waitForURL(origin + "/");

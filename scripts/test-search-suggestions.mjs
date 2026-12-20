@@ -28,3 +28,9 @@ test("brand names merge case and edge whitespace without conflating accents or p
     "ALL", "Café & Field", "Cafe & Field", "Cafe Field", "Studio %20",
   ]);
 });
+
+
+test("brand suggestions ignore missing metadata without hiding real brand names", () => {
+  assert.deepEqual(visibleBrandNames([{ brand: null }, {}, { brand: "" }, { brand: " Field & Forge " },
+    { brand: "field & forge" }, { brand: "Maker Co." }]), ["Field & Forge", "Maker Co."]);
+});

@@ -49,7 +49,7 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
     router.push({ pathname: "/category/[category]", params: { category: "all" } });
   };
   const brandProducts = useMemo(() =>
-    products.filter((product) => product.brand.trim().toLowerCase() === brandName.toLowerCase()),
+    products.filter((product) => product.brand?.trim().toLowerCase() === brandName.toLowerCase()),
   [products, brandName]);
   const indexedTitles = useMemo(() => brandProducts.map((product) => ({
     product, title: normalizeSearchQuery(product.title),

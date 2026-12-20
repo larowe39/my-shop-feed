@@ -370,6 +370,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
               {productStepReady && candidates.map((product) => {
                 const selected = selectedProductIds.includes(product.id);
                 const uri = (product.image_url ?? "").trim();
+                const brand = product.brand?.trim();
                 return (
                   <Pressable
                     key={product.id}
@@ -392,9 +393,9 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                       allowReveal={false}
                     />
                     <View style={styles.productMeta}>
-                      <Text style={styles.productBrand} numberOfLines={1}>
-                        {(product.brand ?? "").trim() || "PENCHANT"}
-                      </Text>
+                      {brand && (
+                        <Text style={styles.productBrand} numberOfLines={1}>{brand}</Text>
+                      )}
                       <Text style={styles.productTitle} numberOfLines={2}>
                         {product.title}
                       </Text>
@@ -461,7 +462,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
               <Text style={styles.summaryLabel}>PICKED</Text>
               <Text style={styles.summaryCount}>
                 {eligibleIds.length}{" "}
-                {eligibleIds.length === 1 ? "product" : "products"}
+                {eligibleIds.length === 1 ? "photo" : "photos"}
               </Text>
             </ScrollView>
             {finishError && <Text accessibilityRole="alert" style={styles.recoveryError}>{finishError}</Text>}
