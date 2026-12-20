@@ -1014,7 +1014,7 @@ test(discoveryRankingSmoke
         await save.waitFor();
         assert.equal(state.commerceBuyerSignIns, 1);
         assert.equal(state.commerceBuyerSaveAttempts, 0, "returning from authentication must not save automatically");
-        assert.equal(await page.getByRole("button", { name: "Edit Product", exact: true }).count(), 0);
+        assert.equal(await page.getByRole("button", { name: "Edit Post", exact: true }).count(), 0);
         await page.waitForFunction(({ src, fullPhoto }) => [...document.images].some(img =>
           img.src === src && img.complete && (!fullPhoto || (img.naturalWidth === 320 && img.naturalHeight === 400))),
         { src: imageUrl, fullPhoto: photoLedPilot });

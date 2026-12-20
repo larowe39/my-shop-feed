@@ -91,15 +91,15 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
   };
 
   const visible = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
-  const heading = visible("Edit product");
-  const edit = visible("Edit Product");
+  const heading = visible("Edit post");
+  const edit = visible("Edit Post");
   const save = visible("Save changes");
   const fields = {
     title: page.getByPlaceholder("Title", { exact: true }),
     brand: page.getByPlaceholder("Brand (optional)", { exact: true }),
     category: page.getByPlaceholder("Category", { exact: true }),
     price: page.getByPlaceholder("Price (optional)", { exact: true }),
-    url: page.getByPlaceholder("URL (optional)", { exact: true }),
+    url: page.getByPlaceholder("Where to find it (optional link)", { exact: true }),
   };
   const assertValues = async (values) => {
     for (const [key, field] of Object.entries(fields)) assert.equal(await field.inputValue(), values[key], key);
@@ -121,11 +121,11 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     const ownedPath = "/" + ownedEditListingId;
     const editUrl = origin + "/edit" + ownedPath;
     await page.goto(editUrl);
-    await visible("Couldn’t load this listing to edit.").waitFor();
+    await visible("Couldn’t load this post to edit.").waitFor();
     assert.equal(await visible("Product not found").count(), 0);
     assert.equal(await fields.title.count(), 0);
     catalogUnavailable = false;
-    await page.getByRole("button", { name: "Retry listing", exact: true }).click();
+    await page.getByRole("button", { name: "Retry post", exact: true }).click();
     await heading.waitFor();
     await assertValues(original);
     assert.equal(page.url(), editUrl);
@@ -193,32 +193,37 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await visible("Enter a price like 29.99, or leave it blank.").waitFor();
     await visible("Enter an HTTP(S) store link, like brand.com/product.").waitFor();
     const description = (field) => field.evaluate((node) =>
-      document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent);
+      (node.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean)
+        .map((id) => document.getElementById(id)?.textContent).filter(Boolean));
     const priceBox = page.getByRole("textbox", { name: "Price (optional)", exact: true });
-    const linkBox = page.getByRole("textbox", { name: "URL (optional)", exact: true });
+    const linkBox = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
     assert.equal(await priceBox.evaluate((node) => node === document.activeElement), true);
     assert.equal(await priceBox.getAttribute("aria-invalid"), "true");
-    assert.equal(await description(priceBox), "Enter a price like 29.99, or leave it blank.");
+    assert.deepEqual(await description(priceBox), ["Enter a price like 29.99, or leave it blank."]);
     assert.equal(await linkBox.getAttribute("aria-invalid"), "true");
-    assert.equal(await description(linkBox), "Enter an HTTP(S) store link, like brand.com/product.");
+    const linkHint = "Leave this blank if there’s no useful link to the same thing.";
+    assert.ok((await description(linkBox)).includes("Enter an HTTP(S) store link, like brand.com/product."));
+    assert.ok((await description(linkBox)).includes(linkHint));
+    assert.notEqual(await linkBox.getAttribute("aria-required"), "true");
     assert.deepEqual(counts, { attempts: 0, writes: 0 });
     await priceBox.fill(draft.price);
     assert.equal(await priceBox.getAttribute("aria-describedby"), null);
     assert.equal(await linkBox.getAttribute("aria-invalid"), "true");
     for (const [key, field] of Object.entries(fields)) await field.fill(draft[key]);
     assert.equal(await linkBox.getAttribute("aria-invalid"), "false");
+    assert.deepEqual(await description(linkBox), [linkHint]);
 
     // A failed refresh is not a deletion and must not discard the private draft.
-    const refresh = page.getByRole("button", { name: "Refresh listing", exact: true });
+    const refresh = page.getByRole("button", { name: "Refresh post", exact: true });
     const saveButton = page.getByRole("button", { name: "Save changes", exact: true });
     catalogUnavailable = true;
     await refresh.click();
-    await visible("Couldn’t refresh this listing. Your unsaved changes are still here.").waitFor();
+    await visible("Couldn’t refresh this post. Your unsaved changes are still here.").waitFor();
     await assertValues(draft);
     assert.equal(await saveButton.isDisabled(), true);
     assert.deepEqual(counts, { attempts: 0, writes: 0 });
     catalogUnavailable = false;
-    await page.getByRole("button", { name: "Retry listing refresh", exact: true }).click();
+    await page.getByRole("button", { name: "Retry post refresh", exact: true }).click();
     await refresh.waitFor();
     await assertValues(draft);
 
@@ -316,8 +321,8 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await fields.brand.fill(unsentBrand);
     simultaneousEdit = true;
     await saveAndWait(200);
-    await visible("This listing changed before your save. Your edits are still here.").waitFor();
-    await visible("Couldn’t refresh this listing. Your unsaved changes are still here.").waitFor();
+    await visible("This post changed before your save. Your edits are still here.").waitFor();
+    await visible("Couldn’t refresh this post. Your unsaved changes are still here.").waitFor();
     assert.equal(conflictingAttempts, 1);
     assert.equal(await saveButton.isDisabled(), true);
     assert.equal(await fields.title.inputValue(), unsentTitle);
@@ -326,7 +331,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     assert.equal(await page.getByRole("button", { name: "Use latest values", exact: true }).count(), 0);
     assert.equal(await page.getByRole("button", { name: "Keep my edits", exact: true }).count(), 0);
     catalogUnavailable = false;
-    await page.getByRole("button", { name: "Retry listing refresh", exact: true }).click();
+    await page.getByRole("button", { name: "Retry post refresh", exact: true }).click();
     await visible(`Latest Title: ${serverTitle}`).waitFor();
     assert.equal(conflictingAttempts, 1, "Retry refresh cannot submit edits");
     assert.equal(await fields.title.inputValue(), unsentTitle);
@@ -344,7 +349,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     assert.equal(conflictingAttempts, 1, "choosing the latest fields cannot submit edits");
     await fields.title.fill("Unsent edit on a removed listing");
     omitOwnedListing = true;
-    await page.getByRole("button", { name: "Refresh listing", exact: true }).click();
+    await page.getByRole("button", { name: "Refresh post", exact: true }).click();
     await visible("Product not found").waitFor();
     assert.equal(await fields.title.count(), 0, "an authoritative removal cannot leave an editable stale listing");
     assert.equal(await save.count(), 0);

@@ -324,7 +324,7 @@ export default function ProductDetailsScreen() {
               accessibilityRole="button"
               onPress={() => router.push(`/edit/${encodeURIComponent(String(product.id))}`)}
             >
-              <Text style={styles.editBtnText}>Edit Product</Text>
+              <Text style={styles.editBtnText}>Edit Post</Text>
             </Pressable>
           ) : null}
 
