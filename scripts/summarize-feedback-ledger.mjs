@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
 import { LEDGER_KINDS, LEDGER_MAX_LENGTH, LEDGER_SURFACES } from "../lib/feedbackLedger.ts";
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -24,6 +25,8 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
   const byKind = Object.fromEntries(LEDGER_KINDS.map((kind) => [kind, 0]));
   const seen = new Set();
   const grouped = new Map();
+  const topics = new Map();
+  let unclassified = 0;
   let total = 0;
   for (const row of rows) {
     if (!row || !LEDGER_SURFACES.includes(row.surface) || !LEDGER_KINDS.includes(row.kind) ||
@@ -43,6 +46,14 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
     if (created < start || created >= end) continue;
     total++;
     byKind[row.kind]++;
+    const mentions = ledgerTopicMentions(row.body);
+    if (!mentions.length) unclassified++;
+    for (const topic of mentions) {
+      if (!topics.has(topic)) topics.set(topic, { topic, count: 0, blocked: 0, disliked: 0, suggestion: 0 });
+      const bucket = topics.get(topic);
+      bucket.count++;
+      bucket[row.kind]++;
+    }
     const key = row.surface + ":" + row.kind;
     if (!grouped.has(key)) grouped.set(key, { surface: row.surface, kind: row.kind, count: 0, entries: [] });
     const group = grouped.get(key);
@@ -59,7 +70,9 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
     } : {}),
   }));
   groups.sort((a, b) => priorities[a.kind] - priorities[b.kind] || b.count - a.count || a.surface.localeCompare(b.surface));
-  return { total, rowsOutsideWindow: rows.length - total, window: { from: from ?? null, until: until ?? null },
+  const topicMentions = [...topics.values()].sort((a, b) =>
+    b.blocked - a.blocked || b.count - a.count || a.topic.localeCompare(b.topic));
+  return { total, unclassified, topicMentions, rowsOutsideWindow: rows.length - total, window: { from: from ?? null, until: until ?? null },
     exportCountVerified: expected !== undefined, byKind, groups };
 }
 
