@@ -14,6 +14,8 @@
 // owned by the centralized gate in app/_layout.tsx (status flips to
 // "completed" and the gate routes into the app).
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BrowsePhotoRefresh } from "../components/BrowseCatalogStatus";
+import { useBrowseCatalogRetry } from "../hooks/use-browse-catalog-retry";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
@@ -79,6 +81,8 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   const [savedCategories] = useState(() => normalizeOnboardingCategoryIds(initialState?.selected_categories));
   const [stage, setStage] = useState(savedCategories.length >= ONBOARDING_MIN_CATEGORY_SELECTIONS ? 1 : 0);
   const stepHeading = useRef<React.ComponentRef<typeof Text>>(null);
+  const refreshPhotoPicks = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const retryPhotoPicks = useRef<React.ComponentRef<typeof Pressable>>(null);
   const previousStage = useRef(stage);
   useLayoutEffect(() => {
     if (previousStage.current === stage) return;
@@ -135,6 +139,12 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   const productStepReady = !catalogLoading && !catalogError && blocksStatus === "ready";
   const canContinueProducts = productStepReady && eligibleIds.length >= productMinimum && productMinimum > 0;
   const canFinish = canContinueCategories && canContinueProducts;
+  const photoPickRetry = useBrowseCatalogRetry({
+    loading: catalogLoading, failed: Boolean(catalogError), refresh,
+    scope: String(stage), primary: stepHeading, successAction: refreshPhotoPicks,
+    failureFallback: retryPhotoPicks,
+  });
+
 
   const summaryBrands = useMemo(() => {
     const seen = new Set<string>();
@@ -337,7 +347,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
             ) : catalogError ? (
               <View style={styles.recovery}>
                 <Text accessibilityRole="alert" style={styles.recoveryError}>Couldn’t load product picks.</Text>
-                <Pressable accessibilityRole="button" onPress={() => void refresh()}>
+                <Pressable ref={retryPhotoPicks} accessibilityRole="button" onPress={photoPickRetry.retry}>
                   <Text style={styles.backText}>Retry product picks</Text>
                 </Pressable>
               </View>
@@ -347,9 +357,8 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                   {stagingSetup ? `Setup needs ${productMinimum} eligible photos. Your picks are still here.`
                     : `Setup needs ${productMinimum} available products. Your picks are still here.`}
                 </Text>
-                <Pressable accessibilityRole="button" onPress={() => void refresh()}>
-                  <Text style={styles.backText}>{stagingSetup ? "Check for photos" : "Check for products"}</Text>
-                </Pressable>
+                <BrowsePhotoRefresh controlRef={refreshPhotoPicks} onRefresh={photoPickRetry.retry}
+                  label={stagingSetup ? "Check for photos" : "Check for products"} />
               </View>
             ) : productStepReady && candidates.length === 0 ? (
               <View style={styles.recovery}>
@@ -364,6 +373,9 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                   : `Pick at least ${productMinimum} — ${productMinimum - eligibleIds.length} to go`}
               </Text>
             ) : null}
+            {stagingSetup && productStepReady && candidates.length >= productMinimum && (
+              <BrowsePhotoRefresh controlRef={refreshPhotoPicks} onRefresh={photoPickRetry.retry} label="Refresh photo picks" />
+            )}
             <ScrollView
               style={styles.scroll}
               contentContainerStyle={styles.productGrid}

@@ -459,6 +459,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
               status: pending ? "pending" : "approved", is_hidden: false, is_blurred: !pending,
             } };
           }
+          if (state.withdrawSetupPhotoId) {
+            const withdrawn = products.find((item) => item.id === state.withdrawSetupPhotoId);
+            if (withdrawn) withdrawn.product_moderation = { status: "approved", is_hidden: false, is_blurred: true };
+          }
           if (state.sparseSetupPhotos) products.splice(4);
         }
         if (state.collectionAdditions) products.push(...state.collectionAdditions);

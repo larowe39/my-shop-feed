@@ -101,6 +101,7 @@ const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
 const stagingSparseGateSmoke = process.env.PENCHANT_SMOKE_STAGE_SPARSE_RECOVERY === "1";
 const stagingReviewedGateSmoke = process.env.PENCHANT_SMOKE_STAGE_REVIEWED_RECOVERY === "1";
+const stagingCurrentPicksSmoke = process.env.PENCHANT_SMOKE_STAGE_CURRENT_PICKS === "1";
 const stageCollectionSignIn = process.env.PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN === "1";
 const stageCollectionOnboarding = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING === "1";
 const stageCategoryReturn = stageCollectionOnboarding || (stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_RETURN === "1");
@@ -555,6 +556,8 @@ test(clearOptionalDetailsSmoke
   ? "direct collection and seller links have a Back destination without losing in-app history"
   : stagingGuestListingSmoke
   ? "a guest can sign in from a gated Staging listing and return without saving it"
+  : stagingCurrentPicksSmoke
+  ? "refresh keeps unsaved photo choices after reranking and excludes a newly covered pick"
   : stagingReviewedGateSmoke
   ? "Staging counts a photo only after approval and keeps the viewer’s four deliberate picks"
   : stagingSparseGateSmoke
@@ -3367,7 +3370,39 @@ test(clearOptionalDetailsSmoke
         } else if (stagingFirstViewSmoke) {
           await candidates.getByText("Fixture Outfitters", { exact: true }).first().waitFor();
         }
-        for (let i = 0; i < 4; i++) await candidates.first().press("Enter");
+        const chosen = page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true });
+        const allChosen = page.getByRole("button", { name: /^Deselect Fixture / });
+        const refreshedPicks = page.getByRole("button", { name: "Refresh photo picks", exact: true });
+        if (stagingCurrentPicksSmoke) {
+          await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).press("Enter");
+          for (let i = 1; i < 4; i++) await candidates.first().press("Enter");
+          await chosen.waitFor();
+          assert.equal(await allChosen.count(), 4);
+          assert.deepEqual(state.onboardingProgress.selected_product_ids, [], "picks are still local to the open step");
+          const currentDocument = await page.evaluate(() => performance.timeOrigin);
+          state.fillOnboardingCatalog = true;
+          await refreshedPicks.press("Enter");
+          await page.getByRole("button", { name: /^Select New Setup Fixture / }).first().waitFor();
+          await refreshedPicks.and(page.locator(":focus")).waitFor();
+          assert.equal(await page.evaluate(() => performance.timeOrigin), currentDocument);
+          await chosen.waitFor();
+          assert.equal(await allChosen.count(), 4);
+          state.withdrawSetupPhotoId = productId;
+          await refreshedPicks.press("Enter");
+          await refreshedPicks.and(page.locator(":focus")).waitFor();
+          await chosen.waitFor({ state: "hidden" });
+          assert.equal(await allChosen.count(), 3);
+          assert.equal(await summary.isDisabled(), true);
+          assert.equal(state.saveWrites, 0);
+          state.fillOnboardingCatalog = false;
+          state.withdrawSetupPhotoId = null;
+          await refreshedPicks.press("Enter");
+          await photoCount(5);
+          await chosen.waitFor();
+          assert.equal(await allChosen.count(), 4);
+        } else {
+          for (let i = 0; i < 4; i++) await candidates.first().press("Enter");
+        }
         assert.equal(await summary.isDisabled(), true);
         assert.equal(state.onboardingCompletionAttempts, 0);
         if (stagingSparseGateSmoke || stagingReviewedGateSmoke) {
