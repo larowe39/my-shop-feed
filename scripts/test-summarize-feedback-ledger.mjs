@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
 import { compareLedgerWindows, parseReportFlags, summarizeLedger } from "./summarize-feedback-ledger.mjs";
 
 const entry = (n, kind, day, surface) => ({
@@ -211,4 +212,141 @@ test("the private brief suggests at most three distinct checks from current bloc
     assert.doesNotMatch(checks, /Posting and editing|Following/);
     assert.doesNotMatch(result.stdout, /qxy|f0f0f0f0/);
   }
+});
+
+test("private brief distinguishes locating the same caption in Saved versus device history", () => {
+  const fixtures = [
+    { ...entry(71, "blocked", 2, "profile"), body: "I can't search for a caption in Saved, marker xyzprivate" },
+    { ...entry(72, "blocked", 2, "saved_history"), body: "Recently viewed search by caption stopped working, marker xyzprivate" },
+    { ...entry(73, "disliked", 2, "saved_history"), body: "Clear history confused me, marker xyzprivate" },
+    { ...entry(74, "suggestion", 2, "post"), body: "I want to edit a caption, marker xyzprivate" },
+  ];
+  assert.ok(ledgerTopicMentions("I can't find a photo story").includes("caption-find"));
+  assert.ok(!ledgerTopicMentions("I edit the title and caption").includes("caption-find"));
+  assert.ok(!ledgerTopicMentions("Review my purchase history on the retailer site").includes("device-history"));
+  const report = summarizeLedger(fixtures, { expected: 4 });
+  assert.equal(report.topicMentions.find(({ topic }) => topic === "caption-find")?.count, 2);
+  assert.equal(report.topicMentions.find(({ topic }) => topic === "device-history")?.count, 2);
+  const result = spawnSync(process.execPath, [new URL("./summarize-feedback-ledger.mjs", import.meta.url).pathname,
+    "--format", "markdown", "--expected", "4"], { input: JSON.stringify(fixtures), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const checks = result.stdout.split("## Suggested first checks")[1];
+  assert.match(checks, /Profile \/ Finding photos by caption: In Profile → Saved/);
+  assert.match(checks, /Recently viewed \/ Finding photos by caption: In Recently Viewed on the same device/);
+  assert.doesNotMatch(checks, /\/ Find and browse|\/ Posting and editing/);
+  assert.doesNotMatch(result.stdout, /xyzprivate|f0f0f0f0/);
+});
+
+test("a private Creator brief separates caption, poster identity, and deliberate follows", () => {
+  const rows = [
+    { ...entry(95, "blocked", 2, "creator"), body: "I can't search a caption on the creator profile REDACTED-FIXTURE" },
+    { ...entry(96, "disliked", 2, "creator"), body: "The brand shown as creator hid who posted REDACTED-FIXTURE" },
+    { ...entry(97, "suggestion", 2, "creator"), body: "I want to follow the same creator REDACTED-FIXTURE" },
+  ];
+  assert.ok(!ledgerTopicMentions(rows[0].body).includes("following"));
+  const report = summarizeLedger(rows, { expected: 3 });
+  assert.equal(report.topicMentions.find(({ topic }) => topic === "following")?.count, 1);
+  assert.equal(report.topicMentions.find(({ topic }) => topic === "creator-credit")?.count, 1);
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url).pathname;
+  const run = spawnSync(process.execPath, [script, "--format", "markdown", "--expected", "3"],
+    { input: JSON.stringify(rows), encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  const checks = run.stdout.split("## Suggested first checks")[1];
+  assert.match(checks, /Creator \/ Finding photos by caption: In the same creator profile/);
+  assert.match(checks, /Creator \/ Identifying the poster: Compare the creator profile name/);
+  assert.doesNotMatch(checks, /\/ Following:|\/ Find and browse:|\/ Finding a creator:/);
+  assert.doesNotMatch(run.stdout, /REDACTED-FIXTURE|f0f0f0f0/);
+});
+
+test("account setup photo shortages and sign-in friction lead to different private checks", () => {
+  const rows = [
+    { ...entry(131, "blocked", 2, "account_setup"), body: "Setup had only four selectable photos TRIAGE-FIXTURE" },
+    { ...entry(132, "blocked", 2, "account_setup"), body: "Could not sign in when trying account setup TRIAGE-FIXTURE" },
+    { ...entry(133, "disliked", 2, "category"), body: "Only four selectable photos on this category TRIAGE-FIXTURE" },
+    { ...entry(134, "suggestion", 2, "account_setup"), body: "Show photo picks before setup TRIAGE-FIXTURE" },
+  ];
+  assert.ok(ledgerTopicMentions(rows[0].body).includes("setup-photos"));
+  assert.ok(!ledgerTopicMentions(rows[1].body).includes("setup-photos"));
+  assert.ok(!ledgerTopicMentions(rows[2].body).includes("setup-photos"));
+  const data = summarizeLedger(rows, { expected: 4 });
+  const setup = data.sectionTopicMentions.find(row => row.surface === "account_setup" && row.topic === "setup-photos");
+  assert.deepEqual(setup, { surface: "account_setup", topic: "setup-photos", count: 2, blocked: 1, disliked: 0, suggestion: 1 });
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url).pathname;
+  const run = spawnSync(process.execPath, [script, "--format", "markdown", "--expected", "4"],
+    { input: JSON.stringify(rows), encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  const checks = run.stdout.split("## Suggested first checks")[1];
+  assert.match(checks, /Account setup \/ Setup photo choices: Count distinct approved public photos/);
+  assert.match(checks, /Account setup \/ Sign-in: Try signing in with a disposable account/);
+  assert.doesNotMatch(run.stdout, /TRIAGE-FIXTURE|131|four selectable/);
+});
+
+test("earlier blocker and dislike types remain visible without claiming that the underlying problems are fixed", () => {
+  const fixture = (id, day, surface, kind, body) => ({ ...entry(id, kind, day, surface), body: body + " private example name" });
+  const rows = [
+    fixture(40, 1, "search", "blocked", "can’t sign in"),
+    fixture(41, 1, "post", "disliked", "layout"),
+    fixture(42, 1, "photo", "blocked", "saving"),
+    fixture(43, 1, "post", "suggestion", "camera"),
+    fixture(44, 2, "search", "suggestion", "sign in"),
+    fixture(45, 2, "post", "blocked", "layout"),
+    fixture(46, 2, "photo", "blocked", "saving"),
+    fixture(47, 2, "photo", "blocked", "sign in"),
+  ];
+  const options = { from: "2026-10-02T00:00:00Z", until: "2026-10-03T00:00:00Z", expected: 4, expectedPrevious: 4 };
+  const report = compareLedgerWindows(rows, options);
+  assert.deepEqual(report.priorIssueTypesNotRepeated, [
+    { surface: "search", topic: "sign-in", kind: "blocked", previous: 1, current: 0 },
+    { surface: "post", topic: "accessibility-and-layout", kind: "disliked", previous: 1, current: 0 },
+  ]);
+  assert.doesNotMatch(JSON.stringify(report), /private example name|f0f0f0f0/);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const output = (n, values) => spawnSync(process.execPath,
+    [cli.pathname, "--format", "markdown", "--from", options.from, "--until", options.until,
+      "--expected", String(n), "--expected-previous", "4"], { input: JSON.stringify(values), encoding: "utf8" });
+  const regular = output(4, rows);
+  assert.equal(regular.status, 0);
+  assert.match(regular.stdout, /Earlier feedback not repeated in this window/);
+  assert.match(regular.stdout, /Search \/ Sign-in: 0 current receipts; 1 prior/);
+  assert.match(regular.stdout, /Other feedback about the same screen can still be present/);
+  assert.match(regular.stdout, /changes do not establish that a problem was fixed/);
+  assert.doesNotMatch(regular.stdout, /private example name|f0f0f0f0/);
+  const empty = output(0, rows.slice(0, 4));
+  assert.equal(empty.status, 0);
+  assert.match(empty.stdout, /No feedback was submitted in the current window. Check the earlier items/);
+  const mismatch = output(3, rows);
+  assert.equal(mismatch.status, 1);
+  assert.equal(mismatch.stdout, "");
+  assert.doesNotMatch(mismatch.stderr, /private example name|f0f0f0f0/);
+});
+
+test("Search stalled reads and explicit no-match feedback have different private next checks", () => {
+  const bodies = [
+    "The Search screen stopped loading photos after I signed in.",
+    "Search said no results for my synthetic workbench term.",
+    "Search results loaded but the image thumbnail was blank.",
+    "The setup page stopped loading photos.",
+    "No results loaded yet; the Search spinner kept spinning.",
+  ];
+  const rows = bodies.map((body, index) => ({
+    id: "73737373-0000-4000-8000-" + String(index + 1).padStart(12, "0"),
+    surface: index === 3 ? "account_setup" : "search",
+    kind: index < 2 ? "blocked" : "disliked", body, created_at: "2026-10-02T12:00:00Z",
+  }));
+  const report = summarizeLedger(rows, { expected: 5 });
+  assert.deepEqual(report.sectionTopicMentions.filter((row) => row.topic.startsWith("search-")).map(
+    ({ surface, topic, blocked, disliked }) => [surface, topic, blocked, disliked]), [
+    ["search", "search-read-stalled", 1, 1],
+    ["search", "search-no-matches", 1, 0],
+  ]);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const brief = spawnSync(process.execPath, [cli.pathname, "--expected", "5", "--format", "markdown"],
+    { input: JSON.stringify(rows), encoding: "utf8" });
+  assert.equal(brief.status, 0, brief.stderr);
+  const checks = brief.stdout.split("## Suggested first checks")[1];
+  assert.match(checks, /Search \/ Search reports no matches: Try the query against a known eligible photo/);
+  assert.match(checks, /Search \/ Search results not loading: With a disposable viewer, retry the Search read/);
+  assert.doesNotMatch(checks, /Search \/ (?:Availability and speed|Find and browse):/);
+  for (const body of bodies) assert.ok(!brief.stdout.includes(body));
+  assert.ok(!brief.stdout.includes(rows[0].id));
 });

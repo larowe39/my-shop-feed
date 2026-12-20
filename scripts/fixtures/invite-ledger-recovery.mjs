@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./feedback-ledger-db.mjs";
 import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
 
@@ -69,6 +71,21 @@ export async function reportInvitedPhotoSearchProblem(page, { origin, viewerId }
     const report = summarizeLedger(rows, { expected: 1 });
     assert.deepEqual(report.groups, [{ surface: "search", kind: "blocked", count: 1 }]);
     assert.equal(report.exportCountVerified, true);
+    const searchTopics = report.sectionTopicMentions.filter(({ surface, topic }) =>
+      surface === "search" && topic.startsWith("search-"));
+    assert.deepEqual(searchTopics, [
+      { surface: "search", topic: "search-read-stalled", count: 1, blocked: 1, disliked: 0, suggestion: 0 },
+    ]);
+    const cli = fileURLToPath(new URL("../summarize-feedback-ledger.mjs", import.meta.url));
+    const brief = spawnSync(process.execPath, [cli, "--expected", "1", "--format", "markdown"],
+      { input: JSON.stringify(rows), encoding: "utf8" });
+    assert.equal(brief.status, 0, brief.stderr);
+    const targeted = brief.stdout.split("## Suggested first checks")[1];
+    assert.match(targeted, /Search \/ Search results not loading: With a disposable viewer, retry the Search read/);
+    assert.doesNotMatch(brief.stdout, /Search reports no matches/);
+    assert.ok(!brief.stdout.includes(feedbackText));
+    assert.ok(!brief.stdout.includes(id));
+
     assert.ok(!JSON.stringify(report).includes(feedbackText));
     assert.ok(!JSON.stringify(report).includes(id));
     await assert.rejects(asLedgerViewer(db, viewerId, "select count(*) from public.feedback_ledger"), { code: "42501" });

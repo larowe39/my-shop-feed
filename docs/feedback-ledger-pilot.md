@@ -130,3 +130,11 @@ and Ledger says it could not start. If the write may have happened,
 Ledger says it could not confirm and the same draft explicitly retries
 the same identifier. A late acknowledgment cannot close or reopen a
 later draft, and a late request-ID response cannot start a new write.
+
+
+The isolated invite walkthrough also checks the actual operator brief
+for the one verified Search blocker. It identifies a stalled read and
+suggests checking Search retry without clearing the query or Photos
+filter. It does not label that record as no matches, repeat the private
+comment, or include the receipt identifier. No live feedback is
+collected by this rehearsal.

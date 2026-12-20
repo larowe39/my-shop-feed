@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
+import { parseLedgerCsv } from "../lib/feedbackLedgerCsv.mjs";
 import { LEDGER_KINDS, LEDGER_MAX_LENGTH, LEDGER_SURFACES, ledgerSectionLabel } from "../lib/feedbackLedger.ts";
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -57,7 +58,7 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
     if ((start !== null && created < start) || (end !== null && created >= end)) continue;
     total++;
     byKind[row.kind]++;
-    const mentions = ledgerTopicMentions(row.body);
+    const mentions = ledgerTopicMentions(row.body, { surface: row.surface });
     if (!mentions.length) {
       unclassified++;
       const key = row.surface + ":" + row.kind;
@@ -151,6 +152,15 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
       blockers: totals(blocked, before?.blocked ?? 0), dislikes: totals(disliked, before?.disliked ?? 0),
       suggestions: totals(suggestion, before?.suggestion ?? 0) };
   });
+  // A category may still draw suggestions while its earlier blocker no
+  // longer appears. Compare negative types separately at the same surface.
+  const currentSectionIndex = new Map(current.sectionTopicMentions.map((row) => [row.surface + ":" + row.topic, row]));
+  const priorIssueTypesNotRepeated = prior.sectionTopicMentions.flatMap(({ surface, topic, blocked, disliked }) => {
+    const now = currentSectionIndex.get(surface + ":" + topic);
+    return [["blocked", blocked], ["disliked", disliked]].flatMap(([kind, count]) =>
+      count > 0 && !now?.[kind] ? [{ surface, topic, kind, previous: count, current: 0 }] : []);
+  }).sort((a, b) => priority[a.kind] - priority[b.kind] || b.previous - a.previous ||
+    a.surface.localeCompare(b.surface) || a.topic.localeCompare(b.topic));
   return {
     basis: "submitted-feedback-counts",
     window: { from, until },
@@ -163,27 +173,64 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
     bySection,
     topicMentions: topics,
     currentSectionTopics,
+    priorIssueTypesNotRepeated,
   };
 }
 
 const KIND_LABELS = Object.freeze({ blocked: "Blocker", disliked: "Dislike", suggestion: "Suggestion" });
 const TOPIC_LABELS = Object.freeze({
   "sign-in": "Sign-in", "post-and-edit": "Posting and editing", "find-and-browse": "Find and browse",
-  "saved-posts": "Saved photos", following: "Following", "links-and-sharing": "Links and sharing",
+  "search-read-stalled": "Search results not loading", "search-no-matches": "Search reports no matches",
+  "setup-photos": "Setup photo choices",
+  "setup-photo-load": "Setup photos not loading",
+  "saved-posts": "Saved photos", "saved-availability": "Availability of saved photos",
+  "history-availability": "Availability of recently viewed photos", "caption-find": "Finding photos by caption", "device-history": "Device viewing history",
+  "creator-browsing": "Finding a creator", "creator-credit": "Identifying the poster",
+  following: "Following", "links-and-sharing": "Link or share button (unspecified)",
+  "external-source": "Optional external sources", "photo-sharing": "Sharing a PENCHANT photo",
   "feedback-and-safety": "Feedback and safety", "availability-and-speed": "Availability and speed",
   "accessibility-and-layout": "Accessibility and layout",
 });
 
 const TOPIC_NEXT_CHECKS = Object.freeze({
   "sign-in": "Try signing in with a disposable account, then check whether it returns to the intended screen.",
+  "setup-photos": "With a disposable first-time viewer, check which approved public photos are selectable; the complaint is not a catalog inventory.",
+  "setup-photo-load": "Confirm the photo is approved before checking whether the image loads; retry only the unavailable images and confirm earlier choices stay.",
   "post-and-edit": "Post a photo without a retailer link, then edit its story and confirm the original photo stays attached.",
   "find-and-browse": "Try the same search from the start, then refresh results without clearing the query or filter.",
   "saved-posts": "Save one photo, reopen the app, and check that it is still in Saved.",
+  "saved-availability": "Check whether the saved photo is still visible and approved. Refresh its availability without saving it again; an unavailable photo is not proof the bookmark was removed.",
+  "history-availability": "With device history explicitly turned on, recheck the viewed photo’s availability without clearing local history or modifying Saved.",
+  "caption-find": "Find a known photo by a word only in its approved caption, then check that a covered caption cannot match.",
+  "device-history": "With a disposable account, verify that viewing history starts off and clearing it does not remove Saves.",
+  "creator-browsing": "Open a creator from a photo and check that the profile shows that person’s posts.",
+  "creator-credit": "Open a branded photo and check that its poster’s profile and product brand stay separate.",
   following: "Follow one creator and confirm their next approved photo appears on Following.",
-  "links-and-sharing": "Check that the photo and its optional external link open the destinations the app describes.",
+  "links-and-sharing": "Identify whether the affected button opens an optional source or shares a PENCHANT photo.",
+  "external-source": "Check the optional source without opening it; separately verify a deliberate opening reaches the expected page.",
+  "photo-sharing": "Open the shared PENCHANT photo as a permitted viewer; do not treat a retailer link as a shared photo.",
   "feedback-and-safety": "With a disposable account, confirm feedback stays private and only the operator can review it.",
   "availability-and-speed": "Separate a loading delay or read failure from a confirmed empty result before changing anything.",
   "accessibility-and-layout": "Try the affected screen at a narrow width with keyboard and screen-reader navigation.",
+});
+
+const SECTION_NEXT_CHECKS = Object.freeze({
+  "search:search-read-stalled": "With a disposable viewer, retry the Search read and check that the query and Photos filter are preserved. A read failure is not an empty result.",
+  "search:search-no-matches": "Try the query against a known eligible photo and confirm the active filter; do not assume a network failure.",
+
+  "account_setup:setup-photo-load": "Check that the listed photo is approved, then retry only the unavailable images and confirm earlier choices stay.",
+  "account_setup:setup-photos": "Count distinct approved public photos with a disposable first-time viewer. Refresh the choices and check that only still-eligible picks remain.",
+  "profile:caption-find": "In Profile → Saved, search by a word only in a bookmarked photo’s approved caption and check an unrelated bookmark is unchanged.",
+  "saved_history:caption-find": "In Recently Viewed on the same device, search for a viewed photo by an approved caption word, not its title.",
+  "saved_history:device-history": "Turn off or clear local Recently Viewed and check that deliberate bookmarks remain in Saved.",
+  "saved_history:history-availability": "Recheck the viewed photo’s availability on this device without clearing local history or modifying Saved.",
+  "profile:saved-availability": "In Saved, recheck photo availability before asking the viewer to save again. Confirm the bookmarked photo returns when available.",
+  "category:caption-find": "Search inside the same Category by an approved caption word and confirm refreshing keeps the filter.",
+  "brand:caption-find": "Search inside the same Brand by an approved caption word and make sure unrelated brands don’t appear.",
+  "creator:caption-find": "In the same creator profile, search by a whole approved caption word, then refresh and check both the filter and keyboard focus.",
+  "creator:creator-browsing": "Open the creator from a photo, filter their posts, and check that Back preserves the filter.",
+  "creator:creator-credit": "Compare the creator profile name and one branded photo: the product’s brand should never stand in for the poster.",
+
 });
 
 function markdownLedgerBrief(report) {
@@ -198,10 +245,26 @@ function markdownLedgerBrief(report) {
   const priorities = compared
     ? report.currentSectionTopics.filter((row) => row.blockers.current || row.dislikes.current)
     : report.sectionTopicMentions.filter((row) => row.blocked || row.disliked);
-  for (const { topic, surface } of priorities) {
-    if (checkedTopics.has(topic) || !TOPIC_NEXT_CHECKS[topic]) continue;
-    checkedTopics.add(topic);
-    nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${TOPIC_NEXT_CHECKS[topic]}`);
+  const targeted = new Set(priorities.filter(({ surface, topic }) => topic === "caption-find" &&
+    SECTION_NEXT_CHECKS[surface + ":" + topic]).map(({ surface }) => surface));
+  const searchHasSpecificCheck = priorities.some(({ surface, topic }) => surface === "search" &&
+    ["search-read-stalled", "search-no-matches"].includes(topic));
+  const count = (row, key) => compared ? row[key + "s"].current : row[key === "blocker" ? "blocked" : "disliked"];
+  const hasScopedCheck = (row) => Number(Boolean(SECTION_NEXT_CHECKS[row.surface + ":" + row.topic]));
+  const scopedPriorities = [...priorities].sort((a, b) => count(b, "blocker") - count(a, "blocker") ||
+    count(b, "dislike") - count(a, "dislike") || hasScopedCheck(b) - hasScopedCheck(a));
+  for (const { topic, surface } of scopedPriorities) {
+    const scopedKey = surface + ":" + topic;
+    const scopedCheck = SECTION_NEXT_CHECKS[scopedKey];
+    const checkKey = scopedCheck ? scopedKey : topic;
+    const next = scopedCheck ?? TOPIC_NEXT_CHECKS[topic];
+    // Keep broad counts intact; avoid suggesting the same investigation
+    // twice if this section already has a more direct caption check.
+    if (targeted.has(surface) && ["find-and-browse", "post-and-edit", "creator-browsing"].includes(topic)) continue;
+    if (surface === "search" && searchHasSpecificCheck && ["find-and-browse", "availability-and-speed"].includes(topic)) continue;
+    if (checkedTopics.has(checkKey) || !next) continue;
+    checkedTopics.add(checkKey);
+    nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${next}`);
     if (nextChecks.length === 3) break;
   }
   const formatWindow = ({ from, until }) => `${from ?? "All earlier receipts"} → ${until ?? "latest receipt"}`;
@@ -233,6 +296,20 @@ function markdownLedgerBrief(report) {
       triageLines.push(`- ${ledgerSectionLabel(row.surface)} / ${TOPIC_LABELS[row.topic]}: blockers ${row.blocked}, dislikes ${row.disliked}.`);
     }
   }
+  const unreported = compared ? report.priorIssueTypesNotRepeated : [];
+  const unreportedLines = unreported.slice(0, 5).map(({ surface, topic, kind, previous }) =>
+    `- ${KIND_LABELS[kind]} · ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: 0 current receipts; ${previous} prior.`);
+  const followUpLines = compared && unreported.length ? [
+    "## Earlier feedback not repeated in this window",
+    "",
+    report.receipts.current === 0
+      ? "No feedback was submitted in the current window. Check the earlier items before closing them."
+      : "These specific reports weren’t repeated in the current receipts. Other feedback about the same screen can still be present.",
+    "",
+    ...unreportedLines,
+    ...(unreported.length > 5 ? [`- ${unreported.length - 5} more group(s) in the counts-only comparison.`] : []),
+    "",
+  ] : [];
   return [
     "# Private PENCHANT feedback",
     "",
@@ -256,6 +333,7 @@ function markdownLedgerBrief(report) {
     "",
     ...(manualReviewLines.length ? manualReviewLines : ["None in the current window."]),
     "",
+    ...followUpLines,
     "## Topics to review",
     "",
     ...(topicLines.length ? topicLines : ["No fixed-topic mentions in these receipts."]),
@@ -283,9 +361,12 @@ export function parseReportFlags(argv) {
       options.includeText = true;
       continue;
     }
-    if (!["--from", "--until", "--expected", "--expected-previous", "--format"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
+    if (!["--from", "--until", "--expected", "--expected-previous", "--format", "--input-format"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
     const value = argv[++i];
-    if (flag === "--format") {
+    if (flag === "--input-format") {
+      if (!["json", "csv"].includes(value)) throw new Error("Input format must be json or csv.");
+      options.inputFormat = value;
+    } else if (flag === "--format") {
       if (!["json", "markdown"].includes(value)) throw new Error("Report format must be json or markdown.");
       options.format = value;
     } else if (flag === "--expected" || flag === "--expected-previous") {
@@ -301,7 +382,11 @@ export function parseReportFlags(argv) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const options = parseReportFlags(process.argv.slice(2));
-    const rows = JSON.parse(readFileSync(0, "utf8"));
+    if (options.inputFormat === "csv" && (options.includeText || options.expected === undefined)) {
+      throw new Error("CSV reports require a verified count and cannot print comments.");
+    }
+    const input = readFileSync(0, "utf8");
+    const rows = options.inputFormat === "csv" ? parseLedgerCsv(input) : JSON.parse(input);
     if (options.format === "markdown" && (options.includeText || options.expected === undefined)) {
       throw new Error("A readable brief requires a verified count and cannot include comments.");
     }
