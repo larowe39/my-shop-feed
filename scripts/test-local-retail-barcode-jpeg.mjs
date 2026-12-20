@@ -35,6 +35,37 @@ function synthetic(bits, turn = false) {
   return new Uint8Array(jpeg.encode({ width, height, data: pixels }, 95).data);
 }
 
+function twoLabels(first, second, layout) {
+  const w = 480;
+  const h = 128;
+  const width = layout === "side" ? w * 2 : w;
+  const height = layout === "stack" ? h * 2 : h;
+  const data = Buffer.alloc(width * height * 4, 255);
+  for (const [n, code] of [first, second].entries()) {
+    const bits = strip(code);
+    const x0 = layout === "side" ? n * w : 0;
+    const y0 = layout === "stack" ? n * h : 0;
+    for (let y = y0 + 16; y < y0 + 110; y++) {
+      for (let x = 0; x < w; x++) {
+        if (bits[x >> 2] !== "1") continue;
+        const i = (y * width + x + x0) * 4;
+        data.fill(0, i, i + 3);
+      }
+    }
+  }
+  return new Uint8Array(jpeg.encode({ width, height, data }, 95).data);
+}
+
+test("does not mistake a photo with two distinct retail labels for a single product", async () => {
+  for (const layout of ["side", "stack"]) {
+    const result = await scanPreparedRetailJpeg(twoLabels(ean, "0012345678905", layout));
+    assert.deepEqual(new Set(result.printedCodes), new Set([ean, "0012345678905"]), layout);
+  }
+});
+test("the same printed code visible twice still represents one product number", async () => {
+  assert.deepEqual(await scanPreparedRetailJpeg(twoLabels(ean, ean, "side")), { printedCodes: [ean] });
+});
+
 test("recognizes a synthetic printed retail barcode from JPEG pixels", async () => {
   assert.deepEqual(await scanPreparedRetailJpeg(synthetic(strip(ean))), { printedCodes: [ean] });
   const upc = "0012345678905";

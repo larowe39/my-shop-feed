@@ -25,28 +25,41 @@ export async function scanPreparedRetailJpeg(
       const offset = i * 4;
       luminance[i] = (306 * data[offset] + 601 * data[offset + 1] + 117 * data[offset + 2]) >> 10;
     }
-    const read = (plane: Uint8ClampedArray, columns: number, rows: number) => {
-      try {
-        const bitmap = new zxing.BinaryBitmap(new zxing.HybridBinarizer(new zxing.RGBLuminanceSource(plane, columns, rows)));
-        // UPC-A uses the zero-prefixed EAN-13 representation. Avoid the
-        // generic dispatcher, which can log failures and accept other codes.
-        const code = new zxing.EAN13Reader().decode(bitmap).getText();
-        return catalogTradeItemForms(code).length ? code : null;
-      } catch {
-        return null;
+    const codes = new Set<string>();
+    const collect = (plane: Uint8ClampedArray, columns: number, rows: number) => {
+      const image = new zxing.RGBLuminanceSource(plane, columns, rows);
+      const bandWidth = Math.ceil(columns * 0.58);
+      const bandHeight = Math.ceil(rows * 0.58);
+      // A one-dimensional decoder returns the first readable symbol. Check
+      // four bounded overlapping regions too, so two retail labels don't
+      // quietly become a single product suggestion.
+      const regions = [
+        [0, 0, columns, rows], [0, 0, bandWidth, rows], [columns - bandWidth, 0, bandWidth, rows],
+        [0, 0, columns, bandHeight], [0, rows - bandHeight, columns, bandHeight],
+      ];
+      for (const [left, top, w, h] of regions) {
+        if (codes.size >= 2 || signal?.aborted) return;
+        if (w < 95 || h < 8) continue;
+        try {
+          const bitmap = new zxing.BinaryBitmap(new zxing.HybridBinarizer(image.crop(left, top, w, h)));
+          // UPC-A uses the zero-prefixed EAN-13 representation. Avoid the
+          // generic dispatcher, which can log failures and accept other codes.
+          const code = new zxing.EAN13Reader().decode(bitmap).getText();
+          if (catalogTradeItemForms(code).length) codes.add(code);
+        } catch { /* This region has no readable retail code. */ }
       }
     };
-    let code = read(luminance, width, height);
-    if (!code && !signal?.aborted) {
-      // One bounded quarter-turn also handles a vertical printed label.
-      // Operate on the grayscale buffer, not the selected file or its pixels on disk.
+    collect(luminance, width, height);
+    if (codes.size < 2 && !signal?.aborted) {
+      // One bounded quarter-turn also handles vertical printed labels, even
+      // when a different horizontal barcode was already found in this photo.
       const quarterTurn = new Uint8ClampedArray(luminance.length);
       for (let row = 0; row < height; row++) {
         for (let col = 0; col < width; col++) quarterTurn[col * height + (height - 1 - row)] = luminance[row * width + col];
       }
-      code = read(quarterTurn, height, width);
+      collect(quarterTurn, height, width);
     }
-    return code && !signal?.aborted ? { printedCodes: [code] } : empty;
+    return signal?.aborted ? empty : { printedCodes: [...codes] };
   } catch {
     return empty;
   }

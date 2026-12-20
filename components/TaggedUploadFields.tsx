@@ -101,13 +101,16 @@ export function TaggedUploadFields({
     setFocused(true);
     return () => setFocused(false);
   }, []));
-  const [productSearch, setProductSearch] = useState("");
+  const [manualProductSearch, setManualProductSearch] = useState("");
   const barcodeScope = useMemo(() => ({ barcodePhoto, selectedBrand, selectedProduct, disabled, focused }),
     [barcodePhoto, selectedBrand, selectedProduct, disabled, focused]);
-  const [barcodeState, setBarcodeState] = useState<{ scope: typeof barcodeScope; outcome: "pending" | "unreadable" | "decoded" }>();
+  const [barcodeState, setBarcodeState] = useState<{ scope: typeof barcodeScope } & (
+    { outcome: "pending" | "unreadable" | "ambiguous" } | { outcome: "decoded"; code: string }
+  )>();
   const currentBarcode = barcodeState?.scope === barcodeScope ? barcodeState : undefined;
   const barcodePending = currentBarcode?.outcome === "pending";
   const barcodeDecoded = currentBarcode?.outcome === "decoded";
+  const productSearch = currentBarcode?.outcome === "decoded" ? currentBarcode.code : manualProductSearch;
   const activeBarcode = useRef<AbortController | null>(null);
   const cancelBarcode = useCallback(() => {
     activeBarcode.current?.abort();
@@ -159,7 +162,7 @@ export function TaggedUploadFields({
     if (disabled) return;
     cancelBarcode();
     if (moveFocus) focusAfterChoice.current = "product-input";
-    setProductSearch("");
+    setManualProductSearch("");
     onBrand(item);
   };
   const chooseProduct = (item: UploadProduct, moveFocus: boolean) => {
@@ -178,14 +181,15 @@ export function TaggedUploadFields({
     const attempt = new AbortController();
     activeBarcode.current = attempt;
     setBarcodeState({ scope: barcodeScope, outcome: "pending" });
-    const code = await readPickedPhotoBarcode(barcodePhoto, attempt);
+    const result = await readPickedPhotoBarcode(barcodePhoto, attempt);
     if (activeBarcode.current !== attempt) return;
     activeBarcode.current = null;
-    if (code) {
+    if (result && result !== "ambiguous") {
       productKeys.reset();
-      setProductSearch(code);
+      setBarcodeState({ scope: barcodeScope, outcome: "decoded", code: result.code });
+    } else {
+      setBarcodeState({ scope: barcodeScope, outcome: result === "ambiguous" ? "ambiguous" : "unreadable" });
     }
-    setBarcodeState({ scope: barcodeScope, outcome: code ? "decoded" : "unreadable" });
   };
 
   return (
@@ -201,7 +205,7 @@ export function TaggedUploadFields({
           brandKeys.reset();
           productKeys.reset();
           focusAfterChoice.current = null;
-          setProductSearch("");
+          setManualProductSearch("");
           onBrandText(value);
         }} />
       {!selectedBrand && !brandKeys.closed && brandChoices.length > 0 && (
@@ -235,7 +239,7 @@ export function TaggedUploadFields({
                 style={styles.option} onPress={(event) => {
                   if (ownsWebFocus(event)) focusAfterChoice.current = "product-input";
                   productKeys.reset();
-                  setProductSearch("");
+                  setManualProductSearch("");
                   onProduct(null);
                 }}>
                 <Text style={styles.optionText}>{selectedProduct.name} · Change</Text>
@@ -251,7 +255,7 @@ export function TaggedUploadFields({
                 style={styles.input} onKeyPress={productKeys.onKeyPress} onChangeText={(value) => {
                   cancelBarcode();
                   productKeys.reset();
-                  setProductSearch(value);
+                  setManualProductSearch(value);
                 }} />
               {supportsPickedPhotoBarcode(barcodePhoto) && (
                 <>
@@ -264,6 +268,11 @@ export function TaggedUploadFields({
                   {currentBarcode?.outcome === "unreadable" && (
                     <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
                       No readable product barcode found. Type it in or leave the product blank.
+                    </Text>
+                  )}
+                  {currentBarcode?.outcome === "ambiguous" && (
+                    <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
+                      More than one product barcode was found. Try a photo with one barcode or search by name.
                     </Text>
                   )}
                   {barcodeDecoded && (
@@ -279,7 +288,7 @@ export function TaggedUploadFields({
                       onPress={() => {
                         cancelBarcode();
                         productKeys.reset();
-                        setProductSearch("");
+                        setManualProductSearch("");
                         productInput.current?.focus();
                       }}>
                       <Text style={styles.optionText}>Browse products without barcode</Text>

@@ -78,7 +78,12 @@ that behavior.
 
 A separate prototype reads one visible EAN-13 code, including the equivalent
 zero-prefixed representation of UPC-A, from already prepared JPEG bytes.
-A single quarter-turn handles a vertical label without changing the picked photo.
+A bounded set of overlapping regions and one quarter-turn can recognize
+visible codes in different parts of the image without changing the picked
+photo. If two distinct codes are recognized, the pilot asks for a photo
+with one barcode and makes no catalog lookup. More than one copy of the
+same code does not create ambiguity. These checks cannot guarantee finding
+every code in a crowded or blurry photo.
 It uses [ZXing](https://github.com/zxing-js/library) and
 [jpeg-js](https://github.com/jpeg-js/jpeg-js), with bounded byte and decoded
 pixel counts. Tests generate barcode images locally, decode their pixels,

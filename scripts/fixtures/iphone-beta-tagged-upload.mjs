@@ -376,6 +376,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await caption.inputValue(), postText);
       assert.deepEqual(barcodeReads, []);
       assert.equal(uploads, 0);
+      const [multipleCodes] = await Promise.all([page.waitForEvent("filechooser"), button("Change photo").press("Enter")]);
+      await multipleCodes.setFiles({ name: "fixture-multiple-codes.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+      await page.getByText("Photo Ready", { exact: true }).waitFor();
+      await scan.press("Enter");
+      await page.clock.runFor(850);
+      await page.getByText("More than one product barcode was found. Try a photo with one barcode or search by name.", { exact: true }).waitFor();
+      assert.equal(await filter.inputValue(), "Earlier manual model");
+      assert.equal(await caption.inputValue(), postText);
+      assert.equal(await button("Change selected product").count(), 0);
+      assert.deepEqual(barcodeReads, [], "ambiguous photos do not query any barcode");
+      assert.deepEqual(postBodies, []);
       const [replacement] = await Promise.all([page.waitForEvent("filechooser"), button("Change photo").press("Enter")]);
       await replacement.setFiles({ name: "fixture-picked.png", mimeType: "image/png", buffer: fixtureAvatarPng });
       await page.getByText("Photo Ready", { exact: true }).waitFor();
@@ -412,6 +423,26 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await filter.inputValue(), "012345678905");
       assert.equal(uploads, 0, "checking the selected photo must not upload it");
       assert.deepEqual(postBodies, []);
+
+      // A new photo cannot bring the old photo's barcode back as a manual query.
+      await button("Product suggestion: " + codeProduct.name).waitFor();
+      const beforeAmbiguous = barcodeReads.length;
+      const replace = async (name) => {
+        const [picker] = await Promise.all([page.waitForEvent("filechooser"), button("Change photo").press("Enter")]);
+        await picker.setFiles({ name, mimeType: "image/png", buffer: fixtureAvatarPng });
+        await page.getByText("Photo Ready", { exact: true }).waitFor();
+      };
+      await replace("fixture-multiple-codes.png");
+      await scan.press("Enter");
+      await page.clock.runFor(850);
+      await page.getByText("More than one product barcode was found. Try a photo with one barcode or search by name.", { exact: true }).waitFor();
+      assert.equal(await filter.inputValue(), "", "the replaced photo’s barcode is not a manually entered value");
+      assert.equal(barcodeReads.length, beforeAmbiguous);
+      assert.equal(await caption.inputValue(), postText);
+      assert.equal(uploads, 0);
+      await replace("fixture-picked-again.png");
+      await scan.press("Enter");
+      await page.clock.runFor(850);
 
       // Leave the same search, then scan the same code while both newer
       // requests are still outstanding. A prior match must not be clickable.

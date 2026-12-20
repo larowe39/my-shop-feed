@@ -12,7 +12,7 @@ export function supportsPickedPhotoBarcode(photo?: PickedBarcodePhoto | null) {
     !!photo.width && !!photo.height));
 }
 
-export async function readPickedPhotoBarcode(photo: PickedBarcodePhoto, controller: AbortController): Promise<string | null> {
+export async function readPickedPhotoBarcode(photo: PickedBarcodePhoto, controller: AbortController): Promise<{ code: string } | "ambiguous" | null> {
   if (!supportsPickedPhotoBarcode(photo) || controller.signal.aborted) return null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let onAbort: (() => void) | undefined;
@@ -26,15 +26,18 @@ export async function readPickedPhotoBarcode(photo: PickedBarcodePhoto, controll
       if (browserFixture) {
         // Isolated UI fixture; never open or inspect the selected file.
         await new Promise<void>((resolve) => setTimeout(resolve, 500));
-        return controller.signal.aborted || photo.fileName === "fixture-no-code.png" ? null : "012345678905";
+        if (controller.signal.aborted || photo.fileName === "fixture-no-code.png") return null;
+        return photo.fileName === "fixture-multiple-codes.png" ? "ambiguous" as const : { code: "012345678905" };
       }
       const { inspectPickedIphoneBarcode } = await import("./iphoneRetailBarcodeReader");
       if (controller.signal.aborted) return null;
       const result = await inspectPickedIphoneBarcode(photo.uri, {
         width: photo.width ?? 0, height: photo.height ?? 0,
       }, controller.signal);
-      if (controller.signal.aborted || result.printedCodes.length !== 1) return null;
-      return catalogTradeItemForms(result.printedCodes[0]).length ? result.printedCodes[0] : null;
+      if (controller.signal.aborted || !result.printedCodes.length) return null;
+      if (result.printedCodes.length > 1) return "ambiguous" as const;
+      const [code] = result.printedCodes;
+      return catalogTradeItemForms(code).length ? { code } : null;
     })()]);
   } catch {
     return null;
