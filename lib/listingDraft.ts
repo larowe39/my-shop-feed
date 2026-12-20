@@ -1,9 +1,11 @@
+import { PHOTO_POST_CAPTION_MAX_LENGTH, photoPostCaption } from "./photoPostCaption.ts";
 import { resolveStoreLink } from "./storeLink.ts";
 import { displayListingPrice } from "./listingPrice.ts";
 
 type Draft = {
   hasPhoto: boolean;
   title: string;
+  caption?: string;
   brand: string;
   selectedCategory: string;
   customCategory: string;
@@ -11,7 +13,7 @@ type Draft = {
   url: string;
 };
 
-type Fields = Pick<Draft, "title" | "brand" | "price" | "url"> & { category: string };
+type Fields = Pick<Draft, "title" | "brand" | "price" | "url" | "caption"> & { category: string };
 
 export function ownsListing(ownerId: string | null | undefined, viewerId: string | null | undefined): boolean {
   return Boolean(ownerId && viewerId && ownerId === viewerId);
@@ -20,6 +22,7 @@ export function ownsListing(ownerId: string | null | undefined, viewerId: string
 function normalizeListingFields(draft: Fields) {
   const errors: Record<string, string> = {};
   const title = draft.title.trim();
+  const caption = photoPostCaption(draft.caption);
   const brand = draft.brand.trim();
   const category = draft.category.trim().toLowerCase();
   const priceInput = draft.price.trim();
@@ -28,6 +31,7 @@ function normalizeListingFields(draft: Fields) {
   const validPrice = !priceInput || /^\$?\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(priceInput);
   if (!title) errors.title = "Product title is required.";
   else if (title.length < 2) errors.title = "Title must be at least 2 characters long.";
+  if (caption && caption.length > PHOTO_POST_CAPTION_MAX_LENGTH) errors.caption = "Use 280 characters or fewer for your caption.";
   if (!category) errors.category = "Please choose or specify a category.";
   if (!validPrice) errors.price = "Enter a price like 29.99, or leave it blank.";
   if (urlInput && (!parsed || !parsed.hostname.includes("."))) {
@@ -37,6 +41,7 @@ function normalizeListingFields(draft: Fields) {
     errors,
     listing: {
       title,
+      ...(draft.caption !== undefined ? { caption } : {}),
       brand,
       category,
       price: priceInput ? priceInput.replace(/[$,\s]/g, "") : null,
@@ -53,8 +58,8 @@ export function prepareListingFields(draft: Fields) {
 export function prepareListingEdit(original: Fields, edited: Fields) {
   const before = normalizeListingFields(original);
   const after = normalizeListingFields(edited);
-  const fields = ["title", "brand", "price", "category", "url"] as const;
-  const changed = fields.filter((field) => original[field].trim() !== edited[field].trim());
+  const fields = ["title", "brand", "price", "category", "url", "caption"] as const;
+  const changed = fields.filter((field) => (original[field] ?? "").trim() !== (edited[field] ?? "").trim());
   const errors = Object.fromEntries(changed.flatMap((field) =>
     after.errors[field] ? [[field, after.errors[field]]] : []));
   if (Object.keys(errors).length) return { errors, patch: null };
@@ -74,6 +79,7 @@ export function prepareListingEdit(original: Fields, edited: Fields) {
 export function prepareListingDraft(draft: Draft) {
   const checked = prepareListingFields({
     title: draft.title, brand: draft.brand, price: draft.price, url: draft.url,
+    ...(draft.caption?.trim() ? { caption: draft.caption } : {}),
     category: draft.selectedCategory === "other" ? draft.customCategory : draft.selectedCategory,
   });
   if (!draft.hasPhoto) {

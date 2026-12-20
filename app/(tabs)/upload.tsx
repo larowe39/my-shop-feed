@@ -1,3 +1,4 @@
+import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH } from "../../lib/photoPostCaption";
 // app/(tabs)/upload.tsx
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -102,6 +103,7 @@ function SignedInUpload() {
   }, [ownerId]);
   const uploadedPhoto = useRef<{ photo: PickedPhoto; ownerId: string; url: string } | null>(null);
   const [title, setTitle] = useState("");
+  const [caption, setCaption] = useState("");
   const [brand, setBrand] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
   const [customCategory, setCustomCategory] = useState("");
@@ -147,7 +149,7 @@ function SignedInUpload() {
     }
   }, [catalogSuggestion, submitting]);
   const hasListingDraft = Boolean(
-    photo || title.trim() || brand.trim() || selectedCategory !== DEFAULT_CATEGORY ||
+    photo || title.trim() || caption.trim() || brand.trim() || selectedCategory !== DEFAULT_CATEGORY ||
     customCategory.trim() || price.trim() || url.trim()
   );
   useWebDraftUnloadWarning(hasListingDraft || submitting || needsPublishReview);
@@ -279,6 +281,7 @@ function SignedInUpload() {
     uploadedPhoto.current = null;
     setPhoto(null);
     setTitle("");
+    setCaption("");
     setBrand("");
     setSelectedCategory(DEFAULT_CATEGORY);
     setCustomCategory("");
@@ -303,6 +306,7 @@ function SignedInUpload() {
 
     const { errors, listing } = prepareListingDraft({
       hasPhoto: !!photo, title, brand, selectedCategory, customCategory, price, url,
+      ...(PHOTO_POST_CAPTION_ENABLED ? { caption } : {}),
     });
     setFormErrors(errors);
     setSubmitError(null);
@@ -692,6 +696,20 @@ function SignedInUpload() {
               )}
             </View>
 
+            {PHOTO_POST_CAPTION_ENABLED && (
+              <View style={styles.fieldGroup}>
+                <View style={styles.labelRow}>
+                  <Text style={styles.fieldLabel}>ABOUT THIS PHOTO</Text>
+                  <Text style={styles.optionalTag}>Optional</Text>
+                </View>
+                <Text style={styles.captionHint}>Tell people how you use it or what you like about it. Anyone who can see the post can read this.</Text>
+                <TextInput {...fields.input("caption", "Photo caption")} value={caption}
+                  placeholder="What’s the story behind this photo?" multiline maxLength={PHOTO_POST_CAPTION_MAX_LENGTH}
+                  onChangeText={(value) => { setCaption(value); clearError("caption"); }}
+                  editable={!submitting} style={[styles.input, styles.captionInput, formErrors.caption && styles.inputError]} />
+                {formErrors.caption ? <Text nativeID={fields.errorId("caption")} style={styles.errorText}>{formErrors.caption}</Text> : null}
+              </View>
+            )}
             {/* Brand */}
             <View style={styles.fieldGroup}>
               <View style={styles.labelRow}>
@@ -1073,6 +1091,8 @@ function SignedInUpload() {
 }
 
 const styles = StyleSheet.create({
+  captionHint: { fontSize: 13, lineHeight: 19, color: "#52525b" },
+  captionInput: { minHeight: 88, textAlignVertical: "top" },
   reviewBox: { borderRadius: 8, padding: 12, gap: 10, backgroundColor: "#f7f7f7" },
   reviewButton: { minHeight: 44, justifyContent: "center", alignSelf: "stretch", paddingVertical: 6 },
   reviewLink: { color: "#0b4ea2", fontWeight: "700" },

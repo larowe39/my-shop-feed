@@ -1,3 +1,4 @@
+import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import React, {
   createContext,
@@ -23,6 +24,7 @@ import {
 export type Product = {
   id: string;
   title: string;
+  caption?: string | null;
   brand: string;
   price: string | null;
   url: string | null;
@@ -36,7 +38,7 @@ export type Product = {
   moderation?: ProductModeration | null;
 };
 
-type EditableListing = Pick<Product, "title" | "brand" | "category" | "price" | "url">;
+type EditableListing = Pick<Product, "title" | "brand" | "category" | "price" | "url" | "caption">;
 
 export type SellerProfile = {
   user_id: string;
@@ -215,18 +217,26 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   }, [viewerId]);
 
   const loadProducts = useCallback(async (): Promise<Product[]> => {
-    const { data, error: productsError } = await supabase
-      .from("products")
-      .select(
-        "id, title, brand, price, url, category, image_url, user_id, created_at, catalog_product_id, catalog_variant_id, product_moderation(product_id, status, is_blurred, is_hidden)"
-      )
-      .order("created_at", { ascending: false });
+    type CatalogProductRow = Product & { product_moderation?: ProductModeration | ProductModeration[] | null };
+    const columns = "id, title, brand, price, url, category, image_url, user_id, created_at, catalog_product_id, catalog_variant_id, product_moderation(product_id, status, is_blurred, is_hidden)";
+    const loadCatalog = (withCaption: boolean) => supabase.from("products")
+      .select(withCaption ? `${columns},caption` : columns)
+      .order("created_at", { ascending: false })
+      .overrideTypes<CatalogProductRow[], { merge: false }>();
+    let result = await loadCatalog(PHOTO_POST_CAPTION_ENABLED);
+    // Stale schema in an earlier preview must not knock the entire Feed out.
+    // Only the missing caption column is eligible for this compatibility read.
+    if (PHOTO_POST_CAPTION_ENABLED && result.error?.code === "42703" &&
+      /(?:column (?:products\.)?caption does not exist)/i.test(result.error.message)) {
+      result = await loadCatalog(false);
+    }
+    const { data, error: productsError } = result;
 
     if (productsError) {
       throw productsError;
     }
 
-    const rows = ((data as (Product & { product_moderation?: ProductModeration | ProductModeration[] | null })[]) || [])
+    const rows = (data ?? [])
       .map(({ product_moderation, ...product }) => ({
         ...product,
         catalog_product_id: product.catalog_product_id ?? null,
@@ -733,7 +743,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     const actorSession = viewerSessionRef.current;
     const sameActor = () => viewerRef.current === owner && viewerSessionRef.current === actorSession;
 
-    const fields = (["title", "brand", "category", "price", "url"] as const)
+    const fields = (["title", "brand", "category", "price", "url", "caption"] as const)
       .filter((field) => input[field] !== undefined);
     if (!fields.length) return "saved";
     const patch = Object.fromEntries(fields.map((field) => [field, input[field]])) as Partial<EditableListing>;
@@ -742,7 +752,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     // don't block this save. These predicates and the write are one query.
     for (const field of fields) {
       const previous = expected[field];
-      update = previous === null ? update.is(field, null) : update.eq(field, previous);
+      update = previous == null ? update.is(field, null) : update.eq(field, previous);
     }
     const { data, error: updateError } = await update.select().maybeSingle();
 

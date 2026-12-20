@@ -133,3 +133,16 @@ test("equivalent dollar amounts are formatting-only, without losing precise chan
   assert.deepEqual(prepareListingEdit({ ...existing, price: "9007199254740992.00" },
     { ...existing, price: "9007199254740993.00" }).patch, { price: "9007199254740993.00" });
 });
+
+test("optional captions preserve creator context as plain text and edits can clear it", () => {
+  const withCaption = prepareListingDraft({ ...draft, caption: "  Lights the vise.\r\nLooks like <b>text</b>.  " });
+  assert.equal(withCaption.listing.caption, "Lights the vise.\nLooks like <b>text</b>.");
+  assert.equal("caption" in prepareListingDraft({ ...draft, caption: "   " }).listing, false);
+  assert.match(prepareListingDraft({ ...draft, caption: "x".repeat(281) }).errors.caption, /280/);
+  const current = { title: "Fixture workbench", brand: "", category: "home", price: "", url: "", caption: "First caption" };
+  assert.deepEqual(prepareListingEdit(current, { ...current, caption: "" }).patch, { caption: null });
+  assert.deepEqual(prepareListingEdit(current, { ...current, caption: "  First caption  " }).patch, {});
+  const error = prepareListingEdit(current, { ...current, caption: "x".repeat(281) });
+  assert.equal(error.patch, null);
+  assert.match(error.errors.caption, /280/);
+});

@@ -1,3 +1,4 @@
+import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH } from "../../lib/photoPostCaption";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import React, { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
@@ -22,14 +23,16 @@ import { useProducts, type Product } from "../../hooks/ProductsContext";
 import { ownsListing, prepareListingEdit } from "../../lib/listingDraft";
 import { draftExitDecision } from "../../lib/draftExit";
 
-type EditValues = { title: string; brand: string; price: string; category: string; url: string };
-const fields = [
+type EditValues = { title: string; caption: string; brand: string; price: string; category: string; url: string };
+const allFields = [
   { name: "title", placeholder: "Title" },
+  { name: "caption", placeholder: "Photo caption (optional)" },
   { name: "brand", placeholder: "Brand (optional)" },
   { name: "price", placeholder: "Price (optional)" },
   { name: "category", placeholder: "Category" },
   { name: "url", placeholder: "URL (optional)" },
 ] as const;
+const fields = allFields.filter(({ name }) => name !== "caption" || PHOTO_POST_CAPTION_ENABLED);
 
 type ListingCheck = "verified" | "loading" | "error";
 
@@ -45,6 +48,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   const [edits, setEdits] = useState<Partial<EditValues>>({});
   const current: EditValues = {
     title: product.title ?? "",
+    caption: product.caption ?? "",
     brand: product.brand ?? "",
     price: product.price == null ? "" : String(product.price),
     category: product.category ?? "",
@@ -104,6 +108,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     try {
       const result = await updateProduct(product.id, checked.patch, {
         title: product.title,
+        caption: product.caption ?? null,
         brand: product.brand,
         category: product.category,
         price: product.price,
@@ -283,7 +288,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
           {fields.map(({ name, placeholder }) => (
             <View key={name} style={styles.field}>
               <TextInput
-                style={[styles.input, errors[name] && styles.inputError]}
+                style={[styles.input, name === "caption" && styles.captionInput, errors[name] && styles.inputError]}
                 value={draft[name]}
                 onChangeText={(value) => {
                   setEdits((previous) => {
@@ -296,6 +301,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
                 }}
                 {...fieldErrors.input(name, placeholder, name === "title" || name === "category")}
                 placeholder={placeholder}
+                multiline={name === "caption"}
+                maxLength={name === "caption" ? PHOTO_POST_CAPTION_MAX_LENGTH : undefined}
                 editable={!saving}
                 keyboardType={name === "price" ? "decimal-pad" : name === "url" ? "url" : "default"}
                 autoCapitalize={name === "url" ? "none" : "sentences"}
@@ -417,6 +424,7 @@ function EditListingRoute({ listingId, viewerId, authLoading }: {
 }
 
 const styles = StyleSheet.create({
+  captionInput: { minHeight: 88, textAlignVertical: "top" },
   container: { flex: 1, backgroundColor: "#fff" },
   topBack: { minHeight: 44, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 8 },
   topBackText: { fontSize: 16, fontWeight: "600" },

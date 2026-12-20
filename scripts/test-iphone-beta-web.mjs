@@ -49,7 +49,9 @@ const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAV
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const coldStartPilot = process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
-const photoLedPilot = coldStartPilot || process.env.PENCHANT_SMOKE_PHOTO_LED_PILOT === "1";
+const captionFallbackSmoke = process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
+const captionPilot = coldStartPilot || process.env.PENCHANT_SMOKE_PHOTO_CAPTION_PILOT === "1";
+const photoLedPilot = captionPilot || process.env.PENCHANT_SMOKE_PHOTO_LED_PILOT === "1";
 const commerceJourney = photoLedPilot || process.env.PENCHANT_SMOKE_COMMERCE_JOURNEY === "1";
 const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
@@ -173,6 +175,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+      ...(captionPilot || captionFallbackSmoke ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
@@ -210,6 +213,10 @@ test(discoveryRankingSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : coldStartPilot
   ? "an empty community can admit its first creator and turn the first photo into private viewer feedback"
+  : captionFallbackSmoke
+  ? "an older database without captions still serves existing photo posts"
+  : captionPilot
+  ? "a creator’s photo story survives publishing, editing and another viewer’s Saved"
   : photoLedPilot
   ? "photo-led pilot: create, discover, recover a Save, and report a blocker privately"
   : commerceJourney
@@ -754,6 +761,21 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (captionFallbackSmoke) {
+      let missingColumn = 0;
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
+        url.searchParams.get("select")?.endsWith(",caption"), (route) => {
+        missingColumn++;
+        return route.fulfill({ status: 400, json: { code: "42703", message: "column products.caption does not exist" } });
+      });
+      await page.goto(origin + "/" + productId);
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.ok(missingColumn >= 1, "the enabled flag must first request the caption column");
+      assert.ok(state.catalogReads >= 1, "the compatibility read must get the post normally");
+      await page.getByRole("button", { name: "Save product", exact: true }).waitFor();
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (ledgerSmoke) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/");
@@ -894,7 +916,7 @@ test(discoveryRankingSmoke
       assert.equal(skips, coldStartPilot ? 1 : 0);
       if (coldStartPilot) assert.deepEqual(state.onboardingProgress.selected_product_ids, []);
       assert.equal(state.saveWrites, 0);
-      const exerciseBuyer = commerceJourney ? async ({ listingUrl, editedTitle, storeUrl, imageUrl }) => {
+      const exerciseBuyer = commerceJourney ? async ({ listingUrl, editedTitle, storeUrl, imageUrl, caption }) => {
         const save = page.getByRole("button", { name: "Save product", exact: true });
         const editedListing = page.getByRole("button", { name: `Open ${editedTitle}`, exact: true });
         await save.press("Enter");
@@ -981,6 +1003,7 @@ test(discoveryRankingSmoke
         await editedListing.press("Enter");
         await page.waitForURL(listingUrl);
         await page.getByRole("heading", { name: editedTitle, exact: true }).waitFor();
+        if (captionPilot) await visibleText(caption).waitFor();
         if (photoLedPilot) assert.equal(await page.getByTestId("listing-main-price").count(), 0);
         else await visibleText("$34.50").waitFor();
         await visibleText(`External site: ${new URL(storeUrl).host}`).waitFor();
@@ -1010,7 +1033,10 @@ test(discoveryRankingSmoke
         assert.equal(state.saveWrites, 0, "seller's Saved collection must not be changed");
       } : null;
       await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer,
-        ...(photoLedPilot ? { omitPrice: true, photoBytes: [...commercePhotos.values()][0], postTitle: "Workshop Task Light", revisedTitle: "Workshop Task Light Above the Bench" } : {}),
+        ...(photoLedPilot ? { omitPrice: true, photoBytes: [...commercePhotos.values()][0],
+          postTitle: "Workshop Task Light", revisedTitle: "Workshop Task Light Above the Bench",
+          ...(captionPilot ? { firstCaption: "This light keeps shadows off the vise.", revisedCaption: "Mounted it behind the bench so I can see both jaws." } : {}),
+        } : {}),
       });
       assert.equal(state.signIns, 1);
       assert.deepEqual(failures, []);

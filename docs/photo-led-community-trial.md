@@ -35,3 +35,13 @@ phones, real accounts, live stores, or hosted environments.
 - Use the signed-in Ledger permission checklist before enabling the feedback
   button. A real-device pass verifies usability, not commercial demand or that
   a destination received qualified traffic.
+
+## Combined candidate
+
+Run `node scripts/pilot-regressions.mjs --group communityPilot` to exercise
+the original full flow, an empty-catalog start, optional taste setup, private
+Ledger, approved public-post sharing and an older database without captions.
+The empty start publishes and edits the first captioned photo without needing a
+brand, price, or store link. This package includes optional migrations and flags
+for a later authorized Staging session. It does not change the pinned morning
+preview, make a public share host live, or activate a production feature.

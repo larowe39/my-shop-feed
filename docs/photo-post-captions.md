@@ -1,0 +1,23 @@
+# Optional creator caption pilot
+
+A creator can explain how they use an object or what they like about it. The
+caption is plain text, optional, at most 280 characters, and does not need a
+brand, price or product link. It appears on the photo detail, not as a sales
+callout. Draft recovery and owner edits include the caption; an unrelated edit
+does not rewrite it. The ordinary form does not emit a caption analytics event.
+
+This candidate is off by default. Before setting
+`EXPO_PUBLIC_PHOTO_POST_CAPTIONS=1`, run the caption migration in an approved
+test project and confirm existing products still load. The migration adds one
+nullable column without making any row public. A stale-schema read falls back
+only when the caption column itself is missing. A failing write must keep the
+creator's text rather than retrying silently without it.
+
+The composer explains who can read the caption. Don't enable captions on public
+traffic before reviewing the existing report flow and deciding how submitted
+text is moderated. Photo moderation is not text moderation. The viewer does not
+see captions on posts with unapproved or covered media.
+
+Use `photoCaptionPilot` for create/edit/discover/Saved with a different viewer
+and `photoCaptionFallback` for older schema compatibility. The disposable database
+test verifies size/blank validation and unchanged owner/read permissions.

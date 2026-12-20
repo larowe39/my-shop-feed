@@ -11,7 +11,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated" }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", firstCaption = null, revisedCaption = null }) {
   const title = postTitle;
   const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
@@ -86,8 +86,9 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       assert.ok(publishedListing, "the same record must have been created in this run");
       assert.equal(query.get("id"), `eq.${listingId}`);
       assert.equal(query.get("user_id"), `eq.${sellerId}`);
+      if (revisedCaption) assert.equal(query.get("caption"), `eq.${firstCaption}`);
       assert.deepEqual(request.postDataJSON(), {
-        title: editedTitle, ...(editedPrice === null ? {} : { price: editedPrice }), ...(omitInitialStoreLink ? { url: storeUrl } : {}),
+        title: editedTitle, ...(revisedCaption ? { caption: revisedCaption } : {}), ...(editedPrice === null ? {} : { price: editedPrice }), ...(omitInitialStoreLink ? { url: storeUrl } : {}),
       });
       publishedListing = { ...publishedListing, ...request.postDataJSON() };
       editWrites++;
@@ -100,7 +101,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     const file = decodeURIComponent(product.image_url.slice(folder.length));
     assert.ok(stored.has(file), "insert must reference this attempt’s stored photo");
     assert.deepEqual(product, {
-      title, brand: draftBrand.trim(), price: startingPrice, url: omitInitialStoreLink && !simulateUnconfirmed ? null : storeUrl,
+      title, brand: draftBrand.trim(), ...(firstCaption ? { caption: firstCaption } : {}), price: startingPrice, url: omitInitialStoreLink && !simulateUnconfirmed ? null : storeUrl,
       category: "fashion", image_url: product.image_url, user_id: sellerId,
       catalog_product_id: null, catalog_variant_id: null,
     });
@@ -141,11 +142,15 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(payload.productId, listingId);
     assert.equal(payload.imageUrl, origin + "/storage/v1/object/public/product-images/" + [...successfulInserts][0]);
     counts.moderate++;
+    if (firstCaption && !moderationUnavailable) {
+      publishedListing.product_moderation = { product_id: listingId, status: "approved", is_hidden: false, is_blurred: false };
+    }
     return moderationUnavailable ? browserJson(r, 503, { error: "Fixture moderation unavailable" })
       : browserJson(r, 200, { ok: true });
   });
 
   const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+  const captionInput = page.getByRole("textbox", { name: "Photo caption", exact: true });
   const titleInput = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
   const brandInput = page.getByPlaceholder("Add a brand if you know it");
   const priceInput = page.getByPlaceholder("98", { exact: true });
@@ -163,6 +168,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await blocksUnload(), true, "a retained draft continues to warn");
     assert.equal(await titleInput.inputValue(), "  " + title + "  ");
     assert.equal(await brandInput.inputValue(), draftBrand);
+    if (firstCaption) assert.equal(await captionInput.inputValue(), firstCaption);
     await visibleText("Photo Ready").waitFor();
   };
 
@@ -181,6 +187,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await visibleText("Photo Ready").waitFor();
     assert.equal(await blocksUnload(), true, "an unsent photo alone is a draft");
     await titleInput.fill("  " + title + "  ");
+    if (firstCaption) await captionInput.fill(firstCaption);
     if (!omitBrand) await brandInput.fill(draftBrand);
     await priceInput.fill(startingPrice ?? "");
     await storeLink.fill(storeUrl.slice("https://".length));
@@ -248,6 +255,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       await page.getByRole("button", { name: "Retry listing", exact: true }).press("Enter");
     }
     await page.getByRole("heading", { name: title, exact: true }).waitFor();
+    if (firstCaption) await visibleText(firstCaption).waitFor();
     await page.getByRole("button", { name: "Edit Product", exact: true }).waitFor();
     await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
     await page.waitForURL(`${origin}/upload`);
@@ -293,6 +301,11 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await existingBrand.inputValue(), draftBrand.trim());
     assert.notEqual(await existingBrand.getAttribute("aria-required"), "true");
     await existingTitle.fill(editedTitle);
+    if (revisedCaption) {
+      const existing = page.getByPlaceholder("Photo caption (optional)", { exact: true });
+      assert.equal(await existing.inputValue(), firstCaption);
+      await existing.fill(revisedCaption);
+    }
     if (editedPrice !== null) await existingPrice.fill(editedPrice);
     if (omitInitialStoreLink) {
       const url = page.getByPlaceholder("URL (optional)", { exact: true });
@@ -307,6 +320,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(editReply.status(), 200);
     await page.waitForURL(listingUrl);
     await visibleText(editedTitle).waitFor();
+    if (revisedCaption) await visibleText(revisedCaption).waitFor();
     await page.getByRole("button", { name: "Open Link", exact: true }).waitFor();
     assert.equal(publishedListing.image_url, publishedPhoto);
     assert.equal(editWrites, 1);
@@ -332,6 +346,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     // tap nor looking at the seller page may automatically submit this draft.
     simulateUnconfirmed = true;
     await titleInput.fill("  " + title + "  ");
+    if (firstCaption) await captionInput.fill(firstCaption);
     if (!omitBrand) await brandInput.fill(draftBrand);
     await priceInput.fill(startingPrice ?? "");
     await storeLink.fill(storeUrl.slice("https://".length));
@@ -444,11 +459,12 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       await page.getByRole("button", { name: `Open ${editedTitle}`, exact: true }).press("Enter");
       await page.waitForURL(listingUrl);
       await page.getByRole("heading", { name: editedTitle, exact: true }).waitFor();
+      if (revisedCaption) await visibleText(revisedCaption).waitFor();
       if (omitPrice) assert.equal(await page.getByTestId("listing-main-price").count(), 0);
       else await visibleText("$34.50").waitFor();
       assert.equal(await page.getByRole("button", { name: "Edit Product", exact: true }).count(), 0);
       if (exerciseBuyer) {
-        await exerciseBuyer({ listingUrl, editedTitle, storeUrl, imageUrl: publishedListing.image_url });
+        await exerciseBuyer({ listingUrl, editedTitle, storeUrl, imageUrl: publishedListing.image_url, caption: revisedCaption });
         assert.equal(editWrites, 1);
         assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
         return;

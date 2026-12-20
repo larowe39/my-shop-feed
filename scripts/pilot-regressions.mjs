@@ -48,6 +48,8 @@ const suites = Object.freeze({
   sellerPriceOrder: { PENCHANT_SMOKE_SELLER_PRICE_ORDER: "1" },
   sellerPublish: { PENCHANT_SMOKE_SELLER_PUBLISH: "1" },
   coldStartPilot: { PENCHANT_SMOKE_COLD_START_PILOT: "1" },
+  photoCaptionFallback: { PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK: "1" },
+  photoCaptionPilot: { PENCHANT_SMOKE_PHOTO_CAPTION_PILOT: "1" },
   photoLedPilot: { PENCHANT_SMOKE_PHOTO_LED_PILOT: "1" },
   sharePublicPost: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1" },
   feedbackLedger: { PENCHANT_SMOKE_LEDGER: "1" },
@@ -125,7 +127,7 @@ const groups = Object.freeze({
     "sellerLoadRecovery", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
     "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",
   ],
-  communityPilot: ["coldStartPilot", "photoLedPilot", "skipTasteSetup", "feedbackLedger", "sharePublicPost"],
+  communityPilot: ["coldStartPilot", "photoLedPilot", "skipTasteSetup", "feedbackLedger", "sharePublicPost", "photoCaptionFallback"],
   commercePilot: ["commerceJourney", "sellerFirstListing", "savedActions", "storeDestination", "outboundIntent", "discoveryPresentation"],
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"],
   profileSignInContexts: [

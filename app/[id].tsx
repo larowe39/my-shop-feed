@@ -1,3 +1,4 @@
+import { PHOTO_POST_CAPTION_ENABLED, photoPostCaption } from "../lib/photoPostCaption";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../components/ReactionReadNotice";
 import { displayListingPrice } from "../lib/listingPrice";
@@ -196,6 +197,8 @@ export default function ProductDetailsScreen() {
   const liked = likedIds.includes(product.id);
   const saved = savedIds.includes(product.id);
   const isOwner = ownsListing(product.user_id, user?.id);
+  const caption = PHOTO_POST_CAPTION_ENABLED && listingMediaPolicy(product.moderation) === "visible" &&
+    (isOwner || product.moderation?.status === "approved") ? photoPostCaption(product.caption) : null;
   const likePending = isLikePending(product.id);
   const savePending = isSavePending(product.id);
   const canChangeLike = likesReadStatus === "ready" || likesReadStatus === "signed_out";
@@ -284,6 +287,7 @@ export default function ProductDetailsScreen() {
             </Pressable>
           )}
           <Text accessibilityRole="header" style={styles.title}>{product.title}</Text>
+          {caption && <Text style={styles.postCaption}>{caption}</Text>}
 
           {!!categoryLabel && (department ? (
             <Pressable nativeID={departmentFocusId} accessibilityRole="button"
@@ -474,6 +478,7 @@ function ListingReportAction({ productId }: { productId: string }) {
 }
 
 const styles = StyleSheet.create({
+  postCaption: { marginTop: 8, color: "#34343b", fontSize: 15, lineHeight: 22 },
   container: { flex: 1, backgroundColor: "#fff" },
   header: { fontSize: 18, fontWeight: "700", marginTop: 16, textAlign: "center" },
 
