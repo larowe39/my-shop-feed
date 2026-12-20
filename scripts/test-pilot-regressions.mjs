@@ -60,7 +60,7 @@ test("Profile recovery is in the offline group and ignores inherited report smok
 test("seller Studio covers draft validation, publish, edits, and sign-in recovery in isolation", () => {
   const choice = selectChecks(["--group", "sellerStudio", "--suite", "sellerPublish", "--plan"]);
   assert.deepEqual(choice, {
-    names: ["uploadValidation", "sellerPublish", "sellerEdit", "studio", "signOutRetry"], plan: true, list: false,
+    names: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"], plan: true, list: false,
   });
   for (const name of choice.names) {
     const env = environmentForCheck({
@@ -263,4 +263,10 @@ test("the sparse brand journey uses only its own synthetic fixture", () => {
   const env = environmentForCheck({ PENCHANT_SMOKE_BROWSE_RECOVERY: "1" }, "sparseBrandJourney");
   assert.equal(env.PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY, "1");
   assert.equal(env.PENCHANT_SMOKE_BROWSE_RECOVERY, undefined);
+});
+
+test("fresh seller workflow has an isolated sign-up and first-listing fixture", () => {
+  const env = environmentForCheck({ PENCHANT_SMOKE_SELLER_PUBLISH: "1" }, "sellerFirstListing");
+  assert.equal(env.PENCHANT_SMOKE_SELLER_FIRST_LISTING, "1");
+  assert.equal(env.PENCHANT_SMOKE_SELLER_PUBLISH, undefined);
 });

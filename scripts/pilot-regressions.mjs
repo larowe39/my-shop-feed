@@ -44,6 +44,7 @@ const suites = Object.freeze({
   sellerImpressions: { PENCHANT_SMOKE_SELLER_IMPRESSIONS: "1" },
   sellerPriceOrder: { PENCHANT_SMOKE_SELLER_PRICE_ORDER: "1" },
   sellerPublish: { PENCHANT_SMOKE_SELLER_PUBLISH: "1" },
+  sellerFirstListing: { PENCHANT_SMOKE_SELLER_FIRST_LISTING: "1" },
   uploadValidation: { PENCHANT_SMOKE_UPLOAD_VALIDATION: "1" },
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },
@@ -113,7 +114,7 @@ const groups = Object.freeze({
     "sellerLoadRecovery", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
     "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",
   ],
-  sellerStudio: ["uploadValidation", "sellerPublish", "sellerEdit", "studio", "signOutRetry"],
+  sellerStudio: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"],
   profileSignInContexts: [
     "savedEmpty", "savedCatalogRecovery", "searchControls", "searchFollow", "reactionSession", "studio",
   ],

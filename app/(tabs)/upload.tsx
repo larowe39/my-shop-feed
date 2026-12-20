@@ -3,7 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -24,6 +24,7 @@ import { CATEGORIES } from "../../constants/categories";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
 import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
+import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useWebDraftUnloadWarning } from "../../hooks/useWebDraftUnloadWarning";
 import { trackEvent } from "../../lib/analytics";
 import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
@@ -33,6 +34,7 @@ import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../..
 import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
+import { resolveStoreLink } from "../../lib/storeLink";
 
 const DEFAULT_BRAND = "PENCHANT";
 const DEFAULT_CATEGORY = "fashion";
@@ -82,7 +84,7 @@ export default function UploadScreen() {
 function SignedInUpload() {
   const router = useRouter();
   const { session } = useAuth();
-  const { refresh } = useProducts();
+  const { products, refresh } = useProducts();
 
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const imageUri = photo?.uri ?? null;
@@ -111,7 +113,14 @@ function SignedInUpload() {
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState<{
+    message: string; listingId: string | null; needsStoreLink: boolean;
+  } | null>(null);
+  const publishedListingId = submitSuccess?.listingId;
+  const publishedListing = publishedListingId ? products.find(({ id }) => id === publishedListingId) : undefined;
+  const showStoreLinkReminder = submitSuccess?.needsStoreLink && !resolveStoreLink(publishedListing?.url);
+  const receiptActionId = useId();
+  const rememberReceiptFocus = useListingReturnFocus(JSON.stringify([ownerId, publishedListingId]));
   const [catalogSuggestion, setCatalogSuggestion] = useState<ResolvedCatalogMatch | null>(null);
   const catalogReviewReply = useRef<((choice: CatalogReviewChoice) => void) | null>(null);
   const catalogReviewHeading = useRef<React.ComponentRef<typeof Text>>(null);
@@ -320,6 +329,7 @@ function SignedInUpload() {
     setPickerNotice(null);
     submitLock.current = true;
     let step: "prepare" | "photo" | "insert" | "saved" = "prepare";
+    let confirmedListingId: string | null = null;
     try {
       setSubmitting(true);
 
@@ -458,6 +468,7 @@ function SignedInUpload() {
       if (insertErr) throw insertErr;
       if (!product?.id) throw new Error("Listing result could not be confirmed");
       step = "saved";
+      confirmedListingId = typeof product.id === "string" ? product.id : null;
 
       let savedMessage = "Listing saved.";
       if (catalogProductId) {
@@ -468,7 +479,7 @@ function SignedInUpload() {
             : "Listing saved with the catalog match.";
       }
       resetListingDraft();
-      setSubmitSuccess(savedMessage);
+      setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId, needsStoreLink: !listing.url });
 
       // A confirmed insert is success even if later services fail.
       // Do not prompt a duplicate publish because refresh or moderation failed.
@@ -486,7 +497,7 @@ function SignedInUpload() {
     } catch (error: unknown) {
       if (__DEV__) console.warn("Listing publish interrupted", error);
       if (step === "saved") {
-        setSubmitSuccess("Listing saved.");
+        setSubmitSuccess({ message: "Listing saved.", listingId: confirmedListingId, needsStoreLink: !listing.url });
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
         if (currentOwnerId.current !== session.user.id) return;
         uncertainOwnerRef.current = session.user.id;
@@ -970,7 +981,21 @@ function SignedInUpload() {
           )}
           {submitSuccess ? (
             <View style={styles.publishSuccess}>
-              <Text accessibilityLiveRegion="polite" style={styles.publishSuccessText}>{submitSuccess}</Text>
+              <Text accessibilityLiveRegion="polite" style={styles.publishSuccessText}>{submitSuccess.message}</Text>
+              {showStoreLinkReminder && (
+                <Text style={styles.publishSuccessText}>
+                  No store link yet. Open the listing and choose Edit Product to add one.
+                </Text>
+              )}
+              {publishedListingId && (
+                <TouchableOpacity nativeID={receiptActionId} accessibilityRole="button" style={styles.reviewButton}
+                  onPress={(event) => {
+                    rememberReceiptFocus(event.target, receiptActionId);
+                    router.push(`/${encodeURIComponent(publishedListingId)}`);
+                  }}>
+                  <Text style={styles.publishSuccessText}>View published listing</Text>
+                </TouchableOpacity>
+              )}
               {!!ownerId && (
                 <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
                   onPress={() => router.push(`/seller/${encodeURIComponent(ownerId)}`)}>

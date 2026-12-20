@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
-import { exerciseCatalogReview, exerciseSellerListing } from "./fixtures/iphone-beta-seller-listing.mjs";
+import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
   fixtureReportDetails,
@@ -39,6 +39,7 @@ const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN 
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const sellerFirstListing = process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const uploadValidationSmoke = process.env.PENCHANT_SMOKE_UPLOAD_VALIDATION === "1";
 const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
@@ -119,7 +120,7 @@ const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const missingSellerId = "00000000-0000-4000-8000-000000000099";
-const routes = new Set([retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set([`/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 if (brandEncodingSmoke) {
   for (const b of literalBrandFixtures) {
     const encoded = encodeURIComponent(b.brand);
@@ -183,6 +184,8 @@ test(discoveryRankingSmoke
   ? "Following can recover its read outage or switch to For You without changing follows"
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
   ? "Following stays selected through sign-in and required onboarding"
+  : sellerFirstListing
+  ? "a new seller confirms sign-up, finishes setup, and opens their first confirmed listing"
   : sellerPublishSmoke
   ? "Upload preserves draft recovery and never retries or discards without the seller’s choice"
   : uploadValidationSmoke
@@ -352,7 +355,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -485,7 +488,7 @@ test(discoveryRankingSmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -544,6 +547,59 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (sellerFirstListing) {
+      state.strictOnboardingProductMinimum = true;
+      let signupReplies = 0;
+      await page.route((url) => url.origin === origin && url.pathname === "/auth/v1/signup", async (route) => {
+        const body = route.request().postDataJSON();
+        assert.equal(route.request().method(), "POST");
+        assert.equal(body.email, testerEmail);
+        assert.equal(body.password, testerPassword);
+        signupReplies++;
+        await route.fulfill({ status: 200, json: {
+          id: sellerId, email: testerEmail, aud: "authenticated",
+          app_metadata: { provider: "email" }, user_metadata: {}, identities: [],
+        } });
+      });
+      await page.goto(origin + "/upload");
+      await visibleText("Sign in before starting a listing draft.").waitFor();
+      const title = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie").filter({ visible: true });
+      assert.equal(await title.count(), 0);
+      await page.getByRole("button", { name: "Sign In", exact: true }).click();
+      await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("upload") === "1");
+      await visibleText("Need an account? Sign up").click();
+      const email = page.getByPlaceholder("Email", { exact: true });
+      const password = page.getByPlaceholder("Password", { exact: true });
+      await email.fill(testerEmail);
+      await password.fill(testerPassword);
+      await page.getByRole("button", { name: "Sign up", exact: true }).click();
+      await page.getByRole("status").filter({ hasText: "Check your email" }).waitFor();
+      assert.equal(signupReplies, 1);
+      assert.equal(state.signIns, 0);
+      assert.equal(await password.inputValue(), "");
+      await password.fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL((url) => url.pathname === "/onboarding" && url.searchParams.get("upload") === "1");
+      await visibleText("What are you into?").waitFor();
+      for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+      await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+      const candidates = page.getByRole("button", { name: /^Select Fixture / });
+      await candidates.nth(4).waitFor();
+      for (let i = 0; i < 5; i++) await candidates.first().click();
+      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      await page.waitForURL(origin + "/upload");
+      await title.waitFor();
+      assert.equal(await title.inputValue(), "");
+      assert.equal(state.onboardingCompletions, 1);
+      assert.equal(state.onboardingCompletionAttempts, 1);
+      assert.equal(state.saveWrites, 0);
+      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, checkGuestListing: true });
+      assert.equal(state.signIns, 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (sellerPublishSmoke) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/sign-in");
@@ -551,7 +607,7 @@ test(discoveryRankingSmoke
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
-      await exerciseSellerListing({ page, origin });
+      await exerciseSellerListing({ page, origin, moderationUnavailable: true });
       await exerciseCatalogReview({ page, origin });
       assert.deepEqual(failures, []);
       return;

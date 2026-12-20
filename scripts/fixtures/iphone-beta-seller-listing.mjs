@@ -2,20 +2,32 @@ import assert from "node:assert/strict";
 
 const title = "Offline Seller Listing Fixture";
 const brand = "Offline Studio";
-const listingId = "00000000-0000-4000-8000-000000000006";
+export const publishedSellerListingId = "00000000-0000-4000-8000-000000000006";
+const listingId = publishedSellerListingId;
+const recoveredListingId = "00000000-0000-4000-8000-000000000086";
 const sellerId = "00000000-0000-4000-8000-000000000001";
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOQT1sAAAHNASZwADQdAAAAAElFTkSuQmCC", "base64");
 const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, checkGuestListing = false }) {
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
   const stored = new Set();
   let rejectedFile;
   let simulateUnconfirmed = false;
   let unconfirmedFile;
   let beforeUnconfirmedReply;
+  let committedWithoutReceipt;
+  let publishedListing;
+  let receiptCatalog = holdReceiptCatalog ? "hold" : "ready";
+  let releaseReceiptCatalog;
+  const receiptCatalogGate = new Promise((resolve) => { releaseReceiptCatalog = resolve; });
+  let editWrites = 0;
+  const editedTitle = "Offline Seller Listing Updated";
+  const editedPrice = "34.50";
+  const storeUrl = "https://fixture-store.example.invalid/item";
+  const storeReminder = "No store link yet. Open the listing and choose Edit Product to add one.";
   const successfulInserts = new Set();
   let releaseUpload;
   const holdFirstUpload = new Promise((resolve) => { releaseUpload = resolve; });
@@ -42,8 +54,41 @@ export async function exerciseSellerListing({ page, origin }) {
     stored.add(file);
     return browserJson(r, 200, { Key: "product-images/" + file });
   });
+  await route((path) => path.startsWith("/storage/v1/object/public/product-images/"), (r) =>
+    r.fulfill({ status: 200, contentType: "image/png", body: png }));
   await route((path) => path === productRoot, async (r) => {
     const request = r.request();
+    const query = new URL(request.url()).searchParams;
+    if (request.method() === "GET") {
+      const seller = query.get("user_id");
+      const id = query.get("id");
+      if (committedWithoutReceipt && seller === `eq.${sellerId}` && !id) {
+        return browserJson(r, 200, [committedWithoutReceipt]);
+      }
+      if (publishedListing && !id && !seller && receiptCatalog !== "ready") {
+        if (receiptCatalog === "hold") await receiptCatalogGate;
+        if (receiptCatalog === "outage") return browserJson(r, 503, { message: "Synthetic receipt catalog outage" });
+      }
+      if (publishedListing && (!id || id === `eq.${listingId}`) &&
+          (!seller || seller === `eq.${sellerId}`)) {
+        if (id) return browserJson(r, 200, [publishedListing]);
+        const base = await r.fetch({ maxRedirects: 0 });
+        assert.equal(base.status(), 200);
+        return r.fulfill({ response: base, json: [...await base.json(), publishedListing] });
+      }
+      return r.fallback();
+    }
+    if (request.method() === "PATCH") {
+      assert.ok(publishedListing, "the same record must have been created in this run");
+      assert.equal(query.get("id"), `eq.${listingId}`);
+      assert.equal(query.get("user_id"), `eq.${sellerId}`);
+      assert.deepEqual(request.postDataJSON(), {
+        title: editedTitle, price: editedPrice, ...(omitInitialStoreLink ? { url: storeUrl } : {}),
+      });
+      publishedListing = { ...publishedListing, ...request.postDataJSON() };
+      editWrites++;
+      return browserJson(r, 200, publishedListing);
+    }
     if (request.method() !== "POST") return r.fallback();
     const product = request.postDataJSON();
     const folder = origin + "/storage/v1/object/public/product-images/";
@@ -51,14 +96,19 @@ export async function exerciseSellerListing({ page, origin }) {
     const file = decodeURIComponent(product.image_url.slice(folder.length));
     assert.ok(stored.has(file), "insert must reference this attempt’s stored photo");
     assert.deepEqual(product, {
-      title, brand, price: "29.50", url: "https://fixture-store.example.invalid/item",
+      title, brand, price: "29.50", url: omitInitialStoreLink && !simulateUnconfirmed ? null : storeUrl,
       category: "fashion", image_url: product.image_url, user_id: sellerId,
       catalog_product_id: null, catalog_variant_id: null,
     });
     counts.inserts++;
     if (simulateUnconfirmed) {
       unconfirmedFile = file;
-      await beforeUnconfirmedReply?.();
+      if (beforeUnconfirmedReply) {
+        // The listing reached storage and committed before the client lost the reply.
+        committedWithoutReceipt = { ...product, id: recoveredListingId,
+          created_at: "2026-12-19T00:00:00.000Z", product_moderation: null };
+        await beforeUnconfirmedReply();
+      }
       return browserJson(r, 503, { code: "fixture_unconfirmed", message: "Fixture response unavailable" });
     }
     if (counts.inserts === 1) {
@@ -67,6 +117,8 @@ export async function exerciseSellerListing({ page, origin }) {
     }
     assert.equal(file, rejectedFile, "the same stored photo must be reused after confirmed insert rejection");
     successfulInserts.add(file);
+    publishedListing = { ...product, id: listingId,
+      created_at: "2026-12-19T00:00:00.000Z", product_moderation: null };
     counts.published++;
     return browserJson(r, 201, { id: listingId, catalog_product_id: null, catalog_variant_id: null });
   });
@@ -75,7 +127,9 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.deepEqual(r.request().postDataJSON(),
       { product_id: listingId, status: "pending", is_blurred: false, is_hidden: false });
     counts.pending++;
-    return r.fulfill({ status: 201 });
+    return moderationUnavailable
+      ? browserJson(r, 503, { code: "fixture_pending_unavailable", message: "Fixture pending moderation unavailable" })
+      : r.fulfill({ status: 201 });
   });
   await route((path) => path === "/functions/v1/moderate-product-image", async (r) => {
     assert.equal(r.request().method(), "POST");
@@ -83,7 +137,8 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.equal(payload.productId, listingId);
     assert.equal(payload.imageUrl, origin + "/storage/v1/object/public/product-images/" + [...successfulInserts][0]);
     counts.moderate++;
-    return browserJson(r, 200, { ok: true });
+    return moderationUnavailable ? browserJson(r, 503, { error: "Fixture moderation unavailable" })
+      : browserJson(r, 200, { ok: true });
   });
 
   const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
@@ -133,7 +188,7 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.equal(await priceInput.evaluate((node) => node === document.activeElement), true);
     assert.deepEqual(counts, { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 });
     await priceInput.fill("29.50");
-    await storeLink.fill("fixture-store.example.invalid/item");
+    await storeLink.fill(omitInitialStoreLink ? "" : "fixture-store.example.invalid/item");
 
     // Deliver repeated presses in one browser turn, while the first Storage response is gated.
     const failedUpload = photoPost();
@@ -155,30 +210,102 @@ export async function exerciseSellerListing({ page, origin }) {
     await assertDraft();
     assert.deepEqual(counts, { uploads: 2, inserts: 1, published: 0, pending: 0, moderate: 0 });
 
-    const [created, moderated] = await Promise.all([
-      productPost(), waitPost((path) => path === "/functions/v1/moderate-product-image"), publish.click(),
+    // A saved listing is not a failed publish if either moderation follow-up
+    // is unavailable. Exercise both failures without using hosted services.
+    const [created, pending, moderated] = await Promise.all([
+      productPost(), waitPost((path) => path === "/rest/v1/product_moderation"),
+      waitPost((path) => path === "/functions/v1/moderate-product-image"), publish.click(),
     ]);
     assert.equal(created.status(), 201);
-    assert.equal(moderated.status(), 200);
+    assert.equal(pending.status(), moderationUnavailable ? 503 : 201);
+    assert.equal(moderated.status(), moderationUnavailable ? 503 : 200);
+    for (const response of [pending, moderated]) await response.finished();
     await publish.waitFor();
     await visibleText("Listing saved.").waitFor();
+    if (omitInitialStoreLink) await visibleText(storeReminder).waitFor({ timeout: 4500 });
+    else assert.equal(await visibleText(storeReminder).count(), 0);
     assert.equal(await blocksUnload(), false, "successful publish removes the warning");
     assert.equal(await titleInput.inputValue(), "");
     assert.equal(await brandInput.inputValue(), "PENCHANT");
     await visibleText("Select a Product Photo").waitFor();
+    const viewPublished = page.getByRole("button", { name: "View published listing", exact: true });
+    await viewPublished.waitFor({ timeout: 5000 });
+    await viewPublished.press("Enter");
+    await page.waitForURL(`${origin}/${listingId}`);
+    if (holdReceiptCatalog) {
+      await visibleText("Loading product…").waitFor();
+      assert.equal(await visibleText("Product unavailable").count(), 0);
+      receiptCatalog = "outage";
+      releaseReceiptCatalog();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." }).waitFor();
+      assert.equal(await visibleText("Product unavailable").count(), 0);
+      assert.equal(counts.published, 1, "a failed catalog read does not invalidate the confirmed publish");
+      receiptCatalog = "ready";
+      await page.getByRole("button", { name: "Retry listing", exact: true }).press("Enter");
+    }
+    await page.getByRole("heading", { name: title, exact: true }).waitFor();
+    await page.getByRole("button", { name: "Edit Product", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+    await page.waitForURL(`${origin}/upload`);
+    await visibleText("Listing saved.").waitFor();
+    await viewPublished.waitFor();
+    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "View published listing",
+      null, { timeout: 4500 });
+    assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
+
     const viewListings = page.getByRole("button", { name: "View my listings", exact: true });
     const viewFeed = page.getByRole("button", { name: "View feed", exact: true });
-    for (const control of [viewListings, viewFeed]) {
+    for (const control of [viewPublished, viewListings, viewFeed]) {
       const box = await control.boundingBox();
       assert.ok(box && box.height >= 44 && box.width >= 44);
     }
     await viewListings.click();
     await page.waitForURL(`${origin}/seller/${sellerId}`);
+    const listingUrl = `${origin}/${listingId}`;
+    const editUrl = `${origin}/edit/${listingId}`;
+    const publishedPhoto = publishedListing.image_url;
+    await visibleText(title).click();
+    await page.waitForURL(listingUrl);
+    await visibleText("Edit Product").click();
+    await page.waitForURL(editUrl);
+    const existingTitle = page.getByPlaceholder("Title", { exact: true });
+    const existingPrice = page.getByPlaceholder("Price (optional)", { exact: true });
+    assert.equal(await existingTitle.inputValue(), title);
+    assert.equal(await existingPrice.inputValue(), "29.50");
+    await existingTitle.fill(editedTitle);
+    await existingPrice.fill(editedPrice);
+    if (omitInitialStoreLink) {
+      const url = page.getByPlaceholder("URL (optional)", { exact: true });
+      assert.equal(await url.inputValue(), "");
+      await url.fill(storeUrl);
+    }
+    const [editReply] = await Promise.all([
+      page.waitForResponse((reply) => new URL(reply.url()).pathname === productRoot &&
+        reply.request().method() === "PATCH"),
+      page.getByRole("button", { name: "Save changes", exact: true }).click(),
+    ]);
+    assert.equal(editReply.status(), 200);
+    await page.waitForURL(listingUrl);
+    await visibleText(editedTitle).waitFor();
+    await page.getByRole("button", { name: "Open Link", exact: true }).waitFor();
+    assert.equal(publishedListing.image_url, publishedPhoto);
+    assert.equal(editWrites, 1);
+    assert.equal(counts.uploads, 2, "a title/price edit must not upload the photo again");
+    await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+    await page.waitForURL(`${origin}/seller/${sellerId}`);
+    await visibleText(editedTitle).waitFor();
     await page.getByRole("button", { name: "Back from seller", exact: true }).click();
     await page.waitForURL(`${origin}/upload`);
     await visibleText("Listing saved.").waitFor();
+    await visibleText(storeReminder).waitFor({ state: "hidden" });
     assert.equal(await titleInput.inputValue(), "");
     await visibleText("Select a Product Photo").waitFor();
+    assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
+
+    // Pressing Publish after the success is visible validates a new, empty
+    // draft. It must not replay the already confirmed listing or its photo.
+    await publish.click();
+    await visibleText("Check the highlighted fields before publishing.").waitFor();
     assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
 
     // A transport error could mean a committed write. Neither an impatient
@@ -197,6 +324,7 @@ export async function exerciseSellerListing({ page, origin }) {
     const [unknownWrite] = await Promise.all([productPost(), publishControl.press("Enter")]);
     assert.equal(unknownWrite.status(), 503);
     await visibleText("Couldn’t confirm whether your listing was saved. Check your seller profile before publishing again.").waitFor();
+    assert.equal(await viewPublished.count(), 0, "an unconfirmed publish does not advertise a confirmed listing");
     assert.ok(stored.has(unconfirmedFile));
     await assertDraft();
 
@@ -250,6 +378,16 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.equal((await unknownAgain).status(), 503);
     await checkListings.waitFor();
     assert.equal(await uploadTab.evaluate((node) => node === document.activeElement), true);
+    await checkListings.press("Enter");
+    await page.waitForURL(`${origin}/seller/${sellerId}`);
+    await page.getByRole("heading", { name: "Your listings", exact: true }).waitFor();
+    const recovered = page.getByRole("button", { name: `Open ${title}`, exact: true });
+    await recovered.waitFor();
+    assert.equal(await recovered.count(), 1, "a committed listing can be found without posting again");
+    assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
+    await page.getByRole("button", { name: "Back from seller", exact: true }).click();
+    await page.waitForURL(`${origin}/upload`);
+    assert.equal(await publishControl.isDisabled(), true);
     await askDiscard.press("Enter");
     await confirmDiscard.waitFor();
     assert.equal(await keepDraft.evaluate((node) => node === document.activeElement), true);
@@ -262,8 +400,53 @@ export async function exerciseSellerListing({ page, origin }) {
     assert.equal(await brandInput.inputValue(), "PENCHANT");
     assert.equal(await publishControl.isDisabled(), false);
     await visibleText("Select a Product Photo").waitFor();
+    assert.ok(stored.has(unconfirmedFile), "discard must not delete the committed listing photo");
     assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
+
+    // A fresh page must read the edited listing from the fixture, not merely
+    // keep the in-memory value from the previous Save.
+    await page.goto(listingUrl);
+    await visibleText(editedTitle).waitFor();
+    await visibleText("$34.50").waitFor();
+    await page.getByText("Edit Product", { exact: true }).waitFor();
+    assert.equal(editWrites, 1);
+    assert.equal(publishedListing.image_url, publishedPhoto);
+    assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
+
+    if (checkGuestListing) {
+      await page.goto(origin + "/profile");
+      await page.getByText("Sign Out", { exact: true }).click();
+      await page.getByRole("button", { name: "Sign In", exact: true }).waitFor();
+      await page.goto(origin + "/search");
+      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await search.fill(editedTitle);
+      await page.getByRole("button", { name: `Open ${editedTitle}`, exact: true }).press("Enter");
+      await page.waitForURL(listingUrl);
+      await page.getByRole("heading", { name: editedTitle, exact: true }).waitFor();
+      await visibleText("$34.50").waitFor();
+      assert.equal(await page.getByRole("button", { name: "Edit Product", exact: true }).count(), 0);
+      // Never contact a store: this is an isolated synthetic HTTP target.
+      const store = (url) => url.href === storeUrl;
+      await page.context().route(store, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<title>Fixture Store</title>" }));
+      try {
+        const [tab] = await Promise.all([
+          page.waitForEvent("popup"),
+          page.getByRole("button", { name: "Open Link", exact: true }).click(),
+        ]);
+        try {
+          await tab.waitForURL(storeUrl, { waitUntil: "load" });
+          assert.equal(await tab.title(), "Fixture Store");
+        } finally {
+          await tab.close();
+        }
+      } finally {
+        await page.context().unroute(store);
+      }
+      assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
+    }
   } finally {
+    receiptCatalog = "ready";
+    releaseReceiptCatalog();
     releaseUpload();
     for (const [match, handler] of routes) await page.unroute(match, handler);
   }
