@@ -75,3 +75,131 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin) {
     release();
   }
 }
+
+export async function exerciseStudioPhotoStorageDeadline(page, origin) {
+  const title = "Synthetic lamp storage test";
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  const paths = [];
+  let posts = 0;
+  const storage = "/storage/v1/object/product-images/";
+  await page.route((url) => url.origin === origin && url.pathname.startsWith(storage), async (route) => {
+    assert.equal(route.request().method(), "POST");
+    assert.deepEqual(route.request().postDataBuffer(), fixtureAvatarPng);
+    assert.equal(route.request().headers()["x-upsert"], "false");
+    const file = new URL(route.request().url()).pathname.slice(storage.length);
+    paths.push(file);
+    if (paths.length === 1) await held;
+    if (paths.length === 2) assert.notEqual(paths[0], paths[1], "explicit retry must not overwrite an earlier upload");
+    return route.fulfill({ status: 200, json: { Key: "product-images/" + file } }).catch(() => {});
+  });
+  await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    assert.equal(++posts, 1);
+    const body = route.request().postDataJSON();
+    assert.equal(body.title, title);
+    assert.equal(body.user_id, commerceCreatorId);
+    assert.equal(body.image_url, origin + "/storage/v1/object/public/product-images/" + paths[1]);
+    return route.fulfill({ status: 201, json: { id: productId, catalog_product_id: null, catalog_variant_id: null } });
+  });
+  await page.route((url) => url.origin === origin &&
+    ["/functions/v1/moderate-product-image", "/rest/v1/product_moderation"].includes(url.pathname),
+  (route) => route.fulfill({ status: 201, json: { status: "approved" } }));
+  try {
+    await page.goto(origin + "/upload");
+    const draft = page.getByRole("textbox", { name: "Caption", exact: true });
+    await draft.fill(title);
+    const [picker] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+    await picker.setFiles({ name: "fixture-storage.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+    const ready = page.getByText("Photo Ready", { exact: true });
+    await ready.waitFor();
+    await page.clock.install();
+    const started = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname.startsWith(storage));
+    await button("Publish to Feed").press("Enter");
+    await started;
+    await page.clock.runFor(25_300);
+    await page.getByText("Couldn’t confirm the photo upload. No post was attempted. Your draft is still here.", { exact: true }).waitFor();
+    await ready.waitFor();
+    assert.equal(await draft.inputValue(), title);
+    assert.equal(await button("Find this post").count(), 0);
+    assert.equal(posts, 0);
+    assert.equal(paths.length, 1);
+    release();
+    await page.clock.runFor(800);
+    assert.equal(posts, 0, "late Storage success may not start a post");
+    assert.equal(paths.length, 1, "there is no automatic upload retry");
+    await button("Publish to Feed").press("Enter");
+    await page.getByText("Post saved.", { exact: true }).waitFor();
+    assert.equal(posts, 1);
+    assert.equal(paths.length, 2);
+  } finally {
+    release();
+  }
+}
+
+export async function exerciseStudioLocalPhotoReadDeadline(page, origin) {
+  // Hold only the synthetic picked-file bytes. All non-local-picture
+  // fetches (including the loopback API) keep their normal fixture behavior.
+  await page.addInitScript(() => {
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = (input, options) => {
+      const uri = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (window.fixtureHoldLocalPhoto && /^(blob:|data:image\b)/.test(uri)) {
+        window.fixturePhotoReadStarted = true;
+        return new Promise((resolve, reject) => {
+          window.fixtureReleaseLocalPhoto = () => nativeFetch(input, options).then(resolve, reject);
+        });
+      }
+      return nativeFetch(input, options);
+    };
+  });
+  await page.goto(origin + "/upload");
+  const title = "Synthetic lamp local photo test";
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const draft = page.getByRole("textbox", { name: "Caption", exact: true });
+  const ready = page.getByText("Photo Ready", { exact: true });
+  let uploads = 0, posts = 0;
+  await page.route((url) => url.origin === origin && url.pathname.startsWith("/storage/v1/object/product-images/"), (route) => {
+    const path = new URL(route.request().url()).pathname;
+    assert.equal(route.request().method(), "POST");
+    assert.deepEqual(route.request().postDataBuffer(), fixtureAvatarPng);
+    uploads++;
+    return route.fulfill({ status: 200, json: { Key: "product-images/" + path.slice("/storage/v1/object/product-images/".length) } });
+  });
+  await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    assert.equal(route.request().postDataJSON().title, title);
+    posts++;
+    return route.fulfill({ status: 201, json: { id: productId, catalog_product_id: null, catalog_variant_id: null } });
+  });
+  await page.route((url) => url.origin === origin &&
+    ["/functions/v1/moderate-product-image", "/rest/v1/product_moderation"].includes(url.pathname),
+  (route) => route.fulfill({ status: 201, json: { status: "approved" } }));
+  await draft.fill(title);
+  const [picker] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+  await picker.setFiles({ name: "fixture-local-read.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+  await ready.waitFor();
+  await page.clock.install();
+  await page.evaluate(() => { window.fixtureHoldLocalPhoto = true; });
+  try {
+    await button("Publish to Feed").press("Enter");
+    await page.waitForFunction(() => window.fixturePhotoReadStarted === true);
+    await page.clock.runFor(12_250);
+    await page.getByText("Couldn’t read the selected photo on this device. Your draft is still here. Choose the photo again or try a JPEG copy.", { exact: true }).waitFor();
+    assert.equal(await draft.inputValue(), title);
+    await ready.waitFor();
+    assert.equal(uploads + posts, 0);
+    await page.evaluate(() => {
+      window.fixtureHoldLocalPhoto = false;
+      window.fixtureReleaseLocalPhoto();
+    });
+    await page.clock.runFor(500);
+    assert.equal(uploads + posts, 0, "late photo bytes cannot start Storage or a post");
+    await button("Publish to Feed").press("Enter");
+    await page.getByText("Post saved.", { exact: true }).waitFor();
+    assert.deepEqual({ uploads, posts }, { uploads: 1, posts: 1 });
+  } finally {
+    await page.evaluate(() => { window.fixtureReleaseLocalPhoto?.(); });
+  }
+}

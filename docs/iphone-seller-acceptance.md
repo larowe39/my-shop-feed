@@ -63,3 +63,20 @@ creator reviews that result, the old Publish action stays unavailable.
 Confirming an earlier post does not upload the photo or write the post
 again. This check is separate from the photo-transfer error and the
 physical iPhone retest.
+
+The New Post screen also stops waiting for an unconfirmed Storage reply.
+It does not attempt the post insert or automatically resend the photo.
+Keep the draft and retry deliberately if needed. This Storage client
+cannot cancel the original upload, so a late upload may still leave an
+unused object; it cannot create a post from the expired attempt. A retry
+uses a new object key with overwrite disabled. The existing replacement
+workflow is unchanged. This is separate from the posted receipt timeout
+and does not certify the original iPhone Storage error is fixed.
+
+A picked photo read has a separate wait limit before Storage starts.
+On a local-file failure, Studio keeps the caption and the current
+picture selection. The creator can try the same locally available copy
+again or pick a JPEG. Bytes that arrive after the old read expired
+cannot start an upload or create a post. Native file reads may not
+stop immediately, so a timeout is not proof the underlying file was
+missing. This does not enable any hosted feature or change replacement.

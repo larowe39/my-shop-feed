@@ -1,3 +1,4 @@
+import { catalogReadWithDeadline } from "./catalogReadDeadline";
 import { Platform } from "react-native";
 import { getListingPhotoFormat } from "./listingDraft";
 import {
@@ -5,7 +6,9 @@ import {
   prepareStagingListingPhoto, StagingHeicUploadError,
 } from "./stagingHeicUpload";
 import { PRODUCT_BUCKET, supabase } from "./supabase";
-import { PhotoUploadTransferError, photoStorageStatus, photoUploadBody, preferNativePhotoFile } from "./photoUploadTransport";
+import { PhotoUploadTransferError, photoStorageStatus, photoUploadBody, preferNativePhotoFile, waitForPhotoStorageReceipt } from "./photoUploadTransport";
+
+const PUBLISH_PHOTO_READ_DEADLINE_MS = 12_000;
 
 export type PickedListingPhoto = {
   uri: string; fileName?: string | null; mimeType?: string | null;
@@ -15,36 +18,40 @@ export type PickedListingPhoto = {
 export async function storeListingPhoto(
   selected: PickedListingPhoto, ownerId: string, isCurrentOwner: () => boolean,
   cacheControl = "3600", onProgress?: (phase: "preparing" | "uploading") => void,
+  requireTimelyReceipt = false,
 ): Promise<{ path: string; locator: string }> {
   if (!isCurrentOwner()) throw new Error("Photo owner changed before upload");
   const privateStage = isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL);
   if (privateStage && (selected.fileSize ?? 0) > MAX_SDK_HEIC_INPUT_BYTES) {
     throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
   }
-  let raw: Uint8Array;
-  let contentType: string | null;
-  try {
+  let picked: { raw: Uint8Array; contentType: string | null };
+  const readPhoto = async (signal?: AbortSignal) => {
     if (preferNativePhotoFile(Platform.OS, selected.uri)) {
       const { File } = await import("expo-file-system");
+      if (signal?.aborted || !isCurrentOwner()) throw new PhotoUploadTransferError("read");
       const file = new File(selected.uri);
       if (privateStage && (file.size ?? 0) > MAX_SDK_HEIC_INPUT_BYTES) {
         throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
       }
-      contentType = file.type || null;
-      raw = await file.bytes();
-    } else {
-      const fileRes = await fetch(selected.uri);
-      if (!fileRes.ok && fileRes.status !== 0) throw new PhotoUploadTransferError("read");
-      if (privateStage && Number(fileRes.headers.get("content-length")) > MAX_SDK_HEIC_INPUT_BYTES) {
-        throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
-      }
-      contentType = fileRes.headers.get("content-type");
-      raw = new Uint8Array(await fileRes.arrayBuffer());
+      return { contentType: file.type || null, raw: await file.bytes() };
     }
+    const fileRes = await fetch(selected.uri, signal ? { signal } : undefined);
+    if (!fileRes.ok && fileRes.status !== 0) throw new PhotoUploadTransferError("read");
+    if (privateStage && Number(fileRes.headers.get("content-length")) > MAX_SDK_HEIC_INPUT_BYTES) {
+      throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
+    }
+    return { contentType: fileRes.headers.get("content-type"), raw: new Uint8Array(await fileRes.arrayBuffer()) };
+  };
+  try {
+    // iOS file reads themselves may not cancel. Do not use late bytes to
+    // start a Storage upload after the owner's Publish wait has ended.
+    picked = requireTimelyReceipt ? await catalogReadWithDeadline(readPhoto, PUBLISH_PHOTO_READ_DEADLINE_MS) : await readPhoto();
   } catch (error) {
     if (error instanceof StagingHeicUploadError) throw error;
     throw new PhotoUploadTransferError("read");
   }
+  const { raw, contentType } = picked;
   const prepared = privateStage
     ? await prepareStagingListingPhoto(selected, raw, Platform.OS, async (uri) => {
         if (!isCurrentOwner()) throw new Error("Photo owner changed before conversion");
@@ -61,11 +68,12 @@ export async function storeListingPhoto(
   const path = `${ownerId}/${Date.now()}-${Math.random().toString(16).slice(2)}.${format.extension}`;
   const bucket = supabase.storage.from(PRODUCT_BUCKET);
   onProgress?.("uploading");
-  const { error } = await bucket.upload(path, photoUploadBody(fileData), {
+  const response = bucket.upload(path, photoUploadBody(fileData), {
     contentType: format.contentType,
     cacheControl,
     upsert: false,
   });
+  const { error } = requireTimelyReceipt ? await waitForPhotoStorageReceipt(response, format.contentType) : await response;
   if (error) throw new PhotoUploadTransferError("storage", photoStorageStatus(error), format.contentType);
 
   const { data } = bucket.getPublicUrl(path);

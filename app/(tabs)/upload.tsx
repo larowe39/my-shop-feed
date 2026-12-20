@@ -383,7 +383,7 @@ function SignedInUpload() {
         if (currentOwnerId.current === ownerId) {
           setSubmitStatus(phase === "preparing" ? "Preparing your photo…" : "Uploading your photo…");
         }
-      });
+      }, true);
     uploadedPhoto.current = { photo: selected, ownerId, url: stored.locator };
     return stored.locator;
   };
@@ -715,6 +715,8 @@ function SignedInUpload() {
         if (error instanceof StagingHeicUploadError) {
           setFormErrors({ image: error.message });
           setSubmitError("The photo wasn’t uploaded. Your draft is still here.");
+        } else if (error instanceof PhotoUploadTransferError && error.confirmationUnknown) {
+          setSubmitError("Couldn’t confirm the photo upload. No post was attempted. Your draft is still here.");
         } else if (error instanceof PhotoUploadTransferError && error.phase === "read") {
           setSubmitError("Couldn’t read the selected photo on this device. Your draft is still here. Choose the photo again or try a JPEG copy.");
         } else if (error instanceof PhotoUploadTransferError && (error.status === 401 || error.status === 403)) {

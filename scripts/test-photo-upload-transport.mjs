@@ -50,3 +50,17 @@ test("rejected JPEG guidance trusts the prepared bytes, not the iPhone's picked 
   const alternate = new PhotoUploadTransferError("storage", 415, "image/png");
   assert.match(photoUploadNextStep(alternate, { staging: true, jpeg: true }), /try a JPEG copy/i);
 });
+
+test("a delayed Storage receipt keeps the transfer unknown, not rejected or confirmed", async () => {
+  const { waitForPhotoStorageReceipt, PhotoUploadTransferError, photoUploadNextStep } =
+    await import("../lib/photoUploadTransport.ts");
+  let done;
+  const original = new Promise((resolve) => { done = resolve; });
+  const pending = waitForPhotoStorageReceipt(original, "image/jpeg", 20);
+  await assert.rejects(pending, (error) => error instanceof PhotoUploadTransferError &&
+    error.phase === "storage" && error.confirmationUnknown && error.status === undefined &&
+    /don’t need to retype/.test(photoUploadNextStep(error, { staging: true, jpeg: true })));
+  done({ error: null });
+  assert.deepEqual(await waitForPhotoStorageReceipt(Promise.resolve({ data: "received" }), "image/png"),
+    { data: "received" });
+});
