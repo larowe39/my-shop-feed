@@ -30,6 +30,24 @@ try making a smaller copy on the device before uploading. The original
 photo is not replaced. If conversion cannot produce a compatible copy,
 the caption stays in the composer and you can choose another photo.
 
+## Replacement photo rehearsal
+
+The replacement control stays off in the normal pilot. These checks use
+loopback fixtures; they do not enable replacement, private preview, or photo
+readback on a hosted project.
+
+- Choosing a replacement is a local draft. Back offers to keep or discard it.
+  **Save changes** saves text; **Save replacement photo** saves the picture.
+- If the first acknowledgement is lost, **Check replacement photo** reads
+  the current post without sending the photo again. Not finding the expected
+  photo does not prove that the first request failed.
+- A newly refreshed photo becomes the baseline for a later selection. If
+  the post's photo then changes again, the earlier selection cannot overwrite it.
+
+Run `node scripts/pilot-regressions.mjs --group creatorReplacementContinuity --keep-going`
+to rehearse the normal and lost-acknowledgement paths, author review, and
+viewer History offline. A physical iPhone retest is a separate step.
+
 ## Start the pilot on Windows
 
 1. Use the candidate branch, Node.js 24 LTS (24.3 or newer on that release

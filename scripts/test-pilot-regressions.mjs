@@ -106,6 +106,17 @@ test("creator catalog continuity keeps optional tagging and post review on isola
   }
 });
 
+test("replacement continuity keeps confirmation, private preview, pending review and history offline", () => {
+  const selected = selectChecks(["--group", "creatorReplacementContinuity"]);
+  assert.deepEqual(selected.names, ["mockReplacementLostReceipt", "mockPrivatePhoto", "stageAuthorPendingText", "viewingHistory"]);
+  for (const name of selected.names) {
+    const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "hosted", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "misconfigured" }, name);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK, name === "mockReplacementLostReceipt" ? "1" : undefined);
+  }
+});
+
 test("Profile sign-in contexts include browsing and session fixture checks without hosted configuration", () => {
   const args = ["--group", "profileSignInContexts", "--suite", "studio", "--plan"];
   const plan = selectChecks(args);

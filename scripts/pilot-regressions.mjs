@@ -376,6 +376,7 @@ const groups = Object.freeze({
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"],
   mobileCreatorRelease: ["stagingIndicator", "taggedComposerCaptionBackup", "stageBrowserHeicDraftRecovery",
     "studioPublishProgress", "taggedComposerRecoveredProductDiscovery", "sellerReceiptAccountSwitch", "mockPrivatePhoto"],
+  creatorReplacementContinuity: ["mockReplacementLostReceipt", "mockPrivatePhoto", "stageAuthorPendingText", "viewingHistory"],
   creatorCatalogContinuity: ["taggedComposerSlowCatalog", "taggedComposerManualCategory", "taggedComposerBarcodeLookup",
     "taggedComposerModelAndAlias", "taggedComposerRecoveredProductDiscovery", "studioPublishProgress",
     "studioReviewAccountSwitch", "stageAuthorPendingText"],
