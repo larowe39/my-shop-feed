@@ -64,3 +64,8 @@ On the later post-language candidate, **Post saved** confirms the author’s
 write, not that another account can see it, and it does not promise when
 review occurs. Verify visibility independently. **Where to find it** is an optional external
 link; posts do not need a price, retailer, or buying action.
+
+In the synthetic `creatorReturnSafety` case, blocking a creator after a later
+visit hides both their old and new posts, not posts from another person.
+Unblocking restores the prior feed and Save without changing the private
+Ledger. No moderation or account decision is made for real people in this test.

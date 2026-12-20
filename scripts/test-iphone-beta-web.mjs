@@ -228,6 +228,8 @@ test(discoveryRankingSmoke
   ? "a guest-verified PENCHANT post link is distinct from the store, and denied photos are not shared"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
+  : communitySafetyPilot && creatorPublishReturnSmoke
+  ? "blocking hides all followed creator’s photos after refresh and reopening without losing earlier saves"
   : communitySafetyPilot
   ? "the first community viewer can report or block a creator without losing Saved or private feedback"
   : creatorPublishReturnSmoke
@@ -1288,7 +1290,8 @@ test(discoveryRankingSmoke
             await visibleText("Report submitted").waitFor();
             await page.getByRole("button", { name: "Done", exact: true }).click();
             assert.equal(state.reportWrites, 1);
-            assert.equal((await readOperatorLedger(ledgerDb)).length, 1, "post moderation and private feedback stay separate");
+            const expectedFeedback = creatorSearchCommunityPilot ? 2 : 1;
+            assert.equal((await readOperatorLedger(ledgerDb)).length, expectedFeedback, "post moderation and private feedback stay separate");
 
             await clickCreator.press("Enter");
             await page.waitForURL(creatorPage);
@@ -1306,6 +1309,13 @@ test(discoveryRankingSmoke
             assert.ok(state.blockReads > reads, "block must load again after navigating fresh");
             await page.goto(listingUrl);
             await visibleText("Product unavailable").waitFor();
+            if (creatorReturnSmoke) {
+              await page.goto(origin + "/" + returnNextPhotoId);
+              await visibleText("Product unavailable").waitFor();
+              assert.equal(await visibleText(returnNextPhotoCaption).count(), 0);
+              await page.goto(origin + "/" + returnOtherPhotoId);
+              await page.getByRole("heading", { name: returnOtherPhotoTitle, exact: true }).waitFor();
+            }
             await page.goto(origin + "/profile");
             await visibleText("Blocked sellers").waitFor();
             assert.equal(await newPost.count(), 0);
@@ -1315,6 +1325,15 @@ test(discoveryRankingSmoke
             assert.equal(state.unblockWrites, 1);
             assert.equal(state.commerceBuyerSaved, true, "block/unblock must not remove a Saved record");
             assert.equal(state.commerceBuyerShopClicks, 0);
+            if (creatorReturnSmoke) {
+              await page.goto(origin);
+              await loadFollowing.press("Enter");
+              await page.getByTestId(`feed-listing-${returnNextPhotoId}`).waitFor();
+              await photo.waitFor();
+              assert.equal(await page.getByTestId(`feed-listing-${returnOtherPhotoId}`).count(), 0);
+              assert.equal(state.commerceCreatorFollowWrites, 1, "unblocking is not another follow");
+              assert.equal((await readOperatorLedger(ledgerDb)).length, expectedFeedback);
+            }
             return;
           }
           await clickCreator.press("Enter");
