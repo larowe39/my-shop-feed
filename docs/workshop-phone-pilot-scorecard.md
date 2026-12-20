@@ -477,3 +477,11 @@ Recently Viewed, and a direct link, including the optional source. A
 failed unblock keeps it hidden. A deliberate successful unblock makes
 the old Save and history entry available again without new writes.
 This local rehearsal uses two fixture creators, not actual accounts.
+
+The `creatorDraftAccountBoundary` browser rehearsal signs out of Studio in
+another tab while the first creator’s *already sent* photo upload is pending.
+The old acknowledgement may arrive, but must not insert a post or schedule
+its review. The second creator sees an empty draft and can deliberately
+publish a different image and caption with no price or retailer link. The
+fixture simulates storage and review; it makes no claim that an abandoned
+object was automatically deleted from hosted storage.

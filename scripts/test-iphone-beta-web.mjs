@@ -90,6 +90,7 @@ const commerceJourney = photoLedPilot || process.env.PENCHANT_SMOKE_COMMERCE_JOU
 const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
 const sellerReceiptRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_RECOVERY === "1";
 const sellerReceiptAccountSwitchSmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_ACCOUNT_SWITCH === "1";
+const draftAccountBoundary = process.env.PENCHANT_SMOKE_DRAFT_ACCOUNT_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const uploadValidationSmoke = process.env.PENCHANT_SMOKE_UPLOAD_VALIDATION === "1";
 const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
@@ -266,7 +267,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
-      ...(creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+      ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
@@ -389,6 +390,8 @@ test(clearOptionalDetailsSmoke
   ? "a late earlier-post read cannot reach a different account’s Studio draft"
   : sellerReceiptRecoverySmoke
   ? "the creator can find an already-published photo after losing its reply without retrying the publish"
+  : draftAccountBoundary
+  ? "a cancelled replacement and a delayed upload stay with the draft owner while a second creator posts independently"
   : sellerPublishSmoke
   ? "Upload preserves draft recovery and never retries or discards without the seller’s choice"
   : uploadValidationSmoke
@@ -720,7 +723,7 @@ test(clearOptionalDetailsSmoke
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -3513,6 +3516,135 @@ test(clearOptionalDetailsSmoke
       }
       await exerciseCatalogReview({ page, origin });
       assert.deepEqual(failures, []);
+      return;
+    }
+    if (draftAccountBoundary) {
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const title = page.getByRole("textbox", { name: "Post title", exact: true });
+      const caption = page.getByRole("textbox", { name: "Photo caption", exact: true });
+      const open = (name) => Promise.all([page.waitForEvent("filechooser"), button(name).press("Enter")]).then(([picker]) => picker);
+      const cancel = async (name) => {
+        const picker = await open(name);
+        await picker.element().evaluate((input) => input.dispatchEvent(new Event("cancel")));
+      };
+      const uploadPath = "/storage/v1/object/product-images/";
+      const postedId = "00000000-0000-4000-8000-000000000095";
+      const calls = { uploadOwners: [], posts: [], queue: 0, review: 0 };
+      let hold;
+      const held = new Promise((resolve) => { hold = resolve; });
+      let start;
+      const firstUpload = new Promise((resolve) => { start = resolve; });
+      let imageOfSecond;
+      const uploadRoute = async (route) => {
+        const path = new URL(route.request().url()).pathname;
+        if (route.request().method() !== "POST") return route.fallback();
+        const owner = path.slice(uploadPath.length).split("/")[0];
+        calls.uploadOwners.push(owner);
+        const object = path.slice(uploadPath.length);
+        if (owner === commerceCreatorId) {
+          assert.deepEqual(route.request().postDataBuffer(), png);
+          start();
+          await held;
+        } else {
+          assert.equal(owner, commerceBuyerId);
+          assert.deepEqual(route.request().postDataBuffer(), fixtureAvatarPng);
+          imageOfSecond = origin + "/storage/v1/object/public/product-images/" + object;
+        }
+        return route.fulfill({ status: 200, json: { Key: "product-images/" + object } });
+      };
+      const mutations = async (route) => {
+        if (route.request().method() !== "POST") return route.fallback();
+        const path = new URL(route.request().url()).pathname;
+        const row = route.request().postDataJSON();
+        if (path === "/rest/v1/products") {
+          calls.posts.push(row);
+          return route.fulfill({ status: 201, json: { id: postedId, catalog_product_id: null, catalog_variant_id: null } });
+        }
+        if (path === "/rest/v1/product_moderation") {
+          assert.equal(row.product_id, postedId);
+          calls.queue++;
+          return route.fulfill({ status: 201 });
+        }
+        assert.equal(row.productId, postedId);
+        assert.equal(row.imageUrl, imageOfSecond);
+        calls.review++;
+        return route.fulfill({ status: 200, json: { ok: true } });
+      };
+      await page.route((url) => url.origin === origin && url.pathname.startsWith(uploadPath), uploadRoute);
+      await page.route((url) => url.origin === origin && ["/rest/v1/products", "/rest/v1/product_moderation",
+        "/functions/v1/moderate-product-image"].includes(url.pathname), mutations);
+      await page.route((url) => url.origin === origin && url.pathname.startsWith("/storage/v1/object/public/product-images/"),
+        (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+      await signInFromProfile();
+      await page.setViewportSize({ width: 320, height: 620 });
+      await page.goto(origin + "/upload");
+      await title.fill("First creator’s private workbench");
+      await caption.fill("The first draft must not move to anyone else.");
+      await button("Category: Home").press("Enter");
+
+      await cancel("Photo Library");
+      await visibleText("No photo selected. Your draft is still here.").waitFor();
+      await button("Publish to Feed").press("Enter");
+      await visibleText("Check the highlighted fields before publishing.").waitFor();
+      assert.deepEqual(calls.uploadOwners, []);
+      assert.deepEqual(calls.posts, []);
+
+      await (await open("Photo Library")).setFiles({ name: "old.png", mimeType: "image/png", buffer: png });
+      await visibleText("Photo Ready").waitFor();
+      await cancel("Change photo");
+      await visibleText("Kept your current photo.").waitFor();
+      assert.equal(await title.inputValue(), "First creator’s private workbench");
+      await button("Publish to Feed").press("Enter");
+      await firstUpload;
+
+      const auth = await context.newPage();
+      try {
+        await auth.goto(origin + "/profile");
+        await auth.getByText(testerEmail, { exact: true }).waitFor();
+        await auth.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
+        await visibleText("Sign in to share something you own.").waitFor();
+        await auth.getByRole("button", { name: "Sign In", exact: true }).press("Enter");
+        await auth.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+        await auth.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await auth.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+        await auth.getByText(commerceBuyerEmail, { exact: true }).waitFor();
+        await title.waitFor();
+        assert.equal(await title.inputValue(), "");
+        assert.equal(await caption.inputValue(), "");
+        assert.equal(await visibleText("Photo Ready").count(), 0);
+        await title.fill("Second creator’s lamp");
+        await caption.fill("A separate photo and caption.");
+        await button("Category: Home").press("Enter");
+
+        const oldResponse = page.waitForResponse((res) => new URL(res.url()).pathname.startsWith(uploadPath + commerceCreatorId + "/"));
+        hold();
+        assert.equal((await oldResponse).status(), 200);
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await title.inputValue(), "Second creator’s lamp");
+        assert.equal(await visibleText("Photo Ready").count(), 0);
+        assert.deepEqual(calls.posts, [], "the old photo upload acknowledgement cannot insert a post");
+        assert.equal(calls.queue + calls.review, 0);
+
+        await (await open("Photo Library")).setFiles({ name: "new.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+        await visibleText("Photo Ready").waitFor();
+        const review = page.waitForResponse((r) => new URL(r.url()).pathname === "/functions/v1/moderate-product-image");
+        await button("Publish to Feed").press("Enter");
+        assert.equal((await review).status(), 200);
+        await visibleText("Post saved.").waitFor();
+        assert.deepEqual(calls.uploadOwners, [commerceCreatorId, commerceBuyerId]);
+        assert.deepEqual(calls.posts, [{ title: "Second creator’s lamp", caption: "A separate photo and caption.",
+          user_id: commerceBuyerId, brand: "", price: null, url: null, category: "home", image_url: imageOfSecond,
+          catalog_product_id: null, catalog_variant_id: null }]);
+        assert.equal(calls.queue, 1);
+        assert.equal(calls.review, 1);
+        assert.equal(state.signIns, 1);
+        assert.equal(state.commerceBuyerSignIns, 1);
+        assert.equal(page.url(), origin + "/upload");
+        assert.deepEqual(failures, []);
+      } finally {
+        hold();
+        await auth.close();
+      }
       return;
     }
     if (uploadValidationSmoke) {
