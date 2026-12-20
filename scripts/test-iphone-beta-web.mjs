@@ -139,7 +139,7 @@ const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const missingSellerId = "00000000-0000-4000-8000-000000000099";
-const routes = new Set([`/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set([`/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/seller-followers", "/seller-following", "/shoe-brands", "/category/shoes", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 if (brandEncodingSmoke) {
   for (const b of literalBrandFixtures) {
     const encoded = encodeURIComponent(b.brand);
@@ -841,6 +841,40 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: "Close", exact: true }).click();
       await heading.waitFor({ state: "hidden" });
       assert.equal(await page.getByText("Couldn’t find the photos I saved.", { exact: true }).count(), 0);
+      for (const [path, surface] of [
+        [`/seller-followers?userId=${sellerId}&type=followers`, "creator"],
+        [`/seller-following?userId=${sellerId}&type=following`, "creator"],
+        ["/shoe-brands?category=shoes", "category"],
+      ]) {
+        await page.goto(origin + path);
+        if (surface === "category") await page.waitForURL(origin + "/category/shoes");
+        await ledger.click();
+        await heading.waitFor();
+        await page.getByRole("button", { name: "I have a suggestion", exact: true }).click();
+        await feedback.fill("The section could use a clearer explanation.");
+        await send.click();
+        await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+        assert.deepEqual(requests.at(-1), {
+          p_request_id: minted.at(-1), p_surface: surface, p_kind: "suggestion",
+          p_body: "The section could use a clearer explanation.",
+        }, "do not send the actual route, query or creator identifier");
+        await page.getByRole("button", { name: "Close", exact: true }).click();
+        await heading.waitFor({ state: "hidden" });
+      }
+      assert.equal(accepted.size, 4);
+      await ledger.press("Enter");
+      await heading.waitFor();
+      await feedback.fill("Unsent draft for the keyboard dismissal check.");
+      await feedback.press("Escape");
+      await heading.waitFor({ state: "hidden" });
+      await ledger.and(page.locator(":focus")).waitFor();
+      await ledger.press("Enter");
+      await heading.waitFor();
+      assert.equal(await feedback.inputValue(), "");
+      assert.equal(accepted.size, 4, "dismissing a draft is not a submission");
+      await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+      await heading.waitFor({ state: "hidden" });
+      await ledger.and(page.locator(":focus")).waitFor();
       assert.deepEqual(failures, []);
       return;
     }

@@ -5,6 +5,9 @@ A visitor can read the explanation; only a signed-in user can send. Nothing is
 posted publicly and no browse path exposes submissions. A single successful
 send records the category, fixed originating section, message, and timestamp. The first attempt gets a database-generated request ID. Retrying the same draft while the form is open reuses the ID, so a lost reply does not create a duplicate. Closing the form clears the in-memory draft and request ID; they are not stored on the device.
 Do not attach identity, listing IDs, raw URLs, search terms or analytics.
+Creator follower lists use the creator section; redirected shoe browsing uses
+the category section. Unrecognized screen names fall under Other, not Feed.
+
 
 ## Rollout gates
 

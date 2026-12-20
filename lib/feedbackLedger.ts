@@ -17,7 +17,9 @@ export function ledgerSurface(segments: readonly string[]): LedgerSurface {
       case "search": return "search";
       case "upload": return "post";
       case "profile": return "profile";
-      default: return "feed";
+      case undefined:
+      case "index": return "feed";
+      default: return "other";
     }
   }
   switch (first) {
@@ -26,8 +28,12 @@ export function ledgerSurface(segments: readonly string[]): LedgerSurface {
     case "[id]": return "photo";
     case "edit": return "post";
     case "seller":
+    case "seller-followers":
+    case "seller-following":
     case "seller-follows": return "creator";
     case "brand": return "brand";
+    case "shoe-brands":
+    case "shoe-products": return "category";
     case "category": return "category";
     case "recently-viewed": return "saved_history";
     case "sign-in":

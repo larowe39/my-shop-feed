@@ -132,6 +132,12 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
                   </View>
                   <TextInput accessibilityLabel="Your feedback" placeholder="What happened?" multiline value={text}
                     editable={!sending} onChangeText={(value) => { setText(value); setError(""); }}
+                    onKeyPress={Platform.OS === "web" ? (event) => {
+                      if (event.nativeEvent.key !== "Escape") return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      close();
+                    } : undefined}
                     maxLength={LEDGER_MAX_LENGTH} style={styles.input} textAlignVertical="top" />
                   {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
                   <Pressable accessibilityRole="button" accessibilityState={{ disabled: sending, busy: sending }}
