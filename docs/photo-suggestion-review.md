@@ -31,3 +31,14 @@ read image pixels or send the photo anywhere. It is not visible in native,
 Staging, or normal web builds. This is not live recognition and changes no
 capture, upload or publish behavior. A future analyzer needs a bounded deadline, an explicit opt-in,
 no photo logging, and separate approval for any off-device transfer or cost.
+
+## Private recognition route
+
+Apple [Vision text recognition](https://developer.apple.com/documentation/vision/recognizing-text-in-images) can read a visible label on-device. Its [classification API](https://developer.apple.com/documentation/vision/classifyimagerequest) can suggest a broad category, but that is not an exact model match. A Swift bridge would need an [Expo development build](https://docs.expo.dev/workflow/customizing/), not the existing Expo Go QR. No native bridge is installed here.
+
+The offline label resolver tests the conservative bridge-to-catalog step:
+strong recognized labels only, an exact catalog brand/model pairing, and no
+raw label text echoed into a caption. The sample confidence threshold is an
+initial guard, not a verified accuracy rate. If text is absent, ambiguous or
+unfamiliar, leave exact tagging optional. A richer connected recognizer is a
+separate decision because it could transmit the creator's unpublished photo.
