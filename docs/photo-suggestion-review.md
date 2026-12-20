@@ -73,3 +73,24 @@ Reading a selected photo's printed product labels on iPhone still calls for
 an on-device Vision adapter in a development build, followed by a physical
 device acceptance test. Do not imply that the current Expo Go pilot provides
 that behavior.
+
+### Offline retail-code prototype
+
+A separate prototype reads one visible EAN-13 code, including the equivalent
+zero-prefixed representation of UPC-A, from already prepared JPEG bytes.
+It uses [ZXing](https://github.com/zxing-js/library) and
+[jpeg-js](https://github.com/jpeg-js/jpeg-js), with bounded byte and decoded
+pixel counts. Tests generate barcode images locally, decode their pixels,
+and pass the result through the opt-in review and catalog matching rules.
+Malformed, absent or invalid code results return no suggestion and do not
+log image data or decoder errors.
+
+This is not image recognition for an unlabelled object, and it is not an
+active Upload feature. No file reader, hardware permission, photo transfer,
+native bundle or real iPhone is verified by these tests. A future device
+adapter must prepare a small JPEG on-device, check image orientation and
+camera quality, and leave all tag choices optional. Printed codes never
+supply a retailer link by themselves.
+
+Run `node --test scripts/test-local-retail-barcode-jpeg.mjs
+scripts/test-local-photo-recognition.mjs` for the local synthetic proof.
