@@ -62,3 +62,12 @@ person's photos, not a shopping prompt. For example, follow a creator after
 saving a post, then look for their next photo on another day. Record actual
 week-to-week behavior privately using the existing pilot and Ledger consent.
 Do not report how enthusiastic someone sounded as a repeat visit.
+
+## Moderation stays separate from product feedback
+
+The optional `communitySafetyPilot` offline suite makes the second account
+report the new post, recover a report failure, and block its creator. The
+post stops appearing in Following and on direct detail access; Profile hides
+the saved row until the viewer unblocks, without deleting it. The count of private Ledger
+entries stays unchanged by the moderation report. This is fixture evidence of
+the viewer controls, not proof that a moderator has reviewed a real post.

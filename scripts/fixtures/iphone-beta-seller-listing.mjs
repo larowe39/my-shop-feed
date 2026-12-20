@@ -21,6 +21,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   let unconfirmedFile;
   let beforeUnconfirmedReply;
   let committedWithoutReceipt;
+  let recoveryOwnerAuthorization;
   let publishedListing;
   let receiptCatalog = holdReceiptCatalog ? "hold" : "ready";
   let releaseReceiptCatalog;
@@ -66,7 +67,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     if (request.method() === "GET") {
       const seller = query.get("user_id");
       const id = query.get("id");
-      if (committedWithoutReceipt && seller === `eq.${sellerId}` && !id) {
+      if (committedWithoutReceipt && seller === `eq.${sellerId}` && !id &&
+          request.headers().authorization === recoveryOwnerAuthorization) {
         return browserJson(r, 200, [committedWithoutReceipt]);
       }
       if (publishedListing && !id && !seller && receiptCatalog !== "ready") {
@@ -110,6 +112,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       unconfirmedFile = file;
       if (beforeUnconfirmedReply) {
         // The listing reached storage and committed before the client lost the reply.
+        recoveryOwnerAuthorization = request.headers().authorization;
+        assert.ok(recoveryOwnerAuthorization, "the recovery-only row belongs to a signed-in synthetic creator");
         committedWithoutReceipt = { ...product, id: recoveredListingId,
           created_at: "2026-12-19T00:00:00.000Z", product_moderation: null };
         await beforeUnconfirmedReply();

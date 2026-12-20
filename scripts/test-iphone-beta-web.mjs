@@ -48,7 +48,8 @@ const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
-const socialCommunityPilot = process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
+const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
+const socialCommunityPilot = communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
 const coldStartPilot = socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
 const captionFallbackSmoke = process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
 const captionPilot = coldStartPilot || process.env.PENCHANT_SMOKE_PHOTO_CAPTION_PILOT === "1";
@@ -212,6 +213,8 @@ test(discoveryRankingSmoke
   ? "a guest-verified PENCHANT post link is distinct from the store, and denied photos are not shared"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
+  : communitySafetyPilot
+  ? "the first community viewer can report or block a creator without losing Saved or private feedback"
   : socialCommunityPilot
   ? "the first creator earns a returning follower without requiring a retailer click"
   : coldStartPilot
@@ -441,7 +444,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -1048,6 +1051,53 @@ test(discoveryRankingSmoke
           assert.equal(state.commerceBuyerSignIns, 1);
           await photo.getByRole("button", { name: `View ${editedTitle}`, exact: true }).press("Enter");
           await page.waitForURL(listingUrl);
+          if (communitySafetyPilot) {
+            await page.getByRole("button", { name: "Report", exact: true }).press("Enter");
+            await page.getByRole("heading", { name: "Report product", exact: true }).waitFor();
+            await page.getByRole("radio", { name: "Spam", exact: true }).click();
+            await page.getByRole("textbox", { name: "Add details (optional)", exact: true }).fill(fixtureReportDetails);
+            const submit = page.getByRole("button", { name: "Submit", exact: true });
+            const waitWrite = () => page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/product_reports" &&
+              response.request().method() === "POST");
+            state.failNextReport = true;
+            const [failed] = await Promise.all([waitWrite(), submit.click()]);
+            assert.equal(failed.status(), 503);
+            await page.getByRole("alert").filter({ hasText: "We couldn't submit your report" }).waitFor();
+            assert.equal(state.reportWrites, 0);
+            const [accepted] = await Promise.all([waitWrite(), submit.click()]);
+            assert.equal(accepted.status(), 201);
+            await visibleText("Report submitted").waitFor();
+            await page.getByRole("button", { name: "Done", exact: true }).click();
+            assert.equal(state.reportWrites, 1);
+            assert.equal((await readOperatorLedger(ledgerDb)).length, 1, "post moderation and private feedback stay separate");
+
+            await clickCreator.press("Enter");
+            await page.waitForURL(creatorPage);
+            const newPost = page.getByRole("button", { name: `Open ${editedTitle}`, exact: true });
+            await newPost.waitFor();
+            await page.getByRole("button", { name: "Block seller", exact: true }).press("Enter");
+            await visibleText("Seller blocked. Their listings are hidden for you.").waitFor();
+            await newPost.waitFor({ state: "hidden" });
+            assert.equal(state.blockWrites, 1);
+            const reads = state.blockReads;
+            await page.goto(origin);
+            await loadFollowing.press("Enter");
+            await visibleText("No posts from followed sellers").waitFor();
+            assert.equal(await photo.count(), 0);
+            assert.ok(state.blockReads > reads, "block must load again after navigating fresh");
+            await page.goto(listingUrl);
+            await visibleText("Product unavailable").waitFor();
+            await page.goto(origin + "/profile");
+            await visibleText("Blocked sellers").waitFor();
+            assert.equal(await newPost.count(), 0);
+            await page.getByRole("button", { name: "Manage block for Fixture Workshop Creator", exact: true }).click();
+            await page.getByRole("button", { name: "Unblock seller", exact: true }).click();
+            await newPost.waitFor();
+            assert.equal(state.unblockWrites, 1);
+            assert.equal(state.commerceBuyerSaved, true, "block/unblock must not remove a Saved record");
+            assert.equal(state.commerceBuyerShopClicks, 0);
+            return;
+          }
           await clickCreator.press("Enter");
           await page.waitForURL(creatorPage);
           await change(unfollow, "DELETE", 204);
