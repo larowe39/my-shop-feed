@@ -389,3 +389,21 @@ post again. If repeated attempts fail, the card says the photo is
 unavailable and leaves the rest of the collection alone. A post with no
 photo attached has nothing to retry, and a covered or owner-only photo
 retains its existing visibility rules.
+
+## Creator photo review (later candidate, offline)
+
+Run `node scripts/pilot-regressions.mjs --group creatorPhotoPilotReview --plan`
+to list the isolated checks. Remove `--plan` to run them. They check the
+creator’s public name separately from the product brand, exact approved
+caption words on scoped photo collections, keyboard Back when a match
+changes or disappears, and a creator refresh that keeps the search but
+does not show an unverifiable result. A separate creator posts a fabricated
+workshop photo using the app. The viewer can send private Ledger feedback
+about its creator page without publishing what they searched for or saving
+the photo automatically. The fixture loses the first feedback response and
+requires a retry; the isolated database still records only one receipt.
+
+This later candidate is not the pinned phone preview. An Expo export
+compares source files inside the two native bundles offline; it does not
+prove that a physical phone opened the right build or that Staging has
+eligible photos. The offline feedback receipt is not a real submission.

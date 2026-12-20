@@ -28,7 +28,7 @@ import { useAuth } from "../../hooks/AuthContext";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
-import { approvedCollectionCaptionText, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
+import { approvedCollectionCaptionWords, collectionCaptionContainsWords, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
 import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 
@@ -92,7 +92,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
     brandKey: (product.brand ?? "").trim().toLowerCase(),
     titleText: normalizeSearchQuery(product.title ?? ""),
     brandText: normalizeSearchQuery(product.brand ?? ""),
-    captionText: approvedCollectionCaptionText(product, PHOTO_POST_CAPTION_ENABLED),
+    captionWords: approvedCollectionCaptionWords(product, PHOTO_POST_CAPTION_ENABLED),
   })), [categoryProducts]);
 
   // Normalize search text, but keep the brand chip's exact identity and the
@@ -100,9 +100,10 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   const query = normalizeSearchQuery(searchQuery);
   const visibleProducts = useMemo(() => {
     const brand = selectedBrand.trim().toLowerCase();
-    return categorySearchRows.filter(({ brandKey, titleText, brandText, captionText }) =>
+    const queryWords = query.split(" ");
+    return categorySearchRows.filter(({ brandKey, titleText, brandText, captionWords }) =>
       (!brand || brandKey === brand) && (!query || titleText.includes(query) || brandText.includes(query) ||
-        (query.length >= 3 && captionText.includes(query)))
+        collectionCaptionContainsWords(captionWords, queryWords))
     ).map(({ product }) => product);
   }, [categorySearchRows, selectedBrand, query]);
 

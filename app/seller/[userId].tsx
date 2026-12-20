@@ -30,7 +30,7 @@ import { useAuth } from "../../hooks/AuthContext";
 import { sellerSignInHref } from "../../lib/authReturn";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { createImpressionTracker, trackEvent } from "../../lib/analytics";
-import { approvedCollectionCaptionText, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
+import { approvedCollectionCaptionWords, collectionCaptionContainsWords, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
 import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 import { supabase } from "../../lib/supabase";
@@ -112,7 +112,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const searchablePosts = useMemo(() => visibleProducts.map((product) => ({
     product,
     titleBrandCategory: normalizeSearchQuery([product.title, product.brand, product.category].filter(Boolean).join(" ")),
-    caption: approvedCollectionCaptionText(product, PHOTO_POST_CAPTION_ENABLED),
+    caption: approvedCollectionCaptionWords(product, PHOTO_POST_CAPTION_ENABLED),
   })), [visibleProducts]);
   const listingQuery = normalizeSearchQuery(listingFilter);
   const listingFocusPrefix = useId();
@@ -130,7 +130,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     const words = listingQuery.split(" ");
     return searchablePosts.filter(({ titleBrandCategory, caption }) =>
       words.every((word) => titleBrandCategory.includes(word)) ||
-      (listingQuery.length >= 3 && words.every((word) => caption.includes(word))))
+      collectionCaptionContainsWords(caption, words))
       .map(({ product }) => product);
   }, [listingQuery, searchablePosts, visibleProducts]);
   const canSortCreatorPostsByPrice = hasSortableListingPrices(visibleProducts);

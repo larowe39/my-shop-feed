@@ -480,3 +480,24 @@ test("one photo-library rehearsal keeps Saved, old-schema fallback, and device h
     assert.equal(env.PENCHANT_SMOKE_HISTORY_CAPTION_SEARCH, name === "creatorHistoryCaptionSearch" ? "1" : undefined);
   }
 });
+
+test("creator photo review integrates read, retry, and private feedback without hosted flags", () => {
+  const run = selectChecks(["--group", "creatorPhotoPilotReview", "--plan"]);
+  assert.deepEqual(run.names, [
+    "creatorPhotoCredit", "creatorCaptionBrowse", "creatorCaptionReturn",
+    "creatorPhotoRefresh", "collectionCaptionSearch", "creatorPrivatePhotoFeedback",
+  ]);
+  const fake = {
+    EXPO_PUBLIC_SUPABASE_URL: "unapproved-example",
+    EXPO_PUBLIC_ENABLE_LEDGER: "host-value-not-for-tests",
+    SUPABASE_ACCESS_TOKEN: "not-for-tests",
+  };
+  for (const name of run.names) {
+    const env = environmentForCheck(fake, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_LEDGER, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.PENCHANT_SMOKE_CREATOR_PHOTO_FEEDBACK, name === "creatorPrivatePhotoFeedback" ? "1" : undefined);
+  }
+});

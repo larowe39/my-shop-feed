@@ -25,6 +25,16 @@ export function approvedCollectionCaptionText(product: Product, enabled: boolean
   return enabled ? normalizeSearchQuery(publicPhotoPostCaption(product)?.slice(0, PHOTO_POST_CAPTION_MAX_LENGTH)) : "";
 }
 
+/** Prepare optional caption lookup once for each eligible collection photo. */
+export function approvedCollectionCaptionWords(product: Product, enabled: boolean): ReadonlySet<string> {
+  return new Set(words(approvedCollectionCaptionText(product, enabled)));
+}
+
+/** Keep caption matches explainable by a whole word in the public excerpt. */
+export function collectionCaptionContainsWords(captionWords: ReadonlySet<string>, queryWords: readonly string[]): boolean {
+  return queryWords.some((word) => word.length >= 3) && queryWords.every((word) => captionWords.has(word));
+}
+
 /** Return a short plain-text excerpt only when an approved public caption explains the match. */
 export function searchPhotoCaptionExcerpt(product: Product, query: string): string | null {
   const caption = publicPhotoPostCaption(product)?.slice(0, PHOTO_POST_CAPTION_MAX_LENGTH).replace(/\s+/g, " ");

@@ -68,6 +68,7 @@ const suites = Object.freeze({
   creatorCaptionBrowse: { PENCHANT_SMOKE_CREATOR_CAPTION_BROWSE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   creatorCaptionReturn: { PENCHANT_SMOKE_CREATOR_CAPTION_BROWSE: "1", PENCHANT_SMOKE_CREATOR_CAPTION_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   creatorPhotoPath: { PENCHANT_SMOKE_CREATOR_PHOTO_PATH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  creatorPrivatePhotoFeedback: { PENCHANT_SMOKE_CREATOR_PHOTO_FEEDBACK: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   creatorPhotoRefresh: { PENCHANT_SMOKE_CREATOR_CAPTION_BROWSE: "1", PENCHANT_SMOKE_CREATOR_PHOTO_REFRESH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   creatorIdentitySeparation: { PENCHANT_SMOKE_CREATOR_IDENTITY_SEPARATION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   creatorPhotoCredit: { PENCHANT_SMOKE_CREATOR_IDENTITY_SEPARATION: "1", PENCHANT_SMOKE_CREATOR_PHOTO_CREDIT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -218,6 +219,10 @@ const groups = Object.freeze({
   collectionContinuity: [
     "collectionFreshPhotos", "stagingBrandSignIn", "stagingCategorySignIn", "stagingCategoryReturningSignIn",
     "browseRecovery", "sparseBrandJourney", "viewingHistory",
+  ],
+  creatorPhotoPilotReview: [
+    "creatorPhotoCredit", "creatorCaptionBrowse", "creatorCaptionReturn",
+    "creatorPhotoRefresh", "collectionCaptionSearch", "creatorPrivatePhotoFeedback",
   ],
   workshopPhotoDiscovery: [
     "workshopCategoryHandoff", "populatedCollectionRefresh", "collectionCaptionSearch",

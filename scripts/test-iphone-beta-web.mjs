@@ -156,7 +156,8 @@ const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand")
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const clearOptionalDetailsSmoke = process.env.PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS === "1";
 const savedCaptionWorkshop = process.env.PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP === "1";
-const creatorPhotoPath = process.env.PENCHANT_SMOKE_CREATOR_PHOTO_PATH === "1";
+const creatorPhotoFeedback = process.env.PENCHANT_SMOKE_CREATOR_PHOTO_FEEDBACK === "1";
+const creatorPhotoPath = creatorPhotoFeedback || process.env.PENCHANT_SMOKE_CREATOR_PHOTO_PATH === "1";
 const workshopCategoryHandoff = creatorPhotoPath || savedCaptionWorkshop || process.env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF === "1";
 const collectionCaptionSearch = process.env.PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH === "1";
 const populatedCollectionRefresh = collectionCaptionSearch && process.env.PENCHANT_SMOKE_POPULATED_COLLECTION_REFRESH === "1";
@@ -248,7 +249,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(creatorPhotoFeedback || ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -500,6 +501,8 @@ test(clearOptionalDetailsSmoke
   ? "a retired brand link recovers through the remaining catalog and a durable Saved listing"
   : savedCaptionWorkshop
   ? "Saved finds a newly authored public caption without exposing a covered photo or changing another bookmark"
+  : creatorPhotoFeedback
+  ? "a separate viewer privately reports creator discovery friction without exposing the search, photo, or comment"
   : creatorPhotoPath
   ? "the viewer finds an actual new photo by caption through the creator profile and keeps only their deliberate Save"
   : workshopCategoryHandoff
@@ -613,11 +616,12 @@ test(clearOptionalDetailsSmoke
       commercePhotos.set(`/fixture-commerce/${image}`, await readFile(join(fixtureDir, image)));
     }
   }
-  const ledgerDb = photoLedPilot ? await openFeedbackLedgerFixture() : null;
+  const ledgerDb = creatorPhotoFeedback || photoLedPilot ? await openFeedbackLedgerFixture() : null;
   const ledgerPuts = [];
   let ledgerMintCount = 0;
   const feedbackText = "I tapped Save and the photo wasn’t saved the first time.";
   const creatorFeedbackText = "Show me more people who post workbench photos.";
+  const scopedFeedbackText = "I wasn’t sure which of these cards belonged to the person I was browsing.";
   if (ledgerDb) testContext.after(() => ledgerDb.close());
   const photoPilotLedger = ledgerDb ? async ({ isMint, body }) => {
     if (isMint) {
@@ -627,9 +631,11 @@ test(clearOptionalDetailsSmoke
     }
     assert.deepEqual(Object.keys(body).sort(), ["p_body", "p_kind", "p_request_id", "p_surface"]);
     const { p_request_id: id, p_surface: surface, p_kind: kind, p_body: text } = body;
-    assert.deepEqual({ surface, kind, text }, creatorSearchCommunityPilot && ledgerPuts.length > 1
-      ? { surface: "creator", kind: "suggestion", text: creatorFeedbackText }
-      : { surface: "photo", kind: "blocked", text: feedbackText });
+    assert.deepEqual({ surface, kind, text }, creatorPhotoFeedback
+      ? { surface: "creator", kind: "disliked", text: scopedFeedbackText }
+      : creatorSearchCommunityPilot && ledgerPuts.length > 1
+        ? { surface: "creator", kind: "suggestion", text: creatorFeedbackText }
+        : { surface: "photo", kind: "blocked", text: feedbackText });
     ledgerPuts.push(id);
     const { rows } = await asLedgerViewer(ledgerDb, commerceBuyerId,
       "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted", [id, surface, kind, text]);
@@ -1005,6 +1011,40 @@ test(clearOptionalDetailsSmoke
           ?.split(" ").some((id) => document.getElementById(id)?.textContent === desc), shownExcerpt), true);
         assert.equal(await button(`Open ${seedTitle}`).count(), 0, "another creator's matching workshop post stays separate");
         assert.equal(state.commerceBuyerSaveAttempts, 0, "looking through a creator's posts doesn't save one");
+        if (creatorPhotoFeedback) {
+          const location = page.url();
+          const ledger = button("Ledger");
+          await ledger.press("Enter");
+          const panel = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+          await panel.waitFor();
+          await visibleText("Feedback about: Creator").waitFor();
+          await button("I didn’t like something").press("Enter");
+          const draft = page.getByRole("textbox", { name: "Your feedback", exact: true });
+          await draft.fill(scopedFeedbackText);
+          await button("Send privately").press("Enter");
+          await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
+          assert.equal(await draft.inputValue(), scopedFeedbackText);
+          await button("Retry sending privately").press("Enter");
+          await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+          await button("Close").press("Enter");
+          await panel.waitFor({ state: "hidden" });
+          assert.equal(page.url(), location);
+          assert.equal(await creatorSearch.inputValue(), "stéady");
+          await excerpt.waitFor();
+          assert.equal(state.commerceBuyerSaveAttempts, 0, "feedback doesn't act on the photo");
+          assert.equal(ledgerMintCount, 1);
+          assert.equal(ledgerPuts.length, 2);
+          assert.equal(ledgerPuts[0], ledgerPuts[1]);
+          for (const viewer of [commerceBuyerId, commerceCreatorId, null]) {
+            await assert.rejects(asLedgerViewer(ledgerDb, viewer, "select * from public.feedback_ledger"), { code: "42501" });
+          }
+          const rows = await readOperatorLedger(ledgerDb);
+          assert.equal(rows.length, 1);
+          assert.equal(rows[0].body, scopedFeedbackText);
+          const report = summarizeLedger(rows.map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() })), { expected: 1 });
+          assert.deepEqual(report.groups, [{ surface: "creator", kind: "disliked", count: 1 }]);
+          assert.doesNotMatch(JSON.stringify(report), /which of these cards|stéady|\/seller\//);
+        }
         await newCard.press("Enter");
         await page.waitForURL(origin + "/" + postId);
         await page.getByRole("heading", { name: newTitle, exact: true }).waitFor();
@@ -1197,6 +1237,11 @@ test(clearOptionalDetailsSmoke
         await input.fill("invisibleverb");
         await visibleText(empty).waitFor();
         assert.equal(await page.getByText(/Invisibleverb/i).count(), 0, "unavailable captions are never shown");
+        await input.fill("linen café");
+        await card.getByText(caption, { exact: true }).waitFor();
+        await input.fill("inen");
+        await visibleText(empty).waitFor();
+        assert.equal(await card.count(), 0, "a middle-of-word fragment doesn't produce an unexplained caption match");
         await input.fill("cafe linen");
         await card.waitFor();
         await card.getByText(caption, { exact: true }).waitFor();
@@ -5161,6 +5206,9 @@ test(clearOptionalDetailsSmoke
       await visibleText("No posts match").waitFor();
       assert.equal(await covered.count(), 0);
       assert.equal(await page.getByText(coveredCaption, { exact: true }).count(), 0);
+      await filter.fill("tored");
+      await visibleText("No posts match").waitFor();
+      assert.equal(await listing.count(), 0, "a caption fragment doesn't create a creator-search result");
       await filter.fill("cafe table");
       await listing.getByText(caption, { exact: true }).waitFor();
       assert.equal(await listing.evaluate((node, story) => node.getAttribute("aria-describedby")
