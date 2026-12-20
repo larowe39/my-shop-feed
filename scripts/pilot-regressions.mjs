@@ -7,6 +7,7 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 
 const suites = Object.freeze({
   core: {},
+  taggedComposerKeyboard: { PENCHANT_SMOKE_TAGGED_COMPOSER: "keyboard", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerCatalog: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerFallback: { PENCHANT_SMOKE_TAGGED_COMPOSER: "fallback", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

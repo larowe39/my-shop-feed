@@ -224,7 +224,39 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   });
   assert.equal(sameOrder, true);
   const expectedBrand = starter || slowCatalog ? starterBrand : fallback || changeBrand ? "An Unlisted Fixture Brand" : audio.name;
-  if (manualCategory) {
+  if (mode === "keyboard") {
+    const product = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
+    const brandChoice = button("Brand suggestion: " + audio.name);
+    await brand.fill(audio.name);
+    await brandChoice.waitFor();
+    await brand.press("Enter");
+    assert.equal(await product.count(), 0, "Enter with no highlighted choice never tags a brand");
+    await brand.press("ArrowDown");
+    await page.getByText(`Brand suggestion 1 of 1: ${audio.name}`, { exact: true }).waitFor();
+    await brand.press("Escape");
+    await brandChoice.waitFor({ state: "hidden" });
+    assert.equal(await brand.inputValue(), audio.name);
+    await brand.press("ArrowDown");
+    await brandChoice.waitFor();
+    await brand.press("Enter");
+    await product.and(page.locator(":focus")).waitFor();
+    const selectWithKeyboard = async () => {
+      await product.fill(audioProduct.name);
+      await button("Product suggestion: " + audioProduct.name).waitFor();
+      await product.press("ArrowDown");
+      await page.getByText(`Product suggestion 1 of 1: ${audioProduct.name}`, { exact: true }).waitFor();
+      await product.press("Enter");
+      await button("Change selected product").and(page.locator(":focus")).waitFor();
+    };
+    await selectWithKeyboard();
+    await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+    await button("Change selected product").press("Enter");
+    await product.and(page.locator(":focus")).waitFor();
+    await selectWithKeyboard();
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(uploads, 0);
+    assert.deepEqual(postBodies, []);
+  } else if (manualCategory) {
     const home = button("Category: Home");
     await home.press("Enter");
     await brand.fill(audio.name);
