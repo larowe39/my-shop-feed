@@ -69,6 +69,17 @@ export default function ProfileScreen() {
     });
     const matchesRequest = (result: typeof profileResult) =>
       result?.userId === viewerId && result.attempt === profileAttempt;
+    const markFailed = () => {
+      if (controller.signal.aborted) return;
+      setProfileResult((current) => current && matchesRequest(current)
+        ? { ...current, status: "error" } : current);
+    };
+    // A held details read must release the Retry control independently
+    // of Saved. Cancelling the request on blur is not a failed read.
+    const deadline = setTimeout(() => {
+      markFailed();
+      controller.abort();
+    }, 8_000);
     const load = async () => {
       try {
         const { data, error: profileError } = await supabase
@@ -82,13 +93,16 @@ export default function ProfileScreen() {
         setProfileResult((current) => matchesRequest(current)
           ? { userId: viewerId, attempt: profileAttempt, profile: data, status: "ready" } : current);
       } catch {
-        if (controller.signal.aborted) return;
-        setProfileResult((current) => current && matchesRequest(current)
-          ? { ...current, status: "error" } : current);
+        markFailed();
+      } finally {
+        clearTimeout(deadline);
       }
     };
     void load();
-    return () => controller.abort();
+    return () => {
+      clearTimeout(deadline);
+      controller.abort();
+    };
   }, [viewerId, profileAttempt]));
 
   const savedProducts = useMemo(() => orderSavedProducts(products, savedIds), [products, savedIds]);

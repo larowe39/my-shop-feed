@@ -223,6 +223,7 @@ const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY =
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const profileReturnSmoke = process.env.PENCHANT_SMOKE_PROFILE_RETURN === "1";
 const profileControlsSmoke = process.env.PENCHANT_SMOKE_PROFILE_CONTROLS === "1";
+const profileReadDeadline = process.env.PENCHANT_SMOKE_PROFILE_READ_DEADLINE === "1";
 const profileRetrySmoke = process.env.PENCHANT_SMOKE_PROFILE_RETRY === "1";
 const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
@@ -644,6 +645,8 @@ test(stagingLedgerNarrowSetup
   ? "empty Following points to creator discovery without making a follow request"
   : profileControlsSmoke
   ? "Profile actions fit a narrow viewport and support keyboard navigation"
+  : profileReadDeadline
+  ? "a held Profile-details read offers retry without clearing Saved or letting an old name overwrite it"
   : profileRetrySmoke
   ? "Profile can retry its own details without disrupting the saved collection"
   : reportKeyboardSmoke
@@ -7958,6 +7961,92 @@ test(stagingLedgerNarrowSetup
       assert.equal(state.profileWrites, 0);
       assert.equal(state.logoutAttempts, 0);
       assert.deepEqual(failures, []);
+      return;
+    }
+    if (profileReadDeadline) {
+      state.saved = true;
+      let stalled = true;
+      let heldReads = 0;
+      let freshReads = 0;
+      let release;
+      let signalHeld;
+      let oldResponse = new Promise((resolve) => { release = resolve; });
+      const profileRead = (url) => url.origin === origin && url.pathname === "/rest/v1/user_profiles" &&
+        url.searchParams.get("select") === "display_name,avatar_url,bio";
+      const hold = async (route) => {
+        if (!stalled) {
+          freshReads++;
+          return route.fallback();
+        }
+        heldReads++;
+        signalHeld?.();
+        await oldResponse;
+        return route.fulfill({ status: 200, json: { display_name: "Stale fixture must not appear", avatar_url: null, bio: null } }).catch(() => {});
+      };
+      await page.route(profileRead, hold);
+      try {
+        await page.setViewportSize({ width: 320, height: 530 });
+        await page.goto(origin + "/sign-in");
+        await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page.waitForURL(origin + "/");
+        await page.getByRole("tab", { name: /Profile$/ }).click();
+        await page.waitForURL(origin + "/profile");
+        const saved = page.getByRole("button", { name: "Open " + fixtureTitle, exact: true });
+        const field = page.getByPlaceholder("Search Saved", { exact: true });
+        await saved.waitFor();
+        await field.fill("Trail");
+        await saved.waitFor();
+        const notice = page.getByRole("alert").filter({ hasText: "Couldn’t load your profile details" });
+        await notice.waitFor({ timeout: 10_000 });
+        assert.ok(heldReads > 0);
+        assert.equal(await saved.isVisible(), true);
+        const before = [state.catalogReads, state.savedReads];
+        stalled = false;
+        await page.getByRole("button", { name: "Retry profile details", exact: true }).press("Enter");
+        const name = page.getByRole("heading", { name: "Fixture Tester", exact: true });
+        await name.waitFor();
+        release();
+        await notice.waitFor({ state: "hidden" });
+        assert.equal(freshReads, 1);
+        assert.equal(await field.inputValue(), "Trail");
+        await saved.waitFor();
+        assert.equal(await visibleText("Stale fixture must not appear").count(), 0);
+        assert.deepEqual([state.catalogReads, state.savedReads], before);
+
+        // Begin another slow personal read, then leave Profile before it
+        // times out. A fresh return must not inherit its deadline or name.
+        const history = page.getByRole("button", { name: "Recently Viewed", exact: true });
+        oldResponse = new Promise((resolve) => { release = resolve; });
+        const oldReads = heldReads;
+        stalled = true;
+        await history.press("Enter");
+        await page.waitForURL(origin + "/recently-viewed");
+        const pending = new Promise((resolve) => { signalHeld = resolve; });
+        await page.goBack();
+        await page.waitForURL(origin + "/profile");
+        await pending;
+        signalHeld = undefined;
+        assert.ok(heldReads > oldReads);
+        await name.waitFor();
+        await history.press("Enter");
+        await page.waitForURL(origin + "/recently-viewed");
+        stalled = false;
+        release();
+        const returned = page.waitForResponse((response) => profileRead(new URL(response.url())) && response.status() === 200);
+        await page.goBack();
+        await page.waitForURL(origin + "/profile");
+        await returned;
+        await name.waitFor();
+        assert.equal(await visibleText("Stale fixture must not appear").count(), 0);
+        assert.equal(await notice.count(), 0);
+        assert.equal(state.profileWrites + state.saveWrites + state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await page.unroute(profileRead, hold);
+      }
       return;
     }
     if (profileRetrySmoke) {

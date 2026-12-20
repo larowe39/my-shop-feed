@@ -178,6 +178,7 @@ const suites = Object.freeze({
   profileSignIn: { PENCHANT_SMOKE_PROFILE_RETURN: "1" },
   profileOnboarding: { PENCHANT_SMOKE_PROFILE_RETURN: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   profileControls: { PENCHANT_SMOKE_PROFILE_CONTROLS: "1" },
+  profileReadDeadline: { PENCHANT_SMOKE_PROFILE_READ_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   profileRetry: { PENCHANT_SMOKE_PROFILE_RETRY: "1" },
   reportKeyboard: { PENCHANT_SMOKE_REPORT_KEYBOARD: "1" },
   feedOptions: { PENCHANT_SMOKE_FEED_OPTIONS: "1" },

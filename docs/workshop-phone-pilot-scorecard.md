@@ -690,3 +690,11 @@ statement about hosted response times. The same independent recovery for
 **Following** keeps For You and already-confirmed Saved available.
 Retrying Following does not refresh the whole catalog or turn a read
 error into an empty list or into recommendations.
+
+
+A held Profile-details read now exposes the existing Retry control after
+eight seconds. The Saved list and typed Saved filter remain independent.
+Retry rereads only the signed-in viewer's profile and a late name from
+the superseded request cannot replace the displayed profile. Leaving the
+screen cancels the pending timer instead of presenting a failure there.
+This is an isolated read-only recovery rehearsal, not a hosted timing claim.
