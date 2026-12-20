@@ -441,3 +441,44 @@ test("the private phone brief distinguishes an approved image failure from missi
   assert.doesNotMatch(formatDeviceBrief(assessCommunityPilot(synthetic, { now,
     catalogObservations: { ...input, basis: "synthetic-fixture" } })), /Otherwise eligible photo observations/);
 });
+
+test("the readiness window does not round a future observation down to current time", () => {
+  const data = evidence();
+  data.observedAt = "2026-12-20T15:00:00.000001Z";
+  assert.equal(assessCommunityPilot(data, { now }).fresh, false);
+  assert.equal(assessCommunityPilot(data, { now }).device.returningViewerWalkthrough, "not-yet-proven");
+  data.observedAt = "2026-12-20T09:00:00.000000Z";
+  assert.equal(assessCommunityPilot(data, { now }).fresh, true);
+  data.observedAt = "2026-12-20T08:59:59.999999Z";
+  assert.equal(assessCommunityPilot(data, { now }).fresh, false);
+});
+
+test("an audit joins the same instant across equivalent precision, not adjacent observations", () => {
+  const data = evidence();
+  data.device.externalDestinationOpened = null;
+  data.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
+  data.observedAt = "2026-12-20T14:30:00.1234Z";
+  const input = catalogReceipt(data);
+  input.observedAt = "2026-12-20T14:30:00.123400Z";
+  const r = assessCommunityPilot(data, { now, catalogObservations: input });
+  assert.equal(r.catalogEvidence.basis, "scope-matched-local-observations");
+  assert.equal(r.device.returningViewerWalkthrough, "operator-observed");
+  assert.throws(() => assessCommunityPilot(data, { now, catalogObservations: {
+    ...input, observedAt: "2026-12-20T14:30:00.123401Z",
+  }}), /same local observation session/);
+});
+
+test("the readiness brief calls out same-session catalog conflicts without exposing rows", () => {
+  const data = evidence();
+  data.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
+  const input = catalogReceipt(data, 2);
+  let report = assessCommunityPilot(data, { now, catalogObservations: input });
+  assert.equal(report.device.returningViewerWalkthrough, "operator-observed");
+  assert.equal(report.device.optionalExternalDestination.status, "not-yet-proven");
+  assert.match(formatDeviceBrief(report), /Recheck the optional link: the phone report says it opened, but the same-session audit found no verified destination/);
+  input.listings.forEach((row) => { row.photoOpened = false; });
+  report = assessCommunityPilot(data, { now, catalogObservations: input });
+  assert.equal(report.device.returningViewerWalkthrough, "not-yet-proven");
+  assert.match(formatDeviceBrief(report), /Recheck the photo: the phone report says it opened, but the audit confirmed no viewable photo/);
+  assert.doesNotMatch(formatDeviceBrief(report) + JSON.stringify(report), /PRIVATE-FIXTURE/);
+});

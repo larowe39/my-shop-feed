@@ -30,11 +30,15 @@ const OPTIONAL_WITH_CAPTION_READ = [...OPTIONAL, "captionReadBoundaryVerified"];
 const boolean = (value) => typeof value === "boolean";
 const optionalBool = (value) => value === null || boolean(value);
 const shortCount = (value) => value === null || (Number.isInteger(value) && value >= 0 && value <= 10000);
-const observedDate = (value) => {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(value)) return false;
+const observedMicros = (value) => {
+  const match = typeof value === "string"
+    ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.(\d{1,6}))?Z$/.exec(value) : null;
+  if (!match) return null;
   const time = Date.parse(value);
-  // Date.parse can normalize impossible calendar dates rather than rejecting them.
-  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 19) === value.slice(0, 19);
+  // Reject normalized dates and retain the fraction below one millisecond.
+  if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 19) !== value.slice(0, 19)) return null;
+  const fraction = (match[1] ?? "").padEnd(6, "0");
+  return BigInt(time) * 1000n + BigInt(fraction.slice(3));
 };
 
 function exactKeys(value, keys) {
@@ -47,7 +51,7 @@ function validate(evidence) {
   if (!exactKeys(evidence, keys) ||
       evidence.version !== VERSION || !["operator-staging", "synthetic-fixture"].includes(evidence.basis) ||
       evidence.projectRef !== STAGE || ![PINNED, CANDIDATE].includes(evidence.sourceSha) ||
-      !observedDate(evidence.observedAt) ||
+      observedMicros(evidence.observedAt) === null ||
       !exactKeys(evidence.device, DEVICE) || !DEVICE.every((name) => optionalBool(evidence.device[name])) ||
       !exactKeys(evidence.catalog, CATALOG) || !CATALOG.every((name) => shortCount(evidence.catalog[name])) ||
       !(exactKeys(evidence.optional, OPTIONAL) || exactKeys(evidence.optional, OPTIONAL_WITH_CAPTION_READ)) ||
@@ -74,7 +78,9 @@ const CATALOG_SESSION = ["version", "basis", "projectRef", "sourceSha", "observe
 const CATALOG_RECEIPT = [...CATALOG_SESSION, "listings"];
 
 function auditSessionCatalog(evidence, intake) {
-  if (!exactKeys(intake, CATALOG_RECEIPT) || CATALOG_SESSION.some((name) => intake[name] !== evidence[name])) {
+  if (!exactKeys(intake, CATALOG_RECEIPT) || CATALOG_SESSION.some((name) => name === "observedAt"
+    ? observedMicros(intake[name]) !== observedMicros(evidence[name])
+    : intake[name] !== evidence[name])) {
     throw Error("Catalog inventory must describe the same local observation session.");
   }
   const audited = auditObservationEntries(intake);
@@ -110,8 +116,8 @@ export function assessCommunityPilot(evidence, { now = Date.now(), catalogObserv
   const catalog = catalogObservations === undefined ? evidence.catalog : auditSessionCatalog(evidence, catalogObservations);
   const pinnedMode = evidence.sourceSha === PINNED;
   const liveBasis = evidence.basis === "operator-staging";
-  const age = now - Date.parse(evidence.observedAt);
-  const fresh = Number.isFinite(age) && age >= 0 && age <= FRESH_MS;
+  const age = Number.isSafeInteger(now) ? BigInt(now) * 1000n - observedMicros(evidence.observedAt) : null;
+  const fresh = age !== null && age >= 0n && age <= BigInt(FRESH_MS) * 1000n;
   const device = evidence.device;
   const schema = evidence.schema;
   const note = [];
@@ -143,6 +149,11 @@ export function assessCommunityPilot(evidence, { now = Date.now(), catalogObserv
     : returningViewerObserved && linkChecks.length === 0 ? "operator-observed" : "not-yet-proven";
 
   const eligiblePhoneEvidence = liveBasis && fresh && pinnedMode;
+  const catalogRechecks = [];
+  if (eligiblePhoneEvidence && catalogObservations !== undefined) {
+    if (device.photoOpened === true && catalog.visibleApprovedPhotos === 0) catalogRechecks.push("photo-open");
+    if (device.externalDestinationOpened === true && catalog.exactOutboundDestinations === 0) catalogRechecks.push("optional-link");
+  }
   const genuinePhoneSetup = eligiblePhoneEvidence && PHONE_PREFLIGHT.every((key) => device[key] === true);
   const phoneChecks = PHONE_PREFLIGHT.map((check) => ({ check,
     status: !eligiblePhoneEvidence || device[check] === null ? "unverified"
@@ -168,6 +179,7 @@ export function assessCommunityPilot(evidence, { now = Date.now(), catalogObserv
     basis: evidence.basis,
     observedAt: evidence.observedAt,
     fresh,
+    ...(catalogRechecks.length ? { catalogRechecks } : {}),
     ...(catalogObservations === undefined ? {} : {
       catalogEvidence: { basis: "scope-matched-local-observations", ...catalog },
     }),
@@ -240,6 +252,7 @@ export function formatDeviceBrief(report) {
           : "Operator reported fewer than five approved photos."
       : "The required five approved photos have not been verified.";
   const diagnostic = stagingObservation ? report.catalogEvidence?.unconfirmedImages : undefined;
+  const rechecks = stagingObservation ? report.catalogRechecks ?? [] : [];
   const next = !stagingObservation
     ? ["Use fresh, authorized Staging observations from the pinned preview. Until then use the offline walkthrough."]
     : device.blockers.map(({ check }) => CHECK_LABEL[check]).filter(Boolean).slice(0, 3);
@@ -275,6 +288,10 @@ export function formatDeviceBrief(report) {
     `External link (optional): ${link === "operator-observed"
       ? "The expected page opened; no attribution or sale was verified."
       : link === "not-present" ? "No eligible destination was observed." : "Not yet verified."}`,
+    ...(rechecks.includes("photo-open")
+      ? ["Recheck the photo: the phone report says it opened, but the audit confirmed no viewable photo."] : []),
+    ...(rechecks.includes("optional-link")
+      ? ["Recheck the optional link: the phone report says it opened, but the same-session audit found no verified destination."] : []),
     ...(next.length ? ["", "Next checks:", ...next.map((step) => "- " + step)] : []),
     "",
     "This brief interprets supplied observations. The checker itself did not sign in, scan a QR, or contact Staging.",

@@ -181,3 +181,14 @@ these separately from usable photos and suggests retrying missing images
 before treating the count as a shortage. Repeated attempts at the same
 operator-identified photo count once; an earlier failure for a photo
 that subsequently opened is not reported as a current blocker.
+
+
+The audit joins observations only if project, revision, observation
+basis, version and exact UTC instant agree. Equivalent UTC fractions
+are accepted as the same instant; different fractions are not. The
+freshness window preserves microseconds, including when an observation
+is fractionally in the future. A matching fresh audit showing zero
+eligible photos or zero verified optional destinations while the
+phone worksheet says one was opened adds a private recheck prompt.
+This does not turn the absence of a link into a photo-discovery
+blocker, prove that a photo was never visible, or authorize rollout.
