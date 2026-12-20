@@ -6207,7 +6207,9 @@ test(pendingAuthProbe
       await row(otherFixtureTitle).waitFor();
       await retry.waitFor({ state: "hidden" });
       const back = page.getByRole("button", { name: "Back from Recently Viewed", exact: true });
-      assert.equal(await back.evaluate((control) => control === document.activeElement), true);
+      // A recovered result has a usable search field. Back remains the fallback
+      // for an empty result and the focus return after explicitly clearing.
+      await page.getByPlaceholder("Search recently viewed photos", { exact: true }).and(page.locator(":focus")).waitFor();
       assert.equal(await page.evaluate((key) => localStorage.getItem(key), localHistoryKey), storedHistory);
       assert.equal(await row(fixtureTitle).count(), 0);
       const clearHistory = page.getByRole("button", { name: "Clear history", exact: true });
