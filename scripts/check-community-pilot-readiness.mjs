@@ -12,9 +12,14 @@ const CANDIDATE = "a3d4b4ed8eeef6d53ccf82b759e8858d0aac4fbb";
 const STAGE = new URL(stagingUrl).hostname.split(".")[0];
 const VERSION = 1;
 const FRESH_MS = 6 * 60 * 60 * 1000;
-const DEVICE = ["trustedNetwork", "matchingExpoGo", "realQr", "signedInStagingViewer", "photoOpened", "explicitSave", "savePersistedAfterRestart", "externalDestinationOpened"];
+const PHOTO_LOOP = ["trustedNetwork", "matchingExpoGo", "realQr", "signedInStagingViewer", "photoOpened", "explicitSave", "savePersistedAfterRestart"];
+const DEVICE = [...PHOTO_LOOP, "externalDestinationOpened"];
 const CATALOG = ["visibleApprovedPhotos", "exactOutboundDestinations"];
 const SCHEMA = ["ledgerRls", "ledgerPrivateTable", "ledgerSignedInIntake", "optionalTasteSchema", "photoCaptionSchema"];
+const WORKSHOP = ["separateCreatorAndViewer", "creatorPostedWithoutProductLink", "viewerFoundThatExactPhoto",
+  "viewerSavedAndReopenedThatPhoto"];
+const WORKSHOP_OUTCOMES = ["unassisted", "coached", "blocked", null];
+const EVIDENCE_FIELDS = ["version", "basis", "projectRef", "sourceSha", "observedAt", "device", "catalog", "schema", "optional"];
 const OPTIONAL = ["ledgerAuthRolesVerified", "tasteSkipAuthRolesVerified", "captionPermissionsVerified", "approvedGuestShareHostVerified"];
 const boolean = (value) => typeof value === "boolean";
 const optionalBool = (value) => value === null || boolean(value);
@@ -26,7 +31,7 @@ function exactKeys(value, keys) {
 }
 
 function validate(evidence) {
-  if (!exactKeys(evidence, ["version", "basis", "projectRef", "sourceSha", "observedAt", "device", "catalog", "schema", "optional"]) ||
+  if (!(exactKeys(evidence, EVIDENCE_FIELDS) || exactKeys(evidence, [...EVIDENCE_FIELDS, "workshopLoop"])) ||
       evidence.version !== VERSION || !["operator-staging", "synthetic-fixture"].includes(evidence.basis) ||
       evidence.projectRef !== STAGE || ![PINNED, CANDIDATE].includes(evidence.sourceSha) ||
       typeof evidence.observedAt !== "string" ||
@@ -35,6 +40,8 @@ function validate(evidence) {
       !exactKeys(evidence.device, DEVICE) || !DEVICE.every((name) => optionalBool(evidence.device[name])) ||
       !exactKeys(evidence.catalog, CATALOG) || !CATALOG.every((name) => shortCount(evidence.catalog[name])) ||
       !exactKeys(evidence.optional, OPTIONAL) || !OPTIONAL.every((name) => optionalBool(evidence.optional[name])) ||
+      (Object.hasOwn(evidence, "workshopLoop") && (!exactKeys(evidence.workshopLoop, WORKSHOP) ||
+        !WORKSHOP.every((name) => WORKSHOP_OUTCOMES.includes(evidence.workshopLoop[name])))) ||
       !(evidence.schema === null || (exactKeys(evidence.schema, ["version", ...SCHEMA]) && evidence.schema.version === VERSION &&
         SCHEMA.every((name) => boolean(evidence.schema[name]))))) {
     throw Error("Invalid readiness evidence. Use only the documented fields and the pinned Staging project/revisions.");
@@ -60,15 +67,31 @@ export function assessCommunityPilot(evidence, { now = Date.now() } = {}) {
   if (!fresh) note.push("Evidence is older than six hours or has a future timestamp; check again.");
   if (!pinnedMode) note.push("Later candidate evidence does not replace the pinned 11 AM demo.");
   const blocks = fresh ? [] : [{ check: "freshObservation", state: "unverified" }];
-  for (const name of DEVICE) {
+  for (const name of PHOTO_LOOP) {
     if (device[name] !== true) blocks.push({ check: name, state: device[name] === false ? "not-ready" : "unverified" });
   }
   if (catalog.visibleApprovedPhotos === null || catalog.visibleApprovedPhotos < 1) {
     blocks.push({ check: "atLeastOneApprovedPhoto", state: catalog.visibleApprovedPhotos === null ? "unverified" : "not-ready" });
   }
+  const linkChecks = [];
   if (catalog.exactOutboundDestinations === null || catalog.exactOutboundDestinations < 1) {
-    blocks.push({ check: "atLeastOneExactExternalDestination", state: catalog.exactOutboundDestinations === null ? "unverified" : "not-ready" });
+    linkChecks.push({ check: "atLeastOneExactExternalDestination", state: catalog.exactOutboundDestinations === null ? "unverified" : "not-ready" });
   }
+  if (device.externalDestinationOpened !== true) {
+    linkChecks.push({ check: "externalDestinationOpened", state: device.externalDestinationOpened === false ? "not-ready" : "unverified" });
+  }
+  const returningViewerObserved = liveBasis && pinnedMode && blocks.length === 0;
+  const linkStatus = !liveBasis || !pinnedMode || !fresh ? "not-yet-proven"
+    : catalog.exactOutboundDestinations === 0 && device.externalDestinationOpened !== true ? "not-present"
+    : returningViewerObserved && linkChecks.length === 0 ? "operator-observed" : "not-yet-proven";
+
+  const workshopChecks = WORKSHOP.map((check) => ({ check, outcome: evidence.workshopLoop?.[check] ?? null }));
+  const outcomes = workshopChecks.map((row) => row.outcome);
+  const workshopStatus = !liveBasis || !pinnedMode || !fresh ? "not-yet-proven"
+    : outcomes.includes("blocked") ? "blocked"
+    : outcomes.includes("coached") ? "coached"
+    : returningViewerObserved && outcomes.every((outcome) => outcome === "unassisted")
+      ? "operator-observed-unassisted" : "not-yet-proven";
 
   return {
     mode: pinnedMode ? "pinned-demo" : "optional-community-candidate",
@@ -76,7 +99,11 @@ export function assessCommunityPilot(evidence, { now = Date.now() } = {}) {
     observedAt: evidence.observedAt,
     fresh,
     device: {
-      returningBuyerWalkthrough: liveBasis && pinnedMode && blocks.length === 0 ? "operator-observed" : "not-yet-proven",
+      returningViewerWalkthrough: returningViewerObserved ? "operator-observed" : "not-yet-proven",
+      // Retain the legacy end-to-end field for reports that expect the external handoff.
+      returningBuyerWalkthrough: linkStatus === "operator-observed" ? "operator-observed" : "not-yet-proven",
+      optionalExternalDestination: { status: linkStatus, checks: linkChecks },
+      workshopLoop: { status: workshopStatus, checks: workshopChecks },
       newAccountFivePhotoGate: !liveBasis || !fresh || !pinnedMode || catalog.visibleApprovedPhotos === null
         ? "unverified" : catalog.visibleApprovedPhotos >= 5 ? "catalog-observed" : "not-ready",
       blockers: blocks,

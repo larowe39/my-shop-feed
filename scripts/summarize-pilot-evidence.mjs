@@ -14,7 +14,6 @@ export function summarizePilotEvidence(files) {
   const intervals = [];
   const seen = new Map();
   const unfinished = new Set();
-  const endedStarts = new Set();
   for (const file of files) {
     let open = null;
     let lastEnd = -Infinity;
@@ -37,17 +36,16 @@ export function summarizePilotEvidence(files) {
             typeof row.status !== "string" || !Object.hasOwn(statuses, row.status) || !Number.isSafeInteger(row.durationMs) || row.durationMs < 0) {
           throw new Error("Unexpected receipt finish.");
         }
-        const key = JSON.stringify([row.suite, open.at, at]);
+        const key = JSON.stringify([row.suite, open.at]);
         const before = seen.get(key);
-        if (before && (before.status !== row.status || before.durationMs !== row.durationMs)) {
+        if (before && (before.end !== at || before.status !== row.status || before.durationMs !== row.durationMs)) {
           throw new Error("Conflicting duplicate receipt.");
         }
         if (!before) {
-          seen.set(key, { status: row.status, durationMs: row.durationMs });
+          seen.set(key, { end: at, status: row.status, durationMs: row.durationMs });
           statuses[row.status]++;
           intervals.push([open.at, at]);
         }
-        endedStarts.add(JSON.stringify([open.suite, open.at]));
         lastEnd = at;
         open = null;
       } else {
@@ -66,7 +64,7 @@ export function summarizePilotEvidence(files) {
     } else window[1] = Math.max(window[1], interval[1]);
   }
   if (window) coveredMs += window[1] - window[0];
-  const unfinishedStarts = [...unfinished].filter((key) => !endedStarts.has(key)).length;
+  const unfinishedStarts = [...unfinished].filter((key) => !seen.has(key)).length;
   return { scope: "finished local browser suites only", statuses, unfinishedStarts, coveredMs };
 }
 

@@ -33,6 +33,14 @@ test("out-of-order, contradictory or wrongly attributed receipts are refused", (
     rows(start("first", 0), finish("first", 4, 4000)),
     rows(start("first", 0), finish("first", 4, 4000, "failed")),
   ]));
+  assert.throws(() => summarizePilotEvidence([
+    rows(start("first", 0), finish("first", 4, 4000)),
+    rows(start("first", 0), finish("first", 6, 6000)),
+  ]), /Conflicting duplicate receipt/);
+  assert.deepEqual(summarizePilotEvidence([
+    rows(start("first", 0), finish("first", 4, 4000, "failed")),
+    rows(start("first", 6), finish("first", 9, 3000)),
+  ]).statuses, { passed: 1, failed: 1, interrupted: 0 }, "a genuine rerun has a different start");
 });
 
 test("malformed input never prints source text or partial totals", () => {

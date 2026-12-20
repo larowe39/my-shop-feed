@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { auditPack } from "./check-pilot-catalog.mjs";
 import { once } from "node:events";
-import { readFile, mkdtemp, rm } from "node:fs/promises";
+import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
@@ -498,9 +498,17 @@ test(discoveryRankingSmoke
     const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
     const build = spawnSync(process.execPath, [generator, "--out", fixtureDir], { encoding: "utf8" });
     assert.equal(build.status, 0, build.stderr);
+    const fixtureManifest = join(fixtureDir, "listings.json");
+    const manifest = JSON.parse(await readFile(fixtureManifest, "utf8"));
+    if (coldStartPilot) {
+      for (const photo of manifest.listings) {
+        delete photo.brand;
+        delete photo.storeUrl;
+      }
+      await writeFile(fixtureManifest, JSON.stringify(manifest));
+    }
     const report = await auditPack(fixtureDir);
-    assert.deepEqual(report.ready, { returning: true, onboarding: true }, JSON.stringify(report.rows));
-    const manifest = JSON.parse(await readFile(join(fixtureDir, "listings.json"), "utf8"));
+    assert.deepEqual(report.ready, { returning: true, onboarding: true, external: !coldStartPilot }, JSON.stringify(report.rows));
     for (const { image } of manifest.listings) {
       commercePhotos.set(`/fixture-commerce/${image}`, await readFile(join(fixtureDir, image)));
     }

@@ -7,18 +7,27 @@ import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
 import { LEDGER_KINDS, LEDGER_MAX_LENGTH, LEDGER_SURFACES, ledgerSectionLabel } from "../lib/feedbackLedger.ts";
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
-function epoch(value, label) {
-  const ts = typeof value === "string" && TIMESTAMP.test(value) ? Date.parse(value) : NaN;
+const TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.(\d{1,6}))?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
+function epochMicros(value, label) {
+  const parts = typeof value === "string" ? TIMESTAMP.exec(value) : null;
+  const ts = parts ? Date.parse(value) : NaN;
   if (!Number.isFinite(ts)) throw new Error(`${label} must be an ISO timestamp with a timezone.`);
-  return ts;
+  const [, yearText, monthText, dayText, fraction = ""] = parts;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const maxDay = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (!maxDay || day < 1 || day > maxDay) throw new Error(`${label} must name a real calendar date.`);
+  // Date.parse preserves the time-zone offset but silently truncates sub-millisecond precision.
+  return BigInt(ts) * 1000n + BigInt(fraction.padEnd(6, "0").slice(3));
 }
 
 export function summarizeLedger(rows, { from, until, expected, includeText = false } = {}) {
   if (!Array.isArray(rows)) throw new Error("Expected a JSON array of private Ledger entries.");
-  const start = from === undefined ? -Infinity : epoch(from, "Window start");
-  const end = until === undefined ? Infinity : epoch(until, "Window end");
-  if (end <= start) throw new Error("Window end must be after the start.");
+  const start = from === undefined ? null : epochMicros(from, "Window start");
+  const end = until === undefined ? null : epochMicros(until, "Window end");
+  if (start !== null && end !== null && end <= start) throw new Error("Window end must be after the start.");
   if (expected !== undefined && (!Number.isSafeInteger(expected) || expected < 0)) {
     throw new Error("Expected count must be a non-negative integer.");
   }
@@ -27,6 +36,7 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
   const grouped = new Map();
   const topics = new Map();
   const sectionTopics = new Map();
+  const unmatchedSections = new Map();
   let unclassified = 0;
   let total = 0;
   for (const row of rows) {
@@ -34,7 +44,7 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
       typeof row.body !== "string" || !row.body.trim() || row.body.length > LEDGER_MAX_LENGTH) {
       throw new Error("Invalid Ledger record; no partial summary produced.");
     }
-    const created = epoch(row.created_at, "Entry timestamp");
+    const created = epochMicros(row.created_at, "Entry timestamp");
     if (row.id !== undefined) {
       if (typeof row.id !== "string" || !UUID.test(row.id)) throw new Error("Unexpected Ledger entry ID.");
       const id = row.id.toLowerCase();
@@ -44,11 +54,17 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
       throw new Error("Verified exports require an ID on every row to detect overlapping pages.");
     }
 
-    if (created < start || created >= end) continue;
+    if ((start !== null && created < start) || (end !== null && created >= end)) continue;
     total++;
     byKind[row.kind]++;
     const mentions = ledgerTopicMentions(row.body);
-    if (!mentions.length) unclassified++;
+    if (!mentions.length) {
+      unclassified++;
+      const key = row.surface + ":" + row.kind;
+      const bucket = unmatchedSections.get(key) ?? { surface: row.surface, kind: row.kind, count: 0 };
+      bucket.count++;
+      unmatchedSections.set(key, bucket);
+    }
     for (const topic of mentions) {
       if (!topics.has(topic)) topics.set(topic, { topic, count: 0, blocked: 0, disliked: 0, suggestion: 0 });
       const bucket = topics.get(topic);
@@ -74,16 +90,18 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
   const priorities = { blocked: 0, disliked: 1, suggestion: 2 };
   const groups = [...grouped.values()].map(({ surface, kind, count, entries }) => ({
     surface, kind, count, ...(includeText ? {
-      entries: entries.sort((a, b) => b.created - a.created).map(({ at, text }) => ({ at, text })),
+      entries: entries.sort((a, b) => a.created === b.created ? 0 : a.created > b.created ? -1 : 1).map(({ at, text }) => ({ at, text })),
     } : {}),
   }));
-  groups.sort((a, b) => priorities[a.kind] - priorities[b.kind] || b.count - a.count || a.surface.localeCompare(b.surface));
+  const sectionOrder = (a, b) => priorities[a.kind] - priorities[b.kind] || b.count - a.count || a.surface.localeCompare(b.surface);
+  groups.sort(sectionOrder);
+  const unclassifiedBySection = [...unmatchedSections.values()].sort(sectionOrder);
   const topicMentions = [...topics.values()].sort((a, b) =>
     b.blocked - a.blocked || b.count - a.count || a.topic.localeCompare(b.topic));
   const sectionTopicMentions = [...sectionTopics.values()].sort((a, b) =>
     b.blocked - a.blocked || b.disliked - a.disliked || b.count - a.count ||
     a.surface.localeCompare(b.surface) || a.topic.localeCompare(b.topic));
-  return { total, unclassified, topicMentions, sectionTopicMentions, rowsOutsideWindow: rows.length - total, window: { from: from ?? null, until: until ?? null },
+  return { total, unclassified, unclassifiedBySection, topicMentions, sectionTopicMentions, rowsOutsideWindow: rows.length - total, window: { from: from ?? null, until: until ?? null },
     exportCountVerified: expected !== undefined, byKind, groups };
 }
 
@@ -91,17 +109,16 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
 export function compareLedgerWindows(rows, { from, until, expected, expectedPrevious, includeText = false } = {}) {
   if (includeText) throw new Error("An aggregate comparison cannot include original feedback.");
   if (from === undefined || until === undefined) throw new Error("Comparison requires both window boundaries.");
-  const hasSubMillisecond = (value) => typeof value === "string" && /\.\d{3}\d*[1-9](?:Z|[+-])/.test(value);
-  if (hasSubMillisecond(from) || hasSubMillisecond(until)) {
-    throw new Error("Comparison boundaries must align to exact milliseconds.");
-  }
   if (!Number.isSafeInteger(expected) || expected < 0 || !Number.isSafeInteger(expectedPrevious) || expectedPrevious < 0) {
     throw new Error("Comparison requires two independently verified counts.");
   }
-  const start = epoch(from, "Window start");
-  const end = epoch(until, "Window end");
+  const start = epochMicros(from, "Window start");
+  const end = epochMicros(until, "Window end");
+  if (start % 1000n !== 0n || end % 1000n !== 0n) {
+    throw new Error("Comparison boundaries must align to exact milliseconds.");
+  }
   if (end <= start) throw new Error("Window end must be after the start.");
-  const previousStart = new Date(start - (end - start)).toISOString();
+  const previousStart = new Date(Number((start - (end - start)) / 1000n)).toISOString();
   const current = summarizeLedger(rows, { from, until, expected });
   const prior = summarizeLedger(rows, { from: previousStart, until: from, expected: expectedPrevious });
   const deltaRows = (currentRows, priorRows, keyOf, labelOf) => {
@@ -120,6 +137,10 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
     ({ surface, kind }) => ({ surface, kind }));
   bySection.sort((a, b) => priority[a.kind] - priority[b.kind] || b.current - a.current ||
     b.change - a.change || a.surface.localeCompare(b.surface));
+  const unclassifiedBySection = deltaRows(current.unclassifiedBySection, prior.unclassifiedBySection,
+    (row) => row.surface + ":" + row.kind, ({ surface, kind }) => ({ surface, kind }));
+  unclassifiedBySection.sort((a, b) => priority[a.kind] - priority[b.kind] || b.current - a.current ||
+    a.surface.localeCompare(b.surface));
   const topics = deltaRows(current.topicMentions, prior.topicMentions, (row) => row.topic, ({ topic }) => ({ topic }));
   topics.sort((a, b) => b.current - a.current || b.change - a.change || a.topic.localeCompare(b.topic));
   const totals = (a, b) => ({ current: a, previous: b, change: a - b });
@@ -137,6 +158,7 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
     exportCountsVerified: true,
     receipts: totals(current.total, prior.total),
     unclassified: totals(current.unclassified, prior.unclassified),
+    unclassifiedBySection,
     byKind: Object.fromEntries(LEDGER_KINDS.map((kind) => [kind, totals(current.byKind[kind], prior.byKind[kind])])),
     bySection,
     topicMentions: topics,
@@ -158,6 +180,7 @@ function markdownLedgerBrief(report) {
   const sectionLines = [];
   const topicLines = [];
   const triageLines = [];
+  const manualReviewLines = [];
   const formatWindow = ({ from, until }) => `${from ?? "All earlier receipts"} → ${until ?? "latest receipt"}`;
   const movement = (row) => `${row.current} now, ${row.previous} prior (${row.change > 0 ? "+" : ""}${row.change})`;
   if (compared) {
@@ -166,6 +189,9 @@ function markdownLedgerBrief(report) {
     }
     for (const row of report.topicMentions) {
       topicLines.push(`- ${TOPIC_LABELS[row.topic]}: ${movement(row)}`);
+    }
+    for (const row of report.unclassifiedBySection.filter((row) => row.current && row.kind !== "suggestion")) {
+      manualReviewLines.push(`- ${KIND_LABELS[row.kind]} · ${ledgerSectionLabel(row.surface)}: ${movement(row)}.`);
     }
     for (const row of report.currentSectionTopics.filter((row) => row.blockers.current || row.dislikes.current).slice(0, 5)) {
       triageLines.push(`- ${ledgerSectionLabel(row.surface)} / ${TOPIC_LABELS[row.topic]}: blockers ${movement(row.blockers)}; dislikes ${movement(row.dislikes)}.`);
@@ -176,6 +202,9 @@ function markdownLedgerBrief(report) {
     }
     for (const row of report.topicMentions) {
       topicLines.push(`- ${TOPIC_LABELS[row.topic]}: ${row.count} mention${row.count === 1 ? "" : "s"}`);
+    }
+    for (const row of report.unclassifiedBySection.filter((row) => row.kind !== "suggestion")) {
+      manualReviewLines.push(`- ${KIND_LABELS[row.kind]} · ${ledgerSectionLabel(row.surface)}: ${row.count}.`);
     }
     for (const row of report.sectionTopicMentions.filter((row) => row.blocked || row.disliked).slice(0, 5)) {
       triageLines.push(`- ${ledgerSectionLabel(row.surface)} / ${TOPIC_LABELS[row.topic]}: blockers ${row.blocked}, dislikes ${row.disliked}.`);
@@ -197,6 +226,12 @@ function markdownLedgerBrief(report) {
     ...(triageLines.length ? triageLines : ["No topic-matched blockers or dislikes in the current receipts."]),
     "",
     "These are topic mentions, not confirmed causes; the section is where feedback was opened.",
+    "",
+    "## Blockers and dislikes to read privately",
+    "",
+    "These current receipts didn’t match a fixed topic. This counts feedback, not how many distinct problems exist.",
+    "",
+    ...(manualReviewLines.length ? manualReviewLines : ["None in the current window."]),
     "",
     "## Topics to review",
     "",

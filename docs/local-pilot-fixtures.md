@@ -34,9 +34,12 @@ node scripts/check-pilot-catalog.mjs --pack "$HOME\penchant-pilot-fixtures"
 ```
 
 The check validates the actual local photo bytes (dimensions, decoding, and
-duplicates) and the expected example links without following them. A single
-usable photo and link can support the returning-viewer Save / reopen / Open
-Link pass. First-account setup needs five distinct eligible photos. A pack
+duplicates) and any example links without following them. A single usable
+photo supports the returning-viewer Save and reopen walkthrough even
+without a brand or link. First-account setup needs five distinct eligible
+photos. Use `--require external` only for the separate optional link
+walkthrough; a missing or invalid optional link does not disqualify a
+usable photo. A pack
 that passes is ready for **local review only**, not proof of an available
 Staging catalog or working live destination.
 
@@ -61,7 +64,8 @@ never IDs, credentials, photos or destination URLs. Keep this file local.
 `node scripts/check-pilot-catalog.mjs --observations ./pilot-observations.json`
 summarizes the operator's observations. Use `--require returning` to treat
 one suitable fixture as sufficient for the returning-viewer path, or
-`--require onboarding` for five eligible photos. Use `--json` for structured
+`--require onboarding` for five eligible photos. The default checks both
+photo gates, not the optional link. Use `--json` for structured
 output (labels are not echoed). A URL written in the input is not evidence
 that its destination opened. A covered or hidden post is not a usable photo
 fixture. Exit code 1 means the selected gate is short; 2 means malformed

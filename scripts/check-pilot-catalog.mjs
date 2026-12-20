@@ -58,13 +58,16 @@ export function fixturePngIsReady(data) {
 
 function summarize(mode, rows) {
   const eligible = rows.filter((r) => r.eligible);
-  const shoppable = rows.filter((r) => r.eligible && r.shopReady);
+  const withExternalLink = eligible.filter((row) => row.shopReady).length;
   return {
     mode,
     scope: mode === "pack" ? "Local candidate fixtures; not Staging evidence." : "Operator observations; no live checks by this tool.",
-    counts: { provided: rows.length, eligible: eligible.length, returningBuyer: shoppable.length },
-    ready: { returning: shoppable.length >= 1, onboarding: eligible.length >= ONBOARDING_MIN_PRODUCT_SELECTIONS },
-    needs: { returning: Math.max(0, 1 - shoppable.length), onboarding: Math.max(0, ONBOARDING_MIN_PRODUCT_SELECTIONS - eligible.length) },
+    counts: { provided: rows.length, eligible: eligible.length, returningBuyer: withExternalLink,
+      returningViewer: eligible.length, optionalExternal: withExternalLink },
+    ready: { returning: eligible.length >= 1, onboarding: eligible.length >= ONBOARDING_MIN_PRODUCT_SELECTIONS,
+      external: withExternalLink >= 1 },
+    needs: { returning: Math.max(0, 1 - eligible.length), onboarding: Math.max(0, ONBOARDING_MIN_PRODUCT_SELECTIONS - eligible.length),
+      external: Math.max(0, 1 - withExternalLink) },
     rows,
   };
 }
@@ -77,7 +80,7 @@ export async function auditPack(directory) {
   const report = [];
   for (const [index, r] of rows.entries()) {
     const issues = [];
-    if (!key(r?.title) || !key(r?.brand) || !key(r?.category)) issues.push("missing-listing-details");
+    if (!key(r?.title) || !key(r?.category)) issues.push("missing-listing-details");
     if ((titleTotals.get(key(r?.title)) ?? 0) > 1) issues.push("duplicate-title");
     if (typeof r?.image !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}\.png$/.test(r.image)) issues.push("invalid-image-filename");
     else {
@@ -90,14 +93,16 @@ export async function auditPack(directory) {
     const url = typeof r?.storeUrl === "string" ? resolveStoreLink(r.storeUrl) : null;
     const isExample = url && url.origin === "https://example.com" && url.pathname === "/" &&
       /^[a-z0-9-]+$/.test(url.searchParams.get("penchant-pilot") ?? "") && url.searchParams.size === 1 && !url.hash;
-    report.push({ row: index + 1, eligible: false, shopReady: !!isExample, issues });
+    const hasLink = r?.storeUrl !== undefined && r?.storeUrl !== null &&
+      (typeof r.storeUrl !== "string" || !!r.storeUrl.trim());
+    report.push({ row: index + 1, eligible: false, shopReady: !!isExample,
+      externalIssue: hasLink && !isExample ? "invalid-optional-example-target" : null, issues });
   }
   for (const { index, picture } of pictures) {
     if (pictures.some((item) => item.index !== index && item.picture.equals(picture))) report[index].issues.push("duplicate-image");
   }
   for (const row of report) {
     row.eligible = row.issues.length === 0;
-    if (!row.shopReady) row.issues.push("missing-safe-example-store-target");
   }
   return summarize("pack", report);
 }
@@ -115,23 +120,23 @@ export async function auditObservations(path) {
     if (r?.photoOpened !== true) issues.push("photo-not-confirmed");
     const eligible = issues.length === 0;
     const shopReady = r?.storeOpenedAsExpected === true;
-    if (!shopReady) issues.push("store-not-confirmed");
+    const externalIssue = r?.storeOpenedAsExpected === false ? "optional-destination-not-confirmed" : null;
     // Do not emit operator labels, URLs, IDs, account info, or private data.
-    return { row: index + 1, eligible, shopReady, issues };
+    return { row: index + 1, eligible, shopReady, externalIssue, issues };
   });
   return summarize("observations", evidence);
 }
 
 export async function runCatalogAudit(args, print = console.log, error = console.error) {
   const [kind, path, ...rest] = args;
-  const usage = "Usage: node scripts/check-pilot-catalog.mjs (--pack DIRECTORY | --observations FILE) [--require returning|onboarding|both] [--json]";
+  const usage = "Usage: node scripts/check-pilot-catalog.mjs (--pack DIRECTORY | --observations FILE) [--require returning|onboarding|external|both] [--json]";
   if (!path || path.startsWith("-") || !["--pack", "--observations"].includes(kind)) {
     error(usage); return 2;
   }
   let requirement = "both", json = false, requirementSet = false;
   for (let i = 0; i < rest.length; i++) {
     if (rest[i] === "--json" && !json) json = true;
-    else if (rest[i] === "--require" && !requirementSet && ["returning", "onboarding", "both"].includes(rest[i + 1])) {
+    else if (rest[i] === "--require" && !requirementSet && ["returning", "onboarding", "external", "both"].includes(rest[i + 1])) {
       requirement = rest[++i]; requirementSet = true;
     } else { error(usage); return 2; }
   }
@@ -141,11 +146,15 @@ export async function runCatalogAudit(args, print = console.log, error = console
     else {
       print(report.scope);
       const c = report.counts;
-      print(`Returning viewer: ${c.returningBuyer} usable (need 1), ${report.ready.returning ? "ready" : "needs a fixture"}.`);
+      print(`Returning viewer: ${c.returningViewer} usable (need 1), ${report.ready.returning ? "ready" : "needs a fixture"}.`);
+      print(`Optional external-link check: ${c.optionalExternal} usable (need 1 only if testing links).`);
       print(`First-account onboarding: ${c.eligible}/${ONBOARDING_MIN_PRODUCT_SELECTIONS} eligible, ${report.ready.onboarding ? "ready" : `needs ${report.needs.onboarding} more`}.`);
-      for (const row of report.rows) if (row.issues.length) print(`Row ${row.row}: ${row.issues.join(", ")}.`);
+      for (const row of report.rows) {
+        if (row.issues.length) print(`Row ${row.row}: ${row.issues.join(", ")}.`);
+        if (row.externalIssue) print(`Row ${row.row}, optional link only: ${row.externalIssue}.`);
+      }
     }
-    const pass = requirement !== "onboarding" && requirement !== "returning"
+    const pass = requirement === "both"
       ? report.ready.returning && report.ready.onboarding : report.ready[requirement];
     return pass ? 0 : 1;
   } catch {

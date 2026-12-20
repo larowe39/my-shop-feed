@@ -24,7 +24,9 @@ const evidence = (basis = "operator-staging", sourceSha = pinned) => ({
 test("the returning buyer and new account gates stay separate on the pinned preview", () => {
   const data = evidence();
   const report = assessCommunityPilot(data, { now });
+  assert.equal(report.device.returningViewerWalkthrough, "operator-observed");
   assert.equal(report.device.returningBuyerWalkthrough, "operator-observed");
+  assert.equal(report.device.optionalExternalDestination.status, "operator-observed");
   assert.equal(report.device.newAccountFivePhotoGate, "not-ready");
   data.catalog.visibleApprovedPhotos = 5;
   data.device.realQr = null;
@@ -37,13 +39,17 @@ test("the returning buyer and new account gates stay separate on the pinned prev
 test("a fixture or stale report cannot claim a physical pass or release readiness", () => {
   const synthetic = assessCommunityPilot(evidence("synthetic-fixture"), { now });
   assert.equal(synthetic.device.returningBuyerWalkthrough, "not-yet-proven");
+  assert.equal(synthetic.device.returningViewerWalkthrough, "not-yet-proven");
+  assert.equal(synthetic.device.optionalExternalDestination.status, "not-yet-proven");
   const stale = assessCommunityPilot(evidence(), { now: now + 7 * 3600_000 });
   assert.equal(stale.device.returningBuyerWalkthrough, "not-yet-proven");
+  assert.equal(stale.device.returningViewerWalkthrough, "not-yet-proven");
   assert.ok(stale.device.blockers.some((item) => item.check === "freshObservation"));
   const future = assessCommunityPilot(evidence(), { now: now - 3600_000 });
   assert.equal(future.fresh, false);
   const later = assessCommunityPilot(evidence("operator-staging", candidate), { now });
   assert.equal(later.device.returningBuyerWalkthrough, "not-yet-proven");
+  assert.equal(later.device.returningViewerWalkthrough, "not-yet-proven");
   assert.equal(later.optionalCandidate.ledger, "operator-evidence-present");
   assert.equal(later.optionalCandidate.launchApproved, false);
 });
@@ -76,4 +82,47 @@ test("invalid shape, project, revision and counts fail without echoing source ma
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("opening and keeping a photo does not depend on a merchant link", () => {
+  const data = evidence();
+  data.catalog.exactOutboundDestinations = 0;
+  data.device.externalDestinationOpened = null;
+  let report = assessCommunityPilot(data, { now });
+  assert.equal(report.device.returningViewerWalkthrough, "operator-observed");
+  assert.equal(report.device.returningBuyerWalkthrough, "not-yet-proven");
+  assert.equal(report.device.optionalExternalDestination.status, "not-present");
+  assert.deepEqual(report.device.blockers, []);
+  data.catalog.exactOutboundDestinations = null;
+  report = assessCommunityPilot(data, { now });
+  assert.equal(report.device.returningViewerWalkthrough, "operator-observed");
+  assert.equal(report.device.optionalExternalDestination.status, "not-yet-proven");
+  data.catalog.exactOutboundDestinations = 1;
+  data.device.externalDestinationOpened = false;
+  report = assessCommunityPilot(data, { now });
+  assert.equal(report.device.returningViewerWalkthrough, "operator-observed");
+  assert.equal(report.device.optionalExternalDestination.status, "not-yet-proven");
+  assert.deepEqual(report.device.optionalExternalDestination.checks, [{ check: "externalDestinationOpened", state: "not-ready" }]);
+});
+
+test("one returning viewer pass is not proof of an unassisted creator-to-viewer workshop loop", () => {
+  const data = evidence();
+  data.catalog.exactOutboundDestinations = 0;
+  data.device.externalDestinationOpened = null;
+  assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "not-yet-proven");
+  data.workshopLoop = { separateCreatorAndViewer: "unassisted", creatorPostedWithoutProductLink: "unassisted",
+    viewerFoundThatExactPhoto: "coached", viewerSavedAndReopenedThatPhoto: null };
+  assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "coached");
+  data.workshopLoop.viewerSavedAndReopenedThatPhoto = "blocked";
+  assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "blocked");
+  data.workshopLoop.viewerSavedAndReopenedThatPhoto = "unassisted";
+  data.workshopLoop.viewerFoundThatExactPhoto = "unassisted";
+  assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "operator-observed-unassisted");
+  assert.equal(assessCommunityPilot({ ...data, basis: "synthetic-fixture" }, { now }).device.workshopLoop.status, "not-yet-proven");
+  assert.equal(assessCommunityPilot({ ...data, sourceSha: candidate }, { now }).device.workshopLoop.status, "not-yet-proven");
+  assert.equal(assessCommunityPilot(data, { now: now + 7 * 3600_000 }).device.workshopLoop.status, "not-yet-proven");
+  data.device.realQr = null;
+  assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "not-yet-proven");
+  data.workshopLoop.realName = "do not retain";
+  assert.throws(() => assessCommunityPilot(data, { now }), /Invalid readiness evidence/);
 });
