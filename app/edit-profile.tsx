@@ -121,6 +121,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
   const [loadStatus, setLoadStatus] = useState<"loading" | "error" | "ready">("loading");
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [slowSave, setSlowSave] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "bad-avatar" | "bad-photo" | "upload-error" | "error" | "saved" | null>(null);
   const saveLock = useRef(false);
   const nameInput = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -162,6 +163,12 @@ function OwnedProfileEditor({ user }: { user: User }) {
       controller.abort();
     };
   }, [userId, fallbackName, loadAttempt]);
+
+  useEffect(() => {
+    if (!saving) return;
+    const timer = setTimeout(() => setSlowSave(true), 6_000);
+    return () => clearTimeout(timer);
+  }, [saving]);
 
   const hasDraft = loadStatus === "ready" && (
     displayName.trim() !== initialProfile.name.trim() ||
@@ -287,6 +294,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
     }
 
     saveLock.current = true;
+    setSlowSave(false);
     setSaving(true);
     setSaveFeedback(null);
     let awaitingAvatar = Boolean(avatarDraft);
@@ -478,6 +486,13 @@ function OwnedProfileEditor({ user }: { user: User }) {
             </Text>
           </View>
 
+          {saving && (
+            <Text accessibilityRole="status" accessibilityLiveRegion="polite" style={styles.muted}>
+              {uploadingImage
+                ? slowSave ? "Still uploading your profile photo. Your changes aren’t confirmed yet." : "Uploading your profile photo…"
+                : slowSave ? "Still waiting for save confirmation. No need to tap again." : "Saving your profile changes…"}
+            </Text>
+          )}
           {saveFeedback && (
             <Text
               accessibilityRole={saveFeedback === "saved" ? undefined : "alert"}

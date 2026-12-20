@@ -227,6 +227,8 @@ const profileReadDeadline = process.env.PENCHANT_SMOKE_PROFILE_READ_DEADLINE ===
 const editProfileReadDeadline = process.env.PENCHANT_SMOKE_EDIT_PROFILE_READ_DEADLINE === "1";
 const editProfilePrivateLedger = editProfileReadDeadline && process.env.PENCHANT_SMOKE_EDIT_PROFILE_PRIVATE_LEDGER === "1";
 const editProfileAccountBoundary = process.env.PENCHANT_SMOKE_EDIT_PROFILE_ACCOUNT_BOUNDARY === "1";
+const editProfilePendingSave = process.env.PENCHANT_SMOKE_EDIT_PROFILE_PENDING_SAVE;
+const editProfilePendingRejection = editProfilePendingSave === "reject";
 const profileRetrySmoke = process.env.PENCHANT_SMOKE_PROFILE_RETRY === "1";
 const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
@@ -652,6 +654,10 @@ test(stagingLedgerNarrowSetup
   ? "a held Profile-details read offers retry without clearing Saved or letting an old name overwrite it"
   : editProfilePrivateLedger
   ? "an editor can privately report a stalled profile read without opening a draft or writing a profile"
+  : editProfilePendingSave
+  ? editProfilePendingRejection
+    ? "a slow profile rejection preserves the draft and permits one deliberate retry"
+    : "a delayed successful profile save confirms the original request without retrying"
   : editProfileAccountBoundary
   ? "a different account in a shared browser cannot receive a late previous editor name or draft"
   : editProfileReadDeadline
@@ -8055,6 +8061,73 @@ test(stagingLedgerNarrowSetup
       } finally {
         release();
         await page.unroute(profileRead, hold);
+      }
+      return;
+    }
+    if (editProfilePendingSave) {
+      await page.setViewportSize({ width: 320, height: 530 });
+      await signInFromProfile();
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      await button("Edit Profile").press("Enter");
+      await page.waitForURL(origin + "/edit-profile");
+      const form = page.getByRole("textbox", { name: "Bio", exact: true });
+      const save = button("Save Changes");
+      const draft = "A private synthetic edit while the save reply is delayed.";
+      const saving = page.getByRole("status").filter({ hasText: "Saving your profile changes…" });
+      const waiting = page.getByRole("status").filter({ hasText: "Still waiting for save confirmation. No need to tap again." });
+      const failed = page.getByRole("alert").filter({ hasText: "Couldn’t save your profile. Your edits are still here. Try again." });
+      const confirmed = visibleText("Profile saved.");
+      const heldWrite = (url) => url.origin === origin && url.pathname === "/rest/v1/user_profiles" &&
+        url.searchParams.get("on_conflict") === "user_id";
+      let writes = 0;
+      let release, observed;
+      const pending = new Promise((resolve) => { release = resolve; });
+      const sawWrite = new Promise((resolve) => { observed = resolve; });
+      const handler = async (route) => {
+        if (route.request().method() !== "POST") return route.fallback();
+        assert.equal(route.request().postDataJSON().bio, draft);
+        writes++;
+        if (writes === 1) {
+          observed();
+          await pending;
+          if (editProfilePendingRejection) {
+            return route.fulfill({ status: 503, json: { message: "Synthetic rejection" } });
+          }
+        }
+        return route.fulfill({ status: 204 });
+      };
+      await page.route(heldWrite, handler);
+      try {
+        await form.fill(draft);
+        await save.press("Enter");
+        await sawWrite;
+        await saving.waitFor();
+        await waiting.waitFor({ timeout: 9_000 });
+        assert.equal(await form.inputValue(), draft);
+        assert.equal(await save.isDisabled(), true);
+        assert.equal(await button("Back").isDisabled(), true);
+        assert.equal(await button("Cancel").isDisabled(), true);
+        assert.equal(writes, 1);
+        assert.equal(await confirmed.count(), 0);
+        release();
+        if (editProfilePendingRejection) {
+          await failed.waitFor();
+          assert.equal(await waiting.count(), 0);
+          assert.equal(await form.inputValue(), draft);
+          assert.equal(await save.isEnabled(), true);
+          assert.equal(writes, 1);
+          await save.press("Enter");
+        }
+        await confirmed.waitFor();
+        assert.equal(await failed.count(), 0);
+        assert.equal(await waiting.count(), 0);
+        assert.equal(await form.inputValue(), draft);
+        assert.equal(writes, editProfilePendingRejection ? 2 : 1);
+        assert.equal(state.avatarAttempts + state.saveWrites + state.profileWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await page.unroute(heldWrite, handler);
       }
       return;
     }

@@ -706,3 +706,11 @@ empty draft, upload a photo, or save changes. A late reply from an
 abandoned editor cannot reopen it or initialize the next draft.
 Both this editor and the main Profile details use the same bounded
 read; leaving either cancels the pending timeout without a false error.
+
+During a deliberate profile save, a visible, polite status explains
+whether the photo is uploading or the app is waiting for the profile
+write. A slow response does not claim the save finished, unlock a
+second submit, or repeat the request. An explicit failure keeps the
+draft and returns the Save control. Verify a rejection and one
+deliberate retry separately from a successful delayed confirmation.
+Use only synthetic profiles for this check.
