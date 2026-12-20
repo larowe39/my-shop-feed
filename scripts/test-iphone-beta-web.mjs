@@ -1018,7 +1018,7 @@ test(discoveryRankingSmoke
       await send.click();
       await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
       assert.equal(await feedback.inputValue(), "Couldn’t find the photos I saved.");
-      await send.click();
+      await page.getByRole("button", { name: "Retry sending privately", exact: true }).click();
       await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
       assert.equal(minted.length, 1, "retry must not start a new request");
       assert.deepEqual(requests, Array.from({ length: 2 }, () => ({
@@ -1185,7 +1185,7 @@ test(discoveryRankingSmoke
           await send.click();
           await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
           assert.equal(await feedback.inputValue(), feedbackText);
-          await send.click();
+          await page.getByRole("button", { name: "Retry sending privately", exact: true }).click();
           await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
           await page.getByRole("button", { name: "Close", exact: true }).click();
           await ledgerHeading.waitFor({ state: "hidden" });
@@ -1644,7 +1644,7 @@ test(discoveryRankingSmoke
           await send.press("Enter");
           await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
           assert.equal(await feedback.inputValue(), comment);
-          await send.press("Enter");
+          await page.getByRole("button", { name: "Retry sending privately", exact: true }).press("Enter");
           await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
           await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
           await heading.waitFor({ state: "hidden" });
