@@ -9,8 +9,11 @@ pinned phone demo.
 
 - Use `dot/photo-discovery-pilot` at
   `c357c12a83f8b5cfe74bf35ebf41577035de3847` for the prepared Expo Go route.
-- A returning account walkthrough needs one visible, approved test photo,
-  a working signed-in Staging viewer and one exact external destination.
+- A returning viewer walkthrough needs one visible, approved test photo, a
+  signed-in Staging viewer, and a Save that survives reopening. A product
+  link is optional. If a photo has one and the viewer chooses to open it,
+  record the exact destination separately; missing links do not block the
+  photo walkthrough.
 - New-account setup on that exact version needs five visible approved photos.
   A five-photo observation is not a real phone sign-in or onboarding pass.
 - Keep no-QR fallback ready. Expo's `--check` checks local configuration, not
@@ -36,7 +39,10 @@ fill in the observed timestamp and relevant fields, and keep unknowns
 `null`. Run `node scripts/check-community-pilot-readiness.mjs observations.json`.
 Use the later exact SHA only for later candidate observations. The script does
 not infer exposure or approval from reported flags. Observations older than six
-hours or in the future do not qualify as current evidence.
+hours or in the future do not qualify as current evidence. Read
+`returningViewerWalkthrough` for the core photo flow and
+`optionalExternalDestination` for the separate handoff. The legacy
+`returningBuyerWalkthrough` field indicates the older combined check only.
 
 ```json
 {
@@ -68,6 +74,26 @@ hours or in the future do not qualify as current evidence.
   }
 }
 ```
+
+For the separate workshop observation on the same pinned phone revision, add
+this optional field to the local worksheet:
+
+```json
+{
+  "workshopLoop": {
+    "separateCreatorAndViewer": null,
+    "creatorPostedWithoutProductLink": null,
+    "viewerFoundThatExactPhoto": null,
+    "viewerSavedAndReopenedThatPhoto": null
+  }
+}
+```
+
+Record `"unassisted"`, `"coached"`, `"blocked"`, or `null` (not tested) for
+each step. Use different disposable test accounts. A seeded photo in Saved
+does not prove the viewer found the new creator’s post. A coached
+demonstration can still be useful, but does not count as an unassisted pass.
+A successful report describes the observed session, not launch approval.
 
 Do not add credentials, domains, retailer URLs, visitor IDs or raw feedback to
 the worksheet. Keep files private. An off-site opening is not proof of retailer
