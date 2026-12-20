@@ -276,3 +276,18 @@ directly. A listing becomes "Verified" purely because its
 `catalog_product_id` is non-null; that link is made exclusively by the
 upload matcher or the backfill script, both of which reuse the exact same
 `lib/catalogMatching.ts` scoring used here.
+
+### Keep independently confirmed retail codes
+
+Leaving `upc` or `gtin` out (or setting it to null) does not erase an
+existing product or variant barcode. The importer validates any explicit
+digits before connecting, adds a code only to a still-empty field, and
+reports conflicting fields for separate review. It does not silently replace
+a populated field or let an unrelated title change rewrite it. The database
+update also checks the field is still null, so a code added after the plan
+was prepared is preserved. This does not decide the licensing or provenance
+of any proposed code; only add identifiers you have actually verified.
+
+Run `node scripts/import-catalog-data.js --barcode-preflight` to check
+the files without contacting Supabase or loading credentials. This check
+takes no other flags and is not an import or a Staging verification.

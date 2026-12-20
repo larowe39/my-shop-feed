@@ -26,10 +26,9 @@
 
 const path = require("path");
 const { createClient } = require("@supabase/supabase-js");
-require("dotenv").config();
-require("dotenv").config({ path: ".env.local", override: true });
 
 const { loadAndValidateCatalogData } = require("./lib/catalogDataLoader");
+const { readCatalogBarcodeFields, planCatalogBarcodeAdditions, applyEmptyBarcodeAdditions } = require("./lib/catalogImportBarcodes");
 
 const CATALOG_DATA_DIR = path.join(__dirname, "..", "catalog-data");
 // Bounded batch size for inserts so a future catalog with hundreds of
@@ -126,11 +125,14 @@ function printSummary(name, counts) {
   console.log(`  Insert: ${counts.insert}`);
   if (counts.update !== undefined) console.log(`  Update: ${counts.update}`);
   console.log(`  Unchanged: ${counts.unchanged}`);
+  if (counts.barcodeConflicts) console.log(`  Existing barcode fields kept for review: ${counts.barcodeConflicts}`);
   if (counts.conflict !== undefined) console.log(`  Conflict: ${counts.conflict}`);
 }
 
 async function main() {
   const apply = process.argv.includes("--apply");
+  const barcodePreflight = process.argv.includes("--barcode-preflight");
+  if (barcodePreflight && process.argv.length !== 3) throw new Error("Use --barcode-preflight on its own.");
   const dryRun = !apply; // default-safe: no flag => dry run, same as --dry-run
 
   const { normalizeCatalogText } = await loadCatalogMatching();
@@ -151,9 +153,28 @@ async function main() {
     process.exit(1);
   }
 
+  const { catalogTradeItemForms } = await import("../lib/catalogTradeItemCode.ts");
+  const barcodeFields = new Map();
+  for (const product of loaded.products) {
+    for (const row of [product, ...(product.variants ?? [])]) {
+      try {
+        barcodeFields.set(row, readCatalogBarcodeFields(row, catalogTradeItemForms));
+      } catch (error) {
+        throw new Error(`${error.message} Review the record ${product.slug}${row === product ? "" : "/" + row.slug}.`);
+      }
+    }
+  }
+  if (barcodePreflight) {
+    const filled = [...barcodeFields.values()].reduce((sum, fields) => sum + Object.keys(fields).length, 0);
+    console.log(`Local barcode fields validated: ${filled} across ${loaded.products.length} products and their variants. No database connection or writes.`);
+    return;
+  }
+
   console.log(`Loaded ${loaded.fileCount} valid catalog-data file(s).`);
   console.log(`Mode: ${dryRun ? "DRY RUN (no writes)" : "APPLY (writing to database)"}\n`);
 
+  require("dotenv").config();
+  require("dotenv").config({ path: ".env.local", override: true });
   const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl) {
@@ -289,8 +310,7 @@ async function main() {
       model_number: p.modelNumber ?? null,
       release_year: p.releaseYear ?? null,
       description: p.description ?? null,
-      upc: p.upc ?? null,
-      gtin: p.gtin ?? null,
+      ...barcodeFields.get(p),
       mpn: p.mpn ?? null,
       status: p.status ?? "active",
       attributes: p.source ? { ...(p.attributes ?? {}), source: p.source } : p.attributes ?? {},
@@ -318,8 +338,7 @@ async function main() {
           slug: v.slug,
           name: v.name,
           sku: v.sku ?? null,
-          upc: v.upc ?? null,
-          gtin: v.gtin ?? null,
+          ...barcodeFields.get(v),
           color: v.color ?? null,
           size: v.size ?? null,
           attributes: v.attributes ?? {},
@@ -478,9 +497,10 @@ async function main() {
   }
 
   // Products
-  const productCounts = { insert: 0, update: 0, unchanged: 0 };
+  const productCounts = { insert: 0, update: 0, unchanged: 0, barcodeConflicts: 0 };
   const productToInsert = [];
   const productToUpdate = [];
+  const productBarcodeAdds = [];
   let productIdBySlug = new Map(existingProducts.map((p) => [p.slug, p.id]));
   for (const desired of desiredProducts) {
     const existing = existingProductByKey.get(desired.key);
@@ -493,8 +513,14 @@ async function main() {
       productToInsert.push({ key: desired.key, row });
       continue;
     }
-    if (fieldsDiffer(existing, row, ["name", "model_number", "release_year", "description", "upc", "gtin", "mpn", "status", "attributes"])) {
-      productCounts.update += 1;
+    const codes = planCatalogBarcodeAdditions(existing, row, catalogTradeItemForms);
+    productCounts.barcodeConflicts += codes.conflicts.length;
+    const metadataChanged = fieldsDiffer(existing, row, ["name", "model_number", "release_year", "description", "mpn", "status", "attributes"]);
+    const addsBarcode = Boolean(Object.keys(codes.row).length);
+    if (addsBarcode) productBarcodeAdds.push({ id: existing.id, fields: codes.row });
+    if (metadataChanged || addsBarcode) productCounts.update += 1;
+    else productCounts.unchanged += 1;
+    if (metadataChanged) {
       productToUpdate.push({
         id: existing.id,
         row: {
@@ -502,15 +528,11 @@ async function main() {
           model_number: row.model_number,
           release_year: row.release_year,
           description: row.description,
-          upc: row.upc,
-          gtin: row.gtin,
           mpn: row.mpn,
           status: row.status,
           attributes: row.attributes,
         },
       });
-    } else {
-      productCounts.unchanged += 1;
     }
   }
   printSummary("Products", productCounts);
@@ -522,12 +544,15 @@ async function main() {
       for (const row of data ?? []) productIdBySlug.set(row.slug, row.id);
     }
     await updateOneByOne(supabase, "catalog_products", productToUpdate);
+    const codes = await applyEmptyBarcodeAdditions(supabase, "catalog_products", productBarcodeAdds);
+    if (codes.changedSincePlan) console.log(`  Product barcode fields changed before import and kept: ${codes.changedSincePlan}`);
   }
 
   // Variants
-  const variantCounts = { insert: 0, update: 0, unchanged: 0 };
+  const variantCounts = { insert: 0, update: 0, unchanged: 0, barcodeConflicts: 0 };
   const variantToInsert = [];
   const variantToUpdate = [];
+  const variantBarcodeAdds = [];
   let variantIdByKey = new Map(existingVariants.map((v) => [`${productIdToSlug.get(v.product_id)}::${v.slug}`, v.id]));
   for (const desired of desiredVariants) {
     const existing = existingVariantByKey.get(desired.key);
@@ -538,14 +563,18 @@ async function main() {
       variantToInsert.push({ key: desired.key, row });
       continue;
     }
-    if (fieldsDiffer(existing, row, ["name", "sku", "upc", "gtin", "color", "size", "attributes"])) {
-      variantCounts.update += 1;
+    const codes = planCatalogBarcodeAdditions(existing, row, catalogTradeItemForms);
+    variantCounts.barcodeConflicts += codes.conflicts.length;
+    const metadataChanged = fieldsDiffer(existing, row, ["name", "sku", "color", "size", "attributes"]);
+    const addsBarcode = Boolean(Object.keys(codes.row).length);
+    if (addsBarcode) variantBarcodeAdds.push({ id: existing.id, fields: codes.row });
+    if (metadataChanged || addsBarcode) variantCounts.update += 1;
+    else variantCounts.unchanged += 1;
+    if (metadataChanged) {
       variantToUpdate.push({
         id: existing.id,
-        row: { name: row.name, sku: row.sku, upc: row.upc, gtin: row.gtin, color: row.color, size: row.size, attributes: row.attributes },
+        row: { name: row.name, sku: row.sku, color: row.color, size: row.size, attributes: row.attributes },
       });
-    } else {
-      variantCounts.unchanged += 1;
     }
   }
   printSummary("Variants", variantCounts);
@@ -557,6 +586,8 @@ async function main() {
       (data ?? []).forEach((row, i) => variantIdByKey.set(batch[i].key, row.id));
     }
     await updateOneByOne(supabase, "catalog_product_variants", variantToUpdate);
+    const codes = await applyEmptyBarcodeAdditions(supabase, "catalog_product_variants", variantBarcodeAdds);
+    if (codes.changedSincePlan) console.log(`  Variant barcode fields changed before import and kept: ${codes.changedSincePlan}`);
   }
 
   // Aliases: never reassign an alias already claimed by a DIFFERENT entity.
