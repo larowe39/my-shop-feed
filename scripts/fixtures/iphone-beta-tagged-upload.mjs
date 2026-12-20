@@ -37,6 +37,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
+  const photoOnly = mode === "unlisted-photo-only-viewer";
+  const viewerDiscovery = codeDiscovery || photoOnly;
   const photoScanBoundary = mode === "photo-scan-boundary";
   const labelRetry = mode === "photo-barcode-label-retry" || recoveredViewer;
   const photoLabel = mode === "photo-barcode-label" || labelRetry;
@@ -53,7 +55,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const manualCategory = mode === "manual-category";
   const reportRejectedPhoto = mode === "discovery-retry-ledger";
   const storageRejectsFirst = mode === "discovery-retry" || reportRejectedPhoto || labelRetry;
-  const discovery = mode === "discovery" || (storageRejectsFirst && !labelRetry) || codeDiscovery;
+  const discovery = mode === "discovery" || (storageRejectsFirst && !labelRetry) || viewerDiscovery;
   const taggedPostId = discovery ? taggedPhotoDiscoveryFixtureId : productId;
   const approvedPhoto = origin + "/fixture-tagged-catalog-photo.png";
   const fallback = mode === "fallback" || starter;
@@ -84,8 +86,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let uploadedReplacement;
   let publishedPhotoReads = 0;
   let captionEdits = 0;
+  let optionalCatalogReads = 0;
   let uploads = 0;
   await page.route(at("/rest/v1/catalog_brands"), (route) => {
+    optionalCatalogReads++;
     const { searchParams } = new URL(route.request().url());
     const slugQuery = searchParams.get("slug") ?? "";
     if (slugQuery.startsWith("like.")) {
@@ -137,6 +141,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     ] });
   });
   await page.route(at("/rest/v1/catalog_products"), async (route) => {
+    optionalCatalogReads++;
     const query = new URL(route.request().url()).searchParams;
     const id = query.get("brand_id");
     if (photoBrand && !id && (query.has("gtin") || query.has("upc"))) {
@@ -294,7 +299,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const caption = page.getByRole("textbox", { name: "Caption", exact: true });
   const brand = page.getByRole("textbox", { name: "Brand", exact: true });
-  const postText = discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
+  const postText = photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
   if (mode === "caption-backup") {
     const save = button("Save caption on this phone");
     const restore = button("Restore saved caption");
@@ -347,9 +352,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     return Boolean(first && next && (first.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING));
   });
   assert.equal(sameOrder, true);
-  const expectedBrand = accentBrand ? accented.name
+  const expectedBrand = photoOnly ? "" : accentBrand ? accented.name
     : starter || slowCatalog ? starterBrand : fallback || changeBrand ? "An Unlisted Fixture Brand" : audio.name;
-  if (mode === "keyboard") {
+  if (photoOnly) {
+    await caption.fill(postText);
+    assert.equal(await brand.inputValue(), "");
+    assert.equal(optionalCatalogReads, 0);
+  } else if (mode === "keyboard") {
     const product = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
     const brandChoice = button("Brand suggestion: " + audio.name);
     await brand.fill(audio.name);
@@ -849,7 +858,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     await button("Publish to Feed").press("Enter");
   }
-  await page.getByText(fallback || changeBrand || slowCatalog ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
+  await page.getByText(fallback || changeBrand || slowCatalog || photoOnly ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
   assert.equal(uploads, storageRejectsFirst ? 2 : 1);
   assert.equal(postBodies.length, 1);
   if (storageRejectsFirst) {
@@ -859,12 +868,16 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(postBodies[0].title, postText);
   assert.equal(postBodies[0].brand, expectedBrand);
   assert.equal(postBodies[0].price, null);
-  assert.equal(postBodies[0].category, manualCategory ? "home" : starter || slowCatalog ? "shoes" : fallback || changeBrand ? "uncategorized" : "electronics");
-  assert.equal(postBodies[0].catalog_product_id, fallback || changeBrand || slowCatalog
+  assert.equal(postBodies[0].category, manualCategory ? "home" : starter || slowCatalog ? "shoes" : fallback || changeBrand || photoOnly ? "uncategorized" : "electronics");
+  assert.equal(postBodies[0].catalog_product_id, fallback || changeBrand || slowCatalog || photoOnly
     ? null : manualCategory ? unclassifiedProduct.id : barcodeLookup ? variantCodeProduct.id : photoBrand ? codeProduct.id
     : accentBrand ? accentedProduct.id : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
   assert.equal(await brand.inputValue(), "", "a confirmed publish resets the catalog draft");
+  if (photoOnly) {
+    assert.equal(postBodies[0].url, null);
+    assert.equal(optionalCatalogReads, 0, "a photo-only contribution never needs a catalog lookup");
+  }
   if (linkedRecovery) {
     assert.equal(postBodies[0].url, intendedSource);
     const view = origin + "/" + taggedPostId;
@@ -885,7 +898,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await page.goto(origin + "/profile");
     await button("Sign Out").press("Enter");
     await button("Sign In").waitFor();
-    if (codeDiscovery) {
+    if (viewerDiscovery) {
       await button("Sign In").press("Enter");
       await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
@@ -894,12 +907,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     await page.goto(origin + "/search");
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
-    await search.fill(codeDiscovery ? codeProduct.name : audioProduct.name);
+    await search.fill(photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name);
     await button("Filter results to photos").press("Enter");
     await button("Open " + viewerCaption).press("Enter");
     await page.waitForURL(origin + "/" + taggedPostId);
     await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
-    if (codeDiscovery) {
+    if (viewerDiscovery) {
       const book = button("Save product");
       const remove = button("Remove saved product");
       const incoming = (response) => new URL(response.url()).pathname === "/rest/v1/product_saves" &&
