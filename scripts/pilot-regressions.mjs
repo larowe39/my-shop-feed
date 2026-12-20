@@ -10,6 +10,7 @@ const suites = Object.freeze({
   buyerKeyboardSignIn: { PENCHANT_SMOKE_SIGN_IN_REQUIRED: "1" },
   buyerPasswordVisibility: { PENCHANT_SMOKE_PASSWORD_VISIBILITY: "1" },
   buyerShortSignIn: { PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT: "1" },
+  buyerSignupConfirmation: { PENCHANT_SMOKE_SIGNUP_CONFIRMATION: "1" },
   onboardingResume: { PENCHANT_SMOKE_ONBOARDING_RESUME: "1" },
   stagingSetupDiagnostic: { PENCHANT_SMOKE_STAGING_SETUP_DIAGNOSTIC: "1" },
   setupRetry: { PENCHANT_SMOKE_ONBOARDING_STATE_RETRY: "1" },
@@ -85,7 +86,7 @@ const groups = Object.freeze({
   media: ["coveredPhoto", "photoRetry", "mockPrivatePhoto"],
   discovery: ["emptyFeed", "catalogRace", "feedImpressions"],
   buyerPilotReadiness: [
-    "buyerShortSignIn", "buyerKeyboardSignIn", "buyerPasswordVisibility", "listingSignInOnboarding",
+    "buyerShortSignIn", "buyerKeyboardSignIn", "buyerPasswordVisibility", "buyerSignupConfirmation", "listingSignInOnboarding",
     "feedRecovery", "searchMetadata", "searchBrowseReturn", "savedActions", "core",
   ],
   buyerBrowse: [

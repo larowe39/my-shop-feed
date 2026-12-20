@@ -110,6 +110,7 @@ const mockStagingHost = stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke |
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
+const signupConfirmationSmoke = process.env.PENCHANT_SMOKE_SIGNUP_CONFIRMATION === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
 const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
@@ -241,6 +242,8 @@ test(discoveryRankingSmoke
   ? "a rejected sign-out shows explicit retry feedback while the account stays signed in"
   : authShortViewportSmoke
   ? "short sign-in view can scroll from its heading to both form actions"
+  : signupConfirmationSmoke
+  ? "email confirmation guidance survives mode change and returns to the intended listing"
   : signInRequiredSmoke
   ? "keyboard sign-in advances, validates and holds its mode during submission"
   : passwordSmoke
@@ -1366,6 +1369,53 @@ test(discoveryRankingSmoke
       await reachable(button, "submit");
       await reachable(switchMode, "mode switch after validation");
       assert.equal(state.signIns, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (signupConfirmationSmoke) {
+      let signupRequests = 0;
+      await page.route((url) => url.origin === origin && url.pathname === "/auth/v1/signup", async (route) => {
+        const body = route.request().postDataJSON();
+        assert.equal(route.request().method(), "POST");
+        assert.equal(body.email, testerEmail);
+        assert.equal(body.password, testerPassword);
+        signupRequests++;
+        if (signupRequests === 1) {
+          await route.fulfill({ status: 503, json: { error_code: "unexpected_failure", msg: "Synthetic signup interruption" } });
+        } else {
+          await route.fulfill({ status: 200, json: {
+            id: sellerId, email: testerEmail, aud: "authenticated",
+            app_metadata: { provider: "email" }, user_metadata: {}, identities: [],
+          } });
+        }
+      });
+      await page.goto(origin + "/sign-in?listing=" + productId);
+      await visibleText("Need an account? Sign up").click();
+      const email = page.getByPlaceholder("Email", { exact: true });
+      const password = page.getByPlaceholder("Password", { exact: true });
+      const signup = page.getByRole("button", { name: "Sign up", exact: true });
+      const notice = page.getByRole("status").filter({ hasText: "Check your email" });
+      await email.fill(testerEmail);
+      await password.fill(testerPassword);
+      await signup.click();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t create your account." }).waitFor();
+      assert.equal(await email.inputValue(), testerEmail);
+      assert.equal(await notice.count(), 0);
+      await signup.click();
+      await notice.waitFor({ timeout: 5000 });
+      await page.getByRole("button", { name: "Sign in", exact: true }).waitFor();
+      assert.equal(await email.inputValue(), testerEmail);
+      assert.equal(await password.inputValue(), "");
+      assert.equal(new URL(page.url()).searchParams.get("listing"), productId);
+      assert.equal(signupRequests, 2);
+      assert.equal(state.signIns, 0, "a confirmation-required signup is not authenticated");
+      await password.fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.equal(state.signIns, 1);
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }
