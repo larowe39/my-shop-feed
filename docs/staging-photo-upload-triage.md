@@ -59,3 +59,26 @@ pressing **Publish to Feed** again. If the problem instead says the post
 save is unconfirmed, check the existing post rather than replacing the
 photo from that state. The local `studioRepickAfterFailure` rehearsal
 uses a simulated 400 and a synthetic replacement, not a phone or Staging.
+
+### Separate a local read, Storage response, and post write
+
+Use the short fields from the sanitized publish diagnostic, not the
+whole terminal log or a screenshot. For the generic Storage 400:
+
+```powershell
+node .\scripts\plan-iphone-publish-check.mjs --stage photo --phase storage --status 400
+```
+
+For a missing or gateway reply while saving the post itself, use
+`--stage insert` (and the status if shown). Check for the existing post
+before another submission. A failed review or refresh belongs to a
+different step and is not a reason to upload again. The local planner
+reads no files, credentials or services. It suggests what to inspect;
+it never verifies an upload, a write, or the Stage account's permissions.
+
+The combined `studioUploadHandoffGate` covers keeping the existing draft
+while a chooser is open, choosing a different photo after a simulated 400,
+and verifying that a late Storage acknowledgement does not publish it.
+On the local web rehearsal, a successful replacement moves keyboard focus
+to the photo preview's **Change photo** control, not to Publish. The user
+still chooses when to send the replacement.

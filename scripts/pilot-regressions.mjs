@@ -422,6 +422,9 @@ const groups = Object.freeze({
     "inviteGuestEmptyDiscovery", "feedbackLedger", "emptyFeed",
   ],
   commercePilot: ["commerceJourney", "sellerFirstListing", "savedActions", "storeDestination", "outboundIntent", "discoveryPresentation"],
+  studioUploadHandoffGate: [
+    "studioRepickAfterFailure", "pickerNavigationBoundary", "studioPhotoStorageDeadline",
+  ],
   studioEndToEndRecoveryGate: [
     "studioLocalPhotoReadDeadline", "studioPhotoStorageDeadline", "studioPublishReceiptDeadline",
     "studioPublishEditViewerReceipts", "postEditWriteDeadline", "postEditWriteGateway", "postEditLostReceiptNotApplied",

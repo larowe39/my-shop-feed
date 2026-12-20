@@ -256,6 +256,7 @@ function SignedInUpload() {
   const keepDraftButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const photoLibraryButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const changePhotoButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const errorRepickButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const keepCurrentPickerButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const pickerExitFocus = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
@@ -293,7 +294,7 @@ function SignedInUpload() {
     }
   };
 
-  const pickListingPhoto = async (source: "library" | "camera") => {
+  const pickListingPhoto = async (source: "library" | "camera", recoveryFocusFrom?: HTMLElement) => {
     if (!ownerId || !uploadFocused.current || submitLock.current || pendingPickerAttempt.current !== null || nativePickerOpen.current) return;
     const version = ++pickerAttempt.current;
     pendingPickerAttempt.current = version;
@@ -337,6 +338,7 @@ function SignedInUpload() {
       setPhoto(selection);
       setSubmitSuccess(null);
       if (photoFailed) {
+        if (recoveryFocusFrom) pickerExitFocus.current = recoveryFocusFrom;
         setPhotoFailed(false);
         setPhotoFailureHint(null);
         setSubmitError(null);
@@ -1310,10 +1312,15 @@ function SignedInUpload() {
               <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
               {photoFailureHint ? <Text accessibilityLiveRegion="polite" style={styles.captionHint}>{photoFailureHint}</Text> : null}
               {photoFailed && ownerId && !needsPublishReview && !submitting ? (
-                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                <TouchableOpacity ref={errorRepickButton} accessibilityRole="button" style={styles.reviewButton}
                   accessibilityHint="Opens your photo library. Keeps your caption and does not publish."
                   disabled={pickerPending} accessibilityState={{ disabled: pickerPending }}
-                  onPress={() => void pickListingPhoto("library")}>
+                  onPress={() => {
+                    const control: unknown = errorRepickButton.current;
+                    const from = Platform.OS === "web" && control instanceof HTMLElement &&
+                      document.activeElement === control ? control : undefined;
+                    void pickListingPhoto("library", from);
+                  }}>
                   <Text style={styles.reviewLink}>Choose a different photo</Text>
                 </TouchableOpacity>
               ) : null}

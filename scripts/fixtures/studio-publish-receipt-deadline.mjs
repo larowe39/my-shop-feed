@@ -315,8 +315,21 @@ export async function exerciseStudioPhotoReplacementAfterFailure(page, origin) {
   await alternative.scrollIntoViewIfNeeded();
   const bounds = await alternative.boundingBox();
   assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44);
+  const [abandonedChooser] = await Promise.all([
+    page.waitForEvent("filechooser"), alternative.press("Enter"),
+  ]);
+  await button("Keep current draft").press("Enter");
+  await text("Kept your current photo.").waitFor();
+  await abandonedChooser.setFiles({ name: "late-choice.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
+  await alternative.waitFor();
+  assert.equal(uploads.length, 1);
+  assert.equal(posts, 0);
+  assert.equal(await draft.inputValue(), title);
+
   await choose("Choose a different photo", "replacement.jpg", "image/jpeg", replacementJpeg);
   await alternative.waitFor({ state: "hidden" });
+  await button("Change photo").and(page.locator(":focus")).waitFor();
+  assert.notEqual(await publish.evaluate((element) => element === document.activeElement), true);
   assert.equal(await draft.inputValue(), title);
   assert.equal(posts, 0);
   assert.equal(uploads.length, 1, "choosing a replacement alone never uploads");
