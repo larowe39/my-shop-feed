@@ -132,7 +132,7 @@ test("unbranded photos with no product links still satisfy both photo-first cata
   assert.equal(observation.rows[0].externalIssue, null);
 });
 
-test("the same RGB pixels re-encoded with another row filter do not fill the fifth photo slot", async t => {
+test("the same RGB pixels re-encoded with every row filter and different chunking do not fill the fifth photo slot", async t => {
   const { pack } = await lab(t);
   const { listings } = await readPack(pack);
   const original = await readFile(join(pack, listings[0].image));
@@ -145,13 +145,25 @@ test("the same RGB pixels re-encoded with another row filter do not fill the fif
     offset += length + 12;
   }
   const bytes = inflateSync(Buffer.concat(dataParts));
-  const transformed = Buffer.from(bytes);
-  for (let y = 0; y < 400; y++) {
-    const row = 961 * y;
-    assert.equal(bytes[row], 0);
-    transformed[row] = 1;
-    for (let x = 4; x <= 960; x++) transformed[row + x] = (bytes[row + x] - bytes[row + x - 3]) & 255;
-  }
+  const rowBytes = 960, stride = rowBytes + 1;
+  const refilter = (input) => {
+    const output = Buffer.from(input);
+    const channel = (y, x) => y >= 0 && x >= 0 ? input[y * stride + x + 1] : 0;
+    for (let y = 0; y < 400; y++) {
+      const row = y * stride;
+      const filter = y % 5;
+      assert.equal(input[row], 0);
+      output[row] = filter;
+      for (let x = 0; x < rowBytes; x++) {
+        const a = channel(y, x - 3), b = channel(y - 1, x), c = channel(y - 1, x - 3);
+        const estimate = a + b - c;
+        const predictor = [0, a, b, Math.floor((a + b) / 2), [a, b, c].sort((u, v) =>
+          Math.abs(u - estimate) - Math.abs(v - estimate))[0]][filter];
+        output[row + x + 1] = (channel(y, x) - predictor) & 255;
+      }
+    }
+    return output;
+  };
   const encode = (name, data) => {
     const body = Buffer.concat([Buffer.from(name), data]);
     const part = Buffer.alloc(data.length + 12);
@@ -160,8 +172,13 @@ test("the same RGB pixels re-encoded with another row filter do not fill the fif
     part.writeUInt32BE(crc32(body), 8 + data.length);
     return part;
   };
-  const clone = Buffer.concat([original.subarray(0, 33), encode("IDAT", deflateSync(transformed, { level: 1 })),
-    encode("IEND", Buffer.alloc(0))]);
+  const makeImage = (input) => {
+    const compressed = deflateSync(refilter(input), { level: 1 });
+    const split = Math.floor(compressed.length / 2);
+    return Buffer.concat([original.subarray(0, 33), encode("IDAT", compressed.subarray(0, split)),
+      encode("IDAT", compressed.subarray(split)), encode("IEND", Buffer.alloc(0))]);
+  };
+  const clone = makeImage(bytes);
   assert.equal(fixturePngIsReady(clone), true);
   assert.equal(original.equals(clone), false);
   await writeFile(join(pack, listings[4].image), clone);
@@ -169,6 +186,10 @@ test("the same RGB pixels re-encoded with another row filter do not fill the fif
   assert.equal(report.ready.returning, true);
   assert.equal(report.ready.onboarding, false);
   assert.deepEqual(report.rows.map((it) => it.issues), [["duplicate-image"], [], [], [], ["duplicate-image"]]);
+  const changed = Buffer.from(bytes);
+  changed[changed.length - 1] ^= 1;
+  await writeFile(join(pack, listings[4].image), makeImage(changed));
+  assert.equal((await auditPack(pack)).ready.onboarding, true, "the check compares exact pixels, not a similarity guess");
 });
 
 test("opening a photo and approving its synthetic origin do not establish its moderation review", async t => {

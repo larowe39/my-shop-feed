@@ -30,6 +30,12 @@ const OPTIONAL_WITH_CAPTION_READ = [...OPTIONAL, "captionReadBoundaryVerified"];
 const boolean = (value) => typeof value === "boolean";
 const optionalBool = (value) => value === null || boolean(value);
 const shortCount = (value) => value === null || (Number.isInteger(value) && value >= 0 && value <= 10000);
+const observedDate = (value) => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(value)) return false;
+  const time = Date.parse(value);
+  // Date.parse can normalize impossible calendar dates rather than rejecting them.
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 19) === value.slice(0, 19);
+};
 
 function exactKeys(value, keys) {
   return Boolean(value && typeof value === "object" && !Array.isArray(value) &&
@@ -41,9 +47,7 @@ function validate(evidence) {
   if (!exactKeys(evidence, keys) ||
       evidence.version !== VERSION || !["operator-staging", "synthetic-fixture"].includes(evidence.basis) ||
       evidence.projectRef !== STAGE || ![PINNED, CANDIDATE].includes(evidence.sourceSha) ||
-      typeof evidence.observedAt !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(evidence.observedAt) ||
-      !Number.isFinite(Date.parse(evidence.observedAt)) ||
+      !observedDate(evidence.observedAt) ||
       !exactKeys(evidence.device, DEVICE) || !DEVICE.every((name) => optionalBool(evidence.device[name])) ||
       !exactKeys(evidence.catalog, CATALOG) || !CATALOG.every((name) => shortCount(evidence.catalog[name])) ||
       !(exactKeys(evidence.optional, OPTIONAL) || exactKeys(evidence.optional, OPTIONAL_WITH_CAPTION_READ)) ||
@@ -121,19 +125,22 @@ export function assessCommunityPilot(evidence, { now = Date.now(), catalogObserv
     : catalog.exactOutboundDestinations === 0 && device.externalDestinationOpened !== true ? "not-present"
     : returningViewerObserved && linkChecks.length === 0 ? "operator-observed" : "not-yet-proven";
 
+  const eligiblePhoneEvidence = liveBasis && fresh && pinnedMode;
+  const genuinePhoneSetup = eligiblePhoneEvidence && PHONE_PREFLIGHT.every((key) => device[key] === true);
+  const phoneChecks = PHONE_PREFLIGHT.map((check) => ({ check,
+    status: !eligiblePhoneEvidence || device[check] === null ? "unverified"
+      : device[check] === true ? "operator-observed" : "not-ready" }));
   const workshopChecks = WORKSHOP.map((check) => ({ check, outcome: evidence.workshopLoop?.[check] ?? null }));
   const outcomes = workshopChecks.map((row) => row.outcome);
-  const workshopStatus = !liveBasis || !pinnedMode || !fresh ? "not-yet-proven"
+  const workshopStatus = !genuinePhoneSetup ? "not-yet-proven"
     : outcomes.includes("blocked") ? "blocked"
-    : outcomes.includes("coached") ? "coached"
-    : returningViewerObserved && outcomes.every((outcome) => outcome === "unassisted")
-      ? "operator-observed-unassisted" : "not-yet-proven";
+    : !returningViewerObserved || outcomes.includes(null) ? "not-yet-proven"
+    : outcomes.includes("coached") ? "coached" : "operator-observed-unassisted";
 
   const firstViewChecks = FIRST_VIEW.map((check) => ({ check, outcome: evidence.firstView?.[check] ?? null }));
   const newAccountFivePhotoGate = !liveBasis || !fresh || !pinnedMode || catalog.visibleApprovedPhotos === null
     ? "unverified" : catalog.visibleApprovedPhotos >= 5 ? "catalog-observed" : "not-ready";
   const firstOutcomes = firstViewChecks.map((row) => row.outcome);
-  const genuinePhoneSetup = liveBasis && fresh && pinnedMode && PHONE_PREFLIGHT.every((key) => device[key] === true);
   const firstViewStatus = !genuinePhoneSetup ? "not-yet-proven"
     : firstOutcomes.includes("blocked") ? "blocked"
     : newAccountFivePhotoGate !== "catalog-observed" || firstOutcomes.includes(null) ? "not-yet-proven"
@@ -148,6 +155,7 @@ export function assessCommunityPilot(evidence, { now = Date.now(), catalogObserv
       catalogEvidence: { basis: "scope-matched-local-observations", ...catalog },
     }),
     device: {
+      phonePreflight: { status: genuinePhoneSetup ? "operator-observed" : "not-yet-proven", checks: phoneChecks },
       returningViewerWalkthrough: returningViewerObserved ? "operator-observed" : "not-yet-proven",
       // Retain the legacy end-to-end field for reports that expect the external handoff.
       returningBuyerWalkthrough: linkStatus === "operator-observed" ? "operator-observed" : "not-yet-proven",

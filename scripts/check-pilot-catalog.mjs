@@ -127,8 +127,13 @@ export async function auditPack(directory) {
     report.push({ row: index + 1, eligible: false, shopReady: !!isExample,
       externalIssue: hasLink && !isExample ? "invalid-optional-example-target" : null, issues });
   }
-  for (const { index, picture } of pictures) {
-    if (pictures.some((item) => item.index !== index && item.picture.equals(picture))) report[index].issues.push("duplicate-image");
+  pictures.sort((a, b) => Buffer.compare(a.picture, b.picture));
+  for (let i = 0; i < pictures.length; i++) {
+    const { index, picture } = pictures[i];
+    if ((i > 0 && picture.equals(pictures[i - 1].picture)) ||
+        (i + 1 < pictures.length && picture.equals(pictures[i + 1].picture))) {
+      report[index].issues.push("duplicate-image");
+    }
   }
   for (const row of report) {
     row.eligible = row.issues.length === 0;

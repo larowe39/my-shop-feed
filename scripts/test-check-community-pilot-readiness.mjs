@@ -112,6 +112,8 @@ test("one returning viewer pass is not proof of an unassisted creator-to-viewer 
   assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "not-yet-proven");
   data.workshopLoop = { separateCreatorAndViewer: "unassisted", creatorPostedWithoutProductLink: "unassisted",
     viewerFoundThatExactPhoto: "coached", viewerSavedAndReopenedThatPhoto: null };
+  assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "not-yet-proven");
+  data.workshopLoop.viewerSavedAndReopenedThatPhoto = "unassisted";
   assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "coached");
   data.workshopLoop.viewerSavedAndReopenedThatPhoto = "blocked";
   assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "blocked");
@@ -269,4 +271,43 @@ test("the CLI can audit private catalog rows without printing them, including re
   assert.equal(wrong.status, 1);
   assert.equal(wrong.stdout, "");
   assert.doesNotMatch(wrong.stderr, /PRIVATE-FIXTURE/);
+});
+
+test("phone preflight is separate from claiming a completed assisted or unassisted workshop loop", () => {
+  const data = evidence();
+  data.workshopLoop = { separateCreatorAndViewer: "unassisted", creatorPostedWithoutProductLink: "coached",
+    viewerFoundThatExactPhoto: "unassisted", viewerSavedAndReopenedThatPhoto: "unassisted" };
+  assert.equal(assessCommunityPilot(data, { now }).device.phonePreflight.status, "operator-observed");
+  assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "coached");
+  data.device.realQr = null;
+  const noQr = assessCommunityPilot(data, { now }).device;
+  assert.equal(noQr.phonePreflight.status, "not-yet-proven");
+  assert.deepEqual(noQr.phonePreflight.checks, [
+    { check: "trustedNetwork", status: "operator-observed" },
+    { check: "matchingExpoGo", status: "operator-observed" },
+    { check: "realQr", status: "unverified" },
+  ]);
+  assert.equal(noQr.workshopLoop.status, "not-yet-proven");
+  data.workshopLoop.viewerSavedAndReopenedThatPhoto = "blocked";
+  assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "not-yet-proven");
+  data.device.realQr = true;
+  assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "blocked");
+  data.workshopLoop.viewerSavedAndReopenedThatPhoto = "unassisted";
+  data.device.savePersistedAfterRestart = null;
+  assert.equal(assessCommunityPilot(data, { now }).device.workshopLoop.status, "not-yet-proven");
+  const synthetic = assessCommunityPilot(evidence("synthetic-fixture"), { now }).device.phonePreflight;
+  assert.equal(synthetic.status, "not-yet-proven");
+  assert.ok(synthetic.checks.every((row) => row.status === "unverified"));
+  const wrongNetwork = evidence();
+  wrongNetwork.device.trustedNetwork = false;
+  assert.equal(assessCommunityPilot(wrongNetwork, { now }).device.phonePreflight.checks[0].status, "not-ready");
+});
+
+test("evidence cannot become fresh by normalizing an impossible observation time", () => {
+  for (const value of ["2026-02-29T14:30:00Z", "2026-04-31T14:30:00Z", "2026-12-20T24:00:00Z"]) {
+    assert.throws(() => assessCommunityPilot({ ...evidence(), observedAt: value }, { now }), /Invalid readiness evidence/);
+  }
+  const valid = "2028-02-29T14:30:00.123456Z";
+  assert.equal(assessCommunityPilot({ ...evidence(), observedAt: valid },
+    { now: Date.parse("2028-02-29T15:00:00Z") }).device.phonePreflight.status, "operator-observed");
 });

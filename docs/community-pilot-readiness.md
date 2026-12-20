@@ -152,3 +152,11 @@ This compares two records from one reported session. It doesn't visit the
 site, establish that the operator actually saw the photos, or turn an offline
 fixture into a device pass. A pending photo cannot fill the fifth slot, and
 opening an external link remains optional for the returning viewer.
+
+The report separates the phone preflight (same trusted network, matching
+Expo Go, and an actual QR) from finishing the full workshop walkthrough.
+A coached step on its own does not mean the walkthrough finished. Say
+**coached** only when the evidence records every step and the viewer’s
+actual Save survived reopening. Incomplete evidence remains **not yet
+proven**. Impossible calendar times, synthetic observations, and a
+different revision cannot establish a current physical preflight pass.
