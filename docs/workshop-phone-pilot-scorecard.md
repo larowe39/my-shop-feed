@@ -523,3 +523,12 @@ refresh hides the cached destination and never claims the creator removed
 it. A deliberate retry restores the last successfully fetched photo,
 source and existing Save. Only the later successful read of a removed
 source can say the link is gone. The browser verifies no outbound attempts.
+
+To keep different code revisions separate, a clean committed checkout
+can run an isolated browser suite with `--evidence /tmp/pilot.ndjson
+--evidence-for <exact Git revision>`. Place the new receipt outside the
+worktree. A changed checkout makes that result interrupted rather than
+an exact-revision pass. Use `summarize-pilot-evidence.mjs --require-revision
+<exact Git revision> <receipt files>` to refuse mixed or unbound evidence.
+Ordinary receipts still measure local timing. Neither mode verifies a
+device, installed dependencies, or the contents of a hosted project.

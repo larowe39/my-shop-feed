@@ -4,9 +4,11 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const SHA = /^[a-f0-9]{40}$/;
 const SUITE = /^[a-zA-Z][a-zA-Z0-9]{0,79}$/;
 
-export function summarizePilotEvidence(files) {
+export function summarizePilotEvidence(files, { requiredRevision } = {}) {
+  if (requiredRevision !== undefined && !SHA.test(requiredRevision)) throw new Error("Invalid required revision.");
   if (!Array.isArray(files) || !files.length || files.some((file) => typeof file !== "string")) {
     throw new Error("Expected at least one local receipt file.");
   }
@@ -17,10 +19,22 @@ export function summarizePilotEvidence(files) {
   for (const file of files) {
     let open = null;
     let lastEnd = -Infinity;
+    let sourceSha = null;
+    let sawRow = false;
     const inFile = new Set();
     for (const line of file.split(/\r?\n/)) {
       if (!line.trim()) continue;
       const row = JSON.parse(line);
+      if (row?.event === "source") {
+        if (sawRow || Object.keys(row).length !== 2 || typeof row.sourceSha !== "string" || !SHA.test(row.sourceSha)) {
+          throw new Error("Invalid source header.");
+        }
+        sourceSha = row.sourceSha;
+        sawRow = true;
+        continue;
+      }
+      sawRow = true;
+      if (requiredRevision && sourceSha !== requiredRevision) throw new Error("Receipt is not bound to the required revision.");
       const at = row && typeof row.at === "string" && UTC.test(row.at) ? Date.parse(row.at) : NaN;
       if (!row || typeof row.suite !== "string" || !SUITE.test(row.suite) || !Number.isFinite(at) || new Date(at).toISOString() !== row.at) {
         throw new Error("Malformed receipt row.");
@@ -36,7 +50,7 @@ export function summarizePilotEvidence(files) {
             typeof row.status !== "string" || !Object.hasOwn(statuses, row.status) || !Number.isSafeInteger(row.durationMs) || row.durationMs < 0) {
           throw new Error("Unexpected receipt finish.");
         }
-        const key = JSON.stringify([row.suite, open.at]);
+        const key = JSON.stringify([sourceSha, row.suite, open.at]);
         const before = seen.get(key);
         if (before && (before.end !== at || before.status !== row.status || before.durationMs !== row.durationMs)) {
           throw new Error("Conflicting duplicate receipt.");
@@ -52,7 +66,8 @@ export function summarizePilotEvidence(files) {
         throw new Error("Unknown receipt event.");
       }
     }
-    if (open) unfinished.add(JSON.stringify([open.suite, open.at]));
+    if (requiredRevision && sourceSha !== requiredRevision) throw new Error("Receipt is not bound to the required revision.");
+    if (open) unfinished.add(JSON.stringify([sourceSha, open.suite, open.at]));
   }
   intervals.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   let window;
@@ -65,14 +80,17 @@ export function summarizePilotEvidence(files) {
   }
   if (window) coveredMs += window[1] - window[0];
   const unfinishedStarts = [...unfinished].filter((key) => !seen.has(key)).length;
-  return { scope: "finished local browser suites only", statuses, unfinishedStarts, coveredMs };
+  return { scope: "finished local browser suites only", statuses, unfinishedStarts, coveredMs,
+    ...(requiredRevision === undefined ? {} : { sourceSha: requiredRevision }) };
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   try {
-    const paths = process.argv.slice(2);
-    if (paths.some((path) => !path.endsWith(".ndjson"))) throw new Error("Expected local NDJSON receipts.");
-    process.stdout.write(JSON.stringify(summarizePilotEvidence(paths.map((path) => readFileSync(path, "utf8"))), null, 2) + "\n");
+    const args = process.argv.slice(2);
+    const requiredRevision = args[0] === "--require-revision" ? args.splice(0, 2)[1] : undefined;
+    if (args.some((path) => !path.endsWith(".ndjson"))) throw new Error("Expected local NDJSON receipts.");
+    process.stdout.write(JSON.stringify(summarizePilotEvidence(args.map((path) => readFileSync(path, "utf8")),
+      { requiredRevision }), null, 2) + "\n");
   } catch {
     process.stderr.write("Could not summarize the local browser receipts. No partial totals were printed.\n");
     process.exitCode = 1;
