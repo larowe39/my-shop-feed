@@ -291,3 +291,22 @@ of any proposed code; only add identifiers you have actually verified.
 Run `node scripts/import-catalog-data.js --barcode-preflight` to check
 the files without contacting Supabase or loading credentials. This check
 takes no other flags and is not an import or a Staging verification.
+
+### Review barcode observations without changing the catalog
+
+The local review tool takes operator-reviewed observations in this format:
+`{"version":1,"observations":[{"brandSlug":"example-brand","productSlug":"example-product","field":"gtin","code":"00012345678905","evidence":"checked-manufacturer-packaging","authorizedForCatalog":true}]}`.
+An optional `variantSlug` restricts a proposal to that variant. The only
+other supported evidence label is `authorized-catalog-export`. The example
+uses fictional catalog keys; it does not associate this number with a real
+product. The reviewer must independently confirm the product, identifier
+and reuse permission. The tool cannot authenticate someone’s evidence claim.
+
+Run `node scripts/preview-verified-catalog-codes.mjs ./observations.json`.
+It reports aggregate totals for proposals, duplicates, missing exact keys,
+invalid codes, unverified inputs and conflicts. With
+`--include-proposals` it also returns just the exact proposed fields for a
+private operator review; raw notes and unrelated input never appear.
+Disagreeing observations and codes assigned to another product or variant
+never produce a proposal. It does not look up retailers, rewrite files,
+approve evidence, or connect to a project. There is no apply flag.
