@@ -114,22 +114,22 @@ const ProductsContext = createContext<ProductsContextType | undefined>(undefined
 //   2. taste_entities for ALL referenced ids via ONE batched .in() query
 // Read-only: no client write policies exist on either table.
 const tasteAffinityStore: TasteAffinityStore = {
-  async fetchUserAffinities(userId) {
+  async fetchUserAffinities(userId, signal) {
     const { data, error } = await supabase
       .from("user_taste_affinities")
       .select(
         "taste_entity_id, recent_score, long_term_score, positive_signal_count, negative_signal_count, last_interaction_at, updated_at"
       )
-      .eq("user_id", userId);
+      .eq("user_id", userId).abortSignal(signal);
     if (error) throw error;
     return data ?? [];
   },
-  async fetchTasteEntities(ids) {
+  async fetchTasteEntities(ids, signal) {
     if (ids.length === 0) return [];
     const { data, error } = await supabase
       .from("taste_entities")
       .select("id, entity_type, entity_key, display_name")
-      .in("id", ids);
+      .in("id", ids).abortSignal(signal);
     if (error) throw error;
     return data ?? [];
   },

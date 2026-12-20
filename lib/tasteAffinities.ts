@@ -28,6 +28,7 @@
 // through the duck-typed TasteAffinityStore below: the real Supabase client
 // wiring lives in hooks/ProductsContext.tsx while tests drive fakes.
 
+import { catalogReadWithDeadline } from "./catalogReadDeadline.ts";
 import { normalizeEntityKey } from "./tasteSignals.ts";
 import type { TasteEntityType } from "./tasteSignals.ts";
 
@@ -73,9 +74,9 @@ export type TasteEntityRow = {
 // per-row (N+1) entity queries are structurally impossible.
 export type TasteAffinityStore = {
   // All user_taste_affinities rows for the user (own rows only under RLS).
-  fetchUserAffinities(userId: string): Promise<TasteAffinityRow[]>;
+  fetchUserAffinities(userId: string, signal: AbortSignal): Promise<TasteAffinityRow[]>;
   // All taste_entities rows for the given ids, fetched in ONE batched query.
-  fetchTasteEntities(ids: string[]): Promise<TasteEntityRow[]>;
+  fetchTasteEntities(ids: string[], signal: AbortSignal): Promise<TasteEntityRow[]>;
 };
 
 export type TasteAffinitySnapshot = {
@@ -164,38 +165,46 @@ export function buildTasteAffinityLookup(
 // user simply has no persisted affinities yet.
 export async function loadTasteAffinities(
   store: TasteAffinityStore,
-  userId: string
+  userId: string,
+  deadlineMs = 3_500,
 ): Promise<TasteAffinitySnapshot | null> {
   if (!userId || typeof userId !== "string") return null;
   try {
-    const rows = (await store.fetchUserAffinities(userId)) ?? [];
-    const entityIds = [
-      ...new Set(
-        rows
-          .map((row) => row?.taste_entity_id)
-          .filter((id): id is string => typeof id === "string" && id.length > 0)
-      ),
-    ].sort();
-    const entities =
-      entityIds.length > 0 ? ((await store.fetchTasteEntities(entityIds)) ?? []) : [];
+    return await catalogReadWithDeadline(async (signal) => {
+      const rows = (await store.fetchUserAffinities(userId, signal)) ?? [];
+      if (signal.aborted) throw new Error("Optional personalization read stopped");
+      const entityIds = [
+        ...new Set(
+          rows
+            .map((row) => row?.taste_entity_id)
+            .filter((id): id is string => typeof id === "string" && id.length > 0)
+        ),
+      ].sort();
+      const entities =
+        entityIds.length > 0 ? ((await store.fetchTasteEntities(entityIds, signal)) ?? []) : [];
 
-    const lookup = buildTasteAffinityLookup(rows, entities);
+      const lookup = buildTasteAffinityLookup(rows, entities);
 
-    let latestUpdatedAt: string | null = null;
-    for (const row of rows) {
-      if (
-        typeof row?.updated_at === "string" &&
-        (latestUpdatedAt === null || row.updated_at > latestUpdatedAt)
-      ) {
-        latestUpdatedAt = row.updated_at;
+      let latestUpdatedAt: string | null = null;
+      for (const row of rows) {
+        if (
+          typeof row?.updated_at === "string" &&
+          (latestUpdatedAt === null || row.updated_at > latestUpdatedAt)
+        ) {
+          latestUpdatedAt = row.updated_at;
+        }
       }
-    }
 
-    return { lookup, rowCount: lookup.size, latestUpdatedAt };
+      return { lookup, rowCount: lookup.size, latestUpdatedAt };
+    }, deadlineMs);
   } catch (err) {
     // Best effort: a Taste Graph failure must never break the feed.
-    if (typeof __DEV__ !== "undefined" && __DEV__) {
-      console.log("[taste] failed to load taste affinities", err);
+    const code = err && typeof err === "object" && "code" in err ? err.code : undefined;
+    // Partially provisioned Staging is an expected fallback. Do not put raw
+    // API responses or free-form diagnostics into the phone's console.
+    if (typeof __DEV__ !== "undefined" && __DEV__ &&
+      code !== "PGRST205" && code !== "42P01" && code !== "CATALOG_READ_TIMEOUT") {
+      console.log("[taste] optional personalization unavailable");
     }
     return null;
   }

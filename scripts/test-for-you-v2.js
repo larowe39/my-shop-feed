@@ -689,6 +689,54 @@ async function main() {
     assert.strictEqual(await aff.loadTasteAffinities(failingStore, ""), null);
   }
 
+  // Missing optional schema and delayed helpers never block a fallback.
+  {
+    let entityReads = 0;
+    const { affinityRows, entityRows } = lookupFrom([
+      { type: "brand", key: "acme", recent: 3, long: 4 },
+    ]);
+    const baseline = {
+      async fetchUserAffinities() { return affinityRows; },
+      async fetchTasteEntities() { entityReads++; return entityRows; },
+    };
+    const schemaMissing = {
+      ...baseline,
+      async fetchUserAffinities() {
+        throw { code: "PGRST205", message: "Synthetic optional relation missing", details: "do not expose" };
+      },
+    };
+    assert.strictEqual(await aff.loadTasteAffinities(schemaMissing, CURRENT_USER), null);
+    assert.strictEqual(entityReads, 0);
+
+    let firstSignal;
+    let finishFirst;
+    const pending = new Promise((resolve) => { finishFirst = resolve; });
+    const delayedAffinities = {
+      ...baseline,
+      fetchUserAffinities(_user, signal) { firstSignal = signal; return pending; },
+    };
+    assert.strictEqual(await aff.loadTasteAffinities(delayedAffinities, CURRENT_USER, 15), null);
+    assert.strictEqual(firstSignal.aborted, true);
+    finishFirst(affinityRows);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.strictEqual(entityReads, 0, "a delayed first result cannot start a second query after deadline");
+
+    let entitySignal;
+    let finishEntities;
+    const pendingEntities = new Promise((resolve) => { finishEntities = resolve; });
+    const delayedEntities = {
+      ...baseline,
+      fetchTasteEntities(_ids, signal) { entitySignal = signal; return pendingEntities; },
+    };
+    const fallback = await aff.loadTasteAffinities(delayedEntities, CURRENT_USER, 15);
+    assert.strictEqual(fallback, null);
+    assert.strictEqual(entitySignal.aborted, true);
+    finishEntities(entityRows);
+    const recovered = await aff.loadTasteAffinities(baseline, CURRENT_USER);
+    assert.strictEqual(recovered.lookup.get("brand:acme").recentScore, 3);
+    assert.strictEqual(entityReads, 1, "one clean retry resolves the original optional snapshot");
+  }
+
   // AL. Stale snapshot is still usable (no freshness cutoff) ---------------------------------------------------------------------
   {
     const { affinityRows, entityRows } = lookupFrom([
