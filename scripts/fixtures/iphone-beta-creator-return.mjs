@@ -94,7 +94,7 @@ export async function publishReturningCreatorPhoto(page, { origin, authorId, ema
   const publish = button("Publish to Feed");
   if (retryImage) {
     await publish.press("Enter");
-    await text("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.").waitFor();
+    await text("Photo storage rejected the upload (400). No post was saved. Your draft is still here.").waitFor();
     assert.equal(await titleInput.inputValue(), title);
     assert.equal(await captionInput.inputValue(), caption);
     await text("Photo Ready").waitFor();

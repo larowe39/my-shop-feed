@@ -1124,6 +1124,9 @@ test(pendingAuthProbe
       return;
     }
     if (stageBrowserHeicDraft) {
+      const moderationConsole = [];
+      const privateReviewDiagnostic = "synthetic-private-moderation-body-do-not-log";
+      page.on("console", (message) => moderationConsole.push(message.text()));
       const postTitle = "Fixture Keepsake on the Workbench";
       const story = "The first one I finished by hand.";
       const browse = page.getByPlaceholder("e.g. The lamp over my workbench", { exact: true });
@@ -1194,7 +1197,7 @@ test(pendingAuthProbe
         assert.equal(route.request().method(), "POST");
         requests.review++;
         assert.deepEqual(route.request().postDataJSON(), { productId: expectedId, imageUrl: finalLocator });
-        await route.fulfill({ status: 503, json: { message: "Synthetic review unavailable" } });
+        await route.fulfill({ status: 503, json: { message: privateReviewDiagnostic } });
       });
       const choose = async (file, label) => {
         const [chooser] = await Promise.all([
@@ -1240,11 +1243,12 @@ test(pendingAuthProbe
       await visibleText("Photo storage rejected the upload (503). No post was saved. Your draft is still here.").waitFor();
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 2, posts: 0, pending: 0, review: 0 });
-      await Promise.all([
+      const [reviewResponse] = await Promise.all([
         page.waitForResponse((response) => new URL(response.url()).pathname === "/functions/v1/moderate-product-image"
           && response.status() === 503),
         publish.click(),
       ]);
+      await reviewResponse.finished();
       await visibleText("Post saved.").waitFor();
       await page.getByRole("button", { name: "View your post", exact: true }).waitFor();
       assert.equal(await browse.inputValue(), "", "clear only after the post receipt");
@@ -1277,9 +1281,11 @@ test(pendingAuthProbe
         assert.equal(authored.image_url, priorLocator);
         assert.equal(authored.caption, story);
         assert.equal(authored.url, null);
-        assert.deepEqual(requests, { jpeg: 2, posts: 1, pending: 1, review: 1 });
+        assert.deepEqual(requests, { jpeg: 3, posts: 1, pending: 1, review: 1 });
         assert.equal(privateReads, 0);
       }
+      assert.equal(moderationConsole.some((line) => line.includes(privateReviewDiagnostic) ||
+        line.includes("Moderation Edge Function returned an error") || line.includes("Moderation response body")), false);
       assert.equal(state.shopClicks, 0);
       assert.deepEqual(failures, []);
       return;

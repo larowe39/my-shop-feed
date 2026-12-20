@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { photoPublishDiagnostic } from "./photoPublishDiagnostic";
 
 export type ModerationStatus =
   | "pending"
@@ -35,14 +36,7 @@ export async function createPendingModeration(productId: string) {
       },
     );
 
-  if (error) {
-    console.error("Failed to create pending moderation row:", error);
-    throw error;
-  }
-
-  if (__DEV__) {
-    console.log("Created pending moderation row for:", productId);
-  }
+  if (error) throw error;
 }
 
 /**
@@ -57,14 +51,7 @@ export async function moderateProductImage({
   imageUrl: string;
 }) {
   try {
-    if (__DEV__) {
-      console.log("Invoking moderation function:", {
-        productId,
-        imageUrl,
-      });
-    }
-
-    const { data, error } = await supabase.functions.invoke(
+    const { error } = await supabase.functions.invoke(
       "moderate-product-image",
       {
         body: {
@@ -74,49 +61,9 @@ export async function moderateProductImage({
       },
     );
 
-    if (error) {
-      console.error("Moderation Edge Function returned an error:", error);
-
-      const context = (error as any)?.context;
-
-      if (context) {
-        console.error("Moderation error context:", context);
-
-        try {
-          if (typeof context.text === "function") {
-            console.error(
-              "Moderation response body:",
-              await context.text(),
-            );
-          }
-        } catch (responseError) {
-          console.error(
-            "Could not read moderation error response:",
-            responseError,
-          );
-        }
-      }
-
-      return {
-        ok: false,
-        error,
-      };
-    }
-
-    if (__DEV__) {
-      console.log("Moderation Edge Function succeeded:", data);
-    }
-
-    return {
-      ok: true,
-      data,
-    };
+    if (error) return { ok: false, diagnostic: photoPublishDiagnostic("review", error) } as const;
+    return { ok: true } as const;
   } catch (error) {
-    console.error("Unexpected moderation invocation failure:", error);
-
-    return {
-      ok: false,
-      error,
-    };
+    return { ok: false, diagnostic: photoPublishDiagnostic("review", error) } as const;
   }
 }

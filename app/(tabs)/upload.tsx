@@ -35,6 +35,7 @@ import { supabase } from "../../lib/supabase";
 import { isStagingPhotoUpload, StagingHeicUploadError } from "../../lib/stagingHeicUpload";
 import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
 import { PhotoUploadTransferError } from "../../lib/photoUploadTransport";
+import { photoPublishDiagnostic } from "../../lib/photoPublishDiagnostic";
 import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
@@ -461,7 +462,7 @@ function SignedInUpload() {
         try {
           catalogMatch = await findCatalogMatch(matchInput);
         } catch (catalogError) {
-          if (__DEV__) console.warn("Catalog matching failed; continuing upload", catalogError);
+          if (__DEV__) console.warn("Catalog matching failed; continuing upload", photoPublishDiagnostic("catalog", catalogError));
           trackEvent({
             eventType: "catalog_match_none",
             category: matchInput.category,
@@ -600,17 +601,20 @@ function SignedInUpload() {
       // Do not prompt a duplicate publish because refresh or moderation failed.
       void createPendingModeration(product.id)
         .catch((error: unknown) => {
-          if (__DEV__) console.warn("Pending moderation row unavailable", error);
+          if (__DEV__) console.warn("Pending moderation row unavailable", photoPublishDiagnostic("moderation-row", error));
         })
         .then(() => moderateProductImage({ productId: product.id, imageUrl: publicUrl }))
+        .then((result) => {
+          if (__DEV__ && !result.ok) console.warn("Moderation request unavailable", result.diagnostic);
+        })
         .catch((error: unknown) => {
-          if (__DEV__) console.warn("Moderation request unavailable", error);
+          if (__DEV__) console.warn("Moderation request unavailable", photoPublishDiagnostic("review", error));
         });
       void refresh().catch((error: unknown) => {
-        if (__DEV__) console.warn("Listings refresh unavailable after publishing", error);
+        if (__DEV__) console.warn("Listings refresh unavailable after publishing", photoPublishDiagnostic("refresh", error));
       });
     } catch (error: unknown) {
-      if (__DEV__) console.warn("Listing publish interrupted", error);
+      if (__DEV__) console.warn("Listing publish interrupted", photoPublishDiagnostic(step, error));
       if (step === "saved") {
         setSubmitSuccess({ message: "Post saved.", listingId: confirmedListingId });
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
