@@ -10482,6 +10482,7 @@ test(pendingAuthProbe
       await card.waitFor();
       const retry = page.getByRole("button", { name: "Retry image", exact: true });
       await retry.waitFor();
+      await card.getByText("Couldn’t load this photo", { exact: true }).waitFor();
       assert.equal(await card.getByRole("button", { name: "Retry image", exact: true }).count(), 0);
       const retryNotice = visibleText("Retrying photo…");
       const photoPath = (url) => url.pathname === "/fixture-image-retry.png";
@@ -10517,6 +10518,8 @@ test(pendingAuthProbe
       await card.locator('img[src$="/fixture-image-retry.png"]').evaluate((image) => image.decode());
       assert.equal(page.url(), origin + "/");
       assert.equal(await card.count(), 1);
+      assert.equal(await card.getByText("Couldn’t load this photo", { exact: true }).count(), 0);
+      assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0, "an image retry does not act on the post");
       await card.click();
       await page.waitForURL(origin + "/" + productId);
       assert.deepEqual(failures, []);

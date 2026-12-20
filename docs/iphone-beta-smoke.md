@@ -78,3 +78,10 @@ opened directly (even if unavailable) can return to the feed. This does not subs
 - Open the fixture’s store from both the feed and detail screen. Verify the destination, including any query parameters. A bare domain starts with HTTPS; a missing or non-web URL does not offer an active store link.
 - Report another seller’s fixture product. Cancel a draft and reopen to check it clears. Submit with a reason and verify the confirmation.
 - Repeat against the exact build you plan to hand to testers. Record iOS version, build/commit, and failures. An export alone is not an installed or distributed beta.
+
+A Feed photo retry re-reads only the currently visible public photo. It
+keeps the same post and does not alter Save, Like, or the source link.
+Changing the post, photo URL, or review state retires the old retry.
+Covered and private images keep their existing disclosure and access paths.
+`--suite photoRetry` rehearses failed and recovered public loading in the
+local browser; this does not verify the cache on a physical iPhone.
