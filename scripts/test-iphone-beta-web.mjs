@@ -61,6 +61,7 @@ const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1
 const sharePublicPostDeadline = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
 const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
+const sharedPostDelayedAuth = sharedPostGuestSave && process.env.PENCHANT_SMOKE_INVITE_DELAYED_AUTH === "1";
 const sharedPostGuestWithoutTerms = sharedPostGuestSave && process.env.PENCHANT_SMOKE_INVITE_WITHOUT_OPTIONAL_TERMS === "1";
 const sharedPostRevokedDuringSignIn = sharedPostGuestSave && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED === "1";
 const sharedPostFocusColdSearch = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_INVITE_FOCUS_COLD_SEARCH === "1";
@@ -398,6 +399,10 @@ test(pendingAuthProbe
   ? "an author can share the photo they actually published and a separate guest sees its exact story without a retailer"
   : sharedPostRevokedDuringSignIn
   ? "an invited photo hidden during sign-in has no accessible caption or Save until it is visible again"
+  : sharedPostDelayedAuth
+  ? sharedPostHeldCatalogLedger
+    ? "a late invite sign-in hides a withdrawn photo and permits private Search recovery before an explicit Save"
+    : "a delayed sign-in returns to the same photo-first invite without automatically saving or opening a store"
   : sharedPostGuestSave
   ? "an invited guest sees the original photo, then signs in and chooses to save without any retailer visit"
   : sharePublicPostSmoke
@@ -2462,12 +2467,45 @@ test(pendingAuthProbe
           await save.press("Enter");
           await guest.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("listing") === productId);
           assert.equal(state.commerceBuyerSaveAttempts, 0, "a guest never writes a Save");
-          guestPhotoHidden = sharedPostRevokedDuringSignIn;
+          guestPhotoHidden = sharedPostRevokedDuringSignIn && !sharedPostDelayedAuth;
           guestCatalogEmpty = sharedPostEmptyDiscovery;
           await guest.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
           await guest.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
-          await guest.getByRole("button", { name: "Sign in", exact: true }).click();
-          await guest.waitForURL(origin + listingPath);
+          const continueSignIn = guest.getByRole("button", { name: "Sign in", exact: true });
+          if (sharedPostDelayedAuth) {
+            const signin = (url) => url.origin === origin && url.pathname === "/auth/v1/token" &&
+              url.searchParams.get("grant_type") === "password";
+            let grant, release, requests = 0;
+            const received = new Promise((resolve) => { grant = resolve; });
+            const held = new Promise((resolve) => { release = resolve; });
+            const handler = async (route) => {
+              assert.equal(route.request().method(), "POST");
+              requests++;
+              grant();
+              await held;
+              return route.fallback();
+            };
+            await guest.route(signin, handler);
+            try {
+              await continueSignIn.click();
+              await received;
+              await guest.getByRole("status").filter({ hasText: "Still waiting to sign in. No need to submit again." }).waitFor({ timeout: 9_000 });
+              assert.equal(new URL(guest.url()).searchParams.get("listing"), productId);
+              assert.equal(await continueSignIn.isDisabled(), true);
+              assert.equal(requests, 1);
+              assert.equal(state.commerceBuyerSignIns + state.commerceBuyerSaveAttempts + state.commerceBuyerShopClicks, 0);
+              guestPhotoHidden = sharedPostRevokedDuringSignIn;
+              release();
+              await guest.waitForURL(origin + listingPath);
+              assert.equal(requests, 1);
+            } finally {
+              release();
+              await guest.unroute(signin, handler);
+            }
+          } else {
+            await continueSignIn.click();
+            await guest.waitForURL(origin + listingPath);
+          }
           if (sharedPostRevokedDuringSignIn) {
             const unavailable = guest.getByText("Photo unavailable", { exact: true }).filter({ visible: true }).first();
             await unavailable.waitFor();

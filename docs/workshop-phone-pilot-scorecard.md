@@ -721,3 +721,10 @@ does not start another request or change the promised return screen.
 Verify the original validation error can still be retried deliberately,
 the password stays hidden, and the intended screen opens only after
 successful sign-in without an automatic Save.
+
+Invite rehearsal: wait on a deliberate sign-in with the intended photo
+still selected. On success, an approved photo returns to the same page
+without a Save or external click. If the photo is withdrawn while sign-in
+is pending, do not reveal its caption or bookmark it. Offer another photo,
+allow a signed-in private report about the blocked Search, and expect a
+Save only after the viewer explicitly chooses one.
