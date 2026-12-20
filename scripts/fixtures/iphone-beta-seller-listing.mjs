@@ -635,6 +635,7 @@ export async function exerciseCatalogReview({ page, origin }) {
   const routes = [];
   const writes = [];
   let returnMatch = true;
+  let lookupReads = 0;
   const addRoute = async (match, action) => {
     const predicate = (url) => url.origin === origin && match(url.pathname);
     routes.push([predicate, action]);
@@ -642,6 +643,7 @@ export async function exerciseCatalogReview({ page, origin }) {
   };
   await addRoute((path) => path.startsWith("/rest/v1/catalog_"), (route) => {
     const { pathname } = new URL(route.request().url());
+    if (pathname.endsWith("catalog_brands") || pathname.endsWith("catalog_products")) lookupReads++;
     const rows = pathname.endsWith("catalog_brands") ? [{ id: brandId, name: brand }] :
       pathname.endsWith("catalog_products") ? [{ id: catalogId, brand_id: brandId, name: catalogName, status: "active" }] : [];
     return browserJson(route, 200, rows);
@@ -664,11 +666,15 @@ export async function exerciseCatalogReview({ page, origin }) {
   const brandInput = page.getByRole("textbox", { name: "Brand", exact: true });
   const dialog = page.getByRole("heading", { name: "Possible catalog match", exact: true });
   const publish = page.getByRole("button", { name: "Publish to Feed", exact: true });
-  const fillDraft = async () => {
+  const matchChoice = page.getByRole("checkbox", { name: "Look for a catalog match", exact: true });
+  const fillDraft = async (identify = true) => {
     await titleInput.fill(draftName);
     const more = page.getByRole("button", { name: "More details (optional)", exact: true });
     if (await more.getAttribute("aria-expanded") !== "true") await more.press("Enter");
     await brandInput.fill(brand);
+    assert.equal(await matchChoice.getAttribute("aria-checked"), "false", "a fresh draft never auto-enables matching");
+    if (identify) await matchChoice.press("Enter");
+    assert.equal(await matchChoice.getAttribute("aria-checked"), String(identify));
     await page.getByRole("button", { name: "Category: Fashion", exact: true }).click();
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser"), page.getByRole("button", { name: "Photo Library", exact: true }).click(),
@@ -678,9 +684,17 @@ export async function exerciseCatalogReview({ page, origin }) {
   };
   try {
     await page.goto(origin + "/upload");
+    assert.equal(await matchChoice.count(), 0, "optional matching is not displayed on the main photo form");
+    await fillDraft(false);
+    await publish.press("Enter");
+    await page.getByText("Post saved.", { exact: true }).waitFor();
+    assert.equal(await dialog.count(), 0, "a close catalog match never interrupts an ordinary photo post");
+    assert.equal(lookupReads, 0, "posting normally does not attempt a catalog lookup");
+    assert.deepEqual(writes.splice(0), ["photo", null]);
     await fillDraft();
     await publish.press("Enter");
     await dialog.waitFor();
+    assert.ok(lookupReads > 0, "explicit permission runs the existing catalog lookup");
     await page.getByText(catalogName, { exact: true }).waitFor();
     assert.equal(await dialog.evaluate((node) => node === document.activeElement), true);
     assert.deepEqual(writes, []);
@@ -688,6 +702,7 @@ export async function exerciseCatalogReview({ page, origin }) {
     await dialog.waitFor({ state: "hidden" });
     assert.equal(await publish.evaluate((node) => node === document.activeElement), true);
     assert.equal(await titleInput.inputValue(), draftName);
+    assert.equal(await matchChoice.getAttribute("aria-checked"), "true", "the explicit choice remains with the same draft");
     await page.getByText("Photo Ready", { exact: true }).waitFor();
     assert.deepEqual(writes, []);
     await publish.press("Enter");

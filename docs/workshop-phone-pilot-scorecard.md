@@ -149,3 +149,8 @@ photo under the current creator's account, without submitting the draft again.
 An unavailable, unmatched or ambiguous read does not establish a result. A
 matching post can be opened while the local draft is kept until deliberately
 discarded. This confirms an earlier record, not another viewer's access.
+
+Photo posting does not automatically try to identify a product. Catalog
+matching is explicitly optional in Studio’s More details and starts off
+for each new draft. A creator can skip it even with a brand selected;
+their post can still have a photo, caption, and an optional source link.

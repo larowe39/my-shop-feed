@@ -122,6 +122,7 @@ function SignedInUpload() {
   const [price, setPrice] = useState("");
   const [url, setUrl] = useState("");
   const [detailsExpanded, setDetailsExpanded] = useState(false);
+  const [requestCatalogMatch, setRequestCatalogMatch] = useState(false);
   const detailsId = useId();
   const hasOptionalDetails = Boolean(brand.trim() || price.trim() || url.trim());
 
@@ -163,7 +164,7 @@ function SignedInUpload() {
   }, [catalogSuggestion, submitting]);
   const hasListingDraft = Boolean(
     photo || title.trim() || caption.trim() || brand.trim() || selectedCategory !== DEFAULT_CATEGORY ||
-    customCategory.trim() || price.trim() || url.trim()
+    customCategory.trim() || price.trim() || url.trim() || requestCatalogMatch
   );
   useWebDraftUnloadWarning(hasListingDraft || submitting || needsPublishReview);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -301,6 +302,7 @@ function SignedInUpload() {
     setPrice("");
     setUrl("");
     setDetailsExpanded(false);
+    setRequestCatalogMatch(false);
     setFormErrors({});
   };
 
@@ -386,77 +388,34 @@ function SignedInUpload() {
       const matchInput = { title: listing.title, brand: listing.brand, category: listing.category };
       let catalogProductId: string | null = null;
       let catalogVariantId: string | null = null;
-      let catalogMatch: ResolvedCatalogMatch | null = null;
+      // A personal photo does not need a catalog search. Run the existing
+      // matcher only when the creator deliberately requests help identifying it.
+      if (requestCatalogMatch) {
+        let catalogMatch: ResolvedCatalogMatch | null = null;
 
-      trackEvent({
-        eventType: "catalog_match_attempt",
-        category: matchInput.category,
-        metadata: { confidence: null, match_method: "bounded_catalog_lookup" },
-      });
-
-      setSubmitStatus("Identifying product...");
-      try {
-        catalogMatch = await findCatalogMatch(matchInput);
-      } catch (catalogError) {
-        if (__DEV__) console.warn("Catalog matching failed; continuing upload", catalogError);
         trackEvent({
-          eventType: "catalog_match_none",
+          eventType: "catalog_match_attempt",
           category: matchInput.category,
-          metadata: { confidence: 0, match_method: "lookup_error" },
+          metadata: { confidence: null, match_method: "bounded_catalog_lookup" },
         });
-      }
 
-      if (catalogMatch && catalogMatch.match.confidence >= 0.9) {
-        catalogProductId = catalogMatch.match.productId;
-        catalogVariantId = catalogMatch.variantId;
-        trackEvent({
-          eventType: "catalog_match_high_confidence",
-          category: matchInput.category,
-          metadata: {
-            confidence: catalogMatch.match.confidence,
-            match_method: catalogMatch.match.reason,
-            canonical_product_id: catalogProductId,
-            variant_matched: Boolean(catalogVariantId),
-          },
-        });
-        if (catalogVariantId) {
+        setSubmitStatus("Identifying product...");
+        try {
+          catalogMatch = await findCatalogMatch(matchInput);
+        } catch (catalogError) {
+          if (__DEV__) console.warn("Catalog matching failed; continuing upload", catalogError);
           trackEvent({
-            eventType: "catalog_variant_matched",
+            eventType: "catalog_match_none",
             category: matchInput.category,
-            metadata: {
-              confidence: catalogMatch.match.confidence,
-              match_method: catalogMatch.match.reason,
-              canonical_product_id: catalogProductId,
-              canonical_variant_id: catalogVariantId,
-            },
+            metadata: { confidence: 0, match_method: "lookup_error" },
           });
         }
-      } else if (catalogMatch && catalogMatch.match.confidence >= 0.7) {
-        trackEvent({
-          eventType: "catalog_match_suggested",
-          category: matchInput.category,
-          metadata: {
-            confidence: catalogMatch.match.confidence,
-            match_method: catalogMatch.match.reason,
-            canonical_product_id: catalogMatch.match.productId,
-            variant_matched: Boolean(catalogMatch.variantId),
-          },
-        });
-        if (!uploadFocused.current || currentOwnerId.current !== session.user.id) return;
-        Keyboard.dismiss();
-        setSubmitStatus("Review the catalog suggestion");
-        setCatalogSuggestion(catalogMatch);
-        const choice = await new Promise<CatalogReviewChoice>((resolve) => {
-          catalogReviewReply.current = resolve;
-        });
-        setCatalogSuggestion(null);
-        if (choice === "edit" || currentOwnerId.current !== session.user.id) return;
 
-        if (choice === "accept") {
+        if (catalogMatch && catalogMatch.match.confidence >= 0.9) {
           catalogProductId = catalogMatch.match.productId;
           catalogVariantId = catalogMatch.variantId;
           trackEvent({
-            eventType: "catalog_match_accepted",
+            eventType: "catalog_match_high_confidence",
             category: matchInput.category,
             metadata: {
               confidence: catalogMatch.match.confidence,
@@ -465,26 +424,73 @@ function SignedInUpload() {
               variant_matched: Boolean(catalogVariantId),
             },
           });
-        } else {
+          if (catalogVariantId) {
+            trackEvent({
+              eventType: "catalog_variant_matched",
+              category: matchInput.category,
+              metadata: {
+                confidence: catalogMatch.match.confidence,
+                match_method: catalogMatch.match.reason,
+                canonical_product_id: catalogProductId,
+                canonical_variant_id: catalogVariantId,
+              },
+            });
+          }
+        } else if (catalogMatch && catalogMatch.match.confidence >= 0.7) {
           trackEvent({
-            eventType: "catalog_match_rejected",
+            eventType: "catalog_match_suggested",
             category: matchInput.category,
             metadata: {
               confidence: catalogMatch.match.confidence,
               match_method: catalogMatch.match.reason,
               canonical_product_id: catalogMatch.match.productId,
+              variant_matched: Boolean(catalogMatch.variantId),
+            },
+          });
+          if (!uploadFocused.current || currentOwnerId.current !== session.user.id) return;
+          Keyboard.dismiss();
+          setSubmitStatus("Review the catalog suggestion");
+          setCatalogSuggestion(catalogMatch);
+          const choice = await new Promise<CatalogReviewChoice>((resolve) => {
+            catalogReviewReply.current = resolve;
+          });
+          setCatalogSuggestion(null);
+          if (choice === "edit" || currentOwnerId.current !== session.user.id) return;
+
+          if (choice === "accept") {
+            catalogProductId = catalogMatch.match.productId;
+            catalogVariantId = catalogMatch.variantId;
+            trackEvent({
+              eventType: "catalog_match_accepted",
+              category: matchInput.category,
+              metadata: {
+                confidence: catalogMatch.match.confidence,
+                match_method: catalogMatch.match.reason,
+                canonical_product_id: catalogProductId,
+                variant_matched: Boolean(catalogVariantId),
+              },
+            });
+          } else {
+            trackEvent({
+              eventType: "catalog_match_rejected",
+              category: matchInput.category,
+              metadata: {
+                confidence: catalogMatch.match.confidence,
+                match_method: catalogMatch.match.reason,
+                canonical_product_id: catalogMatch.match.productId,
+              },
+            });
+          }
+        } else {
+          trackEvent({
+            eventType: "catalog_match_none",
+            category: matchInput.category,
+            metadata: {
+              confidence: catalogMatch?.match.confidence ?? 0,
+              match_method: catalogMatch?.match.reason ?? "no_candidate",
             },
           });
         }
-      } else {
-        trackEvent({
-          eventType: "catalog_match_none",
-          category: matchInput.category,
-          metadata: {
-            confidence: catalogMatch?.match.confidence ?? 0,
-            match_method: catalogMatch?.match.reason ?? "no_candidate",
-          },
-        });
       }
 
       if (currentOwnerId.current !== session.user.id) {
@@ -1016,6 +1022,17 @@ function SignedInUpload() {
                     <Text nativeID={fields.errorId("url")} style={styles.errorText}>{formErrors.url}</Text>
                   )}
                 </View>
+                <View style={styles.fieldGroup}>
+                  <TouchableOpacity accessibilityRole="checkbox" accessibilityLabel="Look for a catalog match"
+                    accessibilityState={{ checked: requestCatalogMatch, disabled: submitting }}
+                    aria-checked={requestCatalogMatch} disabled={submitting} style={styles.catalogChoice}
+                    onPress={() => setRequestCatalogMatch((value) => !value)}>
+                    <Ionicons accessible={false} name={requestCatalogMatch ? "checkbox-outline" : "square-outline"}
+                      size={20} color="#111" />
+                    <Text style={styles.fieldLabel}>Look for a catalog match</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.captionHint}>Optional. A photo can be shared without matching anything.</Text>
+                </View>
               </>}
             </View>
           </View>
@@ -1448,6 +1465,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#e4e4e7",
   },
+  catalogChoice: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 9, alignSelf: "flex-start" },
   fieldGroup: {
     gap: 6,
   },
