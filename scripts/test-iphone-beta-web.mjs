@@ -2292,6 +2292,24 @@ test(pendingAuthProbe
       let exactReads = 0;
       let imageReads = 0;
       let failExactRead = olderDirectPhoto === "retry";
+      const checksCredit = olderDirectPhoto.startsWith("credit-");
+      let creditReads = 0;
+      let releaseCredit;
+      const creditGate = new Promise((resolve) => { releaseCredit = resolve; });
+      if (checksCredit) {
+        await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/user_profiles" &&
+          url.searchParams.get("user_id") === "eq." + sellerId, async (route) => {
+          const request = route.request();
+          assert.equal(request.method(), "GET");
+          assert.equal(request.headers().authorization, "Bearer offline-test-only");
+          assert.equal(new URL(request.url()).searchParams.get("select"), "user_id,display_name");
+          creditReads++;
+          await creditGate;
+          return olderDirectPhoto === "credit-unavailable"
+            ? route.fulfill({ status: 503, json: { message: "Synthetic creator credit read interruption" } })
+            : route.fulfill({ status: 200, json: [{ user_id: sellerId, display_name: "Fixture Archive Creator" }] });
+        });
+      }
       let knownHiddenInCatalog = false;
       let holdProfileRead = false;
       let markHeld;
@@ -2378,6 +2396,34 @@ test(pendingAuthProbe
       }
       await page.goto(origin + listingPath);
       const heading = page.getByRole("heading", { name: title, exact: true });
+      if (checksCredit) {
+        const credit = page.getByText("Posted by Fixture Archive Creator", { exact: true });
+        const profile = page.getByRole("button", { name: "View creator profile", exact: true });
+        const response = page.waitForResponse((reply) => {
+          const url = new URL(reply.url());
+          return url.pathname === "/rest/v1/user_profiles" && url.searchParams.get("user_id") === "eq." + sellerId;
+        });
+        try {
+          await heading.waitFor();
+          await profile.waitFor();
+          await page.getByText("Open Link", { exact: true }).waitFor();
+          assert.equal(await credit.count(), 0, "the photo and optional link must not wait for creator credit");
+        } finally {
+          releaseCredit();
+        }
+        const reply = await response;
+        if (olderDirectPhoto === "credit-unavailable") {
+          assert.equal(reply.status(), 503);
+          await profile.waitFor();
+          assert.equal(await credit.count(), 0);
+        } else {
+          await credit.waitFor();
+        }
+        assert.equal(creditReads, 1);
+        assert.equal(state.shopClicks + state.saveWrites + state.likeWrites, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       if (olderDirectPhoto.startsWith("saved-")) {
         const button = (name) => page.getByRole("button", { name, exact: true });
         await heading.waitFor();

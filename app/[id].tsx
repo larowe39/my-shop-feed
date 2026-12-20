@@ -23,7 +23,7 @@ import {
 } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
-import { useOlderPublicPhoto } from "../hooks/useOlderPublicPhoto";
+import { useOlderPublicPhoto, useRecoveredCreatorCredit } from "../hooks/useOlderPublicPhoto";
 import { trackEvent } from "../lib/analytics";
 import { recentlyViewed } from "../lib/recentlyViewed";
 import { createForegroundDuration } from "../lib/foregroundDuration";
@@ -72,6 +72,10 @@ export default function ProductDetailsScreen() {
     (blocksStatus === "ready" || blocksStatus === "signed_out"), user?.id);
   const product = catalogProduct ?? (directPhoto.status === "ready" && canShowSeller(directPhoto.product.user_id)
     ? directPhoto.product : undefined);
+  const existingCreatorCredit = product?.user_id ? sellerProfiles[product.user_id]?.display_name?.trim() : undefined;
+  const recoveredCreatorCredit = useRecoveredCreatorCredit(
+    !catalogProduct && !existingCreatorCredit ? product?.user_id ?? undefined : undefined, user?.id,
+  );
   const directLoading = directPhoto.status === "loading";
   const directError = directPhoto.status === "error";
   const retryInFlight = React.useRef<symbol | null>(null);
@@ -353,7 +357,7 @@ export default function ProductDetailsScreen() {
   };
 
   const brandName = product.brand?.trim();
-  const creatorCredit = product.user_id ? sellerProfiles[product.user_id]?.display_name?.trim() : null;
+  const creatorCredit = existingCreatorCredit || recoveredCreatorCredit;
   const creditId = `${detailFocusPrefix}-creator-credit`;
 
   const requireAuth = () => {

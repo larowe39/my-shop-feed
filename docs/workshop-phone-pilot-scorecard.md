@@ -804,3 +804,10 @@ recovery read for those known hidden IDs; only a later catalog refresh
 can change that observation. The isolated invite check covers a post
 withdrawn while the viewer signs in, alongside the separate test for
 a visible approved photo that genuinely falls outside the feed.
+
+The exact older-photo page can look up its creator's already-public
+display name if the discovery snapshot did not include that creator.
+This credit must not hold back the photo, the existing creator-profile
+action, or the optional source link. A failed credit lookup leaves the
+generic profile action available. Moderation and blocking rules are
+unchanged.

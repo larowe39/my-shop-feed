@@ -101,3 +101,39 @@ export function useOlderSavedPublicPhotos(ids: readonly string[], enabled: boole
   const retry = useCallback(async () => { setAttempt((previous) => previous + 1); }, []);
   return { ...usePublicPhotoRead(targetKey, viewerId, attempt), retry };
 }
+
+export function useRecoveredCreatorCredit(creatorId: string | undefined, viewerId: string | undefined) {
+  const key = useMemo(() => Symbol(JSON.stringify([creatorId, viewerId])), [creatorId, viewerId]);
+  const [credit, setCredit] = useState<{ scope: symbol; name: string } | null>(null);
+  useEffect(() => {
+    if (!creatorId || !publicKey || !publicPostShareHref(origin, creatorId)) return;
+    let current = true;
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    void catalogReadWithDeadline(async (signal) => {
+      signal.addEventListener("abort", cancel, { once: true });
+      try {
+        const url = new URL("/rest/v1/user_profiles", backend);
+        url.searchParams.set("user_id", "eq." + creatorId);
+        url.searchParams.set("select", "user_id,display_name");
+        url.searchParams.set("limit", "1");
+        const reply = await fetch(url.href, { signal: controller.signal, credentials: "omit",
+          redirect: "error", cache: "no-store",
+          headers: { apikey: publicKey, Authorization: "Bearer " + publicKey } });
+        if (!reply.ok) return;
+        const rows: unknown = await reply.json();
+        if (current && Array.isArray(rows) && rows.length === 1 && rows[0]?.user_id === creatorId &&
+          typeof rows[0]?.display_name === "string" && rows[0].display_name.trim()) {
+          setCredit({ scope: key, name: rows[0].display_name.trim() });
+        }
+      } finally {
+        signal.removeEventListener("abort", cancel);
+      }
+    }, 5_000).catch(() => {
+      // Creator credit is optional. A public profile outage must not hide the
+      // recovered photo, creator navigation, or its optional source link.
+    });
+    return () => { current = false; cancel(); };
+  }, [creatorId, key]);
+  return credit?.scope === key ? credit.name : undefined;
+}
