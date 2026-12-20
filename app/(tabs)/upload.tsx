@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -39,6 +39,8 @@ import { isStagingPhotoUpload, StagingHeicUploadError } from "../../lib/stagingH
 import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
 import { PhotoUploadTransferError } from "../../lib/photoUploadTransport";
 import { photoPublishDiagnostic } from "../../lib/photoPublishDiagnostic";
+import { AUTHOR_REVIEW_NOTICE_DEADLINE_MS, applyAuthorReviewOutcome, expireAuthorReviewNotice,
+  runAuthorPhotoReview, type AuthorReviewOutcome } from "../../lib/authorReviewReceipt";
 import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
@@ -157,8 +159,18 @@ function SignedInUpload() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<{
     message: string; listingId: string | null;
+    receipt?: symbol; review?: AuthorReviewOutcome;
   } | null>(null);
   const publishedListingId = submitSuccess?.listingId;
+  const pendingAuthorReview = submitSuccess?.review ? null : submitSuccess?.receipt;
+  useEffect(() => {
+    if (!pendingAuthorReview) return;
+    // Bound the status message, not the backend request. Do not auto-retry it.
+    const timer = setTimeout(() => {
+      setSubmitSuccess((current) => expireAuthorReviewNotice(current, pendingAuthorReview));
+    }, AUTHOR_REVIEW_NOTICE_DEADLINE_MS);
+    return () => clearTimeout(timer);
+  }, [pendingAuthorReview]);
   const receiptActionId = useId();
   const rememberReceiptFocus = useListingReturnFocus(JSON.stringify([ownerId, publishedListingId]));
   const [catalogSuggestion, setCatalogSuggestion] = useState<ResolvedCatalogMatch | null>(null);
@@ -599,6 +611,8 @@ function SignedInUpload() {
       if (!product?.id) throw new Error("Listing result could not be confirmed");
       step = "saved";
       confirmedListingId = typeof product.id === "string" ? product.id : null;
+      const isCurrentOwner = () => currentOwnerId.current === session.user.id;
+      if (!isCurrentOwner()) return;
 
       let savedMessage = "Post saved.";
       if (catalogProductId) {
@@ -614,28 +628,37 @@ function SignedInUpload() {
         });
       }
       resetListingDraft();
-      setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId });
+      const receipt = Symbol("publish receipt");
+      setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId, receipt });
 
       // A confirmed insert is success even if later services fail.
       // Do not prompt a duplicate publish because refresh or moderation failed.
-      void createPendingModeration(product.id)
-        .catch((error: unknown) => {
-          if (__DEV__) console.warn("Pending moderation row unavailable", photoPublishDiagnostic("moderation-row", error));
-        })
-        .then(() => moderateProductImage({ productId: product.id, imageUrl: publicUrl }))
-        .then((result) => {
+      void runAuthorPhotoReview({
+        isCurrentOwner,
+        queue: () => createPendingModeration(product.id),
+        request: async () => {
+          const result = await moderateProductImage({ productId: product.id, imageUrl: publicUrl });
           if (__DEV__ && !result.ok) console.warn("Moderation request unavailable", result.diagnostic);
-        })
-        .catch((error: unknown) => {
+          return result.ok;
+        },
+        queueFailed: (error) => {
+          if (__DEV__) console.warn("Pending moderation row unavailable", photoPublishDiagnostic("moderation-row", error));
+        },
+        requestFailed: (error) => {
           if (__DEV__) console.warn("Moderation request unavailable", photoPublishDiagnostic("review", error));
-        });
+        },
+      }).then((outcome) => {
+        if (outcome && isCurrentOwner()) setSubmitSuccess((current) => applyAuthorReviewOutcome(current, receipt, outcome));
+      });
       void refresh().catch((error: unknown) => {
         if (__DEV__) console.warn("Listings refresh unavailable after publishing", photoPublishDiagnostic("refresh", error));
       });
     } catch (error: unknown) {
       if (__DEV__) console.warn("Listing publish interrupted", photoPublishDiagnostic(step, error));
       if (step === "saved") {
-        setSubmitSuccess({ message: "Post saved.", listingId: confirmedListingId });
+        if (currentOwnerId.current === session.user.id) {
+          setSubmitSuccess({ message: "Post saved.", listingId: confirmedListingId, review: "unconfirmed" });
+        }
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
         if (currentOwnerId.current !== session.user.id) return;
         uncertainOwnerRef.current = session.user.id;
@@ -1312,7 +1335,13 @@ function SignedInUpload() {
           {submitSuccess ? (
             <View style={styles.publishSuccess}>
               <Text accessibilityLiveRegion="polite" style={styles.publishSuccessText}>{submitSuccess.message}</Text>
-              <Text style={styles.reviewHint}>Photo visibility can change after review.</Text>
+              <Text accessibilityLiveRegion="polite" style={styles.reviewHint}>
+                {submitSuccess.review === "unconfirmed"
+                  ? "Couldn’t confirm photo review. Your post is saved. You don’t need to publish again."
+                  : submitSuccess.receipt && !submitSuccess.review
+                    ? "Checking photo review…"
+                    : "Photo visibility can change after review."}
+              </Text>
               {publishedListingId && (
                 <TouchableOpacity nativeID={receiptActionId} accessibilityRole="button" style={styles.reviewButton}
                   onPress={(event) => {

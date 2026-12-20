@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 
 const title = "Offline Seller Listing Fixture";
 const brand = "Offline Studio";
@@ -11,7 +12,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, exercisePendingPhoto = null, assertPublishProgress = false, beforeEditing = null, afterEditing = null, verifyEarlierReceipt = false, switchRecoveryAccount = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, exercisePendingPhoto = null, assertPublishProgress = false, beforeEditing = null, afterEditing = null, verifyEarlierReceipt = false, switchRecoveryAccount = null, switchReviewAccount = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
   const title = postTitle;
   const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
@@ -46,6 +47,14 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   const holdFirstUpload = new Promise((resolve) => { releaseUpload = resolve; });
   let releaseFirstInsert;
   const holdFirstInsert = new Promise((resolve) => { releaseFirstInsert = resolve; });
+  let releaseReview;
+  const holdReview = new Promise((resolve) => { releaseReview = resolve; });
+  let releaseReviewQueue;
+  const holdReviewQueue = new Promise((resolve) => { releaseReviewQueue = resolve; });
+  let observeReviewQueue;
+  const reviewQueueObserved = new Promise((resolve) => { observeReviewQueue = resolve; });
+  let finishReviewQueue;
+  const reviewQueueFinished = new Promise((resolve) => { finishReviewQueue = resolve; });
   const routes = [];
   const route = async (matchesPath, handler) => {
     const match = (url) => url.origin === origin && matchesPath(url.pathname);
@@ -177,6 +186,18 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.deepEqual(r.request().postDataJSON(),
       { product_id: listingId, status: "pending", is_blurred: false, is_hidden: false });
     counts.pending++;
+    if (switchReviewAccount) {
+      observeReviewQueue();
+      await holdReviewQueue;
+      try {
+        return await browserJson(r, 503, { message: "Fixture pending moderation unavailable" });
+      } catch {
+        // Sign-out can abort the old account's own pending response.
+        return;
+      } finally {
+        finishReviewQueue();
+      }
+    }
     return moderationUnavailable
       ? browserJson(r, 503, { code: "fixture_pending_unavailable", message: "Fixture pending moderation unavailable" })
       : r.fulfill({ status: 201 });
@@ -187,6 +208,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(payload.productId, listingId);
     assert.equal(payload.imageUrl, origin + "/storage/v1/object/public/product-images/" + [...successfulInserts][0]);
     counts.moderate++;
+    if (assertPublishProgress) await holdReview;
     if (firstCaption && !moderationUnavailable) {
       publishedListing.product_moderation = { product_id: listingId, status: "approved", is_hidden: false, is_blurred: false };
     }
@@ -324,10 +346,29 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
 
     // A saved listing is not a failed publish if either moderation follow-up
     // is unavailable. Exercise both failures without using hosted services.
-    const [created, pending, moderated] = await Promise.all([
-      productPost(), waitPost((path) => path === "/rest/v1/product_moderation"),
-      waitPost((path) => path === "/functions/v1/moderate-product-image"), publish.click(),
-    ]);
+    const createdResponse = productPost();
+    const pendingResponse = switchReviewAccount ? null : waitPost((path) => path === "/rest/v1/product_moderation");
+    const moderatedResponse = switchReviewAccount ? null : waitPost((path) => path === "/functions/v1/moderate-product-image");
+    await publish.click();
+    if (switchReviewAccount) {
+      assert.equal((await createdResponse).status(), 201);
+      await visibleText("Post saved.").waitFor();
+      await visibleText("Checking photo review…").waitFor();
+      await reviewQueueObserved;
+      await switchReviewAccount(async () => {
+        releaseReviewQueue();
+        await reviewQueueFinished;
+      }, { titleInput, postTitle: title });
+      assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 0 });
+      return;
+    }
+    if (assertPublishProgress) {
+      await visibleText("Post saved.").waitFor();
+      await visibleText("Checking photo review…").waitFor();
+      assert.equal(await page.getByRole("button", { name: "View your post", exact: true }).isEnabled(), true);
+      releaseReview();
+    }
+    const [created, pending, moderated] = await Promise.all([createdResponse, pendingResponse, moderatedResponse]);
     assert.equal(created.status(), 201);
     assert.equal(pending.status(), moderationUnavailable ? 503 : 201);
     assert.equal(moderated.status(), moderationUnavailable ? 503 : 200);
@@ -338,7 +379,9 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       assert.equal(await progress.innerText(), "");
       assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
     }
-    await visibleText("Photo visibility can change after review.").waitFor();
+    await visibleText(moderationUnavailable
+      ? "Couldn’t confirm photo review. Your post is saved. You don’t need to publish again."
+      : "Photo visibility can change after review.").waitFor();
     assert.equal(await visibleText(storeReminder).count(), 0, "a post without a store link is complete");
     assert.equal(await blocksUnload(), false, "successful publish removes the warning");
     assert.equal(await titleInput.inputValue(), "");
@@ -684,6 +727,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     releaseHeldRead();
     releaseUpload();
     releaseFirstInsert();
+    releaseReview();
+    releaseReviewQueue();
     for (const [match, handler] of routes) await page.unroute(match, handler);
   }
 }

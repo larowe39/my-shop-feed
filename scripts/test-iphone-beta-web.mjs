@@ -107,6 +107,7 @@ const commerceJourney = photoLedPilot || process.env.PENCHANT_SMOKE_COMMERCE_JOU
 const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
 const sellerReceiptRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_RECOVERY === "1";
 const sellerReceiptAccountSwitchSmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_ACCOUNT_SWITCH === "1";
+const studioReviewAccountSwitch = process.env.PENCHANT_SMOKE_STUDIO_REVIEW_ACCOUNT_SWITCH === "1";
 const draftAccountBoundary = process.env.PENCHANT_SMOKE_DRAFT_ACCOUNT_BOUNDARY === "1";
 const studioPublishProgress = process.env.PENCHANT_SMOKE_STUDIO_PUBLISH_PROGRESS === "1";
 const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLISH === "1";
@@ -478,6 +479,8 @@ test(pendingAuthProbe
   ? "a viewer finds, saves and reopens an unbranded post, then optionally opens its external link"
   : sellerFirstListing
   ? "a new seller confirms sign-up, finishes setup, and opens their first confirmed listing"
+  : studioReviewAccountSwitch
+  ? "a saved post does not submit its delayed photo review from a different signed-in account"
   : sellerReceiptAccountSwitchSmoke
   ? "a late earlier-post read cannot reach a different account’s Studio draft"
   : sellerReceiptRecoverySmoke
@@ -863,7 +866,7 @@ test(pendingAuthProbe
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -4492,7 +4495,7 @@ test(pendingAuthProbe
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
-      const switchRecoveryAccount = sellerReceiptAccountSwitchSmoke ? async (release, { titleInput, postTitle }) => {
+      const switchStudioAccount = sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch ? async (release, { titleInput, postTitle }) => {
         const authTab = await context.newPage();
         try {
           await authTab.goto(origin + "/profile");
@@ -4517,6 +4520,7 @@ test(pendingAuthProbe
           assert.equal(await titleInput.evaluate((node) => node === document.activeElement), true);
           assert.equal(await visibleText(postTitle).count(), 0);
           assert.equal(await visibleText("Found your earlier post. Nothing was posted again.").count(), 0);
+          assert.equal(await visibleText("Checking photo review…").count(), 0);
           assert.equal(await page.getByRole("button", { name: /Find this post|View earlier post|Check my posts/ }).count(), 0);
           assert.equal(state.signIns, 1);
           assert.equal(state.commerceBuyerSignIns, 1);
@@ -4570,8 +4574,11 @@ test(pendingAuthProbe
         }
       } : null;
       await exerciseSellerListing({ page, origin, moderationUnavailable: true, omitBrand: true,
-        verifyEarlierReceipt: sellerReceiptRecoverySmoke || sellerReceiptAccountSwitchSmoke, switchRecoveryAccount, exercisePendingPhoto, assertPublishProgress: studioPublishProgress });
-      if (sellerReceiptAccountSwitchSmoke || pendingPhotoPublishSmoke || studioPublishProgress) {
+        verifyEarlierReceipt: sellerReceiptRecoverySmoke || sellerReceiptAccountSwitchSmoke,
+        switchRecoveryAccount: sellerReceiptAccountSwitchSmoke ? switchStudioAccount : null,
+        switchReviewAccount: studioReviewAccountSwitch ? switchStudioAccount : null,
+        exercisePendingPhoto, assertPublishProgress: studioPublishProgress });
+      if (sellerReceiptAccountSwitchSmoke || pendingPhotoPublishSmoke || studioPublishProgress || studioReviewAccountSwitch) {
         assert.deepEqual(failures, []);
         return;
       }
