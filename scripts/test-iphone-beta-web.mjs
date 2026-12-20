@@ -15,7 +15,7 @@ import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
-  commerceBuyerEmail, commerceBuyerId,
+  commerceBuyerEmail, commerceBuyerId, commerceCreatorId,
   fixtureReportDetails,
   fixtureAvatarPng,
   fixtureTitle,
@@ -48,7 +48,8 @@ const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
-const coldStartPilot = process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
+const socialCommunityPilot = process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
+const coldStartPilot = socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
 const captionFallbackSmoke = process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
 const captionPilot = coldStartPilot || process.env.PENCHANT_SMOKE_PHOTO_CAPTION_PILOT === "1";
 const photoLedPilot = captionPilot || process.env.PENCHANT_SMOKE_PHOTO_LED_PILOT === "1";
@@ -137,7 +138,7 @@ const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const missingSellerId = "00000000-0000-4000-8000-000000000099";
-const routes = new Set([`/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set([`/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 if (brandEncodingSmoke) {
   for (const b of literalBrandFixtures) {
     const encoded = encodeURIComponent(b.brand);
@@ -211,6 +212,8 @@ test(discoveryRankingSmoke
   ? "a guest-verified PENCHANT post link is distinct from the store, and denied photos are not shared"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
+  : socialCommunityPilot
+  ? "the first creator earns a returning follower without requiring a retailer click"
   : coldStartPilot
   ? "an empty community can admit its first creator and turn the first photo into private viewer feedback"
   : captionFallbackSmoke
@@ -438,7 +441,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -1009,6 +1012,57 @@ test(discoveryRankingSmoke
         await visibleText(`External site: ${new URL(storeUrl).host}`).waitFor();
         assert.equal(await page.getByRole("button", { name: /^(Buy|Purchase|Checkout)$/i }).count(), 0);
         await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+
+        if (socialCommunityPilot) {
+          const creatorPage = origin + "/seller/" + commerceCreatorId;
+          const clickCreator = page.getByRole("button", { name: "View creator profile", exact: true });
+          const follow = page.getByRole("button", { name: "Follow seller", exact: true });
+          const unfollow = page.getByRole("button", { name: "Unfollow seller", exact: true });
+          const loadFollowing = page.getByRole("tab", { name: "Following feed", exact: true });
+          const photo = page.getByTestId(`feed-listing-${publishedSellerListingId}`);
+          const change = async (button, method, status) => {
+            const [reply] = await Promise.all([
+              page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/user_follows" &&
+                response.request().method() === method),
+              button.press("Enter"),
+            ]);
+            assert.equal(reply.status(), status);
+          };
+          await clickCreator.press("Enter");
+          await page.waitForURL(creatorPage);
+          await visibleText("Fixture Workshop Creator").first().waitFor();
+          await change(follow, "POST", 503);
+          await visibleText("Couldn’t update this follow. Try again.").waitFor();
+          assert.equal(state.commerceCreatorFollowing, false);
+          await change(follow, "POST", 201);
+          await unfollow.waitFor();
+          assert.equal(state.commerceCreatorFollowWrites, 1);
+          await page.goto(origin);
+          await loadFollowing.press("Enter");
+          await photo.waitFor();
+          const followReads = state.commerceCreatorFollowReads;
+          await page.reload();
+          await loadFollowing.press("Enter");
+          await photo.waitFor();
+          assert.ok(state.commerceCreatorFollowReads > followReads);
+          assert.equal(state.commerceBuyerSignIns, 1);
+          await photo.getByRole("button", { name: `View ${editedTitle}`, exact: true }).press("Enter");
+          await page.waitForURL(listingUrl);
+          await clickCreator.press("Enter");
+          await page.waitForURL(creatorPage);
+          await change(unfollow, "DELETE", 204);
+          await follow.waitFor();
+          await page.goto(origin);
+          await loadFollowing.press("Enter");
+          await visibleText("You're not following anyone yet").waitFor();
+          assert.equal(await photo.count(), 0);
+          await page.goto(listingUrl);
+          await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+          assert.equal(state.commerceCreatorUnfollowWrites, 1);
+          assert.equal(state.commerceBuyerShopClicks, 0, "the full social loop needs no external store");
+          assert.equal(state.saveWrites, 0, "buyer actions must not mutate the creator");
+          return;
+        }
 
         const store = (url) => url.href === storeUrl;
         await page.context().route(store, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<title>Buyer Fixture Store</title>" }));

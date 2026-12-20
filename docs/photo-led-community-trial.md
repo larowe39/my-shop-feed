@@ -45,3 +45,20 @@ The empty start publishes and edits the first captioned photo without needing a
 brand, price, or store link. This package includes optional migrations and flags
 for a later authorized Staging session. It does not change the pinned morning
 preview, make a public share host live, or activate a production feature.
+
+
+## Community return path
+
+Run `node scripts/pilot-regressions.mjs --suite socialCommunityPilot` to test a
+continuation with no retailer visit. From an empty community, a creator posts
+the first object. A second account follows that creator after an interrupted
+first attempt, sees their photo in Following after a reload, and can unfollow
+without losing the separately saved photo. Open Link is never activated. This
+proves app behavior for deliberately fabricated test accounts; it does not
+claim that real people have returned.
+
+For a real workshop pilot, give people a reason to return involving another
+person's photos, not a shopping prompt. For example, follow a creator after
+saving a post, then look for their next photo on another day. Record actual
+week-to-week behavior privately using the existing pilot and Ledger consent.
+Do not report how enthusiastic someone sounded as a repeat visit.

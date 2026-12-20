@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 
 export const testerEmail = "tester@example.invalid";
 export const testerPassword = "offline-fixture-only";
+export const commerceCreatorId = "00000000-0000-4000-8000-000000000001";
 export const commerceBuyerId = "00000000-0000-4000-8000-000000009001";
 export const commerceBuyerEmail = "returning-buyer@example.invalid";
 export const fixtureTitle = "Fixture Trail Pack";
@@ -9,7 +10,7 @@ export const fixtureReportDetails = "The listing has repeated text.";
 export const fixtureAvatarPng = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOQT1sAAAHNASZwADQdAAAAAElFTkSuQmCC", "base64",
 );
-const userId = "00000000-0000-4000-8000-000000000001";
+const userId = commerceCreatorId;
 export const productId = "00000000-0000-4000-8000-000000000002";
 export const sellerId = "00000000-0000-4000-8000-000000000003";
 export const otherFixtureTitle = "Fixture Trail Hat";
@@ -53,7 +54,7 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], photoPilotLedger = null } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], photoPilotLedger = null, commerceSocialPilot = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -92,6 +93,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     commerceBuyerSaves: 0, commerceBuyerSavedReads: 0, commerceBuyerShopClicks: 0,
     commerceBuyerRemoveAttempts: 0, commerceBuyerRemoves: 0, commerceBuyerUndos: 0,
   });
+  if (commerceSocialPilot) Object.assign(state, {
+    commerceCreatorFollowing: false, commerceCreatorFollowAttempts: 0, commerceCreatorFollowWrites: 0,
+    commerceCreatorFollowReads: 0, commerceCreatorUnfollowWrites: 0,
+  });
   const expectSignedIn = (request) => assert.ok(issued.has(request.headers.authorization));
   async function handle(request, response, url) {
     const buyerRequest = !!commerceListingId && buyerSessions.has(request.headers.authorization);
@@ -109,6 +114,51 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       const result = await photoPilotLedger({ isMint: url.pathname.endsWith("new_ledger_request_id"), body });
       sendJson(response, result.status, result.body);
       return true;
+    }
+    if (commerceSocialPilot && buyerRequest && url.pathname === "/rest/v1/user_follows") {
+      expectSignedIn(request);
+      const actorQuery = url.searchParams.get("follower_id");
+      const targetQuery = url.searchParams.get("following_id");
+      const creator = `eq.${commerceCreatorId}`;
+      const viewer = `eq.${commerceBuyerId}`;
+      if (method === "HEAD") {
+        const count = state.commerceCreatorFollowing && (targetQuery === creator || actorQuery === viewer) ? 1 : 0;
+        response.writeHead(200, { "Content-Range": `*/${count}` }).end();
+        return true;
+      }
+      if (method === "GET") {
+        if (targetQuery === creator) {
+          sendJson(response, 200, state.commerceCreatorFollowing ? [{ follower_id: commerceBuyerId }] : []);
+        } else if (actorQuery === creator) {
+          sendJson(response, 200, []);
+        } else {
+          assert.equal(actorQuery, viewer);
+          state.commerceCreatorFollowReads++;
+          sendJson(response, 200, state.commerceCreatorFollowing ? [{ following_id: commerceCreatorId }] : []);
+        }
+        return true;
+      }
+      if (method === "POST") {
+        assert.deepEqual(await readJson(request), { follower_id: commerceBuyerId, following_id: commerceCreatorId });
+        if (++state.commerceCreatorFollowAttempts === 1) {
+          sendJson(response, 503, { code: "fixture_follow_unavailable", message: "Try again." });
+          return true;
+        }
+        assert.equal(state.commerceCreatorFollowing, false);
+        state.commerceCreatorFollowing = true;
+        state.commerceCreatorFollowWrites++;
+        response.writeHead(201).end();
+        return true;
+      }
+      if (method === "DELETE") {
+        assert.equal(actorQuery, viewer);
+        assert.equal(targetQuery, creator);
+        assert.equal(state.commerceCreatorFollowing, true);
+        state.commerceCreatorFollowing = false;
+        state.commerceCreatorUnfollowWrites++;
+        response.writeHead(204).end();
+        return true;
+      }
     }
     const avatarPrefix = `/storage/v1/object/product-images/${userId}/avatar-`;
     const publicAvatarPrefix = `/storage/v1/object/public/product-images/${userId}/avatar-`;
@@ -387,6 +437,9 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           { ...profile, user_id: sellerId, display_name: sellerName, bio: null, avatar_url: null },
           { ...profile, user_id: otherSellerId, display_name: "Fixture Supply", bio: null, avatar_url: null },
         ];
+        if (commerceSocialPilot && buyerRequest) {
+          profiles.push({ ...profile, user_id: commerceCreatorId, display_name: "Fixture Workshop Creator", bio: null, avatar_url: null });
+        }
         if (sellerAccent) profiles.push(cafeSeller, cafeImports);
         const search = url.searchParams.get("or");
         if (searchBrowse && search) {
