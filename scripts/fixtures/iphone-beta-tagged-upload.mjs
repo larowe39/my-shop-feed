@@ -70,6 +70,39 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const caption = page.getByRole("textbox", { name: "Caption", exact: true });
   const brand = page.getByRole("textbox", { name: "Brand", exact: true });
+  if (mode === "suggestion-review") {
+    const choose = async (label, name) => {
+      const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button(label).press("Enter")]);
+      await chooser.setFiles({ name, mimeType: "image/png", buffer: fixtureAvatarPng });
+      await page.getByText("Photo Ready", { exact: true }).waitFor();
+    };
+    await choose("Photo Library", "first.png");
+    const suggest = button("Suggest from photo");
+    const suggestedCaption = page.getByRole("checkbox", { name: /Use suggested caption/ });
+    assert.equal(await suggestedCaption.count(), 0, "choosing a photo must not start suggestion review");
+    await suggest.press("Enter");
+    await suggestedCaption.waitFor();
+    assert.equal(await caption.inputValue(), "", "reviewing must not populate the draft yet");
+    await choose("Change photo", "other.png");
+    await suggest.waitFor();
+    assert.equal(await suggestedCaption.count(), 0, "old photo suggestions disappear after replacement");
+    await suggest.press("Enter");
+    await caption.fill("My own caption");
+    await suggestedCaption.click();
+    for (const name of [/Use suggested brand: Nike/, /Use suggested possible product: Air Max 1/, /Use suggested category: shoes/]) {
+      await page.getByRole("checkbox", { name }).click();
+    }
+    assert.equal(await brand.inputValue(), "");
+    await button("Apply selected suggestions").press("Enter");
+    assert.equal(await caption.inputValue(), "My own caption", "review never replaces a manual edit");
+    assert.equal(await brand.inputValue(), "Nike");
+    await page.getByText("Air Max 1 · Change", { exact: true }).waitFor();
+    await page.getByText("Shoes · Filled from the product", { exact: true }).waitFor();
+    assert.equal(uploads, 0, "scanning or applying never uploads the selected photo");
+    assert.deepEqual(postBodies, [], "review never publishes the post");
+    return;
+  }
+  assert.equal(await button("Suggest from photo").count(), 0, "other builds must not expose the synthetic fixture");
   const postText = "The speaker I keep on my workbench.";
   await caption.fill(postText);
   assert.equal(await page.getByRole("textbox", { name: "Post title", exact: true }).count(), 0);

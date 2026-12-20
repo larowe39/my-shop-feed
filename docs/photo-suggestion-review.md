@@ -24,6 +24,10 @@ is always a separate action.
 
 The tests use synthetic objects and demonstrate that the review won't replace
 manual edits, apply stale suggestions, or accept a made-up catalog identifier.
-This is not live photo recognition and changes no capture, upload or publish
-behavior. A future analyzer needs a bounded deadline, an explicit opt-in,
+The browser rehearsal runs with
+`node scripts/pilot-regressions.mjs --suite taggedComposerPhotoSuggestionReview`.
+The rehearsal is loopback-only and responds with a fixed example; it does not
+read image pixels or send the photo anywhere. It is not visible in native,
+Staging, or normal web builds. This is not live recognition and changes no
+capture, upload or publish behavior. A future analyzer needs a bounded deadline, an explicit opt-in,
 no photo logging, and separate approval for any off-device transfer or cost.

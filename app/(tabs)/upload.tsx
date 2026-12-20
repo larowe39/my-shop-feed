@@ -23,7 +23,9 @@ import {
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
 import { TaggedUploadFields } from "../../components/TaggedUploadFields";
-import { TAGGED_PHOTO_COMPOSER, type UploadBrand, type UploadProduct } from "../../lib/uploadCatalog";
+import { PhotoSuggestionCard } from "../../components/PhotoSuggestionCard";
+import { applyReviewedPhotoSuggestions, readPhotoSuggestion, type ReviewField, type ReviewScope } from "../../lib/photoSuggestionReview";
+import { combineUploadBrands, combineUploadProducts, TAGGED_PHOTO_COMPOSER, type UploadBrand, type UploadProduct } from "../../lib/uploadCatalog";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
 import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
@@ -41,6 +43,12 @@ import { uploadSignInHref } from "../../lib/authReturn";
 const DEFAULT_CATEGORY = "";
 type CatalogReviewChoice = "accept" | "skip" | "edit";
 const supportedPhotoMessage = "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo.";
+// Synthetic browser rehearsal only. This cannot scan or send a real photo.
+const PHOTO_SUGGESTION_FIXTURE = TAGGED_PHOTO_COMPOSER && Platform.OS === "web" &&
+  process.env.EXPO_PUBLIC_PENCHANT_PHOTO_SUGGESTION_FIXTURE === "1" &&
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY === "offline-test-only" &&
+  /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.EXPO_PUBLIC_SUPABASE_URL ?? "");
+const suggestionCategories = CATEGORIES.map(({ id }) => id);
 
 const POPULAR_BRANDS = [
   "Nike",
@@ -87,6 +95,13 @@ function SignedInUpload() {
   const { refresh } = useProducts();
 
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
+  // This screen remounts per signed-in owner. Replace the photo revision
+  // whenever a picker completion, removal or reset changes the asset object.
+  const reviewScope = useRef<ReviewScope>({ photoRevision: 0, accountRevision: 0, requestRevision: 0 });
+  const reviewEdits = useRef(new Set<ReviewField>());
+  useLayoutEffect(() => {
+    reviewScope.current = { ...reviewScope.current, photoRevision: reviewScope.current.photoRevision + 1 };
+  }, [photo]);
   const imageUri = photo?.uri ?? null;
   const selectedPhotoFormat = photo ? getListingPhotoFormat(photo)?.extension : undefined;
   const needsWebHeicHint = Platform.OS === "web" && isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL) &&
@@ -337,6 +352,7 @@ function SignedInUpload() {
     invalidatePicker();
     setPickerNotice(null);
     setConfirmDraftDiscard(false);
+    reviewEdits.current.clear();
     uploadedPhoto.current = null;
     setPhoto(null);
     setTitle("");
@@ -804,6 +820,46 @@ function SignedInUpload() {
                 {formErrors.image}
               </Text>
             )}
+            {PHOTO_SUGGESTION_FIXTURE && photo && (
+              <PhotoSuggestionCard photo={photo} disabled={submitting || pickerPending || needsPublishReview}
+                scan={async (signal) => {
+                  const scope = { ...reviewScope.current, requestRevision: reviewScope.current.requestRevision + 1 };
+                  reviewScope.current = scope;
+                  await new Promise<void>((resolve) => setTimeout(resolve, 700));
+                  signal.throwIfAborted();
+                  return { scope, suggestion: readPhotoSuggestion({
+                    caption: "A blue sneaker on my workbench.", brand: "Nike", model: "Air Max 1", category: "shoes",
+                  }, suggestionCategories) };
+                }}
+                apply={({ scope, suggestion }, accepted) => {
+                  if (submitting || pickerPending || needsPublishReview || currentOwnerId.current !== ownerId) return;
+                  const suggestionBrand = suggestion.brand;
+                  const matchingBrand = suggestionBrand ? combineUploadBrands(suggestionBrand).find(({ name }) => name === suggestionBrand) : undefined;
+                  const catalogBrand = taggedBrand ?? matchingBrand;
+                  const matchingProduct = catalogBrand && suggestion.model ?
+                    combineUploadProducts(catalogBrand, suggestion.model, [])
+                      .find(({ name }) => name === suggestion.model) : undefined;
+                  const brandKey = (item: UploadBrand) => item.id ?? item.slug;
+                  const change = applyReviewedPhotoSuggestions({
+                    suggestion, requested: scope, current: reviewScope.current, accepted,
+                    draft: { caption: title, brand, brandKey: taggedBrand ? brandKey(taggedBrand) : undefined,
+                      productKey: taggedProduct?.key, category: selectedCategory || undefined, userEdited: [...reviewEdits.current] },
+                    ...(matchingBrand && suggestionBrand && { verifiedBrand: {
+                      key: brandKey(matchingBrand), name: matchingBrand.name, matchedBrand: suggestionBrand,
+                    } }),
+                    ...(catalogBrand && matchingProduct?.category && suggestion.model && { verifiedProduct: {
+                      key: matchingProduct.key, brandKey: brandKey(catalogBrand), category: matchingProduct.category, matchedModel: suggestion.model,
+                    } }),
+                  });
+                  if (change.caption) { setTitle(change.caption); clearError("title"); }
+                  if (change.brand) {
+                    setBrand(change.brand);
+                    if (change.brandKey && matchingBrand) setTaggedBrand(matchingBrand);
+                  }
+                  if (change.productKey && matchingProduct) setTaggedProduct(matchingProduct);
+                  if (change.category) { setSelectedCategory(change.category); clearError("category"); }
+                }} />
+            )}
           </View>
 
           {/* 2. Product Details */}
@@ -820,6 +876,7 @@ function SignedInUpload() {
                 value={title}
                 {...(TAGGED_PHOTO_COMPOSER ? { multiline: true, maxLength: PHOTO_POST_CAPTION_MAX_LENGTH } : {})}
                 onChangeText={(text) => {
+                  reviewEdits.current.add("caption");
                   setTitle(text);
                   clearError("title");
                 }}
@@ -861,18 +918,21 @@ function SignedInUpload() {
                 <TaggedUploadFields brand={brand} selectedBrand={taggedBrand} selectedProduct={taggedProduct}
                   disabled={submitting}
                   onBrandText={(value) => {
+                    reviewEdits.current.add("brand");
                     setBrand(value);
                     setTaggedBrand(null);
                     setTaggedProduct(null);
                     if (taggedProduct) setSelectedCategory(DEFAULT_CATEGORY);
                   }}
                   onBrand={(choice) => {
+                    reviewEdits.current.add("brand");
                     setBrand(choice.name);
                     setTaggedBrand(choice);
                     setTaggedProduct(null);
                     if (taggedProduct) setSelectedCategory(DEFAULT_CATEGORY);
                   }}
                   onProduct={(choice) => {
+                    reviewEdits.current.add("product");
                     setTaggedProduct(choice);
                     setSelectedCategory(choice?.category ?? DEFAULT_CATEGORY);
                     clearError("category");
@@ -918,6 +978,7 @@ function SignedInUpload() {
                         isSelected && styles.categoryChipSelected,
                       ]}
                       onPress={() => {
+                        reviewEdits.current.add("category");
                         setSelectedCategory(cat.id);
                         clearError("category");
                       }}
@@ -943,6 +1004,7 @@ function SignedInUpload() {
                     selectedCategory === "other" && styles.categoryChipSelected,
                   ]}
                   onPress={() => {
+                    reviewEdits.current.add("category");
                     setSelectedCategory("other");
                     clearError("category");
                   }}
