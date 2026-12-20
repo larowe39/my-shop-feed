@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
-import { exerciseCatalogReview, exerciseSellerListing } from "./fixtures/iphone-beta-seller-listing.mjs";
+import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
   fixtureReportDetails,
@@ -114,7 +114,7 @@ const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const missingSellerId = "00000000-0000-4000-8000-000000000099";
-const routes = new Set(["/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set([`/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 if (brandEncodingSmoke) {
   for (const b of literalBrandFixtures) {
     const encoded = encodeURIComponent(b.brand);

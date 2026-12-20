@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 
 const title = "Offline Seller Listing Fixture";
 const brand = "Offline Studio";
-const listingId = "00000000-0000-4000-8000-000000000006";
+export const publishedSellerListingId = "00000000-0000-4000-8000-000000000006";
+const listingId = publishedSellerListingId;
 const recoveredListingId = "00000000-0000-4000-8000-000000000086";
 const sellerId = "00000000-0000-4000-8000-000000000001";
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOQT1sAAAHNASZwADQdAAAAAElFTkSuQmCC", "base64");
@@ -18,6 +19,10 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   let unconfirmedFile;
   let beforeUnconfirmedReply;
   let committedWithoutReceipt;
+  let publishedListing;
+  let editWrites = 0;
+  const editedTitle = "Offline Seller Listing Updated";
+  const editedPrice = "34.50";
   const successfulInserts = new Set();
   let releaseUpload;
   const holdFirstUpload = new Promise((resolve) => { releaseUpload = resolve; });
@@ -48,9 +53,30 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     r.fulfill({ status: 200, contentType: "image/png", body: png }));
   await route((path) => path === productRoot, async (r) => {
     const request = r.request();
-    if (request.method() === "GET" && committedWithoutReceipt &&
-        new URL(request.url()).searchParams.get("user_id") === `eq.${sellerId}`) {
-      return browserJson(r, 200, [committedWithoutReceipt]);
+    const query = new URL(request.url()).searchParams;
+    if (request.method() === "GET") {
+      const seller = query.get("user_id");
+      const id = query.get("id");
+      if (committedWithoutReceipt && seller === `eq.${sellerId}` && !id) {
+        return browserJson(r, 200, [committedWithoutReceipt]);
+      }
+      if (publishedListing && (!id || id === `eq.${listingId}`) &&
+          (!seller || seller === `eq.${sellerId}`)) {
+        if (id) return browserJson(r, 200, [publishedListing]);
+        const base = await r.fetch({ maxRedirects: 0 });
+        assert.equal(base.status(), 200);
+        return r.fulfill({ response: base, json: [...await base.json(), publishedListing] });
+      }
+      return r.fallback();
+    }
+    if (request.method() === "PATCH") {
+      assert.ok(publishedListing, "the same record must have been created in this run");
+      assert.equal(query.get("id"), `eq.${listingId}`);
+      assert.equal(query.get("user_id"), `eq.${sellerId}`);
+      assert.deepEqual(request.postDataJSON(), { title: editedTitle, price: editedPrice });
+      publishedListing = { ...publishedListing, ...request.postDataJSON() };
+      editWrites++;
+      return browserJson(r, 200, publishedListing);
     }
     if (request.method() !== "POST") return r.fallback();
     const product = request.postDataJSON();
@@ -80,6 +106,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     }
     assert.equal(file, rejectedFile, "the same stored photo must be reused after confirmed insert rejection");
     successfulInserts.add(file);
+    publishedListing = { ...product, id: listingId,
+      created_at: "2026-12-19T00:00:00.000Z", product_moderation: null };
     counts.published++;
     return browserJson(r, 201, { id: listingId, catalog_product_id: null, catalog_variant_id: null });
   });
@@ -195,6 +223,33 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     }
     await viewListings.click();
     await page.waitForURL(`${origin}/seller/${sellerId}`);
+    const listingUrl = `${origin}/${listingId}`;
+    const editUrl = `${origin}/edit/${listingId}`;
+    const publishedPhoto = publishedListing.image_url;
+    await visibleText(title).click();
+    await page.waitForURL(listingUrl);
+    await visibleText("Edit Product").click();
+    await page.waitForURL(editUrl);
+    const existingTitle = page.getByPlaceholder("Title", { exact: true });
+    const existingPrice = page.getByPlaceholder("Price (optional)", { exact: true });
+    assert.equal(await existingTitle.inputValue(), title);
+    assert.equal(await existingPrice.inputValue(), "29.50");
+    await existingTitle.fill(editedTitle);
+    await existingPrice.fill(editedPrice);
+    const [editReply] = await Promise.all([
+      page.waitForResponse((reply) => new URL(reply.url()).pathname === productRoot &&
+        reply.request().method() === "PATCH"),
+      page.getByRole("button", { name: "Save changes", exact: true }).click(),
+    ]);
+    assert.equal(editReply.status(), 200);
+    await page.waitForURL(listingUrl);
+    await visibleText(editedTitle).waitFor();
+    assert.equal(publishedListing.image_url, publishedPhoto);
+    assert.equal(editWrites, 1);
+    assert.equal(counts.uploads, 2, "a title/price edit must not upload the photo again");
+    await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+    await page.waitForURL(`${origin}/seller/${sellerId}`);
+    await visibleText(editedTitle).waitFor();
     await page.getByRole("button", { name: "Back from seller", exact: true }).click();
     await page.waitForURL(`${origin}/upload`);
     await visibleText("Listing saved.").waitFor();
@@ -300,6 +355,16 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await publishControl.isDisabled(), false);
     await visibleText("Select a Product Photo").waitFor();
     assert.ok(stored.has(unconfirmedFile), "discard must not delete the committed listing photo");
+    assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
+
+    // A fresh page must read the edited listing from the fixture, not merely
+    // keep the in-memory value from the previous Save.
+    await page.goto(listingUrl);
+    await visibleText(editedTitle).waitFor();
+    await visibleText("$34.50").waitFor();
+    await page.getByText("Edit Product", { exact: true }).waitFor();
+    assert.equal(editWrites, 1);
+    assert.equal(publishedListing.image_url, publishedPhoto);
     assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
   } finally {
     releaseUpload();
