@@ -224,6 +224,7 @@ const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const profileReturnSmoke = process.env.PENCHANT_SMOKE_PROFILE_RETURN === "1";
 const profileControlsSmoke = process.env.PENCHANT_SMOKE_PROFILE_CONTROLS === "1";
 const profileReadDeadline = process.env.PENCHANT_SMOKE_PROFILE_READ_DEADLINE === "1";
+const pendingAuthProbe = process.env.PENCHANT_SMOKE_PENDING_AUTH_PROBE;
 const editProfileReadDeadline = process.env.PENCHANT_SMOKE_EDIT_PROFILE_READ_DEADLINE === "1";
 const editProfilePrivateLedger = editProfileReadDeadline && process.env.PENCHANT_SMOKE_EDIT_PROFILE_PRIVATE_LEDGER === "1";
 const editProfileAccountBoundary = process.env.PENCHANT_SMOKE_EDIT_PROFILE_ACCOUNT_BOUNDARY === "1";
@@ -330,7 +331,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(stagingLedgerNarrowSetup
+test(pendingAuthProbe
+  ? "a delayed sign-in keeps the exact return path and only retries on a deliberate second submit"
+  : stagingLedgerNarrowSetup
   ? "a narrow phone-shaped guest Ledger entry can complete photo-only setup without clipped primary controls"
   : stagingLedgerGuestSetup
   ? "a guest Ledger sign-in completes photo-only setup, returns to Search, and never sends feedback for the viewer"
@@ -1024,6 +1027,74 @@ test(stagingLedgerNarrowSetup
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/profile");
     };
+    if (pendingAuthProbe) {
+      await page.setViewportSize({ width: 320, height: 530 });
+      await page.goto(origin + "/profile");
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      await button("Sign In").tap();
+      await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("profile") === "1");
+      const returning = visibleText("After signing in, you’ll return to Profile.");
+      await returning.waitFor();
+      const email = page.getByPlaceholder("Email", { exact: true });
+      const password = page.getByPlaceholder("Password", { exact: true });
+      const submitting = button("Sign in");
+      const waiting = page.getByRole("status").filter({ hasText: "Still waiting to sign in. No need to submit again." });
+      const alert = page.getByRole("alert").filter({ hasText: "Couldn’t sign in." });
+      const auth = (url) => url.origin === origin && url.pathname === "/auth/v1/token" &&
+        url.searchParams.get("grant_type") === "password";
+      let attempts = 0;
+      let release, started;
+      const ready = new Promise((resolve) => { started = resolve; });
+      const hold = new Promise((resolve) => { release = resolve; });
+      const handler = async (route) => {
+        assert.equal(route.request().method(), "POST");
+        attempts++;
+        if (attempts === 1) {
+          started();
+          await hold;
+        }
+        return route.fallback();
+      };
+      await page.route(auth, handler);
+      try {
+        await email.fill(testerEmail);
+        await password.fill("offline-wrong-password");
+        await submitting.tap();
+        await ready;
+        await page.getByRole("button", { name: "Back from sign-in", exact: true }).waitFor();
+        assert.equal(await button("Back from sign-in").isDisabled(), true);
+        if (pendingAuthProbe === "baseline") {
+          await new Promise((resolve) => setTimeout(resolve, 7_000));
+          assert.equal(await button("...").isDisabled(), true);
+          assert.equal(await waiting.count(), 0);
+        } else {
+          await page.getByRole("status").filter({ hasText: "Signing in…" }).waitFor();
+          await waiting.waitFor({ timeout: 9_000 });
+          assert.equal(await submitting.isDisabled(), true);
+        }
+        assert.equal(await returning.isVisible(), true);
+        assert.equal(attempts, 1);
+        assert.equal(new URL(page.url()).searchParams.get("profile"), "1");
+        assert.equal(await password.getAttribute("type"), "password");
+        release();
+        await alert.waitFor();
+        assert.equal(await waiting.count(), 0);
+        assert.equal(await email.inputValue(), testerEmail);
+        assert.equal(await returning.isVisible(), true);
+        assert.equal(attempts, 1);
+        await password.fill(testerPassword);
+        await submitting.tap();
+        await page.waitForURL(origin + "/profile");
+        await page.getByText(testerEmail, { exact: true }).waitFor();
+        assert.equal(attempts, 2);
+        assert.equal(state.saveWrites + state.profileWrites + state.avatarAttempts, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await page.unroute(auth, handler);
+      }
+      return;
+    }
     if (stageBrowserHeicDraft) {
       const postTitle = "Fixture Keepsake on the Workbench";
       const story = "The first one I finished by hand.";

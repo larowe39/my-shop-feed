@@ -714,3 +714,10 @@ second submit, or repeat the request. An explicit failure keeps the
 draft and returns the Save control. Verify a rejection and one
 deliberate retry separately from a successful delayed confirmation.
 Use only synthetic profiles for this check.
+
+The pilot sign-in displays a status while the existing request is
+pending instead of changing the control to an ellipsis. A slow response
+does not start another request or change the promised return screen.
+Verify the original validation error can still be retried deliberately,
+the password stays hidden, and the intended screen opens only after
+successful sign-in without an automatic Save.

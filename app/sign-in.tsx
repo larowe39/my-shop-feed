@@ -30,6 +30,7 @@ export default function SignInScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
+  const [slowAuth, setSlowAuth] = useState(false);
   const submitInFlight = useRef(false);
   const passwordInput = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -42,6 +43,12 @@ export default function SignInScreen() {
     });
     return () => sub.remove();
   }, []);
+
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setTimeout(() => setSlowAuth(true), 6_000);
+    return () => clearTimeout(timer);
+  }, [busy]);
 
   const finishSignIn = () => {
     if (target?.kind === "upload" || target?.kind === "history" || target?.kind === "profile" || target?.kind === "search" || target?.kind === "brand" || target?.kind === "category") router.dismissTo(afterAuthReturnHref(target));
@@ -64,6 +71,7 @@ export default function SignInScreen() {
       return;
     }
     submitInFlight.current = true;
+    setSlowAuth(false);
     setBusy(true);
     setAuthError(null);
     try {
@@ -172,6 +180,13 @@ export default function SignInScreen() {
               </Pressable>
             </View>
 
+            {busy && (
+              <Text accessibilityRole="status" accessibilityLiveRegion="polite" style={styles.hint}>
+                {mode === "signin"
+                  ? slowAuth ? "Still waiting to sign in. No need to submit again." : "Signing in…"
+                  : slowAuth ? "Still waiting to create your account. No need to submit again." : "Creating your account…"}
+              </Text>
+            )}
             <TouchableOpacity
               style={styles.button}
               onPress={onSubmit}
@@ -180,7 +195,7 @@ export default function SignInScreen() {
               accessibilityState={{ busy, disabled: busy }}
             >
               <Text style={styles.buttonText}>
-                {busy ? "..." : mode === "signin" ? "Sign in" : "Sign up"}
+                {mode === "signin" ? "Sign in" : "Sign up"}
               </Text>
             </TouchableOpacity>
 

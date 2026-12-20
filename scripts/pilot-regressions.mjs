@@ -34,6 +34,7 @@ const suites = Object.freeze({
   listingSignInOnboarding: { PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   buyerKeyboardSignIn: { PENCHANT_SMOKE_SIGN_IN_REQUIRED: "1" },
   buyerPasswordVisibility: { PENCHANT_SMOKE_PASSWORD_VISIBILITY: "1" },
+  buyerPendingSignIn: { PENCHANT_SMOKE_PENDING_AUTH_PROBE: "status", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   buyerShortSignIn: { PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT: "1" },
   buyerSignupConfirmation: { PENCHANT_SMOKE_SIGNUP_CONFIRMATION: "1" },
   onboardingResume: { PENCHANT_SMOKE_ONBOARDING_RESUME: "1" },
