@@ -298,6 +298,15 @@ exact post by its public caption under **Profile → Saved**. A covered photo
 can remain bookmarked, but its caption is not a search result. Remove and
 Undo still affect only the chosen bookmark. The local `savedCaptionWorkshop`
 suite rehearses that boundary across two synthetic accounts.
+Opt-in **Profile → Recently Viewed** can search its visible local photos
+without recording the query or adding anything to Saved. Clearing that
+history leaves intentional Saves intact. The `creatorHistoryCaptionSearch`
+fixture checks this with two photos and with one later withdrawn.
+**Check photo availability** checks the catalog without recording a view,
+clearing history or mutating any bookmark.
+Run `node scripts/pilot-regressions.mjs --group savedPhotoLibrary --plan`
+to see the complete offline Saved and viewing-history check in order.
+After the review build is ready, omit `--plan` to run those isolated checks.
 **Refresh Saved photos** checks for changes to bookmarked posts without
 resetting the current query or writing a bookmark. After an outage, a
 successful Retry returns to the search field rather than falsely showing an

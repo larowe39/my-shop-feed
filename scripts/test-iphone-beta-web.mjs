@@ -69,6 +69,7 @@ const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT =
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
 const creatorPublishRefreshSmoke = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH === "1";
 const creatorViewingHistory = process.env.PENCHANT_SMOKE_CREATOR_VIEWING_HISTORY === "1";
+const historyCaptionSearch = creatorViewingHistory && process.env.PENCHANT_SMOKE_HISTORY_CAPTION_SEARCH === "1";
 const creatorFreshSearchSmoke = process.env.PENCHANT_SMOKE_CREATOR_FRESH_SEARCH === "1";
 const creatorSavedReturnSmoke = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_SAVED_RETURN === "1";
 const creatorReturnFeedCaption = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_RETURN_CAPTION === "1";
@@ -303,6 +304,8 @@ test(clearOptionalDetailsSmoke
   ? "a late Ledger receipt cannot restore the previous signed-in session’s feedback draft"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
+  : historyCaptionSearch
+  ? "opt-in history finds a previously viewed public caption without importing or removing Saves"
   : creatorViewingHistory
   ? "a new creator photo enters the viewer’s history only after consent; clearing history keeps deliberate Saves"
   : creatorFreshSearchSmoke
@@ -2423,6 +2426,9 @@ test(clearOptionalDetailsSmoke
                 const existingPhoto = historyScreen.getByRole("button", { name: `Open ${returnNextPhotoTitle}`, exact: true });
                 const empty = visibleText("Nothing to show yet");
                 const unavailable = visibleText("Some viewed photos aren’t available.");
+                const historySearch = page.getByRole("textbox", { name: "Search recently viewed photos", exact: true });
+                const noHistoryMatch = visibleText("No matches in Recently Viewed");
+                const clearHistorySearch = page.getByRole("button", { name: "Clear history search", exact: true });
                 const exactPost = secondVisitPhotos.find((post) => post.id === returnOtherPhotoId);
                 assert.ok(exactPost, "this is the post created through the ordinary Upload UI");
                 const originalModeration = exactPost.product_moderation;
@@ -2434,6 +2440,7 @@ test(clearOptionalDetailsSmoke
                 await optIn.press("Enter");
                 await empty.waitFor();
                 assert.equal(await newPhoto.count(), 0, "enabling history cannot import previously opened or Saved photos");
+                if (historyCaptionSearch) assert.equal(await historySearch.count(), 0, "the empty opt-in history has nothing to filter");
 
                 async function openThroughSearch(query, title, id) {
                   await page.getByRole("button", { name: "Back from Recently Viewed", exact: true }).press("Enter");
@@ -2462,20 +2469,70 @@ test(clearOptionalDetailsSmoke
                 const viewedRows = historyScreen.getByRole("button", { name: /^Open Fixture (Another Creator|Workshop Clamp)/ });
                 assert.equal(await viewedRows.first().getAttribute("aria-label"), `Open ${returnOtherPhotoTitle}`,
                   "the most recently opened photo is first in history");
+                if (historyCaptionSearch) {
+                  const readsBeforeLocalSearch = state.catalogReads;
+                  const searchesSent = [];
+                  const onHistoryRequest = (request) => {
+                    if (request.method() !== "POST" || new URL(request.url()).pathname !== "/rest/v1/user_events") return;
+                    const event = request.postDataJSON();
+                    if (event.event_type === "search_query") searchesSent.push(event);
+                  };
+                  page.on("request", onHistoryRequest);
+                  await historySearch.fill("WÍNDOW");
+                  await newPhoto.getByText(/beside the window\./).waitFor();
+                  assert.equal(await existingPhoto.count(), 0);
+                  const preview = await newPhoto.evaluate((node) =>
+                    (node.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean)
+                      .map((id) => document.getElementById(id)?.textContent));
+                  assert.equal(preview.length, 1);
+                  assert.match(preview[0] ?? "", /beside the window\./);
+                  await historySearch.fill("quasarzz");
+                  await noHistoryMatch.waitFor();
+                  await clearHistorySearch.press("Enter");
+                  await historySearch.and(page.locator(":focus")).waitFor();
+                  assert.equal(await historySearch.inputValue(), "");
+                  await existingPhoto.waitFor();
+                  await historySearch.fill("window");
+                  await newPhoto.waitFor();
+                  assert.equal(state.catalogReads, readsBeforeLocalSearch, "history search uses the current local view");
+                  assert.deepEqual(searchesSent, [], "the device history input is not a search event");
+                  page.off("request", onHistoryRequest);
+                }
                 await newPhoto.press("Enter");
                 await page.waitForURL(origin + "/" + returnOtherPhotoId);
                 await visibleText(returnOtherPhotoCaption).waitFor();
                 await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
                 await page.waitForURL(origin + "/recently-viewed");
                 await newPhoto.and(page.locator(":focus")).waitFor();
+                if (historyCaptionSearch) {
+                  assert.equal(await historySearch.inputValue(), "window");
+                  assert.equal(await existingPhoto.count(), 0);
+                }
 
                 exactPost.product_moderation = { ...originalModeration, status: "hidden", is_hidden: true };
-                await page.reload();
-                await unavailable.waitFor();
-                await existingPhoto.waitFor();
+                if (historyCaptionSearch) {
+                  const reads = state.catalogReads;
+                  const refreshHistory = page.getByRole("button", { name: "Check photo availability", exact: true });
+                  await refreshHistory.press("Enter");
+                  await unavailable.waitFor();
+                  await refreshHistory.and(page.locator(":focus")).waitFor();
+                  assert.equal(await historySearch.inputValue(), "window");
+                  assert.ok(state.catalogReads > reads, "checking availability must not depend on reloading the route");
+                } else {
+                  await page.reload();
+                  await unavailable.waitFor();
+                  await existingPhoto.waitFor();
+                }
                 assert.equal(await newPhoto.count(), 0);
                 assert.equal(await historyScreen.getByText(returnOtherPhotoCaption, { exact: true }).count(), 0);
                 assert.equal(state.additionalBuyerSaved, true);
+                if (historyCaptionSearch) {
+                  await historySearch.fill("window");
+                  await noHistoryMatch.waitFor();
+                  assert.equal(await newPhoto.count(), 0, "the hidden photo’s caption cannot be used to find it");
+                  await clearHistorySearch.press("Enter");
+                  await existingPhoto.waitFor();
+                }
                 await clearHistory.press("Enter");
                 await keepHistory.press("Enter");
                 await existingPhoto.waitFor();
@@ -3832,6 +3889,7 @@ test(clearOptionalDetailsSmoke
       const firstPhoto = historyRow(fixtureTitle);
       const secondPhoto = historyRow(otherFixtureTitle);
       const signedOut = visibleText("Sign in to use Recently Viewed.");
+      const historySearch = page.getByRole("textbox", { name: "Search recently viewed photos", exact: true });
       const signIn = async (email) => {
         await page.getByRole("button", { name: "Sign In", exact: true }).press("Enter");
         await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("history") === "1");
@@ -3848,6 +3906,7 @@ test(clearOptionalDetailsSmoke
         await signedOut.waitFor();
         assert.equal(await firstPhoto.count(), 0);
         assert.equal(await secondPhoto.count(), 0);
+        assert.equal(await historySearch.count(), 0, "a signed-out viewer cannot see the last account’s search");
       };
       await page.goto(historyUrl);
       await signedOut.waitFor();
@@ -3857,6 +3916,8 @@ test(clearOptionalDetailsSmoke
       await page.goto(origin + "/" + productId);
       await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
       await page.goto(historyUrl);
+      await firstPhoto.waitFor();
+      await historySearch.fill("pack");
       await firstPhoto.waitFor();
       assert.equal(await secondPhoto.count(), 0);
       await signOut();
@@ -3874,6 +3935,7 @@ test(clearOptionalDetailsSmoke
       await page.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
       await page.goto(historyUrl);
       await secondPhoto.waitFor();
+      assert.equal(await historySearch.inputValue(), "");
       assert.equal(await firstPhoto.count(), 0);
       await page.getByRole("button", { name: "Turn off and clear", exact: true }).press("Enter");
       await optIn.waitFor();
@@ -3881,6 +3943,7 @@ test(clearOptionalDetailsSmoke
       await signOut();
       await signIn(testerEmail);
       await firstPhoto.waitFor();
+      assert.equal(await historySearch.inputValue(), "", "history search is not stored as browsing history");
       assert.equal(await secondPhoto.count(), 0, "clearing history as the second viewer must not affect the first");
       assert.equal(state.signIns, 2);
       assert.equal(state.commerceBuyerSignIns, 1);
@@ -4016,6 +4079,10 @@ test(clearOptionalDetailsSmoke
           const timeOrigin = await page.evaluate(() => performance.timeOrigin);
           const firstRow = row(fixtureTitle);
           const secondRow = row(otherFixtureTitle);
+          const historySearch = page.getByRole("textbox", { name: "Search recently viewed photos", exact: true });
+          await historySearch.fill("pack");
+          await firstRow.waitFor();
+          assert.equal(await secondRow.count(), 0);
           await otherTab.goto(origin + "/recently-viewed");
           await otherTab.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
           await page.getByRole("button", { name: "Clear history", exact: true }).press("Enter");
@@ -4028,12 +4095,15 @@ test(clearOptionalDetailsSmoke
           await visibleText("Nothing to show yet").waitFor();
           assert.equal(await firstRow.count(), 0);
           assert.equal(await secondRow.count(), 0);
+          assert.equal(await historySearch.count(), 0);
           assert.equal(await firstConfirm.count(), 0, "an old confirmation cannot clear newer viewing history");
           await page.getByRole("button", { name: "Back from Recently Viewed", exact: true }).and(page.locator(":focus")).waitFor();
 
           await otherTab.goto(origin + "/" + productId);
           await otherTab.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
           await firstRow.waitFor();
+          assert.equal(await historySearch.inputValue(), "", "a different tab clearing history also clears the ephemeral filter");
+          await historySearch.fill("pack");
           await otherTab.goto(origin + "/recently-viewed");
           await otherTab.getByRole("button", { name: "Turn off and clear", exact: true }).press("Enter");
           const optIn = page.getByRole("button", { name: "Turn on history", exact: true });

@@ -457,3 +457,26 @@ test("workshop photo discovery has one offline entry point with independent fixt
     assert.equal(env.PENCHANT_SMOKE_RELATED_CAPTION_PREVIEW, name === "relatedCaptionPreview" ? "1" : undefined);
   }
 });
+
+test("one photo-library rehearsal keeps Saved, old-schema fallback, and device history separate", () => {
+  const { names, plan } = selectChecks(["--group", "savedPhotoLibrary", "--plan"]);
+  assert.equal(plan, true);
+  assert.deepEqual(names, [
+    "savedCaptionWorkshop", "savedCaptionEditRefresh", "savedCaptionSchemaFallback",
+    "creatorHistoryCaptionSearch", "viewingHistoryAccountSwitch", "viewingHistoryTabClear",
+  ]);
+  for (const name of names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "ignore-hosted",
+      SUPABASE_ACCESS_TOKEN: "ignore-token",
+      PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP: "1",
+      PENCHANT_SMOKE_HISTORY_CAPTION_SEARCH: "1",
+    }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
+    assert.equal(env.PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP, name === "savedCaptionWorkshop" ? "1" : undefined);
+    assert.equal(env.PENCHANT_SMOKE_HISTORY_CAPTION_SEARCH, name === "creatorHistoryCaptionSearch" ? "1" : undefined);
+  }
+});

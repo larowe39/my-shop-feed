@@ -78,6 +78,7 @@ const suites = Object.freeze({
   creatorLibraryVisibility: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1", PENCHANT_SMOKE_CREATOR_RETURN_CAPTION: "1", PENCHANT_SMOKE_CREATOR_SAVED_RETURN: "1", PENCHANT_SMOKE_JOINED_CREATOR_LIBRARY: "1" },
   creatorLibraryFreshSearch: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1", PENCHANT_SMOKE_CREATOR_RETURN_CAPTION: "1", PENCHANT_SMOKE_CREATOR_SAVED_RETURN: "1", PENCHANT_SMOKE_JOINED_CREATOR_LIBRARY: "1", PENCHANT_SMOKE_CREATOR_FRESH_SEARCH: "1" },
   creatorViewingHistory: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1", PENCHANT_SMOKE_CREATOR_RETURN_CAPTION: "1", PENCHANT_SMOKE_CREATOR_SAVED_RETURN: "1", PENCHANT_SMOKE_CREATOR_VIEWING_HISTORY: "1", PENCHANT_SMOKE_CREATOR_FRESH_SEARCH: "1" },
+  creatorHistoryCaptionSearch: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1", PENCHANT_SMOKE_CREATOR_RETURN_CAPTION: "1", PENCHANT_SMOKE_CREATOR_SAVED_RETURN: "1", PENCHANT_SMOKE_CREATOR_VIEWING_HISTORY: "1", PENCHANT_SMOKE_HISTORY_CAPTION_SEARCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off", PENCHANT_SMOKE_CREATOR_FRESH_SEARCH: "1" },
   creatorReturnSafety: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1", PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT: "1" },
   creatorPublishAndRefresh: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1" },
   coldStartPilot: { PENCHANT_SMOKE_COLD_START_PILOT: "1" },
@@ -109,9 +110,9 @@ const suites = Object.freeze({
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },
   historyRecovery: { PENCHANT_SMOKE_HISTORY_RECOVERY: "1" },
-  viewingHistoryAccountSwitch: { PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH: "1" },
+  viewingHistoryAccountSwitch: { PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   viewingHistoryUnavailable: { PENCHANT_SMOKE_HISTORY_UNAVAILABLE: "1" },
-  viewingHistoryTabClear: { PENCHANT_SMOKE_HISTORY_TAB_CLEAR: "1" },
+  viewingHistoryTabClear: { PENCHANT_SMOKE_HISTORY_TAB_CLEAR: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   viewingHistory: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1" },
   viewingHistoryOnboarding: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   foregroundDwell: { PENCHANT_SMOKE_DWELL_VIEWER: "1" },
@@ -179,6 +180,10 @@ const groups = Object.freeze({
   discoveryNavigation: [
     "searchControls", "searchBrowseReturn", "searchMissingReturn", "searchMissingAction", "sellerMissingAction", "searchPriceOrder", "sellerSearchRetry", "searchRecovery",
     "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink", "sparseBrandJourney", "searchFilterEscape",
+  ],
+  savedPhotoLibrary: [
+    "savedCaptionWorkshop", "savedCaptionEditRefresh", "savedCaptionSchemaFallback",
+    "creatorHistoryCaptionSearch", "viewingHistoryAccountSwitch", "viewingHistoryTabClear",
   ],
   buyerLibrary: [
     "savedEmpty", "savedRetry", "savedCatalogRecovery", "savedOrder", "savedActions",

@@ -2,8 +2,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from "react";
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { BrowseCatalogStatus } from "../components/BrowseCatalogStatus";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { BrowseCatalogStatus, BrowsePhotoRefresh } from "../components/BrowseCatalogStatus";
+import { CategorySearchBar } from "../components/CategorySearchBar";
 import { ProductGrid } from "../components/ProductGrid";
 import { SellerListingStatus } from "../components/SellerListingStatus";
 import { useBrowseCatalogRetry } from "../hooks/use-browse-catalog-retry";
@@ -13,6 +14,8 @@ import { useProducts } from "../hooks/ProductsContext";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 import { recentlyViewed } from "../lib/recentlyViewed";
 import { historySignInHref } from "../lib/authReturn";
+import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
+import { normalizeSearchQuery, prepareProductSearchGroups, searchPhotoCaptionExcerpt } from "../lib/searchRanking";
 import { recentlyViewedStorageChange, type RecentlyViewed } from "../lib/recentlyViewedStore";
 
 type HistoryAction = "enable" | "disable" | "clear" | "retry";
@@ -38,11 +41,15 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
   const [failedAction, setFailedAction] = useState<Exclude<HistoryAction, "retry">>();
   const [confirmation, setConfirmation] = useState<string>();
   const [confirmClear, setConfirmClear] = useState(false);
+  const [query, setQuery] = useState("");
   const mutation = useRef(false);
   const readVersion = useRef(0);
   const current = snapshot?.viewerId === viewerId ? snapshot : undefined;
   const history = current?.history;
   const backButton = useRef<ComponentRef<typeof Pressable>>(null);
+  const historySearch = useRef<ComponentRef<typeof TextInput>>(null);
+  const historyRefresh = useRef<ComponentRef<typeof Pressable>>(null);
+  const historyRetry = useRef<ComponentRef<typeof Pressable>>(null);
   const clearButton = useRef<ComponentRef<typeof Pressable>>(null);
   const keepButton = useRef<ComponentRef<typeof Pressable>>(null);
   const confirmButton = useRef<ComponentRef<typeof Pressable>>(null);
@@ -56,10 +63,11 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
         !control.closest('[aria-hidden="true"], [inert]')) control.focus();
   }, [confirmClear]);
   const catalogRetry = useBrowseCatalogRetry({
-    loading: productsLoading, failed: !!catalogError, refresh, primary: backButton,
-    scope: JSON.stringify([viewerId, blocksStatus, history?.enabled, history?.ids]),
+    loading: productsLoading, failed: !!catalogError, refresh, primary: historySearch, fallback: backButton,
+    successAction: historyRefresh, failureFallback: historyRetry,
+    scope: JSON.stringify([viewerId, blocksStatus, history?.enabled, history?.ids, query]),
   });
-  const rememberListingFocus = useListingReturnFocus(JSON.stringify([viewerId, blocksStatus, history?.enabled]));
+  const rememberListingFocus = useListingReturnFocus(JSON.stringify([viewerId, blocksStatus, history?.enabled, query]));
 
   useFocusEffect(useCallback(() => {
     if (!viewerId) return;
@@ -84,9 +92,10 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
       if (change === "reset") {
         const focused: unknown = document.activeElement;
         const back: unknown = backButton.current;
-        if ((focused === keepButton.current || focused === confirmButton.current) && back instanceof HTMLElement &&
+        if ((focused === keepButton.current || focused === confirmButton.current || focused === historySearch.current) && back instanceof HTMLElement &&
             back.getClientRects().length && !back.closest('[aria-hidden="true"], [inert]')) back.focus();
         setSnapshot(undefined);
+        setQuery("");
         setConfirmation(undefined);
         setFailedAction(undefined);
         setConfirmClear(false);
@@ -111,6 +120,23 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
     });
   }, [blocksStatus, catalogError, history, products]);
 
+  const rankHistory = useMemo(() => prepareProductSearchGroups(entries, {
+    includeApprovedCaptions: PHOTO_POST_CAPTION_ENABLED,
+  }), [entries]);
+  const hasQuery = !!normalizeSearchQuery(query);
+  const shown = useMemo(() => hasQuery ? rankHistory(query).ranked : entries,
+    [entries, hasQuery, query, rankHistory]);
+  const showSearch = entries.length > 0 && blocksStatus === "ready" && !productsLoading &&
+    !catalogError && !catalogRetry.retrying;
+  const showHistoryRefresh = (history?.ids.length ?? 0) > 0 && blocksStatus === "ready" &&
+    !productsLoading && !catalogError && !catalogRetry.retrying;
+  const showHistorySearch = showSearch || (hasQuery && !!history?.enabled && blocksStatus === "ready" &&
+    (productsLoading || !!catalogError || catalogRetry.retrying));
+  const clearSearch = () => {
+    setQuery("");
+    if (Platform.OS === "web") historySearch.current?.focus();
+  };
+
   const historyUnavailable = Boolean(history?.enabled) && !productsLoading && !catalogError &&
     !catalogRetry.retrying && blocksStatus === "ready" && (history?.ids.length ?? 0) > entries.length;
   const allHistoryUnavailable = historyUnavailable && entries.length === 0;
@@ -124,6 +150,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
     setConfirmation(undefined);
     // A read retry does not resolve a previously failed cleanup.
     if (action !== "retry") setFailedAction(undefined);
+    if (action === "clear" || action === "disable") setQuery("");
     try {
       const value = action === "retry" ? await recentlyViewed.read(viewerId)
         : action === "clear" ? await recentlyViewed.clear(viewerId)
@@ -154,7 +181,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Pressable ref={backButton} accessibilityRole="button" accessibilityLabel="Back from Recently Viewed" onPress={leave} style={styles.button}>
           <Text style={styles.action}>Back</Text>
         </Pressable>
@@ -240,18 +267,30 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
               {historyUnavailable && !allHistoryUnavailable && (
                 <Text accessibilityLiveRegion="polite" style={styles.hint}>Some viewed photos aren’t available.</Text>
               )}
+              {showHistoryRefresh && (
+                <BrowsePhotoRefresh controlRef={historyRefresh} label="Check photo availability" onRefresh={catalogRetry.retry} />
+              )}
+              {showHistorySearch && (
+                <CategorySearchBar inputRef={historySearch} placeholder="Search recently viewed photos"
+                  value={query} onChangeText={(value) => setQuery(value.slice(0, 120))} />
+              )}
               {productsLoading || catalogError || catalogRetry.retrying
-                ? <BrowseCatalogStatus loading={productsLoading} retrying={catalogRetry.retrying} onRetry={catalogRetry.retry} />
+                ? <BrowseCatalogStatus loading={productsLoading} retrying={catalogRetry.retrying}
+                    retryRef={historyRetry} onRetry={catalogRetry.retry} />
                 : blocksStatus !== "ready" ? null
-                : <ProductGrid photoFirst products={entries}
-                    emptyTitle={allHistoryUnavailable ? "Your viewed photos aren’t available" : "Nothing to show yet"}
-                    emptyDescription={allHistoryUnavailable
-                      ? "You can still clear your history on this device."
-                      : "Open a photo to see it here. Unavailable photos don’t appear."}
-                    emptyActionLabel="Browse Feed"
-                    onEmptyAction={() => router.navigate("/")}
-                    onOpenFocus={rememberListingFocus}
-                    onPressProduct={(product) => router.push(`/${encodeURIComponent(product.id)}`)} />}
+                : <ProductGrid photoFirst products={showSearch ? shown : entries}
+                      photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && showSearch && hasQuery
+                        ? (item) => searchPhotoCaptionExcerpt(item, query) : undefined}
+                      emptyTitle={allHistoryUnavailable ? "Your viewed photos aren’t available"
+                        : showSearch && hasQuery ? "No matches in Recently Viewed" : "Nothing to show yet"}
+                      emptyDescription={allHistoryUnavailable
+                        ? "You can still clear your history on this device."
+                        : showSearch && hasQuery ? "Try a different search."
+                          : "Open a photo to see it here. Unavailable photos don’t appear."}
+                      emptyActionLabel={showSearch && hasQuery ? "Clear history search" : "Browse Feed"}
+                      onEmptyAction={showSearch && hasQuery ? clearSearch : () => router.navigate("/")}
+                      onOpenFocus={rememberListingFocus}
+                      onPressProduct={(product) => router.push(`/${encodeURIComponent(product.id)}`)} />}
             </>
           )}
       </ScrollView>
