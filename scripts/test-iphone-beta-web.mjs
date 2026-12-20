@@ -153,7 +153,8 @@ const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand")
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const clearOptionalDetailsSmoke = process.env.PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS === "1";
 const savedCaptionWorkshop = process.env.PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP === "1";
-const workshopCategoryHandoff = savedCaptionWorkshop || process.env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF === "1";
+const creatorPhotoPath = process.env.PENCHANT_SMOKE_CREATOR_PHOTO_PATH === "1";
+const workshopCategoryHandoff = creatorPhotoPath || savedCaptionWorkshop || process.env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF === "1";
 const collectionCaptionSearch = process.env.PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH === "1";
 const populatedCollectionRefresh = collectionCaptionSearch && process.env.PENCHANT_SMOKE_POPULATED_COLLECTION_REFRESH === "1";
 const sparseRelatedEscape = process.env.PENCHANT_SMOKE_SPARSE_RELATED_ESCAPE === "1";
@@ -490,6 +491,8 @@ test(clearOptionalDetailsSmoke
   ? "a retired brand link recovers through the remaining catalog and a durable Saved listing"
   : savedCaptionWorkshop
   ? "Saved finds a newly authored public caption without exposing a covered photo or changing another bookmark"
+  : creatorPhotoPath
+  ? "the viewer finds an actual new photo by caption through the creator profile and keeps only their deliberate Save"
   : workshopCategoryHandoff
   ? "author posts a photo; an independent viewer refreshes Home, saves by caption, and returns"
   : populatedCollectionRefresh
@@ -980,16 +983,37 @@ test(clearOptionalDetailsSmoke
         image.src === src && image.complete && image.naturalWidth === 320), post.image_url);
       assert.equal(await page.getByRole("heading", { name: "Optional product source", exact: true }).count(), 0);
       assert.equal(state.commerceBuyerSaveAttempts, 0, "refreshing and viewing don't save anything");
-      const related = button(`Open related listing: ${seedTitle}`);
-      await related.waitFor();
-      await related.locator("img").waitFor();
-      const earlierFocus = await related.getAttribute("id");
-      assert.ok(earlierFocus);
-      await related.press("Enter");
-      await page.waitForURL(origin + "/" + seed.id);
-      await button("Back from listing").press("Enter");
-      await page.waitForURL(origin + "/" + postId);
-      await page.waitForFunction((id) => document.activeElement?.id === id, earlierFocus);
+      if (creatorPhotoPath) {
+        await button("View creator profile").press("Enter");
+        await page.waitForURL(origin + "/seller/" + commerceCreatorId);
+        const creatorSearch = page.getByPlaceholder("Search this creator’s posts", { exact: true });
+        await creatorSearch.fill("stéady");
+        const excerpt = newCard.getByText(/glass fixture steady$/);
+        await excerpt.waitFor();
+        const shownExcerpt = await excerpt.textContent();
+        assert.ok(shownExcerpt && shownExcerpt.length < newCaption.length);
+        assert.equal(await newCard.evaluate((node, desc) => node.getAttribute("aria-describedby")
+          ?.split(" ").some((id) => document.getElementById(id)?.textContent === desc), shownExcerpt), true);
+        assert.equal(await button(`Open ${seedTitle}`).count(), 0, "another creator's matching workshop post stays separate");
+        assert.equal(state.commerceBuyerSaveAttempts, 0, "looking through a creator's posts doesn't save one");
+        await newCard.press("Enter");
+        await page.waitForURL(origin + "/" + postId);
+        await page.getByRole("heading", { name: newTitle, exact: true }).waitFor();
+        assert.equal(await page.getByRole("button", { name: "Edit Product", exact: true }).count(), 0);
+        await page.waitForFunction((src) => [...document.images].some((image) =>
+          image.src === src && image.complete && image.naturalWidth === 320), post.image_url);
+      } else {
+        const related = button(`Open related listing: ${seedTitle}`);
+        await related.waitFor();
+        await related.locator("img").waitFor();
+        const earlierFocus = await related.getAttribute("id");
+        assert.ok(earlierFocus);
+        await related.press("Enter");
+        await page.waitForURL(origin + "/" + seed.id);
+        await button("Back from listing").press("Enter");
+        await page.waitForURL(origin + "/" + postId);
+        await page.waitForFunction((id) => document.activeElement?.id === id, earlierFocus);
+      }
 
       const save = button("Save product");
       const waitForSave = () => page.waitForResponse((reply) => new URL(reply.url()).pathname === "/rest/v1/product_saves" &&
