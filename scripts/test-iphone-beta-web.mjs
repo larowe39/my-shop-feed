@@ -827,15 +827,19 @@ test(discoveryRankingSmoke
           await guest.getByRole("button", { name: "Sign in", exact: true }).click();
           await guest.waitForURL(origin + listingPath);
           if (sharedPostRevokedDuringSignIn) {
-            const unavailable = guest.getByText("Product unavailable", { exact: true }).filter({ visible: true }).first();
+            const unavailable = guest.getByText("Photo unavailable", { exact: true }).filter({ visible: true }).first();
             await unavailable.waitFor();
             assert.equal(await guest.getByText(publicStory, { exact: true }).filter({ visible: true }).count(), 0);
             assert.equal(await save.count(), 0);
             assert.equal(await guest.getByRole("button", { name: "Share post", exact: true }).count(), 0);
             assert.equal(state.commerceBuyerSaveAttempts, 0);
+            await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
+            await guest.waitForURL(origin + "/search");
+            await guest.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true }).waitFor();
+            assert.equal(state.commerceBuyerSaveAttempts, 0);
             // A subsequent authorized visibility change does not replay the guest action.
             guestPhotoHidden = false;
-            await guest.reload();
+            await guest.goto(origin + listingPath);
           }
           await inviteCaption.waitFor();
           await save.waitFor();
@@ -1373,10 +1377,10 @@ test(discoveryRankingSmoke
             assert.equal(await photo.count(), 0);
             assert.ok(state.blockReads > reads, "block must load again after navigating fresh");
             await page.goto(listingUrl);
-            await visibleText("Product unavailable").waitFor();
+            await visibleText("Photo unavailable").waitFor();
             if (creatorReturnSmoke) {
               await page.goto(origin + "/" + returnNextPhotoId);
-              await visibleText("Product unavailable").waitFor();
+              await visibleText("Photo unavailable").waitFor();
               assert.equal(await visibleText(returnNextPhotoCaption).count(), 0);
               await page.goto(origin + "/" + returnOtherPhotoId);
               await page.getByRole("heading", { name: returnOtherPhotoTitle, exact: true }).waitFor();
@@ -1798,12 +1802,12 @@ test(discoveryRankingSmoke
       await visibleText("Creator blocked. Their posts are hidden for you.").waitFor();
       await page.getByRole("button", { name: "Back from creator", exact: true }).press("Enter");
       await page.waitForURL(origin + "/" + productId);
-      await visibleText("Product unavailable").waitFor();
+      await visibleText("Photo unavailable").waitFor();
       assert.equal(await page.getByRole("button", { name: "Open store link", exact: true }).count(), 0);
       const unavailableBack = page.getByRole("button", { name: "Back from listing", exact: true });
       await page.waitForFunction((id) => document.activeElement?.id === id, await unavailableBack.getAttribute("id"));
       if (searchMissingActionSmoke) {
-        await page.getByRole("button", { name: "Search products", exact: true }).press("Enter");
+        await page.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
       } else {
         await unavailableBack.press("Enter");
       }
@@ -5295,7 +5299,7 @@ test(discoveryRankingSmoke
       const error = page.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." });
       const retry = page.getByRole("button", { name: "Retry listing", exact: true });
       await error.waitFor();
-      assert.equal(await visibleText("Product unavailable").count(), 0);
+      assert.equal(await visibleText("Photo unavailable").count(), 0);
       assert.equal(await page.getByRole("button", { name: "Save product", exact: true }).count(), 0);
       state.failCatalog = false;
       const readsBeforeRetry = state.catalogReads;
@@ -5308,7 +5312,7 @@ test(discoveryRankingSmoke
         await retry.press("Enter");
         await visibleText("Retrying listing…").waitFor();
         assert.equal(await retry.count(), 0, "the same retry cannot be activated while pending");
-        assert.equal(await page.getByRole("button", { name: "Search products", exact: true }).count(), 0);
+        assert.equal(await page.getByRole("button", { name: "Find another photo", exact: true }).count(), 0);
         assert.equal(await page.getByRole("button", { name: "Back from listing", exact: true }).count(), 1);
         releaseRetry();
         await visibleText(fixtureTitle).waitFor();
@@ -5326,13 +5330,13 @@ test(discoveryRankingSmoke
       state.failCatalog = true;
       await missing.goto(origin + "/" + missingListingId);
       await missing.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." }).waitFor();
-      assert.equal(await missing.getByRole("button", { name: "Search products", exact: true }).count(), 0);
+      assert.equal(await missing.getByRole("button", { name: "Find another photo", exact: true }).count(), 0);
       state.failCatalog = false;
       await missing.getByRole("button", { name: "Retry listing", exact: true }).press("Enter");
-      await missing.getByRole("alert").filter({ hasText: "Product unavailable" }).waitFor();
+      await missing.getByRole("alert").filter({ hasText: "Photo unavailable" }).waitFor();
       assert.equal(await missing.getByRole("button", { name: "Retry listing", exact: true }).count(), 0);
       assert.equal(await missing.getByRole("button", { name: "Save product", exact: true }).count(), 0);
-      const explore = missing.getByRole("button", { name: "Search products", exact: true });
+      const explore = missing.getByRole("button", { name: "Find another photo", exact: true });
       const target = await explore.boundingBox();
       assert.ok(target && target.height >= 44 && target.x >= 0 && target.x + target.width <= 320);
       await explore.press("Enter");
@@ -5502,7 +5506,7 @@ test(discoveryRankingSmoke
       const coldPage = await context.newPage();
       coldPage.on("pageerror", (error) => failures.push(error.message));
       await coldPage.goto(origin + "/" + missingListingId);
-      await coldPage.getByText("Product unavailable", { exact: true }).waitFor();
+      await coldPage.getByText("Photo unavailable", { exact: true }).waitFor();
       await coldPage.getByRole("button", { name: "Back from listing" }).click();
       await coldPage.waitForURL(origin + "/");
       assert.equal(state.saveWrites, 0);
@@ -6514,7 +6518,7 @@ test(discoveryRankingSmoke
     assert.equal(await page.getByRole("button", { name: `Open related listing: ${fixtureTitle}`, exact: true }).count(), 0,
       "a blocked seller cannot reappear through a recommendation");
     await page.goto(`${origin}/${productId}`);
-    await visibleText("Product unavailable").waitFor();
+    await visibleText("Photo unavailable").waitFor();
     await visibleText(fixtureTitle).waitFor({ state: "hidden" });
     await page.goto(`${origin}/profile`);
     await page.getByText("Blocked sellers", { exact: true }).waitFor();

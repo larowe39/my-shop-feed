@@ -275,11 +275,11 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await page.waitForURL(`${origin}/${listingId}`);
     if (holdReceiptCatalog) {
       await visibleText("Loading product…").waitFor();
-      assert.equal(await visibleText("Product unavailable").count(), 0);
+      assert.equal(await visibleText("Photo unavailable").count(), 0);
       receiptCatalog = "outage";
       releaseReceiptCatalog();
       await page.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." }).waitFor();
-      assert.equal(await visibleText("Product unavailable").count(), 0);
+      assert.equal(await visibleText("Photo unavailable").count(), 0);
       assert.equal(counts.published, 1, "a failed catalog read does not invalidate the confirmed publish");
       receiptCatalog = "ready";
       await page.getByRole("button", { name: "Retry listing", exact: true }).press("Enter");

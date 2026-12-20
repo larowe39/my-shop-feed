@@ -80,3 +80,7 @@ The separate `inviteGuestHiddenDuringSignIn` check covers a previously shared
 photo that becomes hidden before the viewer finishes signing in. The app
 re-checks visibility: no caption or Save is available while hidden. Making the
 synthetic fixture visible again still needs an explicit Save from the viewer.
+
+If a shared link no longer opens, **Photo unavailable** should not expose the
+photo or caption. **Find another photo** offers a way back to Search without
+pretending the original photo is viewable or requiring a new sign-in.

@@ -175,12 +175,12 @@ export default function ProductDetailsScreen() {
             </View>
           ) : (
             <View style={styles.catalogNotice}>
-              <Text accessibilityRole="alert" style={styles.header}>Product unavailable</Text>
-              <Text style={styles.meta}>This listing isn’t available to view. You can search for something similar.</Text>
+              <Text accessibilityRole="alert" style={styles.header}>Photo unavailable</Text>
+              <Text style={styles.meta}>This photo isn’t available to view. You can still explore other posts.</Text>
               {/* Resume an existing Search; cold listing links still open Search. */}
               <Pressable accessibilityRole="button" style={styles.retryBtn}
                 onPress={() => router.dismissTo("/search")}>
-                <Text style={styles.btnText}>Search products</Text>
+                <Text style={styles.btnText}>Find another photo</Text>
               </Pressable>
             </View>
           )}
