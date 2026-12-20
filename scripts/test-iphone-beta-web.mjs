@@ -1831,6 +1831,12 @@ test(discoveryRankingSmoke
       await page.getByRole("tab", { name: /Profile$/ }).click();
       const manage = page.getByRole("button", { name: `Manage block for ${sellerName}`, exact: true });
       const sellerBack = page.getByRole("button", { name: "Back from creator", exact: true });
+      // Profile was visited earlier as well. Wait for this tab activation before
+      // exercising the keyboard target rather than pressing a stale screen.
+      await page.waitForURL(origin + "/profile");
+      await manage.scrollIntoViewIfNeeded();
+      await manage.focus();
+      assert.equal(await manage.evaluate((element) => document.activeElement === element), true);
       await manage.press("Enter");
       await page.waitForURL(origin + "/seller/" + sellerId);
       await sellerBack.press("Enter");
