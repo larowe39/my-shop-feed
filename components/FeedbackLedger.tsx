@@ -1,5 +1,5 @@
 import { useRouter, useSegments } from "expo-router";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ledgerDraft, ledgerSurface, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
@@ -14,10 +14,11 @@ const options: readonly { value: LedgerKind; text: string }[] = [
 
 export default function FeedbackLedger() {
   const { user } = useAuth();
-  return <LedgerForm key={user?.id ?? "guest"} canSubmit={Boolean(user)} />;
+  return <LedgerForm key={user?.id ?? "guest"} viewerId={user?.id ?? null} />;
 }
 
-function LedgerForm({ canSubmit }: { canSubmit: boolean }) {
+function LedgerForm({ viewerId }: { viewerId: string | null }) {
+  const canSubmit = Boolean(viewerId);
   const router = useRouter();
   const segments = useSegments();
   const [origin, setOrigin] = useState<LedgerSurface | null>(null);
@@ -27,8 +28,15 @@ function LedgerForm({ canSubmit }: { canSubmit: boolean }) {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const lock = useRef(false);
+  const live = useRef(false);
+  const pendingRequest = useRef<{ id: string; draftKey: string } | null>(null);
+  useEffect(() => {
+    live.current = true;
+    return () => { live.current = false; };
+  }, []);
 
   const open = () => {
+    pendingRequest.current = null;
     setOrigin(ledgerSurface(segments));
     setKind(null);
     setText("");
@@ -37,6 +45,7 @@ function LedgerForm({ canSubmit }: { canSubmit: boolean }) {
   };
   const close = () => {
     if (lock.current) return;
+    pendingRequest.current = null;
     setOrigin(null);
     setText("");
     setError("");
@@ -52,21 +61,34 @@ function LedgerForm({ canSubmit }: { canSubmit: boolean }) {
     setSending(true);
     setError("");
     try {
+      const draftKey = JSON.stringify(draft.entry);
+      let requestId = pendingRequest.current?.draftKey === draftKey ? pendingRequest.current.id : null;
+      if (!requestId) {
+        const { data: id, error: idError } = await supabase.rpc("new_ledger_request_id");
+        if (idError || typeof id !== "string") throw new Error("Missing request ID");
+        if (!live.current) return;
+        pendingRequest.current = { id, draftKey };
+        requestId = id;
+      }
+      if ((await supabase.auth.getSession()).data.session?.user.id !== viewerId || !live.current) return;
       const { data, error: submitError } = await supabase.rpc("accept_ledger_feedback", {
-        p_surface: draft.entry.surface, p_kind: draft.entry.kind, p_body: draft.entry.body,
+        p_request_id: requestId, p_surface: draft.entry.surface,
+        p_kind: draft.entry.kind, p_body: draft.entry.body,
       });
+      if (!live.current) return;
       if (submitError) throw new Error("Unconfirmed feedback");
       if (data !== true) {
         setError("Ledger is busy right now. Try again later. Your text is still here.");
         return;
       }
+      pendingRequest.current = null;
       setSent(true);
       setText("");
     } catch {
-      setError("Couldn’t confirm that your feedback was sent. Your text is still here.");
+      if (live.current) setError("Couldn’t confirm that your feedback was sent. Your text is still here.");
     } finally {
       lock.current = false;
-      setSending(false);
+      if (live.current) setSending(false);
     }
   };
 

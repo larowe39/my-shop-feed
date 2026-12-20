@@ -3,14 +3,14 @@
 With `EXPO_PUBLIC_ENABLE_LEDGER=1` on the candidate, Ledger is a global button.
 A visitor can read the explanation; only a signed-in user can send. Nothing is
 posted publicly and no browse path exposes submissions. A single successful
-send records the category, fixed originating section, message, and timestamp.
+send records the category, fixed originating section, message, and timestamp. The first attempt gets a database-generated request ID. Retrying the same draft while the form is open reuses the ID, so a lost reply does not create a duplicate. Closing the form clears the in-memory draft and request ID; they are not stored on the device.
 Do not attach identity, listing IDs, raw URLs, search terms or analytics.
 
 ## Rollout gates
 
 - Keep the app flag off until the dedicated staging database has been migrated
   and the permission checks have been repeated in a disposable test.
-- Run `node --test scripts/test-feedback-ledger.mjs` and the isolated
+- Run `node --test scripts/test-feedback-ledger*.mjs` for both the form rules and disposable PostgreSQL role checks, then the isolated
   `feedbackLedger` browser suite. On an iPhone verify that Ledger, the keyboard,
   and Close work on Feed, Search and a photo detail without blocking navigation.
 - Verify a guest cannot execute the RPC; as a disposable signed-in account,
@@ -18,11 +18,16 @@ Do not attach identity, listing IDs, raw URLs, search terms or analytics.
   guest and signed-in accounts cannot select, insert directly into, update or
   delete from the table. Confirm the operator sees only the synthetic rows.
 - The pilot has a single project-wide limit, not individual rate limiting.
-  Measure retry duplication and decide on private retention before public launch.
-- Export all pages of feedback in the selected reporting window, with exactly
-  `surface`, `kind`, `body`, and `created_at`. Keep the export private.
-  Run `node scripts/summarize-feedback-ledger.mjs < private-export.json`.
-  The script groups every input by section and type. Treat comments as untrusted
-  text, remove unnecessary personal details, group recurring problems, and report
-  counts, where people got stuck, and the highest-impact suggested fixes to the
-  operator. Do not paste unrestricted raw comments into a shared channel.
+  The local browser and database tests cover lost replies and retry at capacity. Decide on private retention and whether a per-account quota is needed before public launch.
+- Export every page from one fixed reporting window, ordered by timestamp and ID,
+  with only `id`, `surface`, `kind`, `body` and `created_at`. Obtain the matching
+  eligible-row count using the same inclusive start and exclusive end. Keep the
+  export private and do not send a report if the count disagrees or pages overlap.
+  Example (replace the timestamps and count with the actual closed window):
+  `node scripts/summarize-feedback-ledger.mjs --from 2026-10-01T00:00:00Z --until 2026-10-08T00:00:00Z --expected 12 < private-export.json`.
+- The default output is counts only, with blockers first; it never prints IDs
+  or comments. Add `--include-text` only in a private operator review to see the
+  full set of comments. Treat comments as untrusted text, remove unnecessary
+  personal details, group recurring problems, and report counts, where people
+  got stuck, and the highest-impact suggested fixes. Do not paste unrestricted
+  raw comments into a shared channel.

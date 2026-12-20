@@ -607,12 +607,24 @@ test(discoveryRankingSmoke
       await page.waitForURL(origin + "/");
       await page.goto(origin + "/search");
       const requests = [];
+      const accepted = new Map();
+      const minted = [];
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/new_ledger_request_id", async (route) => {
+        assert.equal(route.request().method(), "POST");
+        const id = "f0f0f0f0-0000-4000-8000-" + String(minted.length + 1).padStart(12, "0");
+        minted.push(id);
+        return route.fulfill({ status: 200, json: id });
+      });
       const pathname = "/rest/v1/rpc/accept_ledger_feedback";
       await page.route((url) => url.origin === origin && url.pathname === pathname, async (route) => {
         assert.equal(route.request().method(), "POST");
-        requests.push(route.request().postDataJSON());
+        const body = route.request().postDataJSON();
+        requests.push(body);
+        const previous = accepted.get(body.p_request_id);
+        if (previous) assert.deepEqual(previous, body);
+        else accepted.set(body.p_request_id, body);
         return route.fulfill(requests.length === 1
-          ? { status: 503, json: { message: "Synthetic failure" } }
+          ? { status: 503, json: { message: "Fixture write committed; response lost" } }
           : { status: 200, json: true });
       });
       await ledger.click();
@@ -621,6 +633,7 @@ test(discoveryRankingSmoke
       await send.click();
       await page.getByRole("alert").filter({ hasText: "Choose what kind" }).waitFor();
       assert.deepEqual(requests, []);
+      assert.deepEqual(minted, []);
       await page.getByRole("button", { name: "I got stuck", exact: true }).click();
       await feedback.fill("Couldn’t find the photos I saved.");
       await send.click();
@@ -628,9 +641,11 @@ test(discoveryRankingSmoke
       assert.equal(await feedback.inputValue(), "Couldn’t find the photos I saved.");
       await send.click();
       await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+      assert.equal(minted.length, 1, "retry must not start a new request");
       assert.deepEqual(requests, Array.from({ length: 2 }, () => ({
-        p_surface: "search", p_kind: "blocked", p_body: "Couldn’t find the photos I saved.",
+        p_request_id: minted[0], p_surface: "search", p_kind: "blocked", p_body: "Couldn’t find the photos I saved.",
       })));
+      assert.equal(accepted.size, 1, "the lost reply and retry produce one confirmed record");
       await page.getByRole("button", { name: "Close", exact: true }).click();
       await heading.waitFor({ state: "hidden" });
       assert.equal(await page.getByText("Couldn’t find the photos I saved.", { exact: true }).count(), 0);
