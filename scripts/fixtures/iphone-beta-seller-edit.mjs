@@ -96,7 +96,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
   const save = visible("Save changes");
   const fields = {
     title: page.getByPlaceholder("Title", { exact: true }),
-    brand: page.getByPlaceholder("Brand", { exact: true }),
+    brand: page.getByPlaceholder("Brand (optional)", { exact: true }),
     category: page.getByPlaceholder("Category", { exact: true }),
     price: page.getByPlaceholder("Price (optional)", { exact: true }),
     url: page.getByPlaceholder("URL (optional)", { exact: true }),

@@ -36,13 +36,11 @@ import { createPendingModeration, moderateProductImage } from "../../lib/moderat
 import { uploadSignInHref } from "../../lib/authReturn";
 import { resolveStoreLink } from "../../lib/storeLink";
 
-const DEFAULT_BRAND = "PENCHANT";
 const DEFAULT_CATEGORY = "fashion";
 type CatalogReviewChoice = "accept" | "skip" | "edit";
 const supportedPhotoMessage = "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo.";
 
 const POPULAR_BRANDS = [
-  "PENCHANT",
   "Nike",
   "Ami Paris",
   "Salomon",
@@ -104,7 +102,7 @@ function SignedInUpload() {
   }, [ownerId]);
   const uploadedPhoto = useRef<{ photo: PickedPhoto; ownerId: string; url: string } | null>(null);
   const [title, setTitle] = useState("");
-  const [brand, setBrand] = useState(DEFAULT_BRAND);
+  const [brand, setBrand] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
   const [customCategory, setCustomCategory] = useState("");
   const [price, setPrice] = useState("");
@@ -149,7 +147,7 @@ function SignedInUpload() {
     }
   }, [catalogSuggestion, submitting]);
   const hasListingDraft = Boolean(
-    photo || title.trim() || brand.trim() !== DEFAULT_BRAND || selectedCategory !== DEFAULT_CATEGORY ||
+    photo || title.trim() || brand.trim() || selectedCategory !== DEFAULT_CATEGORY ||
     customCategory.trim() || price.trim() || url.trim()
   );
   useWebDraftUnloadWarning(hasListingDraft || submitting || needsPublishReview);
@@ -281,7 +279,7 @@ function SignedInUpload() {
     uploadedPhoto.current = null;
     setPhoto(null);
     setTitle("");
-    setBrand(DEFAULT_BRAND);
+    setBrand("");
     setSelectedCategory(DEFAULT_CATEGORY);
     setCustomCategory("");
     setPrice("");
@@ -698,16 +696,16 @@ function SignedInUpload() {
             <View style={styles.fieldGroup}>
               <View style={styles.labelRow}>
                 <Text style={styles.fieldLabel}>BRAND</Text>
-                <Text style={styles.requiredTag}>*</Text>
+                <Text style={styles.optionalTag}>Optional</Text>
               </View>
               <TextInput
-                {...fields.input("brand", "Brand", true)}
+                {...fields.input("brand", "Brand")}
                 value={brand}
                 onChangeText={(text) => {
                   setBrand(text);
                   clearError("brand");
                 }}
-                placeholder="e.g. PENCHANT, Nike, Ami Paris"
+                placeholder="Add a brand if you know it"
                 placeholderTextColor="#999"
                 style={[
                   styles.input,

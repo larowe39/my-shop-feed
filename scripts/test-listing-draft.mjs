@@ -17,9 +17,20 @@ test("normalizes the data sent by a completed seller draft", () => {
   assert.equal(optional.url, null);
 });
 
+test("photo posts do not invent brands and existing brands can be removed", () => {
+  const post = prepareListingDraft({ ...draft, brand: " ", price: "", url: "" });
+  assert.deepEqual(post.errors, {});
+  assert.equal(post.listing.brand, "");
+  assert.equal(post.listing.price, null);
+  assert.equal(post.listing.url, null);
+  const existing = { title: "Handmade Tool Rack", brand: "Example Maker", category: "other", price: "", url: "" };
+  assert.deepEqual(prepareListingEdit(existing, { ...existing, brand: " " }), { errors: {}, patch: { brand: "" } });
+  assert.deepEqual(prepareListingEdit({ ...existing, brand: "" }, existing), { errors: {}, patch: { brand: "Example Maker" } });
+});
+
 test("rejects incomplete drafts and does not turn malformed prices into different prices", () => {
   const missing = prepareListingDraft({ ...draft, hasPhoto: false, title: "A", brand: "", customCategory: "" });
-  assert.deepEqual(Object.keys(missing.errors), ["image", "title", "brand", "category"]);
+  assert.deepEqual(Object.keys(missing.errors), ["image", "title", "category"]);
   for (const price of ["-5", "2..5", "2.999", "12,3", "ten 20", "  $ ", "3e5"]) {
     assert.ok(prepareListingDraft({ ...draft, price }).errors.price, price);
   }
