@@ -197,6 +197,7 @@ const populatedCollectionRefresh = collectionCaptionSearch && process.env.PENCHA
 const sparseRelatedEscape = process.env.PENCHANT_SMOKE_SPARSE_RELATED_ESCAPE === "1";
 const collectionFreshPhotos = process.env.PENCHANT_SMOKE_COLLECTION_FRESH_PHOTOS === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
+const catalogDeadlineSmoke = process.env.PENCHANT_SMOKE_CATALOG_READ_DEADLINE === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedFreshPhotosSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
@@ -620,6 +621,8 @@ test(sourceRecheckSmoke
   ? "sensitive photo bytes are requested only after the viewer chooses to reveal them"
   : catalogRaceSmoke
   ? "a delayed catalog error cannot replace a newer successful Feed reload"
+  : catalogDeadlineSmoke
+  ? "a held catalog read shows honest Feed recovery and cannot replace a fresh response"
   : feedRecoverySmoke
   ? "Feed shows an outage instead of a sample product and loads the real listings after Retry"
   : listingRecoverySmoke
@@ -9206,6 +9209,51 @@ test(sourceRecheckSmoke
       } finally {
         releaseOldRead();
         await page.unroute(productPath, controlReplies);
+      }
+      return;
+    }
+
+    if (catalogDeadlineSmoke) {
+      const productPath = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+      let held = 0;
+      let release;
+      let staleResponseAttempted = false;
+      const gate = new Promise((resolve) => { release = resolve; });
+      const stall = async (route) => {
+        if (held++) return route.fallback();
+        await gate;
+        staleResponseAttempted = true;
+        await route.fulfill({ status: 200, json: [] }).catch(() => {});
+      };
+      await page.route(productPath, stall);
+      try {
+        await page.goto(origin);
+        const failed = page.getByRole("alert").filter({ hasText: "Unable to load feed" });
+        const retry = page.getByRole("button", { name: "Try again", exact: true });
+        const card = page.getByTestId("feed-listing-" + productId);
+        await failed.waitFor({ timeout: 10_000 });
+        assert.equal(held, 1, "a held catalog is not an automatic full retry");
+        assert.equal(staleResponseAttempted, false);
+        assert.equal(await card.count(), 0, "do not display unverified photos or sample inventory");
+        assert.equal(await visibleText("No posts yet").count(), 0, "the read did not return an empty catalog");
+        const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+        await retry.press("Enter");
+        await card.getByRole("button", { name: "View details for " + fixtureTitle, exact: true }).waitFor();
+        assert.equal(await failed.count(), 0);
+        assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin);
+        release();
+        assert.ok(held > 1);
+        await page.getByRole("tab", { name: /Search$/ }).click();
+        await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+        await page.getByRole("tab", { name: /Feed$/ }).click();
+        await card.waitFor();
+        assert.equal(await failed.count(), 0, "the late first response cannot supersede current photos");
+        assert.equal(state.saveWrites, 0);
+        assert.equal(state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await page.unroute(productPath, stall);
       }
       return;
     }

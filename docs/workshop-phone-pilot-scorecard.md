@@ -633,3 +633,11 @@ Optional product model and alias terms have independent short deadlines.
 If either term source stalls, the genuine catalog photos and the terms
 from the other source still appear. A stale late term does not change the
 current search results; a later deliberate refresh may obtain it.
+
+A core photo catalog read that does not answer has one eight-second
+budget, including any compatibility read for the missing caption column.
+The Feed shows its existing retry state rather than invented inventory
+or a falsely empty catalog. A new intentional retry uses a new read;
+its verified photos do not depend on the previous request finishing.
+This protects the isolated pilot flow, not the reliability of hosted
+Staging or of an iPhone connection.

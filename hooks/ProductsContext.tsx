@@ -1,5 +1,6 @@
 import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
 import { optionalCatalogRead } from "../lib/optionalCatalogRead";
 import React, {
   createContext,
@@ -220,17 +221,21 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const loadProducts = useCallback(async (): Promise<Product[]> => {
     type CatalogProductRow = Product & { product_moderation?: ProductModeration | ProductModeration[] | null };
     const columns = "id, title, brand, price, url, category, image_url, user_id, created_at, catalog_product_id, catalog_variant_id, product_moderation(product_id, status, is_blurred, is_hidden)";
-    const loadCatalog = (withCaption: boolean) => supabase.from("products")
-      .select(withCaption ? `${columns},caption` : columns)
-      .order("created_at", { ascending: false })
-      .overrideTypes<CatalogProductRow[], { merge: false }>();
-    let result = await loadCatalog(PHOTO_POST_CAPTION_ENABLED);
-    // Stale schema in an earlier preview must not knock the entire Feed out.
-    // Only the missing caption column is eligible for this compatibility read.
-    if (PHOTO_POST_CAPTION_ENABLED && result.error?.code === "42703" &&
-      /(?:column (?:products\.)?caption does not exist)/i.test(result.error.message)) {
-      result = await loadCatalog(false);
-    }
+    const result = await catalogReadWithDeadline(async (signal) => {
+      const loadCatalog = (withCaption: boolean) => supabase.from("products")
+        .select(withCaption ? `${columns},caption` : columns)
+        .order("created_at", { ascending: false })
+        .abortSignal(signal)
+        .overrideTypes<CatalogProductRow[], { merge: false }>();
+      const response = await loadCatalog(PHOTO_POST_CAPTION_ENABLED);
+      // Only the known missing caption column permits the compatibility read.
+      // Both reads share the same signal and total time budget.
+      if (!signal.aborted && PHOTO_POST_CAPTION_ENABLED && response.error?.code === "42703" &&
+        /(?:column (?:products\.)?caption does not exist)/i.test(response.error.message)) {
+        return loadCatalog(false);
+      }
+      return response;
+    }, 8_000);
     const { data, error: productsError } = result;
 
     if (productsError) {
