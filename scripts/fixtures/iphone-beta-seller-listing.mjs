@@ -11,7 +11,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, checkGuestListing = false }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, checkGuestListing = false, exerciseBuyer = null }) {
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
   const stored = new Set();
   let rejectedFile;
@@ -26,7 +26,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   let editWrites = 0;
   const editedTitle = "Offline Seller Listing Updated";
   const editedPrice = "34.50";
-  const storeUrl = "https://fixture-store.example.invalid/item";
+  const storeUrl = exerciseBuyer ? "https://fixture-store.example.invalid/item?ref=penchant&campaign=buyer"
+    : "https://fixture-store.example.invalid/item";
   const storeReminder = "No store link yet. Open the listing and choose Edit Product to add one.";
   const successfulInserts = new Set();
   let releaseUpload;
@@ -179,7 +180,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await titleInput.fill("  " + title + "  ");
     await brandInput.fill("  " + brand + "  ");
     await priceInput.fill("29.50");
-    await storeLink.fill("fixture-store.example.invalid/item");
+    await storeLink.fill(storeUrl.slice("https://".length));
     await priceInput.fill("-10");
     await storeLink.fill("https://name@fixture-store.example.invalid/item");
     await publish.click();
@@ -188,7 +189,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await priceInput.evaluate((node) => node === document.activeElement), true);
     assert.deepEqual(counts, { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 });
     await priceInput.fill("29.50");
-    await storeLink.fill(omitInitialStoreLink ? "" : "fixture-store.example.invalid/item");
+    await storeLink.fill(omitInitialStoreLink ? "" : storeUrl.slice("https://".length));
 
     // Deliver repeated presses in one browser turn, while the first Storage response is gated.
     const failedUpload = photoPost();
@@ -314,7 +315,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await titleInput.fill("  " + title + "  ");
     await brandInput.fill("  " + brand + "  ");
     await priceInput.fill("29.50");
-    await storeLink.fill("fixture-store.example.invalid/item");
+    await storeLink.fill(storeUrl.slice("https://".length));
     const [nextChooser] = await Promise.all([
       page.waitForEvent("filechooser"), visibleText("Photo Library").click(),
     ]);
@@ -425,6 +426,12 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       await page.getByRole("heading", { name: editedTitle, exact: true }).waitFor();
       await visibleText("$34.50").waitFor();
       assert.equal(await page.getByRole("button", { name: "Edit Product", exact: true }).count(), 0);
+      if (exerciseBuyer) {
+        await exerciseBuyer({ listingUrl, editedTitle, storeUrl, imageUrl: publishedListing.image_url });
+        assert.equal(editWrites, 1);
+        assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
+        return;
+      }
       // Never contact a store: this is an isolated synthetic HTTP target.
       const store = (url) => url.href === storeUrl;
       await page.context().route(store, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<title>Fixture Store</title>" }));

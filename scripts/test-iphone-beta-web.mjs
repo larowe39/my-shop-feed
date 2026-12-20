@@ -12,6 +12,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
+  commerceBuyerEmail,
   fixtureReportDetails,
   fixtureAvatarPng,
   fixtureTitle,
@@ -35,11 +36,15 @@ const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/$
 const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
+const sellerMissingActionSmoke = process.env.PENCHANT_SMOKE_SELLER_MISSING_ACTION === "1";
+const searchMissingActionSmoke = process.env.PENCHANT_SMOKE_SEARCH_MISSING_ACTION === "1";
+const searchMissingReturnSmoke = searchMissingActionSmoke || process.env.PENCHANT_SMOKE_SEARCH_MISSING_RETURN === "1";
 const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
-const sellerFirstListing = process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
+const commerceJourney = process.env.PENCHANT_SMOKE_COMMERCE_JOURNEY === "1";
+const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const uploadValidationSmoke = process.env.PENCHANT_SMOKE_UPLOAD_VALIDATION === "1";
 const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
@@ -184,6 +189,8 @@ test(discoveryRankingSmoke
   ? "Following can recover its read outage or switch to For You without changing follows"
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
   ? "Following stays selected through sign-in and required onboarding"
+  : commerceJourney
+  ? "a distinct buyer finds, saves, reopens, and shops the same listing a first seller published and edited"
   : sellerFirstListing
   ? "a new seller confirms sign-up, finishes setup, and opens their first confirmed listing"
   : sellerPublishSmoke
@@ -268,6 +275,12 @@ test(discoveryRankingSmoke
   ? "seller search can retry without discarding its query or available product results"
   : browsePriceOrderSmoke
   ? "category and brand grids sort prices without losing filters or treating an outage as a sort result"
+  : sellerMissingActionSmoke
+  ? "the unavailable seller shortcut keeps the original seller search"
+  : searchMissingActionSmoke
+  ? "the unavailable listing shortcut resumes an existing Search instead of resetting it"
+  : searchMissingReturnSmoke
+  ? "Search returns to its keyboard field when a blocked listing disappears and preserves the query"
   : searchPriceOrderSmoke
   ? "product Search sorts known prices and returns to relevance without changing other results"
   : searchMetadataSmoke
@@ -355,7 +368,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -594,7 +607,89 @@ test(discoveryRankingSmoke
       assert.equal(state.onboardingCompletions, 1);
       assert.equal(state.onboardingCompletionAttempts, 1);
       assert.equal(state.saveWrites, 0);
-      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, checkGuestListing: true });
+      const exerciseBuyer = commerceJourney ? async ({ listingUrl, editedTitle, storeUrl, imageUrl }) => {
+        const save = page.getByRole("button", { name: "Save product", exact: true });
+        const editedListing = page.getByRole("button", { name: `Open ${editedTitle}`, exact: true });
+        await save.press("Enter");
+        await page.waitForURL((url) => url.pathname === "/sign-in" &&
+          url.searchParams.get("listing") === publishedSellerListingId);
+        await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page.waitForURL(listingUrl);
+        await save.waitFor();
+        assert.equal(state.commerceBuyerSignIns, 1);
+        assert.equal(state.commerceBuyerSaveAttempts, 0, "returning from authentication must not save automatically");
+        assert.equal(await page.getByRole("button", { name: "Edit Product", exact: true }).count(), 0);
+        await page.waitForFunction((src) => [...document.images].some(img => img.src === src && img.complete), imageUrl);
+        const waitSaveReply = () => page.waitForResponse((res) =>
+          res.url().startsWith(origin + "/rest/v1/product_saves") && res.request().method() === "POST");
+        const [failed] = await Promise.all([waitSaveReply(), save.press("Enter")]);
+        assert.equal(failed.status(), 503);
+        await page.getByRole("alert").filter({ hasText: "Couldn’t update your save" }).waitFor();
+        assert.equal(state.commerceBuyerSaved, false);
+        const [saved] = await Promise.all([waitSaveReply(), save.press("Enter")]);
+        assert.equal(saved.status(), 201);
+        await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+        assert.equal(state.commerceBuyerSaveAttempts, 2);
+        assert.equal(state.commerceBuyerSaves, 1);
+
+        await page.goto(origin + "/profile");
+        await page.getByText("Fixture Returning Buyer", { exact: true }).waitFor();
+        await editedListing.waitFor();
+        const reads = state.commerceBuyerSavedReads;
+        await page.reload();
+        await editedListing.waitFor();
+        assert.ok(state.commerceBuyerSavedReads > reads, "reload must get Saved from the buyer fixture");
+        assert.equal(state.commerceBuyerSignIns, 1, "reload must use the persisted buyer session");
+
+        const remove = page.getByRole("button", { name: `Remove ${editedTitle} from Saved`, exact: true });
+        const waitRemoveReply = () => page.waitForResponse((res) =>
+          res.url().startsWith(origin + "/rest/v1/product_saves?") && res.request().method() === "DELETE");
+        const [removeFailure] = await Promise.all([waitRemoveReply(), remove.press("Enter")]);
+        assert.equal(removeFailure.status(), 503);
+        await page.getByRole("alert").filter({ hasText: "Couldn’t remove that item from Saved" }).waitFor();
+        await editedListing.waitFor();
+        const [removed] = await Promise.all([waitRemoveReply(), remove.press("Enter")]);
+        assert.equal(removed.status(), 204);
+        await editedListing.waitFor({ state: "hidden" });
+        const [restored] = await Promise.all([
+          waitSaveReply(), page.getByRole("button", { name: "Undo", exact: true }).press("Enter"),
+        ]);
+        assert.equal(restored.status(), 201);
+        assert.equal(state.commerceBuyerRemoveAttempts, 2);
+        assert.equal(state.commerceBuyerRemoves, 1);
+        assert.equal(state.commerceBuyerUndos, 1);
+        await editedListing.waitFor();
+        await editedListing.press("Enter");
+        await page.waitForURL(listingUrl);
+        await page.getByRole("heading", { name: editedTitle, exact: true }).waitFor();
+        await visibleText("$34.50").waitFor();
+        await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+
+        const store = (url) => url.href === storeUrl;
+        await page.context().route(store, (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<title>Buyer Fixture Store</title>" }));
+        try {
+          const [tab, event] = await Promise.all([
+            page.waitForEvent("popup"),
+            page.waitForResponse((reply) => reply.url() === origin + "/rest/v1/user_events" &&
+              reply.request().method() === "POST" && reply.request().postDataJSON()?.event_type === "shop_click"),
+            page.getByRole("button", { name: "Open Link", exact: true }).press("Enter"),
+          ]);
+          try {
+            await tab.waitForURL(storeUrl, { waitUntil: "load" });
+            assert.equal(await tab.title(), "Buyer Fixture Store");
+            assert.equal(event.status(), 201);
+          } finally {
+            await tab.close();
+          }
+        } finally {
+          await page.context().unroute(store);
+        }
+        assert.equal(state.commerceBuyerShopClicks, 1);
+        assert.equal(state.saveWrites, 0, "seller's Saved collection must not be changed");
+      } : null;
+      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, checkGuestListing: true, exerciseBuyer });
       assert.equal(state.signIns, 1);
       assert.deepEqual(failures, []);
       return;
@@ -912,6 +1007,137 @@ test(discoveryRankingSmoke
       await backFromAll.press("Enter");
       await page.waitForURL(emptyDepartment);
       await page.waitForFunction((id) => document.activeElement?.id === id, browseId);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (searchMissingReturnSmoke) {
+      await page.setViewportSize({ width: 320, height: 580 });
+      await signInFromProfile();
+      await page.getByRole("tab", { name: /Search$/ }).click();
+      await page.waitForURL(origin + "/search");
+      const search = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+      const products = page.getByRole("button", { name: "Filter results to products", exact: true });
+      const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      const remaining = page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
+      await search.fill("Fixture Trail");
+      await products.press("Enter");
+      const priceOrder = page.getByRole("button", { name: "Sort product results: Price: low to high", exact: true });
+      await priceOrder.press("Enter");
+      assert.equal(await priceOrder.getAttribute("aria-pressed"), "true");
+      await listing.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "View seller profile", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await page.getByRole("button", { name: "Block seller", exact: true }).press("Enter");
+      await visibleText("Seller blocked. Their listings are hidden for you.").waitFor();
+      await page.getByRole("button", { name: "Back from seller", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await visibleText("Product unavailable").waitFor();
+      assert.equal(await page.getByRole("button", { name: "Open store link", exact: true }).count(), 0);
+      const unavailableBack = page.getByRole("button", { name: "Back from listing", exact: true });
+      await page.waitForFunction((id) => document.activeElement?.id === id, await unavailableBack.getAttribute("id"));
+      if (searchMissingActionSmoke) {
+        await page.getByRole("button", { name: "Search products", exact: true }).press("Enter");
+      } else {
+        await unavailableBack.press("Enter");
+      }
+      await page.waitForURL(origin + "/search");
+      await remaining.waitFor();
+      assert.equal(await listing.count(), 0);
+      assert.equal(await search.inputValue(), "Fixture Trail", "returning must preserve the original search text");
+      assert.equal(await products.getAttribute("aria-pressed"), "true");
+      await page.waitForFunction(() => document.activeElement?.tagName === "INPUT", undefined, { timeout: 4000 });
+      assert.equal(await search.evaluate((field) => field === document.activeElement), true,
+        "keyboard Back must land on the search field if the original result disappeared");
+
+      // The fallback must not break ordinary Back to a result that survives.
+      const remainingId = await remaining.getAttribute("id");
+      await remaining.press("Enter");
+      await page.waitForURL(origin + "/" + otherProductId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/search");
+      await page.waitForFunction((id) => document.activeElement?.id === id, remainingId);
+      assert.equal(await search.inputValue(), "Fixture Trail");
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      const manage = page.getByRole("button", { name: `Manage block for ${sellerName}`, exact: true });
+      const sellerBack = page.getByRole("button", { name: "Back from seller", exact: true });
+      await manage.press("Enter");
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await sellerBack.press("Enter");
+      await page.waitForURL(origin + "/profile");
+      await manage.waitFor();
+      await page.waitForFunction((label) => document.activeElement?.getAttribute("aria-label") === label,
+        `Manage block for ${sellerName}`, { timeout: 4000 });
+      await manage.press("Enter");
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await page.getByRole("button", { name: "Unblock seller", exact: true }).press("Enter");
+      await listing.waitFor();
+      await sellerBack.press("Enter");
+      await page.waitForURL(origin + "/profile");
+      await manage.waitFor({ state: "detached" });
+      await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Recently Viewed",
+        undefined, { timeout: 4000 });
+      await page.getByRole("tab", { name: /Search$/ }).click();
+      await page.waitForURL(origin + "/search");
+      await listing.waitFor();
+      assert.equal(await search.inputValue(), "Fixture Trail");
+      assert.equal(await products.getAttribute("aria-pressed"), "true");
+      assert.equal(await priceOrder.getAttribute("aria-pressed"), "true", "unblocking restores the chosen sort");
+      assert.equal(state.blockWrites, 1);
+      assert.equal(state.unblockWrites, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.followWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (sellerMissingActionSmoke) {
+      await page.setViewportSize({ width: 320, height: 580 });
+      await page.goto(origin + "/search");
+      const search = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+      const sellers = page.getByRole("button", { name: "Filter results to sellers", exact: true });
+      const row = page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true });
+      const another = page.getByRole("button", { name: "Open seller Fixture Supply", exact: true });
+      await search.fill("Fixture");
+      await sellers.press("Enter");
+      await row.waitFor();
+      await another.waitFor();
+
+      // Model a stale result: the seller has gone by the time the profile loads.
+      await page.route((url) => url.origin === origin &&
+        ["/rest/v1/user_profiles", "/rest/v1/products"].includes(url.pathname) &&
+        url.searchParams.get("user_id") === `eq.${sellerId}`, (route) => route.fulfill({ json: [] }));
+      const sourceId = await row.getAttribute("id");
+      await row.press("Enter");
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await page.getByRole("alert").filter({ hasText: "Seller not found" }).waitFor();
+      await page.getByRole("button", { name: "Go to Search", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/search");
+      await search.waitFor();
+      assert.equal(await search.inputValue(), "Fixture", "the seller shortcut should preserve the original query");
+      assert.equal(await sellers.getAttribute("aria-pressed"), "true");
+      await another.waitFor();
+      await page.waitForFunction((id) => document.activeElement?.id === id, sourceId);
+      const cold = await context.newPage();
+      try {
+        await cold.setViewportSize({ width: 320, height: 580 });
+        cold.on("pageerror", (error) => failures.push(error.message));
+        await cold.goto(origin + "/seller/" + missingSellerId);
+        await cold.getByRole("alert").filter({ hasText: "Seller not found" }).waitFor();
+        await cold.getByRole("button", { name: "Go to Search", exact: true }).press("Enter");
+        await cold.waitForURL(origin + "/search");
+        const coldSearch = cold.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+        await coldSearch.waitFor();
+        assert.equal(await coldSearch.inputValue(), "");
+        await cold.getByText("EXPLORE", { exact: true }).waitFor();
+        await coldSearch.fill(fixtureTitle);
+        await cold.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      } finally {
+        await cold.close();
+      }
+      assert.equal(state.followWrites, 0);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
@@ -2647,6 +2873,25 @@ test(discoveryRankingSmoke
       await relevance.waitFor();
       assert.equal(await relevance.getAttribute("aria-pressed"), "true");
       assert.deepEqual(await labels(), ranked);
+
+      // Full phrase: a cheaper partial match should not outrank either exact
+      // result when the shopper asks for price order.
+      await input.fill("Fixture Trail");
+      await low.waitFor();
+      await low.click();
+      assert.deepEqual(await labels(), [
+        `Open ${otherFixtureTitle}`, `Open ${fixtureTitle}`, "Open Fixture Pocket Pack", "Open Fixture Unknown Price",
+      ], "price order must not put partial matches ahead of products matching the full query");
+      await page.getByRole("heading", { name: "PARTIAL MATCHES", exact: true }).waitFor();
+      await listing.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(origin + "/search");
+      await low.waitFor();
+      assert.equal(await low.getAttribute("aria-pressed"), "true");
+      assert.equal(await input.inputValue(), "Fixture Trail");
+      await page.waitForFunction((id) => document.activeElement?.id === id, await listing.getAttribute("id"));
+      assert.equal(await listing.evaluate((node) => node === document.activeElement), true);
       assert.equal(state.saveWrites, 0);
       assert.equal(state.followWrites, 0);
       assert.deepEqual(failures, []);
@@ -2784,8 +3029,9 @@ test(discoveryRankingSmoke
       await signInFromProfile();
       await openSearch();
       const termInput = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
-      await termInput.fill("Private sample search");
+      await termInput.fill("Café-Décor");
       await termInput.press("Enter");
+      assert.equal(await termInput.inputValue(), "Café-Décor", "submit must not flatten the spelling in the field");
       const clear = page.getByRole("button", { name: "Clear search", exact: true });
       const hitArea = await clear.boundingBox();
       assert.ok(hitArea && hitArea.width >= 44 && hitArea.height >= 44, "Clear requires a full-size tap target");
@@ -2799,17 +3045,27 @@ test(discoveryRankingSmoke
         assert.ok(box && box.width >= 44 && box.height >= 44, `${label} needs a 44 px target`);
         assert.ok(box.x >= 0 && box.x + box.width <= 320, `${label} must fit the viewport`);
       };
-      const recent = page.getByRole("button", { name: "Use recent search: private sample search", exact: true });
-      const removeRecent = page.getByRole("button", { name: "Remove private sample search", exact: true });
+      const recent = page.getByRole("button", { name: "Use recent search: Café-Décor", exact: true });
+      const removeRecent = page.getByRole("button", { name: "Remove Café-Décor", exact: true });
       await narrowTarget(recent, "Use recent search");
       await narrowTarget(removeRecent, "Remove recent search");
       await narrowTarget(page.getByRole("button", { name: "Clear all recent searches", exact: true }), "Clear all searches");
       await recent.focus();
       await recent.press("Enter");
-      assert.equal(await termInput.inputValue(), "private sample search");
+      assert.equal(await termInput.inputValue(), "Café-Décor");
+      assert.equal(await termInput.evaluate((input) => input === document.activeElement), true, "keyboard focus after reusing a recent search returns to the search field");
       await clear.click();
       const homeCategory = page.getByRole("button", { name: "Browse category: Home", exact: true });
       await narrowTarget(homeCategory, "Discover category");
+      await termInput.fill("cafe decor");
+      await termInput.press("Enter");
+      await clear.click();
+      await page.getByRole("button", { name: "Use recent search: cafe decor", exact: true }).waitFor();
+      assert.equal(await recent.count(), 0, "equivalent terms do not make duplicate history entries");
+      await termInput.fill("Café-Décor");
+      await termInput.press("Enter");
+      await clear.click();
+      await recent.waitFor();
       await termInput.fill("fashion");
       await termInput.press("Enter");
       const categories = page.getByRole("button", { name: "Filter results to categories", exact: true });
@@ -2837,18 +3093,20 @@ test(discoveryRankingSmoke
       await removeFashion.waitFor({ state: "detached" });
       await recent.waitFor();
       assert.equal(await termInput.inputValue(), "", "removal must not run the search");
+      assert.equal(await termInput.evaluate((input) => input === document.activeElement), true, "keyboard focus after removing a recent search returns to the search field");
 
       const clearHistory = page.getByRole("button", { name: "Clear all recent searches", exact: true });
       await clearHistory.focus();
       await clearHistory.press("Enter");
       await recent.waitFor({ state: "detached" });
       await visibleText("RECENT SEARCHES").waitFor({ state: "detached" });
+      assert.equal(await termInput.evaluate((input) => input === document.activeElement), true, "keyboard focus after clearing recent searches returns to the search field");
       await homeCategory.waitFor();
       await page.reload();
       await homeCategory.waitFor();
       assert.equal(await recent.count(), 0, "cleared terms must not return after reloading");
 
-      await termInput.fill("Private sample search");
+      await termInput.fill("Café-Décor");
       await termInput.press("Enter");
       await clear.click();
       await recent.waitFor();
@@ -2858,7 +3116,7 @@ test(discoveryRankingSmoke
       await openSearch();
       assert.equal(await termInput.inputValue(), "");
       assert.equal(await visibleText("RECENT SEARCHES").count(), 0);
-      assert.equal(await visibleText("private sample search").count(), 0);
+      assert.equal(await visibleText("Café-Décor").count(), 0);
       assert.deepEqual(failures, []);
       return;
     }

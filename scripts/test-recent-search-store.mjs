@@ -36,3 +36,13 @@ test("rapid submissions deduplicate and clearing one account does not affect ano
   assert.deepEqual(await store.load("buyer-b"), ["Lamp"]);
   assert.equal(data.has("penchant.search-history.v2.buyer-a"), false);
 });
+
+test("equivalent search spellings keep the last submitted readable term", async () => {
+  const { store } = fixture();
+  await store.save("buyer-a", "cafe decor");
+  await store.save("buyer-a", "  Café   Décor! ");
+  await store.save("buyer-a", "...");
+  assert.deepEqual(await store.load("buyer-a"), ["Café Décor!"]);
+  await store.remove("buyer-a", "Café Décor!");
+  assert.deepEqual(await store.load("buyer-a"), []);
+});

@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 
 type ReturnFocus = { targetId: string; source: HTMLElement; scope: string };
 
-export function useListingReturnFocus(scope: string, waitForTargetMs = 0) {
+export function useListingReturnFocus(scope: string, waitForTargetMs = 0, fallbackTargetId?: string) {
   const currentScope = useRef(scope);
   const pending = useRef<ReturnFocus | null>(null);
   useLayoutEffect(() => { currentScope.current = scope; }, [scope]);
@@ -30,6 +30,13 @@ export function useListingReturnFocus(scope: string, waitForTargetMs = 0) {
         target.focus({ preventScroll: true });
       } else if (++attempts < 8 || performance.now() < deadline) {
         frame = requestAnimationFrame(restore);
+      } else if (fallbackTargetId) {
+        const fallback = document.getElementById(fallbackTargetId);
+        if (fallback?.getClientRects().length && !fallback.closest('[aria-hidden="true"], [inert]')) {
+          // The original control disappeared. Bring the replacement control
+          // into view so the shopper has a clear next keyboard action.
+          fallback.focus();
+        }
       }
     };
     frame = requestAnimationFrame(restore);
@@ -41,7 +48,7 @@ export function useListingReturnFocus(scope: string, waitForTargetMs = 0) {
       document.removeEventListener("keydown", cancel, true);
       document.removeEventListener("pointerdown", cancel, true);
     };
-  }, [waitForTargetMs]));
+  }, [fallbackTargetId, waitForTargetMs]));
 
   return useCallback((activator: unknown, targetId?: string) => {
     if (Platform.OS !== "web") return;

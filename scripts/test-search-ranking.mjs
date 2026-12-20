@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { normalizeSearchQuery, prepareProductSearch, rankSearchProducts, rankSearchSellers } from "../lib/searchRanking.ts";
+import { normalizeSearchQuery, prepareProductSearch, prepareProductSearchGroups, rankSearchProducts, rankSearchSellers } from "../lib/searchRanking.ts";
 
 const products = [
   { title: "Trail Hat", brand: "Peak," },
@@ -62,4 +62,16 @@ test("preparing a visible snapshot keeps ordering, accents, and typo handling ac
   const otherSnapshot = prepareProductSearch(products.filter((x) => x.title !== "Crème Brûlée Dish"));
   assert.deepEqual(otherSnapshot("creme brulee"), []);
   assert.equal(indexed("creme brulee")[0], products[2]);
+});
+
+test("separates complete and typo-recovered results from partial matches", () => {
+  const groups = prepareProductSearchGroups(products);
+  const titlesOf = (rows) => rows.map((row) => row.title);
+  assert.deepEqual(titlesOf(groups("trail pack").matches), ["Trail Pack"]);
+  assert.deepEqual(titlesOf(groups("trail pack").partialMatches), ["Trail Hat"]);
+  assert.deepEqual(titlesOf(groups("trail pck").matches), ["Trail Pack"]);
+  assert.deepEqual(titlesOf(groups("trail pck").partialMatches), ["Trail Hat"]);
+  assert.deepEqual(titlesOf(groups("trail spaceflight").matches), ["Trail Hat", "Trail Pack"]);
+  assert.deepEqual(groups("trail spaceflight").partialMatches, []);
+  assert.deepEqual(groups("xylophone"), { ranked: [], matches: [], partialMatches: [] });
 });

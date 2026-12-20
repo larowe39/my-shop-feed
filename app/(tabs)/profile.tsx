@@ -7,7 +7,7 @@ import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 // app/(tabs)/profile.tsx
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useId, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -22,6 +22,7 @@ import { useAuth } from "../../hooks/AuthContext";
 import { orderSavedProducts } from "../../lib/savedCollection";
 import { useSignOutFeedback } from "../../hooks/use-sign-out-feedback";
 import { useProducts } from "../../hooks/ProductsContext";
+import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { trackEvent } from "../../lib/analytics";
 import { supabase } from "../../lib/supabase";
 
@@ -45,6 +46,9 @@ export default function ProfileScreen() {
   const [profileAttempt, setProfileAttempt] = useState(0);
   const { requestSignOut, signingOut, signOutError } = useSignOutFeedback();
   const viewerId = user?.id;
+  const profileFocusPrefix = useId();
+  const recentlyViewedFocusId = `${profileFocusPrefix}-recently-viewed`;
+  const rememberBlockFocus = useListingReturnFocus(viewerId ?? "guest", 0, recentlyViewedFocusId);
   const ownProfile = profileResult?.userId === viewerId ? profileResult : undefined;
   const profile = ownProfile?.profile;
   const profileRetrying = ownProfile?.status === "retrying" ||
@@ -218,13 +222,18 @@ export default function ProfileScreen() {
             <Text accessibilityRole="header" style={styles.savedTitle}>Blocked sellers</Text>
             {[...blockedSellerIds].map((sellerId) => {
               const name = sellerProfiles[sellerId]?.display_name || `Seller • ${sellerId.slice(-6)}`;
+              const blockFocusId = `${profileFocusPrefix}-block-${encodeURIComponent(sellerId)}`;
               return (
                 <TouchableOpacity
                   key={sellerId}
+                  nativeID={blockFocusId}
                   style={styles.actionButton}
                   accessibilityRole="button"
                   accessibilityLabel={`Manage block for ${name}`}
-                  onPress={() => router.push(`/seller/${encodeURIComponent(sellerId)}`)}
+                  onPress={(event) => {
+                    rememberBlockFocus(event.target, blockFocusId);
+                    router.push(`/seller/${encodeURIComponent(sellerId)}`);
+                  }}
                 >
                   <Text style={styles.actionButtonText}>{name}</Text>
                 </TouchableOpacity>
@@ -233,7 +242,8 @@ export default function ProfileScreen() {
           </View>
         )}
 
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Recently Viewed" style={styles.actionButton}
+        <TouchableOpacity nativeID={recentlyViewedFocusId}
+          accessibilityRole="button" accessibilityLabel="Recently Viewed" style={styles.actionButton}
           onPress={() => router.push("/recently-viewed")}>
           <Ionicons accessible={false} name="time-outline" size={18} color="#111" />
           <Text style={styles.actionButtonText}>Recently Viewed</Text>

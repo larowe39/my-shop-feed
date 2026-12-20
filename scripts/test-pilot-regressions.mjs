@@ -193,7 +193,7 @@ test("discovery navigation groups keyboard return and browse outages without hos
   const plan = selectChecks(["--group", "discoveryNavigation", "--suite", "browseRecovery", "--plan"]);
   assert.equal(plan.plan, true);
   assert.deepEqual(plan.names, [
-    "searchControls", "searchBrowseReturn", "searchPriceOrder", "sellerSearchRetry", "searchRecovery",
+    "searchControls", "searchBrowseReturn", "searchMissingReturn", "searchMissingAction", "sellerMissingAction", "searchPriceOrder", "sellerSearchRetry", "searchRecovery",
     "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink", "sparseBrandJourney", "searchFilterEscape",
   ]);
   for (const name of plan.names) {
@@ -269,4 +269,16 @@ test("fresh seller workflow has an isolated sign-up and first-listing fixture", 
   const env = environmentForCheck({ PENCHANT_SMOKE_SELLER_PUBLISH: "1" }, "sellerFirstListing");
   assert.equal(env.PENCHANT_SMOKE_SELLER_FIRST_LISTING, "1");
   assert.equal(env.PENCHANT_SMOKE_SELLER_PUBLISH, undefined);
+});
+
+test("commerce pilot certifies a full synthetic cross-account shopping journey alongside adjacent regressions", () => {
+  assert.deepEqual(selectChecks(["--group", "commercePilot"]).names, [
+    "commerceJourney", "sellerFirstListing", "savedActions", "storeDestination",
+  ]);
+  const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "https://example.invalid",
+    SUPABASE_SERVICE_ROLE_KEY: "never-inherit", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" }, "commerceJourney");
+  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+  assert.equal(env.SUPABASE_SERVICE_ROLE_KEY, undefined);
+  assert.equal(env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT, undefined);
+  assert.equal(env.PENCHANT_SMOKE_COMMERCE_JOURNEY, "1");
 });

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 
 export const testerEmail = "tester@example.invalid";
 export const testerPassword = "offline-fixture-only";
+export const commerceBuyerEmail = "returning-buyer@example.invalid";
+const commerceBuyerId = "00000000-0000-4000-8000-000000009001";
 export const fixtureTitle = "Fixture Trail Pack";
 export const fixtureReportDetails = "The listing has repeated text.";
 export const fixtureAvatarPng = Buffer.from(
@@ -51,9 +53,9 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
-  const userId = fixtureUser.id;
+  const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
   const state = {
     signIns: 0, saveWrites: 0, savedReads: 0, saved: false, shopClicks: 0,
@@ -82,8 +84,18 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const tasteEntityId = "00000000-0000-4000-8000-000000000081";
   const fixtureCanonical = "00000000-0000-4000-8000-000000000083";
   const issued = new Set();
+  const buyerSessions = new Set();
+  const buyer = { ...user, id: commerceBuyerId, email: commerceBuyerEmail,
+    user_metadata: { full_name: "Fixture Returning Buyer" } };
+  if (commerceListingId) Object.assign(state, {
+    commerceBuyerSignIns: 0, commerceBuyerSaved: false, commerceBuyerSaveAttempts: 0,
+    commerceBuyerSaves: 0, commerceBuyerSavedReads: 0, commerceBuyerShopClicks: 0,
+    commerceBuyerRemoveAttempts: 0, commerceBuyerRemoves: 0, commerceBuyerUndos: 0,
+  });
   const expectSignedIn = (request) => assert.ok(issued.has(request.headers.authorization));
   async function handle(request, response, url) {
+    const buyerRequest = !!commerceListingId && buyerSessions.has(request.headers.authorization);
+    const userId = buyerRequest ? commerceBuyerId : fixtureUserId;
     const method = request.method;
     const key = `${method} ${url.pathname}`;
     const avatarPrefix = `/storage/v1/object/product-images/${userId}/avatar-`;
@@ -115,6 +127,22 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       case "POST /auth/v1/token": {
         assert.equal(url.searchParams.get("grant_type"), "password");
         const body = await readJson(request);
+        if (commerceListingId && body.email === commerceBuyerEmail) {
+          assert.equal(body.password, testerPassword);
+          state.commerceBuyerSignIns++;
+          // Fixture-only session; this token is never used with a real service.
+          const signedInToken = [accessToken.split(".")[0], Buffer.from(
+            JSON.stringify({sub: commerceBuyerId, role: "authenticated", exp: 4102444800}),
+          ).toString("base64url"), "local-fixture-not-a-signature-buyer"].join(".");
+          const auth = `Bearer ${signedInToken}`;
+          buyerSessions.add(auth);
+          issued.add(auth);
+          sendJson(response, 200, {
+            access_token: signedInToken, token_type: "bearer", refresh_token: "offline-buyer-fixture",
+            expires_in: 3600, user: buyer,
+          });
+          return true;
+        }
         assert.equal(body.email, fixtureEmail);
         if (body.password === "offline-wrong-password") {
           state.invalidPasswords++;
@@ -329,9 +357,9 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }
         const profile = {
           user_id: userId,
-          display_name: "Fixture Tester",
-          avatar_url: state.profileAvatarUrl,
-          bio: state.profileBio,
+          display_name: buyerRequest ? "Fixture Returning Buyer" : "Fixture Tester",
+          avatar_url: buyerRequest ? null : state.profileAvatarUrl,
+          bio: buyerRequest ? null : state.profileBio,
           taste_onboarding_version: guestOnboarding ? 1 : null,
         };
         const profiles = [
@@ -441,6 +469,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         expectSignedIn(request);
         assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
         state.savedReads++;
+        if (buyerRequest) {
+          state.commerceBuyerSavedReads++;
+          sendJson(response, 200, state.commerceBuyerSaved ? [{ product_id: commerceListingId }] : []);
+          return true;
+        }
         if (state.failSavedReads) {
           sendJson(response, 503, { message: "Synthetic Saved read outage" });
           return true;
@@ -455,6 +488,22 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       case "POST /rest/v1/product_saves": {
         expectSignedIn(request);
         const body = await readJson(request);
+        if (buyerRequest) {
+          assert.deepEqual(body, { user_id: commerceBuyerId, product_id: commerceListingId });
+          if (++state.commerceBuyerSaveAttempts === 1) {
+            sendJson(response, 503, { code: "fixture_save_unavailable" });
+            return true;
+          }
+          assert.equal(state.commerceBuyerSaved, false, "a retry must create only one Save");
+          state.commerceBuyerSaved = true;
+          if (state.commerceBuyerRemoves) {
+            assert.equal(url.searchParams.get("on_conflict"), "user_id,product_id");
+            assert.match(request.headers.prefer ?? "", /resolution=ignore-duplicates/);
+            state.commerceBuyerUndos++;
+          } else state.commerceBuyerSaves++;
+          response.writeHead(201).end();
+          return true;
+        }
         assert.deepEqual(body, { user_id: userId, product_id: productId });
         if (state.failNextSave) {
           state.failNextSave = false;
@@ -475,6 +524,20 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       }
       case "DELETE /rest/v1/product_saves": {
         expectSignedIn(request);
+        if (buyerRequest) {
+          assert.equal(url.searchParams.get("user_id"), `eq.${commerceBuyerId}`);
+          assert.equal(url.searchParams.get("product_id"), `eq.${commerceListingId}`);
+          assert.equal(url.searchParams.size, 2);
+          assert.equal(state.commerceBuyerSaved, true);
+          if (++state.commerceBuyerRemoveAttempts === 1) {
+            sendJson(response, 503, { code: "fixture_remove_unavailable" });
+            return true;
+          }
+          state.commerceBuyerSaved = false;
+          state.commerceBuyerRemoves++;
+          response.writeHead(204).end();
+          return true;
+        }
         assert.ok(savedActions);
         assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
         assert.equal(url.searchParams.get("product_id"), `eq.${productId}`);
@@ -519,8 +582,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           assert.equal(event.user_id, userId);
           state.feedImpressions.push(event.product_id);
         } else if (event.event_type === "shop_click") {
-          assert.equal(event.product_id, productId);
-          state.shopClicks++;
+          assert.equal(event.product_id, buyerRequest ? commerceListingId : productId);
+          if (buyerRequest) {
+            assert.equal(event.user_id, commerceBuyerId);
+            state.commerceBuyerShopClicks++;
+          } else state.shopClicks++;
         } else if (event.event_type === "product_dwell") {
           assert.equal(event.user_id, userId);
           assert.equal(event.metadata.source, "product_detail");
@@ -558,6 +624,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       }
       case "GET /rest/v1/user_taste_onboarding":
         expectSignedIn(request);
+        if (buyerRequest) {
+          sendJson(response, 200, [{ user_id: commerceBuyerId, version: 1, status: "completed" }]);
+          return true;
+        }
         if (state.failSetupStateRead) {
           const missing = state.setupStateErrorCode === "PGRST205";
           sendJson(response, missing ? 404 : 503, {

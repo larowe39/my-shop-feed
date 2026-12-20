@@ -59,7 +59,9 @@ any newer candidate require separate device verification.
   dollar price should match in all three places without a repeated symbol.
 - [ ] If the approved fixture catalog has at least two listings with
   different prices, search for them and choose Products. Check Relevance
-  first, then both price orders. Open a listing and go Back; the search and
+  first, then both price orders. With a multi-word term, confirm cheaper
+  partial matches are separate and never displace a full match. Open a
+  listing and go Back; the search and
   selected order should remain. On a matching category or brand page,
   verify both orders there too. Unknown prices stay last; no purchase is
   needed to verify sorting. If the category has more than one approved test
@@ -73,8 +75,23 @@ any newer candidate require separate device verification.
   order should apply to the full brand again.
 - [ ] In Search, use VoiceOver to check that the selected result type is
   announced and a category can be opened. Try using and removing one recent
-  search, then clearing the rest. Check that recent searches disappear on
-  sign-out. Use sample search terms only.
+  search, then clearing the rest. Submit a sample term like Café Décor and
+  verify its spelling survives submit and reuse. Search for its accent-free
+  equivalent and verify there is one entry, not two. On web, using or
+  deleting a focused history button should return focus to the search field.
+  Check that recent searches disappear on sign-out.
+- [ ] With disposable fixtures only, open a product from Search, then open its
+  seller and block it. On web, Back should focus the unavailable listing's Back
+  button; Back again should focus the Search field, keep the term and filter,
+  and hide the blocked listing. From Profile, open Manage block and return
+  once with the block still present; focus should return to that row.
+  Reopen, unblock, and return again; focus should move to Recently Viewed.
+  Confirm Search restores the product and its selected price order. Repeat
+  with Search products instead of the unavailable listing’s Back button;
+  it should reuse the same Search rather than opening a fresh one. If a seller
+  from Search is no longer available, Go to Search should keep the Sellers
+  filter and search text. For a direct unavailable link with no prior Search,
+  either shortcut should still open Search.
 - [ ] Open a seller from Search and check Back returns to Search. If testing
   the seller sign-in path, confirm it returns to the seller without following
   automatically.
