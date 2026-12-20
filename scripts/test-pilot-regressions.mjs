@@ -94,6 +94,18 @@ test("mobile creator release rehearses setup, caption backup, photo recovery and
   }
 });
 
+test("creator catalog continuity keeps optional tagging and post review on isolated fixtures", () => {
+  const selected = selectChecks(["--group", "creatorCatalogContinuity", "--keep-going"]);
+  assert.deepEqual(selected.names, ["taggedComposerSlowCatalog", "taggedComposerManualCategory", "taggedComposerBarcodeLookup",
+    "taggedComposerModelAndAlias", "taggedComposerRecoveredProductDiscovery", "studioPublishProgress",
+    "studioReviewAccountSwitch", "stageAuthorPendingText"]);
+  for (const name of selected.names) {
+    const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "hosted" }, name);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_OFFLINE, "1");
+  }
+});
+
 test("Profile sign-in contexts include browsing and session fixture checks without hosted configuration", () => {
   const args = ["--group", "profileSignInContexts", "--suite", "studio", "--plan"];
   const plan = selectChecks(args);

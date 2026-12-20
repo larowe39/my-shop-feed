@@ -70,7 +70,7 @@ export function TaggedUploadFields({
     selectedBrand ? findUploadProducts(selectedBrand, productSearch, signal) : Promise.resolve([]), [productSearch, selectedBrand]);
   const productRead = useOptions(focused && !disabled && selectedBrand && !selectedProduct
     ? JSON.stringify([selectedBrand.id, selectedBrand.slug, productSearch]) : "", searchProducts);
-  const productChoices = useMemo(() => selectedBrand && (productRead.state === "ready" || productRead.state === "error")
+  const productChoices = useMemo(() => selectedBrand && productRead.state !== "idle"
     ? combineUploadProducts(selectedBrand, productSearch, productRead.rows) : [],
   [productRead.rows, productRead.state, productSearch, selectedBrand]);
 
@@ -119,9 +119,13 @@ export function TaggedUploadFields({
           ) : (
             <>
               <TextInput accessibilityLabel="Search products for selected brand" value={productSearch} editable={!disabled}
-                placeholder={`Search ${selectedBrand.name} products`} placeholderTextColor="#666" maxLength={80}
+                placeholder="Search by name, model, or barcode" placeholderTextColor="#666" maxLength={80}
                 style={styles.input} onChangeText={setProductSearch} />
-              {productRead.state === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Finding products…</Text>}
+              {productRead.state === "loading" && (
+                <Text accessibilityLiveRegion="polite" style={styles.hint}>
+                  {productChoices.length ? "Showing starter products while checking the catalog…" : "Finding products…"}
+                </Text>
+              )}
               {productRead.state === "ready" && !productChoices.length &&
                 <Text style={styles.hint}>No matching products for {selectedBrand.name}. You can still post.</Text>}
               {productRead.state === "error" && (

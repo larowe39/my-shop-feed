@@ -1,4 +1,5 @@
 import { resolveListingDepartment } from "../constants/categories";
+import { catalogTradeItemForms } from "./catalogTradeItemCode";
 import { normalizeCatalogText } from "./catalogMatching";
 import { supabase } from "./supabase";
 import seeds from "./uploadCatalogBrands.json";
@@ -64,7 +65,7 @@ export function combineUploadProducts(brand: UploadBrand, term: string, live: re
 }
 
 // Keep a missing or unresponsive catalog index from blocking the others.
-function boundedProductRead<T>(signal: AbortSignal, read: (signal: AbortSignal) => PromiseLike<T>, timeoutMs = 1_800): Promise<T | null> {
+function boundedCatalogRead<T>(signal: AbortSignal, read: (signal: AbortSignal) => PromiseLike<T>, timeoutMs = 1_800): Promise<T | null> {
   if (signal.aborted) return Promise.resolve(null);
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout>;
@@ -91,22 +92,24 @@ export async function findUploadBrands(term: string, signal: AbortSignal): Promi
   const normalizedTerm = normalizeCatalogText(term.slice(0, 80));
   if (!pattern || normalizedTerm.length < 2) return [];
   const [names, aliases] = await Promise.all([
-    supabase.from("catalog_brands").select("id, slug, name").ilike("name", pattern)
-      .order("name").order("id").limit(16).abortSignal(signal),
-    supabase.from("catalog_aliases").select("entity_id").eq("entity_type", "brand")
-      .eq("normalized_alias", normalizedTerm).limit(8).abortSignal(signal),
+    boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name").ilike("name", pattern)
+      .order("name").order("id").limit(16).abortSignal(abort)),
+    boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select("entity_id").eq("entity_type", "brand")
+      .eq("normalized_alias", normalizedTerm).limit(8).abortSignal(abort), 1_000),
   ]);
-  if (names.error && aliases.error) throw names.error;
-  const brands = names.error ? [] : (names.data ?? []).flatMap((row) => {
+  if (signal.aborted) return [];
+  if ((!names || names.error) && (!aliases || aliases.error)) throw new Error("Catalog brand search is unavailable.");
+  const brands = !names || names.error ? [] : (names.data ?? []).flatMap((row) => {
     const brand = readBrand(row);
     return brand ? [brand] : [];
   });
-  const aliasIds = aliases.error ? [] : [...new Set((aliases.data ?? []).flatMap(({ entity_id }) =>
+  const aliasIds = !aliases || aliases.error ? [] : [...new Set((aliases.data ?? []).flatMap(({ entity_id }) =>
     typeof entity_id === "string" && uuid.test(entity_id) ? [entity_id] : []))];
   if (aliasIds.length && !signal.aborted) {
-    const { data, error } = await supabase.from("catalog_brands").select("id, slug, name")
-      .in("id", aliasIds).limit(8).abortSignal(signal);
-    if (!error) for (const row of data ?? []) {
+    const resolved = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
+      .in("id", aliasIds).limit(8).abortSignal(abort), 800);
+    if (signal.aborted) return [];
+    if (resolved && !resolved.error) for (const row of resolved.data ?? []) {
       const brand = readBrand(row);
       if (brand && aliasIds.includes(brand.id ?? "")) brands.push(brand);
     }
@@ -129,10 +132,11 @@ function department(row: unknown): string | null {
 export async function findUploadProducts(brand: UploadBrand, term: string, signal: AbortSignal): Promise<UploadProduct[]> {
   let id = brand.id;
   if (!id) {
-    const { data, error } = await supabase.from("catalog_brands").select("id, slug, name")
-      .eq("slug", brand.slug).limit(1).abortSignal(signal);
-    if (error) throw error;
-    const candidate = readBrand(data?.[0]);
+    const match = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
+      .eq("slug", brand.slug).limit(1).abortSignal(abort), 1_100);
+    if (signal.aborted) return [];
+    if (!match || match.error) throw new Error("Catalog product search is unavailable.");
+    const candidate = readBrand(match.data?.[0]);
     if (candidate?.slug === brand.slug) id = candidate.id;
   }
   if (!id || !uuid.test(id) || signal.aborted) return [];
@@ -142,18 +146,37 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
     .eq("brand_id", activeBrand).order("name").order("id").limit(20).abortSignal(abort);
   const pattern = lookupPattern(term);
   const exactAlias = normalizeCatalogText(term.slice(0, 80));
-  const names = boundedProductRead(signal, (abort) => pattern ? query(abort).ilike("name", pattern) : query(abort), 3_500);
-  const models = pattern ? boundedProductRead(signal, (abort) =>
+  const names = boundedCatalogRead(signal, (abort) => pattern ? query(abort).ilike("name", pattern) : query(abort), 3_500);
+  const models = pattern ? boundedCatalogRead(signal, (abort) =>
     query(abort).ilike("model_number", pattern)) : Promise.resolve(null);
   const aliases = pattern && exactAlias ? (async () => {
-    const aliasRows = await boundedProductRead(signal, (abort) => supabase.from("catalog_aliases").select("entity_id")
+    const aliasRows = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select("entity_id")
       .eq("entity_type", "product").eq("normalized_alias", exactAlias).limit(8).abortSignal(abort));
     const ids = [...new Set(aliasRows?.error ? [] : (aliasRows?.data ?? [])
       .map(({ entity_id }) => entity_id)
       .filter((id): id is string => typeof id === "string" && uuid.test(id)))];
-    return ids.length ? boundedProductRead(signal, (abort) => query(abort).in("id", ids)) : null;
+    return ids.length ? boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
   })() : Promise.resolve(null);
-  const reads = (await Promise.all([names, models, aliases])).flatMap((result) =>
+  const tradeCodes = catalogTradeItemForms(term);
+  const skuFields = ["gtin", "upc"] as const;
+  const exactProducts = tradeCodes.length ? skuFields.map((field) => boundedCatalogRead(signal, (abort) =>
+    query(abort).in(field, tradeCodes))) : [];
+  const exactVariantProducts = tradeCodes.length ? (async () => {
+    const reads = await Promise.all(skuFields.map((field) => boundedCatalogRead(signal, (abort) =>
+      supabase.from("catalog_product_variants").select("product_id,catalog_products!inner(brand_id)")
+        .eq("catalog_products.brand_id", activeBrand).in(field, tradeCodes).limit(8).abortSignal(abort))));
+    const ids = [...new Set(reads.flatMap((result) => !result || result.error ? [] :
+      (result.data ?? []).flatMap((row) => relation(row.catalog_products)?.brand_id === activeBrand &&
+        typeof row.product_id === "string" && uuid.test(row.product_id) ? [row.product_id] : [])))];
+    return ids.length ? boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
+  })() : Promise.resolve(null);
+  const barcode = Promise.all([...exactProducts, exactVariantProducts]);
+  const [ordinaryReads, codeReads] = await Promise.all([Promise.all([names, models, aliases]), barcode]);
+  const usableRows = (result: (typeof ordinaryReads)[number]) =>
+    result && !result.error && Array.isArray(result.data) ? result.data : null;
+  const exactIds = new Set(codeReads.flatMap((result) => (usableRows(result) ?? []).flatMap((row) =>
+    row.brand_id === activeBrand && typeof row.id === "string" ? [row.id] : [])));
+  const reads = [...codeReads, ...ordinaryReads].flatMap((result) =>
     result && !result.error && Array.isArray(result.data) ? [result.data] : []);
   if (!reads.length && !signal.aborted) throw new Error("Catalog product search is unavailable.");
   const results = new Map<string, UploadProduct>();
@@ -166,6 +189,7 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
   }
   if (!pattern) return [...results.values()];
   const exactTerm = compactToken(term);
-  const rank = ({ name, model }: UploadProduct) => [compactToken(name), compactToken(model)].includes(exactTerm) ? 0 : 1;
+  const rank = ({ id, name, model }: UploadProduct) =>
+    id && exactIds.has(id) ? 0 : [compactToken(name), compactToken(model)].includes(exactTerm) ? 1 : 2;
   return [...results.values()].sort((a, b) => rank(a) - rank(b));
 }
