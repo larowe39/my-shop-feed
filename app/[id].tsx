@@ -99,7 +99,7 @@ export default function ProductDetailsScreen() {
   }, [products, id]);
 
   const storeLink = resolveStoreLink(product?.url);
-  const { openStore, storeLaunchFailed } = useListingStoreLaunch(product?.id, storeLink, () => {
+  const { openStore, storeLaunchFailed } = useListingStoreLaunch(product?.id, storeLink, user?.id, () => {
     if (!product || !user?.id) return; // Track only the viewer who initiated the handoff.
     void trackEvent({
       eventType: "shop_click",
@@ -128,11 +128,19 @@ export default function ProductDetailsScreen() {
   const backFocusId = `${detailFocusPrefix}-back`;
   const rememberDetailFocus = useListingReturnFocus(JSON.stringify([viewerId, id]), 0, backFocusId);
   const viewedId = product?.id;
+  // Confirm the mounted image's load, not just metadata availability.
+  // Loading a title, a covered preview or a failed image is not a photo view.
+  const eligibleHistoryPhoto = product ? relatedPhotoPreview(product) : null;
+  const historyPhotoKey = viewerId && viewedId && eligibleHistoryPhoto
+    ? JSON.stringify([viewerId, viewedId, eligibleHistoryPhoto]) : null;
+  const historyPhotoToken = useMemo(() => historyPhotoKey ? Symbol() : null, [historyPhotoKey]);
+  const [loadedHistoryPhoto, setLoadedHistoryPhoto] = React.useState<symbol | null>(null);
   useFocusEffect(useCallback(() => {
-    if (viewerId && viewedId && blocksStatus === "ready" && !catalogError) {
+    if (viewerId && viewedId && historyPhotoToken && loadedHistoryPhoto === historyPhotoToken &&
+        blocksStatus === "ready" && !catalogError) {
       void recentlyViewed.record(viewerId, viewedId).catch(() => {});
     }
-  }, [viewerId, viewedId, blocksStatus, catalogError]));
+  }, [viewerId, viewedId, historyPhotoToken, loadedHistoryPhoto, blocksStatus, catalogError]));
 
   const viewedSellerId = product?.user_id ?? null;
   const viewedCategory = product?.category ?? null;
@@ -269,6 +277,7 @@ export default function ProductDetailsScreen() {
         <View style={styles.imageWrap}>
           {product.image_url ? (
             <ModeratedProductImage
+              key={historyPhotoKey ?? "unrecorded"}
               uri={product.image_url}
               style={styles.image}
               moderation={product.moderation}
@@ -276,6 +285,7 @@ export default function ProductDetailsScreen() {
               sellerId={product.user_id}
               allowPrivateRetry={isOwner}
               allowPublicRetry
+              onLoad={historyPhotoToken ? () => setLoadedHistoryPhoto(historyPhotoToken) : undefined}
             />
           ) : (
             <View style={styles.imagePlaceholder}>

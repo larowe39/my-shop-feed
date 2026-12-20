@@ -76,11 +76,11 @@ function ListingImageSurface({
   if (isPrivateStagingListingPhoto(uri)) {
     return <StagingListingPhoto uri={uri} sellerId={sellerId} style={style} resizeMode={resizeMode} allowRetry={allowPrivateRetry} />;
   }
-  if (allowPublicRetry) return <RetryablePublicListingImage uri={uri} style={style} resizeMode={resizeMode} />;
+  if (allowPublicRetry) return <RetryablePublicListingImage uri={uri} style={style} resizeMode={resizeMode} onLoad={onLoad} />;
   return <Image source={{ uri, cache: publicCachePolicy }} style={style} resizeMode={resizeMode} onError={onError} onLoad={onLoad} />;
 }
 
-function RetryablePublicListingImage({ uri, style, resizeMode }: Pick<Props, "style" | "resizeMode"> & { uri: string }) {
+function RetryablePublicListingImage({ uri, style, resizeMode, onLoad }: Pick<Props, "style" | "resizeMode" | "onLoad"> & { uri: string }) {
   type Phase = "loading" | "loaded" | "failed";
   const [{ attempt, phase }, setState] = useState<{ attempt: number; phase: Phase }>({ attempt: 0, phase: "loading" });
   const settle = (result: "loaded" | "failed") => setState((current) =>
@@ -106,7 +106,7 @@ function RetryablePublicListingImage({ uri, style, resizeMode }: Pick<Props, "st
       ) : (
         <Image key={attempt} source={{ uri, cache: attempt ? "reload" : "default" }}
           style={styles.publicPhoto} resizeMode={resizeMode}
-          onLoad={() => settle("loaded")} onError={() => settle("failed")} />
+          onLoad={() => { settle("loaded"); onLoad?.(); }} onError={() => settle("failed")} />
       )}
       <PhotoRetryNotice retrying={attempt > 0 && phase === "loading"} />
     </View>

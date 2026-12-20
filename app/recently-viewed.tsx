@@ -1,5 +1,5 @@
 import { SafeAreaView } from "react-native-safe-area-context";
-import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+import { relatedPhotoPreview } from "../lib/relatedListings";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -112,7 +112,9 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
 
   const entries = useMemo(() => {
     if (!history || blocksStatus !== "ready" || catalogError) return [];
-    const visible = new Map(products.filter((product) => listingMediaPolicy(product.moderation) !== "hidden")
+    // A formerly visible photo can be covered or withdrawn after viewing.
+    const viewed = new Set(history.ids);
+    const visible = new Map(products.filter((product) => viewed.has(product.id) && relatedPhotoPreview(product))
       .map((product) => [product.id, product]));
     return history.ids.flatMap((id) => {
       const product = visible.get(id);

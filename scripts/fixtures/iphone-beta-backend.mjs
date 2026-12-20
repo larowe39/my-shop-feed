@@ -56,7 +56,7 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], approvedSetupPhotos = false, photoOnlySetup = false, photoPilotLedger = null, stageCategoryLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false, setupAccountBoundary = false, additionalBuyerSaveId = null } = {}) {
+export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], approvedSetupPhotos = false, photoOnlySetup = false, photoPilotLedger = null, stageCategoryLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false, setupAccountBoundary = false, additionalBuyerSaveId = null } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -337,6 +337,12 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
           brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null) });
+        if (historyPhotos) {
+          for (const product of products) {
+            product.image_url = new URL("/fixture-history-photo.png", url.origin).href;
+            product.product_moderation = { status: "approved", is_blurred: false, is_hidden: false };
+          }
+        }
         if (discoveryRanking) {
           // Freshness favors this pack without viewer affinities; the
           // synthetic negative canonical signal reverses the order after login.
@@ -889,6 +895,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       case "GET /fixture-moderation-3.png":
         state.moderationPhotoReads.push(url.pathname);
         response.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" });
+        response.end(fixtureAvatarPng);
+        return true;
+      case "GET /fixture-history-photo.png":
+        assert.ok(historyPhotos);
+        response.writeHead(200, { "Content-Type": "image/png" });
         response.end(fixtureAvatarPng);
         return true;
       case "GET /fixture-onboarding.png":

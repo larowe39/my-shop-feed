@@ -458,3 +458,14 @@ A separate explicit Save survives sign-out and re-entry; the category and histor
 searches reset, and the guest sees neither the old category cards nor the
 private history. Companion checks cover a second viewer and withdrawn photos.
 This is synthetic browser evidence, not a phone result or a change to Staging.
+
+The later opt-in history candidate records an entry only after a public
+photo actually loads. A title-only post, a failed load, and a covered
+photo do not add a Recently Viewed item. Re-covering a viewed photo
+does not fetch the covered image or erase the viewer’s local entry.
+
+The integrated returning-photo and source check uses the exact fixture
+image and preserves the existing Save after re-entry. Viewing, saving,
+and reopening the post do not launch a destination. A deliberate **Open
+Link** opens only the mock destination and records one attempt, not a
+merchant visit or payment. This is not the pinned phone QR.

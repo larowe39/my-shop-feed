@@ -107,7 +107,9 @@ const stagingPhotoReviewRace = process.env.PENCHANT_SMOKE_STAGE_PHOTO_REVIEW_RAC
 const stagingCurrentPicksSmoke = process.env.PENCHANT_SMOKE_STAGE_CURRENT_PICKS === "1";
 const stagingSetupAccountBoundary = process.env.PENCHANT_SMOKE_STAGE_SETUP_ACCOUNT_BOUNDARY === "1";
 const stageCollectionSignIn = process.env.PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN === "1";
-const stageReturningPhotoHistory = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_RETURNING_PHOTO_HISTORY === "1";
+const stageReturningPhotoSource = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_RETURNING_PHOTO_SOURCE === "1";
+const stageReturningPhotoHistory = stageReturningPhotoSource ||
+  (stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_RETURNING_PHOTO_HISTORY === "1");
 const stageCancelSignIn = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CANCEL_SIGNIN === "1";
 const stageCollectionOnboarding = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING === "1";
 const stageSetupPhotoLedger = stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_SETUP_PHOTO_LEDGER === "1";
@@ -126,6 +128,7 @@ const searchFreshPhotosSmoke = process.env.PENCHANT_SMOKE_SEARCH_FRESH_PHOTOS ==
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
 const historyAccountSwitchSmoke = process.env.PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH === "1";
+const historyLoadedPhoto = process.env.PENCHANT_SMOKE_HISTORY_LOADED_PHOTO === "1";
 const historyUnavailableSmoke = process.env.PENCHANT_SMOKE_HISTORY_UNAVAILABLE === "1";
 const historyTabClearSmoke = process.env.PENCHANT_SMOKE_HISTORY_TAB_CLEAR === "1";
 const recentlyViewedSmoke = historyTabClearSmoke || historyAccountSwitchSmoke || historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
@@ -159,6 +162,7 @@ const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION ==
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
 const discoveryPresentation = process.env.PENCHANT_SMOKE_DISCOVERY_PRESENTATION === "1";
 const outboundIntentSmoke = process.env.PENCHANT_SMOKE_OUTBOUND_INTENT === "1";
+const sourceSessionSmoke = process.env.PENCHANT_SMOKE_SOURCE_SESSION === "1";
 const storeRetrySmoke = outboundIntentSmoke || process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const reactionReadGuardSmoke = process.env.PENCHANT_SMOKE_REACTION_READ_GUARD === "1";
@@ -293,6 +297,8 @@ test(clearOptionalDetailsSmoke
   ? "a first-time category viewer intentionally saves a photo and can opt into one private feedback receipt"
   : stageBrandSetupBack
   ? "one Back from a brand after first-time Staging setup returns to discovery instead of a duplicate brand"
+  : stageReturningPhotoSource
+  ? "a returning viewer can open a real fixture photo, keep a Save, and choose an exact optional source after re-entry"
   : stageReturningPhotoHistory
   ? "returning Staging viewers explicitly choose local photo history and saves independently across sign-out"
   : stageCancelSignIn
@@ -438,6 +444,8 @@ test(clearOptionalDetailsSmoke
   ? "setup status can recover from both eligibility and progress read errors"
   : onboardingResumeSmoke
   ? "required onboarding restores saved choices after reopening and returns to Upload"
+  : historyLoadedPhoto
+  ? "local history records a public photo after a successful load, not a failed or covered image"
   : historyAccountSwitchSmoke
   ? "separate people sharing a browser see only their own separately enabled local history"
   : historyTabClearSmoke
@@ -512,6 +520,8 @@ test(clearOptionalDetailsSmoke
   ? "photo posts lead with context and social actions, and optional links never take over"
   : outboundIntentSmoke
   ? "the external link counts signed-in attempts without treating failed launches as visits"
+  : sourceSessionSmoke
+  ? "an unchanged open photo discards old external-link errors when the viewer signs out or back in"
   : storeRetrySmoke
   ? "a failed store link can be retried on Feed and listing details"
   : reactionReadGuardSmoke
@@ -707,7 +717,7 @@ test(clearOptionalDetailsSmoke
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -1561,6 +1571,7 @@ test(clearOptionalDetailsSmoke
           await photo.press("Enter");
           await page.waitForURL(photoPath);
           await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+          await page.locator('img[src$="/fixture-history-photo.png"]').first().evaluate((image) => image.decode());
         };
 
         await filter.fill(fixtureTitle);
@@ -1572,7 +1583,10 @@ test(clearOptionalDetailsSmoke
         await page.goto(start);
         await openPhoto();
         assert.equal(state.saveWrites + state.shopClicks, 0, "viewing a photo does not act on it");
+        const saveWrite = page.waitForResponse((response) =>
+          new URL(response.url()).pathname === "/rest/v1/product_saves" && response.request().method() === "POST");
         await button("Save product").press("Enter");
+        assert.equal((await saveWrite).status(), 201);
         await button("Remove saved product").waitFor();
         assert.equal(state.saveWrites, 1);
         await page.goto(historyPath);
@@ -1610,6 +1624,25 @@ test(clearOptionalDetailsSmoke
         assert.equal(state.signIns, 2);
         assert.equal(state.saveWrites, 1);
         assert.equal(state.shopClicks + state.followWrites, 0);
+        if (stageReturningPhotoSource) {
+          const clicked = page.waitForResponse((response) =>
+            response.url() === origin + "/rest/v1/user_events" &&
+            response.request().method() === "POST" &&
+            response.request().postDataJSON()?.event_type === "shop_click");
+          const [external, attempt] = await Promise.all([
+            context.waitForEvent("page"), clicked, button("Open Link").press("Enter"),
+          ]);
+          try {
+            await external.waitForURL(origin + storePath);
+            await external.getByRole("heading", { name: "Fixture Store", exact: true }).waitFor();
+            assert.equal(attempt.status(), 201);
+          } finally {
+            await external.close();
+          }
+          assert.equal(state.shopClicks, 1, "only the voluntary press records a link attempt");
+          assert.equal(state.saveWrites, 1, "opening a source does not change the prior Save");
+          assert.equal(state.followWrites, 0);
+        }
       }
       if (stageBrandSetupBack) {
         await page.getByRole("button", { name: "Back from brand", exact: true }).press("Enter");
@@ -4393,6 +4426,67 @@ test(clearOptionalDetailsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (historyLoadedPhoto) {
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const history = origin + "/recently-viewed";
+      const listing = origin + "/" + productId;
+      const photo = button(`Open ${fixtureTitle}`);
+      const historyKey = `penchant.recently-viewed.v1.${commerceCreatorId}`;
+      const viewedIds = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "{}").ids || [], historyKey);
+      const visibleImage = (suffix) => page.locator(`img[src$="${suffix}"]`).first();
+      await signInFromProfile();
+      await page.goto(history);
+      await button("Turn on history").press("Enter");
+      await visibleText("Nothing to show yet").waitFor();
+      assert.ok(await page.evaluate((key) => localStorage.getItem(key + ".permission"), historyKey),
+        "the test must inspect the signed-in account’s opt-in");
+      await page.goto(listing);
+      await visibleText("No Image").waitFor();
+      assert.deepEqual(await viewedIds(), [], "a photo-less listing is not a viewed photo");
+
+      state.moderationPhotoVersion = 1;
+      await page.goto(listing);
+      await visibleText("Sensitive content").waitFor();
+      assert.deepEqual(state.moderationPhotoReads, [], "a covered photo is not requested by entering details");
+      await button("View anyway").press("Enter");
+      await visibleImage("/fixture-moderation-1.png").evaluate((image) => image.decode());
+      assert.deepEqual(await viewedIds(), [], "an explicit reveal is not stored in public photo history");
+      await page.goto(history);
+      await visibleText("Nothing to show yet").waitFor();
+      assert.equal(await photo.count(), 0);
+
+      state.moderationPhotoVersion = 0;
+      state.retryPhotoEnabled = true;
+      state.retryPhotoFailures = 100;
+      await page.goto(listing);
+      const retry = button("Retry photo");
+      await retry.waitFor();
+      assert.deepEqual(await viewedIds(), [], "loading the text details does not create a photo entry");
+      state.retryPhotoFailures = state.retryPhotoReads;
+      await retry.press("Enter");
+      await visibleImage("/fixture-image-retry.png").evaluate((image) => image.decode());
+      await page.waitForFunction(({ key, id }) =>
+        JSON.parse(localStorage.getItem(key) || "{}").ids?.includes(id), { key: historyKey, id: productId });
+      assert.deepEqual(await viewedIds(), [productId]);
+      await page.goto(history);
+      await photo.waitFor();
+
+      state.moderationPhotoVersion = 2;
+      await page.reload();
+      await visibleText("Your viewed photos aren’t available").waitFor();
+      assert.equal(await photo.count(), 0);
+      assert.notDeepEqual(state.moderationPhotoReads, []);
+      assert.equal(state.moderationPhotoReads.includes("/fixture-moderation-2.png"), false);
+      assert.deepEqual(await viewedIds(), [productId], "temporary moderation does not silently clear local history");
+
+      state.moderationPhotoVersion = 0;
+      await page.reload();
+      await photo.waitFor();
+      assert.equal(state.saveWrites + state.followWrites + state.shopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (historyAccountSwitchSmoke) {
       const historyUrl = origin + "/recently-viewed";
       const optIn = page.getByRole("button", { name: "Turn on history", exact: true });
@@ -7053,6 +7147,82 @@ test(clearOptionalDetailsSmoke
       assert.equal(await detail.getAttribute("aria-describedby"), null);
       assert.equal(state.shopClicks, 0, "guest browsing should not create signed-in metrics");
       assert.deepEqual(failures, []);
+      return;
+    }
+    if (sourceSessionSmoke) {
+      await page.addInitScript(({ path }) => {
+        const nativeOpen = window.open;
+        window.fixtureFailSource = true;
+        window.fixtureSourceAttempts = 0;
+        window.open = function (url, ...args) {
+          const destination = new URL(String(url), window.location.href);
+          if (destination.origin === window.location.origin && destination.pathname === path) {
+            window.fixtureSourceAttempts++;
+            if (window.fixtureFailSource) throw new Error("Synthetic link failure");
+          }
+          return nativeOpen.call(window, url, ...args);
+        };
+      }, { path: storePath.split("?")[0] });
+      await signInFromProfile();
+      const listing = origin + "/" + productId;
+      await page.goto(listing);
+      const store = page.getByRole("button", { name: "Open Link", exact: true });
+      const report = page.getByRole("button", { name: "Report", exact: true });
+      const failure = page.getByRole("alert").filter({ hasText: "Couldn’t open the store link. Try again." });
+      const opened = () => context.waitForEvent("page");
+      const attempt = () => page.waitForResponse((res) => res.url() === origin + "/rest/v1/user_events" &&
+        res.request().method() === "POST" && res.request().postDataJSON()?.event_type === "shop_click");
+      await report.waitFor();
+      const [recorded] = await Promise.all([attempt(), store.press("Enter")]);
+      assert.equal(recorded.status(), 201);
+      await failure.waitFor();
+      await page.evaluate(() => { window.fixturePhotoDocument = true; });
+
+      // Change auth from a second app tab, keeping the listing component and
+      // optional external destination in the first tab intact.
+      const auth = await context.newPage();
+      try {
+        await auth.goto(origin + "/profile");
+        await auth.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
+        await auth.getByText("You’re not signed in.", { exact: true }).waitFor();
+        await report.waitFor({ state: "hidden" });
+        await store.waitFor();
+        assert.equal(await failure.count(), 0, "the guest must not inherit the prior viewer’s error");
+        await page.evaluate(() => { window.fixtureFailSource = false; });
+        const [guestPopup] = await Promise.all([opened(), store.press("Enter")]);
+        try {
+          await guestPopup.waitForURL(origin + storePath);
+          await guestPopup.getByRole("heading", { name: "Fixture Store", exact: true }).waitFor();
+        } finally {
+          await guestPopup.close();
+        }
+        assert.equal(state.shopClicks, 1, "the guest destination open does not create an attributed attempt");
+
+        await auth.getByRole("button", { name: "Sign In", exact: true }).press("Enter");
+        await auth.waitForURL((url) => url.pathname === "/sign-in");
+        await auth.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await auth.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await auth.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+        await auth.waitForURL(origin + "/profile");
+        await report.waitFor();
+        assert.equal(await failure.count(), 0, "the prior session's error must not come back after signing in");
+        assert.equal(page.url(), listing);
+        assert.equal(await page.evaluate(() => window.fixturePhotoDocument), true);
+        const [freshPopup, freshAttempt] = await Promise.all([opened(), attempt(), store.press("Enter")]);
+        try {
+          await freshPopup.waitForURL(origin + storePath);
+          await freshPopup.getByRole("heading", { name: "Fixture Store", exact: true }).waitFor();
+          assert.equal(freshAttempt.status(), 201);
+        } finally {
+          await freshPopup.close();
+        }
+        assert.equal(await page.evaluate(() => window.fixtureSourceAttempts), 3);
+        assert.equal(state.shopClicks, 2, "both signed-in presses are attempts, not confirmed merchant visits");
+        assert.equal(state.saveWrites + state.followWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        await auth.close();
+      }
       return;
     }
     if (storeRetrySmoke) {

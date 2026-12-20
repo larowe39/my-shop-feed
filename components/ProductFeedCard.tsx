@@ -158,7 +158,7 @@ export function ProductFeedCard({
   const titleWithPrice = Platform.OS !== "web" && priceLabel ? `${titleLabel}, price ${priceLabel}` : titleLabel;
   const canOpenSeller = Boolean(product.user_id && onSellerPress);
 
-  const { openStore, storeLaunchFailed } = useListingStoreLaunch(product.id, storeLink, () => {
+  const { openStore, storeLaunchFailed } = useListingStoreLaunch(product.id, storeLink, viewerId, () => {
     if (!viewerId) return; // Guests keep the external link, without attribution.
     void trackEvent({
       eventType: "shop_click",

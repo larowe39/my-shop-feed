@@ -20,6 +20,7 @@ const suites = Object.freeze({
   stagingCategoryCancelSignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_CATEGORY_RETURN: "1", PENCHANT_SMOKE_STAGE_CANCEL_SIGNIN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingCategoryPhotoSaveLedger: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING: "1", PENCHANT_SMOKE_STAGE_CATEGORY_PHOTO_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingSetupBlockedLedger: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING: "1", PENCHANT_SMOKE_STAGE_SETUP_PHOTO_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  stagingReturningPhotoSource: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_RETURNING_PHOTO_SOURCE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingReturningPhotoHistory: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_RETURNING_PHOTO_HISTORY: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingCategoryReturningSignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_CATEGORY_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studio: { PENCHANT_SMOKE_LISTING_OWNERSHIP: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
@@ -63,6 +64,7 @@ const suites = Object.freeze({
   storeShare: { PENCHANT_SMOKE_STORE_SHARE: "1" },
   discoveryPresentation: { PENCHANT_SMOKE_DISCOVERY_PRESENTATION: "1" },
   outboundIntent: { PENCHANT_SMOKE_OUTBOUND_INTENT: "1" },
+  externalSourceSession: { PENCHANT_SMOKE_SOURCE_SESSION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   storeDestination: { PENCHANT_SMOKE_STORE_RETRY: "1" },
   listingRecovery: { PENCHANT_SMOKE_LISTING_RECOVERY: "1" },
   shortListing: { PENCHANT_SMOKE_LISTING_MOBILE: "1" },
@@ -128,6 +130,7 @@ const suites = Object.freeze({
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },
   historyRecovery: { PENCHANT_SMOKE_HISTORY_RECOVERY: "1" },
+  viewingHistoryLoadedPhoto: { PENCHANT_SMOKE_HISTORY_LOADED_PHOTO: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   viewingHistoryAccountSwitch: { PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   viewingHistoryUnavailable: { PENCHANT_SMOKE_HISTORY_UNAVAILABLE: "1" },
   viewingHistoryTabClear: { PENCHANT_SMOKE_HISTORY_TAB_CLEAR: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -229,6 +232,9 @@ const groups = Object.freeze({
 
   returningPhotoPilotRehearsal: [
     "stagingReturningPhotoHistory", "viewingHistoryAccountSwitch", "viewingHistoryUnavailable",
+  ],
+  returningPhotoSourceIntegration: [
+    "stagingReturningPhotoSource", "viewingHistoryLoadedPhoto", "externalSourceSession",
   ],
   linkedPhotoPilotRehearsal: [
     "stagingPhotoReviewRace", "stagingGuestCreator", "stagingSetupBlockedLedger",
