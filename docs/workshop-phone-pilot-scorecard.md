@@ -774,3 +774,11 @@ within the same signed-in account and read deadline. If that check
 fails, an explicit Retry saves checks the same target again without
 sending another bookmark change. This is a receipt check, not full
 Saved pagination.
+
+In an app configured for public post sharing, an exact shared-photo route
+can recover an approved public image absent from the discovery snapshot.
+The fallback uses only the existing guest read, requires a public storage
+path matching the creator, and still respects the viewer's creator blocks.
+An unanswered lookup is retryable; a hidden or blocked photo stays
+unavailable. Discovery itself is unchanged. This is not a hosted link or
+device test.

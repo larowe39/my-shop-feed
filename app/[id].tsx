@@ -23,6 +23,7 @@ import {
 } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
+import { useOlderPublicPhoto } from "../hooks/useOlderPublicPhoto";
 import { trackEvent } from "../lib/analytics";
 import { recentlyViewed } from "../lib/recentlyViewed";
 import { createForegroundDuration } from "../lib/foregroundDuration";
@@ -47,7 +48,7 @@ export default function ProductDetailsScreen() {
   const detailFocusPrefix = React.useId();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
-  const { status: blocksStatus } = useSellerBlocks();
+  const { status: blocksStatus, canShowSeller } = useSellerBlocks();
   const {
     products,
     sellerProfiles,
@@ -64,6 +65,13 @@ export default function ProductDetailsScreen() {
     catalogErrorCode,
     refresh,
   } = useProducts();
+  const catalogProduct = useMemo(() => products.find((photo) => photo.id === String(id)), [products, id]);
+  const directPhoto = useOlderPublicPhoto(id, !catalogProduct && !productsLoading && !catalogError &&
+    (blocksStatus === "ready" || blocksStatus === "signed_out"), user?.id);
+  const product = catalogProduct ?? (directPhoto.status === "ready" && canShowSeller(directPhoto.product.user_id)
+    ? directPhoto.product : undefined);
+  const directLoading = directPhoto.status === "loading";
+  const directError = directPhoto.status === "error";
   const retryInFlight = React.useRef<symbol | null>(null);
   const [retryingListing, setRetryingListing] = React.useState<{ key: string; token: symbol } | null>(null);
   const recoveryKey = JSON.stringify([user?.id, id]);
@@ -86,14 +94,15 @@ export default function ProductDetailsScreen() {
       retryFocus.current = null;
       return;
     }
-    if (productsLoading || manuallyRetrying) return;
+    if (productsLoading || manuallyRetrying || directLoading) return;
     retryFocus.current = null;
     const active = document.activeElement;
     if (active !== document.body && active !== origin.source) return;
-    const target: unknown = catalogError ? detailRetryButton.current : missingPhotoAction.current ?? detailTitle.current;
+    const target: unknown = catalogError || directError
+      ? detailRetryButton.current : missingPhotoAction.current ?? detailTitle.current;
     if (target instanceof HTMLElement && target.getClientRects().length &&
         !target.closest('[aria-hidden="true"], [inert]')) target.focus({ preventScroll: true });
-  }, [catalogError, manuallyRetrying, productsLoading, recoveryKey]);
+  }, [catalogError, directError, directLoading, manuallyRetrying, productsLoading, recoveryKey]);
 
   React.useLayoutEffect(() => {
     if (Platform.OS !== "web" || !manuallyRetrying) return;
@@ -132,10 +141,6 @@ export default function ProductDetailsScreen() {
   const [shareFeedback, setShareFeedback] = React.useState<{
     scope: symbol; listingId: string; href: string; kind: "copied" | "error";
   } | null>(null);
-
-  const product = useMemo(() => {
-    return products.find((p) => String(p.id) === String(id));
-  }, [products, id]);
 
   const storeLink = resolveStoreLink(product?.url);
   const { openStore, storeLaunchFailed } = useListingStoreLaunch(product?.id, storeLink, user?.id, () => {
@@ -233,11 +238,11 @@ export default function ProductDetailsScreen() {
     return (
       <SafeAreaView style={styles.container}>
         {blocksStatus === "loading" || blocksStatus === "error" ? <SellerListingStatus />
-          : productsLoading || manuallyRetrying ? (
+          : productsLoading || manuallyRetrying || directLoading ? (
             <Text accessibilityLiveRegion="polite" style={styles.header}>
               {manuallyRetrying ? "Retrying listing…" : "Loading product…"}
             </Text>
-          ) : catalogError ? (
+          ) : catalogError || directError ? (
             <View style={styles.catalogNotice}>
               <Text accessibilityRole="alert" style={styles.header}>
                 {stagingSignInRequired ? "Sign in to view this Staging listing" : "Couldn’t load this listing right now."}
@@ -371,7 +376,7 @@ export default function ProductDetailsScreen() {
               moderation={product.moderation}
               productId={product.id}
               sellerId={product.user_id}
-              allowPrivateRetry={isOwner}
+              allowPrivateRetry={isOwner && Boolean(catalogProduct)}
               allowPublicRetry
               onLoad={historyPhotoToken ? () => setLoadedHistoryPhoto(historyPhotoToken) : undefined}
             />

@@ -59,6 +59,7 @@ const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHE
 const savedCollectionSmoke = savedCaptionSchemaFallback || savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
+const olderDirectPhoto = process.env.PENCHANT_SMOKE_OLDER_DIRECT_PHOTO;
 const sharePublicPostDeadline = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
 const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
@@ -317,7 +318,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
-      ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
+      ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
       ...(sellerAccentSmoke ? { EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1" } : {}),
@@ -2284,6 +2285,64 @@ test(pendingAuthProbe
       assert.deepEqual(failures, []);
       return;
     }
+    if (olderDirectPhoto) {
+      const listingPath = "/" + productId;
+      const publicImage = origin + "/storage/v1/object/public/product-images/" + sellerId + "/older-fixture.png";
+      const title = "Fixture Archived Workshop Photo";
+      let exactReads = 0;
+      let imageReads = 0;
+      let failExactRead = olderDirectPhoto === "retry";
+      await page.route(publicImage, (route) => {
+        imageReads++;
+        return route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng });
+      });
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+        const url = new URL(route.request().url());
+        const original = await route.fetch();
+        const catalog = await original.json();
+        if (!url.searchParams.has("id")) {
+          return route.fulfill({ response: original, json: catalog.filter((row) => row.id !== productId) });
+        }
+        assert.equal(url.searchParams.get("id"), "eq." + productId);
+        assert.equal(url.searchParams.get("limit"), "1");
+        assert.equal(route.request().method(), "GET");
+        assert.equal(route.request().headers().authorization, "Bearer offline-test-only");
+        exactReads++;
+        if (failExactRead) return route.fulfill({ status: 503, json: { message: "Synthetic exact photo read outage" } });
+        const row = catalog.find((product) => product.id === productId);
+        const allowed = olderDirectPhoto !== "hidden";
+        return route.fulfill({ response: original, json: [{ ...row, title, image_url: publicImage,
+          product_moderation: [{ status: allowed ? "approved" : "hidden", is_hidden: !allowed, is_blurred: false }] }] });
+      });
+      if (olderDirectPhoto === "blocked") {
+        state.blocked = true;
+        await signInFromProfile();
+      }
+      await page.goto(origin + listingPath);
+      const heading = page.getByRole("heading", { name: title, exact: true });
+      if (olderDirectPhoto === "hidden" || olderDirectPhoto === "blocked") {
+        await page.getByRole("alert").filter({ hasText: "Photo unavailable" }).waitFor();
+        assert.equal(await heading.count(), 0);
+        assert.equal(imageReads, 0);
+        assert.equal(exactReads, 1);
+      } else {
+        if (olderDirectPhoto === "retry") {
+          await page.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." }).waitFor();
+          assert.equal(imageReads, 0);
+          failExactRead = false;
+          await page.getByRole("button", { name: "Retry listing", exact: true }).press("Enter");
+        }
+        await heading.waitFor();
+        await page.waitForFunction(() => [...document.images].some((node) =>
+          node.src.endsWith("/older-fixture.png") && node.complete && node.naturalWidth > 0));
+        assert.equal(exactReads, olderDirectPhoto === "retry" ? 2 : 1);
+        assert.ok(imageReads > 0, "the approved public image was fetched");
+      }
+      assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (sharePublicPostSmoke) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.addInitScript(() => {

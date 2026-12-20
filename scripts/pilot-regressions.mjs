@@ -7,6 +7,10 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 
 const suites = Object.freeze({
   core: {},
+  olderDirectPhotoReady: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "ready", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  olderDirectPhotoRetry: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  olderDirectPhotoHidden: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "hidden", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  olderDirectPhotoBlocked: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "blocked", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   viewerSourceRecheck: { PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS: "1", PENCHANT_SMOKE_SOURCE_RECHECK: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   clearOptionalPhotoDetails: { PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   workshopCategoryHandoff: { PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
