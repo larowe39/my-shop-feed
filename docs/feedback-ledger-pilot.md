@@ -260,3 +260,11 @@ open, oversized, mismatched or incomplete results and never prints raw
 feedback in this mode. Use the existing manually verified workflow for
 two-window comparisons. These tools do not connect to a project, create
 grants or publish a report. The test database and receipts are synthetic.
+
+For a comparison, add `--compare` to the query preparer and use
+`--input-format snapshot-comparison` in the report command. The previous
+window is the same duration and ends exactly when the requested one begins.
+The database returns neither set of comments if either window is over the
+limit or still open. Counts reflect the single read snapshot, not later
+transactions. The report independently checks each interval and sends
+only aggregate counts and fixed next checks to the output.
