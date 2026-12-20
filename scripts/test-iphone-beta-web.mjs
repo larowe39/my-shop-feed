@@ -239,7 +239,7 @@ test(discoveryRankingSmoke
   : signOutRetrySmoke
   ? "a rejected sign-out shows explicit retry feedback while the account stays signed in"
   : signInRequiredSmoke
-  ? "sign-in shows required fields inline without sending incomplete credentials"
+  ? "keyboard sign-in advances, validates and holds its mode during submission"
   : passwordSmoke
   ? "password reveal is deliberate and sign-in re-hides the field on retry and mode switches"
   : reactionOwnershipSmoke
@@ -1352,12 +1352,40 @@ test(discoveryRankingSmoke
       });
       await signIn.click();
       await alert.filter({ hasText: "Enter your email and password." }).waitFor();
-      await page.getByRole("textbox", { name: "Email", exact: true }).fill(testerEmail);
-      await signIn.click();
+      const email = page.getByRole("textbox", { name: "Email", exact: true });
+      const password = page.getByPlaceholder("Password", { exact: true });
+      await email.fill(testerEmail);
+      await email.press("Enter");
+      assert.equal(await password.evaluate((input) => input === document.activeElement), true,
+        "Next on Email should move to Password without attempting sign-in");
+      assert.equal(requests, 0);
+      await password.press("Enter");
       await alert.filter({ hasText: "Enter your password." }).waitFor();
       assert.equal(requests, 0);
-      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
-      await signIn.click();
+      const isToken = (url) => url.pathname === "/auth/v1/token";
+      let releaseToken;
+      const replyGate = new Promise((resolve) => { releaseToken = resolve; });
+      await page.route(isToken, async (route) => {
+        await replyGate;
+        await route.continue().catch((error) => {
+          if (!/closed|cancelled/i.test(error.message)) throw error;
+        });
+      });
+      try {
+        await password.fill(testerPassword);
+        await Promise.all([
+          page.waitForRequest((request) => isToken(new URL(request.url()))),
+          password.press("Enter"),
+        ]);
+        const switchMode = page.getByText("Need an account? Sign up", { exact: true });
+        assert.equal(await switchMode.evaluate((label) => label.closest("[aria-disabled='true']") !== null),
+          true, "Sign-up must be unavailable while sign-in is pending");
+        await password.press("Enter");
+        assert.equal(requests, 1, "Pressing Go again must not send a second sign-in request");
+        assert.equal(state.signIns, 0, "The simulated request is still pending");
+      } finally {
+        releaseToken();
+      }
       await page.waitForURL(origin + "/");
       assert.equal(requests, 1);
       assert.equal(state.signIns, 1);

@@ -7,6 +7,8 @@ const suites = Object.freeze({
   studio: { PENCHANT_SMOKE_LISTING_OWNERSHIP: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   sparseOnboarding: { PENCHANT_SMOKE_SPARSE_ONBOARDING: "1" },
   listingSignInOnboarding: { PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
+  buyerKeyboardSignIn: { PENCHANT_SMOKE_SIGN_IN_REQUIRED: "1" },
+  buyerPasswordVisibility: { PENCHANT_SMOKE_PASSWORD_VISIBILITY: "1" },
   onboardingResume: { PENCHANT_SMOKE_ONBOARDING_RESUME: "1" },
   stagingSetupDiagnostic: { PENCHANT_SMOKE_STAGING_SETUP_DIAGNOSTIC: "1" },
   setupRetry: { PENCHANT_SMOKE_ONBOARDING_STATE_RETRY: "1" },
@@ -81,6 +83,10 @@ const groups = Object.freeze({
   recovery: ["studio", "onboardingResume", "setupRetry", "onboardingRetry", "catalogRace", "emptyFeed", "savedRetry", "sellerEdit", "signOutRetry", "viewingHistory", "profileRetry"],
   media: ["coveredPhoto", "photoRetry", "mockPrivatePhoto"],
   discovery: ["emptyFeed", "catalogRace", "feedImpressions"],
+  buyerPilotReadiness: [
+    "buyerKeyboardSignIn", "buyerPasswordVisibility", "listingSignInOnboarding",
+    "feedRecovery", "searchMetadata", "searchBrowseReturn", "savedActions", "core",
+  ],
   buyerBrowse: [
     "searchControls", "searchMetadata", "sellerSearchRetry", "followingDiscovery",
     "searchPriceOrder", "browsePriceOrder", "sellerPriceOrder", "savedOrder", "viewingHistory",
