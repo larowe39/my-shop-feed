@@ -47,3 +47,14 @@ can put a linked post ahead of an explicitly saved post, even though the
 attempts are not confirmed visits. The comparison ignores attempts only when
 rebuilding taste and leaves event collection untouched. This is an experiment,
 not a production setting or a measurement of real user behavior.
+
+
+The stress comparison also holds photo metadata and the reference clock
+constant across a Save-only control, five store attempts, an actual in-app
+open, an undone Save, and a followed creator. A one-attempt-per-photo
+comparison can still give the linked photo a stronger product taste score
+than an explicit Save; excluding outbound attempts leaves organic open,
+Save/undo, and follow behavior intact in these examples. These are synthetic
+ranking inputs, not visitors, unique click counts, or visits. This report
+writes no events and applies no live policy. It supports a photo-first
+ranking experiment, not a pricing or deployment decision.
