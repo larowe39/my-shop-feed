@@ -39,6 +39,8 @@ import {
   testerPassword,
 } from "./fixtures/iphone-beta-backend.mjs";
 
+const categoryCoverFallback = process.env.PENCHANT_SMOKE_CATEGORY_COVER_FALLBACK === "1";
+
 const stage = "https://vmyxehlsuxkgfebbbzmv.supabase.co";
 const owner = "d7915650-ffbf-4c8c-a7a7-1585f0f5f364";
 const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
@@ -362,7 +364,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(pendingAuthProbe
+test(categoryCoverFallback
+  ? "a missing category cover leaves a readable, keyboard-accessible route into photo discovery"
+  : pendingAuthProbe
   ? "a delayed sign-in keeps the exact return path and only retries on a deliberate second submit"
   : stagingLedgerNarrowSetup
   ? "a narrow phone-shaped guest Ledger entry can complete photo-only setup without clipped primary controls"
@@ -1089,8 +1093,12 @@ test(pendingAuthProbe
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((categoryCoverFallback || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
+        if (categoryCoverFallback && url.pathname === "/photo-1548036328-c9fa89d128fa") {
+          // A decorative failure must not turn into missing posts or a broken route.
+          return route.fulfill({ status: 503, body: "" });
+        }
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
       failures.push(`Unexpected browser origin: ${url.origin}`);
@@ -1114,6 +1122,33 @@ test(pendingAuthProbe
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/profile");
     };
+    if (categoryCoverFallback) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(origin + "/categories");
+      await page.getByText("Explore photo posts by interest", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Browse all photos", exact: true }).waitFor();
+      const healthy = page.getByTestId("category-cover-photo-fashion");
+      await healthy.waitFor();
+      await page.waitForFunction(() => {
+        const el = document.querySelector('[data-testid="category-cover-photo-fashion"]');
+        return el && getComputedStyle(el).opacity === "1";
+      });
+      const card = page.getByRole("button", { name: "Browse Accessories category", exact: true });
+      await card.scrollIntoViewIfNeeded();
+      const fallback = card.getByTestId("category-cover-fallback-accessories");
+      await fallback.waitFor();
+      assert.equal(await fallback.getAttribute("aria-hidden"), "true");
+      await card.getByTestId("category-cover-photo-accessories").waitFor({ state: "detached" });
+      await card.getByText("Accessories", { exact: true }).waitFor();
+      const bounds = await card.boundingBox();
+      assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44);
+      await card.press("Enter");
+      await page.waitForURL(origin + "/category/accessories");
+      assert.deepEqual(failures, []);
+      assert.equal(state.shopClicks, 0);
+      return;
+    }
+
     if (pendingAuthProbe) {
       await page.setViewportSize({ width: 320, height: 530 });
       await page.goto(origin + "/profile");
@@ -5448,7 +5483,7 @@ test(pendingAuthProbe
       const filter = page.getByPlaceholder("Search categories & departments...", { exact: true });
       await filter.fill("  jéwelry  ");
       const tile = page.getByRole("button", { name: "Browse Accessories category", exact: true });
-      const viewAll = page.getByRole("button", { name: "View all products", exact: true });
+      const viewAll = page.getByRole("button", { name: "Browse all photos", exact: true });
       const allTarget = await size(viewAll);
       assert.ok(allTarget.width >= 44 && allTarget.height >= 44 && allTarget.x + allTarget.width <= 320);
       for (const [control, path] of [[tile, "/category/accessories"], [viewAll, "/category/all"]]) {
@@ -12354,7 +12389,7 @@ test(pendingAuthProbe
       await page.goto(`${origin}/category/electronics`);
       await listing("Fixture Pocket Phone").waitFor();
       await page.goto(`${origin}/categories`);
-      await page.getByRole("button", { name: "View all products", exact: true }).click();
+      await page.getByRole("button", { name: "Browse all photos", exact: true }).click();
       await page.waitForURL(`${origin}/category/all`);
       await listing("Fixture Unsorted Plate").waitFor();
       await listing("Fixture Lounge Carpet").waitFor();

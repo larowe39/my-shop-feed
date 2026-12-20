@@ -144,14 +144,14 @@ export default function CategoriesScreen() {
               nativeID={categoryFocusId("all")}
               onPress={handleSearchAll}
               accessibilityRole="button"
-              accessibilityLabel="View all products"
+              accessibilityLabel="Browse all photos"
             >
               <Text style={styles.allButtonText}>VIEW ALL</Text>
               <Ionicons name="arrow-forward" size={12} color="#111" />
             </Pressable>
           </View>
           <Text style={styles.subtitle}>
-            Explore curated departments and premium goods
+            Explore photo posts by interest
           </Text>
 
           {/* Quick Filter Bar */}

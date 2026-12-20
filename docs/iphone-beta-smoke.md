@@ -78,3 +78,9 @@ opened directly (even if unavailable) can return to the feed. This does not subs
 - Open the fixture’s store from both the feed and detail screen. Verify the destination, including any query parameters. A bare domain starts with HTTPS; a missing or non-web URL does not offer an active store link.
 - Report another seller’s fixture product. Cancel a draft and reopen to check it clears. Submit with a reason and verify the confirmation.
 - Repeat against the exact build you plan to hand to testers. Record iOS version, build/commit, and failures. An export alone is not an installed or distributed beta.
+
+Category cards are a way to browse photos, even when a decorative cover
+cannot load. In `--suite categoryCoverFallback`, the browser keeps one
+category label and tap target usable with a synthetic cover failure,
+shows a healthy cover on another category, and follows the failed
+cover's category by keyboard without any outside request.

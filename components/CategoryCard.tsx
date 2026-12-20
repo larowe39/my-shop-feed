@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import type { CategoryItem } from "../constants/categories";
+import { categoryCover } from "../lib/categoryCover";
 
 export type CategoryCardProps = {
   category: CategoryItem;
@@ -22,7 +23,10 @@ export function CategoryCard({
   onPress,
   nativeID,
 }: CategoryCardProps) {
-  const [imageError, setImageError] = useState(false);
+  const [readyPhoto, setReadyPhoto] = useState<string>();
+  const [unavailablePhoto, setUnavailablePhoto] = useState<string>();
+  const { imageUrl } = category;
+  const cover = categoryCover(category.id);
 
   return (
     <Pressable
@@ -35,15 +39,23 @@ export function CategoryCard({
       accessibilityRole="button"
       accessibilityLabel={`Browse ${category.name} category`}
     >
-      {category.imageUrl && !imageError ? (
+      <View style={[styles.image, { backgroundColor: cover.color }]} pointerEvents="none"
+        testID={`category-cover-fallback-${category.id}`} accessible={false} aria-hidden>
+        <Ionicons name={cover.icon} size={84} color="rgba(255,255,255,0.34)" style={styles.fallbackIcon}
+          accessible={false} aria-hidden />
+      </View>
+      {!!imageUrl && imageUrl !== unavailablePhoto && (
         <Image
-          source={{ uri: category.imageUrl }}
-          style={styles.image}
+          key={imageUrl}
+          testID={`category-cover-photo-${category.id}`}
+          source={{ uri: imageUrl }}
+          style={[styles.image, { opacity: readyPhoto === imageUrl ? 1 : 0 }]}
           resizeMode="cover"
-          onError={() => setImageError(true)}
+          onLoad={() => setReadyPhoto(imageUrl)}
+          onError={() => setUnavailablePhoto(imageUrl)}
+          accessible={false}
+          aria-hidden
         />
-      ) : (
-        <View style={[styles.image, styles.fallbackBackground]} />
       )}
 
       {/* Dark overlay for editorial contrast */}
@@ -107,8 +119,10 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  fallbackBackground: {
-    backgroundColor: "#222",
+  fallbackIcon: {
+    position: "absolute",
+    right: 12,
+    bottom: 12,
   },
   overlay: {
     ...StyleSheet.absoluteFill,
