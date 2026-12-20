@@ -51,3 +51,19 @@ assigned SHA and check that `git status --porcelain` prints nothing before
 starting the original command. Then match the first 12 characters on the
 phone's Staging badge if present. This identifies the checkout; it does not
 check credentials, upload a photo, or confirm the physical iPhone test.
+
+### Separate a local read, Storage response, and post write
+
+Use the short fields from the sanitized publish diagnostic, not the
+whole terminal log or a screenshot. For the generic Storage 400:
+
+```powershell
+node .\scripts\plan-iphone-publish-check.mjs --stage photo --phase storage --status 400
+```
+
+For a missing or gateway reply while saving the post itself, use
+`--stage insert` (and the status if shown). Check for the existing post
+before another submission. A failed review or refresh belongs to a
+different step and is not a reason to upload again. The local planner
+reads no files, credentials or services. It suggests what to inspect;
+it never verifies an upload, a write, or the Stage account's permissions.
