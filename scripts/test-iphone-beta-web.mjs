@@ -12487,8 +12487,13 @@ test(pendingAuthProbe
       await page.getByRole("button", { name: "Recently Viewed", exact: true }).click();
       await page.getByRole("button", { name: "Turn on history", exact: true }).click();
       await page.getByRole("button", { name: "Turn off and clear", exact: true }).waitFor();
+      // History requires an actually rendered photo, not just its caption.
+      state.retryPhotoEnabled = true;
+      state.retryPhotoFailures = state.retryPhotoReads;
       await page.goto(origin + "/" + productId);
       await visibleText(fixtureTitle).waitFor();
+      await page.locator(`img[src="${origin}/fixture-image-retry.png"]`).filter({ visible: true }).first()
+        .evaluate((image) => image.decode());
       await page.waitForFunction((key) => !!localStorage.getItem(key), fixtureHistoryKey);
       await page.goto(origin + "/profile");
       const phrase = page.getByPlaceholder("DELETE", { exact: true });
