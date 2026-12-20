@@ -55,6 +55,8 @@ const suites = Object.freeze({
   followingRecovery: { PENCHANT_SMOKE_FOLLOWING_RECOVERY: "1" },
   followingDiscovery: { PENCHANT_SMOKE_FOLLOWING_DISCOVERY: "1" },
   savedReadDeadline: { PENCHANT_SMOKE_SAVED_READ_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  pendingBookmarkDetail: { PENCHANT_SMOKE_BOOKMARK_PENDING_PROBE: "detail", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  pendingBookmarkFeed: { PENCHANT_SMOKE_BOOKMARK_PENDING_PROBE: "feed", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   reactionReadGuard: { PENCHANT_SMOKE_REACTION_READ_GUARD: "1" },
   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
   savedActions: { PENCHANT_SMOKE_SAVED_ACTIONS: "1" },

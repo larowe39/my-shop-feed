@@ -183,6 +183,7 @@ const creatorCaptionReturn = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_
 const creatorPhotoRefresh = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_REFRESH === "1";
 const creatorIdentitySeparation = process.env.PENCHANT_SMOKE_CREATOR_IDENTITY_SEPARATION === "1";
 const creatorPhotoCredit = creatorIdentitySeparation && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_CREDIT === "1";
+const pendingBookmarkProbe = process.env.PENCHANT_SMOKE_BOOKMARK_PENDING_PROBE;
 const postEditLostReceipt = process.env.PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT;
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const pendingPostEdit = captionEditConflict && process.env.PENCHANT_SMOKE_PENDING_POST_EDIT;
@@ -520,6 +521,8 @@ test(pendingAuthProbe
   ? "seller profiles sort by price without changing search or listing visibility"
   : pendingPostEdit
   ? "an uncertain caption save stays pending until one reply and cannot overwrite a newer caption"
+  : pendingBookmarkProbe
+  ? "bookmark controls announce an in-flight Save and Remove without blocking Likes or inventing a receipt"
   : postEditLostReceipt
   ? "a post edit with a missing receipt is checked against the original photo without automatically repeating the write"
   : captionEditConflict
@@ -7057,6 +7060,99 @@ test(pendingAuthProbe
       assert.deepEqual(failures, []);
       return;
     }
+    if (pendingBookmarkProbe) {
+      await page.setViewportSize({ width: 320, height: 560 });
+      await signInFromProfile();
+      const detail = origin + "/" + productId;
+      const fromFeed = pendingBookmarkProbe === "feed";
+      const surface = fromFeed ? page.getByTestId(`feed-listing-${productId}`) : page;
+      const bookmark = (label) => surface.getByRole("button", { name: label, exact: true });
+      const openSurface = () => page.goto(fromFeed ? origin + "/" : detail);
+      await openSurface();
+      const remove = fromFeed ? "Remove from saved" : "Remove saved product";
+      const saves = (url) => url.origin === origin && url.pathname === "/rest/v1/product_saves";
+      let pending = null;
+      const arrived = [];
+      const handler = async (route) => {
+        if (!["POST", "DELETE"].includes(route.request().method())) return route.fallback();
+        const current = pending;
+        assert.ok(current, "a bookmark operation needs a deliberate action");
+        arrived.push(route.request().method());
+        current.seen();
+        await current.ack;
+        assert.match(route.request().headers().authorization ?? "", /^Bearer /);
+        if (route.request().method() === "POST") {
+          assert.equal(route.request().postDataJSON().product_id, productId);
+          state.saved = true;
+          state.saveWrites++;
+          return route.fulfill({ status: 201, body: "" });
+        }
+        assert.equal(new URL(route.request().url()).searchParams.get("product_id"), "eq." + productId);
+        state.saved = false;
+        return route.fulfill({ status: 204 });
+      };
+      const hold = async (method, startingLabel, optimisticLabel, expectedWrites, expectedSaved) => {
+        let seen, release;
+        const activity = new Promise((resolve) => { seen = resolve; });
+        const ack = new Promise((resolve) => { release = resolve; });
+        pending = { ack, seen, release };
+        const response = page.waitForResponse((r) => saves(new URL(r.url())) && r.request().method() === method);
+        try {
+          await bookmark(startingLabel).press("Enter");
+          await activity;
+          const label = "Updating Saved";
+          await bookmark(label).waitFor();
+          assert.equal(await bookmark(label).isDisabled(), true);
+          assert.equal(await bookmark(label).getAttribute("aria-busy"), "true");
+          assert.equal(await bookmark(optimisticLabel).count(), 0, "pending must not sound confirmed");
+          await surface.getByRole("status").filter({ hasText: label }).waitFor();
+          assert.equal(state.saveWrites, expectedWrites, "the optimistic label is not a receipt");
+          assert.equal(state.saved, expectedSaved);
+          const unlike = bookmark("Unlike product");
+          if (method === "POST") {
+            const likeReply = () => page.waitForResponse((r) => {
+              const url = new URL(r.url());
+              return url.origin === origin && url.pathname === "/rest/v1/product_likes" && r.request().method() === "POST";
+            });
+            const like = bookmark("Like product");
+            const [rejected] = await Promise.all([likeReply(), like.press("Enter")]);
+            assert.equal(rejected.status(), 503);
+            await surface.getByRole("alert").filter({ hasText: /Couldn’t update (?:your )?like/i }).waitFor();
+            const [confirmed] = await Promise.all([likeReply(), like.press("Enter")]);
+            assert.equal(confirmed.status(), 201);
+          }
+          await unlike.waitFor();
+        } finally {
+          pending = null;
+          release();
+        }
+        const result = await response;
+        assert.ok(result.ok());
+        await bookmark(optimisticLabel).waitFor();
+        assert.notEqual(await bookmark(optimisticLabel).getAttribute("aria-busy"), "true");
+      };
+      await page.route(saves, handler);
+      try {
+        await hold("POST", "Save product", remove, 0, false);
+        assert.equal(state.saved, true);
+        assert.equal(state.saveWrites, 1);
+        assert.equal(state.likeWrites, 1);
+        await page.goto(origin + "/profile");
+        await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+        await openSurface();
+        await hold("DELETE", remove, "Save product", 1, true);
+        assert.equal(state.saved, false);
+        assert.equal(state.likeWrites, 1);
+        assert.deepEqual(arrived, ["POST", "DELETE"]);
+        assert.equal(state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        pending?.release();
+        await page.unroute(saves, handler);
+      }
+      return;
+    }
+
     if (postEditLostReceipt) {
       await signInFromProfile();
       await exercisePostEditLostReceipt({ page, origin, photoBytes: fixtureAvatarPng, mode: postEditLostReceipt, state });

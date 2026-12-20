@@ -749,3 +749,8 @@ should be able to find the updated photo by a word in its approved
 caption, explicitly keep it, and find it again after reopening Saved.
 The viewer must not see edit controls or need a retailer link, and the
 viewer’s Save must not replay the author’s edit.
+
+Feed and photo detail announce an in-flight bookmark Save or Remove
+instead of treating the optimistic state as confirmed. Only that
+bookmark control is busy. Likes stay independent, and an intentional
+Save or Remove is never replayed automatically.

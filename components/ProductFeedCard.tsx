@@ -5,6 +5,7 @@ import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Image,
   Platform,
   Pressable,
@@ -157,6 +158,7 @@ export function ProductFeedCard({
   const describedPrice = Platform.OS === "web" && priceLabel ? { "aria-describedby": priceId } : {};
   const titleWithPrice = Platform.OS !== "web" && priceLabel ? `${titleLabel}, price ${priceLabel}` : titleLabel;
   const canOpenSeller = Boolean(product.user_id && onSellerPress);
+  const pendingSaveLabel = isSavePending ? "Updating Saved" : null;
 
   const { openStore, storeLaunchFailed } = useListingStoreLaunch(product.id, storeLink, viewerId, () => {
     if (!viewerId) return; // Guests keep the external link, without attribution.
@@ -314,15 +316,14 @@ export function ProductFeedCard({
             style={[styles.actionBtn, (isSavePending || !canChangeSave) && styles.actionDisabled]}
             disabled={isSavePending || !canChangeSave}
             accessibilityRole="button"
-            accessibilityLabel={!canChangeSave ? "Save status unavailable" : isSaved ? "Remove from saved" : "Save product"}
-            accessibilityState={{ disabled: isSavePending || !canChangeSave, selected: canChangeSave ? isSaved : undefined }}
+            accessibilityLabel={pendingSaveLabel ?? (!canChangeSave ? "Save status unavailable" : isSaved ? "Remove from saved" : "Save product")}
+            accessibilityState={{ disabled: isSavePending || !canChangeSave, busy: isSavePending, selected: !isSavePending && canChangeSave ? isSaved : undefined }}
+            aria-busy={isSavePending}
             onPress={() => void runReaction(onSavePress)}
           >
-            <Ionicons
-              name={isSaved ? "bookmark" : "bookmark-outline"}
-              size={23}
-              color="#111111"
-            />
+            {pendingSaveLabel ? <ActivityIndicator size="small" color="#555" accessible={false} /> : (
+              <Ionicons name={isSaved ? "bookmark" : "bookmark-outline"} size={23} color="#111111" />
+            )}
           </Pressable>
 
         </View>
@@ -330,6 +331,11 @@ export function ProductFeedCard({
 
       </View>
 
+      {pendingSaveLabel && (
+        <Text accessibilityRole="status" accessibilityLiveRegion="polite" style={styles.saveStatus}>
+          {pendingSaveLabel}…
+        </Text>
+      )}
       {reactionMessage && (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.storeError}>
           {reactionMessage}
@@ -503,6 +509,7 @@ const styles = StyleSheet.create({
   sourceOption: { minHeight: 44, minWidth: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 5 },
   sourceCopy: { flexShrink: 1, minWidth: 0 },
   sourceDestination: { color: "#52525b", fontSize: 12 },
+  saveStatus: { color: "#52525b", fontSize: 13, marginHorizontal: 14, marginTop: 8 },
   storeError: { color: "#a62222", fontSize: 13, marginHorizontal: 14, marginTop: 8 },
   captionPreview: { fontSize: 14, lineHeight: 20, marginTop: 4, color: "#34343b" },
   productInfo: {

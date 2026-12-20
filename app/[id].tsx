@@ -9,6 +9,7 @@ import { stagingCatalogRequiresSignIn } from "../lib/stagingEnvironment";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useMemo } from "react";
 import {
+  ActivityIndicator,
   Platform,
   Share,
   Pressable,
@@ -308,6 +309,7 @@ export default function ProductDetailsScreen() {
     : publicPhotoPostCaption(product);
   const likePending = isLikePending(product.id);
   const savePending = isSavePending(product.id);
+  const pendingSaveLabel = savePending ? "Updating Saved" : null;
   const canChangeLike = likesReadStatus === "ready" || likesReadStatus === "signed_out";
   const canChangeSave = savedReadStatus === "ready" || savedReadStatus === "signed_out";
 
@@ -485,8 +487,9 @@ export default function ProductDetailsScreen() {
               style={[styles.reactionBtn, (savePending || !canChangeSave) && styles.btnDisabled]}
               disabled={savePending || !canChangeSave}
               accessibilityRole="button"
-              accessibilityLabel={!canChangeSave ? "Save status unavailable" : saved ? "Remove saved product" : "Save product"}
-              accessibilityState={{ disabled: savePending || !canChangeSave, selected: canChangeSave ? saved : undefined }}
+              accessibilityLabel={pendingSaveLabel ?? (!canChangeSave ? "Save status unavailable" : saved ? "Remove saved product" : "Save product")}
+              accessibilityState={{ disabled: savePending || !canChangeSave, busy: savePending, selected: !savePending && canChangeSave ? saved : undefined }}
+              aria-busy={savePending}
               onPress={async () => {
                 if (!requireAuth()) return;
                 setMutationMessage(null);
@@ -496,11 +499,18 @@ export default function ProductDetailsScreen() {
                 }
               }}
             >
-              <Text style={[styles.reactionText, saved && styles.saveTextActive]}>
-                {saved ? "★ Saved" : "☆ Save"}
-              </Text>
+              {pendingSaveLabel ? <ActivityIndicator size="small" color="#555" accessible={false} /> : (
+                <Text style={[styles.reactionText, saved && styles.saveTextActive]}>
+                  {saved ? "★ Saved" : "☆ Save"}
+                </Text>
+              )}
             </Pressable>
           </View>
+          {pendingSaveLabel && (
+            <Text accessibilityRole="status" accessibilityLiveRegion="polite" style={styles.saveStatus}>
+              {pendingSaveLabel}…
+            </Text>
+          )}
           <SharePublicPost key={JSON.stringify([viewerId, product.id, product.image_url, product.moderation?.status,
             product.moderation?.is_hidden, product.moderation?.is_blurred])} post={product} />
           {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id && (
@@ -717,6 +727,7 @@ const styles = StyleSheet.create({
     minHeight: 44, width: "100%", marginTop: 6, borderWidth: 1, borderColor: "#888",
     borderRadius: 8, paddingHorizontal: 11, color: "#18181b", backgroundColor: "#fafafa",
   },
+  saveStatus: { marginTop: 8, color: "#52525b", fontSize: 13 },
   reactionError: { marginTop: 10, color: "#b00020", fontSize: 13 },
   editBtn: {
     marginTop: 14,
