@@ -1,5 +1,6 @@
 import { exerciseClearOptionalDetails } from "./fixtures/iphone-beta-clear-optional-details.mjs";
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { spawn, spawnSync } from "node:child_process";
 import { auditPack } from "./check-pilot-catalog.mjs";
 import { once } from "node:events";
@@ -145,6 +146,7 @@ const sparseBrandJourney = process.env.PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY === "
 const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand");
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const clearOptionalDetailsSmoke = process.env.PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS === "1";
+const collectionCaptionSearch = process.env.PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH === "1";
 const collectionFreshPhotos = process.env.PENCHANT_SMOKE_COLLECTION_FRESH_PHOTOS === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
@@ -230,7 +232,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
-      ...(clearOptionalDetailsSmoke || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+      ...(clearOptionalDetailsSmoke || collectionCaptionSearch || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
@@ -463,6 +465,8 @@ test(clearOptionalDetailsSmoke
   ? "a sparse Search widens to all result types without losing keyboard focus"
   : sparseBrandJourney
   ? "a retired brand link recovers through the remaining catalog and a durable Saved listing"
+  : collectionCaptionSearch
+  ? "collection search finds approved captions and preserves the selected photo and query"
   : collectionFreshPhotos
   ? "empty brand and category browse screens can find newly available photos without resetting the viewer’s search"
   : browseRecoverySmoke
@@ -543,7 +547,7 @@ test(clearOptionalDetailsSmoke
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
   const dist = join(tmp, "dist");
   const commercePhotos = new Map();
-  if (commerceJourney || stagingFirstViewSmoke || clearOptionalDetailsSmoke || collectionFreshPhotos) {
+  if (commerceJourney || stagingFirstViewSmoke || clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || listingMobileSmoke) {
     const fixtureDir = join(tmp, "approved-fixture-pack");
     testContext.after(() => rm(fixtureDir, { recursive: true, force: true }));
     const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
@@ -593,7 +597,7 @@ test(clearOptionalDetailsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos ? [] : [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoOnlySetup: stagePhotoOnlySetup, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoOnlySetup: stagePhotoOnlySetup, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -860,6 +864,63 @@ test(clearOptionalDetailsSmoke
         photoPaths: [...commercePhotos.keys()], state, failures });
       return;
     }
+    if (collectionCaptionSearch) {
+      const [photoPath, otherPhotoPath] = [...commercePhotos.keys()];
+      const brand = "Fixture Quiet Workshop";
+      routes.add("/brand/" + encodeURIComponent(brand));
+      const heading = "Fixture Wood Shelves";
+      const caption = "Café linen wall, morning photo";
+      const approved = { status: "approved", is_hidden: false, is_blurred: false };
+      const post = { id: publishedSellerListingId, title: heading, caption, brand, category: "home",
+        price: null, url: null, image_url: origin + photoPath, user_id: sellerId, product_moderation: approved };
+      const second = { ...post, id: returnOtherPhotoId, title: "Fixture Cork Wall", caption: null, image_url: origin + otherPhotoPath };
+      const pending = { ...post, id: returnNextPhotoId, title: "Fixture Unreviewed Paint",
+        caption: "Invisibleverb pending", product_moderation: { ...approved, status: "pending" } };
+      const privatePhoto = { ...post, id: "00000000-0000-4000-8000-000000007603", title: "Fixture Private Vise",
+        caption: "Invisibleverb private", image_url: stage + "/storage/v1/object/public/product-images/synthetic/example.png" };
+      const covered = { ...post, id: "00000000-0000-4000-8000-000000007604", title: "Fixture Covered Fixture",
+        caption: "Invisibleverb covered", product_moderation: { ...approved, is_blurred: true } };
+      const unbranded = { ...post, id: "00000000-0000-4000-8000-000000007605", title: "Fixture Miter Corner", brand: null,
+        caption: "An old bench vise near the wall" };
+      state.collectionAdditions = [post, second, pending, privatePhoto, covered, unbranded];
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const card = button(`Open ${heading}`);
+      async function findCaption({ input, path, empty }) {
+        await page.goto(origin + path);
+        await input.fill("invisibleverb");
+        await visibleText(empty).waitFor();
+        assert.equal(await page.getByText(/Invisibleverb/i).count(), 0, "unavailable captions are never shown");
+        await input.fill("cafe linen");
+        await card.waitFor();
+        await card.getByText(caption, { exact: true }).waitFor();
+        assert.equal(await button(`Open ${second.title}`).count(), 0);
+        const cardId = await card.getAttribute("id");
+        assert.ok(cardId, "browser destination must have a focus return target");
+        await card.press("Enter");
+        await page.waitForURL(origin + "/" + post.id);
+        await page.getByRole("heading", { name: heading, exact: true }).waitFor();
+        await visibleText(caption).waitFor();
+        await page.waitForFunction((src) => [...document.images].some((image) =>
+          image.src === src && image.complete && image.naturalWidth === 320), post.image_url);
+        await button("Back from listing").press("Enter");
+        await page.waitForURL(origin + path);
+        await page.waitForFunction((id) => document.activeElement?.id === id, cardId);
+        assert.equal(await input.inputValue(), "cafe linen");
+      }
+      const categoryField = page.getByRole("textbox", { name: "Search in Home", exact: true });
+      const brandField = page.getByPlaceholder("Search this brand’s products", { exact: true });
+      await findCaption({ input: categoryField, path: "/category/home", empty: "No matching products found" });
+      await categoryField.fill("bench vise");
+      await button(`Open ${unbranded.title}`).getByText(unbranded.caption, { exact: true }).waitFor();
+      await findCaption({ input: brandField, path: "/brand/" + encodeURIComponent(brand), empty: "No matches in this brand" });
+      await brandField.fill("bench vise");
+      await visibleText("No matches in this brand").waitFor();
+      assert.equal(await button(`Open ${unbranded.title}`).count(), 0, "caption search stays inside the selected brand");
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.shopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (collectionFreshPhotos) {
       const brandTitle = "Fixture Fresh Brand Photo";
       const shelfTitle = "Fixture Fresh Shelf";
@@ -904,6 +965,8 @@ test(clearOptionalDetailsSmoke
       await page.waitForFunction((src) => [...document.images].some((image) =>
         image.src === src && image.complete && image.naturalWidth === 320), newBrandPost.image_url);
       assert.equal(await button("Open Link").count(), 0);
+      assert.equal(await page.getByRole("heading", { name: "Optional product source", exact: true }).count(), 0,
+        "a photo-only post has no empty or implied buying section");
 
       await page.goto(origin + "/category/home");
       const search = page.getByRole("textbox", { name: "Search in Home", exact: true });
@@ -7206,10 +7269,27 @@ test(clearOptionalDetailsSmoke
     }
     if (listingMobileSmoke) {
       state.relatedPriceCoverage = true;
+      state.relatedThumbnailUri = origin + [...commercePhotos.keys()][0];
+      state.relatedBrokenThumbnailUri = origin + "/fixture-related-missing.png";
+      state.relatedProtectedThumbnailUri = stage + "/storage/v1/object/public/product-images/synthetic/synthetic.png";
+      await page.route((url) => url.href === state.relatedBrokenThumbnailUri,
+        (route) => route.fulfill({ status: 404, body: "" }));
+      const brokenThumbnail = page.waitForResponse((reply) => reply.url() === state.relatedBrokenThumbnailUri);
       await page.setViewportSize({ width: 320, height: 320 });
       const save = page.getByRole("button", { name: "Save product", exact: true });
       await page.goto(origin + "/" + productId);
       await visibleText(fixtureTitle).waitFor();
+      const relatedHeading = page.getByRole("heading", { name: "Related posts", exact: true });
+      await relatedHeading.waitFor();
+      const sourceHeading = page.getByRole("heading", { name: "Optional product source", exact: true });
+      await sourceHeading.waitFor();
+      assert.equal(await relatedHeading.evaluate((node) => {
+        const source = [...document.querySelectorAll('[role="heading"], h1, h2, h3')].find(
+          (element) => element.textContent === "Optional product source");
+        return !!source && !!(node.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING);
+      }), true, "related community photos precede the external source in reading order");
+      await visibleText(`External site: ${new URL(origin).host}`).waitFor();
+      assert.equal(state.shopClicks, 0, "showing an optional source does not record a handoff");
       const related = page.getByRole("button", { name: `Open related listing: ${otherFixtureTitle}`, exact: true });
       const unpriced = page.getByRole("button", { name: "Open related listing: Fixture Related Without Price", exact: true });
       await related.getByText("$18.25", { exact: true }).waitFor();
@@ -7217,6 +7297,15 @@ test(clearOptionalDetailsSmoke
         document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent);
       assert.equal(priceDescription, "$18.25", "screen readers get the same price shown on the row");
       await unpriced.waitFor();
+      await related.locator("img").waitFor();
+      await page.waitForFunction((src) => [...document.images].some((image) =>
+        image.src === src && image.complete && image.naturalWidth === 320), state.relatedThumbnailUri);
+      assert.equal((await brokenThumbnail).status(), 404, "the missing public fixture actually attempted to load");
+      await unpriced.locator("img").waitFor({ state: "hidden" });
+      assert.equal(await unpriced.getByText("Couldn’t load this photo.", { exact: true }).count(), 0);
+      const protectedRow = page.getByRole("button", { name: "Open related listing: Fixture Related With Private Photo", exact: true });
+      await protectedRow.waitFor();
+      assert.equal(await protectedRow.locator("img").count(), 0, "a protected image is not used as a thumbnail");
       assert.equal(await related.count(), 1, "the same title and store destination must not appear twice");
       assert.equal(await unpriced.getByText("Price not listed", { exact: true }).count(), 0);
       assert.equal(await unpriced.getAttribute("aria-describedby"), null);

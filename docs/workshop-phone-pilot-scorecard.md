@@ -260,6 +260,20 @@ Run `node scripts/pilot-regressions.mjs --group collectionContinuity --plan`
 to view the joined local checks for empty-collection freshness, safe Staging
 sign-in returns, normal failure recovery, and unaffected history.
 
+On a photo detail, a related row can show a small public photo preview.
+Images with pending or failed review, covered or private images,
+and invalid URLs aren’t requested by that row. An unavailable thumbnail
+leaves the text link, any real price, and keyboard Back focus intact.
+
+On detail, related community posts appear before the optional product
+source. A post with no usable external link shows no source section. A
+retailer handoff still happens only if the viewer explicitly opens the link.
+
+Where approved public captions are enabled, Category and Brand search
+can find a photo by its caption and show the matching public excerpt.
+Choosing that photo and returning keeps the search text and focus. Pending,
+covered, or private photo captions are not searchable in these collections.
+
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional
 details. That selection stays with the current draft and resets when the

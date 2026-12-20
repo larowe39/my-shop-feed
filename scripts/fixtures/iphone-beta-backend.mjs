@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 
 export const testerEmail = "tester@example.invalid";
 export const testerPassword = "offline-fixture-only";
@@ -343,6 +344,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }
         if (state.relatedPriceCoverage) {
           products[1].price = "$18.25";
+          if (state.relatedThumbnailUri) products[1].image_url = state.relatedThumbnailUri;
           const repostUrl = new URL(products[1].url);
           repostUrl.searchParams.set("utm_source", "synthetic-repost");
           products.push({ ...products[1], id: "00000000-0000-4000-8000-000000000097", url: repostUrl.href });
@@ -351,6 +353,14 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             id: "00000000-0000-4000-8000-000000000096",
             title: "Fixture Related Without Price",
             price: null,
+            image_url: state.relatedBrokenThumbnailUri ?? null,
+          });
+          if (state.relatedProtectedThumbnailUri) products.push({
+            ...products[1],
+            id: "00000000-0000-4000-8000-000000000095",
+            title: "Fixture Related With Private Photo",
+            price: null,
+            image_url: state.relatedProtectedThumbnailUri,
           });
         }
         if (state.sellerPriceFixture) {

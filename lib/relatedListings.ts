@@ -3,9 +3,27 @@ import { CATEGORIES, matchProductCategory } from "../constants/categories.ts";
 import type { Product } from "../hooks/ProductsContext";
 import { resolveStoreLink } from "./storeLink.ts";
 import { normalizeSearchQuery } from "./searchRanking.ts";
+import { isPrivateStagingListingPhoto } from "./stagingListingPhotos.ts";
 
 function isLimited(product: Product) {
   return listingMediaPolicy(product.moderation) !== "visible";
+}
+
+// A related row may still be a useful text link. Only attach a thumbnail
+// when its already-visible listing has a public, non-pending photo.
+export function relatedPhotoPreview(item: Pick<Product, "image_url" | "moderation">): string | null {
+  const status = item.moderation?.status;
+  if (listingMediaPolicy(item.moderation) !== "visible" || (status && status !== "approved")) return null;
+  const uri = item.image_url?.trim();
+  if (!uri || isPrivateStagingListingPhoto(uri)) return null;
+  try {
+    const parsed = new URL(uri);
+    const safeTransport = parsed.protocol === "https:" ||
+      (parsed.protocol === "http:" && ["127.0.0.1", "localhost"].includes(parsed.hostname));
+    return safeTransport && !parsed.username && !parsed.password ? parsed.href : null;
+  } catch {
+    return null;
+  }
 }
 
 const campaignKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];

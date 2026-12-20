@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { relatedListings } from "../lib/relatedListings.ts";
+import { relatedListings, relatedPhotoPreview } from "../lib/relatedListings.ts";
 
 const product = (id, title, category, brand = "", extra = {}) => ({ id, title, category, brand, ...extra });
 
@@ -57,4 +57,19 @@ test("missing brands never create recommendations across unrelated categories", 
   const unrelated = product("day-pack", "Canvas Day Pack", "Bags", null);
   const compatible = product("wall-lamp", "Brass Wall Lamp", "home", "");
   assert.deepEqual(relatedListings(anchor, [unrelated, compatible]), [compatible]);
+});
+
+
+test("related rows preview public photos but do not fetch withheld media or invent thumbnails", () => {
+  const publicPhoto = { image_url: "https://photos.example.invalid/workbench.png", moderation: { status: "approved" } };
+  assert.equal(relatedPhotoPreview(publicPhoto), publicPhoto.image_url);
+  assert.equal(relatedPhotoPreview({ ...publicPhoto, moderation: null }), publicPhoto.image_url);
+  for (const moderation of [{ status: "pending" }, { status: "failed" }, { is_blurred: true }, { status: "hidden" }]) {
+    assert.equal(relatedPhotoPreview({ ...publicPhoto, moderation }), null);
+  }
+  for (const image_url of [
+    null, "", "file:///private/sample.png", "http://photos.example.invalid/workbench.png",
+    "https://name@photos.example.invalid/workbench.png",
+    "https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/synthetic/synthetic.png",
+  ]) assert.equal(relatedPhotoPreview({ ...publicPhoto, image_url }), null);
 });

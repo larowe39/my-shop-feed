@@ -25,7 +25,7 @@ import { recentlyViewed } from "../lib/recentlyViewed";
 import { createForegroundDuration } from "../lib/foregroundDuration";
 import { subscribeAppForeground } from "../hooks/foregroundVisibility";
 import { resolveListingDepartment } from "../constants/categories";
-import { relatedListings } from "../lib/relatedListings";
+import { relatedListings, relatedPhotoPreview } from "../lib/relatedListings";
 import { resolveStoreLink } from "../lib/storeLink";
 import { useListingStoreLaunch } from "../hooks/use-listing-store-launch";
 import { ownsListing } from "../lib/listingDraft";
@@ -395,8 +395,27 @@ export default function ProductDetailsScreen() {
           </View>
           <SharePublicPost key={JSON.stringify([viewerId, product.id, product.image_url, product.moderation?.status,
             product.moderation?.is_hidden, product.moderation?.is_blurred])} post={product} />
+          {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id && (
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
+              {mutationMessage.message}
+            </Text>
+          )}
+          {suggestions.length > 0 && (
+            <View style={styles.related}>
+              <Text accessibilityRole="header" style={styles.relatedHeading}>Related posts</Text>
+              {suggestions.map((item) => {
+                const targetId = `${detailFocusPrefix}-related-${item.id}`;
+                return <RelatedListingLink key={item.id} item={item} targetId={targetId}
+                  onOpen={(event) => {
+                    rememberDetailFocus(event.target, targetId);
+                    router.push(`/${encodeURIComponent(item.id)}`);
+                  }} />;
+              })}
+            </View>
+          )}
           {storeLink && destinationHost && (
             <View style={styles.storeActions}>
+              <Text accessibilityRole="header" style={styles.storeHeading}>Optional product source</Text>
               <Text nativeID={storeDestinationId} style={styles.storeDestination}>External site: {destinationHost}</Text>
               <Pressable style={styles.storeShare} accessibilityRole="button" {...storeDescription}
                 accessibilityHint={Platform.OS !== "web" ? `Opens ${destinationHost} outside PENCHANT` : undefined}
@@ -412,7 +431,7 @@ export default function ProductDetailsScreen() {
               </Pressable>
             </View>
           )}
-          {storeLaunchFailed && (
+          {storeLink && storeLaunchFailed && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
               Couldn’t open the store link. Try again.
             </Text>
@@ -431,24 +450,6 @@ export default function ProductDetailsScreen() {
               )}
             </>
           )}
-          {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id && (
-            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
-              {mutationMessage.message}
-            </Text>
-          )}
-          {suggestions.length > 0 && (
-            <View style={styles.related}>
-              <Text accessibilityRole="header" style={styles.relatedHeading}>You might also like</Text>
-              {suggestions.map((item) => {
-                const targetId = `${detailFocusPrefix}-related-${item.id}`;
-                return <RelatedListingLink key={item.id} item={item} targetId={targetId}
-                  onOpen={(event) => {
-                    rememberDetailFocus(event.target, targetId);
-                    router.push(`/${encodeURIComponent(item.id)}`);
-                  }} />;
-              })}
-            </View>
-          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -462,12 +463,14 @@ function RelatedListingLink({ item, targetId, onOpen }: {
 }) {
   const priceId = React.useId();
   const price = displayListingPrice(item.price);
+  const thumbnail = relatedPhotoPreview(item);
   const label = `Open related listing: ${item.title}`;
   const describedPrice = Platform.OS === "web" && price ? { "aria-describedby": priceId } : {};
   return (
     <Pressable nativeID={targetId} accessibilityRole="button"
       accessibilityLabel={Platform.OS !== "web" && price ? `${label}, price ${price}` : label}
       {...describedPrice} style={styles.relatedRow} onPress={onOpen}>
+      {thumbnail && <RelatedPhotoPreview key={thumbnail} uri={thumbnail} />}
       <View style={styles.relatedCopy}>
         <Text style={styles.relatedTitle}>{item.title}</Text>
         {!!item.brand && <Text style={styles.relatedBrand}>{item.brand}</Text>}
@@ -475,6 +478,17 @@ function RelatedListingLink({ item, targetId, onOpen }: {
       </View>
       <Text accessible={false} style={styles.relatedArrow}>›</Text>
     </Pressable>
+  );
+}
+
+function RelatedPhotoPreview({ uri }: { uri: string }) {
+  const [unavailable, setUnavailable] = React.useState(false);
+  if (unavailable) return null;
+  return (
+    <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ModeratedProductImage uri={uri} style={styles.relatedThumb} allowReveal={false}
+        onError={() => setUnavailable(true)} />
+    </View>
   );
 }
 
@@ -593,12 +607,14 @@ const styles = StyleSheet.create({
   saveTextActive: { color: "#111" },
   reportBtn: { marginTop: 12, minHeight: 44, justifyContent: "center", alignSelf: "flex-start", paddingVertical: 6 },
   reportBtnText: { color: "#b00020", fontWeight: "700" },
+  storeHeading: { color: "#454545", fontSize: 14, fontWeight: "700", marginBottom: 2 },
   related: { marginTop: 26 },
   relatedHeading: { fontSize: 18, fontWeight: "800", color: "#111", marginBottom: 8 },
   relatedRow: {
     flexDirection: "row", alignItems: "center", minHeight: 52, gap: 10,
     paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#ddd",
   },
+  relatedThumb: { width: 56, height: 68, borderRadius: 8, backgroundColor: "#f3f3f3" },
   relatedCopy: { flex: 1 },
   relatedTitle: { color: "#111", fontWeight: "700", fontSize: 15 },
   relatedBrand: { color: "#555", marginTop: 2, fontSize: 13 },

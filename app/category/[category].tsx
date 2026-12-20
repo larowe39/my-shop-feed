@@ -28,7 +28,8 @@ import { useAuth } from "../../hooks/AuthContext";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
-import { normalizeSearchQuery } from "../../lib/searchRanking";
+import { approvedCollectionCaptionText, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
+import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 
 export default function CategoryProductsScreen() {
@@ -89,17 +90,19 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
     brandKey: (product.brand ?? "").trim().toLowerCase(),
     titleText: normalizeSearchQuery(product.title ?? ""),
     brandText: normalizeSearchQuery(product.brand ?? ""),
+    captionText: approvedCollectionCaptionText(product, PHOTO_POST_CAPTION_ENABLED),
   })), [categoryProducts]);
 
   // Normalize search text, but keep the brand chip's exact identity and the
   // existing order. Explicit price sort (below) still wins over catalog order.
+  const query = normalizeSearchQuery(searchQuery);
   const visibleProducts = useMemo(() => {
-    const query = normalizeSearchQuery(searchQuery);
     const brand = selectedBrand.trim().toLowerCase();
-    return categorySearchRows.filter(({ brandKey, titleText, brandText }) =>
-      (!brand || brandKey === brand) && (!query || titleText.includes(query) || brandText.includes(query))
+    return categorySearchRows.filter(({ brandKey, titleText, brandText, captionText }) =>
+      (!brand || brandKey === brand) && (!query || titleText.includes(query) || brandText.includes(query) ||
+        (query.length >= 3 && captionText.includes(query)))
     ).map(({ product }) => product);
-  }, [categorySearchRows, selectedBrand, searchQuery]);
+  }, [categorySearchRows, selectedBrand, query]);
 
   const canSort = !loading && !error && hasSortableListingPrices(visibleProducts);
   const orderedProducts = useMemo(() => canSort && listingOrder !== "default"
@@ -221,6 +224,8 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
               products={orderedProducts}
               photoFirst={!canSort || listingOrder === "default"}
               onOpenFocus={rememberListingFocus}
+              photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && query.length >= 3
+                ? (item) => searchPhotoCaptionExcerpt(item, query) : undefined}
               onPressProduct={(product: Product) => {
                 trackEvent({
                   eventType: "product_open",

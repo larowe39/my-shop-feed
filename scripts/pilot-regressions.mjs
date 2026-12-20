@@ -8,6 +8,7 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 const suites = Object.freeze({
   core: {},
   clearOptionalPhotoDetails: { PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  collectionCaptionSearch: { PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   collectionFreshPhotos: { PENCHANT_SMOKE_COLLECTION_FRESH_PHOTOS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingBrandSignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingCategorySignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

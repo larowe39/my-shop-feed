@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STAGING_LISTING_PHOTO_ORIGIN } from "../lib/stagingListingPhotos.ts";
-import { normalizeSearchQuery, prepareProductSearch, prepareProductSearchGroups, rankSearchProducts, rankSearchSellers, searchPhotoCaptionExcerpt } from "../lib/searchRanking.ts";
+import { approvedCollectionCaptionText, normalizeSearchQuery, prepareProductSearch, prepareProductSearchGroups, rankSearchProducts, rankSearchSellers, searchPhotoCaptionExcerpt } from "../lib/searchRanking.ts";
 
 const products = [
   { title: "Trail Hat", brand: "Peak," },
@@ -127,4 +127,18 @@ test("unbranded photo titles rank without introducing a literal missing-brand to
   assert.deepEqual(index("workbench lamp"), [item]);
   assert.deepEqual(index("surface studio"), [realBrand]);
   assert.deepEqual(index("null"), []);
+});
+
+
+test("collection captions are normalized only when the feature and public photo are approved", () => {
+  const visible = { image_url: "https://photos.example.invalid/linen.png", caption: "  Línèn\n corner ", moderation: { status: "approved" } };
+  assert.equal(approvedCollectionCaptionText(visible, true), "linen corner");
+  assert.equal(approvedCollectionCaptionText(visible, false), "");
+  for (const product of [
+    { ...visible, moderation: { status: "pending" } },
+    { ...visible, moderation: { status: "approved", is_blurred: true } },
+    { ...visible, moderation: { status: "approved", is_hidden: true } },
+    { ...visible, image_url: null },
+    { ...visible, image_url: STAGING_LISTING_PHOTO_ORIGIN + "/storage/v1/object/public/product-images/example/photo.jpg" },
+  ]) assert.equal(approvedCollectionCaptionText(product, true), "");
 });

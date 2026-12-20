@@ -20,6 +20,11 @@ function uniqueWords(value: string): string[] {
   return Array.from(new Set(words(value)));
 }
 
+/** Build a collection-search field without indexing captions from unavailable photos. */
+export function approvedCollectionCaptionText(product: Product, enabled: boolean): string {
+  return enabled ? normalizeSearchQuery(publicPhotoPostCaption(product)?.slice(0, PHOTO_POST_CAPTION_MAX_LENGTH)) : "";
+}
+
 /** Return a short plain-text excerpt only when an approved public caption explains the match. */
 export function searchPhotoCaptionExcerpt(product: Product, query: string): string | null {
   const caption = publicPhotoPostCaption(product)?.slice(0, PHOTO_POST_CAPTION_MAX_LENGTH).replace(/\s+/g, " ");

@@ -15,7 +15,8 @@ import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
-import { normalizeSearchQuery } from "../../lib/searchRanking";
+import { approvedCollectionCaptionText, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
+import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 
 export default function BrandProductsScreen() {
   const route = useRoute();
@@ -58,15 +59,17 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
   const brandProducts = useMemo(() =>
     products.filter((product) => product.brand?.trim().toLowerCase() === brandName.toLowerCase()),
   [products, brandName]);
-  const indexedTitles = useMemo(() => brandProducts.map((product) => ({
+  const indexedPosts = useMemo(() => brandProducts.map((product) => ({
     product, title: normalizeSearchQuery(product.title),
+    caption: approvedCollectionCaptionText(product, PHOTO_POST_CAPTION_ENABLED),
   })), [brandProducts]);
   const matches = useMemo(() => {
     if (!query) return brandProducts;
     const words = query.split(" ");
-    return indexedTitles.filter(({ title }) => words.every((word) => title.includes(word)))
+    return indexedPosts.filter(({ title, caption }) => words.every((word) => title.includes(word)) ||
+      (query.length >= 3 && words.every((word) => caption.includes(word))))
       .map(({ product }) => product);
-  }, [brandProducts, indexedTitles, query]);
+  }, [brandProducts, indexedPosts, query]);
 
   const catalogReady = !loading && !error;
   const canBrowseElsewhere = products.length > 0 && brandProducts.length === 0;
@@ -102,8 +105,9 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
           {loading || error || catalogRetry.retrying ? <BrowseCatalogStatus loading={loading} retrying={catalogRetry.retrying}
             retryingText="Checking photos…" retryRef={catalogRetryButton} onRetry={catalogRetry.retry}
             onStagingSignIn={stagingSignInRequired ? () => router.push(collectionSignInHref("brand", brandName)) : undefined} /> : (
-            <ProductGrid products={orderedProducts} photoFirst={!canSort || listingOrder === "default"} onOpenFocus={rememberListingFocus} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No products from this brand"}
-              emptyDescription={brandProducts.length > 0 ? "Try a different product name." :
+            <ProductGrid products={orderedProducts} photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && query.length >= 3
+              ? (item) => searchPhotoCaptionExcerpt(item, query) : undefined} photoFirst={!canSort || listingOrder === "default"} onOpenFocus={rememberListingFocus} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No products from this brand"}
+              emptyDescription={brandProducts.length > 0 ? (PHOTO_POST_CAPTION_ENABLED ? "Try a different name or caption word." : "Try a different product name.") :
                 canBrowseElsewhere ? "Find listings from other brands in the full catalog." : "Check back as sellers add products."}
               emptyActionLabel={brandProducts.length > 0 ? "Clear brand search" : canBrowseElsewhere ? "Browse all products" : undefined}
               emptyActionNativeID={canBrowseElsewhere ? emptyBrowseId : undefined}
