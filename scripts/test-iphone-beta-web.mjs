@@ -79,6 +79,9 @@ const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const reactionReadGuardSmoke = process.env.PENCHANT_SMOKE_REACTION_READ_GUARD === "1";
 const savedReadRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_READ_RETRY === "1";
+const searchFilterEscape = process.env.PENCHANT_SMOKE_SEARCH_FILTER_ESCAPE === "1";
+const sparseBrandJourney = process.env.PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY === "1";
+const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand");
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
@@ -115,7 +118,7 @@ const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const missingSellerId = "00000000-0000-4000-8000-000000000099";
-const routes = new Set(["/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set([retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 if (brandEncodingSmoke) {
   for (const b of literalBrandFixtures) {
     const encoded = encodeURIComponent(b.brand);
@@ -275,6 +278,10 @@ test(discoveryRankingSmoke
   ? "Saved retries its own read without treating a separate likes outage as empty"
   : savedRecoverySmoke
   ? "Saved does not show a false empty collection after a catalog outage"
+  : searchFilterEscape
+  ? "a sparse Search widens to all result types without losing keyboard focus"
+  : sparseBrandJourney
+  ? "a retired brand link recovers through the remaining catalog and a durable Saved listing"
   : browseRecoverySmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
   : emptyFeedSmoke
@@ -3249,6 +3256,84 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (searchFilterEscape) {
+      state.singleListingDiscovery = true;
+      await page.goto(origin + "/search");
+      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await input.fill(fixtureTitle);
+      const onlyBrands = page.getByRole("button", { name: "Filter results to brands", exact: true });
+      const allTypes = page.getByRole("button", { name: "All result types", exact: true });
+      await onlyBrands.press("Enter");
+      await visibleText(`No brands match “${fixtureTitle.toLowerCase()}”`).waitFor();
+      const open = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await open.waitFor({ state: "hidden" });
+      await page.getByRole("button", { name: "Show all results", exact: true }).press("Enter");
+      await open.waitFor();
+      assert.equal(await input.inputValue(), fixtureTitle);
+      assert.equal(await allTypes.getAttribute("aria-pressed"), "true");
+      assert.equal(await allTypes.evaluate((node) => document.activeElement === node), true,
+        "widening an empty filter must not drop focus onto the page body");
+
+      await open.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(origin + "/search");
+      await open.waitFor();
+      assert.equal(await input.inputValue(), fixtureTitle);
+      await page.waitForFunction((id) => document.activeElement?.id === id, await open.getAttribute("id"));
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (sparseBrandJourney) {
+      state.singleListingDiscovery = true;
+      state.firstListingPrice = " ";
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+
+      // A stale link must not look empty until the catalog has actually loaded.
+      state.failCatalog = true;
+      await page.goto(origin + retiredBrandPath);
+      const retry = page.getByRole("button", { name: "Retry products", exact: true });
+      const browse = page.getByRole("button", { name: "Browse all products", exact: true });
+      await retry.waitFor();
+      assert.equal(await browse.count(), 0);
+      assert.equal(await visibleText("No products from this brand").count(), 0);
+      state.failCatalog = false;
+      await retry.press("Enter");
+      await visibleText("No products from this brand").waitFor();
+      await browse.waitFor({ timeout: 5000 });
+      const bounds = await browse.boundingBox();
+      assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44);
+      await browse.press("Enter");
+      await page.waitForURL(origin + "/category/all");
+      const row = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await row.waitFor();
+      assert.equal(await page.getByRole("button", { name: /^Open Fixture/ }).count(), 1);
+      assert.equal(await page.getByRole("button", { name: /Sort category listings/ }).count(), 0);
+      await row.getByText("Price not listed", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Back from category", exact: true }).click();
+      await page.waitForURL(origin + retiredBrandPath);
+      await page.waitForFunction((id) => document.activeElement?.id === id, await browse.getAttribute("id"));
+      await browse.press("Enter");
+      await page.waitForURL(origin + "/category/all");
+      await row.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByTestId("listing-main-price").filter({ hasText: "Price not listed" }).waitFor();
+      assert.equal(state.saveWrites, 0, "navigation alone must not save");
+      await page.getByRole("button", { name: "Save product", exact: true }).click();
+      await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+      await page.goto(origin + "/profile");
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      assert.equal(state.saveWrites, 1);
+      assert.equal(state.signIns, 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (browseRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin + "/categories");

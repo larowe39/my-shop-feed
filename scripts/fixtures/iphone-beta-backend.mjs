@@ -278,7 +278,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
               title: "New Setup Fixture " + n, category: "hoodies", created_at: "2026-02-01T00:00:00.000Z" });
           }
         }
-        if (state.singleListingOnboarding) products.splice(1);
+        if (state.singleListingOnboarding || state.singleListingDiscovery) products.splice(1);
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)

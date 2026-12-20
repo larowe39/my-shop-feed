@@ -194,7 +194,7 @@ test("discovery navigation groups keyboard return and browse outages without hos
   assert.equal(plan.plan, true);
   assert.deepEqual(plan.names, [
     "searchControls", "searchBrowseReturn", "searchPriceOrder", "sellerSearchRetry", "searchRecovery",
-    "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink",
+    "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink", "sparseBrandJourney", "searchFilterEscape",
   ]);
   for (const name of plan.names) {
     const env = environmentForCheck({
@@ -256,4 +256,10 @@ test("buyer pilot readiness checks sign-in, discovery, listing return and Saved 
   const password = environmentForCheck({ PENCHANT_SMOKE_SIGN_IN_REQUIRED: "1" }, "buyerPasswordVisibility");
   assert.equal(password.PENCHANT_SMOKE_PASSWORD_VISIBILITY, "1");
   assert.equal(password.PENCHANT_SMOKE_SIGN_IN_REQUIRED, undefined);
+});
+
+test("the sparse brand journey uses only its own synthetic fixture", () => {
+  const env = environmentForCheck({ PENCHANT_SMOKE_BROWSE_RECOVERY: "1" }, "sparseBrandJourney");
+  assert.equal(env.PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY, "1");
+  assert.equal(env.PENCHANT_SMOKE_BROWSE_RECOVERY, undefined);
 });

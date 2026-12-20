@@ -69,6 +69,8 @@ const suites = Object.freeze({
   searchPriceOrder: { PENCHANT_SMOKE_SEARCH_PRICE_ORDER: "1" },
   brandLink: { PENCHANT_SMOKE_BRAND_ENCODING: "1" },
   browseRecovery: { PENCHANT_SMOKE_BROWSE_RECOVERY: "1" },
+  sparseBrandJourney: { PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY: "1" },
+  searchFilterEscape: { PENCHANT_SMOKE_SEARCH_FILTER_ESCAPE: "1" },
   departmentReturn: { PENCHANT_SMOKE_DEPARTMENT_RETURN: "1" },
   browsePriceOrder: { PENCHANT_SMOKE_BROWSE_PRICE_ORDER: "1" },
   followStatusGuard: { PENCHANT_SMOKE_FOLLOW_STATUS_GUARD: "1" },
@@ -99,7 +101,7 @@ const groups = Object.freeze({
   searchContinuation: ["stagingGuestSearch", "stagingGuestSearchOnboarding", "searchRecovery", "searchBrowseReturn"],
   discoveryNavigation: [
     "searchControls", "searchBrowseReturn", "searchPriceOrder", "sellerSearchRetry", "searchRecovery",
-    "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink",
+    "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink", "sparseBrandJourney", "searchFilterEscape",
   ],
   buyerLibrary: [
     "savedEmpty", "savedRetry", "savedCatalogRecovery", "savedOrder", "savedActions",
