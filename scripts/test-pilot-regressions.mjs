@@ -295,7 +295,7 @@ test("seller navigation isolates the full buyer-facing seller regression set", (
   const plan = selectChecks(args);
   assert.equal(plan.plan, true);
   assert.deepEqual(plan.names, [
-    "sellerLoadRecovery", "creatorCountDeadline", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
+    "sellerLoadRecovery", "creatorProfileDeadline", "creatorCountDeadline", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
     "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",
   ]);
   for (const name of plan.names) {
@@ -889,5 +889,23 @@ test("photo-first candidate evidence joins buyer recovery and the actual author-
     assert.equal(env.EXPO_OFFLINE, "1");
     assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
     assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+  }
+});
+
+test("operator rehearsal joins signed-in private feedback, session isolation and photo recovery", () => {
+  const { names } = selectChecks(["--group", "photoOperatorRecoveryGate", "--plan"]);
+  assert.deepEqual(names, [
+    "creatorPrivateReadFeedback", "ledgerSessionBoundary", "mockTaggedReplacementHeldReceipt",
+    "studioPublishEditViewerReceipts", "buyerFeedSafeRecovery",
+  ]);
+  for (const name of names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", PENCHANT_STAGING_PUBLIC_KEY: "not-for-tests",
+      EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1", SUPABASE_ACCESS_TOKEN: "not-for-tests",
+    }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
   }
 });

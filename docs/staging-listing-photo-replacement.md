@@ -66,3 +66,12 @@ origin never reaches a live service. A hosted test requires separate
 approval and a synthetic, unmoderated/unreported fixture while the
 moderation writer is idle. Keep the bucket private and leave the production
 flag unset.
+
+If the replacement write reply has not arrived after eight seconds, it
+is unconfirmed, not failed. **Check replacement photo** can verify the
+existing owner and exact uploaded photo without recording another save.
+An early read of the old photo still leaves the original attempt
+unconfirmed. Unsaved post text remains local. The offline
+`mockTaggedReplacementHeldReceipt` case holds the original response until
+after reconciliation; retrying or reopening the private preview does not
+resubmit the replacement. No hosted flag changes are included.

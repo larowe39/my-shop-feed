@@ -505,3 +505,25 @@ test("Studio brief prioritizes the relevant investigation without showing raw re
   assert.doesNotMatch(checks, /No readable barcode|Posting and editing: Post a photo/);
   assert.doesNotMatch(out.stdout, /private\.example|Only I should see|my bike|Improve lighting|79797979/);
 });
+
+test("creator stalls are counted without excluding real empty profiles or leaking private detail", () => {
+  const held = { ...entry(17, "blocked", 2, "creator"), body: "The creator profile timed out when I opened it. Private fixture." };
+  const empty = { ...entry(18, "disliked", 2, "creator"), body: "The creator page loaded and said no posts yet." };
+  const differentSection = { ...entry(19, "blocked", 2, "account"), body: "The creator profile timed out, but I can edit my profile." };
+  const counts = { from: "2026-10-02T00:00:00Z", until: "2026-10-03T00:00:00Z", expected: 3 };
+  const report = summarizeLedger([held, empty, differentSection], counts);
+  assert.deepEqual(report.sectionTopicMentions.filter(({ topic }) => topic === "creator-page-stalled"),
+    [{ surface: "creator", topic: "creator-page-stalled", count: 1, blocked: 1, disliked: 0, suggestion: 0 }]);
+  assert.equal(report.total, 3);
+  assert.doesNotMatch(JSON.stringify(report), /Private fixture|f0f0f0f0/);
+  assert.ok(!ledgerTopicMentions("I couldn’t load this creator’s follower count.", { surface: "creator" }).includes("creator-page-stalled"));
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const result = spawnSync(process.execPath, [cli.pathname, "--expected", "3", "--format", "markdown"], {
+    input: JSON.stringify([held, empty, differentSection]), encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const checks = result.stdout.split("## Suggested first checks")[1];
+  assert.match(checks, /Creator \/ Creator page not loading: With a disposable viewer, retry the creator profile/);
+  assert.doesNotMatch(checks, /Creator \/ Finding a creator/);
+  assert.doesNotMatch(result.stdout, /Private fixture|f0f0f0f0/);
+});

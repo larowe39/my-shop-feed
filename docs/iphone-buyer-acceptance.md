@@ -209,3 +209,18 @@ Rehearse this with `node scripts/pilot-regressions.mjs --suite creatorCountDeadl
 The fixture delays one count, confirms posts stay browsable, and checks
 that a late reply cannot replace a successful retry. This is local
 browser evidence, not a hosted or physical iPhone result.
+
+A held creator profile or photo query instead affects the primary read.
+After its deadline the page offers **Retry creator** without showing an
+unverified grid or fetching optional counts. The local
+`creatorProfileDeadline` suite recovers a verified photo on retry and then
+checks that the old reply cannot replace it. Leaving or changing viewers
+cancels the retired request.
+
+If the Ledger is enabled, a signed-in viewer may choose **Report creator
+page problem privately** from the recoverable creator error. The form
+starts blank in the fixed Creator section; it does not attach the creator
+ID, photo ID, raw path, or error text. Guests cannot submit, and normal
+empty or missing profiles do not get this shortcut. Check it offline with
+`--suite creatorPrivateReadFeedback`. The operator's count-only report
+groups explicitly reported creator page stalls without echoing the text.

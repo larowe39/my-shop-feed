@@ -27,6 +27,7 @@ import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
 import { useAuth } from "../../hooks/AuthContext";
+import { useLedgerEntry } from "../../hooks/LedgerEntryContext";
 import { sellerSignInHref } from "../../lib/authReturn";
 import { collectionBackPlan } from "../../lib/collectionBack";
 import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
@@ -37,7 +38,10 @@ import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 import { supabase } from "../../lib/supabase";
 import { optionalCreatorCount } from "../../lib/optionalCreatorCount";
+import { catalogReadWithDeadline } from "../../lib/catalogReadDeadline";
 
+
+const CREATOR_PROFILE_DEADLINE_MS = 7500;
 
 type SellerProfile = {
   user_id: string;
@@ -81,6 +85,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const listingScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const refreshButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const retryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const reportCreatorFailure = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const ledger = useLedgerEntry();
   const scrollY = useRef(0);
   const restoreListingScroll = useRef(false);
   const pendingListingScroll = useRef<{ id: string; y: number } | null>(null);
@@ -218,20 +224,20 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         const [
           { data: profileData, error: profileError },
           { data: productData, error: productsError },
-        ] = await Promise.all([
+        ] = await catalogReadWithDeadline((signal) => Promise.all([
           supabase
             .from("user_profiles")
             .select("user_id, display_name, avatar_url, bio")
             .eq("user_id", sellerId)
-            .abortSignal(attempt.signal)
+            .abortSignal(signal)
             .maybeSingle(),
           supabase
             .from("products")
             .select("*, product_moderation(product_id, status, is_blurred, is_hidden)")
             .eq("user_id", sellerId)
             .order("created_at", { ascending: false })
-            .abortSignal(attempt.signal),
-        ]);
+            .abortSignal(signal),
+        ]), CREATOR_PROFILE_DEADLINE_MS, attempt.signal);
 
         if (attempt.signal.aborted) return;
         if (stagingCatalogRequiresSignIn(viewerId, productsError?.code)) {
@@ -413,6 +419,13 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           ) : (
             <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => router.dismissTo("/search")}>
               <Text style={styles.backText}>Go to Search</Text>
+            </Pressable>
+          )}
+          {error === "unavailable" && viewerId && ledger && (
+            <Pressable ref={reportCreatorFailure} style={styles.backBtn} accessibilityRole="button"
+              accessibilityHint="Opens a blank private feedback form. No creator or photo details are attached."
+              onPress={() => ledger.open(reportCreatorFailure.current)}>
+              <Text style={styles.backText}>Report creator page problem privately</Text>
             </Pressable>
           )}
         </View>

@@ -23,3 +23,31 @@ test("an actual database failure is not replaced by a timeout or an empty result
   const rejected = Object.assign(new Error("Catalog read denied"), { code: "42501" });
   await assert.rejects(catalogReadWithDeadline(async () => { throw rejected; }, 25), (error) => error === rejected);
 });
+
+test("switching owners retires a pending read without waiting for its deadline", async () => {
+  const owner = new AbortController();
+  let settle, signal;
+  const hold = catalogReadWithDeadline((child) => {
+    signal = child;
+    return new Promise((resolve) => { settle = resolve; });
+  }, 10000, owner.signal);
+  await Promise.resolve();
+  owner.abort();
+  await assert.rejects(hold, /read was canceled/);
+  assert.equal(signal.aborted, true);
+  settle({ data: [], error: null });
+  let invoked = false;
+  await assert.rejects(catalogReadWithDeadline(async () => { invoked = true; }, 10000, owner.signal), /read was canceled/);
+  assert.equal(invoked, false);
+});
+
+test("an owner change after success cannot abort the completed read", async () => {
+  const owner = new AbortController();
+  let signal;
+  assert.equal(await catalogReadWithDeadline(async (child) => {
+    signal = child;
+    return "verified";
+  }, 5000, owner.signal), "verified");
+  owner.abort();
+  assert.equal(signal.aborted, false);
+});

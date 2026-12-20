@@ -137,6 +137,8 @@ const suites = Object.freeze({
   sellerFollowRetryFocus: { PENCHANT_SMOKE_SELLER_FOLLOW_RETRY_FOCUS: "1" },
   sellerFollowersReturn: { PENCHANT_SMOKE_SELLER_FOLLOWERS_RETURN: "1" },
   sellerScrollReturn: { PENCHANT_SMOKE_SELLER_SCROLL_RETURN: "1" },
+  creatorProfileDeadline: { PENCHANT_SMOKE_CREATOR_PROFILE_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  creatorPrivateReadFeedback: { PENCHANT_SMOKE_CREATOR_PROFILE_DEADLINE: "1", PENCHANT_SMOKE_CREATOR_PRIVATE_READ_FEEDBACK: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   creatorCountDeadline: { PENCHANT_SMOKE_CREATOR_COUNT_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   sellerLoadRecovery: { PENCHANT_SMOKE_SELLER_LOAD_RECOVERY: "1" },
   sellerImpressions: { PENCHANT_SMOKE_SELLER_IMPRESSIONS: "1" },
@@ -285,11 +287,16 @@ const suites = Object.freeze({
   photoRetry: { PENCHANT_SMOKE_FEED_PHOTO_RETRY: "1" },
   mockPrivatePhoto: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" },
   mockReplacementLostReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "1" },
+  mockTaggedReplacementHeldReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT: "1", PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" },
   mockTaggedReplacementLostReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "1", PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" },
 });
 
 const groups = Object.freeze({
   quick: ["core"],
+  photoOperatorRecoveryGate: [
+    "creatorPrivateReadFeedback", "ledgerSessionBoundary", "mockTaggedReplacementHeldReceipt",
+    "studioPublishEditViewerReceipts", "buyerFeedSafeRecovery",
+  ],
   photoFirstBuyerCreatorGate: [
     "buyerFeedSafeRecovery", "sellerBlockWriteReceipt", "studioPublishEditViewerReceipts",
     "pickedPhotoSuggestBrand", "studioPhotoStorageDeadline", "stagingGuestFollowingReturn",
@@ -331,7 +338,7 @@ const groups = Object.freeze({
     "viewingHistory", "historyRecovery", "reactionReadGuard",
   ],
   sellerNavigation: [
-    "sellerLoadRecovery", "creatorCountDeadline", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
+    "sellerLoadRecovery", "creatorProfileDeadline", "creatorCountDeadline", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
     "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",
   ],
   shopFreeCommunityPilot: ["socialCommunityPilot", "communitySafetyPilot", "coldStartPilot", "emptyFeed", "feedbackLedger"],

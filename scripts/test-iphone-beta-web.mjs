@@ -17,7 +17,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
-import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportForYouReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
+import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoStorageDeadline, exerciseStudioPublishReceiptDeadline } from "./fixtures/studio-publish-receipt-deadline.mjs";
 import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
@@ -182,6 +182,8 @@ const sellerFollowSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOW_SESSIO
 const sellerFollowRetryFocusSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOW_RETRY_FOCUS === "1";
 const sellerFollowersReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOWERS_RETURN === "1";
 const sellerScrollReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_SCROLL_RETURN === "1";
+const creatorProfileDeadlineSmoke = process.env.PENCHANT_SMOKE_CREATOR_PROFILE_DEADLINE === "1";
+const creatorPrivateReadFeedback = creatorProfileDeadlineSmoke && process.env.PENCHANT_SMOKE_CREATOR_PRIVATE_READ_FEEDBACK === "1";
 const creatorCountDeadlineSmoke = process.env.PENCHANT_SMOKE_CREATOR_COUNT_DEADLINE === "1";
 const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY === "1";
 const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
@@ -270,7 +272,8 @@ const relatedCaptionPreview = listingMobileSmoke && process.env.PENCHANT_SMOKE_R
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
-const replacementLostAck = photoReplacementSmoke && process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK === "1";
+const replacementHeldReceipt = photoReplacementSmoke && process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT === "1";
+const replacementLostAck = replacementHeldReceipt || (photoReplacementSmoke && process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK === "1");
 const taggedReplacement = photoReplacementSmoke && process.env.PENCHANT_SMOKE_TAGGED_REPLACEMENT === "1";
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
 const stagingGuestSearchSmoke = stagingFirstViewSmoke || process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
@@ -336,7 +339,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -520,6 +523,10 @@ test(pendingAuthProbe
   ? "Saved retries a failed public photo without changing the existing bookmark"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : creatorPrivateReadFeedback
+  ? "a creator outage offers private feedback to signed-in viewers and aggregates only the reported symptom"
+  : creatorProfileDeadlineSmoke
+  ? "a stalled creator catalog can retry without showing a late or unverified photo grid"
   : creatorCountDeadlineSmoke
   ? "creator posts stay browsable while a follower count stalls and its late reply is ignored"
   : sellerFollowSessionSmoke
@@ -886,6 +893,11 @@ test(pendingAuthProbe
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
   let replacementReadbacks = 0;
+  let releaseReplacementResponse;
+  let replacementResponseReleased = false;
+  const heldReplacementResponse = new Promise((resolve) => {
+    releaseReplacementResponse = () => { replacementResponseReleased = true; resolve(); };
+  });
   const replacementBaselines = [];
   const storedReplacement = new Set();
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
@@ -936,6 +948,13 @@ test(pendingAuthProbe
         }
         photoFixture.ownerUrl = stage + "/storage/v1/object/public/product-images/" + args.new_object_path;
         replacementCounts.commits++;
+        if (replacementHeldReceipt && replacementCounts.commits === 1) {
+          await heldReplacementResponse;
+          if (response.destroyed || response.writableEnded) return;
+          response.writeHead(200, { "Content-Type": "application/json" });
+          response.end(JSON.stringify([{ id: productId, image_url: photoFixture.ownerUrl }]));
+          return;
+        }
         if (replacementLostAck && replacementCounts.commits === 1) {
           response.writeHead(503, { "Content-Type": "application/json" });
           response.end(JSON.stringify({ message: "Synthetic replacement committed without acknowledgement" }));
@@ -6987,6 +7006,74 @@ test(pendingAuthProbe
       return;
     }
 
+    if (creatorProfileDeadlineSmoke) {
+      const report = page.getByRole("button", { name: "Report creator page problem privately", exact: true });
+      if (creatorPrivateReadFeedback) {
+        state.failSellerProfile = true;
+        await page.goto(origin + "/seller/" + sellerId);
+        await page.getByRole("alert").filter({ hasText: "Couldn’t load this creator" }).waitFor();
+        assert.equal(await report.count(), 0, "guests cannot open the outage report");
+        state.failSellerProfile = false;
+      }
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      const creatorPosts = (url) => url.pathname === "/rest/v1/products" &&
+        url.searchParams.get("user_id") === `eq.${sellerId}`;
+      let holdOnce = true;
+      let countReads = 0;
+      const creatorCounts = (request) => {
+        const url = new URL(request.url());
+        if (request.method() === "HEAD" && url.pathname === "/rest/v1/user_follows" &&
+          [url.searchParams.get("follower_id"), url.searchParams.get("following_id")].includes(`eq.${sellerId}`)) countReads++;
+      };
+      page.on("request", creatorCounts);
+      let release, resolveHeld;
+      const gate = new Promise((resolve) => { release = resolve; });
+      const pending = new Promise((resolve) => { resolveHeld = resolve; });
+      let lateResponse;
+      const handler = (route) => {
+        if (!holdOnce) return route.continue();
+        holdOnce = false;
+        resolveHeld();
+        lateResponse = gate.then(() => route.fulfill({ status: 200, json: [] }).catch(() => {}));
+        return lateResponse;
+      };
+      await page.route(creatorPosts, handler);
+      try {
+        await page.goto(origin + "/seller/" + sellerId);
+        await Promise.race([pending, page.waitForTimeout(3000).then(() => assert.fail("creator photo read did not start"))]);
+        const tile = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+        assert.equal(await tile.count(), 0);
+        await page.getByRole("alert").filter({ hasText: "Couldn’t load this creator" }).waitFor({ timeout: 11000 });
+        assert.equal(countReads, 0, "optional reads only start after the creator and photos are verified");
+        assert.equal(await tile.count(), 0, "a held catalog cannot become an empty or stale creator profile");
+        if (creatorPrivateReadFeedback) {
+          await reportCreatorPageReadProblem(page, { origin, viewerId: commerceCreatorId });
+        } else {
+          assert.equal(await report.count(), 0, "no shortcut or collection when the Ledger is off");
+        }
+        await page.getByRole("button", { name: "Retry creator", exact: true }).press("Enter");
+        await tile.waitFor();
+        await page.getByRole("button", { name: "View 0 following", exact: true }).waitFor();
+        assert.equal(countReads, 2);
+        release();
+        await lateResponse;
+        await tile.waitFor();
+        assert.equal(await report.count(), 0, "the outage-only shortcut disappears after recovery");
+        assert.equal(await page.getByRole("button", { name: "Retry creator", exact: true }).count(), 0);
+        assert.equal(state.followWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        page.off("request", creatorCounts);
+        await page.unroute(creatorPosts, handler);
+      }
+      return;
+    }
+
     if (creatorCountDeadlineSmoke) {
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
@@ -12017,7 +12104,8 @@ test(pendingAuthProbe
       assert.equal(photoFixture.ownerUrl, oldPhoto);
       await savePhoto.evaluate((button) => { button.click(); button.click(); });
       if (replacementLostAck) {
-        await visibleText("Couldn’t confirm the replacement. Check the current photo before trying again.").waitFor();
+        await visibleText("Couldn’t confirm the replacement. Check the current photo before trying again.").waitFor({ timeout: 12000 });
+        if (replacementHeldReceipt) assert.equal(replacementResponseReleased, false, "reconciliation starts before the old response is released");
         assert.equal(await savePhoto.count(), 0, "an unconfirmed replacement cannot be submitted again");
         const check = page.getByRole("button", { name: "Check replacement photo", exact: true });
         await check.press("Enter");
@@ -12027,6 +12115,7 @@ test(pendingAuthProbe
         await visibleText("Found the replacement photo. Nothing was saved again.").waitFor();
         assert.equal(await check.count(), 0);
         assert.equal(replacementReadbacks, 2);
+        if (replacementHeldReceipt) releaseReplacementResponse();
       } else {
         await visibleText("Replacement photo saved.").waitFor();
       }
@@ -12802,6 +12891,7 @@ test(pendingAuthProbe
     }
     throw error;
   } finally {
+    releaseReplacementResponse();
     finishing = true;
     await browser?.close();
     server.closeAllConnections();

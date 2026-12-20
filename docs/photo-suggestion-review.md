@@ -261,3 +261,12 @@ recovery, and the basic pilot. Use the same group with
 and the exact revision; isolated results from other code revisions do not
 qualify. These are synthetic checks, not a report about live catalog
 coverage or the pinned iPhone build.
+
+The operator recovery candidate adds `--group photoOperatorRecoveryGate`
+for the joined checks before any contemplated rollout: signed-in reports
+from an unavailable Creator page, Ledger session changes, a held older
+photo replacement, a creator-to-guest rediscovery, and buyer feed privacy.
+Run this group with revision-bound receipts. Only the mock replacement
+case uses the fixture preview; no hosted flag or public Ledger is enabled.
+The source gate does not change the pinned phone checkout or replace a
+real upload and rendering test on the iPhone.
