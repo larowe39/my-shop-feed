@@ -1,5 +1,3 @@
-import { getListingPhotoFormat } from "./listingDraft.ts";
-
 type PhotoAsset = {
   uri: string;
   fileName?: string | null;
@@ -16,6 +14,9 @@ export const STAGING_PHOTO_BUCKET_BYTES = 5 * 1024 * 1024;
 const stillHevcBrands = new Set(["heic", "heix"]);
 const excludedBrands = new Set(["msf1", "hevc", "hevx", "avif", "avis"]);
 const jpeg = { extension: "jpg", contentType: "image/jpeg" } as const;
+const png = { extension: "png", contentType: "image/png" } as const;
+const webp = { extension: "webp", contentType: "image/webp" } as const;
+const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
 
 export class StagingHeicUploadError extends Error {}
 
@@ -50,30 +51,30 @@ function looksLikeJpeg(data: Uint8Array): boolean {
     data[data.length - 2] === 255 && data[data.length - 1] === 217;
 }
 
+// Use the picked bytes for the upload type. Native picker filenames and MIME
+// can describe the original rather than the copied file. These are format
+// signatures, not a substitute for platform decoding or server validation.
+function portablePhotoFormat(bytes: Uint8Array) {
+  if (bytes.length >= 6 && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return jpeg;
+  if (bytes.length >= 24 && pngSignature.every((byte, i) => bytes[i] === byte) && codeAt(bytes, 12) === "IHDR") return png;
+  if (bytes.length >= 20 && codeAt(bytes, 0) === "RIFF" && codeAt(bytes, 8) === "WEBP" &&
+    ["VP8 ", "VP8L", "VP8X"].includes(codeAt(bytes, 12))) return webp;
+  return null;
+}
+
 export async function prepareStagingListingPhoto(
-  asset: PhotoAsset, bytes: Uint8Array, contentType: string | null, platform: string,
+  asset: PhotoAsset, bytes: Uint8Array, platform: string,
   convertOnIphone: (uri: string) => Promise<Uint8Array>,
 ) {
-  const format = getListingPhotoFormat(asset, contentType);
-  const hintedHeic = format?.extension === "heic" || format?.extension === "heif" ||
-    /\.hei[cf]$/i.test(asset.fileName ?? asset.uri.split(/[?#]/, 1)[0]) ||
-    /^image\/hei[cf](?:;|$)/i.test(contentType ?? "");
-  const isHeic = hasHeicFileType(bytes);
-  const hasIsoMediaHeader = bytes.length >= 12 && codeAt(bytes, 4) === "ftyp";
-  if (!format || bytes.length === 0) throw new StagingHeicUploadError("Choose a supported photo.");
   if (bytes.length > MAX_SDK_HEIC_INPUT_BYTES) {
     throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
   }
-  if (!isHeic && !hintedHeic && !hasIsoMediaHeader) {
+  const format = portablePhotoFormat(bytes);
+  if (format) {
     if (bytes.length > STAGING_PHOTO_BUCKET_BYTES) throw new StagingHeicUploadError("Choose a photo under 5 MB.");
     return { bytes, format };
   }
-  // The iPhone picker is allowed to hand back JPEG bytes with the original HEIC filename.
-  if (hintedHeic && looksLikeJpeg(bytes)) {
-    if (bytes.length > STAGING_PHOTO_BUCKET_BYTES) throw new StagingHeicUploadError("Choose a photo under 5 MB.");
-    return { bytes, format: jpeg };
-  }
-  if (!isHeic) {
+  if (!hasHeicFileType(bytes)) {
     throw new StagingHeicUploadError("This photo couldn’t be opened. Choose a JPEG or PNG copy.");
   }
   if (platform !== "ios") {

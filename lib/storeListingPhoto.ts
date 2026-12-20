@@ -45,7 +45,7 @@ export async function storeListingPhoto(
     throw new PhotoUploadTransferError("read");
   }
   const prepared = privateStage
-    ? await prepareStagingListingPhoto(selected, raw, contentType, Platform.OS, async (uri) => {
+    ? await prepareStagingListingPhoto(selected, raw, Platform.OS, async (uri) => {
         const { convertIphoneListingPhotoToJpeg } = await import("./iphoneHeicConverter");
         return convertIphoneListingPhotoToJpeg(uri);
       })

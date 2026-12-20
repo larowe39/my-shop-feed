@@ -1226,7 +1226,9 @@ test(pendingAuthProbe
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 0, posts: 0, pending: 0, review: 0 });
 
-      await choose({ name: "compatible.jpg", mimeType: "image/jpeg", buffer: replacementJpeg }, "Change photo");
+      // Picked metadata can refer to a different expected type than the bytes.
+      // Our intercepted Storage route still requires accurate JPEG MIME and bytes.
+      await choose({ name: "mislabelled.png", mimeType: "image/png", buffer: replacementJpeg }, "Change photo");
       await visibleText("Photo Ready").waitFor();
       assert.equal(await heicHint.count(), 0);
       await publish.click();

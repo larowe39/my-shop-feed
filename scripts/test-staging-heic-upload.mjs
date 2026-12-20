@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { test } from "node:test";
-import { isStagingPhotoUpload, prepareStagingListingPhoto } from "../lib/stagingHeicUpload.ts";
+import { isStagingPhotoUpload, prepareStagingListingPhoto, STAGING_PHOTO_BUCKET_BYTES } from "../lib/stagingHeicUpload.ts";
 
 const iphone = { uri: "file:///fixtures/sample.HEIC", fileName: "sample.HEIC", width: 3024, height: 4032 };
 const heic = (major, ...brands) => {
@@ -23,7 +24,7 @@ test("staging selector never enables normalization in production", () => {
 test("only the converted JPEG derivative is returned, even with stale JPEG source metadata", async () => {
   let conversions = 0;
   for (const selected of [iphone, { ...iphone, fileName:"picked.jpg", mimeType:"image/jpeg" }]) {
-    const out = await prepareStagingListingPhoto(selected, fileType, null, "ios", async (uri) => {
+    const out = await prepareStagingListingPhoto(selected, fileType, "ios", async (uri) => {
       assert.equal(uri, iphone.uri);
       ++conversions;
       return jpeg;
@@ -32,25 +33,44 @@ test("only the converted JPEG derivative is returned, even with stale JPEG sourc
     assert.equal(out.bytes, jpeg);
   }
   assert.equal(conversions, 2);
-  const compatible = await prepareStagingListingPhoto(iphone, jpeg, "image/heic", "ios", noConversion);
+  const compatible = await prepareStagingListingPhoto(iphone, jpeg, "ios", noConversion);
   assert.equal(compatible.format.extension, "jpg");
   assert.equal(compatible.bytes, jpeg);
 });
 
 test("legacy portable image bytes stay unchanged; web HEIC is stopped with clear guidance", async () => {
-  const portable = Buffer.from([137,80,78,71]);
-  const result = await prepareStagingListingPhoto({ ...iphone, fileName:"photo.png" }, portable, "image/png", "web", noConversion);
+  const portable = Buffer.from("89504e470d0a1a0a0000000d494844520000000100000001", "hex");
+  const result = await prepareStagingListingPhoto({ ...iphone, fileName:"photo.png" }, portable, "web", noConversion);
   assert.equal(result.bytes, portable);
   assert.equal(result.format.contentType, "image/png");
-  await assert.rejects(prepareStagingListingPhoto(iphone, fileType, null, "web", noConversion), /use the iPhone app or choose a JPEG/);
+  await assert.rejects(prepareStagingListingPhoto(iphone, fileType, "web", noConversion), /use the iPhone app or choose a JPEG/);
+});
+
+test("encoded PNG, JPEG, and WebP use their own media type even if the picker labels them as a different kind", async () => {
+  const png = Buffer.from("89504e470d0a1a0a0000000d494844520000000100000001", "hex");
+  const webp = Buffer.from("5249464610000000574542505650384c04000000", "hex");
+  for (const [bytes, extension, contentType] of [[png, "png", "image/png"],
+    [webp, "webp", "image/webp"], [jpeg, "jpg", "image/jpeg"]]) {
+    const input = { ...iphone, fileName: extension === "jpg" ? "old.png" : "old.jpg", mimeType: "image/heic" };
+    const out = await prepareStagingListingPhoto(input, bytes, "ios", noConversion);
+    assert.deepEqual(out.format, { extension, contentType });
+    assert.equal(out.bytes, bytes);
+  }
+  const mislabeled = { ...iphone, fileName: "misleading.jpg", mimeType: "image/jpeg" };
+  for (const bytes of [Buffer.from("not a jpeg"), Buffer.from("89504e470d0a1a0a", "hex"), Buffer.from("RIFF1234WAVE12345678")]) {
+    await assert.rejects(prepareStagingListingPhoto(mislabeled, bytes, "ios", noConversion), /couldn’t be opened/);
+  }
+  const tooLarge = Buffer.alloc(STAGING_PHOTO_BUCKET_BYTES + 1);
+  png.copy(tooLarge);
+  await assert.rejects(prepareStagingListingPhoto(mislabeled, tooLarge, "ios", noConversion), /under 5 MB/);
 });
 
 test("invalid containers, unsupported sequences, unsafe dimensions, source and encoder failure stay fail-closed", async () => {
   for (const bad of [heic("avif"), heic("msf1","hevc"), heic("mif1"), heic("heic","avis"), Buffer.from("not heic")]) {
-    await assert.rejects(prepareStagingListingPhoto(iphone, bad, null, "ios", noConversion));
+    await assert.rejects(prepareStagingListingPhoto(iphone, bad, "ios", noConversion));
   }
-  await assert.rejects(prepareStagingListingPhoto({ ...iphone, height: 100000 }, fileType, null, "ios", noConversion), /smaller/);
-  await assert.rejects(prepareStagingListingPhoto({ ...iphone, uri: "https://example.invalid/sample.heic" }, fileType, null, "ios", noConversion), /smaller/);
-  await assert.rejects(prepareStagingListingPhoto(iphone, fileType, null, "ios", async () => fileType), /Couldn’t convert/);
-  await assert.rejects(prepareStagingListingPhoto(iphone, fileType, null, "ios", async () => { throw Error("private path"); }), /Couldn’t convert/);
+  await assert.rejects(prepareStagingListingPhoto({ ...iphone, height: 100000 }, fileType, "ios", noConversion), /smaller/);
+  await assert.rejects(prepareStagingListingPhoto({ ...iphone, uri: "https://example.invalid/sample.heic" }, fileType, "ios", noConversion), /smaller/);
+  await assert.rejects(prepareStagingListingPhoto(iphone, fileType, "ios", async () => fileType), /Couldn’t convert/);
+  await assert.rejects(prepareStagingListingPhoto(iphone, fileType, "ios", async () => { throw Error("private path"); }), /Couldn’t convert/);
 });
