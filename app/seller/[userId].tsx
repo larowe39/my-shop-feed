@@ -28,7 +28,8 @@ import { useAuth } from "../../hooks/AuthContext";
 import { sellerSignInHref } from "../../lib/authReturn";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { createImpressionTracker, trackEvent } from "../../lib/analytics";
-import { normalizeSearchQuery } from "../../lib/searchRanking";
+import { approvedCollectionCaptionText, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
+import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 import { supabase } from "../../lib/supabase";
 
@@ -101,9 +102,14 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const isOwnProfile = Boolean(viewerId && sellerId && viewerId === sellerId);
   const isBlocked = blockedSellerIds.has(sellerId);
   const showListings = canShowSeller(sellerId);
-  const visibleProducts = showListings
+  const visibleProducts = useMemo(() => showListings
     ? products.filter((product) => product.user_id === sellerId && canShowSeller(product.user_id))
-    : [];
+    : [], [products, sellerId, canShowSeller, showListings]);
+  const searchablePosts = useMemo(() => visibleProducts.map((product) => ({
+    product,
+    titleBrandCategory: normalizeSearchQuery([product.title, product.brand, product.category].filter(Boolean).join(" ")),
+    caption: approvedCollectionCaptionText(product, PHOTO_POST_CAPTION_ENABLED),
+  })), [visibleProducts]);
   const listingQuery = normalizeSearchQuery(listingFilter);
   const listingFocusPrefix = useId();
   const followersFocusId = `${listingFocusPrefix}-followers`;
@@ -114,10 +120,14 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     JSON.stringify([sellerId, user?.id, listingQuery, listingOrder]),
     2500,
   );
-  const matchedProducts = listingQuery ? visibleProducts.filter((product) => {
-    const searchable = normalizeSearchQuery([product.title, product.brand, product.category].filter(Boolean).join(" "));
-    return listingQuery.split(" ").every((word) => searchable.includes(word));
-  }) : visibleProducts;
+  const matchedProducts = useMemo(() => {
+    if (!listingQuery) return visibleProducts;
+    const words = listingQuery.split(" ");
+    return searchablePosts.filter(({ titleBrandCategory, caption }) =>
+      words.every((word) => titleBrandCategory.includes(word)) ||
+      (listingQuery.length >= 3 && words.every((word) => caption.includes(word))))
+      .map(({ product }) => product);
+  }, [listingQuery, searchablePosts, visibleProducts]);
   const canSortCreatorPostsByPrice = hasSortableListingPrices(visibleProducts);
   const filteredProducts = !canSortCreatorPostsByPrice || listingOrder === "default"
     ? matchedProducts : sortListingsByPrice(matchedProducts, listingOrder);
@@ -567,6 +577,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         {/* 2-Column Product Grid */}
         <ProductGrid
           products={filteredProducts}
+          photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && listingQuery.length >= 3
+            ? (item) => searchPhotoCaptionExcerpt(item, listingQuery) : undefined}
           focusIdPrefix={listingFocusPrefix}
           onOpenFocus={rememberListingFocus}
           onPressProduct={(product) => {
@@ -595,7 +607,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             });
           } : undefined}
           emptyTitle={listingQuery ? "No posts match" : "No posts yet"}
-          emptyDescription={listingQuery ? "Try a different title, brand, or category."
+          emptyDescription={listingQuery ? (PHOTO_POST_CAPTION_ENABLED
+            ? "Try a different title, brand, category, or caption word." : "Try a different title, brand, or category.")
             : isOwnProfile ? "Your published posts will appear here." : "This creator hasn’t shared any posts yet."}
           emptyActionLabel={listingQuery ? "Clear post filter" : undefined}
           onEmptyAction={listingQuery ? clearListingFilter : undefined}

@@ -136,6 +136,7 @@ const sellerScrollReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_SCROLL_RETURN 
 const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY === "1";
 const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
+const creatorCaptionBrowse = process.env.PENCHANT_SMOKE_CREATOR_CAPTION_BROWSE === "1";
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
@@ -241,7 +242,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
-      ...(clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+      ...(creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
@@ -378,6 +379,8 @@ test(clearOptionalDetailsSmoke
   ? "seller Back stays available while loading, and a failed seller can be retried"
   : sellerImpressionSmoke
   ? "seller listing impressions count once on return, and again on a fresh visit"
+  : creatorCaptionBrowse
+  ? "creator profile search finds only its own approved public photo captions and restores focus"
   : sellerPriceOrderSmoke
   ? "seller profiles sort by price without changing search or listing visibility"
   : captionEditConflict
@@ -5022,6 +5025,57 @@ test(clearOptionalDetailsSmoke
       assert.equal(await tile.count(), 0, "blocked listings remain hidden");
       assert.equal(sellerOpens.length, 2, "a blocked seller does not add a discovery signal");
       assert.equal(events.length, 2);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (creatorCaptionBrowse) {
+      const photo = origin + "/fixture-creator-caption.png";
+      const caption = "Restored the café table under studio lights.";
+      const coveredCaption = "Covered workbench marker";
+      const sellerUrl = origin + "/seller/" + sellerId;
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const listing = button("Open Fixture Workshop Table");
+      const wrongSeller = button("Open Fixture Other Creator");
+      const covered = button("Open Fixture Covered Entry");
+      const filter = page.getByPlaceholder("Search this creator’s posts", { exact: true });
+      const id = publishedSellerListingId;
+      const post = { id, title: "Fixture Workshop Table", category: "home", brand: null, price: null,
+        url: null, image_url: photo, user_id: sellerId, caption,
+        product_moderation: { is_hidden: false, is_blurred: false, status: "approved" } };
+      state.collectionAdditions = [
+        post,
+        { ...post, id: returnNextPhotoId, user_id: commerceCreatorId, title: "Fixture Other Creator" },
+        { ...post, id: "00000000-0000-4000-8000-00000000ca20", title: "Fixture Covered Entry", caption: coveredCaption,
+          product_moderation: { ...post.product_moderation, is_blurred: true } },
+      ];
+      await page.route(photo, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+      await page.goto(sellerUrl);
+      await listing.waitFor();
+      assert.equal(await wrongSeller.count(), 0);
+      assert.equal(await listing.getByText(caption, { exact: true }).count(), 0);
+      await filter.fill("covered workbench");
+      await visibleText("No posts match").waitFor();
+      assert.equal(await covered.count(), 0);
+      assert.equal(await page.getByText(coveredCaption, { exact: true }).count(), 0);
+      await filter.fill("cafe table");
+      await listing.getByText(caption, { exact: true }).waitFor();
+      assert.equal(await listing.evaluate((node, story) => node.getAttribute("aria-describedby")
+        ?.split(" ").some((ariaId) => document.getElementById(ariaId)?.textContent === story), caption), true);
+      assert.equal(await wrongSeller.count(), 0);
+      assert.equal(await covered.count(), 0);
+      const listingId = await listing.getAttribute("id");
+      assert.ok(listingId);
+      await listing.press("Enter");
+      await page.waitForURL(origin + "/" + id);
+      await button("Back from listing").click();
+      await page.waitForURL(sellerUrl);
+      await page.waitForFunction((activeId) => document.activeElement?.id === activeId, listingId);
+      assert.equal(await filter.inputValue(), "cafe table");
+      await listing.getByText(caption, { exact: true }).waitFor();
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.followWrites, 0);
+      assert.equal(state.shopClicks, 0);
       assert.deepEqual(failures, []);
       return;
     }
