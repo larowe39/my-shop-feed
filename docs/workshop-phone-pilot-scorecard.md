@@ -143,3 +143,9 @@ to list it, or remove `--plan` to run the isolated browser scenarios.
 It covers first posting, return discovery, outside-free photo sharing,
 unavailable invitations, private feedback, and recovering the Feed.
 It does not perform a phone or hosted check.
+
+The synthetic `viewingHistoryAccountSwitch` case signs in two people on
+the same isolated browser. Each opts in separately. The second person
+does not see the first person’s viewed photos, and clearing the second
+person’s history does not clear the first person’s. Merely opening a photo
+with history off is not recorded later. Nothing is enabled on a real device.

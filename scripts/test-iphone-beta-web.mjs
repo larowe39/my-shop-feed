@@ -86,7 +86,8 @@ const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke 
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
-const recentlyViewedSmoke = historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
+const historyAccountSwitchSmoke = process.env.PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH === "1";
+const recentlyViewedSmoke = historyAccountSwitchSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
@@ -316,6 +317,8 @@ test(discoveryRankingSmoke
   ? "setup status can recover from both eligibility and progress read errors"
   : onboardingResumeSmoke
   ? "required onboarding restores saved choices after reopening and returns to Upload"
+  : historyAccountSwitchSmoke
+  ? "separate people sharing a browser see only their own separately enabled local history"
   : historyRecoverySmoke
   ? "local history cleanup can retry after failing partway without showing stale entries"
   : recentlyViewedSmoke
@@ -498,7 +501,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : historyAccountSwitchSmoke ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -2370,6 +2373,72 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (historyAccountSwitchSmoke) {
+      const historyUrl = origin + "/recently-viewed";
+      const optIn = page.getByRole("button", { name: "Turn on history", exact: true });
+      const historyRow = (title) => page.getByRole("button", { name: `Open ${title}`, exact: true });
+      const firstPhoto = historyRow(fixtureTitle);
+      const secondPhoto = historyRow(otherFixtureTitle);
+      const signedOut = visibleText("Sign in to use Recently Viewed.");
+      const signIn = async (email) => {
+        await page.getByRole("button", { name: "Sign In", exact: true }).press("Enter");
+        await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("history") === "1");
+        await page.getByPlaceholder("Email", { exact: true }).fill(email);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+        await page.waitForURL(historyUrl);
+      };
+      const signOut = async () => {
+        await page.goto(origin + "/profile");
+        await page.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
+        await visibleText("You’re not signed in.").waitFor();
+        await page.goto(historyUrl);
+        await signedOut.waitFor();
+        assert.equal(await firstPhoto.count(), 0);
+        assert.equal(await secondPhoto.count(), 0);
+      };
+      await page.goto(historyUrl);
+      await signedOut.waitFor();
+      await signIn(testerEmail);
+      await optIn.press("Enter");
+      await visibleText("Nothing to show yet").waitFor();
+      await page.goto(origin + "/" + productId);
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      await page.goto(historyUrl);
+      await firstPhoto.waitFor();
+      assert.equal(await secondPhoto.count(), 0);
+      await signOut();
+      await signIn(commerceBuyerEmail);
+      await optIn.waitFor();
+      assert.equal(await firstPhoto.count(), 0, "the first account's local history is not consumed by another account");
+      assert.equal(await secondPhoto.count(), 0);
+      await page.goto(origin + "/" + otherProductId);
+      await page.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+      await page.goto(historyUrl);
+      await optIn.press("Enter");
+      await visibleText("Nothing to show yet").waitFor();
+      assert.equal(await secondPhoto.count(), 0, "opt-in must not backfill photos opened while history was off");
+      await page.goto(origin + "/" + otherProductId);
+      await page.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+      await page.goto(historyUrl);
+      await secondPhoto.waitFor();
+      assert.equal(await firstPhoto.count(), 0);
+      await page.getByRole("button", { name: "Turn off and clear", exact: true }).press("Enter");
+      await optIn.waitFor();
+      assert.equal(await secondPhoto.count(), 0);
+      await signOut();
+      await signIn(testerEmail);
+      await firstPhoto.waitFor();
+      assert.equal(await secondPhoto.count(), 0, "clearing history as the second viewer must not affect the first");
+      assert.equal(state.signIns, 2);
+      assert.equal(state.commerceBuyerSignIns, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.commerceBuyerSaveAttempts, 0);
+      assert.equal(state.commerceBuyerShopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (recentlyViewedSmoke) {
       await page.goto(origin + "/recently-viewed");
       await visibleText("Sign in to use Recently Viewed.").waitFor();
