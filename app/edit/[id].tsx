@@ -33,9 +33,10 @@ const allFields = [
   { name: "category", placeholder: "Category" },
   { name: "url", placeholder: "Where to find it (optional link)" },
 ] as const;
-const fields = allFields.filter(({ name }) => name !== "caption" || PHOTO_POST_CAPTION_ENABLED);
+const fields = allFields.filter(({ name }) => (name !== "caption" || PHOTO_POST_CAPTION_ENABLED) &&
+  (name !== "price" || !TAGGED_PHOTO_COMPOSER));
 
-const optionalKeys = ["brand", "price", "url"] as const;
+const optionalKeys = TAGGED_PHOTO_COMPOSER ? ["brand", "url"] as const : ["brand", "price", "url"] as const;
 const optionalFields = new Set<string>(optionalKeys);
 type OptionalDetails = Pick<EditValues, typeof optionalKeys[number]>;
 const mainFields = fields.filter(({ name }) => !optionalFields.has(name));
@@ -64,7 +65,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     url: product.url ?? "",
   };
   const draft = { ...current, ...edits };
-  const hasOptionalDetails = Boolean(draft.brand.trim() || draft.price.trim() || draft.url.trim());
+  const hasOptionalDetails = optionalKeys.some((key) => !!draft[key].trim());
   const [detailsExpanded, setDetailsExpanded] = useState(hasOptionalDetails);
   const [clearedDetails, setClearedDetails] = useState<OptionalDetails | null>(null);
 
@@ -307,7 +308,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     setSaveError(null);
     setClearedDetails(clearedDetails ? null : { brand: draft.brand, price: draft.price, url: draft.url });
     setSaveNotice(clearedDetails ? "Optional details restored in this draft."
-      : "Brand, price, and link cleared in this draft. Save changes to update your post.");
+      : TAGGED_PHOTO_COMPOSER ? "Brand and link cleared in this draft. Save changes to update your post."
+        : "Brand, price, and link cleared in this draft. Save changes to update your post.");
   };
 
   const renderField = ({ name, placeholder }: typeof fields[number]) => (
@@ -406,13 +408,13 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
           </Pressable>
           {!detailsExpanded && <Text style={styles.note}>{hasOptionalDetails
             ? "Optional details are kept here."
-            : "Add a brand, price, or link only if useful."}</Text>}
+            : TAGGED_PHOTO_COMPOSER ? "Add a brand or link only if useful." : "Add a brand, price, or link only if useful."}</Text>}
           <View nativeID={detailsId}>
             {detailsExpanded && detailFields.map(renderField)}
             {detailsExpanded && (hasOptionalDetails || clearedDetails) && (
               <Pressable accessibilityRole="button" style={styles.refreshAction}
                 accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy} onPress={changeOptionalDraft}>
-                <Text style={styles.refreshText}>{clearedDetails ? "Restore optional details" : "Clear brand, price and link"}</Text>
+                <Text style={styles.refreshText}>{clearedDetails ? "Restore optional details" : TAGGED_PHOTO_COMPOSER ? "Clear brand and link" : "Clear brand, price and link"}</Text>
               </Pressable>
             )}
           </View>

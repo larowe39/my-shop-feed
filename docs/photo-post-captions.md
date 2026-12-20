@@ -21,3 +21,8 @@ see captions on posts with unapproved or covered media.
 Use `photoCaptionPilot` for create/edit/discover/Saved with a different viewer
 and `photoCaptionFallback` for older schema compatibility. The disposable database
 test verifies size/blank validation and unchanged owner/read permissions.
+
+In the photo-first composer, Edit post doesn't add or change a price.
+**Clear brand and link** only clears those visible optional details after
+a deliberate save. It leaves any historical price stored on the post
+alone; this is not a migration or a change to the older editor.
