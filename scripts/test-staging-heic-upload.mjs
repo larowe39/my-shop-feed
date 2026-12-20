@@ -74,3 +74,21 @@ test("invalid containers, unsupported sequences, unsafe dimensions, source and e
   await assert.rejects(prepareStagingListingPhoto(iphone, fileType, "ios", async () => fileType), /Couldn’t convert/);
   await assert.rejects(prepareStagingListingPhoto(iphone, fileType, "ios", async () => { throw Error("private path"); }), /Couldn’t convert/);
 });
+
+test("only an eligible large iPhone JPEG is converted, with a smaller verified derivative required", async () => {
+  const original = Buffer.alloc(STAGING_PHOTO_BUCKET_BYTES + 16);
+  original.set(jpeg);
+  original.set([255, 217], original.length - 2);
+  const picked = { ...iphone, fileName: "original.jpg" };
+  let converted = 0;
+  const ready = await prepareStagingListingPhoto(picked, original, "ios", async () => { converted++; return jpeg; });
+  assert.equal(converted, 1);
+  assert.equal(ready.bytes, jpeg);
+  assert.equal(ready.format.contentType, "image/jpeg");
+  await assert.rejects(prepareStagingListingPhoto(picked, original, "web", noConversion), /under 5 MB/);
+  await assert.rejects(prepareStagingListingPhoto({ ...picked, width: undefined }, original, "ios", noConversion), /smaller/);
+  await assert.rejects(prepareStagingListingPhoto(picked, original, "ios", async () => original), /Couldn’t make a smaller copy/);
+  const largePng = Buffer.alloc(STAGING_PHOTO_BUCKET_BYTES + 16);
+  Buffer.from("89504e470d0a1a0a0000000d494844520000000100000001", "hex").copy(largePng);
+  await assert.rejects(prepareStagingListingPhoto(picked, largePng, "ios", noConversion), /under 5 MB/);
+});

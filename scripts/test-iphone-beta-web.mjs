@@ -1229,6 +1229,16 @@ test(pendingAuthProbe
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 0, posts: 0, pending: 0, review: 0 });
 
+      const largeWebJpeg = Buffer.alloc(5 * 1024 * 1024 + 16);
+      replacementJpeg.copy(largeWebJpeg);
+      await choose({ name: "large-web.jpg", mimeType: "image/jpeg", buffer: largeWebJpeg }, "Change photo");
+      await visibleText("Photo Ready").waitFor();
+      await publish.click();
+      await visibleText("The photo wasn’t uploaded. Your draft is still here.").waitFor();
+      await page.getByText(/Choose a photo under 5 MB\./).filter({ visible: true }).waitFor();
+      await retainedDraft();
+      assert.deepEqual(requests, { jpeg: 0, posts: 0, pending: 0, review: 0 });
+
       // Picked metadata can refer to a different expected type than the bytes.
       // Our intercepted Storage route still requires accurate JPEG MIME and bytes.
       await choose({ name: "mislabelled.png", mimeType: "image/png", buffer: replacementJpeg }, "Change photo");

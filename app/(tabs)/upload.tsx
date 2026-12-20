@@ -330,7 +330,12 @@ function SignedInUpload() {
     const prior = uploadedPhoto.current;
     if (prior?.photo === selected && prior.ownerId === ownerId) return prior.url;
 
-    const stored = await storeListingPhoto(selected, ownerId, () => currentOwnerId.current === ownerId);
+    const stored = await storeListingPhoto(selected, ownerId, () => currentOwnerId.current === ownerId, undefined,
+      (phase) => {
+        if (currentOwnerId.current === ownerId) {
+          setSubmitStatus(phase === "preparing" ? "Preparing a smaller photo…" : "Uploading your photo…");
+        }
+      });
     uploadedPhoto.current = { photo: selected, ownerId, url: stored.locator };
     return stored.locator;
   };

@@ -70,11 +70,15 @@ export async function prepareStagingListingPhoto(
     throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
   }
   const format = portablePhotoFormat(bytes);
-  if (format) {
-    if (bytes.length > STAGING_PHOTO_BUCKET_BYTES) throw new StagingHeicUploadError("Choose a photo under 5 MB.");
+  if (format && bytes.length <= STAGING_PHOTO_BUCKET_BYTES) {
     return { bytes, format };
   }
-  if (!hasHeicFileType(bytes)) {
+  // A large ordinary JPEG can use the same bounded, on-device conversion as
+  // HEIC. Do not flatten transparency or animation in PNG/WebP automatically.
+  if (format && (format !== jpeg || platform !== "ios")) {
+    throw new StagingHeicUploadError("Choose a photo under 5 MB.");
+  }
+  if (!format && !hasHeicFileType(bytes)) {
     throw new StagingHeicUploadError("This photo couldn’t be opened. Choose a JPEG or PNG copy.");
   }
   if (platform !== "ios") {
@@ -89,6 +93,7 @@ export async function prepareStagingListingPhoto(
     return { bytes: converted, format: jpeg };
   } catch {
     // Don't leak local URI/system errors, and never upload the unconverted original.
+    if (format === jpeg) throw new StagingHeicUploadError("Couldn’t make a smaller copy of this iPhone photo. Choose a copy under 5 MB.");
     throw new StagingHeicUploadError("Couldn’t convert this iPhone photo. Choose a JPEG or PNG copy.");
   }
 }

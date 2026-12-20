@@ -4,6 +4,11 @@ This is an Expo Go device test, not TestFlight or a public launch. The iOS
 JavaScript export does not produce an installable binary and does not prove
 native behavior. Keep the production project and live app unchanged.
 
+If a JPEG is larger than the Staging photo limit, the iPhone app can
+try making a smaller copy on the device before uploading. The original
+photo is not replaced. If conversion cannot produce a compatible copy,
+the caption stays in the composer and you can choose another photo.
+
 ## Start the pilot on Windows
 
 1. Use the candidate branch, Node.js 24 LTS (24.3 or newer on that release
