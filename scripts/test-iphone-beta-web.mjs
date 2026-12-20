@@ -150,7 +150,8 @@ const sparseBrandJourney = process.env.PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY === "
 const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand");
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const clearOptionalDetailsSmoke = process.env.PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS === "1";
-const savedCaptionWorkshop = process.env.PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP === "1";
+const savedCaptionAccountBoundary = process.env.PENCHANT_SMOKE_SAVED_CAPTION_ACCOUNT === "1";
+const savedCaptionWorkshop = savedCaptionAccountBoundary || process.env.PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP === "1";
 const workshopCategoryHandoff = savedCaptionWorkshop || process.env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF === "1";
 const collectionCaptionSearch = process.env.PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH === "1";
 const populatedCollectionRefresh = collectionCaptionSearch && process.env.PENCHANT_SMOKE_POPULATED_COLLECTION_REFRESH === "1";
@@ -482,6 +483,8 @@ test(clearOptionalDetailsSmoke
   ? "a sparse Search widens to all result types without losing keyboard focus"
   : sparseBrandJourney
   ? "a retired brand link recovers through the remaining catalog and a durable Saved listing"
+  : savedCaptionAccountBoundary
+  ? "changing accounts discards the former Saved caption filter without copying bookmarks"
   : savedCaptionWorkshop
   ? "Saved finds a newly authored public caption without exposing a covered photo or changing another bookmark"
   : workshopCategoryHandoff
@@ -1080,6 +1083,41 @@ test(clearOptionalDetailsSmoke
         await seedCard.waitFor();
         await newCard.waitFor();
         assert.equal(state.commerceBuyerShopClicks, 0);
+        if (savedCaptionAccountBoundary) {
+          await applyCaptionSearch();
+          const signOut = async () => {
+            await button("Sign Out").press("Enter");
+            await visibleText("You’re not signed in.").waitFor();
+            assert.equal(await savedSearch.count(), 0);
+            assert.equal(await newCard.count(), 0);
+            assert.equal(await seedCard.count(), 0);
+          };
+          const signIn = async (email) => {
+            await page.goto(origin + "/sign-in");
+            await page.getByPlaceholder("Email", { exact: true }).fill(email);
+            await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+            await button("Sign in").press("Enter");
+            await page.waitForURL(origin + "/");
+            await page.goto(origin + "/profile");
+          };
+          await signOut();
+          await signIn(testerEmail);
+          await visibleText("No saved photos yet").waitFor();
+          assert.equal(await newCard.count(), 0, "the viewer's bookmark is not the author’s bookmark");
+          assert.equal(await seedCard.count(), 0);
+          assert.equal(await savedSearch.count(), 0);
+          await signOut();
+          await signIn(commerceBuyerEmail);
+          await newCard.waitFor();
+          await seedCard.waitFor();
+          assert.equal(await savedSearch.inputValue(), "", "a new session does not inherit the former search");
+          assert.equal(state.saved, false);
+          assert.equal(state.commerceBuyerSignIns, 2);
+          assert.equal(state.commerceBuyerSaves, 1);
+          assert.equal(state.commerceBuyerRemoves, 1);
+          assert.equal(state.commerceBuyerUndos, 1);
+          assert.equal(state.additionalBuyerSaveWrites, 1);
+        }
       }
       assert.deepEqual(failures, []);
       return;

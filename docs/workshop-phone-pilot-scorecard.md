@@ -298,6 +298,8 @@ exact post by its public caption under **Profile → Saved**. A covered photo
 can remain bookmarked, but its caption is not a search result. Remove and
 Undo still affect only the chosen bookmark. The local `savedCaptionWorkshop`
 suite rehearses that boundary across two synthetic accounts.
+The account-switch rehearsal also checks that returning to a former
+account restores its own Saves, but never restores a prior query.
 Opt-in **Profile → Recently Viewed** can search its visible local photos
 without recording the query or adding anything to Saved. Clearing that
 history leaves intentional Saves intact. The `creatorHistoryCaptionSearch`

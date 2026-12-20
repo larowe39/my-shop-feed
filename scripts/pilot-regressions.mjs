@@ -10,6 +10,7 @@ const suites = Object.freeze({
   clearOptionalPhotoDetails: { PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   workshopCategoryHandoff: { PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   savedCaptionWorkshop: { PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  savedCaptionAccountBoundary: { PENCHANT_SMOKE_SAVED_CAPTION_ACCOUNT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   populatedCollectionRefresh: { PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH: "1", PENCHANT_SMOKE_POPULATED_COLLECTION_REFRESH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   sparseRelatedEscape: { PENCHANT_SMOKE_SPARSE_RELATED_ESCAPE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   collectionCaptionSearch: { PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -182,7 +183,7 @@ const groups = Object.freeze({
     "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink", "sparseBrandJourney", "searchFilterEscape",
   ],
   savedPhotoLibrary: [
-    "savedCaptionWorkshop", "savedCaptionEditRefresh", "savedCaptionSchemaFallback",
+    "savedCaptionWorkshop", "savedCaptionAccountBoundary", "savedCaptionEditRefresh", "savedCaptionSchemaFallback",
     "creatorHistoryCaptionSearch", "viewingHistoryAccountSwitch", "viewingHistoryTabClear",
   ],
   buyerLibrary: [
