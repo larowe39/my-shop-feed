@@ -30,6 +30,10 @@ try making a smaller copy on the device before uploading. The original
 photo is not replaced. If conversion cannot produce a compatible copy,
 the caption stays in the composer and you can choose another photo.
 
+If a retest still fails before saving a post, keep the draft and follow the
+[read-only Staging photo triage](staging-photo-upload-triage.md). The metadata
+interpreter does not contact the backend, change permissions or confirm an upload.
+
 ## Replacement photo rehearsal
 
 The replacement control stays off in the normal pilot. These checks use
