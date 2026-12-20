@@ -117,3 +117,14 @@ test("a caption-only match has a bounded, accent-aware public excerpt that conta
     /workholdingworkholdingworkholdingworkholdingworkholding/);
 
 });
+
+
+test("unbranded photo titles rank without introducing a literal missing-brand token", () => {
+  const item = { title: "Brass Workbench Lamp", brand: null, category: "home" };
+  const realBrand = { title: "Travel Backpack", brand: "Surface Studio", category: "bags" };
+  const index = prepareProductSearch([item, realBrand]);
+  assert.equal(normalizeSearchQuery(null), "");
+  assert.deepEqual(index("workbench lamp"), [item]);
+  assert.deepEqual(index("surface studio"), [realBrand]);
+  assert.deepEqual(index("null"), []);
+});

@@ -50,3 +50,11 @@ test("keeps the highest-ranked repost and does not confuse storefronts or varian
   const b = { ...a, id: "no-link" };
   assert.deepEqual(relatedListings(anchor, [a, b]), [a, b]);
 });
+
+
+test("missing brands never create recommendations across unrelated categories", () => {
+  const anchor = product("anchor", "Brass Workbench Lamp", "home", null);
+  const unrelated = product("day-pack", "Canvas Day Pack", "Bags", null);
+  const compatible = product("wall-lamp", "Brass Wall Lamp", "home", "");
+  assert.deepEqual(relatedListings(anchor, [unrelated, compatible]), [compatible]);
+});

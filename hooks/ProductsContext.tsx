@@ -25,7 +25,7 @@ export type Product = {
   id: string;
   title: string;
   caption?: string | null;
-  brand: string;
+  brand: string | null;
   price: string | null;
   url: string | null;
   category: string;

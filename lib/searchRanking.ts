@@ -1,7 +1,7 @@
 import type { Product, SellerProfile } from "../hooks/ProductsContext";
 import { publicPhotoPostCaption, PHOTO_POST_CAPTION_MAX_LENGTH } from "./photoPostCaption.ts";
 
-export function normalizeSearchQuery(value: string): string {
+export function normalizeSearchQuery(value?: string | null): string {
   return (value ?? "")
     .normalize("NFKD")
     .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
