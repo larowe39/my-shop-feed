@@ -2,15 +2,30 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { selectChecks } from "./pilot-regressions.mjs";
 
 const UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const SHA = /^[a-f0-9]{40}$/;
 const SUITE = /^[a-zA-Z][a-zA-Z0-9]{0,79}$/;
 
-export function summarizePilotEvidence(files, { requiredRevision } = {}) {
+export function summarizePilotEvidence(files, { requiredRevision, requiredSuites } = {}) {
   if (requiredRevision !== undefined && !SHA.test(requiredRevision)) throw new Error("Invalid required revision.");
   if (!Array.isArray(files) || !files.length || files.some((file) => typeof file !== "string")) {
     throw new Error("Expected at least one local receipt file.");
+  }
+  if (requiredSuites !== undefined && (!requiredRevision || !Array.isArray(requiredSuites) ||
+    !requiredSuites.length || requiredSuites.some((name) => typeof name !== "string" || !SUITE.test(name)) ||
+    new Set(requiredSuites).size !== requiredSuites.length)) {
+    throw new Error("Expected distinct required suites and an exact revision.");
+  }
+  const latest = new Map();
+  function observe(suite, start, status) {
+    if (!requiredSuites?.includes(suite)) return;
+    const previous = latest.get(suite);
+    // Copies of unfinished receipts do not supersede a finish for the same attempt.
+    if (!previous || start > previous.start || (start === previous.start && status !== "unfinished")) {
+      latest.set(suite, { start, status });
+    }
   }
   const statuses = { passed: 0, failed: 0, interrupted: 0 };
   const intervals = [];
@@ -60,6 +75,7 @@ export function summarizePilotEvidence(files, { requiredRevision } = {}) {
           statuses[row.status]++;
           intervals.push([open.at, at]);
         }
+        observe(row.suite, open.at, row.status);
         lastEnd = at;
         open = null;
       } else {
@@ -67,7 +83,10 @@ export function summarizePilotEvidence(files, { requiredRevision } = {}) {
       }
     }
     if (requiredRevision && sourceSha !== requiredRevision) throw new Error("Receipt is not bound to the required revision.");
-    if (open) unfinished.add(JSON.stringify([sourceSha, open.suite, open.at]));
+    if (open) {
+      unfinished.add(JSON.stringify([sourceSha, open.suite, open.at]));
+      observe(open.suite, open.at, "unfinished");
+    }
   }
   intervals.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   let window;
@@ -80,17 +99,39 @@ export function summarizePilotEvidence(files, { requiredRevision } = {}) {
   }
   if (window) coveredMs += window[1] - window[0];
   const unfinishedStarts = [...unfinished].filter((key) => !seen.has(key)).length;
+  const required = requiredSuites?.map((suite) => ({ suite, status: latest.get(suite)?.status ?? "missing" }));
   return { scope: "finished local browser suites only", statuses, unfinishedStarts, coveredMs,
-    ...(requiredRevision === undefined ? {} : { sourceSha: requiredRevision }) };
+    ...(requiredRevision === undefined ? {} : { sourceSha: requiredRevision }),
+    ...(required === undefined ? {} : { gate: { passed: required.every(({ status }) => status === "passed"), required } }) };
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   try {
     const args = process.argv.slice(2);
-    const requiredRevision = args[0] === "--require-revision" ? args.splice(0, 2)[1] : undefined;
-    if (args.some((path) => !path.endsWith(".ndjson"))) throw new Error("Expected local NDJSON receipts.");
-    process.stdout.write(JSON.stringify(summarizePilotEvidence(args.map((path) => readFileSync(path, "utf8")),
-      { requiredRevision }), null, 2) + "\n");
+    let requiredRevision;
+    const selection = [];
+    const files = [];
+    while (args.length) {
+      const token = args.shift();
+      if (token === "--require-revision") {
+        if (requiredRevision !== undefined || !SHA.test(args[0] ?? "")) throw new Error("Invalid required revision.");
+        requiredRevision = args.shift();
+      } else if (token === "--require-group" || token === "--require-suite") {
+        const name = args.shift();
+        if (!SUITE.test(name ?? "")) throw new Error("Invalid required check.");
+        selection.push(token === "--require-group" ? "--group" : "--suite", name);
+      } else if (!token.startsWith("-") && token.endsWith(".ndjson")) {
+        files.push(token);
+      } else {
+        throw new Error("Expected local NDJSON receipts.");
+      }
+    }
+    const requiredSuites = selection.length ? selectChecks(selection).names : undefined;
+    const summary = summarizePilotEvidence(files.map((path) => readFileSync(path, "utf8")),
+      { requiredRevision, requiredSuites });
+    process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
+    // Distinguish incomplete, valid evidence from invalid input (which emits no report).
+    if (summary.gate && !summary.gate.passed) process.exitCode = 2;
   } catch {
     process.stderr.write("Could not summarize the local browser receipts. No partial totals were printed.\n");
     process.exitCode = 1;

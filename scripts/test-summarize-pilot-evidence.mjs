@@ -75,3 +75,60 @@ test("exact summaries reject unbound or mixed-revision evidence without partial 
   assert.equal(mixed.coveredMs, 8000);
   assert.equal(mixed.sourceSha, undefined, "legacy or mixed timing does not claim a revision");
 });
+
+test("the latest exact-revision attempt controls every required suite", () => {
+  const sha = "a".repeat(40);
+  const source = { event: "source", sourceSha: sha };
+  const opts = { requiredRevision: sha, requiredSuites: ["one", "two", "three", "four", "five"] };
+  const first = rows(source, start("one", 0), finish("one", 2, 2000),
+    start("two", 3), finish("two", 4, 1000), start("four", 5), finish("four", 6, 1000, "failed"));
+  const latest = rows(source, start("one", 8), finish("one", 9, 1000, "interrupted"),
+    start("three", 10), finish("three", 12, 2000), start("two", 13));
+  const truncatedCopy = rows(source, start("three", 10));
+  const expected = { passed: false, required: [
+    { suite: "one", status: "interrupted" }, { suite: "two", status: "unfinished" },
+    { suite: "three", status: "passed" }, { suite: "four", status: "failed" },
+    { suite: "five", status: "missing" },
+  ] };
+  for (const order of [[latest, first, truncatedCopy], [truncatedCopy, first, latest]]) {
+    assert.deepEqual(summarizePilotEvidence(order, opts).gate, expected);
+  }
+  const recovery = rows(source, start("one", 20), finish("one", 21, 1000),
+    start("two", 22), finish("two", 23, 1000), start("four", 24), finish("four", 25, 1000),
+    start("five", 26), finish("five", 27, 1000));
+  assert.equal(summarizePilotEvidence([recovery, latest, first], opts).gate.passed, true);
+  assert.throws(() => summarizePilotEvidence([first], { requiredSuites: ["one"] }));
+  assert.throws(() => summarizePilotEvidence([first], { ...opts, requiredSuites: [] }));
+  assert.throws(() => summarizePilotEvidence([first], { ...opts, requiredSuites: ["one", "one"] }));
+});
+
+test("Studio release gate is missing until every exact case has passed", () => {
+  const dir = mkdtempSync(join(tmpdir(), "penchant-evidence-gate-"));
+  try {
+    const file = join(dir, "studio.ndjson");
+    const sha = "a".repeat(40);
+    const source = { event: "source", sourceSha: sha };
+    const names = ["studioLocalPhotoReadDeadline", "studioPhotoStorageDeadline",
+      "studioPublishReceiptDeadline", "postEditLostReceiptViewer", "postEditLostReceiptNotApplied"];
+    const script = new URL("./summarize-pilot-evidence.mjs", import.meta.url);
+    const run = (...args) => spawnSync(process.execPath, [script.pathname, ...args, file], { encoding: "utf8" });
+    const scope = ["--require-group", "studioPublishRecoveryGate", "--require-revision", sha];
+    writeFileSync(file, rows(source));
+    const empty = run(...scope);
+    assert.equal(empty.status, 2);
+    assert.deepEqual(JSON.parse(empty.stdout).gate.required, names.map((suite) => ({ suite, status: "missing" })));
+    writeFileSync(file, rows(source, ...names.flatMap((suite, i) => [start(suite, i * 3), finish(suite, i * 3 + 1, 1000)])));
+    assert.equal(run(...scope).status, 0);
+    const wrongScope = run("--require-group", "studioPublishRecoveryGate");
+    assert.equal(wrongScope.status, 1);
+    assert.equal(wrongScope.stdout, "");
+    const wrongRevision = run("--require-revision", "b".repeat(40), "--require-suite", names[0]);
+    assert.equal(wrongRevision.status, 1);
+    assert.equal(wrongRevision.stdout, "");
+    const unknownSuite = run("--require-revision", sha, "--require-suite", "unknown");
+    assert.equal(unknownSuite.status, 1);
+    assert.equal(unknownSuite.stdout, "");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

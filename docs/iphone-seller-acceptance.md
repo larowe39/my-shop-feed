@@ -80,3 +80,26 @@ again or pick a JPEG. Bytes that arrive after the old read expired
 cannot start an upload or create a post. Native file reads may not
 stop immediately, so a timeout is not proof the underlying file was
 missing. This does not enable any hosted feature or change replacement.
+
+### Offline Studio publish-recovery evidence
+
+Use an unused local receipt path outside a clean checkout. Take the full
+40-character SHA from that checkout. Run the five isolated Studio cases:
+
+```text
+node scripts/pilot-regressions.mjs --group studioPublishRecoveryGate --keep-going --evidence /tmp/studio-recovery.ndjson --evidence-for <commit>
+node scripts/summarize-pilot-evidence.mjs --require-revision <commit> --require-group studioPublishRecoveryGate /tmp/studio-recovery.ndjson
+```
+
+The group covers a local photo-read deadline, a missing Storage reply, a
+missing publish reply, and edit recovery with and without an observed write.
+The report exits **0** when every required case passed, **2** if any case is
+missing, unfinished, interrupted or failed, and **1** for invalid evidence.
+If a case needs a retest, run only that case with `--suite`, the same
+`--evidence-for` SHA, and a new evidence file. Pass both files to the
+summary. The newest start per required case controls the outcome; an older
+pass won't hide a newer failure. Parallel or duplicate receipts cannot
+make up for a case that never ran.
+
+This is offline browser evidence only. The separate physical iPhone
+upload retest and hosted Staging readiness checks do not pass by proxy.

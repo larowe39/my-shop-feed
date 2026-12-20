@@ -392,6 +392,10 @@ const groups = Object.freeze({
     "inviteGuestEmptyDiscovery", "feedbackLedger", "emptyFeed",
   ],
   commercePilot: ["commerceJourney", "sellerFirstListing", "savedActions", "storeDestination", "outboundIntent", "discoveryPresentation"],
+  studioPublishRecoveryGate: [
+    "studioLocalPhotoReadDeadline", "studioPhotoStorageDeadline", "studioPublishReceiptDeadline",
+    "postEditLostReceiptViewer", "postEditLostReceiptNotApplied",
+  ],
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"],
   mobileCreatorRelease: ["stagingIndicator", "taggedComposerCaptionBackup", "stageBrowserHeicDraftRecovery",
     "studioPublishProgress", "taggedComposerRecoveredProductDiscovery", "sellerReceiptAccountSwitch", "mockPrivatePhoto"],
