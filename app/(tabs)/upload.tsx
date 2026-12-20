@@ -34,6 +34,7 @@ import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
 import { supabase } from "../../lib/supabase";
 import { isStagingPhotoUpload, StagingHeicUploadError } from "../../lib/stagingHeicUpload";
 import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
+import { PhotoUploadTransferError } from "../../lib/photoUploadTransport";
 import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
@@ -625,6 +626,14 @@ function SignedInUpload() {
         if (error instanceof StagingHeicUploadError) {
           setFormErrors({ image: error.message });
           setSubmitError("The photo wasn’t uploaded. Your draft is still here.");
+        } else if (error instanceof PhotoUploadTransferError && error.phase === "read") {
+          setSubmitError("Couldn’t read the selected photo on this device. Your draft is still here. Choose the photo again or try a JPEG copy.");
+        } else if (error instanceof PhotoUploadTransferError && (error.status === 401 || error.status === 403)) {
+          setSubmitError(`Photo storage refused this upload (${error.status}). No post was saved. Your draft is still here.`);
+        } else if (error instanceof PhotoUploadTransferError && error.status === 413) {
+          setSubmitError("Photo storage says this image is too large. Your draft is still here. Choose a smaller copy.");
+        } else if (error instanceof PhotoUploadTransferError && error.status) {
+          setSubmitError(`Photo storage rejected the upload (${error.status}). No post was saved. Your draft is still here.`);
         } else {
           setSubmitError("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.");
         }

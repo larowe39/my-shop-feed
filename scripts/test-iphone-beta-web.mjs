@@ -1144,7 +1144,10 @@ test(pendingAuthProbe
         assert.deepEqual(request.postDataBuffer(), replacementJpeg);
         requests.jpeg++;
         const path = new URL(request.url()).pathname.split("/product-images/")[1];
-        if (requests.jpeg === 1) return route.fulfill({ status: 503, json: { message: "Synthetic retry" } });
+        if (requests.jpeg === 1) return route.fulfill({ status: 400, json: {
+          statusCode: "400", error: "SyntheticStorageCode", message: "Private synthetic backend diagnostic",
+        } });
+        if (requests.jpeg === 2) return route.fulfill({ status: 503, json: { message: "Synthetic retry" } });
         finalLocator = origin + "/storage/v1/object/public/product-images/" + path;
         return route.fulfill({ status: 200, json: { Key: "product-images/" + path } });
       });
@@ -1227,9 +1230,14 @@ test(pendingAuthProbe
       await visibleText("Photo Ready").waitFor();
       assert.equal(await heicHint.count(), 0);
       await publish.click();
-      await visibleText("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.").waitFor();
+      await visibleText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.").waitFor();
+      assert.equal(await page.getByText("Private synthetic backend diagnostic").count(), 0);
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
+      await publish.click();
+      await visibleText("Photo storage rejected the upload (503). No post was saved. Your draft is still here.").waitFor();
+      await retainedDraft();
+      assert.deepEqual(requests, { jpeg: 2, posts: 0, pending: 0, review: 0 });
       await Promise.all([
         page.waitForResponse((response) => new URL(response.url()).pathname === "/functions/v1/moderate-product-image"
           && response.status() === 503),
@@ -1238,7 +1246,7 @@ test(pendingAuthProbe
       await visibleText("Post saved.").waitFor();
       await page.getByRole("button", { name: "View your post", exact: true }).waitFor();
       assert.equal(await browse.inputValue(), "", "clear only after the post receipt");
-      assert.deepEqual(requests, { jpeg: 2, posts: 1, pending: 1, review: 1 });
+      assert.deepEqual(requests, { jpeg: 3, posts: 1, pending: 1, review: 1 });
       if (stageAuthorPendingText) {
         const priorLocator = finalLocator;
         await page.getByRole("button", { name: "View your post", exact: true }).press("Enter");

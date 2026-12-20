@@ -1,0 +1,36 @@
+export class PhotoUploadTransferError extends Error {
+  readonly phase: "read" | "storage";
+  readonly status?: number;
+  constructor(phase: "read" | "storage", status?: number) {
+    super(phase === "read" ? "Could not read the selected photo" : "Storage did not accept the photo");
+    this.phase = phase;
+    this.status = status;
+  }
+}
+
+export function photoStorageStatus(error: unknown): number | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const source = error as { statusCode?: unknown; status?: unknown; originalError?: unknown };
+  const nested = source.originalError && typeof source.originalError === "object"
+    ? source.originalError as { status?: unknown; statusCode?: unknown } : undefined;
+  for (const raw of [source.status, source.statusCode, nested?.status, nested?.statusCode]) {
+    const value = typeof raw === "number" ? raw : typeof raw === "string" && /^[45]\d\d$/.test(raw) ? Number(raw) : 0;
+    if (Number.isInteger(value) && value >= 400 && value <= 599) return value;
+  }
+  return undefined;
+}
+
+export function preferNativePhotoFile(platform: string, uri: string): boolean {
+  return platform !== "web" && /^(?:file|content):\/\//.test(uri);
+}
+
+export function photoUploadBody(bytes: Uint8Array): ArrayBuffer {
+  if (bytes.buffer instanceof ArrayBuffer && byteCoversBuffer(bytes)) return bytes.buffer;
+  // Copy just the selected bytes, not the unrelated contents of a larger
+  // backing buffer. Send a real ArrayBuffer to native Storage requests.
+  return Uint8Array.from(bytes).buffer;
+}
+
+function byteCoversBuffer(bytes: Uint8Array) {
+  return bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength;
+}
