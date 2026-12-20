@@ -74,6 +74,7 @@ export function photoUploadNextStep(
     return sentJpeg ? "Keep this draft. Try a different photo or a smaller JPEG copy."
       : "Try a JPEG copy of the same photo. You don't need to retype your caption.";
   }
+  if (status === 413) return "Choose a smaller copy of the post photo. Your caption and product details will stay in this draft.";
   if (status === 401) return "Check that you're signed in before trying again. Keep this draft open if you can.";
   if (status === 403) return "Keep this draft. Ask for help checking upload access before trying again.";
   if (status === 429) return "Wait a moment before trying again. You don't need to choose the photo again.";

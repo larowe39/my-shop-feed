@@ -33,7 +33,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
-  const recoveredViewer = mode === "photo-barcode-label-retry-viewer" || linkedRecovery;
+  const sizeRecovery = mode === "photo-barcode-label-retry-size-viewer";
+  const recoveredViewer = mode === "photo-barcode-label-retry-viewer" || linkedRecovery || sizeRecovery;
   const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
@@ -252,7 +253,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     if (storageRejectsFirst) {
       photoPaths.push(new URL(route.request().url()).pathname);
-      if (uploads === 1) return route.fulfill({ status: 400, json: { error: "FixtureBadRequest", message: "Synthetic unavailable upload" } });
+      if (uploads === 1) return route.fulfill({ status: sizeRecovery ? 413 : 400,
+        json: { error: sizeRecovery ? "FixturePayloadTooLarge" : "FixtureBadRequest", message: "Synthetic unavailable upload" } });
       if (recoveredViewer) uploadedReplacement = route.request().postDataBuffer();
     }
     return route.fulfill({ status: 200, json: { Key: "product-images/fixture-upload.png" } });
@@ -830,8 +832,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   if (linkedRecovery) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
   await button("Publish to Feed").press("Enter");
   if (storageRejectsFirst) {
-    await page.getByText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.", { exact: true }).waitFor();
-    await page.getByText("Try a JPEG copy of the same photo. You don't need to retype your caption.", { exact: true }).waitFor();
+    await page.getByText(sizeRecovery
+      ? "This post photo is too large to upload. No post was saved. Your draft is still here."
+      : "Photo storage rejected the upload (400). No post was saved. Your draft is still here.", { exact: true }).waitFor();
+    await page.getByText(sizeRecovery
+      ? "Choose a smaller copy of the post photo. Your caption and product details will stay in this draft."
+      : "Try a JPEG copy of the same photo. You don't need to retype your caption.", { exact: true }).waitFor();
     assert.equal(uploads, 1);
     assert.equal(postBodies.length, 0);
     assert.equal(await caption.inputValue(), postText);

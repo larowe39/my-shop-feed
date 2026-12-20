@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { photoStorageStatus, photoUploadBody, preferNativePhotoFile } from "../lib/photoUploadTransport.ts";
+import { photoStorageStatus, photoUploadBody, photoUploadNextStep, PhotoUploadTransferError, preferNativePhotoFile } from "../lib/photoUploadTransport.ts";
 
 test("native picked-file byte reads do not try to fetch the local iPhone or Android URI", () => {
   assert.equal(preferNativePhotoFile("ios", "file:///fixture/photo.jpg"), true);
@@ -63,4 +63,10 @@ test("a delayed Storage receipt keeps the transfer unknown, not rejected or conf
   done({ error: null });
   assert.deepEqual(await waitForPhotoStorageReceipt(Promise.resolve({ data: "received" }), "image/png"),
     { data: "received" });
+});
+
+test("an explicit size rejection directs the creator to replace the post photo", () => {
+  const reply = new PhotoUploadTransferError("storage", 413, "image/jpeg");
+  for (const staging of [true, false]) assert.equal(photoUploadNextStep(reply, { staging, jpeg: true }),
+    "Choose a smaller copy of the post photo. Your caption and product details will stay in this draft.");
 });

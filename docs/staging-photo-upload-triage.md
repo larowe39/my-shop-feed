@@ -82,3 +82,11 @@ and verifying that a late Storage acknowledgement does not publish it.
 On the local web rehearsal, a successful replacement moves keyboard focus
 to the photo preview's **Change photo** control, not to Publish. The user
 still chooses when to send the replacement.
+
+The isolated `recoveredPostPhotoSizeViewerLoop` covers an explicit
+Storage size rejection (413), separate from a barcode reference size
+limit and a generic 400. It keeps the caption and accepted product tag
+in the draft, asks for a smaller copy of the post photo, and only
+uploads after another deliberate Publish. A second fixture viewer
+then reads the replacement and can save it. This doesn't measure a
+live bucket's limit or show that the iPhone error was a size problem.

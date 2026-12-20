@@ -747,7 +747,7 @@ function SignedInUpload() {
         } else if (error instanceof PhotoUploadTransferError && (error.status === 401 || error.status === 403)) {
           setSubmitError(`Photo storage refused this upload (${error.status}). No post was saved. Your draft is still here.`);
         } else if (error instanceof PhotoUploadTransferError && error.status === 413) {
-          setSubmitError("Photo storage says this image is too large. Your draft is still here. Choose a smaller copy.");
+          setSubmitError("This post photo is too large to upload. No post was saved. Your draft is still here.");
         } else if (error instanceof PhotoUploadTransferError && error.status) {
           setSubmitError(`Photo storage rejected the upload (${error.status}). No post was saved. Your draft is still here.`);
         } else {
