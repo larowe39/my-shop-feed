@@ -91,7 +91,8 @@ const onboardingStateRetrySmoke = stagingSetupDiagnosticSmoke || process.env.PEN
 const onboardingResumeSmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RESUME === "1";
 const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
-const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
+const stagingFirstViewSmoke = process.env.PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER === "1";
+const guestOnboardingReturnSmoke = stagingFirstViewSmoke || skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const replacedGridPhotoRace = process.env.PENCHANT_SMOKE_REPLACED_GRID_PHOTO_RACE === "1";
 const searchFreshAccountBoundary = process.env.PENCHANT_SMOKE_SEARCH_FRESH_ACCOUNT_BOUNDARY === "1";
@@ -162,7 +163,7 @@ const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
-const stagingGuestSearchSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
+const stagingGuestSearchSmoke = stagingFirstViewSmoke || process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
 const stagingGuestFeedSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_FEED === "1";
 const stagingGuestListingSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_LISTING === "1";
 const mockStagingHost = stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
@@ -480,6 +481,8 @@ test(discoveryRankingSmoke
   ? "direct collection and seller links have a Back destination without losing in-app history"
   : stagingGuestListingSmoke
   ? "a guest can sign in from a gated Staging listing and return without saving it"
+  : stagingFirstViewSmoke
+  ? "new Staging viewer completes five-photo setup, finds a photo in Search and reopens a deliberate Save"
   : stagingGuestSearchSmoke
   ? guestOnboardingReturnSmoke
     ? "gated Search returns after required setup without carrying the guest search term"
@@ -510,7 +513,7 @@ test(discoveryRankingSmoke
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
   const dist = join(tmp, "dist");
   const commercePhotos = new Map();
-  if (commerceJourney) {
+  if (commerceJourney || stagingFirstViewSmoke) {
     const fixtureDir = join(tmp, "approved-fixture-pack");
     testContext.after(() => rm(fixtureDir, { recursive: true, force: true }));
     const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
@@ -560,7 +563,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -2448,6 +2451,7 @@ test(discoveryRankingSmoke
     }
     if (stagingGuestSearchSmoke) {
       state.denyGuestCatalog = true;
+      if (stagingFirstViewSmoke) state.strictOnboardingProductMinimum = true;
       await page.goto(origin + "/search");
       const gate = page.getByRole("alert").filter({ hasText: "Sign in to search Staging photos" });
       await gate.waitFor();
@@ -2466,8 +2470,19 @@ test(discoveryRankingSmoke
         await visibleText("What are you into?").waitFor();
         for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
         await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
-        await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
-        await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+        if (stagingFirstViewSmoke) {
+          await page.waitForFunction(() => new Set([...document.images].filter((image) =>
+            image.src.includes("/fixture-commerce/") && image.complete &&
+            image.naturalWidth === 320 && image.naturalHeight === 400).map((image) => image.src)).size === 5);
+          const candidates = page.getByRole("button", { name: /^Select Fixture / });
+          for (let i = 0; i < 4; i++) await candidates.first().press("Enter");
+          assert.equal(await page.getByRole("button", { name: "Continue to summary", exact: true }).isDisabled(), true);
+          assert.equal(state.onboardingCompletionAttempts, 0);
+          await candidates.first().press("Enter");
+        } else {
+          await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+          await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+        }
         await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
         await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
       }
@@ -2477,6 +2492,36 @@ test(discoveryRankingSmoke
       await gate.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "");
       assert.equal(state.saveWrites, 0);
+      if (stagingFirstViewSmoke) {
+        assert.equal(state.onboardingCompletionAttempts, 1);
+        assert.equal(state.onboardingProgress.selected_product_ids.length, 5);
+        await search.fill(fixtureTitle);
+        await page.getByRole("button", { name: "Filter results to photos", exact: true }).press("Enter");
+        const photo = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+        await photo.press("Enter");
+        await page.waitForURL(origin + "/" + productId);
+        await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+        await page.waitForFunction(() => [...document.images].some((image) =>
+          image.src.includes("/fixture-commerce/") && image.complete && image.naturalWidth === 320));
+        assert.equal(state.saveWrites, 0, "setup selections and opening a photo do not Save it");
+        const [saved] = await Promise.all([
+          page.waitForResponse((reply) => new URL(reply.url()).pathname === "/rest/v1/product_saves" &&
+            reply.request().method() === "POST"),
+          page.getByRole("button", { name: "Save product", exact: true }).press("Enter"),
+        ]);
+        assert.equal(saved.status(), 201);
+        await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+        await page.getByRole("tab", { name: /Profile$/ }).click();
+        await page.waitForURL(origin + "/profile");
+        const savedPhoto = page.getByRole("button", { name: `Remove ${fixtureTitle} from Saved`, exact: true });
+        await savedPhoto.waitFor();
+        await page.reload();
+        await savedPhoto.waitFor();
+        assert.equal(state.saveWrites, 1, "reopening does not replay the Save");
+        assert.equal(state.signIns, 1, "reopening uses the existing session");
+        assert.equal(state.shopClicks, 0, "setting up or finding a photo never opens a retailer");
+      }
       assert.deepEqual(failures, []);
       return;
     }

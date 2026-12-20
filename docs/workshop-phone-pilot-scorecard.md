@@ -177,6 +177,13 @@ An unavailable, unmatched or ambiguous read does not establish a result. A
 matching post can be opened while the local draft is kept until deliberately
 discarded. This confirms an earlier record, not another viewer's access.
 
+The `stagingFirstPhotoViewer` fixture rehearses a new signed-in viewer
+with five distinct approved synthetic photos and a mocked Staging guest
+gate. Setup choices and simply opening a photo do not save it. An explicit
+Save on a photo the viewer finds through Search survives reopening without
+another sign-in, write, or retailer opening. This is browser evidence, not
+a replacement for the exact real-device walkthrough.
+
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional
 details. That selection stays with the current draft and resets when the
