@@ -107,13 +107,14 @@ const stagingPhotoReviewRace = process.env.PENCHANT_SMOKE_STAGE_PHOTO_REVIEW_RAC
 const stagingCurrentPicksSmoke = process.env.PENCHANT_SMOKE_STAGE_CURRENT_PICKS === "1";
 const stagingSetupAccountBoundary = process.env.PENCHANT_SMOKE_STAGE_SETUP_ACCOUNT_BOUNDARY === "1";
 const stageCollectionSignIn = process.env.PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN === "1";
+const stageReturningPhotoHistory = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_RETURNING_PHOTO_HISTORY === "1";
 const stageCancelSignIn = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CANCEL_SIGNIN === "1";
 const stageCollectionOnboarding = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING === "1";
 const stageSetupPhotoLedger = stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_SETUP_PHOTO_LEDGER === "1";
 const stageCategoryPhotoLedger = stageSetupPhotoLedger ||
   (stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_PHOTO_LEDGER === "1");
 const stageBrandSetupBack = stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_BRAND_SETUP_BACK === "1";
-const stageCategoryReturn = (stageCollectionOnboarding && !stageBrandSetupBack) ||
+const stageCategoryReturn = stageReturningPhotoHistory || (stageCollectionOnboarding && !stageBrandSetupBack) ||
   (stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_RETURN === "1");
 const stagingFirstViewSmoke = process.env.PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER === "1";
 const stagePhotoOnlySetup = stagingFirstViewSmoke && process.env.PENCHANT_SMOKE_STAGE_PHOTO_ONLY_SETUP === "1";
@@ -292,6 +293,8 @@ test(clearOptionalDetailsSmoke
   ? "a first-time category viewer intentionally saves a photo and can opt into one private feedback receipt"
   : stageBrandSetupBack
   ? "one Back from a brand after first-time Staging setup returns to discovery instead of a duplicate brand"
+  : stageReturningPhotoHistory
+  ? "returning Staging viewers explicitly choose local photo history and saves independently across sign-out"
   : stageCancelSignIn
   ? "a viewer can leave a gated sign-in and use an internal Back path without signing in or saving"
   : stageCollectionSignIn
@@ -842,7 +845,7 @@ test(clearOptionalDetailsSmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -1547,6 +1550,67 @@ test(clearOptionalDetailsSmoke
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites, 0);
       assert.equal(state.shopClicks, 0);
+      if (stageReturningPhotoHistory) {
+        const button = (name) => page.getByRole("button", { name, exact: true });
+        const optIn = button("Turn on history");
+        const historyPath = origin + "/recently-viewed";
+        const photoPath = origin + "/" + productId;
+        const photo = button(`Open ${fixtureTitle}`);
+        const filter = page.getByPlaceholder("Search in Accessories...", { exact: true });
+        const openPhoto = async () => {
+          await photo.press("Enter");
+          await page.waitForURL(photoPath);
+          await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+        };
+
+        await filter.fill(fixtureTitle);
+        await openPhoto();
+        await page.goto(historyPath);
+        await optIn.press("Enter");
+        await visibleText("Nothing to show yet").waitFor();
+        assert.equal(await photo.count(), 0, "turning on history must not backfill the first view");
+        await page.goto(start);
+        await openPhoto();
+        assert.equal(state.saveWrites + state.shopClicks, 0, "viewing a photo does not act on it");
+        await button("Save product").press("Enter");
+        await button("Remove saved product").waitFor();
+        assert.equal(state.saveWrites, 1);
+        await page.goto(historyPath);
+        await photo.waitFor();
+        await page.getByRole("textbox", { name: "Search recently viewed photos", exact: true }).fill("pack");
+        await page.goto(origin + "/profile");
+        await button("Sign Out").press("Enter");
+        await visibleText("You’re not signed in.").waitFor();
+
+        await page.goto(start);
+        await signInRequired.waitFor();
+        assert.equal(await photo.count(), 0);
+        assert.equal(await filter.inputValue(), "");
+        await page.goto(historyPath);
+        await visibleText("Sign in to use Recently Viewed.").waitFor();
+        assert.equal(await photo.count(), 0);
+        assert.equal(await page.getByRole("textbox", { name: "Search recently viewed photos", exact: true }).count(), 0);
+
+        await page.goto(start);
+        await signInRequired.waitFor();
+        await button("Sign in").press("Enter");
+        await page.waitForURL(returns("/sign-in"));
+        await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await button("Sign in").press("Enter");
+        await page.waitForURL(start);
+        await photo.waitFor();
+        assert.equal(await filter.inputValue(), "");
+        await page.goto(historyPath);
+        await photo.waitFor();
+        assert.equal(await page.getByRole("textbox", { name: "Search recently viewed photos", exact: true }).inputValue(), "");
+        await photo.press("Enter");
+        await page.waitForURL(photoPath);
+        await button("Remove saved product").waitFor();
+        assert.equal(state.signIns, 2);
+        assert.equal(state.saveWrites, 1);
+        assert.equal(state.shopClicks + state.followWrites, 0);
+      }
       if (stageBrandSetupBack) {
         await page.getByRole("button", { name: "Back from brand", exact: true }).press("Enter");
         await page.getByRole("tab", { name: /Profile$/ }).waitFor();

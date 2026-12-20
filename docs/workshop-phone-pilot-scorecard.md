@@ -450,3 +450,11 @@ discovery, and voluntary private feedback in one source revision. The
 first-time viewer rehearsal uses staged address routing with an isolated
 server; the separate authored-photo rehearsal uses a fully local
 creator and viewer. The two are not a production or physical-device test.
+
+The offline `returningPhotoPilotRehearsal` starts at a category that requires
+Staging-style sign-in. An already configured viewer gets back to that category,
+opens a photo, and opts into Recently Viewed without backfilling earlier views.
+A separate explicit Save survives sign-out and re-entry; the category and history
+searches reset, and the guest sees neither the old category cards nor the
+private history. Companion checks cover a second viewer and withdrawn photos.
+This is synthetic browser evidence, not a phone result or a change to Staging.
