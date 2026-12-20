@@ -1,8 +1,9 @@
 import { collectionSignInHref } from "../../lib/authReturn";
+import { collectionBackPlan } from "../../lib/collectionBack";
 import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useRoute, useRouter } from "expo-router";
+import { useNavigation, useRoute, useRouter } from "expo-router";
 import React, { useId, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { BrowseCatalogStatus, BrowsePhotoRefresh } from "../../components/BrowseCatalogStatus";
@@ -31,6 +32,14 @@ export default function BrandProductsScreen() {
 
 function BrandProductsContent({ brandName }: { brandName: string }) {
   const router = useRouter();
+  const navigation = useNavigation();
+  const leaveBrand = () => {
+    const plan = collectionBackPlan(navigation.getState(), router.canGoBack(), "brand", brandName);
+    if (plan.action === "dismiss-to-hub") router.dismissTo("/search");
+    else if (plan.action === "dismiss") router.dismiss(plan.count);
+    else if (plan.action === "back") router.back();
+    else router.replace("/search");
+  };
   const { user } = useAuth();
   const { products, loading, error, catalogErrorCode, refresh } = useProducts();
   const stagingSignInRequired = !loading && stagingCatalogRequiresSignIn(user?.id, catalogErrorCode);
@@ -84,7 +93,7 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <Pressable ref={backButton} style={styles.back} accessibilityRole="button" accessibilityLabel="Back from brand"
-          onPress={() => router.canGoBack() ? router.back() : router.replace("/search")}><Ionicons name="chevron-back" size={21} color="#111" /><Text style={styles.backText}>Back</Text></Pressable>
+          onPress={leaveBrand}><Ionicons name="chevron-back" size={21} color="#111" /><Text style={styles.backText}>Back</Text></Pressable>
         <Text style={styles.eyebrow}>BRAND EDIT</Text>
         <Text accessibilityRole="header" style={styles.title}>{brandName || "Brand"}</Text>
         {catalogReady && (

@@ -480,3 +480,22 @@ test("one photo-library rehearsal keeps Saved, old-schema fallback, and device h
     assert.equal(env.PENCHANT_SMOKE_HISTORY_CAPTION_SEARCH, name === "creatorHistoryCaptionSearch" ? "1" : undefined);
   }
 });
+
+test("first-time viewing and private feedback group uses only isolated checkout flags", () => {
+  const plan = selectChecks(["--group", "firstViewAndPrivateFeedback", "--plan"]);
+  assert.deepEqual(plan.names, [
+    "stagingSetupBlockedLedger", "stagingBrandSetupBack", "stagingCategoryPhotoSaveLedger", "brandLink",
+  ]);
+  const host = { EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", EXPO_PUBLIC_ENABLE_LEDGER: "not-for-tests",
+    EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "not-for-tests", SUPABASE_ACCESS_TOKEN: "not-for-tests" };
+  for (const name of plan.names) {
+    const env = environmentForCheck(host, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_LEDGER, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.PENCHANT_SMOKE_STAGE_SETUP_PHOTO_LEDGER, name === "stagingSetupBlockedLedger" ? "1" : undefined);
+    assert.equal(env.PENCHANT_SMOKE_STAGE_CATEGORY_PHOTO_LEDGER, name === "stagingCategoryPhotoSaveLedger" ? "1" : undefined);
+  }
+});

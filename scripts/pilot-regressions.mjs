@@ -16,7 +16,9 @@ const suites = Object.freeze({
   collectionFreshPhotos: { PENCHANT_SMOKE_COLLECTION_FRESH_PHOTOS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingBrandSignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingCategorySignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  stagingBrandSetupBack: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING: "1", PENCHANT_SMOKE_STAGE_BRAND_SETUP_BACK: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingCategoryPhotoSaveLedger: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING: "1", PENCHANT_SMOKE_STAGE_CATEGORY_PHOTO_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  stagingSetupBlockedLedger: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING: "1", PENCHANT_SMOKE_STAGE_SETUP_PHOTO_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingCategoryReturningSignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_CATEGORY_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studio: { PENCHANT_SMOKE_LISTING_OWNERSHIP: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   skipTasteSetup: { PENCHANT_SMOKE_SKIP_TASTE_SETUP: "1" },
@@ -111,6 +113,7 @@ const suites = Object.freeze({
   studioPrivateFeedback: { PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK: "1" },
   ledgerSessionBoundary: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY: "1" },
   feedbackLedger: { PENCHANT_SMOKE_LEDGER: "1" },
+  feedbackLedgerDraftChoice: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   commerceJourney: { PENCHANT_SMOKE_COMMERCE_JOURNEY: "1" },
   sellerFirstListing: { PENCHANT_SMOKE_SELLER_FIRST_LISTING: "1" },
   uploadValidation: { PENCHANT_SMOKE_UPLOAD_VALIDATION: "1" },
@@ -218,6 +221,9 @@ const groups = Object.freeze({
     "viewingHistoryUnavailable", "viewingHistoryAccountSwitch",
   ],
 
+  firstViewAndPrivateFeedback: [
+    "stagingSetupBlockedLedger", "stagingBrandSetupBack", "stagingCategoryPhotoSaveLedger", "brandLink",
+  ],
   collectionContinuity: [
     "collectionFreshPhotos", "stagingBrandSignIn", "stagingCategorySignIn", "stagingCategoryReturningSignIn",
     "browseRecovery", "sparseBrandJourney", "viewingHistory",

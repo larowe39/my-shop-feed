@@ -1,4 +1,5 @@
 import { collectionSignInHref } from "../../lib/authReturn";
+import { collectionBackPlan } from "../../lib/collectionBack";
 import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -116,26 +117,11 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   );
 
   const leaveCategory = () => {
-    const stack = navigation.getState();
-    const current = stack?.routes[stack.index];
-    if (!current || !router.canGoBack()) {
-      router.replace("/categories");
-      return;
-    }
-    let prior = stack.index - 1;
-    while (prior >= 0) {
-      const route = stack.routes[prior];
-      const params = route.params as { category?: string; brand?: string } | undefined;
-      // The sign-in/setup continuation can leave behind a second copy of the
-      // same collection or its form. Neither is a useful Back destination.
-      const sameCategory = route.name === current.name && params?.category === categoryParam &&
-        (params?.brand ?? "") === initialBrand;
-      if (route.name !== "sign-in" && route.name !== "onboarding" && !sameCategory) break;
-      prior--;
-    }
-    if (prior < 0) router.dismissTo("/categories");
-    else if (prior === stack.index - 1) router.back();
-    else router.dismiss(stack.index - prior);
+    const plan = collectionBackPlan(navigation.getState(), router.canGoBack(), "category", categoryParam, initialBrand);
+    if (plan.action === "dismiss-to-hub") router.dismissTo("/categories");
+    else if (plan.action === "dismiss") router.dismiss(plan.count);
+    else if (plan.action === "back") router.back();
+    else router.replace("/categories");
   };
 
   const handleResetFilters = () => {

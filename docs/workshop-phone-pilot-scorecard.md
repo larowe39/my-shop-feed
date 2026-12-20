@@ -405,3 +405,14 @@ reports only that section. A simulated lost response and retry leave one
 private receipt; the saved photo survives reopening. The one-tap Back
 check catches a duplicate collection left by the sign-in/setup detour.
 No retailer, real account, or live Staging service is contacted.
+
+`node scripts/pilot-regressions.mjs --group firstViewAndPrivateFeedback --plan`
+lists the combined first-time viewer rehearsal. The fixtures model letting
+a signed-in viewer report a catalog shortage directly from setup without
+sending their choices, skipping setup, or opening retailer traffic. A
+later approved photo still requires a deliberate fifth choice. Category
+and brand Back use the previous distinct useful screen, not a duplicate
+collection or an auth form. From a category, abandoning a drafted complaint
+is explicit and never sends it. The separate lost-receipt test uses a
+disposable local database. These are offline checks, not hosted permission
+evidence or an iPhone pass.

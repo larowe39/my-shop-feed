@@ -28,6 +28,11 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [retryNeeded, setRetryNeeded] = useState(false);
+  const [reviewDiscard, setReviewDiscard] = useState(false);
+  const opener = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const keepEditing = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const editor = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const returnTarget = useRef<"opener" | "discard" | "editor" | null>(null);
   const lock = useRef(false);
   const live = useRef(false);
   const pendingRequest = useRef<{ id: string; draftKey: string } | null>(null);
@@ -36,7 +41,26 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
     return () => { live.current = false; };
   }, []);
 
+  useEffect(() => {
+    if (Platform.OS !== "web" || !returnTarget.current) return;
+    const target = returnTarget.current;
+    if ((target === "opener" && origin !== null) ||
+        (target === "discard" && !reviewDiscard) ||
+        (target === "editor" && (reviewDiscard || origin === null))) return;
+    const frame = requestAnimationFrame(() => {
+      returnTarget.current = null;
+      if (target === "editor") editor.current?.focus();
+      else {
+        const current: unknown = target === "discard" ? keepEditing.current : opener.current;
+        if (current instanceof HTMLElement && current.isConnected) current.focus({ preventScroll: true });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [origin, reviewDiscard]);
+
   const open = () => {
+    returnTarget.current = null;
+    setReviewDiscard(false);
     pendingRequest.current = null;
     setOrigin(ledgerSurface(segments));
     setKind(null);
@@ -45,16 +69,33 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
     setSent(false);
     setRetryNeeded(false);
   };
-  const close = () => {
+  const finishClose = (restoreFocus = true) => {
     if (lock.current) return;
+    returnTarget.current = restoreFocus ? "opener" : null;
     pendingRequest.current = null;
+    setReviewDiscard(false);
     setOrigin(null);
     setText("");
     setError("");
     setRetryNeeded(false);
   };
+  const resumeEditing = () => {
+    returnTarget.current = "editor";
+    setReviewDiscard(false);
+  };
+  const close = () => {
+    if (lock.current) return;
+    if (reviewDiscard) {
+      resumeEditing();
+    } else if (canSubmit && !sent && text.trim()) {
+      returnTarget.current = "discard";
+      setReviewDiscard(true);
+    } else {
+      finishClose();
+    }
+  };
   const submit = async () => {
-    if (lock.current || !origin || sent || !canSubmit) return;
+    if (lock.current || !origin || sent || !canSubmit || reviewDiscard) return;
     const draft = ledgerDraft(origin, kind, text);
     if ("error" in draft) {
       setError(draft.error ?? "");
@@ -102,7 +143,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
 
   return (
     <SafeAreaView edges={["top"]} style={styles.bar}>
-      <Pressable accessibilityRole="button" accessibilityHint="Open a private feedback form" onPress={open} style={styles.open}>
+      <Pressable ref={opener} accessibilityRole="button" accessibilityHint="Open a private feedback form" onPress={open} style={styles.open}>
         <Text style={styles.openText}>Ledger</Text>
       </Pressable>
       <Modal visible={origin !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
@@ -115,13 +156,26 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
                   <Text style={styles.openText}>Close</Text>
                 </Pressable>
               </View>
-              {sent ? (
+              {reviewDiscard ? (
+                <>
+                  <Text accessibilityRole="alert" style={styles.copy}>Discard this feedback draft?</Text>
+                  <Text style={styles.copy}>{retryNeeded
+                    ? "Clearing this draft won’t undo feedback that was already received."
+                    : "Closing clears this draft. Keep editing if you want to finish it."}</Text>
+                  <Pressable ref={keepEditing} accessibilityRole="button" style={styles.submit} onPress={resumeEditing}>
+                    <Text style={styles.submitText}>Keep editing</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" style={styles.close} onPress={() => finishClose()}>
+                    <Text style={styles.openText}>Discard draft</Text>
+                  </Pressable>
+                </>
+              ) : sent ? (
                 <Text accessibilityRole="text" accessibilityLiveRegion="polite" style={styles.copy}>Feedback sent privately. Thanks for helping improve PENCHANT.</Text>
               ) : !canSubmit ? (
                 <>
                   <Text style={styles.copy}>Ledger is private feedback for the PENCHANT operator. Sign in to tell us what you didn’t like, what blocked you, or what could work better.</Text>
                   <Pressable accessibilityRole="button" style={styles.submit}
-                    onPress={() => { close(); router.push("/sign-in"); }}>
+                    onPress={() => { finishClose(false); router.push("/sign-in"); }}>
                     <Text style={styles.submitText}>Sign in to send feedback</Text>
                   </Pressable>
                 </>
@@ -139,7 +193,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
                       </Pressable>
                     ))}
                   </View>
-                  <TextInput accessibilityLabel="Your feedback" placeholder="What happened?" multiline value={text}
+                  <TextInput ref={editor} accessibilityLabel="Your feedback" placeholder="What happened?" multiline value={text}
                     editable={!sending} onChangeText={(value) => { setText(value); setError(""); setRetryNeeded(false); }}
                     onKeyPress={Platform.OS === "web" ? (event) => {
                       if (event.nativeEvent.key !== "Escape") return;

@@ -64,6 +64,7 @@ const studioPrivateFeedback = process.env.PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK
 const sharedPostCaptionAlternative = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_CAPTION_ALTERNATE === "1";
 const sharedPostEmptyDiscovery = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
+const ledgerDraftChoice = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE === "1";
 const ledgerSessionBoundary = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
@@ -104,8 +105,12 @@ const stagingReviewedGateSmoke = process.env.PENCHANT_SMOKE_STAGE_REVIEWED_RECOV
 const stagingCurrentPicksSmoke = process.env.PENCHANT_SMOKE_STAGE_CURRENT_PICKS === "1";
 const stageCollectionSignIn = process.env.PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN === "1";
 const stageCollectionOnboarding = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING === "1";
-const stageCategoryPhotoLedger = stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_PHOTO_LEDGER === "1";
-const stageCategoryReturn = stageCollectionOnboarding || (stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_RETURN === "1");
+const stageSetupPhotoLedger = stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_SETUP_PHOTO_LEDGER === "1";
+const stageCategoryPhotoLedger = stageSetupPhotoLedger ||
+  (stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_PHOTO_LEDGER === "1");
+const stageBrandSetupBack = stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_BRAND_SETUP_BACK === "1";
+const stageCategoryReturn = (stageCollectionOnboarding && !stageBrandSetupBack) ||
+  (stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_RETURN === "1");
 const stagingFirstViewSmoke = process.env.PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER === "1";
 const stagePhotoOnlySetup = stagingFirstViewSmoke && process.env.PENCHANT_SMOKE_STAGE_PHOTO_ONLY_SETUP === "1";
 const guestOnboardingReturnSmoke = stageCollectionOnboarding || stagingFirstViewSmoke || skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
@@ -276,8 +281,12 @@ function exportWeb(dir, origin, tempRoot) {
 
 test(clearOptionalDetailsSmoke
   ? "the author can clear optional commerce details while another viewer keeps the same photo in Saved"
+  : stageSetupPhotoLedger
+  ? "an authenticated viewer can report a setup blocker privately before finishing, and later saves only by choice"
   : stageCategoryPhotoLedger
   ? "a first-time category viewer intentionally saves a photo and can opt into one private feedback receipt"
+  : stageBrandSetupBack
+  ? "one Back from a brand after first-time Staging setup returns to discovery instead of a duplicate brand"
   : stageCollectionSignIn
   ? stageCollectionOnboarding
     ? "a gated Staging category returns after required setup without carrying a guest search"
@@ -652,7 +661,10 @@ test(clearOptionalDetailsSmoke
   const categoryLedgerDb = stageCategoryPhotoLedger ? await openFeedbackLedgerFixture() : null;
   const categoryLedgerWrites = [];
   let categoryLedgerMints = 0;
-  const categoryFeedback = "I had to look twice to find the photo after setup.";
+  const categoryFeedback = stageSetupPhotoLedger ? "Setup had only four selectable photos." :
+    "I had to look twice to find the photo after setup.";
+  const categoryFeedbackSurface = stageSetupPhotoLedger ? "account_setup" : "category";
+  const categoryFeedbackKind = stageSetupPhotoLedger ? "blocked" : "disliked";
   if (categoryLedgerDb) testContext.after(() => categoryLedgerDb.close());
   const stageCategoryLedger = categoryLedgerDb ? async ({ isMint, body }) => {
     if (isMint) {
@@ -661,8 +673,8 @@ test(clearOptionalDetailsSmoke
       return { status: 200, body: rows[0].id };
     }
     assert.deepEqual(Object.keys(body).sort(), ["p_body", "p_kind", "p_request_id", "p_surface"]);
-    assert.equal(body.p_surface, "category");
-    assert.equal(body.p_kind, "disliked");
+    assert.equal(body.p_surface, categoryFeedbackSurface);
+    assert.equal(body.p_kind, categoryFeedbackKind);
     assert.equal(body.p_body, categoryFeedback);
     categoryLedgerWrites.push(body.p_request_id);
     const { rows } = await asLedgerViewer(categoryLedgerDb, commerceCreatorId,
@@ -1377,6 +1389,7 @@ test(clearOptionalDetailsSmoke
     if (stageCollectionSignIn) {
       state.denyGuestCatalog = true;
       if (stageCollectionOnboarding) state.strictOnboardingProductMinimum = true;
+      if (stageSetupPhotoLedger) state.withheldFifthSetupPhoto = "covered";
       const kind = stageCategoryReturn ? "category" : "brand";
       const collectionName = stageCategoryReturn ? "accessories" : sellerName;
       const key = stageCategoryReturn ? "returnCategory" : "returnBrand";
@@ -1408,7 +1421,41 @@ test(clearOptionalDetailsSmoke
         await visibleText("What are you into?").waitFor();
         for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
         await page.getByRole("button", { name: "Continue to product picks", exact: true }).press("Enter");
-        for (let i = 0; i < 5; i++) await page.getByRole("button", { name: /^Select Fixture / }).first().press("Enter");
+        const candidates = page.getByRole("button", { name: /^Select Fixture / });
+        if (stageSetupPhotoLedger) {
+          const button = (name) => page.getByRole("button", { name, exact: true });
+          const noFifth = page.getByRole("alert").filter({ hasText: "Setup needs 5 eligible photos." });
+          const picked = page.getByRole("button", { name: /^Deselect Fixture / });
+          const summary = button("Continue to summary");
+          await noFifth.waitFor();
+          for (let i = 0; i < 4; i++) await candidates.first().press("Enter");
+          assert.equal(await summary.isDisabled(), true);
+          assert.equal(state.onboardingCompletions, 0);
+          const locationBefore = page.url();
+          await button("Ledger").press("Enter");
+          await visibleText("Feedback about: Account setup").waitFor();
+          await button("I got stuck").press("Enter");
+          await page.getByRole("textbox", { name: "Your feedback", exact: true }).fill(categoryFeedback);
+          await button("Send privately").press("Enter");
+          await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
+          await button("Retry sending privately").press("Enter");
+          await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+          await button("Close").press("Enter");
+          assert.equal(page.url(), locationBefore);
+          await noFifth.waitFor();
+          assert.equal(await picked.count(), 4);
+          assert.equal(state.onboardingCompletions, 0);
+          assert.equal(state.saveWrites, 0);
+          state.withheldFifthSetupPhoto = null;
+          await button("Check for photos").press("Enter");
+          await noFifth.waitFor({ state: "hidden" });
+          await candidates.first().waitFor();
+          assert.equal(await picked.count(), 4);
+          assert.equal(await summary.isDisabled(), true, "feedback and refresh still do not make a fifth choice");
+          await candidates.first().press("Enter");
+        } else {
+          for (let i = 0; i < 5; i++) await candidates.first().press("Enter");
+        }
         await page.getByRole("button", { name: "Continue to summary", exact: true }).press("Enter");
         await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).press("Enter");
       }
@@ -1420,6 +1467,13 @@ test(clearOptionalDetailsSmoke
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites, 0);
       assert.equal(state.shopClicks, 0);
+      if (stageBrandSetupBack) {
+        await page.getByRole("button", { name: "Back from brand", exact: true }).press("Enter");
+        await page.getByRole("tab", { name: /Profile$/ }).waitFor();
+        assert.notEqual(page.url(), start);
+        assert.equal(state.onboardingCompletions, 1);
+        assert.equal(state.saveWrites, 0);
+      }
       if (stageCategoryPhotoLedger) {
         const button = (name) => page.getByRole("button", { name, exact: true });
         const card = button(`Open ${fixtureTitle}`);
@@ -1435,33 +1489,38 @@ test(clearOptionalDetailsSmoke
         await button("Back from listing").press("Enter");
         await page.waitForURL(start);
         await card.and(page.locator(":focus")).waitFor();
-        assert.equal(categoryLedgerMints, 0, "setup and Save don't open or submit feedback");
-        const draft = page.getByRole("textbox", { name: "Your feedback", exact: true });
-        await button("Ledger").press("Enter");
-        await visibleText("Feedback about: Category").waitFor();
-        await button("I didn’t like something").press("Enter");
-        await draft.fill(categoryFeedback);
-        await button("Close").press("Enter");
-        await card.waitFor();
-        assert.equal(categoryLedgerMints, 0, "closing a draft never submits it");
-        await button("Ledger").press("Enter");
-        await draft.waitFor();
-        assert.equal(await draft.inputValue(), "", "discarded text is not preserved for another visit");
-        await button("I didn’t like something").press("Enter");
-        await draft.fill(categoryFeedback);
-        await button("Send privately").press("Enter");
-        await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
-        await button("Retry sending privately").press("Enter");
-        await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
-        await button("Close").press("Enter");
-        assert.equal(page.url(), start);
+        if (!stageSetupPhotoLedger) {
+          assert.equal(categoryLedgerMints, 0, "setup and Save don't open or submit feedback");
+          const draft = page.getByRole("textbox", { name: "Your feedback", exact: true });
+          await button("Ledger").press("Enter");
+          await visibleText("Feedback about: Category").waitFor();
+          await button("I didn’t like something").press("Enter");
+          await draft.fill(categoryFeedback);
+          await button("Close").press("Enter");
+          await page.getByRole("alert").filter({ hasText: "Discard this feedback draft?" }).waitFor();
+          await button("Discard draft").press("Enter");
+          await card.waitFor();
+          assert.equal(categoryLedgerMints, 0, "closing a draft never submits it");
+          await button("Ledger").press("Enter");
+          await draft.waitFor();
+          assert.equal(await draft.inputValue(), "", "discarded text is not preserved for another visit");
+          await button("I didn’t like something").press("Enter");
+          await draft.fill(categoryFeedback);
+          await button("Send privately").press("Enter");
+          await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
+          await button("Retry sending privately").press("Enter");
+          await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+          await button("Close").press("Enter");
+          assert.equal(page.url(), start);
+        }
         assert.equal(categoryLedgerMints, 1);
         assert.equal(categoryLedgerWrites.length, 2);
         assert.equal(categoryLedgerWrites[0], categoryLedgerWrites[1]);
         const rows = (await readOperatorLedger(categoryLedgerDb)).map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
         const summary = summarizeLedger(rows, { expected: 1 });
-        assert.deepEqual(summary.groups, [{ surface: "category", kind: "disliked", count: 1 }]);
-        assert.doesNotMatch(JSON.stringify(summary), /look twice|guest-private-search|\/category\//);
+        assert.deepEqual(summary.groups, [{ surface: categoryFeedbackSurface, kind: categoryFeedbackKind, count: 1 }]);
+        assert.ok(!JSON.stringify(summary).includes(categoryFeedback));
+        assert.doesNotMatch(JSON.stringify(summary), /guest-private-search|\/category\/|returnCategory/);
         await assert.rejects(asLedgerViewer(categoryLedgerDb, commerceCreatorId, "select * from public.feedback_ledger"), { code: "42501" });
         await assert.rejects(asLedgerViewer(categoryLedgerDb, null, "select * from public.feedback_ledger"), { code: "42501" });
         await button("Back from category").press("Enter");
@@ -2055,6 +2114,53 @@ test(clearOptionalDetailsSmoke
       await heading.waitFor();
       await visibleText("Feedback about: Search").waitFor();
       const send = page.getByRole("button", { name: "Send privately", exact: true });
+      if (ledgerDraftChoice) {
+        const choice = page.getByRole("button", { name: "Keep editing", exact: true });
+        const discard = page.getByRole("button", { name: "Discard draft", exact: true });
+        const message = page.getByRole("alert").filter({ hasText: "Discard this feedback draft?" });
+        const fixture = "I have an unfinished draft.";
+        await page.getByRole("button", { name: "I got stuck", exact: true }).press("Enter");
+        await feedback.fill(fixture);
+        await feedback.press("Escape");
+        await message.waitFor();
+        await choice.and(page.locator(":focus")).waitFor();
+        assert.equal(await feedback.count(), 0);
+        await choice.press("Enter");
+        await feedback.and(page.locator(":focus")).waitFor();
+        assert.equal(await feedback.inputValue(), fixture);
+        assert.equal(await page.getByRole("button", { name: "I got stuck", exact: true }).getAttribute("aria-pressed"), "true");
+        assert.deepEqual(minted, []);
+        assert.deepEqual(requests, []);
+        await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+        await message.waitFor();
+        await discard.press("Enter");
+        await heading.waitFor({ state: "hidden" });
+        await ledger.and(page.locator(":focus")).waitFor();
+        await ledger.press("Enter");
+        await feedback.waitFor();
+        assert.equal(await feedback.inputValue(), "");
+        assert.deepEqual(minted, []);
+        assert.deepEqual(requests, []);
+        await page.getByRole("button", { name: "I got stuck", exact: true }).press("Enter");
+        await feedback.fill(fixture);
+        await send.press("Enter");
+        await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
+        assert.equal((await readOperatorLedger(db)).length, 1);
+        await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+        await visibleText("Clearing this draft won’t undo feedback that was already received.").waitFor();
+        await choice.press("Enter");
+        await feedback.and(page.locator(":focus")).waitFor();
+        assert.equal(await feedback.inputValue(), fixture);
+        await page.getByRole("button", { name: "Retry sending privately", exact: true }).press("Enter");
+        await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+        assert.equal(minted.length, 1);
+        assert.equal(requests.length, 2);
+        assert.equal(requests[0].p_request_id, requests[1].p_request_id);
+        assert.equal((await readOperatorLedger(db)).length, 1);
+        assert.equal(state.saveWrites + state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       await send.click();
       await page.getByRole("alert").filter({ hasText: "Choose what kind" }).waitFor();
       assert.deepEqual(requests, []);
@@ -2153,6 +2259,8 @@ test(clearOptionalDetailsSmoke
       await heading.waitFor();
       await feedback.fill("Unsent draft for the keyboard dismissal check.");
       await feedback.press("Escape");
+      await page.getByRole("alert").filter({ hasText: "Discard this feedback draft?" }).waitFor();
+      await page.getByRole("button", { name: "Discard draft", exact: true }).press("Enter");
       await heading.waitFor({ state: "hidden" });
       await ledger.and(page.locator(":focus")).waitFor();
       await ledger.press("Enter");
