@@ -236,3 +236,24 @@ test("private brief distinguishes locating the same caption in Saved versus devi
   assert.doesNotMatch(checks, /\/ Find and browse|\/ Posting and editing/);
   assert.doesNotMatch(result.stdout, /xyzprivate|f0f0f0f0/);
 });
+
+test("a private Creator brief separates caption, poster identity, and deliberate follows", () => {
+  const rows = [
+    { ...entry(95, "blocked", 2, "creator"), body: "I can't search a caption on the creator profile REDACTED-FIXTURE" },
+    { ...entry(96, "disliked", 2, "creator"), body: "The brand shown as creator hid who posted REDACTED-FIXTURE" },
+    { ...entry(97, "suggestion", 2, "creator"), body: "I want to follow the same creator REDACTED-FIXTURE" },
+  ];
+  assert.ok(!ledgerTopicMentions(rows[0].body).includes("following"));
+  const report = summarizeLedger(rows, { expected: 3 });
+  assert.equal(report.topicMentions.find(({ topic }) => topic === "following")?.count, 1);
+  assert.equal(report.topicMentions.find(({ topic }) => topic === "creator-credit")?.count, 1);
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url).pathname;
+  const run = spawnSync(process.execPath, [script, "--format", "markdown", "--expected", "3"],
+    { input: JSON.stringify(rows), encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  const checks = run.stdout.split("## Suggested first checks")[1];
+  assert.match(checks, /Creator \/ Finding photos by caption: In the same creator profile/);
+  assert.match(checks, /Creator \/ Identifying the poster: Compare the creator profile name/);
+  assert.doesNotMatch(checks, /\/ Following:|\/ Find and browse:|\/ Finding a creator:/);
+  assert.doesNotMatch(run.stdout, /REDACTED-FIXTURE|f0f0f0f0/);
+});

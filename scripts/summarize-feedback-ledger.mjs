@@ -171,6 +171,7 @@ const KIND_LABELS = Object.freeze({ blocked: "Blocker", disliked: "Dislike", sug
 const TOPIC_LABELS = Object.freeze({
   "sign-in": "Sign-in", "post-and-edit": "Posting and editing", "find-and-browse": "Find and browse",
   "saved-posts": "Saved photos", "caption-find": "Finding photos by caption", "device-history": "Device viewing history",
+  "creator-browsing": "Finding a creator", "creator-credit": "Identifying the poster",
   following: "Following", "links-and-sharing": "Links and sharing",
   "feedback-and-safety": "Feedback and safety", "availability-and-speed": "Availability and speed",
   "accessibility-and-layout": "Accessibility and layout",
@@ -183,6 +184,8 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
   "saved-posts": "Save one photo, reopen the app, and check that it is still in Saved.",
   "caption-find": "Find a known photo by a word only in its approved caption, then check that a covered caption cannot match.",
   "device-history": "With a disposable account, verify that viewing history starts off and clearing it does not remove Saves.",
+  "creator-browsing": "Open a creator from a photo and check that the profile shows that person’s posts.",
+  "creator-credit": "Open a branded photo and check that its poster’s profile and product brand stay separate.",
   following: "Follow one creator and confirm their next approved photo appears on Following.",
   "links-and-sharing": "Check that the photo and its optional external link open the destinations the app describes.",
   "feedback-and-safety": "With a disposable account, confirm feedback stays private and only the operator can review it.",
@@ -196,6 +199,10 @@ const SECTION_NEXT_CHECKS = Object.freeze({
   "saved_history:device-history": "Turn off or clear local Recently Viewed and check that deliberate bookmarks remain in Saved.",
   "category:caption-find": "Search inside the same Category by an approved caption word and confirm refreshing keeps the filter.",
   "brand:caption-find": "Search inside the same Brand by an approved caption word and make sure unrelated brands don’t appear.",
+  "creator:caption-find": "In the same creator profile, search by a whole approved caption word, then refresh and check both the filter and keyboard focus.",
+  "creator:creator-browsing": "Open the creator from a photo, filter their posts, and check that Back preserves the filter.",
+  "creator:creator-credit": "Compare the creator profile name and one branded photo: the product’s brand should never stand in for the poster.",
+
 });
 
 function markdownLedgerBrief(report) {
@@ -223,7 +230,7 @@ function markdownLedgerBrief(report) {
     const next = scopedCheck ?? TOPIC_NEXT_CHECKS[topic];
     // Keep broad counts intact; avoid suggesting the same investigation
     // twice if this section already has a more direct caption check.
-    if (targeted.has(surface) && ["find-and-browse", "post-and-edit"].includes(topic)) continue;
+    if (targeted.has(surface) && ["find-and-browse", "post-and-edit", "creator-browsing"].includes(topic)) continue;
     if (checkedTopics.has(checkKey) || !next) continue;
     checkedTopics.add(checkKey);
     nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${next}`);

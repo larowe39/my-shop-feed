@@ -129,3 +129,9 @@ redirect `< private-export.csv`. Quoted punctuation, line breaks and PostgreSQL
 time-zone offsets are preserved, and malformed rows or extra columns stop the
 whole report. CSV input never prints comments, even with an explicit text flag.
 This writes no feedback, logs into nothing and changes no permissions.
+
+A Creator receipt about finding a caption, identifying the poster, or
+choosing to follow can suggest different checks. A mention of a creator
+profile alone is not evidence of a Following problem. The default brief
+returns fixed topic counts and a suggested check, not raw feedback or
+evidence that a particular bug caused the complaint.
