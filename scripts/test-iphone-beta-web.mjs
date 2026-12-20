@@ -109,6 +109,7 @@ const stagingGuestListingSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_LISTIN
 const mockStagingHost = stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
+const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
 const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
@@ -238,6 +239,8 @@ test(discoveryRankingSmoke
   ? "Search exposes a failed seller follow and allows retry without leaving the results"
   : signOutRetrySmoke
   ? "a rejected sign-out shows explicit retry feedback while the account stays signed in"
+  : authShortViewportSmoke
+  ? "short sign-in view can scroll from its heading to both form actions"
   : signInRequiredSmoke
   ? "keyboard sign-in advances, validates and holds its mode during submission"
   : passwordSmoke
@@ -1338,6 +1341,31 @@ test(discoveryRankingSmoke
       await title.waitFor();
       assert.equal(await title.inputValue(), "", "signing in again begins a fresh draft");
       assert.equal(await blocksUnload(), false);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (authShortViewportSmoke) {
+      await page.setViewportSize({ width: 320, height: 265 });
+      await page.goto(origin + "/sign-in?listing=" + productId);
+      const heading = page.getByText("Sign in", { exact: true }).first();
+      const button = page.getByRole("button", { name: "Sign in", exact: true });
+      const switchMode = page.getByText("Need an account? Sign up", { exact: true });
+      const reachable = async (control, name) => {
+        await control.scrollIntoViewIfNeeded({ timeout: 5000 });
+        const rect = await control.boundingBox();
+        assert.ok(rect && rect.y >= -1 && rect.y + rect.height <= 266,
+          `${name} must be fully reachable in a short portrait viewport, got ${JSON.stringify(rect)}`);
+      };
+      await reachable(heading, "heading");
+      await reachable(switchMode, "mode switch");
+      await button.click();
+      const alert = page.getByRole("alert").filter({ hasText: "Enter your email and password." });
+      await reachable(alert, "validation message");
+      await reachable(page.getByPlaceholder("Password", { exact: true }), "password");
+      await reachable(button, "submit");
+      await reachable(switchMode, "mode switch after validation");
+      assert.equal(state.signIns, 0);
       assert.deepEqual(failures, []);
       return;
     }

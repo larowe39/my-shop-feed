@@ -244,9 +244,12 @@ test("Search continuation fixtures isolate staging sign-in, required setup and o
 
 test("buyer pilot readiness checks sign-in, discovery, listing return and Saved together", () => {
   assert.deepEqual(selectChecks(["--group", "buyerPilotReadiness", "--plan"]).names, [
-    "buyerKeyboardSignIn", "buyerPasswordVisibility", "listingSignInOnboarding",
+    "buyerShortSignIn", "buyerKeyboardSignIn", "buyerPasswordVisibility", "listingSignInOnboarding",
     "feedRecovery", "searchMetadata", "searchBrowseReturn", "savedActions", "core",
   ]);
+  const short = environmentForCheck({ PENCHANT_SMOKE_PASSWORD_VISIBILITY: "1" }, "buyerShortSignIn");
+  assert.equal(short.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT, "1");
+  assert.equal(short.PENCHANT_SMOKE_PASSWORD_VISIBILITY, undefined);
   const auth = environmentForCheck({ PENCHANT_SMOKE_PASSWORD_VISIBILITY: "1" }, "buyerKeyboardSignIn");
   assert.equal(auth.PENCHANT_SMOKE_SIGN_IN_REQUIRED, "1");
   assert.equal(auth.PENCHANT_SMOKE_PASSWORD_VISIBILITY, undefined);
