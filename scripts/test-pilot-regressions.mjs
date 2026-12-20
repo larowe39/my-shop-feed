@@ -909,3 +909,18 @@ test("operator rehearsal joins signed-in private feedback, session isolation and
     assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
   }
 });
+
+test("the device rehearsal combines the tab seam and photo recovery with full core", () => {
+  const selection = selectChecks(["--group", "deviceRehearsalGate", "--plan"]);
+  assert.deepEqual(selection.names, ["phoneTabSymbols", "studioPublishEditViewerReceipts", "core"]);
+  for (const suite of selection.names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", PENCHANT_STAGING_PUBLIC_KEY: "not-for-tests",
+      EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1",
+    }, suite);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.PENCHANT_STAGING_PUBLIC_KEY, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+  }
+});

@@ -78,3 +78,26 @@ opened directly (even if unavailable) can return to the feed. This does not subs
 - Open the fixture’s store from both the feed and detail screen. Verify the destination, including any query parameters. A bare domain starts with HTTPS; a missing or non-web URL does not offer an active store link.
 - Report another seller’s fixture product. Cancel a draft and reopen to check it clears. Submit with a reason and verify the confirmation.
 - Repeat against the exact build you plan to hand to testers. Record iOS version, build/commit, and failures. An export alone is not an installed or distributed beta.
+
+On the tab-icon candidate, check Feed, Categories, Search, Upload, and
+Profile on the iPhone. Each should have a recognizable symbol and its
+original text label, with no triangle placeholders. The selected tab
+should remain clear as you move between sections.
+
+`node scripts/pilot-regressions.mjs --suite phoneTabSymbols` checks the labels,
+symbols, selected state, keyboard access and tap areas in a narrow local
+browser. This does not verify native font rendering on a physical iPhone.
+
+### Separate next-device rehearsal candidate
+
+This candidate does not replace a previously pinned physical retest. If it
+is selected for a later run, compare the full assigned Git revision using
+the optional launcher guard and check the phone's Staging badge before
+recording observations. First check the five labeled tab destinations,
+then complete one approved synthetic upload and verify the confirmed post.
+If the upload fails, keep the draft and use the read-only Stage triage;
+do not change preview, replacement, or deletion flags.
+
+For isolated local evidence, run the `deviceRehearsalGate` browser group
+and `node --test scripts/test-ios-staging-pilot.mjs`. Neither command
+verifies Expo sign-in, phone connectivity, or an actual upload.

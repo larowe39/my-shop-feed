@@ -7,6 +7,7 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 
 const suites = Object.freeze({
   core: {},
+  phoneTabSymbols: { PENCHANT_SMOKE_PHONE_TAB_SYMBOLS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerKeyboard: { PENCHANT_SMOKE_TAGGED_COMPOSER: "keyboard", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerAccentedProduct: { PENCHANT_SMOKE_TAGGED_COMPOSER: "accented-product", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerAccentedBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "accented-brand", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -293,6 +294,7 @@ const suites = Object.freeze({
 
 const groups = Object.freeze({
   quick: ["core"],
+  deviceRehearsalGate: ["phoneTabSymbols", "studioPublishEditViewerReceipts", "core"],
   photoOperatorRecoveryGate: [
     "creatorPrivateReadFeedback", "ledgerSessionBoundary", "mockTaggedReplacementHeldReceipt",
     "studioPublishEditViewerReceipts", "buyerFeedSafeRecovery",
