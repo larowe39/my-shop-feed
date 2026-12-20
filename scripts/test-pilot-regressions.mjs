@@ -166,6 +166,35 @@ test("stops the requested group on the first failure", () => {
   assert.equal(calls[0].options.env.PENCHANT_SMOKE_MODERATED_PHOTO, "1");
 });
 
+test("keep-going records later isolated results but still exits nonzero", () => {
+  const dir = mkdtempSync(join(tmpdir(), "penchant-keep-going-"));
+  const evidence = join(dir, "pilot.ndjson");
+  const messages = [];
+  const reporter = { log(message) { messages.push(message); }, error(message) { messages.push(message); } };
+  try {
+    const statuses = [7, 0, 3];
+    const status = runPilotChecks(["--suite", "core", "--suite", "photoCaptionPilot", "--suite", "feedbackLedger",
+      "--keep-going", "--evidence", evidence], () => ({ status: statuses.shift() }), reporter);
+    assert.equal(status, 7);
+    assert.deepEqual(statuses, []);
+    const results = readFileSync(evidence, "utf8").trim().split("\n").map(JSON.parse).filter((row) => row.event === "finished");
+    assert.deepEqual(results.map(({ suite, status }) => [suite, status]),
+      [["core", "failed"], ["photoCaptionPilot", "passed"], ["feedbackLedger", "failed"]]);
+    assert.equal(messages.at(-1), "Isolated browser checks: 1 passed, 2 failed.");
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
+  }
+});
+
+test("keep-going never starts later fixtures after a signal or launch failure", () => {
+  for (const result of [{ status: null, signal: "SIGTERM" }, { error: Error("launch unavailable"), status: null }]) {
+    let started = 0;
+    assert.equal(runPilotChecks(["--suite", "core", "--suite", "photoCaptionPilot", "--keep-going"],
+      () => { started++; return result; }, { log() {}, error() {} }), 1);
+    assert.equal(started, 1);
+  }
+});
+
 test("a dry plan performs no processes or environment actions", () => {
   const messages = [];
   const reporter = { log(message) { messages.push(message); }, error() { assert.fail("unexpected plan error"); } };
@@ -707,7 +736,7 @@ test("a revision-bound receipt refuses mismatched or changing source without rec
     assert.equal(runPilotChecks(args, () => assert.fail("must not run"), reporter, () => null), 2);
     assert.equal(existsSync(evidence), false);
     let observed = 0, launched = 0;
-    assert.equal(runPilotChecks(args, () => { launched++; return { status: 0 }; }, reporter,
+    assert.equal(runPilotChecks([...args, "--keep-going"], () => { launched++; return { status: 0 }; }, reporter,
       () => ++observed === 1 ? sha : "b".repeat(40)), 1);
     assert.equal(launched, 1);
     const lines = readFileSync(evidence, "utf8").trim().split("\n").map(JSON.parse);

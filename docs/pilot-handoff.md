@@ -73,6 +73,13 @@ they have not been confirmed on an iPhone.
 For the isolated browser equivalent, run
 `node scripts/pilot-regressions.mjs --suite core`.
 
+For a broader local triage pass, use
+`node scripts/pilot-regressions.mjs --group sellerStudio --keep-going`.
+Independent fixtures still run after an assertion fails, and the command
+exits nonzero if anything fails. A signal, test-process launch failure, or Git
+revision change stops the run. Without the option, the normal first-failure
+behavior is unchanged.
+
 ## Optional Following and Feed recovery check
 
 [Following and recovery candidate `7dc6f9a`](https://github.com/larowe39/my-shop-feed/commit/7dc6f9a6d9b15e76246b91143842b71b6e6fd929)
