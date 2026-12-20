@@ -25,7 +25,7 @@ import { recentlyViewed } from "../lib/recentlyViewed";
 import { createForegroundDuration } from "../lib/foregroundDuration";
 import { subscribeAppForeground } from "../hooks/foregroundVisibility";
 import { resolveListingDepartment } from "../constants/categories";
-import { relatedListings, relatedPhotoPreview } from "../lib/relatedListings";
+import { relatedListings, relatedPhotoPreview, relatedPhotoStory } from "../lib/relatedListings";
 import { resolveStoreLink } from "../lib/storeLink";
 import { useListingStoreLaunch } from "../hooks/use-listing-store-launch";
 import { ownsListing } from "../lib/listingDraft";
@@ -117,6 +117,11 @@ export default function ProductDetailsScreen() {
   const sellerFocusId = `${detailFocusPrefix}-seller`;
   const suggestions = useMemo(() => product && (blocksStatus === "ready" || blocksStatus === "signed_out")
     ? relatedListings(product, products) : [], [product, products, blocksStatus]);
+  const browseMoreFocusId = `${detailFocusPrefix}-browse-more`;
+  const canBrowseMore = useMemo(() => !!product && suggestions.length === 0 && !productsLoading && !catalogError &&
+    (blocksStatus === "ready" || blocksStatus === "signed_out") &&
+    products.some((other) => other.id !== product.id && relatedPhotoPreview(other)),
+  [product, suggestions.length, productsLoading, catalogError, blocksStatus, products]);
 
   const viewerId = user?.id;
   const backFocusId = `${detailFocusPrefix}-back`;
@@ -413,6 +418,15 @@ export default function ProductDetailsScreen() {
               })}
             </View>
           )}
+          {canBrowseMore && (
+            <Pressable nativeID={browseMoreFocusId} accessibilityRole="button" style={styles.browseMore}
+              onPress={(event) => {
+                rememberDetailFocus(event.target, browseMoreFocusId);
+                router.push({ pathname: "/category/[category]", params: { category: "all" } });
+              }}>
+              <Text style={styles.browseMoreText}>Browse more photos</Text>
+            </Pressable>
+          )}
           {storeLink && destinationHost && (
             <View style={styles.storeActions}>
               <Text accessibilityRole="header" style={styles.storeHeading}>Optional product source</Text>
@@ -462,18 +476,23 @@ function RelatedListingLink({ item, targetId, onOpen }: {
   onOpen: NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>;
 }) {
   const priceId = React.useId();
+  const storyId = React.useId();
   const price = displayListingPrice(item.price);
   const thumbnail = relatedPhotoPreview(item);
+  const story = relatedPhotoStory(item, PHOTO_POST_CAPTION_ENABLED);
   const label = `Open related listing: ${item.title}`;
-  const describedPrice = Platform.OS === "web" && price ? { "aria-describedby": priceId } : {};
+  const descriptionIds = [story && storyId, price && priceId].filter(Boolean).join(" ");
+  const describedInfo = Platform.OS === "web" && descriptionIds ? { "aria-describedby": descriptionIds } : {};
+  const nativeLabel = [label, story && `Caption: ${story}`, price && `price ${price}`].filter(Boolean).join(", ");
   return (
     <Pressable nativeID={targetId} accessibilityRole="button"
-      accessibilityLabel={Platform.OS !== "web" && price ? `${label}, price ${price}` : label}
-      {...describedPrice} style={styles.relatedRow} onPress={onOpen}>
+      accessibilityLabel={Platform.OS === "web" ? label : nativeLabel}
+      {...describedInfo} style={styles.relatedRow} onPress={onOpen}>
       {thumbnail && <RelatedPhotoPreview key={thumbnail} uri={thumbnail} />}
       <View style={styles.relatedCopy}>
         <Text style={styles.relatedTitle}>{item.title}</Text>
         {!!item.brand && <Text style={styles.relatedBrand}>{item.brand}</Text>}
+        {story && <Text nativeID={storyId} style={styles.relatedStory} numberOfLines={2}>{story}</Text>}
         {price && <Text nativeID={priceId} style={styles.relatedPrice}>{price}</Text>}
       </View>
       <Text accessible={false} style={styles.relatedArrow}>›</Text>
@@ -608,6 +627,8 @@ const styles = StyleSheet.create({
   reportBtn: { marginTop: 12, minHeight: 44, justifyContent: "center", alignSelf: "flex-start", paddingVertical: 6 },
   reportBtnText: { color: "#b00020", fontWeight: "700" },
   storeHeading: { color: "#454545", fontSize: 14, fontWeight: "700", marginBottom: 2 },
+  browseMore: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 16 },
+  browseMoreText: { color: "#07599b", fontSize: 14, fontWeight: "700" },
   related: { marginTop: 26 },
   relatedHeading: { fontSize: 18, fontWeight: "800", color: "#111", marginBottom: 8 },
   relatedRow: {
@@ -618,6 +639,7 @@ const styles = StyleSheet.create({
   relatedCopy: { flex: 1 },
   relatedTitle: { color: "#111", fontWeight: "700", fontSize: 15 },
   relatedBrand: { color: "#555", marginTop: 2, fontSize: 13 },
+  relatedStory: { color: "#454545", fontSize: 13, marginTop: 3 },
   relatedPrice: { color: "#111", marginTop: 4, fontSize: 14, fontWeight: "600" },
   relatedArrow: { color: "#555", fontSize: 24 },
   moderationNotice: { marginTop: 12, color: "#7a3d00", fontSize: 13 },

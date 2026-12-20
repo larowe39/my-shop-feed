@@ -10,6 +10,7 @@ const suites = Object.freeze({
   clearOptionalPhotoDetails: { PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   workshopCategoryHandoff: { PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   populatedCollectionRefresh: { PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH: "1", PENCHANT_SMOKE_POPULATED_COLLECTION_REFRESH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  sparseRelatedEscape: { PENCHANT_SMOKE_SPARSE_RELATED_ESCAPE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   collectionCaptionSearch: { PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   collectionFreshPhotos: { PENCHANT_SMOKE_COLLECTION_FRESH_PHOTOS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingBrandSignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -54,6 +55,7 @@ const suites = Object.freeze({
   storeDestination: { PENCHANT_SMOKE_STORE_RETRY: "1" },
   listingRecovery: { PENCHANT_SMOKE_LISTING_RECOVERY: "1" },
   shortListing: { PENCHANT_SMOKE_LISTING_MOBILE: "1" },
+  relatedCaptionPreview: { PENCHANT_SMOKE_LISTING_MOBILE: "1", PENCHANT_SMOKE_RELATED_CAPTION_PREVIEW: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   listingPrice: { PENCHANT_SMOKE_LISTING_PRICE: "1" },
   sellerFollowSession: { PENCHANT_SMOKE_SELLER_FOLLOW_SESSION: "1" },
   sellerFollowRetryFocus: { PENCHANT_SMOKE_SELLER_FOLLOW_RETRY_FOCUS: "1" },
@@ -79,6 +81,7 @@ const suites = Object.freeze({
   creatorPublishAndRefresh: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1" },
   coldStartPilot: { PENCHANT_SMOKE_COLD_START_PILOT: "1" },
   captionEditDiscoveryContinuity: { PENCHANT_SMOKE_CAPTION_EDIT_CONTINUITY: "1" },
+  captionEditCollectionContinuity: { PENCHANT_SMOKE_CAPTION_EDIT_CONTINUITY: "1", PENCHANT_SMOKE_CAPTION_EDIT_COLLECTION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   approvedPhotoCaptionSearch: { PENCHANT_SMOKE_SEARCH_PHOTO_CAPTION: "1" },
   photoCaptionFallback: { PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK: "1" },
   feedPhotoCaption: { PENCHANT_SMOKE_FEED_PHOTO_CAPTION: "1" },
@@ -201,6 +204,11 @@ const groups = Object.freeze({
   collectionContinuity: [
     "collectionFreshPhotos", "stagingBrandSignIn", "stagingCategorySignIn", "stagingCategoryReturningSignIn",
     "browseRecovery", "sparseBrandJourney", "viewingHistory",
+  ],
+  workshopPhotoDiscovery: [
+    "workshopCategoryHandoff", "populatedCollectionRefresh", "collectionCaptionSearch",
+    "relatedCaptionPreview", "sparseRelatedEscape", "captionEditCollectionContinuity",
+    "stagingCategoryReturningSignIn",
   ],
   photoFirstAuthorAndBrowse: [
     "clearOptionalPhotoDetails", "browsePriceOrder", "sparseBrandJourney", "browseRecovery", "sellerEdit",

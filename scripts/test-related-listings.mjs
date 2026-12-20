@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { relatedListings, relatedPhotoPreview } from "../lib/relatedListings.ts";
+import { relatedListings, relatedPhotoPreview, relatedPhotoStory } from "../lib/relatedListings.ts";
 
 const product = (id, title, category, brand = "", extra = {}) => ({ id, title, category, brand, ...extra });
 
@@ -72,4 +72,17 @@ test("related rows preview public photos but do not fetch withheld media or inve
     "https://name@photos.example.invalid/workbench.png",
     "https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/synthetic/synthetic.png",
   ]) assert.equal(relatedPhotoPreview({ ...publicPhoto, image_url }), null);
+});
+
+test("short related stories are opt-in and cannot reveal pending or unavailable photo captions", () => {
+  const post = { image_url: "https://photos.example.invalid/wood.jpg", caption: " A note\nabout the shelf. ", moderation: { status: "approved" } };
+  assert.equal(relatedPhotoStory(post, true), "A note about the shelf.");
+  assert.equal(relatedPhotoStory(post, false), null);
+  assert.equal(relatedPhotoStory({ ...post, image_url: null }, true), null);
+  assert.equal(relatedPhotoStory({ ...post, moderation: { status: "pending" } }, true), null);
+  assert.equal(relatedPhotoStory({ ...post, moderation: { status: "approved", is_blurred: true } }, true), null);
+  assert.equal(relatedPhotoStory({ ...post, moderation: { status: "approved", is_hidden: true } }, true), null);
+  assert.equal(relatedPhotoStory({ ...post, image_url: "https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/example/photo.jpg" }, true), null);
+  const shortened = relatedPhotoStory({ ...post, caption: "🪵 ".repeat(200) }, true);
+  assert.ok(shortened.endsWith("…") && Array.from(shortened).length <= 104);
 });

@@ -345,6 +345,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         if (state.relatedPriceCoverage) {
           products[1].price = "$18.25";
           if (state.relatedThumbnailUri) products[1].image_url = state.relatedThumbnailUri;
+          if (state.relatedPublicStory) {
+            products[1].caption = state.relatedPublicStory;
+            products[1].product_moderation = { status: "approved", is_blurred: false, is_hidden: false };
+          }
           const repostUrl = new URL(products[1].url);
           repostUrl.searchParams.set("utm_source", "synthetic-repost");
           products.push({ ...products[1], id: "00000000-0000-4000-8000-000000000097", url: repostUrl.href });
@@ -354,6 +358,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             title: "Fixture Related Without Price",
             price: null,
             image_url: state.relatedBrokenThumbnailUri ?? null,
+            caption: null,
           });
           if (state.relatedProtectedThumbnailUri) products.push({
             ...products[1],
@@ -361,6 +366,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             title: "Fixture Related With Private Photo",
             price: null,
             image_url: state.relatedProtectedThumbnailUri,
+            caption: state.relatedProtectedStory ?? null,
           });
         }
         if (state.sellerPriceFixture) {

@@ -264,10 +264,14 @@ On a photo detail, a related row can show a small public photo preview.
 Images with pending or failed review, covered or private images,
 and invalid URLs aren’t requested by that row. An unavailable thumbnail
 leaves the text link, any real price, and keyboard Back focus intact.
+Where captions are enabled, an approved related photo can show a short
+public story. Protected or unreviewed captions stay out of the related row.
 
 On detail, related community posts appear before the optional product
 source. A post with no usable external link shows no source section. A
 retailer handoff still happens only if the viewer explicitly opens the link.
+When there is no related result but another public photo is available,
+**Browse more photos** opens the full gallery without opening the retailer.
 
 Where approved public captions are enabled, Category and Brand search
 can find a photo by its caption and show the matching public excerpt.
@@ -284,6 +288,9 @@ different viewer find a post inside Home using a word from the caption.
 A useful run shows whether they intentionally save it and later find it.
 The `workshopCategoryHandoff` browser fixture rehearses that sequence
 with generated images. It is not proof of adoption or a phone run.
+Use `node scripts/pilot-regressions.mjs --group workshopPhotoDiscovery`
+for the local author-to-viewer, collection refresh, and detail checks, or
+add `--plan` to see their order without running them.
 
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional

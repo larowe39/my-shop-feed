@@ -433,3 +433,27 @@ test("collection continuity distinguishes normal reads from synthetic Staging si
     assert.equal(env.PENCHANT_SMOKE_STAGE_CATEGORY_RETURN, name === "stagingCategoryReturningSignIn" ? "1" : undefined);
   }
 });
+
+test("workshop photo discovery has one offline entry point with independent fixture switches", () => {
+  const { names, plan } = selectChecks(["--group", "workshopPhotoDiscovery", "--plan"]);
+  assert.equal(plan, true);
+  assert.deepEqual(names, [
+    "workshopCategoryHandoff", "populatedCollectionRefresh", "collectionCaptionSearch",
+    "relatedCaptionPreview", "sparseRelatedEscape", "captionEditCollectionContinuity",
+    "stagingCategoryReturningSignIn",
+  ]);
+  for (const name of names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "ignore-hosted",
+      SUPABASE_ACCESS_TOKEN: "ignore-token",
+      PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF: "1",
+      PENCHANT_SMOKE_RELATED_CAPTION_PREVIEW: "1",
+    }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
+    assert.equal(env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF, name === "workshopCategoryHandoff" ? "1" : undefined);
+    assert.equal(env.PENCHANT_SMOKE_RELATED_CAPTION_PREVIEW, name === "relatedCaptionPreview" ? "1" : undefined);
+  }
+});

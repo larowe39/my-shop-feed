@@ -4,6 +4,7 @@ import type { Product } from "../hooks/ProductsContext";
 import { resolveStoreLink } from "./storeLink.ts";
 import { normalizeSearchQuery } from "./searchRanking.ts";
 import { isPrivateStagingListingPhoto } from "./stagingListingPhotos.ts";
+import { publicPhotoPostCaption } from "./photoPostCaption.ts";
 
 function isLimited(product: Product) {
   return listingMediaPolicy(product.moderation) !== "visible";
@@ -24,6 +25,18 @@ export function relatedPhotoPreview(item: Pick<Product, "image_url" | "moderatio
   } catch {
     return null;
   }
+}
+
+// Keep the related-row story short and only link it to the same public photo.
+export function relatedPhotoStory(item: Pick<Product, "image_url" | "moderation" | "caption">, enabled: boolean): string | null {
+  if (!enabled || !relatedPhotoPreview(item)) return null;
+  const caption = publicPhotoPostCaption(item)?.replace(/\s+/g, " ").trim();
+  if (!caption) return null;
+  const chars = Array.from(caption);
+  if (chars.length <= 104) return caption;
+  const start = chars.slice(0, 103).join("");
+  const boundary = start.lastIndexOf(" ");
+  return `${boundary >= 80 ? start.slice(0, boundary) : start}…`;
 }
 
 const campaignKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
