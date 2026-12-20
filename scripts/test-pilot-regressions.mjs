@@ -499,3 +499,19 @@ test("first-time viewing and private feedback group uses only isolated checkout 
     assert.equal(env.PENCHANT_SMOKE_STAGE_CATEGORY_PHOTO_LEDGER, name === "stagingCategoryPhotoSaveLedger" ? "1" : undefined);
   }
 });
+
+test("Staging entry recovery rehearses independent actor, auth, and catalog states offline", () => {
+  const plan = selectChecks(["--group", "stagingEntryRecovery", "--plan"]);
+  assert.deepEqual(plan.names, [
+    "stagingPhotoReviewRace", "stagingSetupAccountBoundary", "stagingGuestCreator",
+    "stagingCategoryCancelSignIn", "sellerLoadRecovery",
+  ]);
+  for (const name of plan.names) {
+    const env = environmentForCheck({ SUPABASE_ACCESS_TOKEN: "not-for-tests",
+      EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "not-for-tests" }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+  }
+});

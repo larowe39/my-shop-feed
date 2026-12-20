@@ -3,7 +3,7 @@ import { FollowStatusNotice } from "../../components/FollowStatusNotice";
 import { listingMediaPolicy } from "../../lib/listingMediaPolicy";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -28,6 +28,8 @@ import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
 import { useAuth } from "../../hooks/AuthContext";
 import { sellerSignInHref } from "../../lib/authReturn";
+import { collectionBackPlan } from "../../lib/collectionBack";
+import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { createImpressionTracker, trackEvent } from "../../lib/analytics";
 import { approvedCollectionCaptionText, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
@@ -64,6 +66,7 @@ function readSellerCount(sellerId: string, kind: "followers" | "following", sign
 
 function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const router = useRouter();
+  const navigation = useNavigation();
   const { width, fontScale } = useWindowDimensions();
   const stackStats = width < 350 || fontScale >= 1.3;
   const { user } = useAuth();
@@ -83,7 +86,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const listingImpressions = useRef(createImpressionTracker());
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<"unavailable" | "missing" | null>(null);
+  const [error, setError] = useState<"unavailable" | "missing" | "sign-in" | null>(null);
   const [followError, setFollowError] = useState<string | null>(null);
   const [profile, setProfile] = useState<SellerProfile | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
@@ -190,6 +193,10 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         ]);
 
         if (attempt.signal.aborted) return;
+        if (stagingCatalogRequiresSignIn(viewerId, productsError?.code)) {
+          setError("sign-in");
+          return;
+        }
         if (profileError?.code === "22P02") {
           setError("missing");
           return;
@@ -229,7 +236,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         }
       }
     },
-    [sellerId, isOwnProfile]
+    [sellerId, isOwnProfile, viewerId]
   );
 
   useFocusEffect(
@@ -345,7 +352,10 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const avatarUri = avatarImageUrl(profile?.avatar_url);
   const creatorName = profile?.display_name?.trim() || "Creator";
   const leaveSeller = () => {
-    if (router.canGoBack()) router.back();
+    const plan = collectionBackPlan(navigation.getState(), router.canGoBack(), "userId", sellerId);
+    if (plan.action === "dismiss-to-hub") router.dismissTo("/search");
+    else if (plan.action === "dismiss") router.dismiss(plan.count);
+    else if (plan.action === "back") router.back();
     else router.replace("/search");
   };
 
@@ -371,12 +381,19 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
       ) : error ? (
         <View style={styles.center}>
           <Text accessibilityRole="alert" style={styles.errorTitle}>
-            {error === "missing" ? "Creator not found" : "Couldn’t load this creator"}
+            {error === "sign-in" ? "Sign in to see this creator’s photos"
+              : error === "missing" ? "Creator not found" : "Couldn’t load this creator"}
           </Text>
           <Text style={styles.errorText}>
-            {error === "missing" ? "This profile is unavailable. You can search for another creator." : "Try again to reload the creator’s profile and posts."}
+            {error === "sign-in" ? "You’ll return here after signing in."
+              : error === "missing" ? "This profile is unavailable. You can search for another creator."
+                : "Try again to reload the creator’s profile and posts."}
           </Text>
-          {error === "unavailable" ? (
+          {error === "sign-in" ? (
+            <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => router.push(sellerSignInHref(sellerId))}>
+              <Text style={styles.backText}>Sign in</Text>
+            </Pressable>
+          ) : error === "unavailable" ? (
             <Pressable ref={retryButton} style={styles.backBtn} accessibilityRole="button" onPress={creatorRetry.retry}>
               <Text style={styles.backText}>Retry creator</Text>
             </Pressable>

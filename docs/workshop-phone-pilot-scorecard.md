@@ -416,3 +416,12 @@ collection or an auth form. From a category, abandoning a drafted complaint
 is explicit and never sends it. The separate lost-receipt test uses a
 disposable local database. These are offline checks, not hosted permission
 evidence or an iPhone pass.
+
+The later `stagingEntryRecovery` fixture checks what happens **before** a
+viewer reaches those routes. A real app sign-in screen can be left without
+signing in. A gated creator profile offers sign-in rather than an
+unhelpful retry, but a signed-in read failure still shows a retry.
+A rejected setup minimum rechecks the catalog without replaying setup,
+and two signed-in fixture accounts on one browser keep different
+choices. Run the group with `--plan` to see the cases. These are offline
+checks and leave private photos and hosting unchanged.

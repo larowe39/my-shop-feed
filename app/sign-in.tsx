@@ -48,6 +48,12 @@ export default function SignInScreen() {
     else router.replace(afterAuthReturnHref(target));
   };
 
+  const leaveSignIn = () => {
+    if (submitInFlight.current) return;
+    if (router.canGoBack()) router.back();
+    else router.replace(afterAuthReturnHref(target));
+  };
+
   const onSubmit = async () => {
     if (submitInFlight.current) return;
     setShowPassword(false);
@@ -98,6 +104,10 @@ export default function SignInScreen() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Back from sign-in"
+              accessibilityState={{ disabled: busy }} disabled={busy} onPress={leaveSignIn} style={styles.back}>
+              <Text style={styles.link}>Back</Text>
+            </Pressable>
             <Text style={styles.title}>
               {mode === "signin" ? "Sign in" : "Create account"}
             </Text>
@@ -200,6 +210,7 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
+  back: { alignSelf: "flex-start", minHeight: 44, minWidth: 60, justifyContent: "center" },
   safe: { flex: 1, backgroundColor: "#fff" },
   flex: { flex: 1 },
   content: { flexGrow: 1, justifyContent: "center", padding: 18 },

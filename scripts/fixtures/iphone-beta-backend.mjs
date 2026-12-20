@@ -56,7 +56,7 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], approvedSetupPhotos = false, photoOnlySetup = false, photoPilotLedger = null, stageCategoryLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false, additionalBuyerSaveId = null } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], approvedSetupPhotos = false, photoOnlySetup = false, photoPilotLedger = null, stageCategoryLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false, setupAccountBoundary = false, additionalBuyerSaveId = null } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -236,7 +236,8 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           });
           return true;
         }
-        if (secondWorkshopCreator && body.email === returnOtherCreatorEmail) {
+        if ((secondWorkshopCreator || setupAccountBoundary) && body.email === returnOtherCreatorEmail) {
+          if (setupAccountBoundary) state.secondSetupSignIns = (state.secondSetupSignIns ?? 0) + 1;
           assert.equal(body.password, testerPassword);
           const token = [accessToken.split(".")[0], Buffer.from(
             JSON.stringify({ sub: sellerId, role: "authenticated", exp: 4102444800 }),
@@ -801,6 +802,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       }
       case "GET /rest/v1/user_taste_onboarding":
         expectSignedIn(request);
+        if (setupAccountBoundary && secondWorkshopRequest) {
+          assert.equal(url.searchParams.get("user_id"), `eq.${userId}`);
+          sendJson(response, 200, state.secondSetupProgress ? [state.secondSetupProgress] : []);
+          return true;
+        }
         if (buyerRequest || secondWorkshopRequest) {
           sendJson(response, 200, [{ user_id: userId, version: 1, status: "completed" }]);
           return true;
@@ -827,7 +833,8 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           sendJson(response, 503, { message: "Synthetic draft save failure" });
           return true;
         }
-        state.onboardingProgress = row;
+        if (setupAccountBoundary && secondWorkshopRequest) state.secondSetupProgress = row;
+        else state.onboardingProgress = row;
         response.writeHead(201).end();
         return true;
       }
@@ -843,6 +850,12 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }
         assert.deepEqual(new Set(args.p_product_ids), new Set(expectedPicks));
         state.onboardingCompletionAttempts++;
+        if (state.withdrawDuringSetupCompletion) {
+          state.withdrawDuringSetupCompletion = false;
+          state.withheldFifthSetupPhoto = "covered";
+          sendJson(response, 400, { message: "complete_taste_onboarding: at least 5 products are required" });
+          return true;
+        }
         // Match the checked-in completion migration for this contract test.
         if (state.strictOnboardingProductMinimum && new Set(args.p_product_ids).size < 5) {
           sendJson(response, 400, { message: "complete_taste_onboarding: at least 5 products are required" });
@@ -854,7 +867,11 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           return true;
         }
         assert.equal(state.onboardingCompletions++, 0);
-        state.onboardingProgress = { ...state.onboardingProgress, status: "completed" };
+        if (setupAccountBoundary && secondWorkshopRequest) {
+          state.secondSetupProgress = { ...state.secondSetupProgress, status: "completed" };
+        } else {
+          state.onboardingProgress = { ...state.onboardingProgress, status: "completed" };
+        }
         sendJson(response, 200, { completed: true });
         return true;
       }

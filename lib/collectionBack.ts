@@ -19,7 +19,7 @@ function stableKey(value: unknown) {
 export function collectionBackPlan(
   stack: CollectionStack | undefined,
   canGoBack: boolean,
-  collectionRouteKey: "category" | "brand",
+  collectionRouteKey: "category" | "brand" | "userId",
   collectionName: string,
   categoryBrand = "",
 ): BackPlan {

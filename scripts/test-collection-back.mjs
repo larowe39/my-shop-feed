@@ -33,3 +33,12 @@ test("a different explicit brand filter or a literal percent label stays a disti
   const different = route("brand/[brand]", { brand: "Fixture Brand" });
   assert.deepEqual(collectionBackPlan(state(different, brand), true, "brand", "Fixture%20Brand"), { action: "back" });
 });
+
+test("the same creator profile keeps a real prior photo but skips a duplicate after sign-in", () => {
+  const profile = route("seller/[userId]", { userId: "synthetic-seller" });
+  const photo = route("[id]", { id: "synthetic-photo" });
+  const signIn = route("sign-in", { seller: "synthetic-seller" });
+  assert.deepEqual(collectionBackPlan(state(photo, profile), true, "userId", "synthetic-seller"), { action: "back" });
+  assert.deepEqual(collectionBackPlan(state(photo, profile, signIn, profile), true, "userId", "synthetic-seller"),
+    { action: "dismiss", count: 3 });
+});
