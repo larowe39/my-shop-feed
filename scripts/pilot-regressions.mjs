@@ -7,6 +7,7 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 
 const suites = Object.freeze({
   core: {},
+  clearOptionalPhotoDetails: { PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studio: { PENCHANT_SMOKE_LISTING_OWNERSHIP: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   skipTasteSetup: { PENCHANT_SMOKE_SKIP_TASTE_SETUP: "1" },
   sparseOnboarding: { PENCHANT_SMOKE_SPARSE_ONBOARDING: "1" },
@@ -190,6 +191,9 @@ const groups = Object.freeze({
     "viewingHistoryUnavailable", "viewingHistoryAccountSwitch",
   ],
 
+  photoFirstAuthorAndBrowse: [
+    "clearOptionalPhotoDetails", "browsePriceOrder", "sparseBrandJourney", "browseRecovery", "sellerEdit",
+  ],
   photoPilotFirstRunResilience: [
     "stagingSparsePhotoRecovery", "stageBrowserHeicDraftRecovery", "creatorViewingHistory",
     "viewingHistoryTabClear", "sellerRecoverReceipt", "feedbackLedger",

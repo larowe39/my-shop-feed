@@ -1,0 +1,182 @@
+import assert from "node:assert/strict";
+import { commerceBuyerEmail, commerceCreatorId, sellerId, testerEmail, testerPassword } from "./iphone-beta-backend.mjs";
+
+export async function exerciseClearOptionalDetails({ author, authorContext, browser, origin, photoId, photoPaths, state, failures }) {
+  assert.equal(new URL(origin).hostname, "127.0.0.1", "this fixture must stay on loopback");
+  assert.ok(photoPaths.length >= 2);
+  const photoTitle = "Fixture Brass Workbench Light";
+  const updatedTitle = "Fixture Restored Brass Workbench Light";
+  const story = "The shade gives my bench even light.";
+  const originalBrand = "Fixture Retired Brand";
+  const otherBrand = "Fixture Loom Studio";
+  const originalPrice = "36.50";
+  const originalLink = "https://fixture-store.example.invalid/brass";
+  const detail = origin + "/" + photoId;
+  const toBrand = origin + "/brand/" + encodeURIComponent(originalBrand);
+  const creatorPhoto = {
+    id: photoId, title: photoTitle, caption: story, brand: originalBrand, price: originalPrice, url: originalLink,
+    category: "home", image_url: origin + photoPaths[0], user_id: commerceCreatorId,
+    product_moderation: { status: "approved", is_hidden: false, is_blurred: false },
+  };
+  let current = { ...creatorPhoto };
+  const neighbor = {
+    ...creatorPhoto,
+    id: "00000000-0000-4000-8000-000000000087",
+    title: "Fixture Loom Work Apron",
+    brand: otherBrand, price: null, url: null, image_url: origin + photoPaths[1], user_id: sellerId,
+  };
+  let editAttempts = 0;
+  let edits = 0;
+  const catalogPath = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+  const catalogRead = (route) => {
+    assert.equal(route.request().method(), "GET");
+    const filter = new URL(route.request().url()).searchParams;
+    const id = filter.get("id");
+    const authorId = filter.get("user_id");
+    return route.fulfill({ status: 200, json: [current, neighbor].filter((row) =>
+      (!id || id === "eq." + row.id) && (!authorId || authorId === "eq." + row.user_id)) });
+  };
+  await authorContext.route(catalogPath, async (route) => {
+    if (route.request().method() !== "PATCH") return catalogRead(route);
+    const request = route.request();
+    const where = new URL(request.url()).searchParams;
+    assert.ok(request.headers().authorization);
+    assert.equal(where.get("id"), "eq." + photoId);
+    assert.equal(where.get("user_id"), "eq." + commerceCreatorId);
+    assert.equal(where.get("brand"), "eq." + originalBrand);
+    assert.equal(where.get("price"), "eq." + originalPrice);
+    assert.equal(where.get("url"), "eq." + originalLink);
+    assert.equal(where.has("title"), false, "removing optional details must not compare unrelated fields");
+    assert.equal(where.has("caption"), false, "the story is separate from optional shopping details");
+    assert.deepEqual(request.postDataJSON(), { brand: "", price: null, url: null });
+    if (++editAttempts === 1) return route.fulfill({ status: 503, json: { message: "Synthetic edit interruption" } });
+    current = { ...current, ...request.postDataJSON() };
+    edits++;
+    return route.fulfill({ status: 200, json: current });
+  });
+  const viewerContext = await browser.newContext({ viewport: { width: 375, height: 680 }, serviceWorkers: "block" });
+  await viewerContext.route((url) => url.origin !== origin, (route) => {
+    failures.push("Unexpected external request in photo-only edit fixture");
+    return route.abort();
+  });
+  await viewerContext.routeWebSocket(/.*/, (socket) => {
+    failures.push("Unexpected WebSocket in photo-only edit fixture");
+    socket.close();
+  });
+  await viewerContext.route(catalogPath, catalogRead);
+  const viewer = await viewerContext.newPage();
+  viewer.on("pageerror", (error) => failures.push(error.message));
+  const text = (page, value) => page.getByText(value, { exact: true }).filter({ visible: true });
+  const key = (page, value) => page.getByRole("button", { name: value, exact: true });
+  const signIn = async (page, email) => {
+    await page.goto(origin + "/sign-in");
+    await page.getByPlaceholder("Email", { exact: true }).fill(email);
+    await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+    await key(page, "Sign in").press("Enter");
+    await page.waitForURL(origin + "/");
+  };
+  const watchResponse = (page, pathname, method) => page.waitForResponse((reply) =>
+    new URL(reply.url()).pathname === pathname && reply.request().method() === method);
+  const savedPhoto = key(viewer, `Remove ${updatedTitle} from Saved`);
+  const photoLoaded = (page) => page.waitForFunction((source) => [...document.images].some((image) =>
+    image.src === source && image.complete && image.naturalWidth === 320), creatorPhoto.image_url);
+  try {
+    await signIn(author, testerEmail);
+    await signIn(viewer, commerceBuyerEmail);
+    await viewer.goto(detail);
+    await key(viewer, `Browse brand: ${originalBrand}`).waitFor();
+    await key(viewer, "Open Link").waitFor();
+    await text(viewer, story).waitFor();
+    await photoLoaded(viewer);
+    const save = key(viewer, "Save product");
+    const [failedSave] = await Promise.all([watchResponse(viewer, "/rest/v1/product_saves", "POST"), save.press("Enter")]);
+    assert.equal(failedSave.status(), 503);
+    await viewer.getByRole("alert").filter({ hasText: "Couldn’t update your save" }).waitFor();
+    const [confirmedSave] = await Promise.all([watchResponse(viewer, "/rest/v1/product_saves", "POST"), save.press("Enter")]);
+    assert.equal(confirmedSave.status(), 201);
+    await key(viewer, "Remove saved product").waitFor();
+
+    const enterEdit = async () => {
+      await key(author, "Edit Post").press("Enter");
+      await author.waitForURL(origin + "/edit/" + photoId);
+      const optional = key(author, "More details (optional)");
+      if (await optional.getAttribute("aria-expanded") !== "true") await optional.press("Enter");
+    };
+    await author.goto(detail);
+    await enterEdit();
+    const fields = ["Brand (optional)", "Price (optional)", "Where to find it (optional link)"]
+      .map((label) => author.getByPlaceholder(label, { exact: true }));
+    assert.deepEqual(await Promise.all(fields.map((field) => field.inputValue())), [originalBrand, originalPrice, originalLink]);
+    const clear = key(author, "Clear brand, price and link");
+    const restore = key(author, "Restore optional details");
+    await clear.press("Enter");
+    await text(author, "Brand, price, and link cleared in this draft. Save changes to update your post.").waitFor();
+    await restore.and(author.locator(":focus")).waitFor();
+    assert.deepEqual(await Promise.all(fields.map((field) => field.inputValue())), ["", "", ""]);
+    assert.equal(editAttempts, 0, "clearing a draft writes nothing");
+    assert.equal(current.brand, originalBrand);
+    await key(author, "← Back").press("Enter");
+    await author.getByRole("dialog", { name: "Discard unsaved changes?", exact: true }).waitFor();
+    await key(author, "Discard changes").press("Enter");
+    await author.waitForURL(detail);
+    await key(author, `Browse brand: ${originalBrand}`).waitFor();
+    await key(author, "Open Link").waitFor();
+    assert.equal(editAttempts, 0, "discarding a clear also writes nothing");
+    await enterEdit();
+    await fields[1].fill("37.25");
+    await clear.press("Enter");
+    await restore.press("Enter");
+    await clear.and(author.locator(":focus")).waitFor();
+    assert.deepEqual(await Promise.all(fields.map((field) => field.inputValue())), [originalBrand, "37.25", originalLink]);
+    assert.equal(editAttempts, 0, "restoring a draft also writes nothing");
+    await clear.press("Enter");
+    const commit = key(author, "Save changes");
+    const [failedEdit] = await Promise.all([watchResponse(author, "/rest/v1/products", "PATCH"), commit.press("Enter")]);
+    assert.equal(failedEdit.status(), 503);
+    await text(author, "Couldn’t save those changes. Your edits are still here. Try again.").waitFor();
+    assert.deepEqual(await Promise.all(fields.map((field) => field.inputValue())), ["", "", ""]);
+    assert.equal(current.brand, originalBrand, "a failed write is not a published removal");
+    // The clearing draft must not replay a stale title from a separate editor.
+    current = { ...current, title: updatedTitle };
+    const [savedEdit] = await Promise.all([watchResponse(author, "/rest/v1/products", "PATCH"), commit.press("Enter")]);
+    assert.equal(savedEdit.status(), 200);
+    await author.waitForURL(detail);
+    await author.getByRole("heading", { name: updatedTitle, exact: true }).waitFor();
+    await photoLoaded(author);
+    assert.deepEqual(current, { ...creatorPhoto, title: updatedTitle, brand: "", price: null, url: null });
+
+    await viewer.reload();
+    await viewer.getByRole("heading", { name: updatedTitle, exact: true }).waitFor();
+    await key(viewer, "Remove saved product").waitFor();
+    await photoLoaded(viewer);
+    await text(viewer, story).waitFor();
+    assert.equal(await key(viewer, "Open Link").count(), 0);
+    assert.equal(await key(viewer, `Browse brand: ${originalBrand}`).count(), 0);
+    assert.equal(await viewer.getByTestId("listing-main-price").count(), 0);
+    await viewer.goto(toBrand);
+    await text(viewer, "No products from this brand").waitFor();
+    assert.equal(await key(viewer, `Open ${updatedTitle}`).count(), 0);
+
+    await viewer.goto(origin + "/search");
+    const search = viewer.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+    await search.fill(otherBrand);
+    await key(viewer, "Filter results to brands").press("Enter");
+    await viewer.getByText(otherBrand, { exact: true }).filter({ visible: true }).waitFor();
+    await search.fill(updatedTitle);
+    await key(viewer, "Filter results to photos").press("Enter");
+    await key(viewer, `Open ${updatedTitle}`).waitFor();
+    await viewer.goto(origin + "/profile");
+    await savedPhoto.waitFor();
+    await viewer.reload();
+    await savedPhoto.waitFor();
+    assert.equal(editAttempts, 2);
+    assert.equal(edits, 1);
+    assert.equal(state.commerceBuyerSaves, 1);
+    assert.equal(state.commerceBuyerSaveAttempts, 2);
+    assert.equal(state.commerceBuyerSignIns, 1);
+    assert.equal(state.commerceBuyerShopClicks, 0);
+    assert.deepEqual(failures, []);
+  } finally {
+    await viewerContext.close();
+  }
+}

@@ -205,6 +205,7 @@ export default function CategoryProductsScreen() {
           ) : (
             <ProductGrid
               products={orderedProducts}
+              photoFirst={!canSort || listingOrder === "default"}
               onOpenFocus={rememberListingFocus}
               onPressProduct={(product: Product) => {
                 trackEvent({

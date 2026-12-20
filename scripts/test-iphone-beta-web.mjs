@@ -1,3 +1,4 @@
+import { exerciseClearOptionalDetails } from "./fixtures/iphone-beta-clear-optional-details.mjs";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { auditPack } from "./check-pilot-catalog.mjs";
@@ -140,6 +141,7 @@ const searchFilterEscape = process.env.PENCHANT_SMOKE_SEARCH_FILTER_ESCAPE === "
 const sparseBrandJourney = process.env.PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY === "1";
 const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand");
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
+const clearOptionalDetailsSmoke = process.env.PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedFreshPhotosSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS === "1";
@@ -224,7 +226,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
-      ...(stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+      ...(clearOptionalDetailsSmoke || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
@@ -248,7 +250,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(stageBrowserHeicDraft
+test(clearOptionalDetailsSmoke
+  ? "the author can clear optional commerce details while another viewer keeps the same photo in Saved"
+  : stageBrowserHeicDraft
   ? "a browser HEIC fallback preserves the photo story and publishes exactly one compatible JPEG after retry"
   : discoveryRankingSmoke
   ? "Home and Search share personalized discovery and reset to guest ranking on sign-out"
@@ -528,7 +532,7 @@ test(stageBrowserHeicDraft
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
   const dist = join(tmp, "dist");
   const commercePhotos = new Map();
-  if (commerceJourney || stagingFirstViewSmoke) {
+  if (commerceJourney || stagingFirstViewSmoke || clearOptionalDetailsSmoke) {
     const fixtureDir = join(tmp, "approved-fixture-pack");
     testContext.after(() => rm(fixtureDir, { recursive: true, force: true }));
     const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
@@ -578,7 +582,7 @@ test(stageBrowserHeicDraft
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoOnlySetup: stagePhotoOnlySetup, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoOnlySetup: stagePhotoOnlySetup, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -838,6 +842,11 @@ test(stageBrowserHeicDraft
       assert.deepEqual(requests, { jpeg: 2, posts: 1, pending: 1, review: 1 });
       assert.equal(state.shopClicks, 0);
       assert.deepEqual(failures, []);
+      return;
+    }
+    if (clearOptionalDetailsSmoke) {
+      await exerciseClearOptionalDetails({ author: page, authorContext: context, browser, origin, photoId: publishedSellerListingId,
+        photoPaths: [...commercePhotos.keys()], state, failures });
       return;
     }
     if (discoveryRankingSmoke) {
@@ -4908,7 +4917,16 @@ test(stageBrowserHeicDraft
       const categoryHigh = page.getByRole("button", { name: "Sort category listings: Price: high to low", exact: true });
       const brandChip = page.getByRole("button", { name: `Filter by brand ${sellerName}`, exact: true });
       await listings.nth(3).waitFor();
+      const noPrice = page.getByRole("button", { name: "Open Fixture Unknown Price", exact: true });
+      const missingPrice = noPrice.getByText("Price not listed", { exact: true });
+      const knownPrice = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).getByText("$80.00", { exact: true });
+      await knownPrice.waitFor();
+      assert.equal(await missingPrice.count(), 0, "default category discovery does not invent a price label");
+      assert.equal(await noPrice.getAttribute("aria-describedby"), null);
       await categoryLow.click();
+      await missingPrice.waitFor();
+      assert.equal(await noPrice.evaluate((row) =>
+        document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent), "Price not listed");
       assert.deepEqual(await ordered(), [
         "Open Fixture Pocket Pack", `Open ${otherFixtureTitle}`, `Open ${fixtureTitle}`, "Open Fixture Unknown Price",
       ]);
@@ -4983,7 +5001,13 @@ test(stageBrowserHeicDraft
       await page.goto(brandUrl);
       await listings.nth(2).waitFor();
       const brandLow = page.getByRole("button", { name: "Sort brand listings: Price: low to high", exact: true });
+      await knownPrice.waitFor();
+      assert.equal(await missingPrice.count(), 0, "default brand discovery is photo-first too");
+      assert.equal(await noPrice.getAttribute("aria-describedby"), null);
       await brandLow.click();
+      await missingPrice.waitFor();
+      assert.equal(await noPrice.evaluate((row) =>
+        document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent), "Price not listed");
       const priceOrder = ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`, "Open Fixture Unknown Price"];
       assert.deepEqual(await ordered(), priceOrder);
       const brandSearch = page.getByRole("textbox", { name: "Search this brand’s products", exact: true });
@@ -5983,6 +6007,7 @@ test(stageBrowserHeicDraft
     if (sparseBrandJourney) {
       state.singleListingDiscovery = true;
       state.firstListingPrice = " ";
+      state.firstListingBrand = null;
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
@@ -6016,7 +6041,11 @@ test(stageBrowserHeicDraft
       await row.waitFor();
       assert.equal(await page.getByRole("button", { name: /^Open Fixture/ }).count(), 1);
       assert.equal(await page.getByRole("button", { name: /Sort category listings/ }).count(), 0);
-      await row.getByText("Price not listed", { exact: true }).waitFor();
+      assert.equal(await row.getByText("Price not listed", { exact: true }).count(), 0,
+        "a photo with no price can stand alone without a commerce placeholder");
+      assert.equal(await row.getAttribute("aria-describedby"), null);
+      assert.equal(await row.getByText("PENCHANT", { exact: true }).count(), 0,
+        "the photo-first category must not invent a brand");
       await page.getByRole("button", { name: "Back from category", exact: true }).click();
       await page.waitForURL(origin + retiredBrandPath);
       await page.waitForFunction((id) => document.activeElement?.id === id, await browse.getAttribute("id"));

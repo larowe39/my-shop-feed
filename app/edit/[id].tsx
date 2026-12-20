@@ -34,7 +34,9 @@ const allFields = [
 ] as const;
 const fields = allFields.filter(({ name }) => name !== "caption" || PHOTO_POST_CAPTION_ENABLED);
 
-const optionalFields = new Set(["brand", "price", "url"]);
+const optionalKeys = ["brand", "price", "url"] as const;
+const optionalFields = new Set<string>(optionalKeys);
+type OptionalDetails = Pick<EditValues, typeof optionalKeys[number]>;
 const mainFields = fields.filter(({ name }) => !optionalFields.has(name));
 const detailFields = fields.filter(({ name }) => optionalFields.has(name));
 
@@ -63,6 +65,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   const draft = { ...current, ...edits };
   const hasOptionalDetails = Boolean(draft.brand.trim() || draft.price.trim() || draft.url.trim());
   const [detailsExpanded, setDetailsExpanded] = useState(hasOptionalDetails);
+  const [clearedDetails, setClearedDetails] = useState<OptionalDetails | null>(null);
+
   const detailsId = useId();
   // Leaving and saving use the same normalization. Formatting-only
   // edits do not change the listing, but invalid edits are still drafts.
@@ -154,6 +158,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
 
   const resolveConflict = (useLatest: boolean) => {
     if (listingCheck !== "verified") return;
+    setClearedDetails(null);
     if (Platform.OS === "web" && conflicts.length > 0) {
       document.getElementById(fieldErrors.controlId(conflicts[0].name))?.focus();
     }
@@ -250,6 +255,30 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     onFinish();
   };
 
+  const optionalDraftBusy = saving || photoSaving || !!conflictSnapshot || listingCheck !== "verified";
+  const changeOptionalDraft = () => {
+    if (optionalDraftBusy || savingRef.current || refreshingRef.current) return;
+    if (!clearedDetails && !hasOptionalDetails) return;
+    const replacement = clearedDetails ?? { brand: "", price: "", url: "" };
+    setEdits((previous) => {
+      const next = { ...previous };
+      for (const key of optionalKeys) {
+        if (replacement[key] === current[key]) delete next[key];
+        else next[key] = replacement[key];
+      }
+      return next;
+    });
+    setErrors((previous) => {
+      const next = { ...previous };
+      for (const key of optionalKeys) delete next[key];
+      return next;
+    });
+    setSaveError(null);
+    setClearedDetails(clearedDetails ? null : { brand: draft.brand, price: draft.price, url: draft.url });
+    setSaveNotice(clearedDetails ? "Optional details restored in this draft."
+      : "Brand, price, and link cleared in this draft. Save changes to update your post.");
+  };
+
   const renderField = ({ name, placeholder }: typeof fields[number]) => (
     <View key={name} style={styles.field}>
       {name === "caption" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>}
@@ -263,6 +292,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
             if (value === current[name]) delete next[name];
             return next;
           });
+          if (optionalFields.has(name)) setClearedDetails(null);
           setSaveNotice(null);
           setErrors((previous) => ({ ...previous, [name]: "" }));
         }}
@@ -345,6 +375,12 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
             : "Add a brand, price, or link only if useful."}</Text>}
           <View nativeID={detailsId}>
             {detailsExpanded && detailFields.map(renderField)}
+            {detailsExpanded && (hasOptionalDetails || clearedDetails) && (
+              <Pressable accessibilityRole="button" style={styles.refreshAction}
+                accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy} onPress={changeOptionalDraft}>
+                <Text style={styles.refreshText}>{clearedDetails ? "Restore optional details" : "Clear brand, price and link"}</Text>
+              </Pressable>
+            )}
           </View>
           {conflictSnapshot && (
             <View style={styles.conflict}>

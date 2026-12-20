@@ -225,6 +225,24 @@ setup. A real brand stays visible when it exists; missing brand data is not
 replaced by the app name. The setup summary counts photos, and a source link
 is not required to find, save, or reopen a post.
 
+An author can turn a post with optional brand, price and source-link
+details back into a photo-only post. **Clear brand, price and link** affects
+the edit draft, not the public post. Restore them or discard the draft if
+needed, and choose **Save changes** to apply the removal without overwriting
+the caption or an unrelated title edit. The independently signed-in
+viewer should still find the same photo, story and existing Save.
+No one needs to open a retailer to complete this workflow.
+Default Brand and Category browsing keeps a photo without a price or
+brand free of placeholder labels. A genuine price still appears; the
+optional price sort keeps its explicit unavailable-price reading so someone
+who asks for that comparison can tell why an item is unpriced. From an old
+brand link, a viewer can browse to an unbranded photo and deliberately save it.
+
+Use `node scripts/pilot-regressions.mjs --group photoFirstAuthorAndBrowse --plan`
+to see the combined offline checks for creator editing, visitor discovery,
+filters/sorting, and retaining the right Saved photo. A local pass does
+not change the pinned phone build or authorize a public rollout.
+
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional
 details. That selection stays with the current draft and resets when the

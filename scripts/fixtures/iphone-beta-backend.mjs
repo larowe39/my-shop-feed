@@ -420,6 +420,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           for (const extra of strictOnboardingExtras) products.push({ ...products[0], ...extra });
         }
         if (state.singleListingOnboarding || state.singleListingDiscovery) products.splice(1);
+        if (Object.hasOwn(state, "firstListingBrand")) products[0].brand = state.firstListingBrand;
         if (commercePhotoPaths.length) {
           const ids = [productId, otherProductId, ...strictOnboardingExtras.map(({ id }) => id)];
           assert.equal(commercePhotoPaths.length, ids.length);
