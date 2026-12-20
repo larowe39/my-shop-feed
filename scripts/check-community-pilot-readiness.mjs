@@ -44,6 +44,7 @@ function validate(evidence) {
       typeof evidence.observedAt !== "string" ||
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(evidence.observedAt) ||
       !Number.isFinite(Date.parse(evidence.observedAt)) ||
+      new Date(evidence.observedAt).toISOString().slice(0, 19) !== evidence.observedAt.slice(0, 19) ||
       !exactKeys(evidence.device, DEVICE) || !DEVICE.every((name) => optionalBool(evidence.device[name])) ||
       !exactKeys(evidence.catalog, CATALOG) || !CATALOG.every((name) => shortCount(evidence.catalog[name])) ||
       !(exactKeys(evidence.optional, OPTIONAL) || exactKeys(evidence.optional, OPTIONAL_WITH_CAPTION_READ)) ||
@@ -66,6 +67,22 @@ function validate(evidence) {
   }
 }
 
+/** Blank local forms contain no asserted observation and need an operator. */
+export function blankPilotSession({ lane = "demo", at = new Date().toISOString() } = {}) {
+  if (!["demo", "community"].includes(lane)) throw Error("Pick the exact demo or community evidence lane.");
+  const nullFields = (names) => Object.fromEntries(names.map((name) => [name, null]));
+  const evidence = {
+    version: VERSION, basis: "operator-staging", projectRef: STAGE,
+    sourceSha: lane === "demo" ? PINNED : CANDIDATE, observedAt: at,
+    device: nullFields(DEVICE), catalog: nullFields(CATALOG),
+    schema: null, optional: nullFields(OPTIONAL_WITH_CAPTION_READ),
+    workshopLoop: nullFields(WORKSHOP), firstView: nullFields(FIRST_VIEW),
+  };
+  validate(evidence);
+  const catalog = Object.fromEntries(CATALOG_SESSION.map((key) => [key, evidence[key]]));
+  return { evidence, catalog: { ...catalog, listings: [] } };
+}
+
 const CATALOG_SESSION = ["version", "basis", "projectRef", "sourceSha", "observedAt"];
 const CATALOG_RECEIPT = [...CATALOG_SESSION, "listings"];
 
@@ -74,9 +91,10 @@ function auditSessionCatalog(evidence, intake) {
     throw Error("Catalog inventory must describe the same local observation session.");
   }
   const audited = auditObservationEntries(intake);
+  // An untouched sheet is missing evidence, not an observed empty catalog.
   const counts = {
-    visibleApprovedPhotos: audited.counts.eligible,
-    exactOutboundDestinations: audited.counts.optionalExternal,
+    visibleApprovedPhotos: audited.counts.provided ? audited.counts.eligible : null,
+    exactOutboundDestinations: audited.counts.provided ? audited.counts.optionalExternal : null,
   };
   if (CATALOG.some((name) => evidence.catalog[name] !== null && evidence.catalog[name] !== counts[name])) {
     throw Error("Summary catalog counts disagree with audited observations.");

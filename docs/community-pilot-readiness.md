@@ -152,3 +152,12 @@ This compares two records from one reported session. It doesn't visit the
 site, establish that the operator actually saw the photos, or turn an offline
 fixture into a device pass. A pending photo cannot fill the fifth slot, and
 opening an external link remains optional for the returning viewer.
+
+To create two matching **blank forms** for a new operator session, run
+`node scripts/prepare-community-pilot-session.mjs --out ./new-private-session`.
+It won't overwrite an existing folder. The default chooses the exact
+pinned demo lane; use `--lane community` only for the separately designated
+candidate. Start the forms when you begin observing; blank fields have not
+passed. If a later session uses a different build or timestamp, start new
+forms rather than copying prior counts. This makes no requests and does not
+start Expo or a device check.
