@@ -208,16 +208,34 @@ export function formatDeviceBrief(report) {
   const device = report.device;
   const stagingObservation = report.mode === "pinned-demo" && report.basis === "operator-staging" && report.fresh;
   const link = device.optionalExternalDestination.status;
-  const catalog = device.newAccountFivePhotoGate === "catalog-observed" ? "Five approved photos observed; setup still has to finish."
-    : device.newAccountFivePhotoGate === "not-ready" ? "Fewer than five approved photos observed."
+  const qualifiedCount = report.catalogEvidence?.basis === "scope-matched-local-observations";
+  const enoughPhotos = device.newAccountFivePhotoGate === "catalog-observed";
+  const firstStatus = device.firstView.status;
+  const firstCompleted = firstStatus === "operator-observed-unassisted" || firstStatus === "coached";
+  const catalog = enoughPhotos
+    ? qualifiedCount ? "Same-session audit counted at least five distinct approved photos."
+      : "Operator reported at least five approved photos; individual photos were not audited."
+    : device.newAccountFivePhotoGate === "not-ready"
+      ? qualifiedCount ? "Same-session audit counted fewer than five distinct approved photos."
+        : "Operator reported fewer than five approved photos."
       : "The required five approved photos have not been verified.";
   const next = !stagingObservation
     ? ["Use fresh, authorized Staging observations from the pinned preview. Until then use the offline walkthrough."]
     : device.blockers.map(({ check }) => CHECK_LABEL[check]).filter(Boolean).slice(0, 3);
-  if (!next.length && device.firstView.status === "not-yet-proven") {
-    next.push(device.newAccountFivePhotoGate === "catalog-observed"
-      ? "Test setup with a separate new Staging account; don’t reuse the returning viewer."
-      : "Confirm five distinct approved photos before attempting new-account setup.");
+  if (stagingObservation && next.length === 0) {
+    if (firstStatus === "blocked") {
+      next.push("Resolve the observed new-account setup blocker, then retry with a separate Staging account.");
+    } else if (!firstCompleted) {
+      next.push(enoughPhotos
+        ? "Test setup with a separate new Staging account; don’t reuse the returning viewer."
+        : "Confirm five distinct approved photos before attempting new-account setup.");
+    }
+    const workshop = device.workshopLoop.status;
+    if (workshop === "blocked") {
+      next.push("Identify and fix the first blocked creator-to-viewer step before repeating the walkthrough.");
+    } else if (workshop === "not-yet-proven") {
+      next.push("Have a separate creator post a photo without a link and a viewer find, save, and reopen that same photo.");
+    }
   }
   return [
     "PENCHANT phone pilot",

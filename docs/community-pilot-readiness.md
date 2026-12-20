@@ -168,3 +168,9 @@ optional source; an unobserved or out-of-date step is not a pass. It can be
 combined with `--catalog-observations` and does not print input rows,
 project/commit identifiers, private fixture labels or credentials. Keep
 the resulting brief private with the operator.
+
+The private handoff labels worksheet totals as operator-reported, distinct
+from same-session audited photos. It does not ask someone to repeat a
+completed setup. A blocked step gets an explicit follow-up once the
+returning-viewer demo is verified; until then missing phone prerequisites
+stay first. Optional destinations never gate the core photo demo.

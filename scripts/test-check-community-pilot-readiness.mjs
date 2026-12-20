@@ -326,7 +326,7 @@ test("the brief keeps missing QR, first-time photo supply, and a completed retur
     viewerFoundThatExactPhoto: "unassisted", viewerSavedAndReopenedThatPhoto: null };
   const partial = formatDeviceBrief(assessCommunityPilot(data, { now }));
   assert.match(partial, /Phone preflight: Not yet verified/);
-  assert.match(partial, /First-time viewer: Not yet verified. Five approved photos observed; setup still has to finish/);
+  assert.match(partial, /First-time viewer: Not yet verified. Operator reported at least five approved photos; individual photos were not audited/);
   assert.match(partial, /Creator-to-viewer walkthrough: Not yet verified/);
   assert.match(partial, /Start Expo on the approved PC and scan its actual QR/);
   assert.doesNotMatch(partial, /Completed with coaching|Observed on the phone/);
@@ -365,4 +365,33 @@ test("the CLI accepts brief and same-session catalog together without printing e
   const dup = spawnSync(process.execPath, [cli.pathname, worksheet, "--format", "brief", "--format", "json"], { encoding: "utf8" });
   assert.equal(dup.status, 1);
   assert.equal(dup.stdout, "");
+});
+
+test("a counts-only handoff distinguishes an inventory audit from an operator’s reported totals", () => {
+  const data = evidence();
+  data.catalog = { visibleApprovedPhotos: 5, exactOutboundDestinations: 0 };
+  data.device.externalDestinationOpened = null;
+  data.firstView = firstRun();
+  const reported = formatDeviceBrief(assessCommunityPilot(data, { now }));
+  assert.match(reported, /Completed without coaching. Operator reported at least five approved photos/);
+  assert.doesNotMatch(reported, /setup still has to finish/);
+  data.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
+  const audited = formatDeviceBrief(assessCommunityPilot(data, { now, catalogObservations: catalogReceipt(data) }));
+  assert.match(audited, /Same-session audit counted at least five distinct approved photos/);
+  assert.doesNotMatch(audited, /Operator reported|PRIVATE-FIXTURE/);
+});
+
+test("the handoff identifies blocked first-time and workshop steps only after the returning path is observed", () => {
+  const data = evidence();
+  data.catalog.visibleApprovedPhotos = 5;
+  data.firstView = { ...firstRun(), completedRequiredTasteSetup: "blocked" };
+  data.workshopLoop = { separateCreatorAndViewer: "unassisted", creatorPostedWithoutProductLink: "blocked",
+    viewerFoundThatExactPhoto: null, viewerSavedAndReopenedThatPhoto: null };
+  const blocked = formatDeviceBrief(assessCommunityPilot(data, { now }));
+  assert.match(blocked, /Resolve the observed new-account setup blocker/);
+  assert.match(blocked, /fix the first blocked creator-to-viewer step/);
+  data.device.realQr = null;
+  const withoutQr = formatDeviceBrief(assessCommunityPilot(data, { now }));
+  assert.match(withoutQr, /scan its actual QR/);
+  assert.doesNotMatch(withoutQr, /observed new-account setup blocker|fix the first blocked creator-to-viewer step/);
 });
