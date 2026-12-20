@@ -500,6 +500,26 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await use.press("Enter");
     await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
     assert.equal(await brand.inputValue(), audio.name);
+    const draftCaption = button("Use matched product as caption");
+    const undoCaption = button("Undo suggested caption");
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(await draftCaption.count(), 0, "caption drafting never competes with text already entered");
+    await caption.fill("");
+    await draftCaption.press("Enter");
+    assert.equal(await caption.inputValue(), `${audio.name} ${codeProduct.name}`);
+    assert.equal(uploads, 0);
+    assert.deepEqual(postBodies, []);
+    await undoCaption.press("Enter");
+    assert.equal(await caption.inputValue(), "");
+    await draftCaption.press("Enter");
+    await caption.fill(postText);
+    assert.equal(await undoCaption.count(), 0, "undo may not delete new writing");
+    const [replacement] = await Promise.all([page.waitForEvent("filechooser"), button("Change photo").press("Enter")]);
+    await replacement.setFiles({ name: "fixture-replacement.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+    await page.getByText("Photo Ready", { exact: true }).waitFor();
+    await caption.fill("");
+    assert.equal(await draftCaption.count(), 0, "a caption offer cannot be reused on a different photo");
+    await caption.fill(postText);
     assert.ok(unscopedReads.includes("gtin") && unscopedReads.includes("upc"));
   } else if (barcodeLookup) {
     await brand.fill(audio.name);

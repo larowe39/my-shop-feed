@@ -1,3 +1,4 @@
+import { photoCatalogCaption, undoPhotoCaptionLabel, applyPhotoCaptionLabel, type PhotoCaptionDraft } from "../../lib/photoCatalogCaption";
 import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH, PHOTO_POST_CAPTION_VISIBILITY } from "../../lib/photoPostCaption";
 // app/(tabs)/upload.tsx
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -142,11 +143,24 @@ function SignedInUpload() {
     return () => { currentOwnerId.current = undefined; };
   }, [ownerId]);
   const uploadedPhoto = useRef<{ photo: PickedPhoto; ownerId: string; url: string } | null>(null);
-  const [title, setTitle] = useState("");
+  const [titleDraft, setTitleDraft] = useState<PhotoCaptionDraft>({ text: "" });
+  const { text: title, suggested: usedPhotoCaption } = titleDraft;
+  const setTitle = (change: string | ((previous: string) => string)) => {
+    setTitleDraft((current) => ({ text: typeof change === "function" ? change(current.text) : change }));
+  };
   const [caption, setCaption] = useState("");
   const [brand, setBrand] = useState("");
   const [taggedBrand, setTaggedBrand] = useState<UploadBrand | null>(null);
   const [taggedProduct, setTaggedProduct] = useState<UploadProduct | null>(null);
+  const [photoCaptionOffer, setPhotoCaptionOffer] =
+    useState<{ photo: PickedPhoto; productKey: string; label: string } | null>(null);
+  const suggestedPhotoCaption = photoCaptionOffer && photoCaptionOffer.photo === photo &&
+    photoCaptionOffer.productKey === taggedProduct?.key ? photoCaptionOffer.label : null;
+  const offerCatalogCaption = (brandName: string, product: UploadProduct | null) => {
+    const label = product?.id && photo ? photoCatalogCaption(brandName, product.name) : null;
+    setPhotoCaptionOffer(label && photo && product ? { photo, productKey: product.key, label } : null);
+  };
+
   const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
   const [customCategory, setCustomCategory] = useState("");
   const [price, setPrice] = useState("");
@@ -385,6 +399,7 @@ function SignedInUpload() {
     setBrand("");
     setTaggedBrand(null);
     setTaggedProduct(null);
+    setPhotoCaptionOffer(null);
     setSelectedCategory(DEFAULT_CATEGORY);
     setCustomCategory("");
     setPrice("");
@@ -916,6 +931,24 @@ function SignedInUpload() {
               {TAGGED_PHOTO_COMPOSER && (
                 <Text nativeID={fields.hintId("title")} style={styles.captionHint}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>
               )}
+              {TAGGED_PHOTO_COMPOSER && !submitting && !needsPublishReview && suggestedPhotoCaption && !title && (
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Use matched product as caption"
+                  style={styles.reviewButton} onPress={() => {
+                    if (submitLock.current || pendingPickerAttempt.current !== null) return;
+                    setTitleDraft((current) => applyPhotoCaptionLabel(current, suggestedPhotoCaption));
+                    clearError("title");
+                  }}>
+                  <Text style={styles.reviewLink}>Use matched product as caption: {suggestedPhotoCaption}</Text>
+                </TouchableOpacity>
+              )}
+              {TAGGED_PHOTO_COMPOSER && !submitting && !needsPublishReview && usedPhotoCaption && title === usedPhotoCaption && (
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
+                  if (submitLock.current || pendingPickerAttempt.current !== null) return;
+                  setTitleDraft((current) => undoPhotoCaptionLabel(current, usedPhotoCaption));
+                }}>
+                  <Text style={styles.reviewLink}>Undo suggested caption</Text>
+                </TouchableOpacity>
+              )}
               {CAPTION_BACKUP_STORE && ownerId && (
                 <DeviceCaptionBackup owner={ownerId} caption={title} publishedId={publishedListingId} store={CAPTION_BACKUP_STORE}
                   disabled={submitting || needsPublishReview}
@@ -952,22 +985,26 @@ function SignedInUpload() {
                     setBrand(value);
                     setTaggedBrand(null);
                     setTaggedProduct(null);
+                    offerCatalogCaption("", null);
                   }}
                   onBrand={(choice) => {
                     setBrand(choice.name);
                     setTaggedBrand(choice);
                     setTaggedProduct(null);
+                    offerCatalogCaption("", null);
                   }}
                   onPhotoCatalogPick={(nextBrand, nextProduct) => {
                     setBrand(nextBrand.name);
                     setTaggedBrand(nextBrand);
                     setTaggedProduct(nextProduct);
+                    offerCatalogCaption(nextBrand.name, nextProduct);
                     clearError("category");
                   }}
-                  onProduct={(choice) => {
+                  onProduct={(choice, photoDerived) => {
                     // A catalog department controls the linked product, but
                     // does not overwrite the creator's manual fallback choice.
                     setTaggedProduct(choice);
+                    offerCatalogCaption(taggedBrand?.name ?? "", photoDerived ? choice : null);
                     clearError("category");
                   }} />
               </>

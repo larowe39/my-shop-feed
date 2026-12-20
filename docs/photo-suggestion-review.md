@@ -243,3 +243,11 @@ search and Save, and private feedback after a rejected photo upload.
 The group does not contact Staging or certify a device. For a source-bound
 receipt, use the existing `--evidence` and `--evidence-for` arguments with a
 new output path outside the clean candidate checkout.
+
+After accepting a matching product from the barcode review, a creator with
+an empty Caption can explicitly use the product's catalog label as their
+draft caption. It never guesses a description, tells people to buy, or
+claims what the creator paid or owns. If the creator already wrote a
+caption, the button is absent. Undo only clears the untouched suggested
+text. Replacing a photo removes the old offer, not a caption the creator
+already chose or wrote. Publishing is still a separate action.

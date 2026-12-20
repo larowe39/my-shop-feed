@@ -91,7 +91,7 @@ type Props = {
   barcodePhoto?: PickedBarcodePhoto | null;
   onBrandText: (text: string) => void;
   onBrand: (item: UploadBrand) => void;
-  onProduct: (item: UploadProduct | null) => void;
+  onProduct: (item: UploadProduct | null, photoDerived?: boolean) => void;
   onPhotoCatalogPick: (brand: UploadBrand, product: UploadProduct) => void;
 };
 
@@ -193,7 +193,7 @@ export function TaggedUploadFields({
     if (disabled) return;
     cancelBarcode();
     if (moveFocus) focusAfterChoice.current = "change-product";
-    onProduct(item);
+    onProduct(item, barcodeDecoded);
   };
   const brandKeys = useSuggestionKeys(brandTerm, !selectedBrand && !disabled ? brandChoices : [],
     (entry) => chooseBrand(entry, true));
