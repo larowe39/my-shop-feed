@@ -146,3 +146,10 @@ follows, and recovered without disturbing Saved. In the brief, an explicit
 Following read failure suggests retrying that feed independently. A
 complaint about a Follow button is not treated as a loading failure. The
 operator sees counts and a fixed next check, not the original comment.
+
+
+If a signed-out visitor opens Ledger from Search or Profile and chooses
+to sign in, the app returns to that fixed section. It does not reopen
+Ledger or send anything, and it does not keep guest search terms or a
+draft. Other sections use the usual sign-in route rather than carrying
+a listing ID or another private route detail.

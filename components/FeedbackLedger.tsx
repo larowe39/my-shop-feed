@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ledgerDraft, ledgerSendWithinDeadline, ledgerSectionLabel, ledgerSurface, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../hooks/AuthContext";
+import { profileSignInHref, searchSignInHref } from "../lib/authReturn";
 
 const options: readonly { value: LedgerKind; text: string }[] = [
   { value: "blocked", text: "I got stuck" },
@@ -186,7 +187,14 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
                 <>
                   <Text style={styles.copy}>Ledger is private feedback for the PENCHANT operator. Sign in to tell us what you didn’t like, what blocked you, or what could work better.</Text>
                   <Pressable accessibilityRole="button" style={styles.submit}
-                    onPress={() => { finishClose(false); router.push("/sign-in"); }}>
+                    onPress={() => {
+                      // A fixed section only: no search terms, photo IDs, or
+                      // draft state are carried across authentication.
+                      const href = origin === "search" ? searchSignInHref
+                        : origin === "profile" ? profileSignInHref : "/sign-in";
+                      finishClose(false);
+                      router.push(href);
+                    }}>
                     <Text style={styles.submitText}>Sign in to send feedback</Text>
                   </Pressable>
                 </>

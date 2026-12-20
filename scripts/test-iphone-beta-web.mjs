@@ -73,6 +73,9 @@ const sharedPostHeldCoreCatalog = sharedPostAuthoredAlternative && process.env.P
 const sharedPostHeldCatalogLedger = sharedPostHeldCoreCatalog && process.env.PENCHANT_SMOKE_INVITE_PRIVATE_LEDGER === "1";
 const sharedPostEmptyDiscovery = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
+const ledgerGuestSearchReturn = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_GUEST_SEARCH_RETURN === "1";
+const ledgerGuestProfileReturn = ledgerGuestSearchReturn && process.env.PENCHANT_SMOKE_LEDGER_GUEST_PROFILE_RETURN === "1";
+const ledgerGuestPhotoDefaultReturn = ledgerGuestSearchReturn && process.env.PENCHANT_SMOKE_LEDGER_GUEST_PHOTO_DEFAULT === "1";
 const ledgerDraftChoice = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE === "1";
 const ledgerNetworkDeadline = ledgerDraftChoice && process.env.PENCHANT_SMOKE_LEDGER_NETWORK_DEADLINE === "1";
 const ledgerSessionBoundary = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY === "1";
@@ -384,6 +387,12 @@ test(sourceRecheckSmoke
   ? "private Studio feedback recovers a lost receipt without exposing or publishing the photo draft"
   : ledgerSessionBoundary
   ? "a late Ledger receipt cannot restore the previous signed-in session’s feedback draft"
+  : ledgerGuestPhotoDefaultReturn
+  ? "Ledger sign-in from a direct photo carries no photo identifier"
+  : ledgerGuestProfileReturn
+  ? "guest Ledger sign-in returns to Profile with no automatic draft or write"
+  : ledgerGuestSearchReturn
+  ? "guest Ledger sign-in returns to Search without carrying a query or opening a draft"
   : ledgerNetworkDeadline
   ? "Ledger unlocks a stalled send while preserving draft and single private receipt"
   : ledgerSmoke
@@ -2766,6 +2775,44 @@ test(sourceRecheckSmoke
         releaseReply();
         await account.close();
       }
+      return;
+    }
+    if (ledgerGuestSearchReturn) {
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const ledgerPath = (url) => url.origin === origin && /^\/rest\/v1\/rpc\/(new_ledger_request_id|accept_ledger_feedback)$/.test(url.pathname);
+      const writes = [];
+      await page.route(ledgerPath, (route) => {
+        writes.push(route.request().method());
+        return route.fulfill({ status: 400, json: { message: "Fixture should never send automatically" } });
+      });
+      const target = ledgerGuestPhotoDefaultReturn ? "/" : ledgerGuestProfileReturn ? "/profile" : "/search";
+      const section = ledgerGuestPhotoDefaultReturn ? "Feed" : ledgerGuestProfileReturn ? "Profile" : "Search";
+      await page.goto(origin + (ledgerGuestPhotoDefaultReturn ? "/" + productId : target));
+      const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+      if (section === "Search") await search.fill("private fixture guest search");
+      await button("Ledger").press("Enter");
+      const heading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+      await heading.waitFor();
+      const field = page.getByRole("textbox", { name: "Your feedback", exact: true });
+      assert.equal(await field.count(), 0);
+      await button("Sign in to send feedback").press("Enter");
+      await page.waitForURL((url) => url.pathname === "/sign-in");
+      assert.deepEqual([...new URL(page.url()).searchParams],
+        ledgerGuestPhotoDefaultReturn ? [] : [[ledgerGuestProfileReturn ? "profile" : "search", "1"]],
+        "sign-in receives at most a fixed section, never the guest query, photo ID or draft");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await button("Sign in").press("Enter");
+      await page.waitForURL(origin + target, { timeout: 6_000 });
+      if (section === "Search") assert.equal(await search.inputValue(), "");
+      if (section === "Profile") await page.getByRole("button", { name: "Sign out", exact: false }).waitFor();
+      assert.equal(await heading.count(), 0);
+      assert.deepEqual(writes, []);
+      await button("Ledger").press("Enter");
+      await visibleText("Feedback about: " + section).waitFor();
+      assert.equal(await field.inputValue(), "");
+      assert.deepEqual(writes, []);
+      assert.deepEqual(failures, []);
       return;
     }
     if (ledgerSmoke) {
