@@ -10,6 +10,7 @@ import { hasSortableListingPrices } from "../lib/listingPrice";
 import { normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../lib/searchRanking";
 import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
 import { ALL_SAVED_CATEGORIES, prepareSavedCollectionFilter, savedCollectionCategories, sortSavedMatches, type SavedSort } from "../lib/savedCollection";
+import { BrowsePhotoRefresh } from "./BrowseCatalogStatus";
 import { ListingPriceSort } from "./ListingPriceSort";
 import { ProductGrid } from "./ProductGrid";
 
@@ -20,6 +21,7 @@ type Props = {
   listingStatus: SellerBlockStatus;
   catalogError?: string | null;
   onRetry: () => Promise<void>;
+  onRefresh: () => Promise<void>;
   onBrowseFeed: () => void;
   savedReadStatus: SavedReadStatus;
   onOpen: (product: Product) => void;
@@ -29,10 +31,13 @@ type Props = {
 
 
 export function SavedCollection({
-  products, hasUnavailableSaves, loading, listingStatus, catalogError, savedReadStatus, onRetry, onBrowseFeed, onOpen, onImpression, onSetSaved,
+  products, hasUnavailableSaves, loading, listingStatus, catalogError, savedReadStatus, onRetry, onRefresh, onBrowseFeed, onOpen, onImpression, onSetSaved,
 }: Props) {
   const [query, setQuery] = useState("");
   const savedSearch = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const savedRefresh = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const savedRetryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const seenImpressions = useRef(new Set<string>());
   const savedHeading = useRef<React.ComponentRef<typeof Text>>(null);
   const [preferredSort, setSort] = useState<SavedSort>("recent");
   const canSortPrices = hasSortableListingPrices(products);
@@ -102,6 +107,7 @@ export function SavedCollection({
   const savedRetry = useBrowseCatalogRetry({
     loading: readsPending, failed: !!catalogError || savedUnavailable || listingStatus === "error",
     refresh: onRetry, primary: savedSearch, fallback: savedHeading,
+    successAction: savedRefresh, failureFallback: savedRetryButton,
     scope: JSON.stringify([query, selectedCategory, sort]),
   });
   const waiting = readsPending || savedRetry.retrying;
@@ -113,6 +119,8 @@ export function SavedCollection({
   const showControls = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready" &&
     (products.length > 0 || filtersActive);
   const hasFilters = showControls && filtersActive;
+  // Keep just the current search editable during a transient read failure.
+  const showSearch = showControls || (hasSearch && listingStatus === "ready" && (waiting || !!catalogError || savedUnavailable));
   const savedPhotoLabel = products.length === 1 ? "saved photo" : "saved photos";
   const focusAfterClear = (controlsWillHide: boolean) => {
     if (Platform.OS !== "web") return;
@@ -157,8 +165,11 @@ export function SavedCollection({
       {confirmedUnavailable && !allUnavailable && (
         <Text accessibilityLiveRegion="polite" style={styles.muted}>Some saved photos aren’t available.</Text>
       )}
-      {showControls && (
-        <>
+      {showControls && products.length > 0 && !busy && (
+        <BrowsePhotoRefresh controlRef={savedRefresh} label="Refresh Saved photos"
+          onRefresh={(event) => void savedRetry.retry(event, onRefresh)} />
+      )}
+      {showSearch && (
           <View style={styles.inputRow}>
             <Ionicons name="search-outline" size={17} color="#555" accessible={false} />
             <TextInput
@@ -180,6 +191,9 @@ export function SavedCollection({
               </Pressable>
             )}
           </View>
+      )}
+      {showControls && (
+        <>
           {canSortPrices && (
             <ListingPriceSort label="Sort Saved" defaultLabel="Recently saved"
               order={sort === "recent" ? "default" : sort}
@@ -230,7 +244,7 @@ export function SavedCollection({
           {savedRetry.retrying
             ? <Text accessibilityLiveRegion="polite" style={styles.muted}>Checking saved photos…</Text>
             : <Text accessibilityRole="alert" style={styles.error}>Couldn’t load Saved right now.</Text>}
-          <Pressable accessibilityRole="button" accessibilityLabel="Retry Saved"
+          <Pressable ref={savedRetryButton} accessibilityRole="button" accessibilityLabel="Retry Saved"
             accessibilityState={{ busy: savedRetry.retrying, disabled: savedRetry.retrying }} aria-busy={savedRetry.retrying}
             disabled={Platform.OS !== "web" && savedRetry.retrying}
             style={styles.noticeAction} onPress={savedRetry.retry}>
@@ -251,6 +265,7 @@ export function SavedCollection({
           onPressProduct={onOpen}
           onOpenFocus={rememberListingFocus}
           onImpression={onImpression}
+          seenImpressionsRef={seenImpressions}
           renderItemAction={listingStatus === "ready" ? (product) => (
             <Pressable nativeID={`${removeIdPrefix}-remove-${product.id}`} accessibilityRole="button"
               accessibilityLabel={`Remove ${product.title} from Saved`}

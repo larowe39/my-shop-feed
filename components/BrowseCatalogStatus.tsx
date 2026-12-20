@@ -39,13 +39,14 @@ export function BrowseCatalogStatus({ loading, retrying = false, retryingText = 
   );
 }
 
-export function BrowsePhotoRefresh({ controlRef, onRefresh }: {
+export function BrowsePhotoRefresh({ controlRef, onRefresh, label = "Refresh photos" }: {
   controlRef: Ref<ComponentRef<typeof Pressable>>;
   onRefresh: Props["onRetry"];
+  label?: string;
 }) {
   return (
     <Pressable ref={controlRef} accessibilityRole="button" style={styles.refresh} onPress={onRefresh}>
-      <Text style={styles.refreshLabel}>Refresh photos</Text>
+      <Text style={styles.refreshLabel}>{label}</Text>
     </Pressable>
   );
 }

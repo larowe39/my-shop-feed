@@ -256,6 +256,7 @@ export default function ProfileScreen() {
           listingStatus={blocksStatus}
           catalogError={error}
           onRetry={() => error ? refresh() : refreshReactions("save")}
+          onRefresh={refresh}
           onBrowseFeed={() => router.navigate("/")}
           savedReadStatus={savedReadStatus}
           onSetSaved={async (id, saved) => (await setProductSaved(id, saved)) === "updated"}

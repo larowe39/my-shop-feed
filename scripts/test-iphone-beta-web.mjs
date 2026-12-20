@@ -52,7 +52,8 @@ const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
 const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
-const savedCollectionSmoke = savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHEMA_FALLBACK === "1";
+const savedCollectionSmoke = savedCaptionSchemaFallback || savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
@@ -76,10 +77,11 @@ const creatorSearchCommunityPilot = creatorReturnSmoke || process.env.PENCHANT_S
 const socialCommunityPilot = studioPrivateFeedback || shareNewCreatorPhoto || creatorSearchCommunityPilot || communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
 const captionEditContinuity = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONTINUITY === "1";
 const captionEditCollection = captionEditContinuity && process.env.PENCHANT_SMOKE_CAPTION_EDIT_COLLECTION === "1";
+const captionEditSavedRefresh = captionEditContinuity && process.env.PENCHANT_SMOKE_CAPTION_EDIT_SAVED_REFRESH === "1";
 const coldStartPilot = captionEditContinuity || socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
 const captionSearchSmoke = process.env.PENCHANT_SMOKE_SEARCH_PHOTO_CAPTION === "1";
 const feedCaptionSmoke = captionSearchSmoke || process.env.PENCHANT_SMOKE_FEED_PHOTO_CAPTION === "1";
-const captionFallbackSmoke = process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
+const captionFallbackSmoke = savedCaptionSchemaFallback || process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
 const captionPilot = coldStartPilot || process.env.PENCHANT_SMOKE_PHOTO_CAPTION_PILOT === "1";
 const photoLedPilot = captionPilot || process.env.PENCHANT_SMOKE_PHOTO_LED_PILOT === "1";
 const commerceJourney = photoLedPilot || process.env.PENCHANT_SMOKE_COMMERCE_JOURNEY === "1";
@@ -319,6 +321,8 @@ test(clearOptionalDetailsSmoke
   ? "creator discovery returns to Search and accepts private feedback without source identifiers"
   : socialCommunityPilot
   ? "the first creator earns a returning follower without requiring a retailer click"
+  : captionEditSavedRefresh
+  ? "refreshing Saved finds the actual revised caption without losing the original bookmark"
   : captionEditCollection
   ? "a viewer refreshes Home after an actual caption edit and keeps the same photo in Saved"
   : captionEditContinuity
@@ -329,6 +333,8 @@ test(clearOptionalDetailsSmoke
   ? "Search matches words in approved visible photo captions without revealing pending or covered ones"
   : feedCaptionSmoke
   ? "the Feed previews approved photo stories without displaying pending, covered, or hidden captions"
+  : savedCaptionSchemaFallback
+  ? "Saved still searches bookmarked titles when the optional caption column is missing"
   : captionFallbackSmoke
   ? "an older database without captions still serves existing photo posts"
   : captionPilot
@@ -1743,11 +1749,54 @@ test(clearOptionalDetailsSmoke
     }
     if (captionFallbackSmoke) {
       let missingColumn = 0;
+      let otherColumnFailure = false;
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
         url.searchParams.get("select")?.endsWith(",caption"), (route) => {
-        missingColumn++;
-        return route.fulfill({ status: 400, json: { code: "42703", message: "column products.caption does not exist" } });
+        if (!otherColumnFailure) missingColumn++;
+        const column = otherColumnFailure ? "unexpected_fixture_field" : "caption";
+        return route.fulfill({ status: 400, json: { code: "42703", message: `column products.${column} does not exist` } });
       });
+      if (savedCaptionSchemaFallback) {
+        await signInFromProfile();
+        await page.goto(origin + "/profile");
+        const search = page.getByRole("textbox", { name: "Search saved photos", exact: true });
+        const refresh = page.getByRole("button", { name: "Refresh Saved photos", exact: true });
+        const bag = page.getByRole("button", { name: "Open Café Trail Pack", exact: true });
+        const lamp = page.getByRole("button", { name: "Open Fixture Reading Lamp", exact: true });
+        const alert = page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." });
+        await lamp.waitFor();
+        await search.fill("cafe trail");
+        await bag.waitFor();
+        assert.equal(await lamp.count(), 0);
+        assert.doesNotMatch(await bag.getAttribute("aria-describedby") ?? "", /-story-/,
+          "missing optional captions do not invent excerpts");
+        await bag.getByText("$29.00", { exact: true }).waitFor();
+        const reads = missingColumn;
+        assert.ok(reads >= 1 && state.catalogReads >= 1);
+        await refresh.press("Enter");
+        await refresh.and(page.locator(":focus")).waitFor();
+        assert.ok(missingColumn > reads);
+        assert.equal(await search.inputValue(), "cafe trail");
+        assert.equal(await alert.count(), 0);
+
+        otherColumnFailure = true;
+        await refresh.press("Enter");
+        await alert.waitFor();
+        assert.equal(await visibleText("No saved photos yet").count(), 0);
+        const retry = page.getByRole("button", { name: "Retry Saved", exact: true });
+        await retry.and(page.locator(":focus")).waitFor();
+        otherColumnFailure = false;
+        await retry.press("Enter");
+        await bag.waitFor();
+        await search.and(page.locator(":focus")).waitFor();
+        assert.equal(await search.inputValue(), "cafe trail");
+        await search.fill("");
+        await lamp.waitFor();
+        assert.equal(state.saveWrites, 0, "both existing bookmarks survive without a write");
+        assert.equal(state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       await page.goto(origin + "/" + productId);
       await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
       assert.ok(missingColumn >= 1, "the enabled flag must first request the caption column");
@@ -2795,6 +2844,7 @@ test(clearOptionalDetailsSmoke
       const oldCaptionWord = "workholding";
       const newCaptionWord = "crosscut";
       const captionViewPath = captionEditCollection ? "/category/home" : "/search";
+      const savedCaptionSearch = () => captionViewer.getByRole("textbox", { name: "Search saved photos", exact: true });
       const captionSearchBox = () => captionViewer.getByRole("textbox", {
         name: captionEditCollection ? "Search in Home" : "Search photos, creators, categories, and brands",
         exact: true,
@@ -2850,6 +2900,12 @@ test(clearOptionalDetailsSmoke
         await captionViewer.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
         await captionViewer.waitForURL(origin + captionViewPath);
         assert.equal(await search.inputValue(), oldCaptionWord);
+        if (captionEditSavedRefresh) {
+          await captionViewer.goto(origin + "/profile");
+          await savedCaptionSearch().fill(oldCaptionWord);
+          await captionViewer.getByRole("button", { name: `Open ${post.title}`, exact: true })
+            .getByText(new RegExp(oldCaptionWord)).waitFor();
+        }
       } : null;
       const afterEditing = captionEditContinuity ? async ({ post }) => {
         const previous = reviewSnapshot;
@@ -2862,21 +2918,21 @@ test(clearOptionalDetailsSmoke
         reviewSnapshot = { ...post, product_moderation: previous.product_moderation };
         const tile = captionViewer.getByRole("button", { name: `Open ${post.title}`, exact: true });
         await tile.waitFor();
-        const search = captionSearchBox();
+        const search = captionEditSavedRefresh ? savedCaptionSearch() : captionSearchBox();
         const photoFilter = captionViewer.getByRole("button", { name: "Filter results to photos", exact: true });
         const before = await captionViewer.evaluate(() => performance.timeOrigin);
-        const noMatch = captionViewer.getByText(captionEditCollection ? "No posts match these filters" :
-          `No photos match “${oldCaptionWord}”`, { exact: true });
+        const noMatch = captionViewer.getByText(captionEditSavedRefresh ? "No matches in Saved" :
+          captionEditCollection ? "No posts match these filters" : `No photos match “${oldCaptionWord}”`, { exact: true });
         failCaptionRefresh = true;
         const controls = (name) => captionViewer.getByRole("button", { name, exact: true });
-        await controls(captionEditCollection ? "Refresh photos" : "Refresh photo results").press("Enter");
-        await captionViewer.getByRole("alert").filter({ hasText: captionEditCollection
-          ? "Couldn’t load products right now." : "Couldn’t load photos and brands right now." }).waitFor();
-        const retry = controls(captionEditCollection ? "Retry products" : "Retry photo search");
+        await controls(captionEditSavedRefresh ? "Refresh Saved photos" : captionEditCollection ? "Refresh photos" : "Refresh photo results").press("Enter");
+        await captionViewer.getByRole("alert").filter({ hasText: captionEditSavedRefresh ? "Couldn’t load Saved right now." :
+          captionEditCollection ? "Couldn’t load products right now." : "Couldn’t load photos and brands right now." }).waitFor();
+        const retry = controls(captionEditSavedRefresh ? "Retry Saved" : captionEditCollection ? "Retry products" : "Retry photo search");
         await retry.and(captionViewer.locator(":focus")).waitFor();
         assert.equal(await noMatch.count(), 0, "a failed refresh is not proof the old caption disappeared");
         assert.equal(await search.inputValue(), oldCaptionWord);
-        if (!captionEditCollection) assert.equal(await photoFilter.getAttribute("aria-pressed"), "true");
+        if (!captionEditCollection && !captionEditSavedRefresh) assert.equal(await photoFilter.getAttribute("aria-pressed"), "true");
         failCaptionRefresh = false;
         await retry.press("Enter");
         await noMatch.waitFor();
@@ -2884,9 +2940,17 @@ test(clearOptionalDetailsSmoke
         assert.equal(await search.inputValue(), oldCaptionWord);
         await (captionEditCollection ? controls("Check for category photos") : search)
           .and(captionViewer.locator(":focus")).waitFor();
-        if (!captionEditCollection) assert.equal(await photoFilter.getAttribute("aria-pressed"), "true");
+        if (!captionEditCollection && !captionEditSavedRefresh) assert.equal(await photoFilter.getAttribute("aria-pressed"), "true");
         assert.equal(await captionViewer.evaluate(() => performance.timeOrigin), before);
         await search.fill(newCaptionWord);
+        if (captionEditSavedRefresh) {
+          const manual = controls("Refresh Saved photos");
+          await tile.getByText(new RegExp(newCaptionWord)).waitFor();
+          await manual.press("Enter");
+          await tile.getByText(new RegExp(newCaptionWord)).waitFor();
+          await manual.and(captionViewer.locator(":focus")).waitFor();
+          assert.equal(await search.inputValue(), newCaptionWord);
+        }
         await tile.press("Enter");
         await captionViewer.waitForURL(origin + "/" + post.id);
         await captionViewer.getByText(post.caption, { exact: true }).filter({ visible: true }).waitFor();

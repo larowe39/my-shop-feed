@@ -42,7 +42,7 @@ export function useBrowseCatalogRetry({
     }
   }, [emptySuccess, failed, failureFallback, fallback, loading, primary, retrying, scope, successAction]);
 
-  const retry = async (event: RetryPress) => {
+  const retry = async (event: RetryPress, read = refresh) => {
     if (inFlight.current || loading) return;
     inFlight.current = true;
     const target = event.target;
@@ -52,7 +52,7 @@ export function useBrowseCatalogRetry({
       ? { button, scope, restoreRefresh: button === successAction?.current } : null;
     setRetrying(true);
     try {
-      await refresh();
+      await read();
     } finally {
       inFlight.current = false;
       setRetrying(false);

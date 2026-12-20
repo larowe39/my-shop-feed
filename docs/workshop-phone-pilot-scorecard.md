@@ -298,6 +298,11 @@ exact post by its public caption under **Profile → Saved**. A covered photo
 can remain bookmarked, but its caption is not a search result. Remove and
 Undo still affect only the chosen bookmark. The local `savedCaptionWorkshop`
 suite rehearses that boundary across two synthetic accounts.
+**Refresh Saved photos** checks for changes to bookmarked posts without
+resetting the current query or writing a bookmark. After an outage, a
+successful Retry returns to the search field rather than falsely showing an
+empty collection. The `savedCaptionEditRefresh` fixture exercises an actual
+author caption edit and a different viewer who had already saved the post.
 
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional
