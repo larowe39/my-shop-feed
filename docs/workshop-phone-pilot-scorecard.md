@@ -89,3 +89,9 @@ The offline `inviteGuestFindAnotherPhoto` path also tests what happens next:
 the visitor uses Search, opens a different approved photo, and deliberately
 saves only that replacement. The old invitation stays unavailable, and the
 replacement survives reopen in Saved. Nothing is bought or shared externally.
+
+The `shareNewCreatorPhoto` fixture copies a link for the same photo that an
+author just posted and edited, not a seeded replacement. Only the synthetic
+guest-readable photo is shared; a fresh browser opens the exact image and
+caption without signing in, opening a retailer, or accessing author controls.
+This test never opens a public host.
