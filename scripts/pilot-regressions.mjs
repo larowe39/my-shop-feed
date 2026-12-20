@@ -15,6 +15,7 @@ const suites = Object.freeze({
   taggedComposerChangeBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "brand-change", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerRecoveredProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedCaptionEdit: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-edit", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerCaptionBackup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-backup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerSlowCatalog: { PENCHANT_SMOKE_TAGGED_COMPOSER: "slow-catalog", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerManualCategory: { PENCHANT_SMOKE_TAGGED_COMPOSER: "manual-category", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

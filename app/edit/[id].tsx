@@ -21,12 +21,13 @@ import { useAuth } from "../../hooks/AuthContext";
 import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
 import { useProducts, type Product } from "../../hooks/ProductsContext";
 import { ownsListing, prepareListingEdit } from "../../lib/listingDraft";
+import { TAGGED_PHOTO_COMPOSER } from "../../lib/uploadCatalog";
 import { draftExitDecision } from "../../lib/draftExit";
 
 type EditValues = { title: string; caption: string; brand: string; price: string; category: string; url: string };
 const allFields = [
-  { name: "title", placeholder: "Title" },
-  { name: "caption", placeholder: "Photo caption (optional)" },
+  { name: "title", placeholder: TAGGED_PHOTO_COMPOSER ? "Caption" : "Title" },
+  { name: "caption", placeholder: TAGGED_PHOTO_COMPOSER ? "Photo story (optional)" : "Photo caption (optional)" },
   { name: "brand", placeholder: "Brand (optional)" },
   { name: "price", placeholder: "Price (optional)" },
   { name: "category", placeholder: "Category" },
@@ -71,7 +72,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   // Leaving and saving use the same normalization. Formatting-only
   // edits do not change the listing, but invalid edits are still drafts.
   const checkedDraft = fields.some(({ name }) => draft[name] !== current[name])
-    ? prepareListingEdit(current, draft) : null;
+    ? prepareListingEdit(current, draft, { photoCaptionPrimary: TAGGED_PHOTO_COMPOSER }) : null;
   const hasTextDraft = checkedDraft !== null &&
     (checkedDraft.patch === null || Object.keys(checkedDraft.patch).length > 0);
   const [photoDraft, setPhotoDraft] = useState(false);
@@ -314,7 +315,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
       {name === "caption" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>}
       {name === "url" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{SOURCE_LINK_HINT}</Text>}
       <TextInput
-        style={[styles.input, name === "caption" && styles.captionInput, errors[name] && styles.inputError]}
+        style={[styles.input, (name === "caption" || (name === "title" && TAGGED_PHOTO_COMPOSER)) && styles.captionInput, errors[name] && styles.inputError]}
         value={draft[name]}
         onChangeText={(value) => {
           setEdits((previous) => {
@@ -327,10 +328,11 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
           setErrors((previous) => ({ ...previous, [name]: "" }));
         }}
         {...fieldErrors.input(name, placeholder, name === "title" || name === "category",
-          name === "caption" ? PHOTO_POST_CAPTION_VISIBILITY : name === "url" ? SOURCE_LINK_HINT : undefined)}
+          (name === "caption" || (name === "title" && TAGGED_PHOTO_COMPOSER)) ? PHOTO_POST_CAPTION_VISIBILITY
+            : name === "url" ? SOURCE_LINK_HINT : undefined)}
         placeholder={placeholder}
-        multiline={name === "caption"}
-        maxLength={name === "caption" ? PHOTO_POST_CAPTION_MAX_LENGTH : undefined}
+        multiline={name === "caption" || (name === "title" && TAGGED_PHOTO_COMPOSER)}
+        maxLength={(name === "caption" || (name === "title" && TAGGED_PHOTO_COMPOSER)) ? PHOTO_POST_CAPTION_MAX_LENGTH : undefined}
         editable={!saving}
         keyboardType={name === "price" ? "decimal-pad" : name === "url" ? "url" : "default"}
         autoCapitalize={name === "url" ? "none" : "sentences"}

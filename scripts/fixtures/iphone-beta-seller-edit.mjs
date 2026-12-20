@@ -527,3 +527,68 @@ export async function exerciseCaptionEditConflict({ page, origin, photoBytes, pe
     await context.unroute(picture, servePicture);
   }
 }
+
+export async function exerciseTaggedCaptionEdit({ page, origin }) {
+  const oldCaption = "My workbench lamp";
+  const caption = "The light above my workbench";
+  const story = "A separate story from an earlier version.";
+  const original = {
+    id: ownedEditListingId, user_id: userId, title: oldCaption, caption: story,
+    brand: "Offline Studio", price: "$29", category: "home",
+    url: "https://fixture-store.example.invalid/original", image_url: null,
+    created_at: "2026-01-01T00:00:00.000Z", product_moderation: null,
+  };
+  let current = original;
+  let writes = 0;
+  const products = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+  const handle = async (route) => {
+    const request = route.request();
+    const params = new URL(request.url()).searchParams;
+    if (request.method() === "GET") {
+      const fixture = await route.fetch({ maxRedirects: 0 });
+      const rows = await fixture.json();
+      if ((!params.get("id") || params.get("id") === "eq." + current.id) &&
+        (!params.get("user_id") || params.get("user_id") === "eq." + userId)) rows.push(current);
+      return route.fulfill({ response: fixture, json: rows });
+    }
+    assert.equal(request.method(), "PATCH");
+    assert.equal(params.get("id"), "eq." + current.id);
+    assert.equal(params.get("user_id"), "eq." + userId);
+    assert.equal(params.get("title"), "eq." + oldCaption);
+    assert.equal(params.get("caption"), null);
+    assert.deepEqual(request.postDataJSON(), { title: caption }, "only the published caption's existing field changes");
+    writes++;
+    current = { ...current, title: caption };
+    return route.fulfill({ status: 200, json: current });
+  };
+  await page.route(products, handle);
+  try {
+    const editUrl = origin + "/edit/" + ownedEditListingId;
+    await page.goto(editUrl);
+    const field = page.getByRole("textbox", { name: "Caption", exact: true });
+    await field.waitFor();
+    assert.equal(await field.inputValue(), oldCaption);
+    assert.equal(await field.evaluate((node) => node.tagName), "TEXTAREA");
+    assert.equal(await field.getAttribute("maxlength"), "280");
+    assert.equal(await page.getByRole("textbox", { name: "Title", exact: true }).count(), 0);
+    assert.equal(await page.getByRole("textbox", { name: "Photo story (optional)", exact: true }).inputValue(), story);
+    const save = page.getByRole("button", { name: "Save changes", exact: true });
+    await field.fill(" ");
+    await save.press("Enter");
+    await page.getByText("Add a caption for your photo.", { exact: true }).waitFor();
+    assert.equal(writes, 0);
+    await field.fill(caption);
+    const wrote = page.waitForResponse((response) => products(new URL(response.url())) && response.request().method() === "PATCH");
+    await save.press("Enter");
+    assert.equal((await wrote).status(), 200);
+    await page.waitForURL((url) => url.origin === origin && url.href !== editUrl);
+    await page.goto(origin + "/" + ownedEditListingId);
+    await page.getByRole("heading", { name: caption, exact: true }).waitFor();
+    assert.equal(current.caption, story);
+    assert.equal(current.price, original.price);
+    assert.equal(current.url, original.url);
+    assert.equal(writes, 1);
+  } finally {
+    await page.unroute(products, handle);
+  }
+}

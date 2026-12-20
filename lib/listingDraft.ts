@@ -55,13 +55,19 @@ export function prepareListingFields(draft: Fields) {
   return Object.keys(checked.errors).length ? { errors: checked.errors, listing: null } : checked;
 }
 
-export function prepareListingEdit(original: Fields, edited: Fields) {
+export function prepareListingEdit(original: Fields, edited: Fields, { photoCaptionPrimary = false } = {}) {
   const before = normalizeListingFields(original);
   const after = normalizeListingFields(edited);
   const fields = ["title", "brand", "price", "category", "url", "caption"] as const;
   const changed = fields.filter((field) => (original[field] ?? "").trim() !== (edited[field] ?? "").trim());
   const errors = Object.fromEntries(changed.flatMap((field) =>
     after.errors[field] ? [[field, after.errors[field]]] : []));
+  if (photoCaptionPrimary && changed.includes("title")) {
+    const caption = after.listing.title;
+    if (!caption) errors.title = "Add a caption for your photo.";
+    else if (caption.length < 2) errors.title = "Use at least 2 characters for your caption.";
+    else if (caption.length > PHOTO_POST_CAPTION_MAX_LENGTH) errors.title = "Use 280 characters or fewer for your caption.";
+  }
   if (Object.keys(errors).length) return { errors, patch: null };
 
   const sameValue = (field: typeof fields[number]) => {

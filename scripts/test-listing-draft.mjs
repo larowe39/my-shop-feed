@@ -146,3 +146,17 @@ test("optional captions preserve creator context as plain text and edits can cle
   assert.equal(error.patch, null);
   assert.match(error.errors.caption, /280/);
 });
+
+test("photo-led Edit validates its primary caption without touching a separate story", () => {
+  const original = { title: "Current photo caption", caption: "Earlier photo story", brand: "Studio",
+    price: "29", category: "home", url: "https://example.invalid/item" };
+  const photoLed = { photoCaptionPrimary: true };
+  assert.deepEqual(prepareListingEdit(original, { ...original, title: "  New photo caption  " }, photoLed).patch,
+    { title: "New photo caption" });
+  assert.equal(prepareListingEdit(original, { ...original, title: " " }, photoLed).errors.title,
+    "Add a caption for your photo.");
+  assert.equal(prepareListingEdit(original, { ...original, title: "x".repeat(281) }, photoLed).patch, null);
+  assert.equal(prepareListingEdit(original, { ...original, title: " " }).errors.title, "Post title is required.");
+  assert.deepEqual(prepareListingEdit({ ...original, title: "x".repeat(281) },
+    { ...original, title: "x".repeat(281), brand: "Another studio" }, photoLed).patch, { brand: "Another studio" });
+});
