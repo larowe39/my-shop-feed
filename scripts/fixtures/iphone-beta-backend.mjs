@@ -449,7 +449,18 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             }
           }
         }
-        if (approvedSetupPhotos && state.sparseSetupPhotos) products.splice(4);
+        if (approvedSetupPhotos && state.strictOnboardingProductMinimum) {
+          for (const product of products) {
+            product.product_moderation ??= { status: "approved", is_hidden: false, is_blurred: false };
+          }
+          if (products[4] && state.withheldFifthSetupPhoto) {
+            const pending = state.withheldFifthSetupPhoto === "pending";
+            products[4] = { ...products[4], product_moderation: {
+              status: pending ? "pending" : "approved", is_hidden: false, is_blurred: !pending,
+            } };
+          }
+          if (state.sparseSetupPhotos) products.splice(4);
+        }
         if (state.collectionAdditions) products.push(...state.collectionAdditions);
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter

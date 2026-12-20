@@ -389,3 +389,10 @@ post again. If repeated attempts fail, the card says the photo is
 unavailable and leaves the rest of the collection alone. A post with no
 photo attached has nothing to retry, and a covered or owner-only photo
 retains its existing visibility rules.
+
+On the later first-view candidate, a Staging setup choice must have approved,
+visible media. Pending, covered, hidden, and known owner-only photos do not
+count. If there are four eligible photos, checking again keeps the viewer’s
+current eligible choices. Only an explicit fifth selection lets setup
+continue. `stagingReviewedPhotoRecovery` simulates the fifth photo’s review
+in the loopback browser. It is not evidence that any real photo was reviewed.

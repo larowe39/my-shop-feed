@@ -100,6 +100,7 @@ const onboardingResumeSmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RESUME === "
 const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
 const stagingSparseGateSmoke = process.env.PENCHANT_SMOKE_STAGE_SPARSE_RECOVERY === "1";
+const stagingReviewedGateSmoke = process.env.PENCHANT_SMOKE_STAGE_REVIEWED_RECOVERY === "1";
 const stageCollectionSignIn = process.env.PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN === "1";
 const stageCollectionOnboarding = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING === "1";
 const stageCategoryReturn = stageCollectionOnboarding || (stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_RETURN === "1");
@@ -554,6 +555,8 @@ test(clearOptionalDetailsSmoke
   ? "direct collection and seller links have a Back destination without losing in-app history"
   : stagingGuestListingSmoke
   ? "a guest can sign in from a gated Staging listing and return without saving it"
+  : stagingReviewedGateSmoke
+  ? "Staging counts a photo only after approval and keeps the viewer’s four deliberate picks"
   : stagingSparseGateSmoke
   ? "Staging explains its five-photo minimum before submit and keeps four picks until another photo arrives"
   : stagePhotoOnlySetup
@@ -642,7 +645,7 @@ test(clearOptionalDetailsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoOnlySetup: stagePhotoOnlySetup, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -3326,6 +3329,7 @@ test(clearOptionalDetailsSmoke
       state.denyGuestCatalog = true;
       if (guestOnboardingReturnSmoke) state.strictOnboardingProductMinimum = true;
       if (stagingSparseGateSmoke) state.sparseSetupPhotos = true;
+      if (stagingReviewedGateSmoke) state.withheldFifthSetupPhoto = "pending";
       await page.goto(origin + "/search");
       const gate = page.getByRole("alert").filter({ hasText: "Sign in to search Staging photos" });
       await gate.waitFor();
@@ -3350,8 +3354,10 @@ test(clearOptionalDetailsSmoke
           new Set([...document.images].filter((image) => image.src.includes("/fixture-commerce/") &&
             image.complete && image.naturalWidth === 320 && image.naturalHeight === 400).map((image) => image.src)).size === total, count);
         const tooFew = page.getByRole("alert").filter({ hasText: "Setup needs 5 eligible photos." });
-        if (stagingSparseGateSmoke) {
+        if (stagingSparseGateSmoke || stagingReviewedGateSmoke) {
           await tooFew.waitFor();
+          await candidates.nth(3).waitFor();
+          assert.equal(await candidates.count(), 4);
           await photoCount(4);
           assert.equal(await summary.isDisabled(), true);
         } else if (stagingFirstViewSmoke) await photoCount(5);
@@ -3364,8 +3370,18 @@ test(clearOptionalDetailsSmoke
         for (let i = 0; i < 4; i++) await candidates.first().press("Enter");
         assert.equal(await summary.isDisabled(), true);
         assert.equal(state.onboardingCompletionAttempts, 0);
-        if (stagingSparseGateSmoke) {
+        if (stagingSparseGateSmoke || stagingReviewedGateSmoke) {
           assert.equal(await page.getByRole("button", { name: /^Deselect Fixture / }).count(), 4);
+          if (stagingReviewedGateSmoke) {
+            state.withheldFifthSetupPhoto = "covered";
+            const checked = page.waitForResponse((reply) => new URL(reply.url()).pathname === "/rest/v1/products");
+            await page.getByRole("button", { name: "Check for photos", exact: true }).press("Enter");
+            assert.equal((await checked).status(), 200);
+            await tooFew.waitFor();
+            assert.equal(await page.getByRole("button", { name: /^Deselect Fixture / }).count(), 4);
+            assert.equal(await summary.isDisabled(), true);
+          }
+          state.withheldFifthSetupPhoto = null;
           state.sparseSetupPhotos = false;
           await page.getByRole("button", { name: "Check for photos", exact: true }).press("Enter");
           await photoCount(5);

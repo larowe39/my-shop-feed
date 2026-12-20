@@ -32,7 +32,27 @@ function product(n, overrides = {}) {
   };
 }
 
+async function proveStagePhotoPicks() {
+  const { selectOnboardingCandidates } = await import("../lib/tasteOnboarding.ts");
+  const { STAGING_LISTING_PHOTO_ORIGIN } = await import("../lib/stagingListingPhotos.ts");
+  const approved = { status: "approved" };
+  const eligible = product(851, { moderation: approved, created_at: "2025-01-01T00:00:00Z" });
+  const fresh = product(852, { moderation: approved, created_at: "2026-01-01T00:00:00Z" });
+  const pending = product(853, { moderation: { status: "pending" } });
+  const covered = product(854, { moderation: { ...approved, is_blurred: true } });
+  const unknown = product(855);
+  const privatePhoto = product(856, { moderation: approved,
+    image_url: STAGING_LISTING_PHOTO_ORIGIN + "/storage/v1/object/public/product-images/synthetic/sample.png" });
+  const args = { products: [eligible, fresh, pending, covered, unknown, privatePhoto], selectedCategoryIds: ["hoodies"],
+    requireApprovedPublicMedia: true, count: 1 };
+  assert.deepEqual(selectOnboardingCandidates(args), [fresh]);
+  assert.deepEqual(selectOnboardingCandidates({ ...args, retainProductIds: [eligible.id, pending.id, covered.id, privatePhoto.id] }), [eligible]);
+  assert.deepEqual(selectOnboardingCandidates({ ...args, products: [fresh, pending, covered, unknown, privatePhoto],
+    retainProductIds: [eligible.id, pending.id, covered.id, privatePhoto.id] }), [fresh]);
+}
+
 async function main() {
+  await proveStagePhotoPicks();
   const onboarding = await import("../lib/tasteOnboarding.ts");
   const categoriesModule = await import("../constants/categories.ts");
   const taxonomy = await import("../lib/discoveryTaxonomy.ts");

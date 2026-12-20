@@ -106,21 +106,22 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   const [progressError, setProgressError] = useState<string | null>(null);
 
   const categories = useMemo(() => getOnboardingCategories(), []);
+  const stagingSetup = isStagingEnvironment();
 
   const candidates = useMemo(
     () =>
       selectOnboardingCandidates({
         products,
         selectedCategoryIds: selectedCategories,
-        retainProductIds: savedProductIds,
+        retainProductIds: selectedProductIds,
+        requireApprovedPublicMedia: stagingSetup,
         count: ONBOARDING_PRODUCT_CANDIDATE_COUNT,
       }),
-    [products, savedProductIds, selectedCategories]
+    [products, selectedProductIds, selectedCategories, stagingSetup]
   );
 
-  // The pinned Staging completion RPC requires five eligible photos. Say so
-  // before sending a completion attempt, and preserve picks as the catalog changes.
-  const stagingSetup = isStagingEnvironment();
+  // Staging needs five approved public photos; hold the initial or current
+  // picks across refreshes only while their media is still eligible.
   const needsFullProductMinimum = stagingSetup || serverNeedsFullProductMinimum;
   const productMinimum = needsFullProductMinimum
     ? ONBOARDING_MIN_PRODUCT_SELECTIONS : requiredProductMinimum(candidates.length);

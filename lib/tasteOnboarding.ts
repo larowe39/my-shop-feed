@@ -1,4 +1,5 @@
 import { listingMediaPolicy, type ListingModerationFields } from "./listingMediaPolicy.ts";
+import { isPrivateStagingListingPhoto } from "./stagingListingPhotos.ts";
 // lib/tasteOnboarding.ts
 //
 // Pure, dependency-free core of PENCHANT's Taste Onboarding (PR #35).
@@ -245,6 +246,7 @@ export function selectOnboardingCandidates<T extends OnboardingCandidateProduct>
   products: readonly T[];
   selectedCategoryIds: readonly string[];
   retainProductIds?: readonly string[];
+  requireApprovedPublicMedia?: boolean;
   count?: number;
 }): T[] {
   const count = args.count ?? ONBOARDING_PRODUCT_CANDIDATE_COUNT;
@@ -259,8 +261,13 @@ export function selectOnboardingCandidates<T extends OnboardingCandidateProduct>
     const idKey = id.toLowerCase();
     if (seenIds.has(idKey)) continue; // eliminate duplicate rows
     seenIds.add(idKey);
-    if (listingMediaPolicy(product.moderation) === "hidden") continue; // hidden never appears
-    if (!(product.image_url ?? "").trim()) continue; // usable image required
+    const media = listingMediaPolicy(product.moderation);
+    if (media === "hidden") continue;
+    const uri = (product.image_url ?? "").trim();
+    if (!uri) continue;
+    if (args.requireApprovedPublicMedia && (
+      product.moderation?.status !== "approved" || media !== "visible" || isPrivateStagingListingPhoto(uri)
+    )) continue;
     eligible.push(product);
   }
 
