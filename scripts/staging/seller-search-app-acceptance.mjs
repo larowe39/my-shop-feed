@@ -186,7 +186,7 @@ async function verify(fixture, browserPath, report) {
     let orderedIds;
     const loops = fixture.viewerId ? 4 : 1; // one warmup per spelling, three timed passes
     await page.goto(local + "/search");
-    const search = page.getByPlaceholder("Products, brands, sellers, categories");
+    const search = page.getByPlaceholder(/^(?:Products, brands, sellers, categories|Photos, creators, categories, brands)$/);
     const visible = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
     for (let i=0; i<loops; ++i) for (const input of spellings) {
       await search.fill("");

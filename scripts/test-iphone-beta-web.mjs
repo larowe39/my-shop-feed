@@ -893,13 +893,13 @@ test(discoveryRankingSmoke
             assert.equal(state.commerceBuyerSaveAttempts, 0);
             await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
             await guest.waitForURL(origin + "/search");
-            const searchField = guest.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+            const searchField = guest.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
             await searchField.waitFor();
             assert.equal(state.commerceBuyerSaveAttempts, 0);
             if (sharedPostFindAnother) {
               await searchField.fill("Fixture Trail");
               if (sharedPostEmptyDiscovery) {
-                await guest.getByRole("button", { name: "Filter results to products", exact: true }).press("Enter");
+                await guest.getByRole("button", { name: "Filter results to photos", exact: true }).press("Enter");
                 try {
                   await guest.getByText("No photos are available to you right now.", { exact: true }).waitFor();
                 } catch (error) {
@@ -1449,7 +1449,7 @@ test(discoveryRankingSmoke
             const explore = page.getByRole("heading", { name: "EXPLORE", exact: true });
             await explore.waitFor();
             assert.ok((await creators.boundingBox()).y < (await explore.boundingBox()).y);
-            const creator = page.getByRole("button", { name: "Open seller Fixture Workshop Creator", exact: true });
+            const creator = page.getByRole("button", { name: "Open creator Fixture Workshop Creator", exact: true });
             await creator.press("Enter");
             await page.waitForURL(creatorPage);
             const ledger = page.getByRole("button", { name: "Ledger", exact: true });
@@ -1588,12 +1588,12 @@ test(discoveryRankingSmoke
               await page.waitForURL(origin + "/");
               await page.getByRole("tab", { name: /Search$/ }).click();
               await page.waitForURL(origin + "/search");
-              const discovery = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+              const discovery = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
               await discovery.fill("Worktable");
-              await page.getByRole("button", { name: "Filter results to products", exact: true }).press("Enter");
+              await page.getByRole("button", { name: "Filter results to photos", exact: true }).press("Enter");
               const discovered = page.getByRole("button", { name: `Open ${returnOtherPhotoTitle}`, exact: true });
               if (creatorFreshSearchSmoke) {
-                await visibleText("No products match “worktable”").waitFor();
+                await visibleText("No photos match “worktable”").waitFor();
                 assert.equal(await discovered.count(), 0);
                 const reads = state.catalogReads;
                 showOtherCreatorInCatalog = true;
@@ -2206,12 +2206,12 @@ test(discoveryRankingSmoke
     if (stagingGuestSearchSmoke) {
       state.denyGuestCatalog = true;
       await page.goto(origin + "/search");
-      const gate = page.getByRole("alert").filter({ hasText: "Sign in to search Staging products" });
+      const gate = page.getByRole("alert").filter({ hasText: "Sign in to search Staging photos" });
       await gate.waitFor();
-      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const search = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       await search.fill("guest-only lamp term");
-      await page.getByRole("button", { name: "Filter results to products", exact: true }).waitFor();
-      assert.equal(await page.getByRole("button", { name: "Retry product search", exact: true }).count(), 0);
+      await page.getByRole("button", { name: "Filter results to photos", exact: true }).waitFor();
+      assert.equal(await page.getByRole("button", { name: "Retry photo search", exact: true }).count(), 0);
       await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
       await page.waitForURL(origin + "/sign-in?search=1");
       await visibleText("After signing in, you’ll return to Search.").waitFor();
@@ -2344,13 +2344,13 @@ test(discoveryRankingSmoke
       await signInFromProfile();
       await page.getByRole("tab", { name: /Search$/ }).click();
       await page.waitForURL(origin + "/search");
-      const search = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
-      const products = page.getByRole("button", { name: "Filter results to products", exact: true });
+      const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+      const products = page.getByRole("button", { name: "Filter results to photos", exact: true });
       const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       const remaining = page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
       await search.fill("Fixture Trail");
       await products.press("Enter");
-      const priceOrder = page.getByRole("button", { name: "Sort product results: Price: low to high", exact: true });
+      const priceOrder = page.getByRole("button", { name: "Sort photo results: Price: low to high", exact: true });
       await priceOrder.press("Enter");
       assert.equal(await priceOrder.getAttribute("aria-pressed"), "true");
       await listing.press("Enter");
@@ -2429,10 +2429,10 @@ test(discoveryRankingSmoke
     if (sellerMissingActionSmoke) {
       await page.setViewportSize({ width: 320, height: 580 });
       await page.goto(origin + "/search");
-      const search = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
-      const sellers = page.getByRole("button", { name: "Filter results to sellers", exact: true });
-      const row = page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true });
-      const another = page.getByRole("button", { name: "Open seller Fixture Supply", exact: true });
+      const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+      const sellers = page.getByRole("button", { name: "Filter results to creators", exact: true });
+      const row = page.getByRole("button", { name: `Open creator ${sellerName}`, exact: true });
+      const another = page.getByRole("button", { name: "Open creator Fixture Supply", exact: true });
       await search.fill("Fixture");
       await sellers.press("Enter");
       await row.waitFor();
@@ -2461,7 +2461,7 @@ test(discoveryRankingSmoke
         await cold.getByRole("alert").filter({ hasText: "Creator not found" }).waitFor();
         await cold.getByRole("button", { name: "Go to Search", exact: true }).press("Enter");
         await cold.waitForURL(origin + "/search");
-        const coldSearch = cold.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+        const coldSearch = cold.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
         await coldSearch.waitFor();
         assert.equal(await coldSearch.inputValue(), "");
         await cold.getByText("EXPLORE", { exact: true }).waitFor();
@@ -2479,7 +2479,7 @@ test(discoveryRankingSmoke
     if (searchBrowseReturnSmoke) {
       await page.goto(origin + "/search");
       await page.setViewportSize({ width: 320, height: 640 });
-      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const search = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       const roundTrip = async ({ filter, text, label, type }) => {
         const selected = page.getByRole("button", { name: `Filter results to ${filter}`, exact: true });
         await search.fill(text);
@@ -2489,7 +2489,7 @@ test(discoveryRankingSmoke
         assert.ok(id);
         await result.press("Enter");
         await page.waitForURL((url) => url.pathname.startsWith(`/${type}/`));
-        await page.getByRole("button", { name: `Back from ${type}`, exact: true }).press("Enter");
+        await page.getByRole("button", { name: `Back from ${type === "seller" ? "creator" : type}`, exact: true }).press("Enter");
         await page.waitForURL(origin + "/search");
         await page.waitForFunction((target) => document.activeElement?.id === target, id);
         assert.equal(await selected.getAttribute("aria-pressed"), "true");
@@ -2497,7 +2497,7 @@ test(discoveryRankingSmoke
       };
       await roundTrip({ filter: "categories", text: "jewelry", label: "Browse category: Accessories", type: "category" });
       await roundTrip({ filter: "brands", text: "Fixture", label: `Browse brand: ${sellerName}`, type: "brand" });
-      await roundTrip({ filter: "sellers", text: "Fixture", label: `Open seller ${sellerName}`, type: "seller" });
+      await roundTrip({ filter: "creators", text: "Fixture", label: `Open creator ${sellerName}`, type: "seller" });
       assert.equal(state.followWrites, 0);
       assert.deepEqual(failures, []);
       return;
@@ -2506,14 +2506,14 @@ test(discoveryRankingSmoke
     if (searchFreshPhotosSmoke) {
       state.emptyCatalog = true;
       await page.goto(origin + "/search");
-      const search = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
-      const products = page.getByRole("button", { name: "Filter results to products", exact: true });
+      const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+      const products = page.getByRole("button", { name: "Filter results to photos", exact: true });
       await search.fill(fixtureTitle);
       await products.press("Enter");
       await visibleText("No photos are available to you right now.").waitFor();
       const check = page.getByRole("button", { name: "Check for new photos", exact: true });
-      const retry = page.getByRole("button", { name: "Retry product search", exact: true });
-      const unavailable = page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." });
+      const retry = page.getByRole("button", { name: "Retry photo search", exact: true });
+      const unavailable = page.getByRole("alert").filter({ hasText: "Couldn’t load photos and brands right now." });
       const before = await page.evaluate(() => performance.timeOrigin);
       state.failCatalog = true;
       const readCount = state.catalogReads;
@@ -2522,7 +2522,7 @@ test(discoveryRankingSmoke
       state.beforeCatalogReply = () => gate;
       try {
         await check.press("Enter");
-        await visibleText("Checking product results…").waitFor();
+        await visibleText("Checking photo results…").waitFor();
         assert.equal(await visibleText("No photos are available to you right now.").count(), 0);
         await retry.evaluate((button) => { button.click(); button.click(); });
       } finally {
@@ -2551,26 +2551,26 @@ test(discoveryRankingSmoke
     if (searchRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin + "/search");
-      const unavailable = page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." });
+      const unavailable = page.getByRole("alert").filter({ hasText: "Couldn’t load photos and brands right now." });
       await unavailable.waitFor();
       await visibleText("EXPLORE").waitFor({ state: "hidden" });
-      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const search = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       await search.fill("jewelry");
       await page.getByRole("button", { name: "Filter results to categories", exact: true }).click();
       await visibleText("Accessories").waitFor();
       await unavailable.waitFor({ state: "hidden" });
 
       await search.fill("Fixture Trail Pack");
-      await page.getByRole("button", { name: "Filter results to products", exact: true }).click();
+      await page.getByRole("button", { name: "Filter results to photos", exact: true }).click();
       await unavailable.waitFor();
-      assert.equal(await visibleText("No products match “fixture trail pack”").count(), 0);
-      const retry = page.getByRole("button", { name: "Retry product search", exact: true });
+      assert.equal(await visibleText("No photos match “fixture trail pack”").count(), 0);
+      const retry = page.getByRole("button", { name: "Retry photo search", exact: true });
       let releaseCatalog;
       const catalogGate = new Promise((resolve) => { releaseCatalog = resolve; });
       state.beforeCatalogReply = () => catalogGate;
       try {
         await retry.press("Enter");
-        await visibleText("Checking product results…").waitFor();
+        await visibleText("Checking photo results…").waitFor();
         assert.equal(await retry.getAttribute("aria-busy"), "true");
         assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
       } finally {
@@ -2586,7 +2586,7 @@ test(discoveryRankingSmoke
       await retry.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "Fixture Trail Pack");
       assert.equal(await search.evaluate((field) => field === document.activeElement), true);
-      assert.equal(await page.getByRole("button", { name: "Filter results to products", exact: true }).getAttribute("aria-pressed"), "true");
+      assert.equal(await page.getByRole("button", { name: "Filter results to photos", exact: true }).getAttribute("aria-pressed"), "true");
       assert.ok(state.catalogReads > readsBeforeRetry);
       assert.deepEqual(failures, []);
       return;
@@ -2958,7 +2958,7 @@ test(discoveryRankingSmoke
       const listing = (title) => page.getByRole("button", { name: `Open ${title}`, exact: true });
       await page.setViewportSize({ width: 320, height: 530 });
       await page.goto(origin + "/search");
-      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const search = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       await search.fill("cafe field");
       await visibleText("BRANDS").waitFor();
       await page.getByRole("button", { name: `Browse brand: ${cafe.brand}`, exact: true }).click();
@@ -2992,9 +2992,9 @@ test(discoveryRankingSmoke
       await signInFromProfile();
       await page.getByRole("tab", { name: /Search$/ }).click();
       await page.waitForURL(origin + "/search");
-      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const input = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       await input.fill("Outfitters");
-      await page.getByRole("button", { name: "Filter results to sellers", exact: true }).click();
+      await page.getByRole("button", { name: "Filter results to creators", exact: true }).click();
       const follow = page.getByRole("button", { name: `Follow ${sellerName}`, exact: true });
       const failure = page.getByRole("alert").filter({ hasText: "Couldn’t follow this seller. Try again." });
       await follow.click();
@@ -3027,7 +3027,7 @@ test(discoveryRankingSmoke
       try {
         await follow.focus();
         await follow.press("Enter");
-        await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).waitFor();
+        await page.getByRole("button", { name: `Open creator ${sellerName}`, exact: true }).waitFor();
         assert.equal(await follow.getAttribute("aria-disabled"), "true", "keep the recommendation visible while saving");
         releaseFollow();
         const confirmation = page.getByRole("status").filter({ hasText: `Now following ${sellerName}.` });
@@ -3603,7 +3603,7 @@ test(discoveryRankingSmoke
       assert.ok(target && target.height >= 44 && target.width >= 44);
       await search.press("Enter");
       await missing.waitForURL(origin + "/search");
-      await missing.getByPlaceholder("Products, brands, sellers, categories", { exact: true }).waitFor();
+      await missing.getByPlaceholder("Photos, creators, categories, brands", { exact: true }).waitFor();
       assert.equal(state.followWrites, 0);
       await missing.close();
       assert.deepEqual(failures, []);
@@ -4043,9 +4043,9 @@ test(discoveryRankingSmoke
       await retry.click();
       await page.getByRole("button", { name: "Unfollow creator", exact: true }).waitFor();
 
-      const sellerSearch = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
-      const followedSuggestion = page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true });
-      const otherSuggestion = page.getByRole("button", { name: "Open seller Fixture Supply", exact: true });
+      const sellerSearch = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
+      const followedSuggestion = page.getByRole("button", { name: `Open creator ${sellerName}`, exact: true });
+      const otherSuggestion = page.getByRole("button", { name: "Open creator Fixture Supply", exact: true });
       state.failFollowReads = true;
       await page.goto(origin + "/search");
       await retry.waitFor();
@@ -4072,8 +4072,8 @@ test(discoveryRankingSmoke
       // product catalog fails before the app has loaded private state.
       state.failCatalog = true;
       await page.reload();
-      await page.getByPlaceholder("Products, brands, sellers, categories", { exact: true }).fill("Fixture");
-      await page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." }).waitFor();
+      await page.getByPlaceholder("Photos, creators, categories, brands", { exact: true }).fill("Fixture");
+      await page.getByRole("alert").filter({ hasText: "Couldn’t load photos and brands right now." }).waitFor();
       await page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).waitFor();
       assert.equal(state.followAttempts, 0);
       assert.equal(state.unfollowWrites, 0);
@@ -4094,7 +4094,7 @@ test(discoveryRankingSmoke
       assert.equal(await describedPrice(card.getByRole("button", { name: `View ${fixtureTitle}`, exact: true })), label);
       await page.getByRole("tab", { name: /Search$/ }).click();
       await page.waitForURL(origin + "/search");
-      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const input = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       await input.fill("Trail Pack");
       const gridListing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       await gridListing.getByText(label, { exact: true }).waitFor();
@@ -4111,32 +4111,32 @@ test(discoveryRankingSmoke
     if (sellerSearchRetrySmoke) {
       state.failSellerSearch = true;
       await page.goto(origin + "/search");
-      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const input = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       await input.fill("F");
-      await page.getByRole("button", { name: "Filter results to sellers", exact: true }).click();
-      await visibleText("Type at least two characters to find sellers").waitFor();
+      await page.getByRole("button", { name: "Filter results to creators", exact: true }).click();
+      await visibleText("Type at least two characters to find creators").waitFor();
       assert.equal(state.sellerSearchReads, 0);
-      assert.equal(await page.getByText(/No sellers match/).count(), 0);
+      assert.equal(await page.getByText(/No creators match/).count(), 0);
       await page.getByRole("button", { name: "Show all results", exact: true }).click();
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
       assert.equal(state.sellerSearchReads, 0, "local results remain available with no seller lookup");
       await input.fill("Fixture");
-      const error = page.getByRole("alert").filter({ hasText: "Couldn’t load seller results right now." });
+      const error = page.getByRole("alert").filter({ hasText: "Couldn’t load creator results right now." });
       await error.waitFor();
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
       assert.ok(state.sellerSearchReads >= 1);
-      await page.getByRole("button", { name: "Filter results to sellers", exact: true }).click();
+      await page.getByRole("button", { name: "Filter results to creators", exact: true }).click();
       await error.waitFor();
-      assert.equal(await page.getByText(/No sellers match/).count(), 0);
+      assert.equal(await page.getByText(/No creators match/).count(), 0);
 
       const catalogReads = state.catalogReads;
-      const retry = page.getByRole("button", { name: "Retry seller search", exact: true });
+      const retry = page.getByRole("button", { name: "Retry creator search", exact: true });
       let releaseSeller;
       const sellerGate = new Promise((resolve) => { releaseSeller = resolve; });
       state.beforeSellerSearchReply = () => sellerGate;
       try {
         await retry.press("Enter");
-        await visibleText("Checking seller results…").waitFor();
+        await visibleText("Checking creator results…").waitFor();
         assert.equal(await retry.getAttribute("aria-busy"), "true");
         assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
       } finally {
@@ -4151,7 +4151,7 @@ test(discoveryRankingSmoke
       await retry.waitFor({ state: "hidden" });
       assert.equal(await input.inputValue(), "Fixture");
       assert.equal(await input.evaluate((field) => field === document.activeElement), true);
-      assert.equal(await page.getByRole("button", { name: "Filter results to sellers", exact: true }).getAttribute("aria-pressed"), "true");
+      assert.equal(await page.getByRole("button", { name: "Filter results to creators", exact: true }).getAttribute("aria-pressed"), "true");
       assert.equal(state.catalogReads, catalogReads, "seller retry must not reload the catalog");
       await page.getByRole("button", { name: "All result types", exact: true }).click();
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
@@ -4299,7 +4299,7 @@ test(discoveryRankingSmoke
       const recommended = page.getByRole("button", { name: "Browse brand: All", exact: true });
       await recommended.waitFor();
       assert.equal(await page.getByRole("button", { name: "Browse brand: ALL", exact: true }).count(), 0);
-      await page.getByPlaceholder("Products, brands, sellers, categories", { exact: true }).fill("all");
+      await page.getByPlaceholder("Photos, creators, categories, brands", { exact: true }).fill("all");
       await page.getByRole("button", { name: "Filter results to brands", exact: true }).click();
       await recommended.waitFor();
       assert.equal(await page.getByRole("button", { name: "Browse brand: ALL", exact: true }).count(), 0);
@@ -4315,12 +4315,12 @@ test(discoveryRankingSmoke
       state.sellerPriceFixture = true;
       await page.setViewportSize({ width: 320, height: 520 });
       await page.goto(origin + "/search");
-      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
-      const products = page.getByRole("button", { name: "Filter results to products", exact: true });
+      const input = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
+      const products = page.getByRole("button", { name: "Filter results to photos", exact: true });
       const all = page.getByRole("button", { name: "All result types", exact: true });
-      const relevance = page.getByRole("button", { name: "Sort product results: Relevance", exact: true });
-      const low = page.getByRole("button", { name: "Sort product results: Price: low to high", exact: true });
-      const high = page.getByRole("button", { name: "Sort product results: Price: high to low", exact: true });
+      const relevance = page.getByRole("button", { name: "Sort photo results: Relevance", exact: true });
+      const low = page.getByRole("button", { name: "Sort photo results: Price: low to high", exact: true });
+      const high = page.getByRole("button", { name: "Sort photo results: Price: high to low", exact: true });
       const rows = page.getByRole("button", { name: /^Open Fixture / });
       const labels = () => rows.evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")));
       await input.fill("Fixture");
@@ -4391,7 +4391,7 @@ test(discoveryRankingSmoke
 
     if (searchMetadataSmoke) {
       state.failCatalog = true;
-      await page.setViewportSize({ width: 390, height: 400 });
+      await page.setViewportSize({ width: 390, height: 220 });
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
@@ -4405,7 +4405,7 @@ test(discoveryRankingSmoke
         return new URL(response.url()).pathname === "/rest/v1/user_events" && request.method() === "POST" &&
           request.postDataJSON().event_type === name && request.postDataJSON().metadata?.source === "search";
       });
-      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const search = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       const queryEvents = [];
       const impressionEvents = [];
       page.on("request", (request) => {
@@ -4416,27 +4416,34 @@ test(discoveryRankingSmoke
       });
       await search.fill("Fixture");
       await visibleText(sellerName).waitFor();
-      await page.getByRole("heading", { name: "SELLERS", exact: true, level: 2 }).waitFor();
+      await page.getByRole("heading", { name: "CREATORS", exact: true, level: 2 }).waitFor();
       assert.equal(await page.getByRole("heading", { name: "EXPLORE", exact: true }).count(), 0);
-      await page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." }).waitFor();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t load photos and brands right now." }).waitFor();
       const sellerReads = state.sellerSearchReads;
       assert.ok(sellerReads >= 1);
       assert.equal(queryEvents.length, 0, "do not report an outage as zero product matches");
       state.failCatalog = false;
       const [query] = await Promise.all([
         waitForEvent("search_query"),
-        page.getByRole("button", { name: "Retry product search", exact: true }).click(),
+        page.getByRole("button", { name: "Retry photo search", exact: true }).click(),
       ]);
       assert.equal(state.sellerSearchReads, sellerReads, "a local catalog retry must not repeat seller search");
       assert.equal(queryEvents.length, 1);
       const productResult = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       await productResult.waitFor({ state: "attached" });
+      const sections = await page.getByRole("heading", { level: 2 }).allTextContents();
+      assert.ok(sections.includes("PHOTOS") && sections.includes("CREATORS") && sections.includes("BRANDS"));
+      assert.ok(sections.indexOf("PHOTOS") < sections.indexOf("CREATORS"));
+      assert.ok(sections.indexOf("CREATORS") < sections.indexOf("BRANDS"));
       const bounds = await productResult.boundingBox();
-      assert.ok(bounds && bounds.y >= 400, "the rendered product must start below the viewport");
+      assert.ok(bounds && bounds.y >= page.viewportSize().height, `the offscreen test needs the tile below the viewport (top: ${bounds?.y})`);
       assert.deepEqual(impressionEvents, [], "off-screen product cards must not record an impression");
       const [impression] = await Promise.all([
         waitForEvent("product_impression"),
-        productResult.evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" })),
+        (async () => {
+          await page.setViewportSize({ width: 390, height: 400 });
+          await productResult.evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest" }));
+        })(),
       ]);
       assert.deepEqual(impression.request().postDataJSON().metadata, { source: "search" });
       const impressionsForListing = () => impressionEvents.filter((event) => event.product_id === productId).length;
@@ -4505,7 +4512,7 @@ test(discoveryRankingSmoke
         assert.equal(await productResult.count(), 0, "do not display terms from a failed or previously loaded source");
         await search.fill(fixtureTitle);
         await productResult.waitFor();
-        assert.equal(await page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." }).count(), 0);
+        assert.equal(await page.getByRole("alert").filter({ hasText: "Couldn’t load photos and brands right now." }).count(), 0);
       }
       assert.deepEqual(failures, []);
       return;
@@ -4519,7 +4526,7 @@ test(discoveryRankingSmoke
       await page.setViewportSize({ width: 320, height: 640 });
       await signInFromProfile();
       await openSearch();
-      const termInput = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+      const termInput = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
       await termInput.fill("Café-Décor");
       await termInput.press("Enter");
       assert.equal(await termInput.inputValue(), "Café-Décor", "submit must not flatten the spelling in the field");
@@ -5221,7 +5228,7 @@ test(discoveryRankingSmoke
     if (searchFilterEscape) {
       state.singleListingDiscovery = true;
       await page.goto(origin + "/search");
-      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const input = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       await input.fill(fixtureTitle);
       const onlyBrands = page.getByRole("button", { name: "Filter results to brands", exact: true });
       const allTypes = page.getByRole("button", { name: "All result types", exact: true });
@@ -5609,7 +5616,7 @@ test(discoveryRankingSmoke
       await exploreHeading.waitFor();
       assert.ok((await creatorHeading.boundingBox()).y < (await exploreHeading.boundingBox()).y,
         "Find creators puts people before object browsing");
-      await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).click();
+      await page.getByRole("button", { name: `Open creator ${sellerName}`, exact: true }).click();
       await page.waitForURL(origin + "/seller/" + sellerId);
       await page.getByRole("button", { name: "Follow creator", exact: true }).waitFor();
       const discovery = origin + "/search?discovery=creators";
@@ -5617,17 +5624,17 @@ test(discoveryRankingSmoke
       await page.goto(discovery);
       const noSuggestions = visibleText("No suggested creators yet. Try searching for a creator by name or browse posts below.");
       await noSuggestions.waitFor();
-      assert.equal(await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).count(), 0);
+      assert.equal(await page.getByRole("button", { name: `Open creator ${sellerName}`, exact: true }).count(), 0);
       state.failCatalog = true;
       await page.goto(discovery);
-      await visibleText("Couldn’t load products right now.").waitFor();
+      await visibleText("Couldn’t load photos and brands right now.").waitFor();
       assert.equal(await noSuggestions.count(), 0, "an outage is not an empty creator shelf");
       state.emptyCatalog = false;
       state.failCatalog = false;
-      await page.getByRole("button", { name: "Retry product search", exact: true }).press("Enter");
-      await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).waitFor();
+      await page.getByRole("button", { name: "Retry photo search", exact: true }).press("Enter");
+      await page.getByRole("button", { name: `Open creator ${sellerName}`, exact: true }).waitFor();
       assert.equal(await noSuggestions.count(), 0);
-      assert.equal(await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).count(), 1);
+      assert.equal(await page.getByRole("button", { name: `Open creator ${sellerName}`, exact: true }).count(), 1);
       assert.equal(state.followWrites, 0);
       assert.equal(state.followAttempts, 0);
       assert.deepEqual(failures, []);
@@ -6286,7 +6293,7 @@ test(discoveryRankingSmoke
       assert.ok(target && target.height >= 44 && target.x >= 0 && target.x + target.width <= 320);
       await explore.press("Enter");
       await missing.waitForURL(origin + "/search");
-      await missing.getByPlaceholder("Products, brands, sellers, categories", { exact: true }).waitFor();
+      await missing.getByPlaceholder("Photos, creators, categories, brands", { exact: true }).waitFor();
       await missing.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
       assert.equal(state.saveWrites, 0);
       await missing.close();
@@ -6307,7 +6314,7 @@ test(discoveryRankingSmoke
         await fresh.close();
       }
       await page.goto(origin + "/search");
-      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const search = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       await search.fill("jewelry");
       await visibleText("Accessories").click();
       await page.waitForURL(origin + "/category/accessories");
@@ -7105,9 +7112,9 @@ test(discoveryRankingSmoke
       const listing = (label) => page.getByRole("button", { name: `Open ${label}`, exact: true });
       const category = (label) => page.getByRole("button", { name: `Browse ${label} category`, exact: true });
       await page.goto(`${origin}/search`);
-      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const search = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       await search.fill("  FiXtUrE    TrAiL   PaCk ");
-      await visibleText("PRODUCTS").waitFor();
+      await visibleText("PHOTOS").waitFor();
       await listing(fixtureTitle).waitFor();
       const matches = await page.getByRole("button", { name: /^Open / }).all();
       assert.equal(await matches[0].getAttribute("aria-label"), `Open ${fixtureTitle}`);
@@ -7156,24 +7163,24 @@ test(discoveryRankingSmoke
         await search.fill("outFITters");
       }
       await visibleText("BRANDS").waitFor();
-      await visibleText("SELLERS").waitFor();
+      await visibleText("CREATORS").waitFor();
       await listing(fixtureTitle).waitFor();
       await listing(otherFixtureTitle).waitFor({ state: "hidden" });
       const filter = (name) => page.getByRole("button", { name: `Filter results to ${name}`, exact: true });
       await filter("sellers").click();
-      await visibleText("SELLERS").waitFor();
+      await visibleText("CREATORS").waitFor();
       await visibleText("BRANDS").waitFor({ state: "hidden" });
       await listing(fixtureTitle).waitFor({ state: "hidden" });
       await filter("brands").click();
       await visibleText("BRANDS").waitFor();
-      await visibleText("SELLERS").waitFor({ state: "hidden" });
+      await visibleText("CREATORS").waitFor({ state: "hidden" });
       await filter("products").click();
       await listing(fixtureTitle).waitFor();
       await visibleText("BRANDS").waitFor({ state: "hidden" });
       await filter("categories").click();
       await visibleText("No categories match “outfitters”").waitFor();
       await page.getByRole("button", { name: "Show all results", exact: true }).click();
-      await visibleText("SELLERS").waitFor();
+      await visibleText("CREATORS").waitFor();
       await listing(fixtureTitle).waitFor();
       await search.fill("nothing-matches-472");
       await visibleText("No results for “nothing matches 472”").waitFor();
@@ -7507,10 +7514,10 @@ test(discoveryRankingSmoke
     assert.ok(state.blockReads > readsBeforeBlockedReload, "block state must load again after reload");
 
     await page.goto(`${origin}/search`);
-    const search = page.getByPlaceholder("Products, brands, sellers, categories");
+    const search = page.getByPlaceholder("Photos, creators, categories, brands");
     await search.fill("fixture trail");
     await search.press("Enter");
-    await page.getByText("PRODUCTS", { exact: true }).waitFor();
+    await page.getByText("PHOTOS", { exact: true }).waitFor();
     await page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true }).waitFor();
     await listing.waitFor({ state: "hidden" });
 
