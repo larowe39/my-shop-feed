@@ -143,3 +143,10 @@ to list it, or remove `--plan` to run the isolated browser scenarios.
 It covers first posting, return discovery, outside-free photo sharing,
 unavailable invitations, private feedback, and recovering the Feed.
 It does not perform a phone or hosted check.
+
+The synthetic `creatorSavedReturn` case checks a full return visit. A
+viewer can find a fresh photo from an unfollowed person in Search while
+Following keeps only the followed person’s posts. An earlier Save survives
+a new explicit Save, a failed Saved read, and a successful retry. Filtering
+Saved, removing one photo, undoing the removal, and reopening leave the
+intended collection intact. No real guest, retailer, or phone is involved.

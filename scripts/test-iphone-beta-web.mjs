@@ -61,6 +61,7 @@ const ledgerSessionBoundary = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_S
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
 const creatorPublishRefreshSmoke = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH === "1";
+const creatorSavedReturnSmoke = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_SAVED_RETURN === "1";
 const creatorReturnFeedCaption = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_RETURN_CAPTION === "1";
 const creatorReturnSmoke = creatorPublishReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_RETURN === "1";
 const creatorSearchCommunityPilot = creatorReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
@@ -252,6 +253,8 @@ test(discoveryRankingSmoke
   ? "a late Ledger receipt cannot restore the previous signed-in session’s feedback draft"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
+  : creatorSavedReturnSmoke
+  ? "a returning viewer finds a genuinely new photo, keeps multiple Saves through a read interruption, and removes only the selected photo"
   : communitySafetyPilot && creatorPublishReturnSmoke
   ? "blocking hides all followed creator’s photos after refresh and reopening without losing earlier saves"
   : communitySafetyPilot
@@ -498,7 +501,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -1546,6 +1549,70 @@ test(discoveryRankingSmoke
                 image.src === src && image.complete && image.naturalWidth > 1), secondVisitPhotos[1].image_url);
             }
             assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+            if (creatorSavedReturnSmoke) {
+              // Discover the freshly published photo from the unfollowed creator
+              // through the actual Search tab rather than entering its URL.
+              assert.equal(state.additionalBuyerSaveWrites, 0);
+              await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+              await page.waitForURL(origin + "/");
+              await page.getByRole("tab", { name: /Search$/ }).click();
+              await page.waitForURL(origin + "/search");
+              const discovery = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+              await discovery.fill("Worktable");
+              await page.getByRole("button", { name: "Filter results to products", exact: true }).press("Enter");
+              const discovered = page.getByRole("button", { name: `Open ${returnOtherPhotoTitle}`, exact: true });
+              await discovered.press("Enter");
+              await page.waitForURL(origin + "/" + returnOtherPhotoId);
+              await page.getByRole("heading", { name: returnOtherPhotoTitle, exact: true }).waitFor();
+              await visibleText(returnOtherPhotoCaption).waitFor();
+              await page.waitForFunction((src) => [...document.images].some((image) =>
+                image.src === src && image.complete && image.naturalWidth > 1), secondVisitPhotos[0].image_url);
+              assert.equal(state.additionalBuyerSaveWrites, 0);
+              assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+              await save.press("Enter");
+              await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+              assert.equal(state.additionalBuyerSaveWrites, 1);
+              const beforeSavedReads = state.commerceBuyerSavedReads;
+              state.failBuyerSavedReads = true;
+              await page.goto(origin + "/profile");
+              const unavailable = page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." });
+              await unavailable.waitFor();
+              assert.equal(await visibleText("No saved products yet").count(), 0);
+              assert.equal(await page.getByLabel("0 saved products", { exact: true }).count(), 0);
+              assert.ok(state.commerceBuyerSavedReads > beforeSavedReads);
+              const readsAtFailure = state.catalogReads;
+              state.failBuyerSavedReads = false;
+              await page.getByRole("button", { name: "Retry Saved", exact: true }).press("Enter");
+              const savedNew = page.getByRole("button", { name: `Open ${returnOtherPhotoTitle}`, exact: true });
+              const unsavedNew = page.getByRole("button", { name: `Open ${returnNextPhotoTitle}`, exact: true });
+              const filterSaved = page.getByPlaceholder("Search Saved", { exact: true });
+              await savedNew.waitFor();
+              await editedListing.waitFor();
+              assert.equal(await unsavedNew.count(), 0, "opening a photo in Following is not saving it");
+              assert.equal(await filterSaved.evaluate((field) => field === document.activeElement), true);
+              assert.equal(state.catalogReads, readsAtFailure, "retry only the Saved read");
+              await filterSaved.fill("Worktable");
+              await savedNew.waitFor();
+              assert.equal(await editedListing.count(), 0, "Saved search filters the collection, not the public catalog");
+              await page.getByRole("button", { name: `Remove ${returnOtherPhotoTitle} from Saved`, exact: true }).press("Enter");
+              await visibleText("No matches in Saved").waitFor();
+              assert.equal(await filterSaved.inputValue(), "Worktable");
+              assert.equal(state.commerceBuyerSaved, true);
+              assert.equal(state.additionalBuyerRemoveWrites, 1);
+              await page.getByRole("button", { name: "Undo", exact: true }).press("Enter");
+              await savedNew.waitFor();
+              await page.reload();
+              await savedNew.waitFor();
+              await editedListing.waitFor();
+              assert.equal(await unsavedNew.count(), 0);
+              assert.equal(state.commerceBuyerSignIns, 1);
+              assert.equal(state.commerceBuyerSaves, 1);
+              assert.equal(state.additionalBuyerSaveWrites, 2, "Save and Undo each intentionally write once");
+              assert.equal(state.commerceBuyerShopClicks, 0);
+              assert.equal(state.commerceCreatorFollowWrites, 1);
+              assert.deepEqual(failures, []);
+              return;
+            }
             // Independently verify the other creator's photo is available and
             // not an absent/hidden fixture mistaken for a Following exclusion.
             await page.goto(origin + "/" + returnOtherPhotoId);
