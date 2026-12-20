@@ -50,3 +50,12 @@ windows. Comparison rejects `--include-text` and IDs never appear in output.
 It ranks blockers first and reports movements and unclassified feedback as
 receipt counts, not distinct people, demand, or proof an issue was fixed.
 Keep the export private and do not enable collection based on this report.
+
+## Owner-readable private brief
+
+Add `--format markdown` to a verified counts command to produce a readable
+operator brief rather than JSON. It requires the confirmed receipt count
+and refuses `--include-text`; it contains fixed section and topic labels,
+counts, and (when requested) the prior comparison only. A verified empty
+window means no feedback receipts, not no problems. This prepares a local
+artifact; it does not share feedback, send notifications, or enable collection.
