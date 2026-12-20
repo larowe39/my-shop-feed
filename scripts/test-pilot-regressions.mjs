@@ -627,3 +627,15 @@ test("edit photo replacement checks confine fixture flags to explicitly selected
     assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
   }
 });
+
+test("reviewed edit fixtures do not enable private preview or hosted replacement", () => {
+  const p = selectChecks(["--suite", "editedReviewedPhotoGate", "--plan"]);
+  assert.deepEqual(p.names, ["editedReviewedPhotoGate"]);
+  const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "not-for-tests",
+    PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", SUPABASE_ACCESS_TOKEN: "not-for-tests" }, p.names[0]);
+  assert.equal(env.EXPO_OFFLINE, "1");
+  assert.equal(env.PENCHANT_SMOKE_REVIEWED_REPLACEMENT_FIXTURE, "1");
+  assert.equal(env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS, undefined);
+  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+  assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+});

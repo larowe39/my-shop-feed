@@ -174,7 +174,7 @@ export function StagingListingPhotoReplacement({
 
   if (!eligible) return null;
   if (product.moderation) {
-    return <Text style={styles.hint}>Photo replacement isn’t available for listings with a moderation record in staging.</Text>;
+    return <Text style={styles.hint}>This photo has entered review, so it can’t be replaced in the Staging pilot. You can still edit the post’s text.</Text>;
   }
   return (
     <View style={styles.section}>

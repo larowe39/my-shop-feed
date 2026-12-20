@@ -333,10 +333,10 @@ export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBro
           created_at: "2026-01-01T00:00:00.000Z",
           catalog_product_id: null,
           catalog_variant_id: null,
-          product_moderation: null,
+          product_moderation: state.firstListingModeration ?? null,
         }];
         products.push({ ...products[0], id: otherProductId, title: otherFixtureTitle,
-          brand: "Fixture Supply", user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null) });
+          brand: "Fixture Supply", product_moderation: null, user_id: privatePhoto?.otherOwner ?? otherSellerId, image_url: privatePhoto?.otherUrl ?? (guestOnboarding ? new URL("/fixture-onboarding.png", url.origin).href : null) });
         if (historyPhotos) {
           for (const product of products) {
             product.image_url = new URL("/fixture-history-photo.png", url.origin).href;

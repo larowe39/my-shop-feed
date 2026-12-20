@@ -486,3 +486,14 @@ text drafts stay separate, and a second actor’s change still requires a
 fresh read before retry. Keep hosted preview and replacement switches
 off unless separately checked and authorized. This browser fixture does
 not turn on a live feature or access a live listing.
+
+Photos that have entered review remain ineligible for replacement in
+this limited Staging fixture, even for the creator. This does not block
+independent text edits. The isolated reviewed and pending fixture checks
+leave the original photo untouched and do not request private image bytes.
+Hosted preview and replacement remain outside this rehearsal.
+
+A second edit fixture holds a photo chooser open while the owner saves an
+independent title. Leaving the editor with that text receipt does not
+stage, upload, or apply the old chooser’s eventual photo selection.
+Reopening shows the saved title and no pending photo change.

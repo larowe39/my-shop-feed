@@ -209,6 +209,8 @@ const relatedCaptionPreview = listingMobileSmoke && process.env.PENCHANT_SMOKE_R
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const replacementChooserBoundary = photoReplacementSmoke && process.env.PENCHANT_SMOKE_REPLACEMENT_CHOOSER_BOUNDARY === "1";
+const reviewedReplacementFixture = photoReplacementSmoke && process.env.PENCHANT_SMOKE_REVIEWED_REPLACEMENT_FIXTURE === "1";
+const editTextDuringChooser = photoReplacementSmoke && process.env.PENCHANT_SMOKE_TEXT_DURING_REPLACEMENT_CHOOSER === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
 const stagingGuestSearchSmoke = stagingFirstViewSmoke || process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
@@ -626,6 +628,10 @@ test(clearOptionalDetailsSmoke
   ? "staging web rehearsal: JPEG replacement and independent private preview"
   : replacementChooserBoundary
   ? "an unfinished edit photo chooser cannot save an older image or change the published photo or text"
+  : editTextDuringChooser
+  ? "saving text can leave an unfinished replacement picker without saving or restoring a photo"
+  : reviewedReplacementFixture
+  ? "a reviewed Stage fixture can edit text without exposing or changing its photo replacement"
   : photoReplacementSmoke
   ? "real web app: owner-only private photo replacement, retry and stale-write guard"
   : privatePhotoSmoke
@@ -739,6 +745,9 @@ test(clearOptionalDetailsSmoke
   let browser;
   let page;
   let origin;
+  if (reviewedReplacementFixture) state.firstListingModeration = {
+    product_id: productId, status: "approved", is_hidden: false, is_blurred: false,
+  };
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, origin);
@@ -780,7 +789,7 @@ test(clearOptionalDetailsSmoke
         response.end(JSON.stringify([{ id: productId, image_url: photoFixture.ownerUrl }]));
         return;
       }
-      if (replacementChooserBoundary && url.pathname === "/rest/v1/products" && request.method === "PATCH") {
+      if ((replacementChooserBoundary || reviewedReplacementFixture || editTextDuringChooser) && url.pathname === "/rest/v1/products" && request.method === "PATCH") {
         const chunks = [];
         for await (const chunk of request) chunks.push(chunk);
         assert.equal(url.searchParams.get("id"), "eq." + productId);
@@ -9463,6 +9472,59 @@ test(clearOptionalDetailsSmoke
       await visibleText("Not allowed").waitFor();
       assert.equal(await page.getByRole("button", { name: "Choose replacement photo", exact: true }).count(), 0);
       await page.goto(`${origin}/edit/${productId}`);
+      if (reviewedReplacementFixture) {
+        await visibleText("This photo has entered review, so it can’t be replaced in the Staging pilot. You can still edit the post’s text.").waitFor();
+        const replacement = page.getByRole("button", { name: /Choose (a different|replacement) photo|Save replacement photo/ });
+        assert.equal(await replacement.count(), 0);
+        const title = page.getByLabel("Title", { exact: true });
+        await title.fill("Unsaved text edits");
+        const response = page.waitForResponse((result) =>
+          new URL(result.url()).pathname === "/rest/v1/products" && result.request().method() === "PATCH");
+        await page.getByRole("button", { name: "Save changes", exact: true }).press("Enter");
+        assert.equal((await response).status(), 200);
+        assert.equal(replacementTextWrites, 1);
+        assert.equal(photoFixture.ownerUrl, oldPhoto);
+        assert.deepEqual(replacementCounts, { uploads: 0, requests: 0, commits: 0 });
+        assert.equal(privateReads, 0);
+        await page.goto(origin + "/" + productId);
+        await page.getByRole("heading", { name: "Unsaved text edits", exact: true }).waitFor();
+        state.firstListingModeration = { ...state.firstListingModeration, status: "pending" };
+        await page.goto(origin + "/edit/" + productId);
+        await visibleText("This photo has entered review, so it can’t be replaced in the Staging pilot. You can still edit the post’s text.").waitFor();
+        assert.equal(await replacement.count(), 0);
+        assert.equal(await title.inputValue(), "Unsaved text edits");
+        assert.equal(privateReads, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
+      if (editTextDuringChooser) {
+        await visibleText("Replace listing photo").waitFor();
+        const control = (name) => page.getByRole("button", { name, exact: true });
+        const title = page.getByLabel("Title", { exact: true });
+        await title.fill("Unsaved text edits");
+        const [oldChoice] = await Promise.all([page.waitForEvent("filechooser"), control("Choose replacement photo").press("Enter")]);
+        await control("Keep current selection").waitFor();
+        assert.equal(await control("Save replacement photo").count(), 0);
+        await page.evaluate(() => { window.fixtureSameEditorDocument = true; });
+        const saved = page.waitForResponse((reply) =>
+          new URL(reply.url()).pathname === "/rest/v1/products" && reply.request().method() === "PATCH");
+        await control("Save changes").press("Enter");
+        assert.equal((await saved).status(), 200);
+        await page.getByRole("heading", { name: "Edit post", exact: true }).waitFor({ state: "hidden" });
+        assert.equal(await page.evaluate(() => window.fixtureSameEditorDocument), true);
+        await oldChoice.setFiles({ name: "late-selection.png", mimeType: "image/png", buffer: png });
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(photoFixture.ownerUrl, oldPhoto);
+        assert.equal(replacementTextWrites, 1);
+        assert.deepEqual(replacementCounts, { uploads: 0, requests: 0, commits: 0 });
+        await page.goto(origin + "/edit/" + productId);
+        await control("Choose replacement photo").waitFor();
+        assert.equal(await title.inputValue(), "Unsaved text edits");
+        assert.equal(await visibleText("Replacement selected, not yet saved.").count(), 0);
+        assert.equal(await control("Save replacement photo").count(), 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       await visibleText("Replace listing photo").waitFor();
       const titleField = page.getByLabel("Title", { exact: true });
       await titleField.fill("Unsaved text edits");
