@@ -89,3 +89,7 @@ The offline `inviteGuestFindAnotherPhoto` path also tests what happens next:
 the visitor uses Search, opens a different approved photo, and deliberately
 saves only that replacement. The old invitation stays unavailable, and the
 replacement survives reopen in Saved. Nothing is bought or shared externally.
+
+Where captions are authorized, the Feed can preview an approved, visible
+photo's story. A pending, covered or hidden post, or a post without a photo,
+must not reveal that preview. This is the public story and never the private Ledger response.
