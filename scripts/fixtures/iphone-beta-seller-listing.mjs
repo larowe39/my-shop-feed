@@ -11,7 +11,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, verifyEarlierReceipt = false, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, verifyEarlierReceipt = false, switchRecoveryAccount = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
   const title = postTitle;
   const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
@@ -25,6 +25,10 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   let exactReceiptReads = 0;
   let releaseInitialReceiptRead;
   const firstReceiptGate = new Promise((resolve) => { releaseInitialReceiptRead = resolve; });
+  let observeHeldRead;
+  let releaseHeldRead;
+  const heldReadObserved = new Promise((resolve) => { observeHeldRead = resolve; });
+  const heldReadGate = new Promise((resolve) => { releaseHeldRead = resolve; });
   let receiptConfirmed = false;
   let publishedListing;
   let receiptCatalog = holdReceiptCatalog ? "hold" : "ready";
@@ -82,6 +86,13 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
           return browserJson(r, 503, { message: "Synthetic earlier-post read unavailable" });
         }
         if (!committedWithoutReceipt) return browserJson(r, 200, []);
+        if (switchRecoveryAccount) {
+          assert.equal(request.headers().authorization, recoveryOwnerAuthorization);
+          const { id: recoveredId, user_id, image_url } = committedWithoutReceipt;
+          observeHeldRead();
+          await heldReadGate;
+          return browserJson(r, 200, [{ id: recoveredId, user_id, image_url }]);
+        }
         if (exactReceiptReads === 3) return browserJson(r, 200, [{ id: recoveredListingId, user_id: "synthetic-other-author",
           image_url: committedWithoutReceipt.image_url }]);
         receiptConfirmed = true;
@@ -516,6 +527,23 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal((await unknownAgain).status(), 503);
     await checkListings.waitFor();
     assert.equal(await uploadTab.evaluate((node) => node === document.activeElement), true);
+    if (switchRecoveryAccount) {
+      const readReply = page.waitForResponse((response) => response.request().method() === "GET" &&
+        new URL(response.url()).searchParams.get("select") === "id,user_id,image_url");
+      await findThisPost.press("Enter");
+      await heldReadObserved;
+      await visibleText("Checking…").waitFor();
+      await switchRecoveryAccount(async () => {
+        releaseHeldRead();
+        const reply = await readReply;
+        assert.equal(reply.status(), 200, "the previous account's authorized response arrived late");
+        assert.deepEqual(await reply.json(), [{ id: recoveredListingId, user_id: sellerId,
+          image_url: committedWithoutReceipt.image_url }]);
+      }, { titleInput, postTitle: title });
+      assert.equal(exactReceiptReads, 3, "the new account did not replay the owner's lookup");
+      assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
+      return;
+    }
     if (verifyEarlierReceipt) {
       await findThisPost.press("Enter");
       await visibleText("Couldn’t check this post. Your draft is still here.").waitFor();
@@ -622,6 +650,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   } finally {
     receiptCatalog = "ready";
     releaseReceiptCatalog();
+    releaseInitialReceiptRead();
+    releaseHeldRead();
     releaseUpload();
     for (const [match, handler] of routes) await page.unroute(match, handler);
   }

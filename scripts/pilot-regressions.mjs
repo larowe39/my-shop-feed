@@ -51,6 +51,7 @@ const suites = Object.freeze({
   sellerLoadRecovery: { PENCHANT_SMOKE_SELLER_LOAD_RECOVERY: "1" },
   sellerImpressions: { PENCHANT_SMOKE_SELLER_IMPRESSIONS: "1" },
   sellerPriceOrder: { PENCHANT_SMOKE_SELLER_PRICE_ORDER: "1" },
+  sellerReceiptAccountSwitch: { PENCHANT_SMOKE_SELLER_PUBLISH: "1", PENCHANT_SMOKE_SELLER_RECEIPT_ACCOUNT_SWITCH: "1" },
   sellerRecoverReceipt: { PENCHANT_SMOKE_SELLER_PUBLISH: "1", PENCHANT_SMOKE_SELLER_RECEIPT_RECOVERY: "1" },
   sellerPublish: { PENCHANT_SMOKE_SELLER_PUBLISH: "1" },
   communitySafetyPilot: { PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT: "1" },
