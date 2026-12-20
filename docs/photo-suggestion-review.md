@@ -290,3 +290,10 @@ first post photo, select a replacement from the error, then deliberately
 publish the replacement. The label never becomes the post photo or
 uploads to Storage. The caption and explicitly chosen tag survive the
 retry. The fixture checks both written bytes and the single saved post.
+
+The local barcode reader has separate file size and pixel limits from
+publishing. A known oversized barcode image now recommends a smaller
+close-up or manual product details, without changing the draft or making
+a catalog request. Unknown file information is not treated as oversized.
+The narrow browser proof holds the post photo and caption fixed while
+replacing the separate label photo. It uses only simulated size metadata.

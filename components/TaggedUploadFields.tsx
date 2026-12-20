@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { AccessibilityInfo, AppState, Platform, Pressable, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from "react-native";
-import { photoSuggestionAnnouncement } from "../lib/photoSuggestionAnnouncement";
+import { BARCODE_SIZE_GUIDANCE, photoSuggestionAnnouncement } from "../lib/photoSuggestionAnnouncement";
 import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
 import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, type PhotoCatalogPick, type UploadBrand, type UploadProduct } from "../lib/uploadCatalog";
 
@@ -107,7 +107,7 @@ export function TaggedUploadFields({
   const barcodeScope = useMemo(() => ({ barcodePhoto, brand, selectedBrand, selectedProduct, disabled, focused }),
     [barcodePhoto, brand, selectedBrand, selectedProduct, disabled, focused]);
   const [barcodeState, setBarcodeState] = useState<{ scope: typeof barcodeScope } & (
-    { outcome: "pending" | "unreadable" | "ambiguous" } | { outcome: "decoded"; code: string } |
+    { outcome: "pending" | "unreadable" | "ambiguous" | "too-large" } | { outcome: "decoded"; code: string } |
     { outcome: "index-read" } | { outcome: "index-result"; result: PhotoCatalogPick }
   )>();
   const currentBarcode = barcodeState?.scope === barcodeScope ? barcodeState : undefined;
@@ -207,7 +207,7 @@ export function TaggedUploadFields({
     setBarcodeState({ scope: barcodeScope, outcome: "pending" });
     const result = await readPickedPhotoBarcode(barcodePhoto, attempt);
     if (activeBarcode.current !== attempt) return;
-    if (result && result !== "ambiguous" && !selectedBrand) {
+    if (result && typeof result === "object" && !selectedBrand) {
       setBarcodeState({ scope: barcodeScope, outcome: "index-read" });
       const pick = await findIndexedPhotoProduct(result.code, attempt.signal).catch(() => ({ state: "unavailable" } as const));
       if (activeBarcode.current !== attempt) return;
@@ -216,11 +216,11 @@ export function TaggedUploadFields({
       return;
     }
     activeBarcode.current = null;
-    if (result && result !== "ambiguous") {
+    if (result && typeof result === "object") {
       productKeys.reset();
       setBarcodeState({ scope: barcodeScope, outcome: "decoded", code: result.code });
     } else {
-      setBarcodeState({ scope: barcodeScope, outcome: result === "ambiguous" ? "ambiguous" : "unreadable" });
+      setBarcodeState({ scope: barcodeScope, outcome: result ?? "unreadable" });
     }
   };
 
@@ -249,6 +249,8 @@ export function TaggedUploadFields({
               : barcodePending ? "Checking barcode…" : "Suggest brand and product from photo"}</Text>
           </Pressable>
           <Text style={styles.hint}>Reads the printed product number, if visible. It doesn’t upload the photo.</Text>
+          {currentBarcode?.outcome === "too-large" &&
+            <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>{BARCODE_SIZE_GUIDANCE}</Text>}
           {currentBarcode?.outcome === "unreadable" &&
             <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
               No readable product barcode found. You can enter the brand yourself or skip product details.
@@ -339,6 +341,8 @@ export function TaggedUploadFields({
                     <Text style={styles.optionText}>{barcodePending ? "Checking barcode…" : "Read product barcode from photo"}</Text>
                   </Pressable>
                   <Text style={styles.hint}>Only the product number is looked up. Checking does not upload your photo.</Text>
+                  {currentBarcode?.outcome === "too-large" &&
+                    <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>{BARCODE_SIZE_GUIDANCE}</Text>}
                   {currentBarcode?.outcome === "unreadable" && (
                     <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
                       No readable product barcode found. Type it in or leave the product blank.

@@ -2,22 +2,26 @@ import { File, Paths } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { BARCODE_SAMPLE_SIDE, scanTemporaryRetailSample } from "./temporaryRetailBarcodeSample";
 
-const MAX_SOURCE_BYTES = 12 * 1024 * 1024;
-const MAX_SOURCE_PIXELS = 24_000_000;
+import { isBarcodeSourceTooLarge, type LocalRetailBarcodeRead } from "./barcodePhotoSourceSize";
 
 // Only call from an explicitly requested on-device review. The prepared
 // sample is disposable; it is not the selected photo or the posted image.
-export function inspectPickedIphoneBarcode(
+export async function inspectPickedIphoneBarcode(
   uri: string, size: { width: number; height: number }, signal?: AbortSignal,
-) {
-  return scanTemporaryRetailSample({ sourceUri: uri, cacheDirectory: Paths.cache.uri, signal,
+): Promise<LocalRetailBarcodeRead> {
+  let sourceTooLarge = false;
+  const result = await scanTemporaryRetailSample({ sourceUri: uri, cacheDirectory: Paths.cache.uri, signal,
     makeSample: async (sourceUri, live) => {
       const { width, height } = size;
       if (live?.aborted || !Number.isSafeInteger(width) || !Number.isSafeInteger(height) ||
-          width < 1 || height < 1 || width * height > MAX_SOURCE_PIXELS) return null;
+          width < 1 || height < 1) return null;
       const original = new File(sourceUri);
       const bytes = original.size;
-      if (!original.exists || !bytes || bytes > MAX_SOURCE_BYTES) return null;
+      if (!original.exists || !bytes) return null;
+      if (isBarcodeSourceTooLarge({ width, height, fileSize: bytes })) {
+        sourceTooLarge = true;
+        return null;
+      }
       const source = ImageManipulator.manipulate(sourceUri);
       try {
         if (Math.max(width, height) > BARCODE_SAMPLE_SIDE) {
@@ -41,4 +45,5 @@ export function inspectPickedIphoneBarcode(
       }
     },
   });
+  return sourceTooLarge && !signal?.aborted ? { printedCodes: [], sourceTooLarge: true } : result;
 }

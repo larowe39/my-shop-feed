@@ -1,7 +1,8 @@
 import { Platform } from "react-native";
+import { isBarcodeSourceTooLarge, MAX_BARCODE_SOURCE_BYTES, type BarcodeSourceSize } from "./barcodePhotoSourceSize";
 import { catalogTradeItemForms } from "./catalogTradeItemCode";
 
-export type PickedBarcodePhoto = { uri: string; width?: number; height?: number; fileName?: string | null };
+export type PickedBarcodePhoto = { uri: string; fileName?: string | null } & BarcodeSourceSize;
 const browserFixture = Platform.OS === "web" && process.env.EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE === "1" &&
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY === "offline-test-only" &&
   /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.EXPO_PUBLIC_SUPABASE_URL ?? "");
@@ -16,8 +17,11 @@ export function supportsPickedPhotoBarcode(photo?: PickedBarcodePhoto | null) {
     !!photo.width && !!photo.height));
 }
 
-export async function readPickedPhotoBarcode(photo: PickedBarcodePhoto, controller: AbortController): Promise<{ code: string } | "ambiguous" | null> {
+export async function readPickedPhotoBarcode(photo: PickedBarcodePhoto, controller: AbortController): Promise<{ code: string } | "ambiguous" | "too-large" | null> {
   if (!supportsPickedPhotoBarcode(photo) || controller.signal.aborted) return null;
+  const sourceSize = browserFixture && photo.fileName === "fixture-large-label.jpg"
+    ? { fileSize: MAX_BARCODE_SOURCE_BYTES + 1 } : photo;
+  if (isBarcodeSourceTooLarge(sourceSize)) return "too-large";
   let timer: ReturnType<typeof setTimeout> | undefined;
   let onAbort: (() => void) | undefined;
   try {
@@ -38,7 +42,9 @@ export async function readPickedPhotoBarcode(photo: PickedBarcodePhoto, controll
       const result = await inspectPickedIphoneBarcode(photo.uri, {
         width: photo.width ?? 0, height: photo.height ?? 0,
       }, controller.signal);
-      if (controller.signal.aborted || !result.printedCodes.length) return null;
+      if (controller.signal.aborted) return null;
+      if (result.sourceTooLarge) return "too-large" as const;
+      if (!result.printedCodes.length) return null;
       if (result.printedCodes.length > 1) return "ambiguous" as const;
       const [code] = result.printedCodes;
       return catalogTradeItemForms(code).length ? { code } : null;

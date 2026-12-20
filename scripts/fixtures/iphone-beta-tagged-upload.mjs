@@ -408,7 +408,18 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const [hero] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
     await hero.setFiles({ name: "fixture-no-code.png", mimeType: "image/png", buffer: fixtureAvatarPng });
     await page.getByText("Photo Ready", { exact: true }).waitFor();
-    const [label] = await Promise.all([page.waitForEvent("filechooser"), reference.press("Enter")]);
+    if (!labelRetry) {
+      const [large] = await Promise.all([page.waitForEvent("filechooser"), reference.press("Enter")]);
+      await large.setFiles({ name: "fixture-large-label.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
+      await button("Use post photo for barcode").waitFor();
+      await scan.press("Enter");
+      await page.getByText("This photo is too large to check for a barcode. Choose a smaller close-up or enter the details yourself.", { exact: true }).waitFor();
+      assert.deepEqual([uploads, postBodies.length, unscopedReads.length], [0, 0, 0],
+        "a label outside the local size limit never reaches the catalog");
+      assert.equal(await caption.inputValue(), postText);
+    }
+    const labelControl = labelRetry ? reference : button("Change barcode photo");
+    const [label] = await Promise.all([page.waitForEvent("filechooser"), labelControl.press("Enter")]);
     await label.setFiles({ name: "package-label.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
     await button("Use post photo for barcode").waitFor();
     assert.equal(await caption.inputValue(), postText);
