@@ -55,3 +55,11 @@ outage after confirmation. A guest then finds the edited listing and opens
 its exact synthetic store destination. The `sellerStudio` group also covers validation,
 publish recovery, editing, and sign-out. These tests do not contact Staging,
 send verification mail, or establish a physical iPhone pass.
+
+A photo upload and a confirmed post are separate steps. If the insert
+reply is held, the publisher stops waiting and keeps the local draft.
+**Find this post** checks for an exact owner and photo match. Until the
+creator reviews that result, the old Publish action stays unavailable.
+Confirming an earlier post does not upload the photo or write the post
+again. This check is separate from the photo-transfer error and the
+physical iPhone retest.

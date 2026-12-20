@@ -43,12 +43,14 @@ import { photoUploadNextStep, PhotoUploadTransferError } from "../../lib/photoUp
 import { photoPublishDiagnostic } from "../../lib/photoPublishDiagnostic";
 import { AUTHOR_REVIEW_NOTICE_DEADLINE_MS, applyAuthorReviewOutcome, expireAuthorReviewNotice,
   runAuthorPhotoReview, type AuthorReviewOutcome } from "../../lib/authorReviewReceipt";
+import { catalogReadWithDeadline } from "../../lib/catalogReadDeadline";
 import { boundedEarlierPostLookup } from "../../lib/earlierPostLookup";
 import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
 
 const DEFAULT_CATEGORY = "";
+const LISTING_INSERT_DEADLINE_MS = 8_000;
 type CatalogReviewChoice = "accept" | "skip" | "edit";
 const supportedPhotoMessage = "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo.";
 const CAPTION_BACKUP_STORE = !TAGGED_PHOTO_COMPOSER ? null : Platform.OS === "ios" || Platform.OS === "android"
@@ -633,11 +635,15 @@ function SignedInUpload() {
         catalog_variant_id: catalogVariantId,
       };
 
-      const { data: product, error: insertErr } = await supabase
+      // The uploaded photo alone is not proof the post saved. A lost or
+      // stalled insert response goes through the existing exact-owner
+      // receipt check, not a second upload or insert.
+      const { data: product, error: insertErr } = await catalogReadWithDeadline((signal) => supabase
         .from("products")
         .insert(payload)
         .select("id, catalog_product_id, catalog_variant_id")
-        .single();
+        .abortSignal(signal)
+        .single(), LISTING_INSERT_DEADLINE_MS);
 
       if (insertErr) throw insertErr;
       if (!product?.id) throw new Error("Listing result could not be confirmed");
