@@ -115,3 +115,10 @@ Studio does not publish or discard the author's photo, caption or optional
 details. A lost receipt is retried once and recorded as one private receipt.
 Closing returns keyboard focus to Ledger and leaves the original draft in
 Studio. Publishing still requires a deliberate action.
+
+After a confirmed write, open **View your post** with the same creator to
+check its photo review. A pending or unavailable review is not a failed
+publish; do not post the same photo again. A covered photo stays covered for
+viewers. Another account still has to open it to verify actual visibility.
+The local author-review case checks these distinctions without changing the
+photo moderation policy or exposing a notice to non-owners.

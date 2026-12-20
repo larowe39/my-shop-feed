@@ -131,6 +131,7 @@ const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
 const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
 const gridImpressionSmoke = process.env.PENCHANT_SMOKE_GRID_IMPRESSIONS === "1";
+const authorPhotoReviewSmoke = process.env.PENCHANT_SMOKE_AUTHOR_PHOTO_REVIEW === "1";
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
@@ -405,6 +406,8 @@ test(discoveryRankingSmoke
   ? "listing details retry only the failed public photo and stop after two attempts"
   : photoRetrySmoke
   ? "a broken Feed photo can retry without leaving the listing card"
+  : authorPhotoReviewSmoke
+  ? "only the author sees a known or unavailable photo review result; ordinary visibility does not change"
   : moderatedPhotoSmoke
   ? "sensitive photo bytes are requested only after the viewer chooses to reveal them"
   : catalogRaceSmoke
@@ -5404,6 +5407,64 @@ test(discoveryRankingSmoke
       assert.equal(await card.count(), 1);
       await card.click();
       await page.waitForURL(origin + "/" + productId);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (authorPhotoReviewSmoke) {
+      const read = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+      const statuses = [null, "pending", "failed", "blurred", "approved", "hidden"];
+      const notices = [
+        "Photo review status isn’t available.", "Photo review is pending.",
+        "Photo review status isn’t available.", "This photo is covered for viewers.", null, null,
+      ];
+      let review = statuses[0];
+      let author = commerceCreatorId;
+      await page.route(read, (route) => {
+        if (route.request().method() !== "GET") return route.fallback();
+        return route.fulfill({ status: 200, json: [{
+          id: productId, title: fixtureTitle, user_id: author, brand: null, price: null,
+          image_url: origin + "/fixture-moderation-1.png", url: null, category: "Bags",
+          product_moderation: review ? { status: review, is_hidden: false, is_blurred: false } : null,
+        }] });
+      });
+      await signInFromProfile();
+      const listingUrl = origin + "/" + productId;
+      const title = page.getByRole("heading", { name: fixtureTitle, exact: true });
+      const titleIsUnavailable = page.getByText("Photo unavailable", { exact: true });
+      const edit = page.getByRole("button", { name: "Edit Post", exact: true });
+      const covered = page.getByRole("button", { name: "View anyway", exact: true });
+      const notGuest = page.getByText(/Photo review (?:status isn’t available|is pending)|This photo is covered/);
+      for (const [index, status] of statuses.entries()) {
+        review = status;
+        await page.goto(listingUrl);
+        if (status === "hidden") {
+          await titleIsUnavailable.waitFor();
+          assert.equal(await title.count(), 0);
+          assert.equal(await edit.count(), 0);
+          assert.equal(await notGuest.count(), 0);
+          continue;
+        }
+        await title.waitFor();
+        await edit.waitFor();
+        if (notices[index]) await page.getByText(notices[index], { exact: true }).waitFor();
+        else assert.equal(await notGuest.count(), 0);
+        if (status === "blurred") await covered.waitFor();
+        else assert.equal(await covered.count(), 0);
+      }
+      // Same signed-in fixture is a non-owner of the next post.
+      author = sellerId;
+      for (const status of [null, "pending", "failed", "blurred", "approved"]) {
+        review = status;
+        await page.goto(listingUrl);
+        await title.waitFor();
+        await page.getByRole("button", { name: "Save product", exact: true }).waitFor();
+        assert.equal(await edit.count(), 0);
+        assert.equal(await notGuest.count(), 0);
+        if (status === "blurred") await covered.waitFor();
+        else assert.equal(await covered.count(), 0);
+      }
+      assert.equal(state.shopClicks, 0);
       assert.deepEqual(failures, []);
       return;
     }

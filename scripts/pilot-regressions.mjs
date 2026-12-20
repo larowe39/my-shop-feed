@@ -109,6 +109,7 @@ const suites = Object.freeze({
   browsePriceOrder: { PENCHANT_SMOKE_BROWSE_PRICE_ORDER: "1" },
   followStatusGuard: { PENCHANT_SMOKE_FOLLOW_STATUS_GUARD: "1" },
   sellerSearchRetry: { PENCHANT_SMOKE_SELLER_SEARCH_RETRY: "1" },
+  authorPhotoReview: { PENCHANT_SMOKE_AUTHOR_PHOTO_REVIEW: "1" },
   coveredPhoto: { PENCHANT_SMOKE_MODERATED_PHOTO: "1" },
   listingPhotoRetry: { PENCHANT_SMOKE_LISTING_PHOTO_RETRY: "1" },
   photoRetry: { PENCHANT_SMOKE_FEED_PHOTO_RETRY: "1" },
