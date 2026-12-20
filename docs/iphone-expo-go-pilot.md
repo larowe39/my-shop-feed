@@ -4,6 +4,12 @@ This is an Expo Go device test, not TestFlight or a public launch. The iOS
 JavaScript export does not produce an installable binary and does not prove
 native behavior. Keep the production project and live app unchanged.
 
+In Upload, you can search within the selected brand by product name, model,
+or the printed UPC/EAN/GTIN digits. A barcode match is a candidate to review,
+not an automatic tag. It can only find records already in PENCHANT's catalog.
+Equivalent leading-zero formats follow the [GS1 GTIN guidance](https://support.gs1.org/support/solutions/articles/43000734355-what-is-the-required-format-of-gtin-in-gs1-edi-standards-).
+This search does not scan or transmit a photo.
+
 Offline creator rehearsal: `node scripts/pilot-regressions.mjs --group mobileCreatorRelease --keep-going`.
 That checks the combined upload and recovery screens with synthetic browser data.
 It is not a substitute for retrying the same photo on an actual phone.

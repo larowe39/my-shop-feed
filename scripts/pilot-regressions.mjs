@@ -16,6 +16,7 @@ const suites = Object.freeze({
   taggedComposerProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerRecoveredProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerCaptionBackup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-backup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedComposerBarcodeLookup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "barcode-lookup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoReady: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "ready", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoRetry: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoHidden: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "hidden", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

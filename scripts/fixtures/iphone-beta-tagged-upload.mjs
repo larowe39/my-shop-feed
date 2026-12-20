@@ -10,6 +10,8 @@ const item = (brand, suffix, name, slug, category) => ({
 });
 const motoProduct = item(moto, "8200", "Fixture Trail Bike", "automotive", "Automotive");
 const audioProduct = item(audio, "8201", "Fixture Desk Speakers", "electronics", "Electronics");
+const codeProduct = item(audio, "8220", "Fixture Barcode Speakers", "electronics", "Electronics");
+const variantCodeProduct = item(audio, "8221", "Fixture Barcode Amplifier", "electronics", "Electronics");
 
 export async function exerciseTaggedComposer({ page, origin, mode }) {
   await page.setViewportSize({ width: 390, height: 670 });
@@ -17,6 +19,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starter = mode === "starter" || nestedStarter;
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
+  const barcodeLookup = mode === "barcode-lookup";
   const changeBrand = mode === "brand-change";
   const storageRejectsFirst = mode === "discovery-retry";
   const discovery = mode === "discovery" || storageRejectsFirst;
@@ -30,6 +33,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const motoHeld = new Promise((resolve) => { releaseMoto = resolve; });
   const productReads = [];
   const postBodies = [];
+  const barcodeReads = [];
   const photoPaths = [];
   let savedPost;
   let uploads = 0;
@@ -52,6 +56,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       json: fallback ? { message: "Fixture aliases unavailable" }
         : alias ? [{ entity_id: audioProduct.id }, { entity_id: motoProduct.id }] : [] });
   });
+  if (barcodeLookup) await page.route(at("/rest/v1/catalog_product_variants"), (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    assert.equal(query.get("catalog_products.brand_id"), "eq." + audio.id);
+    const code = query.get("gtin") ?? query.get("upc");
+    assert.match(code ?? "", /00012345678905/);
+    barcodeReads.push("variant");
+    return route.fulfill({ status: 200, json: [
+      { product_id: variantCodeProduct.id, catalog_products: { brand_id: audio.id } },
+      { product_id: motoProduct.id, catalog_products: { brand_id: moto.id } },
+    ] });
+  });
   await page.route(at("/rest/v1/catalog_products"), async (route) => {
     const query = new URL(route.request().url()).searchParams;
     const id = query.get("brand_id");
@@ -67,6 +82,16 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       return route.fulfill({ status: 200, json: [motoProduct] }).catch(() => {});
     }
     assert.equal(id, "eq." + audio.id);
+    if (barcodeLookup && (query.has("gtin") || query.has("upc"))) {
+      assert.match(query.get("gtin") ?? query.get("upc") ?? "", /00012345678905/);
+      barcodeReads.push("product");
+      return route.fulfill({ status: 200, json: [codeProduct, motoProduct] });
+    }
+    if (barcodeLookup && query.get("id")?.includes(variantCodeProduct.id)) {
+      assert.equal(query.get("id"), "in.(" + variantCodeProduct.id + ")");
+      barcodeReads.push("brand-scoped resolution");
+      return route.fulfill({ status: 200, json: [variantCodeProduct, motoProduct] });
+    }
     if (lookup) {
       if (query.has("name")) {
         return route.fulfill({ status: 503, json: { message: "Fixture name lookup unavailable" } });
@@ -174,7 +199,20 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   });
   assert.equal(sameOrder, true);
   const expectedBrand = starter ? starterBrand : fallback || changeBrand ? "An Unlisted Fixture Brand" : audio.name;
-  if (starter) {
+  if (barcodeLookup) {
+    await brand.fill(audio.name);
+    await button("Brand suggestion: " + audio.name).press("Enter");
+    const filter = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
+    await filter.fill("0 12345-67890 5");
+    await button("Product suggestion: " + codeProduct.name).waitFor();
+    const derivative = button("Product suggestion: " + variantCodeProduct.name);
+    await derivative.waitFor();
+    assert.equal(await button("Change selected product").count(), 0, "a barcode search never applies a tag on its own");
+    assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
+    assert.ok(barcodeReads.includes("brand-scoped resolution"));
+    await derivative.press("Enter");
+    await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+  } else if (starter) {
     await brand.fill(expectedBrand);
     await button("Retry brand suggestions").waitFor();
     await button("Brand suggestion: " + starterBrand).press("Enter");
@@ -251,7 +289,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(postBodies[0].brand, expectedBrand);
   assert.equal(postBodies[0].price, null);
   assert.equal(postBodies[0].category, starter ? "shoes" : fallback || changeBrand ? "uncategorized" : "electronics");
-  assert.equal(postBodies[0].catalog_product_id, fallback || changeBrand ? null : audioProduct.id);
+  assert.equal(postBodies[0].catalog_product_id, fallback || changeBrand
+    ? null : barcodeLookup ? variantCodeProduct.id : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
   assert.equal(await brand.inputValue(), "", "a confirmed publish resets the catalog draft");
   if (discovery) {

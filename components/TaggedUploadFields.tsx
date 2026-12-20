@@ -119,7 +119,7 @@ export function TaggedUploadFields({
           ) : (
             <>
               <TextInput accessibilityLabel="Search products for selected brand" value={productSearch} editable={!disabled}
-                placeholder={`Search ${selectedBrand.name} products`} placeholderTextColor="#666" maxLength={80}
+                placeholder="Search by name, model, or barcode" placeholderTextColor="#666" maxLength={80}
                 style={styles.input} onChangeText={setProductSearch} />
               {productRead.state === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Finding products…</Text>}
               {productRead.state === "ready" && !productChoices.length &&
