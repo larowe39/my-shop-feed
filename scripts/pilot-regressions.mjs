@@ -147,6 +147,7 @@ const suites = Object.freeze({
   pickerNavigationBoundary: { PENCHANT_SMOKE_PENDING_PHOTO_PUBLISH: "1", PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioLocalPhotoReadDeadline: { PENCHANT_SMOKE_STUDIO_LOCAL_PHOTO_READ_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "read-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioPhotoStorageDeadline: { PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "storage-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioPublishEditViewerReceipts: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioPublishReceiptDeadline: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioPublishProgress: { PENCHANT_SMOKE_STUDIO_PUBLISH_PROGRESS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioReviewAccountSwitch: { PENCHANT_SMOKE_SELLER_PUBLISH: "1",
@@ -211,6 +212,8 @@ const suites = Object.freeze({
   stageBrowserHeicDraftRecovery: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   captionEditPendingPrivateLedger: { PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT: "1", PENCHANT_SMOKE_PENDING_POST_EDIT: "ledger", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   captionEditPending: { PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT: "1", PENCHANT_SMOKE_PENDING_POST_EDIT: "status", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  postEditWriteDeadline: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "held", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  postEditWriteGateway: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "gateway", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   postEditLostReceiptApplied: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "applied", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   postEditLostReceiptNotApplied: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "not-applied", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   postEditLostReceiptViewer: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "returning-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -392,6 +395,10 @@ const groups = Object.freeze({
     "inviteGuestEmptyDiscovery", "feedbackLedger", "emptyFeed",
   ],
   commercePilot: ["commerceJourney", "sellerFirstListing", "savedActions", "storeDestination", "outboundIntent", "discoveryPresentation"],
+  studioEndToEndRecoveryGate: [
+    "studioLocalPhotoReadDeadline", "studioPhotoStorageDeadline", "studioPublishReceiptDeadline",
+    "studioPublishEditViewerReceipts", "postEditWriteDeadline", "postEditWriteGateway", "postEditLostReceiptNotApplied",
+  ],
   studioPublishRecoveryGate: [
     "studioLocalPhotoReadDeadline", "studioPhotoStorageDeadline", "studioPublishReceiptDeadline",
     "postEditLostReceiptViewer", "postEditLostReceiptNotApplied",

@@ -103,3 +103,23 @@ make up for a case that never ran.
 
 This is offline browser evidence only. The separate physical iPhone
 upload retest and hosted Staging readiness checks do not pass by proxy.
+
+When an edit write is held or a gateway reply fails, do not tell the
+creator to submit it again before checking the latest saved version.
+After the deadline the editor verifies the existing post and keeps
+all edits in the local draft. If the server already saved the changes,
+the creator can finish reviewing without another write. If not, they
+can review and explicitly choose to save again. The browser cases use
+synthetic lost replies and do not contact Staging.
+
+The combined local rehearsal keeps one synthetic photo and post ID
+through a stalled publish confirmation and a lost edit confirmation.
+After synthetic moderation approval, a signed-out viewer finds that
+same photo by its updated caption. The viewer does not see a store
+link or owner controls, and the author does not upload the photo or
+repeat either write. This does not simulate or certify live moderation.
+
+On the combined candidate, use `studioEndToEndRecoveryGate` in both
+commands above. This additionally makes the author-to-guest journey and
+the held and failed edit receipts required. A prior simpler gate result
+does not satisfy the combined candidate gate.

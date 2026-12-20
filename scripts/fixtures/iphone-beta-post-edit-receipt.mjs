@@ -16,6 +16,8 @@ export async function exercisePostEditLostReceipt({ page, origin, photoBytes, mo
     created_at: "2026-01-01T00:00:00Z", product_moderation: { status: "approved", is_hidden: false, is_blurred: false },
   };
   let attempts = 0, writes = 0, readsAfterLostReply = 0;
+  let release;
+  const heldReply = new Promise((resolve) => { release = resolve; });
   const products = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
   const picture = (url) => url.href === image;
   const fulfillImage = (route) => route.fulfill({ status: 200, contentType: "image/png", body: photoBytes });
@@ -42,6 +44,13 @@ export async function exercisePostEditLostReceipt({ page, origin, photoBytes, mo
         current = { ...current, caption: desired };
         writes++;
       }
+      if (mode === "held") {
+        await heldReply;
+        return route.fulfill({ status: 200, json: current }).catch(() => {});
+      }
+      if (mode === "gateway") {
+        return route.fulfill({ status: 503, json: { message: "Synthetic reply lost after commit" } });
+      }
       return route.abort("failed");
     }
     assert.equal(mode, "not-applied");
@@ -59,7 +68,13 @@ export async function exercisePostEditLostReceipt({ page, origin, photoBytes, mo
     await button("Edit Post").press("Enter");
     await page.waitForURL(editor);
     await caption.fill(desired);
-    await button("Save changes").press("Enter");
+    if (mode === "held") {
+      await page.clock.install();
+      const started = page.waitForRequest((req) => products(new URL(req.url())) && req.method() === "PATCH");
+      await button("Save changes").press("Enter");
+      await started;
+      await page.clock.runFor(8_250);
+    } else await button("Save changes").press("Enter");
     if (mode === "baseline") {
       await visible("Couldn’t save those changes. Your edits are still here. Try again.").waitFor();
       assert.equal(readsAfterLostReply, 0);
@@ -110,6 +125,7 @@ export async function exercisePostEditLostReceipt({ page, origin, photoBytes, mo
     assert.equal(await button("Open Link").count(), 0);
     assert.equal(attempts, mode === "not-applied" ? 2 : 1);
     assert.equal(writes, 1);
+    release();
     assert.equal(current.image_url, image);
     assert.equal(current.url, null);
     if (mode === "returning-viewer") {
@@ -176,6 +192,7 @@ export async function exercisePostEditLostReceipt({ page, origin, photoBytes, mo
       }
     }
   } finally {
+    release();
     await page.unroute(products, handle);
     await page.unroute(picture, fulfillImage);
   }
