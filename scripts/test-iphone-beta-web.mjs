@@ -3772,10 +3772,47 @@ test(discoveryRankingSmoke
       const retry = page.getByRole("button", { name: "Try again", exact: true });
       const target = await retry.boundingBox();
       assert.ok(target && target.height >= 44 && target.width >= 44 && target.x >= 0 && target.x + target.width <= 320);
-      await retry.press("Enter");
-      await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
-      await error.waitFor({ state: "hidden" });
-      assert.ok(state.catalogReads > readsBeforeRetry);
+      const profilesForFeed = (url) => url.origin === origin && url.pathname === "/rest/v1/user_profiles" &&
+        url.searchParams.get("user_id")?.startsWith("in.(");
+      let noticeProfileRequest;
+      const profileRequested = new Promise((resolve) => { noticeProfileRequest = resolve; });
+      let releaseProfileReply;
+      const allowProfileReply = new Promise((resolve) => { releaseProfileReply = resolve; });
+      let released = false;
+      const display = "Verified seller display";
+      const holdProfileRead = async (route) => {
+        noticeProfileRequest();
+        await allowProfileReply;
+        try {
+          await route.fulfill({ status: 200, json: [{ user_id: sellerId, display_name: display, avatar_url: null, bio: null }] });
+        } catch (error) {
+          if (released) throw error;
+          // Cleanup after an assertion failure may cancel the held request.
+        }
+      };
+      await page.route(profilesForFeed, holdProfileRead);
+      try {
+        await retry.press("Enter");
+        await profileRequested;
+        const card = page.getByTestId(`feed-listing-${productId}`);
+        await card.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
+        assert.equal(released, false, "Feed is usable without waiting for seller profile metadata");
+        await card.getByRole("button", { name: `View ${sellerName}'s profile`, exact: true }).waitFor();
+        await error.waitFor({ state: "hidden" });
+        await page.getByRole("tab", { name: /Search$/ }).click();
+        await page.getByRole("heading", { name: "EXPLORE", exact: true }).waitFor();
+        assert.equal(released, false, "Search discovery also opens before seller-profile metadata");
+        await page.getByRole("tab", { name: /Feed$/ }).click();
+        await card.waitFor();
+        released = true;
+        releaseProfileReply();
+        await card.getByRole("button", { name: `View ${display}'s profile`, exact: true }).waitFor();
+        assert.equal(await card.count(), 1, "late seller metadata updates the existing listing");
+        assert.ok(state.catalogReads > readsBeforeRetry);
+      } finally {
+        releaseProfileReply();
+        await page.unroute(profilesForFeed, holdProfileRead);
+      }
       assert.deepEqual(failures, []);
       return;
     }

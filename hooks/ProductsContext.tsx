@@ -438,15 +438,15 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       const rows = await loadProducts();
       if (!isCurrent()) return;
       setProducts(rows);
-      try {
-        const profiles = await loadSellerProfiles(rows);
+      // The cards can already display their listing brand. Seller name and
+      // avatar arrive independently and must not hold the Feed in loading.
+      void loadSellerProfiles(rows).then((profiles) => {
         if (isCurrent()) setSellerProfiles(profiles);
-      } catch (profilesError) {
-        if (isCurrent()) {
-          console.log("Error loading seller profiles", profilesError);
-          setSellerProfiles({});
-        }
-      }
+      }).catch((profilesError: unknown) => {
+        if (!isCurrent()) return;
+        if (__DEV__) console.warn("Error loading seller profiles", profilesError);
+        setSellerProfiles({});
+      });
     } catch (refreshError: any) {
       if (!isCurrent()) return;
       console.log("Error loading products", refreshError);
