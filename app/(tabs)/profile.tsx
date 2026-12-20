@@ -219,9 +219,9 @@ export default function ProfileScreen() {
         <SellerListingStatus />
         {blocksStatus === "ready" && blockedSellerIds.size > 0 && (
           <View>
-            <Text accessibilityRole="header" style={styles.savedTitle}>Blocked sellers</Text>
+            <Text accessibilityRole="header" style={styles.savedTitle}>Blocked creators</Text>
             {[...blockedSellerIds].map((sellerId) => {
-              const name = sellerProfiles[sellerId]?.display_name || `Seller • ${sellerId.slice(-6)}`;
+              const name = sellerProfiles[sellerId]?.display_name || `Creator • ${sellerId.slice(-6)}`;
               const blockFocusId = `${profileFocusPrefix}-block-${encodeURIComponent(sellerId)}`;
               return (
                 <TouchableOpacity

@@ -128,6 +128,7 @@ const searchFreshPhotosSmoke = process.env.PENCHANT_SMOKE_SEARCH_FRESH_PHOTOS ==
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
 const historyAccountSwitchSmoke = process.env.PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH === "1";
+const historyBlockReturn = process.env.PENCHANT_SMOKE_HISTORY_BLOCK_RETURN === "1";
 const historyLoadedPhoto = process.env.PENCHANT_SMOKE_HISTORY_LOADED_PHOTO === "1";
 const historyUnavailableSmoke = process.env.PENCHANT_SMOKE_HISTORY_UNAVAILABLE === "1";
 const historyTabClearSmoke = process.env.PENCHANT_SMOKE_HISTORY_TAB_CLEAR === "1";
@@ -444,6 +445,8 @@ test(clearOptionalDetailsSmoke
   ? "setup status can recover from both eligibility and progress read errors"
   : onboardingResumeSmoke
   ? "required onboarding restores saved choices after reopening and returns to Upload"
+  : historyBlockReturn
+  ? "blocking a creator hides both their saved and recently viewed photos without clearing either library"
   : historyLoadedPhoto
   ? "local history records a public photo after a successful load, not a failed or covered image"
   : historyAccountSwitchSmoke
@@ -717,7 +720,7 @@ test(clearOptionalDetailsSmoke
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -3117,7 +3120,7 @@ test(clearOptionalDetailsSmoke
               await page.getByRole("heading", { name: returnOtherPhotoTitle, exact: true }).waitFor();
             }
             await page.goto(origin + "/profile");
-            await visibleText("Blocked sellers").waitFor();
+            await visibleText("Blocked creators").waitFor();
             assert.equal(await newPost.count(), 0);
             await page.getByRole("button", { name: "Manage block for Fixture Workshop Creator", exact: true }).click();
             await page.getByRole("button", { name: "Unblock creator", exact: true }).click();
@@ -4426,6 +4429,73 @@ test(clearOptionalDetailsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (historyBlockReturn) {
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const history = origin + "/recently-viewed";
+      const profile = origin + "/profile";
+      const historyKey = `penchant.recently-viewed.v1.${commerceCreatorId}`;
+      const first = button(`Open ${fixtureTitle}`);
+      const second = button(`Open ${otherFixtureTitle}`);
+      const gotoViewedPhoto = async (id) => {
+        await page.goto(origin + "/" + id);
+        await page.locator('img[src$="/fixture-history-photo.png"]').first().evaluate((image) => image.decode());
+        await page.waitForFunction(({ key, id }) =>
+          JSON.parse(localStorage.getItem(key) || "{}").ids?.includes(id), { key: historyKey, id });
+      };
+      await signInFromProfile();
+      await page.goto(history);
+      await button("Turn on history").press("Enter");
+      await visibleText("Nothing to show yet").waitFor();
+      await gotoViewedPhoto(otherProductId);
+      await gotoViewedPhoto(productId);
+      const save = page.waitForResponse((response) =>
+        new URL(response.url()).pathname === "/rest/v1/product_saves" && response.request().method() === "POST");
+      await button("Save product").press("Enter");
+      assert.equal((await save).status(), 201);
+      await button("Remove saved product").waitFor();
+      await button("View creator profile").press("Enter");
+      await button("Block creator").press("Enter");
+      await visibleText("Creator blocked. Their posts are hidden for you.").waitFor();
+
+      await page.goto(history);
+      const unavailable = visibleText("Some viewed photos aren’t available.");
+      await unavailable.waitFor();
+      await second.waitFor();
+      assert.equal(await first.count(), 0);
+      const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "{}").ids, historyKey);
+      assert.deepEqual(stored, [productId, otherProductId], "block is a display rule, not a history clear");
+      await page.goto(origin + "/" + productId);
+      await visibleText("Photo unavailable").waitFor();
+      assert.equal(await button("Open Link").count(), 0, "a blocked direct photo must not reveal the optional source");
+      await page.goto(profile);
+      const savedUnavailable = visibleText("Your saved photos aren’t available");
+      await savedUnavailable.waitFor();
+      assert.equal(await first.count(), 0);
+      assert.equal(state.saved, true);
+
+      await button(`Manage block for ${sellerName}`).press("Enter");
+      state.failNextBlockChange = true;
+      await button("Unblock creator").press("Enter");
+      await visibleText("Couldn’t unblock this creator. Try again.").waitFor();
+      assert.equal(state.blocked, true);
+      assert.equal(await first.count(), 0);
+      await button("Unblock creator").press("Enter");
+      await first.waitFor();
+      await page.goto(history);
+      await first.waitFor();
+      await second.waitFor();
+      assert.equal(await unavailable.count(), 0);
+      await page.goto(profile);
+      await first.waitFor();
+      assert.equal(await savedUnavailable.count(), 0);
+      assert.equal(state.saveWrites, 1);
+      assert.equal(state.blockWrites, 1);
+      assert.equal(state.unblockWrites, 1);
+      assert.equal(state.shopClicks + state.followWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (historyLoadedPhoto) {
       const button = (name) => page.getByRole("button", { name, exact: true });
       const history = origin + "/recently-viewed";
@@ -8735,10 +8805,11 @@ test(clearOptionalDetailsSmoke
       state.firstListingWithoutSeller = true;
       await page.goto(origin);
       const catalogCard = page.getByTestId(`feed-listing-${productId}`);
-      const catalogBrand = catalogCard.getByText(sellerName, { exact: true });
-      await catalogBrand.waitFor();
-      assert.equal(await catalogBrand.evaluate((label) => label.closest('[role="button"], button, a')), null,
-        "a catalog-only seller label is not an unavailable button");
+      const catalogLabel = catalogCard.getByText("Catalog listing", { exact: true });
+      await catalogLabel.waitFor();
+      assert.equal(await catalogLabel.evaluate((label) => label.closest('[role="button"], button, a')), null,
+        "a catalog-only label is not an unavailable creator button");
+      assert.equal(await catalogCard.getByRole("button", { name: /profile$/ }).count(), 0);
       await catalogCard.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true }).press("Enter");
       await catalogCard.getByRole("button", { name: /^Open external product page on / }).waitFor();
       // Repeat in a new tab so no previously loaded route can supply back history.
@@ -9895,12 +9966,12 @@ test(clearOptionalDetailsSmoke
     const readsBeforeBlockedReload = state.blockReads;
     state.failBlockReads = true;
     await page.goto(origin);
-    const paused = visibleText("Couldn’t check blocked sellers. Other sellers’ listings are paused.");
+    const paused = visibleText("Couldn’t check who you’ve blocked. Other creators’ posts are paused.");
     await paused.waitFor();
     await visibleText(fixtureTitle).waitFor({ state: "hidden" });
     assert.equal(state.blocked, true);
     state.failBlockReads = false;
-    await page.getByRole("button", { name: "Retry blocked sellers", exact: true }).click();
+    await page.getByRole("button", { name: "Retry block check", exact: true }).click();
     await visibleText(otherFixtureTitle).waitFor();
     await paused.waitFor({ state: "hidden" });
     await visibleText(fixtureTitle).waitFor({ state: "hidden" });
@@ -9922,7 +9993,7 @@ test(clearOptionalDetailsSmoke
     await visibleText("Photo unavailable").waitFor();
     await visibleText(fixtureTitle).waitFor({ state: "hidden" });
     await page.goto(`${origin}/profile`);
-    await page.getByText("Blocked sellers", { exact: true }).waitFor();
+    await page.getByText("Blocked creators", { exact: true }).waitFor();
     await listing.waitFor({ state: "hidden" });
     await page.getByRole("button", { name: `Manage block for ${sellerName}`, exact: true }).click();
     await page.getByRole("button", { name: "Unblock creator", exact: true }).click();

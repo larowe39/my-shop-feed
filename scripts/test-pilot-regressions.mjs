@@ -597,3 +597,18 @@ test("photo and optional source integration runs only selected isolated fixtures
     assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
   }
 });
+
+test("creator library blocking rehearses opted-in history with no hosted feature flags", () => {
+  const plan = selectChecks(["--suite", "creatorBlockPreservesLibraries", "--plan"]);
+  assert.deepEqual(plan.names, ["creatorBlockPreservesLibraries"]);
+  const env = environmentForCheck({
+    EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", SUPABASE_ACCESS_TOKEN: "not-for-tests",
+    EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "1",
+  }, plan.names[0]);
+  assert.equal(env.EXPO_OFFLINE, "1");
+  assert.equal(env.PENCHANT_SMOKE_HISTORY_BLOCK_RETURN, "1");
+  assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
+  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+  assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+  assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+});

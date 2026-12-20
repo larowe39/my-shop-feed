@@ -130,6 +130,7 @@ const suites = Object.freeze({
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },
   historyRecovery: { PENCHANT_SMOKE_HISTORY_RECOVERY: "1" },
+  creatorBlockPreservesLibraries: { PENCHANT_SMOKE_HISTORY_BLOCK_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   viewingHistoryLoadedPhoto: { PENCHANT_SMOKE_HISTORY_LOADED_PHOTO: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   viewingHistoryAccountSwitch: { PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   viewingHistoryUnavailable: { PENCHANT_SMOKE_HISTORY_UNAVAILABLE: "1" },

@@ -469,3 +469,11 @@ image and preserves the existing Save after re-entry. Viewing, saving,
 and reopening the post do not launch a destination. A deliberate **Open
 Link** opens only the mock destination and records one attempt, not a
 merchant visit or payment. This is not the pinned phone QR.
+
+The combined creator block and library check gives the returning viewer
+one explicit Save plus two genuine loaded-photo history entries after
+opt-in. A successful block hides just that creator’s photo from Saved,
+Recently Viewed, and a direct link, including the optional source. A
+failed unblock keeps it hidden. A deliberate successful unblock makes
+the old Save and history entry available again without new writes.
+This local rehearsal uses two fixture creators, not actual accounts.

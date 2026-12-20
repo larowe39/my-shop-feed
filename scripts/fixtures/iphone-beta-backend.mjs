@@ -72,7 +72,7 @@ export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBro
     moderationPhotoVersion: 0, moderationPhotoReads: [], retryPhotoEnabled: false, retryPhotoReads: 0, retryPhotoFailures: 1,
     followingSeller: false, failFollowReads: false, failSellerProfile: false, failSellerCounts: false, failSellerFollowingList: false,
     followReads: 0, followAttempts: 0, followWrites: 0, unfollowWrites: 0,
-    blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false,
+    blocked: false, blockReads: 0, blockWrites: 0, unblockWrites: 0, failBlockReads: false, failNextBlockChange: false,
     invalidPasswords: 0, deletionAttempts: 0, accountDeleted: false, localSignOuts: 0,
     failNextLogout: false, logoutAttempts: 0,
   };
@@ -560,6 +560,11 @@ export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBro
       case "POST /rest/v1/seller_blocks":
         expectSignedIn(request);
         assert.deepEqual(await readJson(request), { viewer_id: userId, seller_id: sellerId });
+        if (state.failNextBlockChange) {
+          state.failNextBlockChange = false;
+          sendJson(response, 503, { code: "fixture_block_change_error", message: "Synthetic change failure" });
+          return true;
+        }
         state.blocked = true;
         state.blockWrites++;
         response.writeHead(201).end();
@@ -568,6 +573,11 @@ export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBro
         expectSignedIn(request);
         assert.equal(url.searchParams.get("viewer_id"), `eq.${userId}`);
         assert.equal(url.searchParams.get("seller_id"), `eq.${sellerId}`);
+        if (state.failNextBlockChange) {
+          state.failNextBlockChange = false;
+          sendJson(response, 503, { code: "fixture_block_change_error", message: "Synthetic change failure" });
+          return true;
+        }
         state.blocked = false;
         state.unblockWrites++;
         response.writeHead(204).end();

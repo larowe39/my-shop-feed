@@ -144,7 +144,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     setBlockError(null);
     const result = await setSellerBlocked(sellerId, !isBlocked);
     if (result === "error") {
-      setBlockError(isBlocked ? "Couldn’t unblock this seller. Try again." : "Couldn’t block this seller. Try again.");
+      setBlockError(isBlocked ? "Couldn’t unblock this creator. Try again." : "Couldn’t block this creator. Try again.");
     }
   };
 
