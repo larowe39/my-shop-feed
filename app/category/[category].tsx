@@ -127,14 +127,14 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   };
 
   const emptyTitle = hasActiveFilters
-    ? "No matching products found"
-    : `No ${categoryInfo.name} products yet`;
+    ? "No posts match these filters"
+    : `No ${categoryInfo.name} posts yet`;
 
   const emptyDescription = hasActiveFilters
-    ? "Try adjusting your search query or selecting a different brand filter."
+    ? "Try a different search or clear the brand filter."
     : browseElsewhere
-      ? "Browse all products to find listings outside this department."
-      : "Check back soon as sellers add new items to this collection.";
+      ? "Browse all photos to discover posts outside this category."
+      : "Photos will appear here as people post them.";
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -195,7 +195,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
           <View style={styles.resultsMetaRow}>
             {!loading && !error && <Text style={styles.resultsCount}>
               {visibleProducts.length}{" "}
-              {visibleProducts.length === 1 ? "Product" : "Products"}
+              {visibleProducts.length === 1 ? "post" : "posts"}
             </Text>}
 
             {!loading && !error && !catalogRetry.retrying && orderedProducts.length > 0 &&
@@ -253,7 +253,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
               }
               emptyTitle={emptyTitle}
               emptyDescription={emptyDescription}
-              emptyActionLabel={hasActiveFilters ? "Clear Filters" : browseElsewhere ? "Browse all products" : undefined}
+              emptyActionLabel={hasActiveFilters ? "Clear Filters" : browseElsewhere ? "Browse all photos" : undefined}
               emptyActionNativeID={!hasActiveFilters && browseElsewhere ? emptyBrowseId : undefined}
               emptyCheckLabel="Check for category photos" emptyCheckRef={checkButton} onEmptyCheck={catalogRetry.retry}
               onEmptyAction={hasActiveFilters ? handleResetFilters : browseElsewhere ? browseAllFromEmpty : undefined}

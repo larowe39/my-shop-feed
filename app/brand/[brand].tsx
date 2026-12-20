@@ -89,14 +89,14 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
         <Text accessibilityRole="header" style={styles.title}>{brandName || "Brand"}</Text>
         {catalogReady && (
           <Text accessibilityLiveRegion="polite" style={styles.count}>
-            {query ? `${matches.length} of ${brandProducts.length} products` :
-              `${brandProducts.length} ${brandProducts.length === 1 ? "product" : "products"}`}
+            {query ? `${matches.length} of ${brandProducts.length} posts` :
+              `${brandProducts.length} ${brandProducts.length === 1 ? "post" : "posts"}`}
           </Text>
         )}
         <View style={styles.grid}>
           {showSearch && (
             <View style={styles.sortSection}>
-              <CategorySearchBar inputRef={brandSearch} value={search} onChangeText={setSearch} placeholder="Search this brand’s products" />
+              <CategorySearchBar inputRef={brandSearch} value={search} onChangeText={setSearch} placeholder="Search this brand’s posts" />
             </View>
           )}
           {canSort && (
@@ -110,10 +110,10 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
             retryingText="Checking photos…" retryRef={catalogRetryButton} onRetry={catalogRetry.retry}
             onStagingSignIn={stagingSignInRequired ? () => router.push(collectionSignInHref("brand", brandName)) : undefined} /> : (
             <ProductGrid products={orderedProducts} seenImpressionsRef={seenImpressions} photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && query.length >= 3
-              ? (item) => searchPhotoCaptionExcerpt(item, query) : undefined} photoFirst={!canSort || listingOrder === "default"} onOpenFocus={rememberListingFocus} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No products from this brand"}
-              emptyDescription={brandProducts.length > 0 ? (PHOTO_POST_CAPTION_ENABLED ? "Try a different name or caption word." : "Try a different product name.") :
-                canBrowseElsewhere ? "Find listings from other brands in the full catalog." : "Check back as sellers add products."}
-              emptyActionLabel={brandProducts.length > 0 ? "Clear brand search" : canBrowseElsewhere ? "Browse all products" : undefined}
+              ? (item) => searchPhotoCaptionExcerpt(item, query) : undefined} photoFirst={!canSort || listingOrder === "default"} onOpenFocus={rememberListingFocus} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No posts from this brand"}
+              emptyDescription={brandProducts.length > 0 ? (PHOTO_POST_CAPTION_ENABLED ? "Try a different name or caption word." : "Try a different post title.") :
+                canBrowseElsewhere ? "Browse photos from other collections." : "Photos will appear here when someone shares a post."}
+              emptyActionLabel={brandProducts.length > 0 ? "Clear brand search" : canBrowseElsewhere ? "Browse all photos" : undefined}
               emptyActionNativeID={canBrowseElsewhere ? emptyBrowseId : undefined}
               emptyCheckLabel="Check for brand photos" emptyCheckRef={checkButton} onEmptyCheck={catalogRetry.retry}
               onEmptyAction={brandProducts.length > 0 ? clearBrandSearch : canBrowseElsewhere ? browseAllFromEmpty : undefined} />

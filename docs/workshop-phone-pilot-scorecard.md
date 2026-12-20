@@ -281,6 +281,8 @@ covered, or private photo captions are not searchable in these collections.
 If the collection already has results, **Refresh photos** checks for edits
 and new posts without discarding the filter. If the read fails, the page
 offers a retry; only a successful check can confirm no matching photos.
+Category and Brand describe members as posts and the fallback as **Browse
+all photos**. Explicit price sorting still works if prices are available.
 
 For the workshop pilot, give a creator one prompt: “Post one thing in your
 setup you’d miss if you took it away. What did it improve?” Then have a

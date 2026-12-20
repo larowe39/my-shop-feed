@@ -18,7 +18,7 @@ export function useBrowseCatalogRetry({
 }) {
   const [retrying, setRetrying] = useState(false);
   const inFlight = useRef(false);
-  const originRef = useRef<{ button: HTMLElement; scope: string } | null>(null);
+  const originRef = useRef<{ button: HTMLElement; scope: string; restoreRefresh: boolean } | null>(null);
   useLayoutEffect(() => {
     const origin = originRef.current;
     if (!origin) return;
@@ -30,7 +30,9 @@ export function useBrowseCatalogRetry({
     originRef.current = null;
     if (document.activeElement !== origin.button && document.activeElement !== document.body) return;
     if (failed && origin.button.isConnected) return;
-    const targets = failed ? [failureFallback?.current] : [emptySuccess?.current, successAction?.current, primary.current, fallback?.current];
+    const targets = failed ? [failureFallback?.current] : [
+      emptySuccess?.current, origin.restoreRefresh ? successAction?.current : null, primary.current, fallback?.current,
+    ];
     for (const node of targets) {
       if (node instanceof HTMLElement && node.getClientRects().length &&
           !node.closest('[aria-hidden="true"], [inert]')) {
@@ -46,7 +48,8 @@ export function useBrowseCatalogRetry({
     const target = event.target;
     const button = Platform.OS === "web" && target instanceof HTMLElement
       ? target.closest<HTMLElement>('[role="button"]') : null;
-    originRef.current = button && button === document.activeElement ? { button, scope } : null;
+    originRef.current = button && button === document.activeElement
+      ? { button, scope, restoreRefresh: button === successAction?.current } : null;
     setRetrying(true);
     try {
       await refresh();

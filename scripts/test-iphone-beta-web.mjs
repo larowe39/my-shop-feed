@@ -1089,8 +1089,8 @@ test(clearOptionalDetailsSmoke
         assert.equal(await input.inputValue(), "cafe linen");
       }
       const categoryField = page.getByRole("textbox", { name: "Search in Home", exact: true });
-      const brandField = page.getByPlaceholder("Search this brand’s products", { exact: true });
-      await findCaption({ input: categoryField, path: "/category/home", empty: "No matching products found" });
+      const brandField = page.getByPlaceholder("Search this brand’s posts", { exact: true });
+      await findCaption({ input: categoryField, path: "/category/home", empty: "No posts match these filters" });
       if (populatedCollectionRefresh) {
         const started = await page.evaluate(() => performance.timeOrigin);
         const reads = state.catalogReads;
@@ -1098,14 +1098,14 @@ test(clearOptionalDetailsSmoke
         await button("Refresh photos").press("Enter");
         await page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." }).waitFor();
         await button("Retry products").and(page.locator(":focus")).waitFor();
-        assert.equal(await visibleText("No matching products found").count(), 0);
+        assert.equal(await visibleText("No posts match these filters").count(), 0);
         assert.equal(await categoryField.inputValue(), "cafe linen");
 
         const revisedCaption = "Now mounted above the métal cabinet";
         state.collectionAdditions[0] = { ...post, caption: revisedCaption };
         state.failCatalog = false;
         await button("Retry products").press("Enter");
-        await visibleText("No matching products found").waitFor();
+        await visibleText("No posts match these filters").waitFor();
         await button("Check for category photos").and(page.locator(":focus")).waitFor();
         assert.equal(await categoryField.inputValue(), "cafe linen");
         assert.equal(await card.count(), 0);
@@ -1152,13 +1152,13 @@ test(clearOptionalDetailsSmoke
       const checkBrand = button("Check for brand photos");
       const checkCategory = button("Check for category photos");
       const retry = button("Retry products");
-      const brandEmpty = visibleText("No products from this brand");
+      const brandEmpty = visibleText("No posts from this brand");
       const timedDocument = () => page.evaluate(() => performance.timeOrigin);
       const chooseNewBrand = button(`Open ${brandTitle}`);
 
       await page.goto(origin + retiredBrandPath);
       await brandEmpty.waitFor();
-      await button("Browse all products").waitFor();
+      await button("Browse all photos").waitFor();
       const brandStart = await timedDocument();
       state.failCatalog = true;
       await checkBrand.press("Enter");
@@ -1188,7 +1188,7 @@ test(clearOptionalDetailsSmoke
       await page.goto(origin + "/category/home");
       const search = page.getByRole("textbox", { name: "Search in Home", exact: true });
       await search.fill("old unmatched query");
-      await visibleText("No matching products found").waitFor();
+      await visibleText("No posts match these filters").waitFor();
       const categoryStart = await timedDocument();
       let release;
       const held = new Promise((resolve) => { release = resolve; });
@@ -1204,6 +1204,7 @@ test(clearOptionalDetailsSmoke
       }
       const available = button(`Open ${shelfTitle}`);
       await available.waitFor();
+      await visibleText("1 post").waitFor();
       await page.waitForFunction((src) => [...document.images].some((image) =>
         image.src === src && image.complete && image.naturalWidth === 320), shelf.image_url);
       assert.equal(await search.inputValue(), shelfTitle);
@@ -2786,7 +2787,7 @@ test(clearOptionalDetailsSmoke
         const search = captionSearchBox();
         const photoFilter = captionViewer.getByRole("button", { name: "Filter results to photos", exact: true });
         const before = await captionViewer.evaluate(() => performance.timeOrigin);
-        const noMatch = captionViewer.getByText(captionEditCollection ? "No matching products found" :
+        const noMatch = captionViewer.getByText(captionEditCollection ? "No posts match these filters" :
           `No photos match “${oldCaptionWord}”`, { exact: true });
         failCaptionRefresh = true;
         const controls = (name) => captionViewer.getByRole("button", { name, exact: true });
@@ -3268,8 +3269,8 @@ test(clearOptionalDetailsSmoke
       const emptyDepartment = origin + "/category/automotive";
       await page.goto(emptyDepartment);
       await page.getByRole("heading", { name: "AUTOMOTIVE", level: 1, exact: true }).waitFor();
-      await visibleText("No Automotive products yet").waitFor();
-      const browseAll = page.getByRole("button", { name: "Browse all products", exact: true });
+      await visibleText("No Automotive posts yet").waitFor();
+      const browseAll = page.getByRole("button", { name: "Browse all photos", exact: true });
       const browseTarget = await size(browseAll);
       assert.ok(browseTarget.width >= 44 && browseTarget.height >= 44);
       const browseId = await browseAll.getAttribute("id");
@@ -5380,7 +5381,7 @@ test(clearOptionalDetailsSmoke
       assert.equal(await categorySearch.evaluate((node) => node === document.activeElement), true);
       await brandChip.click();
       await categorySearch.fill("missing-listing-472");
-      await visibleText("No matching products found").waitFor();
+      await visibleText("No posts match these filters").waitFor();
       await page.getByRole("button", { name: "Clear Filters", exact: true }).press("Enter");
       await listings.nth(3).waitFor();
       assert.equal(await categorySearch.inputValue(), "");
@@ -5428,9 +5429,9 @@ test(clearOptionalDetailsSmoke
         document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent), "Price not listed");
       const priceOrder = ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`, "Open Fixture Unknown Price"];
       assert.deepEqual(await ordered(), priceOrder);
-      const brandSearch = page.getByRole("textbox", { name: "Search this brand’s products", exact: true });
+      const brandSearch = page.getByRole("textbox", { name: "Search this brand’s posts", exact: true });
       await brandSearch.fill("  PACK   POCKET  ");
-      await visibleText("1 of 3 products").waitFor();
+      await visibleText("1 of 3 posts").waitFor();
       assert.deepEqual(await ordered(), ["Open Fixture Pocket Pack"]);
       assert.equal(await brandLow.getAttribute("aria-pressed"), "true");
       const brandListing = page.getByRole("button", { name: "Open Fixture Pocket Pack", exact: true });
@@ -5456,7 +5457,7 @@ test(clearOptionalDetailsSmoke
       await retry.waitFor();
       assert.equal(await brandLow.count(), 0);
       assert.equal(await brandSearch.count(), 0);
-      assert.equal(await visibleText("No products from this brand").count(), 0);
+      assert.equal(await visibleText("No posts from this brand").count(), 0);
       state.failCatalog = false;
       await retry.press("Enter");
       await brandLow.waitFor();
@@ -6432,12 +6433,12 @@ test(clearOptionalDetailsSmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
 
-      const browse = page.getByRole("button", { name: "Browse all products", exact: true });
+      const browse = page.getByRole("button", { name: "Browse all photos", exact: true });
       state.emptyCatalog = true;
       await page.goto(origin + retiredBrandPath);
-      await visibleText("No products from this brand").waitFor();
+      await visibleText("No posts from this brand").waitFor();
       assert.equal(await browse.count(), 0, "an entirely empty catalog should not send shoppers to a second empty page");
-      await visibleText("Check back as sellers add products.").waitFor();
+      await visibleText("Photos will appear here when someone shares a post.").waitFor();
 
       // A stale link must not look empty until the catalog has actually loaded.
       state.emptyCatalog = false;
@@ -6446,10 +6447,10 @@ test(clearOptionalDetailsSmoke
       const retry = page.getByRole("button", { name: "Retry products", exact: true });
       await retry.waitFor();
       assert.equal(await browse.count(), 0);
-      assert.equal(await visibleText("No products from this brand").count(), 0);
+      assert.equal(await visibleText("No posts from this brand").count(), 0);
       state.failCatalog = false;
       await retry.press("Enter");
-      await visibleText("No products from this brand").waitFor();
+      await visibleText("No posts from this brand").waitFor();
       await browse.waitFor({ timeout: 5000 });
       const bounds = await browse.boundingBox();
       assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44);
@@ -6518,7 +6519,7 @@ test(clearOptionalDetailsSmoke
         const alert = page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." });
         await alert.waitFor();
         assert.equal(await page.getByRole("button", { name: /^Open / }).count(), 0);
-        assert.equal(await visibleText("No products from this brand").count(), 0);
+        assert.equal(await visibleText("No posts from this brand").count(), 0);
         const categorySearch = page.getByPlaceholder("Search in Accessories...", { exact: true });
         if (mayFilter) await categorySearch.fill("Trail Pack");
         const retry = page.getByRole("button", { name: "Retry products", exact: true });
@@ -8496,14 +8497,14 @@ test(clearOptionalDetailsSmoke
       await listing(otherFixtureTitle).waitFor({ state: "hidden" });
       await listing(fixtureTitle).waitFor();
       await page.getByPlaceholder("Search in Accessories...", { exact: true }).fill("  hAT ");
-      await visibleText("No matching products found").waitFor();
+      await visibleText("No posts match these filters").waitFor();
       await page.getByRole("button", { name: "Clear all filters", exact: true }).click();
       await listing(fixtureTitle).waitFor();
       await listing(otherFixtureTitle).waitFor();
 
       for (const [slug, label] of [["home", "Home"], ["automotive", "Automotive"]]) {
         await page.goto(`${origin}/category/${slug}`);
-        await visibleText(`No ${label} products yet`).waitFor();
+        await visibleText(`No ${label} posts yet`).waitFor();
       }
       await page.goto(`${origin}/category/electronics`);
       await listing("Fixture Pocket Phone").waitFor();
