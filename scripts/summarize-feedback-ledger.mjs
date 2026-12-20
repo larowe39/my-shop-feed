@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
+import { parseLedgerCsv } from "../lib/feedbackLedgerCsv.mjs";
 import { LEDGER_KINDS, LEDGER_MAX_LENGTH, LEDGER_SURFACES, ledgerSectionLabel } from "../lib/feedbackLedger.ts";
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -307,9 +308,12 @@ export function parseReportFlags(argv) {
       options.includeText = true;
       continue;
     }
-    if (!["--from", "--until", "--expected", "--expected-previous", "--format"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
+    if (!["--from", "--until", "--expected", "--expected-previous", "--format", "--input-format"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
     const value = argv[++i];
-    if (flag === "--format") {
+    if (flag === "--input-format") {
+      if (!["json", "csv"].includes(value)) throw new Error("Input format must be json or csv.");
+      options.inputFormat = value;
+    } else if (flag === "--format") {
       if (!["json", "markdown"].includes(value)) throw new Error("Report format must be json or markdown.");
       options.format = value;
     } else if (flag === "--expected" || flag === "--expected-previous") {
@@ -325,7 +329,11 @@ export function parseReportFlags(argv) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const options = parseReportFlags(process.argv.slice(2));
-    const rows = JSON.parse(readFileSync(0, "utf8"));
+    if (options.inputFormat === "csv" && (options.includeText || options.expected === undefined)) {
+      throw new Error("CSV reports require a verified count and cannot print comments.");
+    }
+    const input = readFileSync(0, "utf8");
+    const rows = options.inputFormat === "csv" ? parseLedgerCsv(input) : JSON.parse(input);
     if (options.format === "markdown" && (options.includeText || options.expected === undefined)) {
       throw new Error("A readable brief requires a verified count and cannot include comments.");
     }

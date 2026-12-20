@@ -117,3 +117,15 @@ It can suggest separate checks when both surfaces have receipts. Turning
 off viewing history should not affect intentional bookmarks. Labels and
 suggestions are fixed work prompts: they contain no comment, search query,
 image ID, account ID, or assertion of a confirmed defect.
+
+## Use an operator CSV without converting it first
+
+The same offline brief accepts an authorized CSV export via `--input-format csv`.
+Export exactly `id,surface,kind,body,created_at` from the private operator table
+(order does not matter), keep the file private, and confirm the matching receipt
+count for the closed reporting window. For example, pass the export to the
+verified counts command above with `--input-format csv --format markdown` and
+redirect `< private-export.csv`. Quoted punctuation, line breaks and PostgreSQL
+time-zone offsets are preserved, and malformed rows or extra columns stop the
+whole report. CSV input never prints comments, even with an explicit text flag.
+This writes no feedback, logs into nothing and changes no permissions.
