@@ -10,6 +10,11 @@ const suites = Object.freeze({
   taggedComposerCatalog: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerFallback: { PENCHANT_SMOKE_TAGGED_COMPOSER: "fallback", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedComposerNestedStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "nested-starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedComposerModelAndAlias: { PENCHANT_SMOKE_TAGGED_COMPOSER: "lookup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedComposerChangeBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "brand-change", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedComposerProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedComposerRecoveredProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoReady: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "ready", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoRetry: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoHidden: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "hidden", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -395,12 +400,14 @@ export function selectChecks(args) {
   const requested = [];
   let plan = false;
   let list = false;
+  let keepGoing = false;
   let evidencePath;
   let sourceSha;
   for (let index = 0; index < args.length; index++) {
     const flag = args[index];
     if (flag === "--plan") plan = true;
     else if (flag === "--list") list = true;
+    else if (flag === "--keep-going") keepGoing = true;
     else if (flag === "--evidence") {
       if (evidencePath !== undefined) throw new Error("Supply one evidence file.");
       evidencePath = args[++index];
@@ -422,6 +429,7 @@ export function selectChecks(args) {
   }
   if (sourceSha !== undefined && (!evidencePath || list)) throw new Error("Revision-bound proof needs an evidence file.");
   return { names: [...new Set(requested.length ? requested : groups.quick)], plan, list,
+    ...(keepGoing ? { keepGoing } : {}),
     ...(evidencePath === undefined ? {} : { evidencePath }), ...(sourceSha === undefined ? {} : { sourceSha }),
   };
 }
@@ -476,6 +484,9 @@ export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, re
   };
   try {
     if (selection.sourceSha) record({ event: "source", sourceSha: selection.sourceSha });
+    let firstFailureExit = 0;
+    let failed = 0;
+    let passed = 0;
     for (const name of selection.names) {
       reporter.log(`${selection.plan ? "Would run" : "Running"} ${name} (isolated browser fixture)`);
       if (selection.plan) continue;
@@ -502,8 +513,19 @@ export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, re
       }
       if (status !== "passed") {
         reporter.error(`Pilot check failed: ${name}`);
-        return result.status || 1;
+        // Continue only after a fixture itself finished with a failing exit.
+        // A launch failure, signal or revision change must never lead us into
+        // another test whose result could be mistaken for this same run.
+        if (!selection.keepGoing || result.error || status === "interrupted") return firstFailureExit || result.status || 1;
+        firstFailureExit ||= result.status || 1;
+        failed++;
+      } else {
+        passed++;
       }
+    }
+    if (failed) {
+      reporter.error(`Isolated browser checks: ${passed} passed, ${failed} failed.`);
+      return firstFailureExit;
     }
     if (!selection.plan) {
       reporter.log(`Passed ${selection.names.length} isolated browser ${selection.names.length === 1 ? "check" : "checks"}.`);
