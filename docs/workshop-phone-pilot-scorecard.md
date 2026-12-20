@@ -109,3 +109,9 @@ author just posted and edited, not a seeded replacement. Only the synthetic
 guest-readable photo is shared; a fresh browser opens the exact image and
 caption without signing in, opening a retailer, or accessing author controls.
 This test never opens a public host.
+
+The offline `studioPrivateFeedback` path checks that opening Ledger from
+Studio does not publish or discard the author's photo, caption or optional
+details. A lost receipt is retried once and recorded as one private receipt.
+Closing returns keyboard focus to Ledger and leaves the original draft in
+Studio. Publishing still requires a deliberate action.

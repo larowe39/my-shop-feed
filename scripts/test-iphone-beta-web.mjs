@@ -54,6 +54,7 @@ const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMO
 const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
 const sharedPostRevokedDuringSignIn = sharedPostGuestSave && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED === "1";
 const sharedPostFindAnother = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE === "1";
+const studioPrivateFeedback = process.env.PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
@@ -61,7 +62,7 @@ const creatorPublishRefreshSmoke = creatorPublishReturnSmoke && process.env.PENC
 const creatorReturnFeedCaption = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_RETURN_CAPTION === "1";
 const creatorReturnSmoke = creatorPublishReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_RETURN === "1";
 const creatorSearchCommunityPilot = creatorReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
-const socialCommunityPilot = shareNewCreatorPhoto || creatorSearchCommunityPilot || communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
+const socialCommunityPilot = studioPrivateFeedback || shareNewCreatorPhoto || creatorSearchCommunityPilot || communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
 const coldStartPilot = socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
 const feedCaptionSmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_CAPTION === "1";
 const captionFallbackSmoke = process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
@@ -240,6 +241,8 @@ test(discoveryRankingSmoke
   ? "an invited guest sees the original photo, then signs in and chooses to save without any retailer visit"
   : sharePublicPostSmoke
   ? "a guest-verified PENCHANT post link is distinct from the store, and denied photos are not shared"
+  : studioPrivateFeedback
+  ? "private Studio feedback recovers a lost receipt without exposing or publishing the photo draft"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : communitySafetyPilot && creatorPublishReturnSmoke
@@ -1590,7 +1593,80 @@ test(discoveryRankingSmoke
           await guest.close();
         }
       } : null;
-      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, keepUnlinked: socialCommunityPilot, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer, exercisePublishedShare,
+      const exerciseStudioLedger = studioPrivateFeedback ? async ({ titleInput, captionInput, brandInput, priceInput, storeLink, moreDetails, publish }) => {
+        const studioDb = await openFeedbackLedgerFixture();
+        const ledger = page.getByRole("button", { name: "Ledger", exact: true });
+        const heading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+        const feedback = page.getByRole("textbox", { name: "Your feedback", exact: true });
+        const send = page.getByRole("button", { name: "Send privately", exact: true });
+        const comment = "I needed a clearer way to pick a photo from my library.";
+        const fields = [titleInput, captionInput, brandInput, priceInput, storeLink];
+        const initial = await Promise.all(fields.map((field) => field.inputValue()));
+        const route = (url) => url.origin === origin && ["/rest/v1/rpc/new_ledger_request_id", "/rest/v1/rpc/accept_ledger_feedback"].includes(url.pathname);
+        let minted;
+        let mintAttempts = 0;
+        let writes = 0;
+        const fixtureCreator = commerceCreatorId;
+        const handler = async (requestRoute) => {
+          const request = requestRoute.request();
+          assert.equal(request.method(), "POST");
+          assert.match(request.headers().authorization ?? "", /local-fixture-not-a-signature/);
+          if (new URL(request.url()).pathname.endsWith("new_ledger_request_id")) {
+            mintAttempts++;
+            const { rows } = await asLedgerViewer(studioDb, fixtureCreator, "select public.new_ledger_request_id() as id");
+            minted = rows[0].id;
+            return requestRoute.fulfill({ status: 200, json: minted });
+          }
+          const payload = request.postDataJSON();
+          assert.deepEqual(payload, { p_request_id: minted, p_surface: "post", p_kind: "blocked", p_body: comment });
+          const { rows } = await asLedgerViewer(studioDb, fixtureCreator,
+            "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted", [minted, "post", "blocked", comment]);
+          assert.equal(rows[0].accepted, true);
+          writes++;
+          return requestRoute.fulfill(writes === 1 ? { status: 503, json: { message: "Fixture response unavailable" } }
+            : { status: 200, json: true });
+        };
+        await page.route(route, handler);
+        try {
+          await brandInput.fill("Private Studio fixture brand");
+          await priceInput.fill("28.50");
+          await storeLink.fill("https://fixture-private.example.invalid/source");
+          const draft = await Promise.all(fields.map((field) => field.inputValue()));
+          const before = page.url();
+          await ledger.press("Enter");
+          await heading.waitFor();
+          await page.getByRole("button", { name: "I got stuck", exact: true }).press("Enter");
+          await feedback.fill(comment);
+          await send.press("Enter");
+          await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
+          assert.equal(await feedback.inputValue(), comment);
+          await send.press("Enter");
+          await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+          await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+          await heading.waitFor({ state: "hidden" });
+          await ledger.and(page.locator(":focus")).waitFor();
+          assert.equal(page.url(), before);
+          assert.equal(await moreDetails.getAttribute("aria-expanded"), "true");
+          assert.deepEqual(await Promise.all(fields.map((field) => field.inputValue())), draft);
+          await visibleText("Photo Ready").waitFor();
+          assert.equal(await visibleText(comment).count(), 0);
+          assert.equal(mintAttempts, 1);
+          assert.equal(writes, 2);
+          const rows = await readOperatorLedger(studioDb);
+          assert.equal(rows.length, 1);
+          const summary = summarizeLedger(rows.map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() })), { expected: 1 });
+          assert.deepEqual(summary.groups, [{ surface: "post", kind: "blocked", count: 1 }]);
+          assert.doesNotMatch(JSON.stringify(summary), /clearer way|Private Studio|fixture-private/);
+          await publish.waitFor();
+          await brandInput.fill(initial[2]);
+          await priceInput.fill(initial[3]);
+          await storeLink.fill(initial[4]);
+        } finally {
+          await page.unroute(route, handler);
+          await studioDb.close();
+        }
+      } : null;
+      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, keepUnlinked: socialCommunityPilot, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer, exercisePublishedShare, exerciseStudioLedger,
         extraPublishedPhotos: creatorReturnSmoke ? () => secondVisitPhotos : undefined,
         ...(photoLedPilot ? { omitPrice: true, category: "home", photoBytes: [...commercePhotos.values()][0],
           postTitle: "Workshop Task Light", revisedTitle: "Workshop Task Light Above the Bench",
