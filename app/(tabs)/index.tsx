@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../../components/ReactionReadNotice";
 import { listingSignInHref } from "../../lib/listingSignInReturn";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
+import { useLedgerEntry } from "../../hooks/LedgerEntryContext";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 // app/(tabs)/index.tsx
 import { Ionicons } from "@expo/vector-icons";
@@ -41,6 +42,8 @@ export default function FeedScreen() {
   const router = useRouter();
   const { status: blocksStatus } = useSellerBlocks();
   const { user } = useAuth();
+  const ledger = useLedgerEntry();
+  const reportFeedFailure = useRef<React.ComponentRef<typeof Pressable>>(null);
   const userId = user?.id ?? null;
   const rankingTime = useFeedRankingClock();
   const {
@@ -552,6 +555,13 @@ export default function FeedScreen() {
             }}>
             <Text style={styles.retryButtonText}>{checking ? "Retrying…" : stagingSignInRequired ? "Sign in" : "Try again"}</Text>
           </Pressable>
+          {userId && ledger && !checking && (
+            <Pressable ref={reportFeedFailure} accessibilityRole="button" style={styles.emptySecondaryAction}
+              accessibilityHint="Opens a blank private feedback form. No feed details are attached."
+              onPress={() => ledger.open(reportFeedFailure.current)}>
+              <Text style={styles.emptySecondaryText}>Report feed problem privately</Text>
+            </Pressable>
+          )}
         </View>
       </SafeAreaView>
     );

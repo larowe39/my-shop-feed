@@ -24,6 +24,16 @@ export function reportFollowingReadProblem(page, context) {
   });
 }
 
+export function reportForYouReadProblem(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "feed", section: "Feed", text: "The For You feed never loaded after I signed in.",
+    family: "for-you-feed-", topic: "for-you-feed-stalled",
+    nextCheck: /Feed \/ For You feed not loading: With a disposable viewer, retry the feed read/,
+    excluded: /Following feed not loading/,
+    trigger: "Report feed problem privately",
+  });
+}
+
 export function reportProfileEditorReadProblem(page, context) {
   return reportPrivateOperationProblem(page, context, {
     surface: "account", section: "Account", text: "Edit Profile kept loading before I could edit anything.",
@@ -61,7 +71,7 @@ export function reportBookmarkConfirmationProblem(page, context) {
 }
 
 async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false }, {
-  surface, section, text: feedbackText, family, topic, nextCheck, excluded,
+  surface, section, text: feedbackText, family, topic, nextCheck, excluded, trigger = "Ledger",
 }) {
   const db = await openFeedbackLedgerFixture();
   const button = (name) => page.getByRole("button", { name, exact: true });
@@ -115,10 +125,13 @@ async function reportPrivateOperationProblem(page, { origin, viewerId, touch = f
   await page.route(acceptPath, accept);
   try {
     const startDocument = await page.evaluate(() => performance.timeOrigin);
-    await activate("Ledger");
+    await activate(trigger);
+    assert.deepEqual(requests, [], "opening Ledger does not send a report");
+    assert.equal(id, undefined);
     await exact("Feedback about: " + section).waitFor();
     await activate("I got stuck");
     const form = page.getByRole("textbox", { name: "Your feedback", exact: true });
+    assert.equal(await form.inputValue(), "");
     await form.fill(feedbackText);
     await activate("Send privately");
     await page.getByRole("alert").filter({ hasText: "Couldn’t confirm that your feedback was sent." }).waitFor({ timeout: 11_000 });
@@ -128,7 +141,7 @@ async function reportPrivateOperationProblem(page, { origin, viewerId, touch = f
     await exact("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
     await activate("Close");
     await form.waitFor({ state: "hidden" });
-    if (!touch) await button("Ledger").and(page.locator(":focus")).waitFor();
+    if (!touch) await button(trigger).and(page.locator(":focus")).waitFor();
     releaseReceipt();
     await receiptEnded;
     assert.equal(await page.evaluate(() => performance.timeOrigin), startDocument);

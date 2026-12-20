@@ -17,7 +17,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
-import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
+import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportForYouReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, exerciseTaggedCaptionEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
@@ -226,6 +226,7 @@ const collectionFreshPhotos = process.env.PENCHANT_SMOKE_COLLECTION_FRESH_PHOTOS
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const catalogDeadlineSmoke = process.env.PENCHANT_SMOKE_CATALOG_READ_DEADLINE === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
+const feedRecoveryPrivateLedger = feedRecoverySmoke && process.env.PENCHANT_SMOKE_FEED_RECOVERY_PRIVATE_LEDGER === "1";
 const emptyFeedFreshPhotosSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRefreshSmoke = process.env.PENCHANT_SMOKE_FOLLOWING_REFRESH === "1";
@@ -329,7 +330,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -10739,6 +10740,15 @@ test(pendingAuthProbe
       await error.waitFor();
       assert.equal(await page.getByRole("button", { name: /View details for / }).count(), 0);
       assert.equal(await visibleText("Synthetic catalog outage").count(), 0);
+      const reportFeed = page.getByRole("button", { name: "Report feed problem privately", exact: true });
+      assert.equal(await reportFeed.count(), 0, "signed-out viewers cannot use this private shortcut");
+      if (feedRecoveryPrivateLedger) {
+        await signInFromProfile();
+        await page.goto(origin);
+        await error.waitFor();
+        await reportForYouReadProblem(page, { origin, viewerId: commerceCreatorId });
+        assert.equal(await visibleText("No posts yet").count(), 0);
+      }
       state.failCatalog = false;
       const readsBeforeRetry = state.catalogReads;
       const retry = page.getByRole("button", { name: "Try again", exact: true });
@@ -10771,6 +10781,7 @@ test(pendingAuthProbe
         assert.equal(released, false, "Feed is usable without waiting for seller profile metadata");
         await card.getByRole("button", { name: "View creator profile", exact: true }).waitFor();
         await error.waitFor({ state: "hidden" });
+        assert.equal(await reportFeed.count(), 0);
         await page.getByRole("tab", { name: /Search$/ }).click();
         await page.getByRole("heading", { name: "EXPLORE", exact: true }).waitFor();
         assert.equal(released, false, "Search discovery also opens before seller-profile metadata");

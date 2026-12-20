@@ -182,6 +182,7 @@ const TOPIC_LABELS = Object.freeze({
   "sign-in": "Sign-in", "post-and-edit": "Posting and editing", "find-and-browse": "Find and browse",
   "search-read-stalled": "Search results not loading", "search-no-matches": "Search reports no matches",
   "following-feed-stalled": "Following feed not loading",
+  "for-you-feed-stalled": "For You feed not loading",
   "account-profile-editor-stalled": "Edit Profile not loading",
   "account-profile-save-unconfirmed": "Profile save awaiting confirmation",
   "post-edit-save-unconfirmed": "Post edit awaiting confirmation",
@@ -242,6 +243,7 @@ const SECTION_NEXT_CHECKS = Object.freeze({
 
   "account:account-profile-editor-stalled": "With a disposable viewer, use Back or retry the profile read before editing. Confirm no draft or photo upload starts by itself.",
 
+  "feed:for-you-feed-stalled": "With a disposable viewer, retry the feed read and confirm photos return before treating the community as empty.",
   "feed:following-feed-stalled": "With a disposable viewer, retry Following only and confirm For You and Saved stay available. Do not assume anyone was unfollowed.",
 
   "search:search-read-stalled": "With a disposable viewer, retry the Search read and check that the query and Photos filter are preserved. A read failure is not an empty result.",

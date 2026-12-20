@@ -217,3 +217,10 @@ publish again; a barcode no-match is not an upload failure. The private
 upload-rejection rehearsal sends one synthetic entry and confirms it
 reaches the right aggregate without including the entry text, URL or ID.
 No hosted Ledger setting or export was accessed.
+
+A signed-in viewer can open a blank private Ledger form from the Feed
+load error when Ledger is enabled. The normal **Try again** remains the
+primary way to recover. No feed results, query, error details, URLs, or
+account information are attached by the shortcut. Guests and the
+recovered Feed do not see this shortcut. A For You read problem is
+reported separately from a Following problem or an empty community.

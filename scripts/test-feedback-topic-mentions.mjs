@@ -54,3 +54,12 @@ test("Studio feedback distinguishes transfer, receipt, and product identificatio
       expected, body);
   }
 });
+
+test("For You read failures do not include a confirmed empty feed or Following error", () => {
+  const relevant = "The For You feed never loaded after I signed in.";
+  assert.ok(ledgerTopicMentions(relevant, { surface: "feed" }).includes("for-you-feed-stalled"));
+  assert.ok(!ledgerTopicMentions(relevant, { surface: "search" }).includes("for-you-feed-stalled"));
+  for (const text of ["For You loaded but says no posts yet.", "The Following feed kept loading.", "For You did not time out."]) {
+    assert.ok(!ledgerTopicMentions(text, { surface: "feed" }).includes("for-you-feed-stalled"));
+  }
+});
