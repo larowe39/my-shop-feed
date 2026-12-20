@@ -59,3 +59,8 @@ VoiceOver or touch behavior on the phone.
 The combined `creatorPublishAndRefresh` check uses those exact uploads while
 the viewer's Following tab is still open. The viewer refreshes by keyboard
 without navigating away; a later full reload then checks the same separation.
+
+On the later post-language candidate, **Post saved** confirms the author’s
+write, not that another account can see it, and it does not promise when
+review occurs. Verify visibility independently. **Where to find it** is an optional external
+link; posts do not need a price, retailer, or buying action.

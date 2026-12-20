@@ -76,6 +76,55 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
     exportCountVerified: expected !== undefined, byKind, groups };
 }
 
+// Compare like-for-like receipt windows, never raw messages or user activity.
+export function compareLedgerWindows(rows, { from, until, expected, expectedPrevious, includeText = false } = {}) {
+  if (includeText) throw new Error("An aggregate comparison cannot include original feedback.");
+  if (from === undefined || until === undefined) throw new Error("Comparison requires both window boundaries.");
+  const hasSubMillisecond = (value) => typeof value === "string" && /\.\d{3}\d*[1-9](?:Z|[+-])/.test(value);
+  if (hasSubMillisecond(from) || hasSubMillisecond(until)) {
+    throw new Error("Comparison boundaries must align to exact milliseconds.");
+  }
+  if (!Number.isSafeInteger(expected) || expected < 0 || !Number.isSafeInteger(expectedPrevious) || expectedPrevious < 0) {
+    throw new Error("Comparison requires two independently verified counts.");
+  }
+  const start = epoch(from, "Window start");
+  const end = epoch(until, "Window end");
+  if (end <= start) throw new Error("Window end must be after the start.");
+  const previousStart = new Date(start - (end - start)).toISOString();
+  const current = summarizeLedger(rows, { from, until, expected });
+  const prior = summarizeLedger(rows, { from: previousStart, until: from, expected: expectedPrevious });
+  const deltaRows = (currentRows, priorRows, keyOf, labelOf) => {
+    const buckets = new Map();
+    for (const [period, values] of [["current", currentRows], ["previous", priorRows]]) {
+      for (const row of values) {
+        const key = keyOf(row);
+        if (!buckets.has(key)) buckets.set(key, { ...labelOf(row), current: 0, previous: 0 });
+        buckets.get(key)[period] = row.count;
+      }
+    }
+    return [...buckets.values()].map((row) => ({ ...row, change: row.current - row.previous }));
+  };
+  const priority = { blocked: 0, disliked: 1, suggestion: 2 };
+  const bySection = deltaRows(current.groups, prior.groups, (row) => row.surface + ":" + row.kind,
+    ({ surface, kind }) => ({ surface, kind }));
+  bySection.sort((a, b) => priority[a.kind] - priority[b.kind] || b.current - a.current ||
+    b.change - a.change || a.surface.localeCompare(b.surface));
+  const topics = deltaRows(current.topicMentions, prior.topicMentions, (row) => row.topic, ({ topic }) => ({ topic }));
+  topics.sort((a, b) => b.current - a.current || b.change - a.change || a.topic.localeCompare(b.topic));
+  const totals = (a, b) => ({ current: a, previous: b, change: a - b });
+  return {
+    basis: "submitted-feedback-counts",
+    window: { from, until },
+    previousWindow: prior.window,
+    exportCountsVerified: true,
+    receipts: totals(current.total, prior.total),
+    unclassified: totals(current.unclassified, prior.unclassified),
+    byKind: Object.fromEntries(LEDGER_KINDS.map((kind) => [kind, totals(current.byKind[kind], prior.byKind[kind])])),
+    bySection,
+    topicMentions: topics,
+  };
+}
+
 export function parseReportFlags(argv) {
   const options = {};
   const seen = new Set();
@@ -87,11 +136,11 @@ export function parseReportFlags(argv) {
       options.includeText = true;
       continue;
     }
-    if (!["--from", "--until", "--expected"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
+    if (!["--from", "--until", "--expected", "--expected-previous"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
     const value = argv[++i];
-    if (flag === "--expected") {
+    if (flag === "--expected" || flag === "--expected-previous") {
       if (!/^\d+$/.test(value)) throw new Error("Expected count must be a non-negative integer.");
-      options.expected = Number(value);
+      options[flag === "--expected" ? "expected" : "expectedPrevious"] = Number(value);
     } else {
       options[flag.slice(2)] = value;
     }
@@ -103,7 +152,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   try {
     const options = parseReportFlags(process.argv.slice(2));
     const rows = JSON.parse(readFileSync(0, "utf8"));
-    process.stdout.write(JSON.stringify(summarizeLedger(rows, options), null, 2) + "\n");
+    const report = options.expectedPrevious === undefined ? summarizeLedger(rows, options) : compareLedgerWindows(rows, options);
+    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
   } catch {
     // A JSON parser may incorporate raw message fragments into an error.
     process.stderr.write("Couldn’t summarize the Ledger export. Check the window, row count, IDs, and input format. No entries were printed.\n");

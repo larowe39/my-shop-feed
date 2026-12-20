@@ -60,7 +60,7 @@ export async function publishReturningCreatorPhoto(page, { origin, authorId, ema
   await page.getByPlaceholder("Password", { exact: true }).fill(password);
   await button("Sign in").click();
   await page.waitForURL(origin + "/upload");
-  const titleInput = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
+  const titleInput = page.getByPlaceholder("e.g. The lamp over my workbench");
   await titleInput.waitFor();
   assert.equal(await titleInput.inputValue(), "");
   // Keep Expo's real picker and FileReader in the path; replace only the
@@ -107,8 +107,8 @@ export async function publishReturningCreatorPhoto(page, { origin, authorId, ema
   ]);
   assert.equal(approved.status(), 200);
   await approved.finished();
-  await text("Listing saved.").waitFor();
-  await button("View published listing").waitFor();
+  await text("Post saved.").waitFor();
+  await button("View your post").waitFor();
   assert.equal(await titleInput.inputValue(), "");
   assert.equal(attempts, retryImage ? 2 : 1);
   assert.equal(moderationRows, 1);

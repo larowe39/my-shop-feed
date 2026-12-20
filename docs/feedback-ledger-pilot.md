@@ -37,3 +37,16 @@ the category section. Unrecognized screen names fall under Other, not Feed.
   personal details, group recurring problems, and report counts, where people
   got stuck, and the highest-impact suggested fixes. Do not paste unrestricted
   raw comments into a shared channel.
+
+## Compare two pilot windows without showing comments
+
+For an authorized local export containing both verified adjacent windows, add
+`--expected-previous` to the count-only command above and set it to the
+separately confirmed prior receipt count. For example, a one-week report
+Oct 1–8 compares with Sep 24–Oct 1; the cutoff belongs only to the newer
+window. Use both `--from` and `--until` at millisecond precision or coarser,
+and require matching counts for both
+windows. Comparison rejects `--include-text` and IDs never appear in output.
+It ranks blockers first and reports movements and unclassified feedback as
+receipt counts, not distinct people, demand, or proof an issue was fixed.
+Keep the export private and do not enable collection based on this report.
