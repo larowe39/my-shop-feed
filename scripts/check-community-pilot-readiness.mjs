@@ -12,14 +12,17 @@ const CANDIDATE = "a3d4b4ed8eeef6d53ccf82b759e8858d0aac4fbb";
 const STAGE = new URL(stagingUrl).hostname.split(".")[0];
 const VERSION = 1;
 const FRESH_MS = 6 * 60 * 60 * 1000;
-const PHOTO_LOOP = ["trustedNetwork", "matchingExpoGo", "realQr", "signedInStagingViewer", "photoOpened", "explicitSave", "savePersistedAfterRestart"];
+const PHONE_PREFLIGHT = ["trustedNetwork", "matchingExpoGo", "realQr"];
+const PHOTO_LOOP = [...PHONE_PREFLIGHT, "signedInStagingViewer", "photoOpened", "explicitSave", "savePersistedAfterRestart"];
 const DEVICE = [...PHOTO_LOOP, "externalDestinationOpened"];
 const CATALOG = ["visibleApprovedPhotos", "exactOutboundDestinations"];
 const SCHEMA = ["ledgerRls", "ledgerPrivateTable", "ledgerSignedInIntake", "optionalTasteSchema", "photoCaptionSchema"];
 const CAPTION_GRANTS = ["photoCaptionDirectAnon", "photoCaptionDirectAuthenticated"];
 const WORKSHOP = ["separateCreatorAndViewer", "creatorPostedWithoutProductLink", "viewerFoundThatExactPhoto",
   "viewerSavedAndReopenedThatPhoto"];
-const WORKSHOP_OUTCOMES = ["unassisted", "coached", "blocked", null];
+const FIRST_VIEW = ["separateNewStagingViewer", "completedRequiredTasteSetup", "foundPhotoFromFeedOrSearch",
+  "explicitlySavedAndReopenedPhoto"];
+const OUTCOMES = ["unassisted", "coached", "blocked", null];
 const EVIDENCE_FIELDS = ["version", "basis", "projectRef", "sourceSha", "observedAt", "device", "catalog", "schema", "optional"];
 const OPTIONAL = ["ledgerAuthRolesVerified", "tasteSkipAuthRolesVerified", "captionPermissionsVerified", "approvedGuestShareHostVerified"];
 const OPTIONAL_WITH_CAPTION_READ = [...OPTIONAL, "captionReadBoundaryVerified"];
@@ -33,7 +36,8 @@ function exactKeys(value, keys) {
 }
 
 function validate(evidence) {
-  if (!(exactKeys(evidence, EVIDENCE_FIELDS) || exactKeys(evidence, [...EVIDENCE_FIELDS, "workshopLoop"])) ||
+  const keys = [...EVIDENCE_FIELDS, ...["workshopLoop", "firstView"].filter((field) => evidence && Object.hasOwn(evidence, field))];
+  if (!exactKeys(evidence, keys) ||
       evidence.version !== VERSION || !["operator-staging", "synthetic-fixture"].includes(evidence.basis) ||
       evidence.projectRef !== STAGE || ![PINNED, CANDIDATE].includes(evidence.sourceSha) ||
       typeof evidence.observedAt !== "string" ||
@@ -45,7 +49,9 @@ function validate(evidence) {
       !OPTIONAL.every((name) => optionalBool(evidence.optional[name])) ||
       (Object.hasOwn(evidence.optional, "captionReadBoundaryVerified") && !optionalBool(evidence.optional.captionReadBoundaryVerified)) ||
       (Object.hasOwn(evidence, "workshopLoop") && (!exactKeys(evidence.workshopLoop, WORKSHOP) ||
-        !WORKSHOP.every((name) => WORKSHOP_OUTCOMES.includes(evidence.workshopLoop[name])))) ||
+        !WORKSHOP.every((name) => OUTCOMES.includes(evidence.workshopLoop[name])))) ||
+      (Object.hasOwn(evidence, "firstView") && (!exactKeys(evidence.firstView, FIRST_VIEW) ||
+        !FIRST_VIEW.every((name) => OUTCOMES.includes(evidence.firstView[name])))) ||
       !(evidence.schema === null || ((exactKeys(evidence.schema, ["version", ...SCHEMA]) ||
           exactKeys(evidence.schema, ["version", ...SCHEMA, ...CAPTION_GRANTS])) && evidence.schema.version === VERSION &&
         SCHEMA.every((name) => boolean(evidence.schema[name])) &&
@@ -104,6 +110,16 @@ export function assessCommunityPilot(evidence, { now = Date.now() } = {}) {
     : returningViewerObserved && outcomes.every((outcome) => outcome === "unassisted")
       ? "operator-observed-unassisted" : "not-yet-proven";
 
+  const firstViewChecks = FIRST_VIEW.map((check) => ({ check, outcome: evidence.firstView?.[check] ?? null }));
+  const newAccountFivePhotoGate = !liveBasis || !fresh || !pinnedMode || catalog.visibleApprovedPhotos === null
+    ? "unverified" : catalog.visibleApprovedPhotos >= 5 ? "catalog-observed" : "not-ready";
+  const firstOutcomes = firstViewChecks.map((row) => row.outcome);
+  const genuinePhoneSetup = liveBasis && fresh && pinnedMode && PHONE_PREFLIGHT.every((key) => device[key] === true);
+  const firstViewStatus = !genuinePhoneSetup ? "not-yet-proven"
+    : firstOutcomes.includes("blocked") ? "blocked"
+    : newAccountFivePhotoGate !== "catalog-observed" || firstOutcomes.includes(null) ? "not-yet-proven"
+    : firstOutcomes.includes("coached") ? "coached" : "operator-observed-unassisted";
+
   return {
     mode: pinnedMode ? "pinned-demo" : "optional-community-candidate",
     basis: evidence.basis,
@@ -115,8 +131,8 @@ export function assessCommunityPilot(evidence, { now = Date.now() } = {}) {
       returningBuyerWalkthrough: linkStatus === "operator-observed" ? "operator-observed" : "not-yet-proven",
       optionalExternalDestination: { status: linkStatus, checks: linkChecks },
       workshopLoop: { status: workshopStatus, checks: workshopChecks },
-      newAccountFivePhotoGate: !liveBasis || !fresh || !pinnedMode || catalog.visibleApprovedPhotos === null
-        ? "unverified" : catalog.visibleApprovedPhotos >= 5 ? "catalog-observed" : "not-ready",
+      newAccountFivePhotoGate,
+      firstView: { status: firstViewStatus, checks: firstViewChecks },
       blockers: blocks,
     },
     optionalCandidate: {
