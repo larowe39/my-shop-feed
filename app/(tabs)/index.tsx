@@ -1,3 +1,4 @@
+import { BOOKMARK_UNCONFIRMED } from "../../lib/bookmarkReceipt";
 import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -170,7 +171,8 @@ export default function FeedScreen() {
     async (productId: string) => {
       if (!requireAuth(productId)) return null;
       const result = await toggleSave(productId);
-      return result === "error" ? "Couldn’t update your save. Try again." : null;
+      return result === "unconfirmed" ? BOOKMARK_UNCONFIRMED
+        : result === "error" ? "Couldn’t update your save. Try again." : null;
     },
     [requireAuth, toggleSave]
   );

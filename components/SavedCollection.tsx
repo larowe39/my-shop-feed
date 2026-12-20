@@ -1,3 +1,4 @@
+import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { useBrowseCatalogRetry } from "../hooks/use-browse-catalog-retry";
@@ -26,7 +27,7 @@ type Props = {
   savedReadStatus: SavedReadStatus;
   onOpen: (product: Product) => void;
   onImpression: (product: Product) => void;
-  onSetSaved: (productId: string, saved: boolean) => Promise<boolean>;
+  onSetSaved: (productId: string, saved: boolean) => Promise<boolean | "unconfirmed">;
 };
 
 
@@ -42,7 +43,7 @@ export function SavedCollection({
   const [preferredSort, setSort] = useState<SavedSort>("recent");
   const canSortPrices = hasSortableListingPrices(products);
   const sort = canSortPrices ? preferredSort : "recent";
-  const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean }>();
+  const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean; unconfirmed?: boolean }>();
   const [pendingAction, setPendingAction] = useState<"remove" | "undo" | null>(null);
   const busy = pendingAction !== null;
   const undoId = notice?.undoId;
@@ -79,6 +80,11 @@ export function SavedCollection({
     const source = button && document.activeElement === button ? button : null;
     try {
       const ok = await onSetSaved(id, saved);
+      if (ok === "unconfirmed") {
+        if (source) focusAfterSave.current = { source, target: "notice", id, session };
+        setNotice({ message: BOOKMARK_UNCONFIRMED, error: true, unconfirmed: true });
+        return;
+      }
       if (!ok) throw new Error("Save change not confirmed");
       if (source) focusAfterSave.current = { source, target: saved ? "notice" : "undo", id, session };
       setNotice(saved ? { message: "Added back to Saved." } :
@@ -223,7 +229,7 @@ export function SavedCollection({
           {pendingAction === "remove" ? "Removing from Saved…" : "Adding back to Saved…"}
         </Text>
       )}
-      {!!notice && !catalogError && !savedUnavailable && !waiting && (
+      {!!notice && !catalogError && !waiting && (notice.unconfirmed ? savedUnavailable : !savedUnavailable) && (
         <View style={styles.notice}>
           <Text ref={noticeText} {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
             accessibilityRole={notice.error ? "alert" : undefined} accessibilityLiveRegion="polite"

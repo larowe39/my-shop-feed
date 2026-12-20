@@ -184,6 +184,7 @@ const creatorPhotoRefresh = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_C
 const creatorIdentitySeparation = process.env.PENCHANT_SMOKE_CREATOR_IDENTITY_SEPARATION === "1";
 const creatorPhotoCredit = creatorIdentitySeparation && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_CREDIT === "1";
 const pendingBookmarkProbe = process.env.PENCHANT_SMOKE_BOOKMARK_PENDING_PROBE;
+const bookmarkLostReceipt = process.env.PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT;
 const postEditLostReceipt = process.env.PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT;
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const pendingPostEdit = captionEditConflict && process.env.PENCHANT_SMOKE_PENDING_POST_EDIT;
@@ -523,6 +524,8 @@ test(pendingAuthProbe
   ? "an uncertain caption save stays pending until one reply and cannot overwrite a newer caption"
   : pendingBookmarkProbe
   ? "bookmark controls announce an in-flight Save and Remove without blocking Likes or inventing a receipt"
+  : bookmarkLostReceipt
+  ? "an uncertain bookmark reply checks the original operation by reading without sending it again"
   : postEditLostReceipt
   ? "a post edit with a missing receipt is checked against the original photo without automatically repeating the write"
   : captionEditConflict
@@ -7149,6 +7152,100 @@ test(pendingAuthProbe
       } finally {
         pending?.release();
         await page.unroute(saves, handler);
+      }
+      return;
+    }
+
+    if (bookmarkLostReceipt) {
+      await page.setViewportSize({ width: 320, height: 560 });
+      const profileRemove = bookmarkLostReceipt === "profile-remove";
+      const removing = bookmarkLostReceipt === "removed" || profileRemove;
+      const outcomeApplied = bookmarkLostReceipt !== "not-applied";
+      const willFailRead = bookmarkLostReceipt === "read-retry" || profileRemove;
+      state.saved = removing;
+      await signInFromProfile();
+      await page.goto(profileRemove ? origin + "/profile" : origin + "/" + productId);
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const initial = profileRemove ? "Remove " + fixtureTitle + " from Saved" : removing ? "Remove saved product" : "Save product";
+      const result = removing ? "Save product" : "Remove saved product";
+      const saves = (url) => url.origin === origin && url.pathname === "/rest/v1/product_saves";
+      let attempts = 0;
+      let verificationReads = 0;
+      let allowRead = !willFailRead;
+      let method;
+      const handle = async (route) => {
+        const req = route.request();
+        if (req.method() === "GET") {
+          if (attempts) {
+            verificationReads++;
+            if (!allowRead) return route.fulfill({ status: 503, json: { message: "Synthetic read outage" } });
+          }
+          return route.fallback();
+        }
+        assert.equal(req.method(), removing ? "DELETE" : "POST");
+        assert.match(req.headers().authorization ?? "", /^Bearer /);
+        if (removing) {
+          assert.equal(new URL(req.url()).searchParams.get("product_id"), "eq." + productId);
+        } else {
+          assert.equal(req.postDataJSON().product_id, productId);
+        }
+        method = req.method();
+        assert.equal(++attempts, 1, "the original bookmark may already have applied");
+        if (outcomeApplied) state.saved = !removing;
+        return route.abort("failed");
+      };
+      await page.route(saves, handle);
+      try {
+        await button(initial).press("Enter");
+        if (bookmarkLostReceipt === "baseline") {
+          await page.getByRole("alert").filter({ hasText: "Couldn’t update your save. Try again." }).waitFor();
+          await button(initial).waitFor();
+          assert.equal(state.saved, true, "backend committed even though the old UI rolled back");
+          assert.ok(verificationReads > 0);
+          assert.equal(attempts, 1);
+          return;
+        }
+        if (willFailRead) {
+          await page.getByRole("alert").filter({ hasText: "Couldn’t confirm the change in Saved. Check Saved before trying again." }).waitFor();
+          if (profileRemove) {
+            assert.equal(await button("Undo").count(), 0, "do not offer Undo for an unverified removal");
+          } else {
+            await button("Save status unavailable").waitFor();
+            assert.equal(await button("Save status unavailable").isDisabled(), true);
+          }
+          assert.equal(attempts, 1);
+          allowRead = true;
+          await button(profileRemove ? "Retry Saved" : "Retry saves").press("Enter");
+          if (profileRemove) {
+            await page.getByText("No saved photos yet", { exact: true }).waitFor();
+            assert.equal(await button("Undo").count(), 0);
+          } else await button(result).waitFor();
+        } else if (outcomeApplied) {
+          await button(result).waitFor();
+          assert.equal(await page.getByRole("alert").filter({ hasText: "Couldn’t update your save" }).count(), 0);
+        } else {
+          await page.getByRole("alert").filter({ hasText: "Couldn’t update your save. Try again." }).waitFor();
+          await button(initial).waitFor();
+        }
+        assert.ok(verificationReads > 0);
+        assert.equal(attempts, 1);
+        assert.equal(method, removing ? "DELETE" : "POST");
+        if (!profileRemove) assert.equal(await button("Like product").isEnabled(), true);
+        if (outcomeApplied) {
+          assert.equal(state.saved, !removing);
+          await page.goto(origin + "/profile");
+          const open = button("Open " + fixtureTitle);
+          if (removing) {
+            await page.getByText("No saved photos yet", { exact: true }).waitFor();
+            assert.equal(await open.count(), 0);
+          } else {
+            await open.waitFor();
+          }
+        }
+        assert.equal(state.likeWrites + state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        await page.unroute(saves, handle);
       }
       return;
     }

@@ -55,7 +55,7 @@ export type SavedReadStatus = ReactionReadStatus;
 type SignedInReactionReads = Record<ProductReaction, Exclude<ReactionReadStatus, "signed_out">>;
 const unknownReactions: SignedInReactionReads = { like: "loading", save: "loading" };
 type FollowsStatus = "signed_out" | "loading" | "error" | "ready";
-type ToggleReactionResult = "updated" | "pending" | "auth_required" | "error";
+type ToggleReactionResult = "updated" | "pending" | "auth_required" | "unconfirmed" | "error";
 type PendingReactionSets = Record<ProductReaction, Set<string>>;
 type PendingReactionValues = Record<ProductReaction, Map<string, boolean>>;
 const EMPTY_IDS: string[] = [];
@@ -294,8 +294,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const loadUserReactions = useCallback(async (userId: string, only?: ProductReaction) => {
+  const loadUserReactions = useCallback(async (userId: string, only?: ProductReaction, checkProductId?: string) => {
     if (viewerRef.current !== userId) return;
+    const actorSession = viewerSessionRef.current;
 
     const markStatus = (reaction: ProductReaction, status: SignedInReactionReads[ProductReaction]) => {
       const next = { ...reactionHealthRef.current, [reaction]: status };
@@ -305,7 +306,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     const readOne = async (reaction: ProductReaction) => {
       const requestId = ++reactionLoadRequestIdRef.current[reaction];
       if (reactionHealthRef.current[reaction] !== "ready") markStatus(reaction, "loading");
-      const isCurrent = () => viewerRef.current === userId && requestId === reactionLoadRequestIdRef.current[reaction];
+      const isCurrent = () => viewerRef.current === userId && viewerSessionRef.current === actorSession &&
+        requestId === reactionLoadRequestIdRef.current[reaction];
       try {
         // A held read fails independently like any other unavailable reaction
         // lookup. It must not leak a count or make the opposite action stale.
@@ -319,6 +321,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         if (!isCurrent()) return;
         if (readError || !Array.isArray(data)) throw readError ?? new Error("No reaction rows");
         const ids = new Set((data as ProductReactionRow[]).map((row) => row.product_id));
+        // Snapshot the requested product's actual row before merging local
+        // optimistic operations for this and any other pending products.
+        const confirmed = checkProductId === undefined ? undefined : ids.has(checkProductId);
         const newSaves: string[] = [];
         for (const [productId, isActive] of pendingReactionValuesRef.current[reaction].entries()) {
           if (!isActive) ids.delete(productId);
@@ -334,12 +339,15 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
           setSavedIds(orderedIds);
         }
         markStatus(reaction, "ready");
+        return confirmed;
       } catch {
-        if (isCurrent()) markStatus(reaction, "error");
+        if (!isCurrent()) return;
+        markStatus(reaction, "error");
+        return null;
       }
     };
-    if (only) await readOne(only);
-    else await Promise.all([readOne("like"), readOne("save")]);
+    if (only) return readOne(only);
+    await Promise.all([readOne("like"), readOne("save")]);
   }, []);
 
   const refreshReactions = useCallback(async (only?: ProductReaction) => {
@@ -556,7 +564,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       reaction: ProductReaction,
       desiredActive?: boolean,
     ): Promise<ToggleReactionResult> => {
-      if (!user?.id || viewerRef.current !== user.id) {
+      if (!viewerId || viewerRef.current !== viewerId) {
         return "auth_required";
       }
 
@@ -567,7 +575,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       }
 
       const actorSession = viewerSessionRef.current;
-      const sameActor = () => viewerRef.current === user.id && viewerSessionRef.current === actorSession;
+      const sameActor = () => viewerRef.current === viewerId && viewerSessionRef.current === actorSession;
       const table = reaction === "like" ? "product_likes" : "product_saves";
       const idsRef = reaction === "like" ? likedIdsRef : savedIdsRef;
       const originalPosition = idsRef.current.indexOf(productId);
@@ -578,27 +586,33 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       pendingReactionValuesRef.current[reaction].set(productId, nextActive);
       setReactionActive(reaction, productId, nextActive);
 
+      let checkedUnconfirmedWrite = false;
       try {
-        if (!nextActive) {
-          const { error: deleteError } = await supabase
-            .from(table)
-            .delete()
-            .eq("user_id", user.id)
-            .eq("product_id", productId);
-
-          if (deleteError) throw deleteError;
-        } else {
-          const record = { user_id: user.id, product_id: productId };
-          // Restoring a saved item is an explicit, idempotent add. In
-          // particular, an item saved on another device is not toggled off.
-          const { error: insertError } = desiredActive === true
+        const record = { user_id: viewerId, product_id: productId };
+        const response = !nextActive
+          ? await supabase.from(table).delete().eq("user_id", viewerId).eq("product_id", productId)
+          // Restoring a saved item is an explicit, idempotent add. An item
+          // saved on another device is not removed by choosing Restore.
+          : desiredActive === true
             ? await supabase.from(table).upsert(record, { onConflict: "user_id,product_id", ignoreDuplicates: true })
             : await supabase.from(table).insert(record);
 
-          if (insertError) throw insertError;
+        if (!sameActor()) return "auth_required";
+        if (reaction === "save" && response.error && response.status === 0) {
+          // A transport failure has no write receipt. Keep the action lock,
+          // but let an authoritative read verify this product without its
+          // optimistic override. Never resend the original operation.
+          checkedUnconfirmedWrite = true;
+          pendingReactionValuesRef.current.save.delete(productId);
+          const actual = await loadUserReactions(viewerId, "save", productId);
+          if (!sameActor()) return "auth_required";
+          if (actual === null) setReactionActive(reaction, productId, wasActive, Math.max(0, originalPosition));
+          if (actual == null) return "unconfirmed";
+          return actual === nextActive ? "updated" : "error";
         }
+        if (response.error) throw response.error;
 
-        return sameActor() ? "updated" : "auth_required";
+        return "updated";
       } catch (mutationError) {
         if (!sameActor()) return "auth_required";
         console.log(`Error toggling ${reaction}`, mutationError);
@@ -608,7 +622,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       } finally {
         if (sameActor()) {
           try {
-            await loadUserReactions(user.id, reaction);
+            if (!checkedUnconfirmedWrite) await loadUserReactions(viewerId, reaction);
           } catch (reactionsError) {
             if (sameActor()) console.log("Error reloading product reactions", reactionsError);
           }
@@ -619,7 +633,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [loadUserReactions, setPending, setReactionActive, user?.id]
+    [loadUserReactions, setPending, setReactionActive, viewerId]
   );
 
   const toggleLike = useCallback(

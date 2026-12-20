@@ -1,3 +1,4 @@
+import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { PHOTO_POST_CAPTION_ENABLED, publicPhotoPostCaption } from "../lib/photoPostCaption";
 import { displayListingPrice } from "../lib/listingPrice";
@@ -336,7 +337,7 @@ export function ProductFeedCard({
           {pendingSaveLabel}…
         </Text>
       )}
-      {reactionMessage && (
+      {reactionMessage && (reactionMessage !== BOOKMARK_UNCONFIRMED || !canChangeSave) && (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.storeError}>
           {reactionMessage}
         </Text>

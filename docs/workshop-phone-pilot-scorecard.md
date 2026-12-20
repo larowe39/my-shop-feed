@@ -754,3 +754,10 @@ Feed and photo detail announce an in-flight bookmark Save or Remove
 instead of treating the optimistic state as confirmed. Only that
 bookmark control is busy. Likes stay independent, and an intentional
 Save or Remove is never replayed automatically.
+
+If a bookmark’s confirmation is lost, verify the original operation
+with a read of Saved rather than resending it. Confirmed applied and
+not-applied changes have different outcomes. An unavailable read leaves
+an explicit retry for reading Saved, not for writing again. Check both
+Save and Remove, including a removal initiated in Saved, and verify
+Likes and external links remain independent.

@@ -271,7 +271,10 @@ export default function ProfileScreen() {
           onRefresh={refresh}
           onBrowseFeed={() => router.navigate("/")}
           savedReadStatus={savedReadStatus}
-          onSetSaved={async (id, saved) => (await setProductSaved(id, saved)) === "updated"}
+          onSetSaved={async (id, saved) => {
+            const result = await setProductSaved(id, saved);
+            return result === "unconfirmed" ? result : result === "updated";
+          }}
           onOpen={(product) => {
             trackEvent({
               eventType: "product_open",

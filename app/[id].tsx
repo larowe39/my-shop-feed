@@ -1,3 +1,4 @@
+import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
 import { PHOTO_POST_CAPTION_ENABLED, photoPostCaption, publicPhotoPostCaption } from "../lib/photoPostCaption";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../components/ReactionReadNotice";
@@ -124,7 +125,7 @@ export default function ProductDetailsScreen() {
   };
 
   const [mutationMessage, setMutationMessage] = React.useState<{
-    viewerId: string; listingId: string; message: string;
+    viewerId: string; listingId: string; message: string; unconfirmedSave?: boolean;
   } | null>(null);
   const sharingRef = React.useRef<{ scope: symbol } | null>(null);
   const [sharingRequest, setSharingRequest] = React.useState<{ scope: symbol } | null>(null);
@@ -494,8 +495,10 @@ export default function ProductDetailsScreen() {
                 if (!requireAuth()) return;
                 setMutationMessage(null);
                 const result = await toggleSave(product.id);
-                if (result === "error" && viewerId) {
-                  setMutationMessage({ viewerId, listingId: product.id, message: "Couldn’t update your save. Try again." });
+                if (viewerId && (result === "error" || result === "unconfirmed")) {
+                  setMutationMessage({ viewerId, listingId: product.id,
+                    message: result === "unconfirmed" ? BOOKMARK_UNCONFIRMED : "Couldn’t update your save. Try again.",
+                    unconfirmedSave: result === "unconfirmed" });
                 }
               }}
             >
@@ -513,7 +516,8 @@ export default function ProductDetailsScreen() {
           )}
           <SharePublicPost key={JSON.stringify([viewerId, product.id, product.image_url, product.moderation?.status,
             product.moderation?.is_hidden, product.moderation?.is_blurred])} post={product} />
-          {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id && (
+          {mutationMessage && mutationMessage.viewerId === viewerId && mutationMessage.listingId === product.id &&
+            (!mutationMessage.unconfirmedSave || savedReadStatus !== "ready") && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
               {mutationMessage.message}
             </Text>
