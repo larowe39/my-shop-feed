@@ -7,9 +7,12 @@ import { getListingPhotoFormat } from "../lib/listingDraft";
 import { storeListingPhoto, type PickedListingPhoto } from "../lib/storeListingPhoto";
 import { expectedReplacementPhoto, photoReplacementConfirmed, photoReplacementEnabled, photoReplacementReadbackMatches,
   type ConfirmedReplacement } from "../lib/stagingPhotoReplacement";
+import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
 import { boundedEarlierPostLookup } from "../lib/earlierPostLookup";
 import { StagingHeicUploadError } from "../lib/stagingHeicUpload";
 import { supabase } from "../lib/supabase";
+
+const REPLACEMENT_RECEIPT_DEADLINE_MS = 8_000;
 
 type Draft = { photo: PickedListingPhoto; expectedPhoto: string | null };
 
@@ -189,11 +192,14 @@ export function StagingListingPhotoReplacement({
       }
       if (!current()) return;
       attemptedLocator = candidate.locator;
-      const { data, error } = await supabase.rpc("replace_staging_listing_photo", {
-        listing_id: product.id,
-        expected_image_url: draft.expectedPhoto,
-        new_object_path: candidate.path,
-      });
+      // An expired reply can still mean the write happened. Use the same
+      // owner-scoped readback as a lost response; never resend on timeout.
+      const { data, error } = await catalogReadWithDeadline((signal) => supabase
+        .rpc("replace_staging_listing_photo", {
+          listing_id: product.id,
+          expected_image_url: draft.expectedPhoto,
+          new_object_path: candidate.path,
+        }).abortSignal(signal), REPLACEMENT_RECEIPT_DEADLINE_MS);
       if (!current()) return;
       if (error || !photoReplacementConfirmed(data, product.id, candidate.locator)) {
         setReopen(true);

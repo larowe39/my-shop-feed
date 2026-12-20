@@ -264,7 +264,8 @@ const relatedCaptionPreview = listingMobileSmoke && process.env.PENCHANT_SMOKE_R
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
-const replacementLostAck = photoReplacementSmoke && process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK === "1";
+const replacementHeldReceipt = photoReplacementSmoke && process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT === "1";
+const replacementLostAck = replacementHeldReceipt || (photoReplacementSmoke && process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK === "1");
 const taggedReplacement = photoReplacementSmoke && process.env.PENCHANT_SMOKE_TAGGED_REPLACEMENT === "1";
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
 const stagingGuestSearchSmoke = stagingFirstViewSmoke || process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
@@ -877,6 +878,11 @@ test(pendingAuthProbe
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
   let replacementReadbacks = 0;
+  let releaseReplacementResponse;
+  let replacementResponseReleased = false;
+  const heldReplacementResponse = new Promise((resolve) => {
+    releaseReplacementResponse = () => { replacementResponseReleased = true; resolve(); };
+  });
   const replacementBaselines = [];
   const storedReplacement = new Set();
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
@@ -927,6 +933,13 @@ test(pendingAuthProbe
         }
         photoFixture.ownerUrl = stage + "/storage/v1/object/public/product-images/" + args.new_object_path;
         replacementCounts.commits++;
+        if (replacementHeldReceipt && replacementCounts.commits === 1) {
+          await heldReplacementResponse;
+          if (response.destroyed || response.writableEnded) return;
+          response.writeHead(200, { "Content-Type": "application/json" });
+          response.end(JSON.stringify([{ id: productId, image_url: photoFixture.ownerUrl }]));
+          return;
+        }
         if (replacementLostAck && replacementCounts.commits === 1) {
           response.writeHead(503, { "Content-Type": "application/json" });
           response.end(JSON.stringify({ message: "Synthetic replacement committed without acknowledgement" }));
@@ -11739,7 +11752,8 @@ test(pendingAuthProbe
       assert.equal(photoFixture.ownerUrl, oldPhoto);
       await savePhoto.evaluate((button) => { button.click(); button.click(); });
       if (replacementLostAck) {
-        await visibleText("Couldn’t confirm the replacement. Check the current photo before trying again.").waitFor();
+        await visibleText("Couldn’t confirm the replacement. Check the current photo before trying again.").waitFor({ timeout: 12000 });
+        if (replacementHeldReceipt) assert.equal(replacementResponseReleased, false, "reconciliation starts before the old response is released");
         assert.equal(await savePhoto.count(), 0, "an unconfirmed replacement cannot be submitted again");
         const check = page.getByRole("button", { name: "Check replacement photo", exact: true });
         await check.press("Enter");
@@ -11749,6 +11763,7 @@ test(pendingAuthProbe
         await visibleText("Found the replacement photo. Nothing was saved again.").waitFor();
         assert.equal(await check.count(), 0);
         assert.equal(replacementReadbacks, 2);
+        if (replacementHeldReceipt) releaseReplacementResponse();
       } else {
         await visibleText("Replacement photo saved.").waitFor();
       }
@@ -12519,6 +12534,7 @@ test(pendingAuthProbe
     }
     throw error;
   } finally {
+    releaseReplacementResponse();
     finishing = true;
     await browser?.close();
     server.closeAllConnections();
