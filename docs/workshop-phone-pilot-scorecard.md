@@ -84,3 +84,8 @@ synthetic fixture visible again still needs an explicit Save from the viewer.
 If a shared link no longer opens, **Photo unavailable** should not expose the
 photo or caption. **Find another photo** offers a way back to Search without
 pretending the original photo is viewable or requiring a new sign-in.
+
+The offline `inviteGuestFindAnotherPhoto` path also tests what happens next:
+the visitor uses Search, opens a different approved photo, and deliberately
+saves only that replacement. The old invitation stays unavailable, and the
+replacement survives reopen in Saved. Nothing is bought or shared externally.

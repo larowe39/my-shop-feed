@@ -51,6 +51,7 @@ const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
 const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
 const sharedPostRevokedDuringSignIn = sharedPostGuestSave && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED === "1";
+const sharedPostFindAnother = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
@@ -226,6 +227,8 @@ test(discoveryRankingSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : skipTasteSetupSmoke
   ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
+  : sharedPostFindAnother
+  ? "an invitee can find and save a different photo when the original is no longer visible"
   : sharedPostRevokedDuringSignIn
   ? "an invited photo hidden during sign-in has no accessible caption or Save until it is visible again"
   : sharedPostGuestSave
@@ -476,7 +479,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? productId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -835,13 +838,24 @@ test(discoveryRankingSmoke
             assert.equal(state.commerceBuyerSaveAttempts, 0);
             await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
             await guest.waitForURL(origin + "/search");
-            await guest.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true }).waitFor();
+            const searchField = guest.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+            await searchField.waitFor();
             assert.equal(state.commerceBuyerSaveAttempts, 0);
-            // A subsequent authorized visibility change does not replay the guest action.
-            guestPhotoHidden = false;
-            await guest.goto(origin + listingPath);
+            if (sharedPostFindAnother) {
+              await searchField.fill("Fixture Trail");
+              const alternative = guest.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
+              await alternative.waitFor();
+              assert.equal(await guest.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).count(), 0);
+              await alternative.press("Enter");
+              await guest.waitForURL(origin + "/" + otherProductId);
+              await guest.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+            } else {
+              // A subsequent authorized visibility change does not replay the guest action.
+              guestPhotoHidden = false;
+              await guest.goto(origin + listingPath);
+            }
           }
-          await inviteCaption.waitFor();
+          if (!sharedPostFindAnother) await inviteCaption.waitFor();
           await save.waitFor();
           assert.equal(state.commerceBuyerSaveAttempts, 0, "authentication returns to the post without liking or saving");
           assert.equal(state.commerceBuyerSignIns, 1);
@@ -859,7 +873,12 @@ test(discoveryRankingSmoke
           await removeSaved.waitFor();
           await guest.reload();
           await removeSaved.waitFor();
-          await inviteCaption.waitFor();
+          if (sharedPostFindAnother) {
+            await guest.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+            await guest.goto(origin + "/profile");
+            await guest.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true }).waitFor();
+            assert.equal(await guest.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).count(), 0);
+          } else await inviteCaption.waitFor();
           assert.equal(state.commerceBuyerSaves, 1);
           assert.equal(state.commerceBuyerShopClicks, 0);
           assert.equal(state.shopClicks, 0);
