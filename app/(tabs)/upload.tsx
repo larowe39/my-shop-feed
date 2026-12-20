@@ -46,7 +46,7 @@ import { AUTHOR_REVIEW_NOTICE_DEADLINE_MS, applyAuthorReviewOutcome, expireAutho
   runAuthorPhotoReview, type AuthorReviewOutcome } from "../../lib/authorReviewReceipt";
 import { catalogReadWithDeadline } from "../../lib/catalogReadDeadline";
 import { boundedEarlierPostLookup } from "../../lib/earlierPostLookup";
-import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft } from "../../lib/listingDraft";
+import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
 
@@ -487,7 +487,7 @@ function SignedInUpload() {
     const { errors, listing } = prepareListingDraft({
       hasPhoto: !!photo, title, brand,
       selectedCategory: TAGGED_PHOTO_COMPOSER
-        ? (taggedProduct?.category || selectedCategory || "uncategorized")
+        ? (taggedProduct?.category || selectedCategory || UNASSIGNED_PHOTO_CATEGORY)
         : selectedCategory,
       customCategory, price: TAGGED_PHOTO_COMPOSER ? "" : price, url,
       // In the tagged composer the single displayed caption uses the existing

@@ -2,6 +2,8 @@ import { PHOTO_POST_CAPTION_MAX_LENGTH, photoPostCaption } from "./photoPostCapt
 import { resolveStoreLink } from "./storeLink.ts";
 import { displayListingPrice } from "./listingPrice.ts";
 
+export const UNASSIGNED_PHOTO_CATEGORY = "uncategorized";
+
 type Draft = {
   hasPhoto: boolean;
   title: string;
@@ -55,9 +57,13 @@ export function prepareListingFields(draft: Fields) {
   return Object.keys(checked.errors).length ? { errors: checked.errors, listing: null } : checked;
 }
 
-export function prepareListingEdit(original: Fields, edited: Fields, { photoCaptionPrimary = false } = {}) {
-  const before = normalizeListingFields(original);
-  const after = normalizeListingFields(edited);
+export function prepareListingEdit(original: Fields, edited: Fields, {
+  photoCaptionPrimary = false, photoCategoryOptional = false,
+} = {}) {
+  const normalize = (fields: Fields) => normalizeListingFields(photoCategoryOptional && !fields.category.trim()
+    ? { ...fields, category: UNASSIGNED_PHOTO_CATEGORY } : fields);
+  const before = normalize(original);
+  const after = normalize(edited);
   const fields = ["title", "brand", "price", "category", "url", "caption"] as const;
   const changed = fields.filter((field) => (original[field] ?? "").trim() !== (edited[field] ?? "").trim());
   const errors = Object.fromEntries(changed.flatMap((field) =>

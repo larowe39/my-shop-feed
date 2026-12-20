@@ -26,3 +26,15 @@ In the photo-first composer, Edit post doesn't add or change a price.
 **Clear brand and link** only clears those visible optional details after
 a deliberate save. It leaves any historical price stored on the post
 alone; this is not a migration or a change to the older editor.
+
+A photo can remain uncategorized when edited. Deleting its existing
+category clears that category only after saving; it doesn't attach a
+different product or change the caption, older price, or source. A
+post with no category opens with the optional field empty. The older
+editor still validates categories the way it did before.
+
+A synthetic author-to-viewer rehearsal posts a handmade object without
+catalog details, then adds and removes a category. Those edits only
+update the category field. A separate fixture viewer can still find
+the original caption and deliberately save the same photo after a
+reload. No catalog item or retailer link is invented in this path.

@@ -20,7 +20,7 @@ import { StagingListingPhotoReplacement } from "../../components/StagingListingP
 import { useAuth } from "../../hooks/AuthContext";
 import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
 import { useProducts, type Product } from "../../hooks/ProductsContext";
-import { ownsListing, prepareListingEdit } from "../../lib/listingDraft";
+import { ownsListing, prepareListingEdit, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
 import { TAGGED_PHOTO_COMPOSER } from "../../lib/uploadCatalog";
 import { draftExitDecision } from "../../lib/draftExit";
 
@@ -30,7 +30,7 @@ const allFields = [
   { name: "caption", placeholder: TAGGED_PHOTO_COMPOSER ? "Photo story (optional)" : "Photo caption (optional)" },
   { name: "brand", placeholder: "Brand (optional)" },
   { name: "price", placeholder: "Price (optional)" },
-  { name: "category", placeholder: "Category" },
+  { name: "category", placeholder: TAGGED_PHOTO_COMPOSER ? "Category (optional)" : "Category" },
   { name: "url", placeholder: "Where to find it (optional link)" },
 ] as const;
 const fields = allFields.filter(({ name }) => (name !== "caption" || PHOTO_POST_CAPTION_ENABLED) &&
@@ -61,7 +61,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     caption: product.caption ?? "",
     brand: product.brand ?? "",
     price: product.price == null ? "" : String(product.price),
-    category: product.category ?? "",
+    category: TAGGED_PHOTO_COMPOSER && product.category === UNASSIGNED_PHOTO_CATEGORY
+      ? "" : product.category ?? "",
     url: product.url ?? "",
   };
   const draft = { ...current, ...edits };
@@ -73,7 +74,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   // Leaving and saving use the same normalization. Formatting-only
   // edits do not change the listing, but invalid edits are still drafts.
   const checkedDraft = fields.some(({ name }) => draft[name] !== current[name])
-    ? prepareListingEdit(current, draft, { photoCaptionPrimary: TAGGED_PHOTO_COMPOSER }) : null;
+    ? prepareListingEdit(current, draft, { photoCaptionPrimary: TAGGED_PHOTO_COMPOSER, photoCategoryOptional: TAGGED_PHOTO_COMPOSER }) : null;
   const hasTextDraft = checkedDraft !== null &&
     (checkedDraft.patch === null || Object.keys(checkedDraft.patch).length > 0);
   const [photoDraft, setPhotoDraft] = useState(false);

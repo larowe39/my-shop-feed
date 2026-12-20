@@ -37,7 +37,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
-  const photoOnly = mode === "unlisted-photo-only-viewer";
+  const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer";
+  const photoOnly = mode === "unlisted-photo-only-viewer" || unlistedCategoryEdits;
   const viewerDiscovery = codeDiscovery || photoOnly;
   const separateLabelBoundary = mode === "separate-label-session-boundary";
   const photoScanBoundary = mode === "photo-scan-boundary" || separateLabelBoundary;
@@ -87,6 +88,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let uploadedReplacement;
   let publishedPhotoReads = 0;
   let captionEdits = 0;
+  let categoryEdits = 0;
   let optionalCatalogReads = 0;
   let uploads = 0;
   await page.route(at("/rest/v1/catalog_brands"), (route) => {
@@ -266,6 +268,19 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     });
   await page.route(at("/rest/v1/products"), async (route) => {
     const request = route.request();
+    if (unlistedCategoryEdits && request.method() === "PATCH") {
+      assert.ok(savedPost);
+      assert.ok(categoryEdits < 2, "only two deliberate category edits");
+      const filters = new URL(request.url()).searchParams;
+      assert.equal(filters.get("user_id"), "eq." + commerceCreatorId);
+      assert.equal(filters.get("id"), "eq." + taggedPostId);
+      assert.equal(filters.get("category"), "eq." + (categoryEdits === 0 ? "uncategorized" : "home"));
+      const patch = request.postDataJSON();
+      assert.deepEqual(patch, { category: categoryEdits === 0 ? "home" : "uncategorized" });
+      categoryEdits++;
+      savedPost = { ...savedPost, ...patch };
+      return route.fulfill({ status: 200, json: savedPost });
+    }
     if (linkedRecovery && request.method() === "PATCH") {
       assert.ok(savedPost);
       const filters = new URL(request.url()).searchParams;
@@ -923,6 +938,32 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await page.getByRole("heading", { name: revisedCaption, exact: true }).waitFor();
     assert.equal(savedPost.url, intendedSource);
     assert.equal(captionEdits, 1);
+  }
+  if (unlistedCategoryEdits) {
+    const detail = origin + "/" + taggedPostId;
+    const form = origin + "/edit/" + taggedPostId;
+    const edit = button("Edit Post");
+    const category = page.getByRole("textbox", { name: "Category (optional)", exact: true });
+    const save = button("Save changes");
+    await page.goto(detail);
+    for (const [currentCategory, updatedCategory] of [["", "Home"], ["home", ""]]) {
+      await edit.press("Enter");
+      await page.waitForURL(form);
+      await category.waitFor();
+      assert.equal(await category.inputValue(), currentCategory);
+      await category.fill(updatedCategory);
+      await save.press("Enter");
+      await page.waitForURL(detail);
+      await page.getByRole("heading", { name: postText, exact: true }).waitFor();
+    }
+    assert.equal(categoryEdits, 2);
+    assert.equal(savedPost.category, "uncategorized");
+    assert.equal(savedPost.title, postText);
+    assert.equal(savedPost.catalog_product_id, null);
+    assert.equal(savedPost.brand, "");
+    assert.equal(savedPost.price, null);
+    assert.equal(savedPost.url, null);
+    assert.equal(optionalCatalogReads, 0, "category corrections do not require a catalog lookup");
   }
   const viewerCaption = linkedRecovery ? revisedCaption : postText;
   if (discovery) {
