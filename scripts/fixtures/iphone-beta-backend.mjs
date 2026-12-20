@@ -323,7 +323,7 @@ export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBro
         }
         const products = [{
           id: productId,
-          title: savedCollection ? "Café Trail Pack" : fixtureTitle,
+          title: savedCollection ? "Café Trail Pack" : state.firstListingTitle ?? fixtureTitle,
           brand: sellerName,
           price: state.firstListingPrice ?? "29.00",
           url: state.firstListingUrl ?? new URL(storePath, url.origin).href,

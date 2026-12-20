@@ -208,6 +208,7 @@ const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const relatedCaptionPreview = listingMobileSmoke && process.env.PENCHANT_SMOKE_RELATED_CAPTION_PREVIEW === "1";
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
+const replacementChooserBoundary = photoReplacementSmoke && process.env.PENCHANT_SMOKE_REPLACEMENT_CHOOSER_BOUNDARY === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
 const stagingGuestSearchSmoke = stagingFirstViewSmoke || process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
@@ -623,6 +624,8 @@ test(clearOptionalDetailsSmoke
   ? "listing actions remain reachable on short screens and detail links have a way home"
   : combinedPhotoSmoke
   ? "staging web rehearsal: JPEG replacement and independent private preview"
+  : replacementChooserBoundary
+  ? "an unfinished edit photo chooser cannot save an older image or change the published photo or text"
   : photoReplacementSmoke
   ? "real web app: owner-only private photo replacement, retry and stale-write guard"
   : privatePhotoSmoke
@@ -724,6 +727,7 @@ test(clearOptionalDetailsSmoke
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
+  let replacementTextWrites = 0;
   const storedReplacement = new Set();
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aPs0AAAAASUVORK5CYII=", "base64");
   let finishing = false;
@@ -774,6 +778,22 @@ test(clearOptionalDetailsSmoke
         replacementCounts.commits++;
         response.writeHead(200, { "Content-Type": "application/json" });
         response.end(JSON.stringify([{ id: productId, image_url: photoFixture.ownerUrl }]));
+        return;
+      }
+      if (replacementChooserBoundary && url.pathname === "/rest/v1/products" && request.method === "PATCH") {
+        const chunks = [];
+        for await (const chunk of request) chunks.push(chunk);
+        assert.equal(url.searchParams.get("id"), "eq." + productId);
+        assert.equal(url.searchParams.get("user_id"), "eq." + owner);
+        assert.equal(url.searchParams.get("title"), "eq." + fixtureTitle);
+        assert.equal(url.searchParams.get("image_url"), null);
+        assert.match(request.headers.authorization ?? "", /^Bearer .*local-fixture-not-a-signature$/);
+        const body = JSON.parse(Buffer.concat(chunks).toString());
+        assert.deepEqual(body, { title: "Unsaved text edits" });
+        replacementTextWrites++;
+        state.firstListingTitle = body.title;
+        response.writeHead(200, { "Content-Type": "application/json" });
+        response.end(JSON.stringify({ id: productId, user_id: owner, title: body.title, image_url: photoFixture.ownerUrl }));
         return;
       }
       if (privatePhotoSmoke && url.pathname === "/functions/v1/private-listing-photo") {
@@ -9446,10 +9466,11 @@ test(clearOptionalDetailsSmoke
       await visibleText("Replace listing photo").waitFor();
       const titleField = page.getByLabel("Title", { exact: true });
       await titleField.fill("Unsaved text edits");
+      const openReplacement = async (name) => (await Promise.all([
+        page.waitForEvent("filechooser"), page.getByRole("button", { name, exact: true }).press("Enter"),
+      ]))[0];
       const choose = async (name) => {
-        const [picker] = await Promise.all([
-          page.waitForEvent("filechooser"), page.getByRole("button", { name, exact: true }).click(),
-        ]);
+        const picker = await openReplacement(name);
         await picker.setFiles(combinedPhotoSmoke
           ? { name: "replacement.jpg", mimeType: "image/jpeg", buffer: replacementJpeg }
           : { name: "replacement.png", mimeType: "image/png", buffer: png });
@@ -9457,6 +9478,30 @@ test(clearOptionalDetailsSmoke
       };
       await choose("Choose replacement photo");
       const savePhoto = page.getByRole("button", { name: "Save replacement photo", exact: true });
+      if (replacementChooserBoundary) {
+        const change = page.getByRole("button", { name: "Choose a different photo", exact: true });
+        const keep = page.getByRole("button", { name: "Keep current selection", exact: true });
+        const oldChooser = await openReplacement("Choose a different photo");
+        await keep.waitFor();
+        assert.equal(await savePhoto.isDisabled(), true);
+        await savePhoto.evaluate((control) => control.click());
+        assert.deepEqual(replacementCounts, { uploads: 0, requests: 0, commits: 0 });
+        await keep.press("Enter");
+        await visibleText("Kept the selected replacement.").waitFor();
+        await change.and(page.locator(":focus")).waitFor();
+        assert.equal(await savePhoto.isEnabled(), true);
+        const newChooser = await openReplacement("Choose a different photo");
+        await keep.waitFor();
+        await oldChooser.setFiles({ name: "past-choice.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await savePhoto.isDisabled(), true);
+        await newChooser.setFiles({ name: "non-photo.svg", mimeType: "image/svg+xml", buffer: Buffer.from("<svg/>") });
+        await page.getByRole("alert").filter({ hasText: "Your selected replacement was kept." }).waitFor();
+        assert.equal(await savePhoto.isEnabled(), true);
+        assert.equal(await titleField.inputValue(), "Unsaved text edits");
+        assert.equal(photoFixture.ownerUrl, oldPhoto);
+        assert.deepEqual(replacementCounts, { uploads: 0, requests: 0, commits: 0 });
+      }
       await savePhoto.click();
       await visibleText("Couldn’t upload the replacement. The old photo is still in place. Try again.").waitFor();
       assert.deepEqual(replacementCounts, { uploads: 1, requests: 0, commits: 0 });
@@ -9502,6 +9547,19 @@ test(clearOptionalDetailsSmoke
       assert.equal(photoFixture.ownerUrl, concurrent);
       assert.equal(await savePhoto.count(), 0);
       assert.deepEqual(replacementCounts, { uploads: 3, requests: 2, commits: 1 });
+      if (replacementChooserBoundary) {
+        assert.equal(replacementTextWrites, 0, "photo picking and saving must not submit text changes");
+        assert.equal(await titleField.inputValue(), "Unsaved text edits");
+        const outcome = page.waitForResponse((reply) =>
+          new URL(reply.url()).pathname === "/rest/v1/products" && reply.request().method() === "PATCH");
+        await page.getByRole("button", { name: "Save changes", exact: true }).press("Enter");
+        assert.equal((await outcome).status(), 200);
+        assert.equal(replacementTextWrites, 1);
+        assert.equal(photoFixture.ownerUrl, concurrent, "a title-only save must leave the other editor’s photo in place");
+        assert.deepEqual(replacementCounts, { uploads: 3, requests: 2, commits: 1 });
+        await page.goto(origin + "/" + productId);
+        await page.getByRole("heading", { name: "Unsaved text edits", exact: true }).waitFor();
+      }
       assert.deepEqual(failures, []);
       return;
     }

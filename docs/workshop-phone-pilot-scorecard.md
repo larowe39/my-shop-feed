@@ -477,3 +477,12 @@ Recently Viewed, and a direct link, including the optional source. A
 failed unblock keeps it hidden. A deliberate successful unblock makes
 the old Save and history entry available again without new writes.
 This local rehearsal uses two fixture creators, not actual accounts.
+
+In the isolated edit-replacement fixture, leaving a chooser unfinished
+keeps **Save replacement photo** disabled. Cancel, keep the previous
+selection, or choose a supported image before saving. An abandoned
+chooser’s result cannot change the previous selection. Photo saves and
+text drafts stay separate, and a second actor’s change still requires a
+fresh read before retry. Keep hosted preview and replacement switches
+off unless separately checked and authorized. This browser fixture does
+not turn on a live feature or access a live listing.
