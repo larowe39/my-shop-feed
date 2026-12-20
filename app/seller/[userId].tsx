@@ -37,7 +37,10 @@ import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 import { supabase } from "../../lib/supabase";
 import { optionalCreatorCount } from "../../lib/optionalCreatorCount";
+import { catalogReadWithDeadline } from "../../lib/catalogReadDeadline";
 
+
+const CREATOR_PROFILE_DEADLINE_MS = 7500;
 
 type SellerProfile = {
   user_id: string;
@@ -218,20 +221,20 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         const [
           { data: profileData, error: profileError },
           { data: productData, error: productsError },
-        ] = await Promise.all([
+        ] = await catalogReadWithDeadline((signal) => Promise.all([
           supabase
             .from("user_profiles")
             .select("user_id, display_name, avatar_url, bio")
             .eq("user_id", sellerId)
-            .abortSignal(attempt.signal)
+            .abortSignal(signal)
             .maybeSingle(),
           supabase
             .from("products")
             .select("*, product_moderation(product_id, status, is_blurred, is_hidden)")
             .eq("user_id", sellerId)
             .order("created_at", { ascending: false })
-            .abortSignal(attempt.signal),
-        ]);
+            .abortSignal(signal),
+        ]), CREATOR_PROFILE_DEADLINE_MS, attempt.signal);
 
         if (attempt.signal.aborted) return;
         if (stagingCatalogRequiresSignIn(viewerId, productsError?.code)) {

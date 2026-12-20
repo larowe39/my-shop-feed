@@ -181,6 +181,7 @@ const sellerFollowSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOW_SESSIO
 const sellerFollowRetryFocusSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOW_RETRY_FOCUS === "1";
 const sellerFollowersReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOWERS_RETURN === "1";
 const sellerScrollReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_SCROLL_RETURN === "1";
+const creatorProfileDeadlineSmoke = process.env.PENCHANT_SMOKE_CREATOR_PROFILE_DEADLINE === "1";
 const creatorCountDeadlineSmoke = process.env.PENCHANT_SMOKE_CREATOR_COUNT_DEADLINE === "1";
 const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY === "1";
 const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
@@ -519,6 +520,8 @@ test(pendingAuthProbe
   ? "Saved retries a failed public photo without changing the existing bookmark"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : creatorProfileDeadlineSmoke
+  ? "a stalled creator catalog can retry without showing a late or unverified photo grid"
   : creatorCountDeadlineSmoke
   ? "creator posts stay browsable while a follower count stalls and its late reply is ignored"
   : sellerFollowSessionSmoke
@@ -6958,6 +6961,60 @@ test(pendingAuthProbe
         throw new Error(`Back scroll expected ${previous}; observed ${await tile.evaluate(scrollPosition)}`, { cause: error });
       });
       assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (creatorProfileDeadlineSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      const creatorPosts = (url) => url.pathname === "/rest/v1/products" &&
+        url.searchParams.get("user_id") === `eq.${sellerId}`;
+      let holdOnce = true;
+      let countReads = 0;
+      const creatorCounts = (request) => {
+        const url = new URL(request.url());
+        if (request.method() === "HEAD" && url.pathname === "/rest/v1/user_follows" &&
+          [url.searchParams.get("follower_id"), url.searchParams.get("following_id")].includes(`eq.${sellerId}`)) countReads++;
+      };
+      page.on("request", creatorCounts);
+      let release, resolveHeld;
+      const gate = new Promise((resolve) => { release = resolve; });
+      const pending = new Promise((resolve) => { resolveHeld = resolve; });
+      let lateResponse;
+      const handler = (route) => {
+        if (!holdOnce) return route.continue();
+        holdOnce = false;
+        resolveHeld();
+        lateResponse = gate.then(() => route.fulfill({ status: 200, json: [] }).catch(() => {}));
+        return lateResponse;
+      };
+      await page.route(creatorPosts, handler);
+      try {
+        await page.goto(origin + "/seller/" + sellerId);
+        await Promise.race([pending, page.waitForTimeout(3000).then(() => assert.fail("creator photo read did not start"))]);
+        const tile = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+        assert.equal(await tile.count(), 0);
+        await page.getByRole("alert").filter({ hasText: "Couldn’t load this creator" }).waitFor({ timeout: 11000 });
+        assert.equal(countReads, 0, "optional reads only start after the creator and photos are verified");
+        assert.equal(await tile.count(), 0, "a held catalog cannot become an empty or stale creator profile");
+        await page.getByRole("button", { name: "Retry creator", exact: true }).press("Enter");
+        await tile.waitFor();
+        await page.getByRole("button", { name: "View 0 following", exact: true }).waitFor();
+        assert.equal(countReads, 2);
+        release();
+        await lateResponse;
+        await tile.waitFor();
+        assert.equal(await page.getByRole("button", { name: "Retry creator", exact: true }).count(), 0);
+        assert.equal(state.followWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        page.off("request", creatorCounts);
+        await page.unroute(creatorPosts, handler);
+      }
       return;
     }
 

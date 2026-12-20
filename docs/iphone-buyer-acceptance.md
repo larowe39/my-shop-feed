@@ -209,3 +209,10 @@ Rehearse this with `node scripts/pilot-regressions.mjs --suite creatorCountDeadl
 The fixture delays one count, confirms posts stay browsable, and checks
 that a late reply cannot replace a successful retry. This is local
 browser evidence, not a hosted or physical iPhone result.
+
+A held creator profile or photo query instead affects the primary read.
+After its deadline the page offers **Retry creator** without showing an
+unverified grid or fetching optional counts. The local
+`creatorProfileDeadline` suite recovers a verified photo on retry and then
+checks that the old reply cannot replace it. Leaving or changing viewers
+cancels the retired request.

@@ -10,20 +10,30 @@ export class CatalogReadDeadlineError extends Error {
 }
 
 export async function catalogReadWithDeadline<T>(
-  run: (signal: AbortSignal) => PromiseLike<T>, timeoutMs: number,
+  run: (signal: AbortSignal) => PromiseLike<T>, timeoutMs: number, owner?: AbortSignal,
 ): Promise<T> {
+  const canceled = () => new Error("Photo catalog read was canceled.");
+  if (owner?.aborted) throw canceled();
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let cancel: (() => void) | undefined;
   const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => {
+    const stop = (reason: Error) => {
       // Settle the deadline before abort listeners can settle the query.
-      reject(new CatalogReadDeadlineError());
+      reject(reason);
       controller.abort();
-    }, timeoutMs);
+    };
+    cancel = () => stop(canceled());
+    owner?.addEventListener("abort", cancel, { once: true });
+    timer = setTimeout(() => stop(new CatalogReadDeadlineError()), timeoutMs);
   });
   try {
-    return await Promise.race([Promise.resolve().then(() => run(controller.signal)), deadline]);
+    return await Promise.race([Promise.resolve().then(() => {
+      if (controller.signal.aborted) throw canceled();
+      return run(controller.signal);
+    }), deadline]);
   } finally {
     clearTimeout(timer);
+    if (cancel) owner?.removeEventListener("abort", cancel);
   }
 }
