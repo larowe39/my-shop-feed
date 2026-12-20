@@ -59,3 +59,8 @@ and refuses `--include-text`; it contains fixed section and topic labels,
 counts, and (when requested) the prior comparison only. A verified empty
 window means no feedback receipts, not no problems. This prepares a local
 artifact; it does not share feedback, send notifications, or enable collection.
+
+The form shows its fixed section name, such as **Posting and editing** or
+**Photo**. The same label appears in the owner-readable brief. Neither the
+form's automatic context nor the summary includes an item ID, seller ID,
+typed query or route. People should still avoid pasting private material.

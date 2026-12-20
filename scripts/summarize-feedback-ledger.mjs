@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
-import { LEDGER_KINDS, LEDGER_MAX_LENGTH, LEDGER_SURFACES } from "../lib/feedbackLedger.ts";
+import { LEDGER_KINDS, LEDGER_MAX_LENGTH, LEDGER_SURFACES, ledgerSectionLabel } from "../lib/feedbackLedger.ts";
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -125,10 +125,6 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
   };
 }
 
-const SECTION_LABELS = Object.freeze({
-  feed: "Feed", search: "Search", post: "Posting", photo: "Photo",
-  creator: "Creator", profile: "Profile", saved: "Saved", setup: "Setup", other: "Other",
-});
 const KIND_LABELS = Object.freeze({ blocked: "Blocker", disliked: "Dislike", suggestion: "Suggestion" });
 const TOPIC_LABELS = Object.freeze({
   "sign-in": "Sign-in", "post-and-edit": "Posting and editing", "find-and-browse": "Find and browse",
@@ -146,14 +142,14 @@ function markdownLedgerBrief(report) {
   const movement = (row) => `${row.current} now, ${row.previous} prior (${row.change > 0 ? "+" : ""}${row.change})`;
   if (compared) {
     for (const row of report.bySection) {
-      sectionLines.push(`- ${KIND_LABELS[row.kind]} · ${SECTION_LABELS[row.surface] ?? row.surface}: ${movement(row)}`);
+      sectionLines.push(`- ${KIND_LABELS[row.kind]} · ${ledgerSectionLabel(row.surface)}: ${movement(row)}`);
     }
     for (const row of report.topicMentions) {
       topicLines.push(`- ${TOPIC_LABELS[row.topic]}: ${movement(row)}`);
     }
   } else {
     for (const row of report.groups) {
-      sectionLines.push(`- ${KIND_LABELS[row.kind]} · ${SECTION_LABELS[row.surface] ?? row.surface}: ${row.count}`);
+      sectionLines.push(`- ${KIND_LABELS[row.kind]} · ${ledgerSectionLabel(row.surface)}: ${row.count}`);
     }
     for (const row of report.topicMentions) {
       topicLines.push(`- ${TOPIC_LABELS[row.topic]}: ${row.count} mention${row.count === 1 ? "" : "s"}`);

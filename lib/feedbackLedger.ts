@@ -7,6 +7,17 @@ export type LedgerSurface = typeof LEDGER_SURFACES[number];
 export type LedgerKind = typeof LEDGER_KINDS[number];
 export const LEDGER_MAX_LENGTH = 1000;
 
+const LEDGER_SECTION_LABELS: Readonly<Record<LedgerSurface, string>> = Object.freeze({
+  feed: "Feed", categories: "Categories", search: "Search", post: "Posting and editing",
+  profile: "Profile", photo: "Photo", creator: "Creator", brand: "Brand",
+  category: "Category", saved_history: "Recently viewed", account_setup: "Account setup",
+  account: "Account", other: "Other",
+});
+
+export function ledgerSectionLabel(surface: LedgerSurface): string {
+  return LEDGER_SECTION_LABELS[surface];
+}
+
 // Use only Expo Router's fixed route patterns. Never send product IDs,
 // raw paths, search terms, or query strings with feedback.
 export function ledgerSurface(segments: readonly string[]): LedgerSurface {

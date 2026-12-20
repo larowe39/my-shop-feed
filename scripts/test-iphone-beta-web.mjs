@@ -1007,6 +1007,7 @@ test(discoveryRankingSmoke
       });
       await ledger.click();
       await heading.waitFor();
+      await visibleText("Feedback about: Search").waitFor();
       const send = page.getByRole("button", { name: "Send privately", exact: true });
       await send.click();
       await page.getByRole("alert").filter({ hasText: "Choose what kind" }).waitFor();
@@ -1036,6 +1037,8 @@ test(discoveryRankingSmoke
         if (surface === "category") await page.waitForURL(origin + "/category/shoes");
         await ledger.click();
         await heading.waitFor();
+        await visibleText(`Feedback about: ${surface === "creator" ? "Creator" : "Category"}`).waitFor();
+        assert.equal(await page.getByText(/userId=|private-record-id/).count(), 0);
         await page.getByRole("button", { name: "I have a suggestion", exact: true }).click();
         await feedback.fill("The section could use a clearer explanation.");
         await send.click();
@@ -1635,6 +1638,7 @@ test(discoveryRankingSmoke
           const before = page.url();
           await ledger.press("Enter");
           await heading.waitFor();
+          await visibleText("Feedback about: Posting and editing").waitFor();
           await page.getByRole("button", { name: "I got stuck", exact: true }).press("Enter");
           await feedback.fill(comment);
           await send.press("Enter");
