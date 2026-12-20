@@ -2,6 +2,7 @@ import { resolveListingDepartment } from "../constants/categories";
 import { catalogTradeItemForms } from "./catalogTradeItemCode";
 import { normalizeCatalogText } from "./catalogMatching";
 import { supabase } from "./supabase";
+import { resolveUploadCatalogDepartment } from "./uploadCatalogDepartment";
 import seeds from "./uploadCatalogBrands.json";
 import starterProducts from "./uploadCatalogProducts.json";
 
@@ -135,11 +136,9 @@ function relation(row: unknown): Record<string, unknown> | undefined {
   return value && typeof value === "object" ? value as Record<string, unknown> : undefined;
 }
 
-function department(row: unknown): string | null {
-  const category = relation(relation(row)?.catalog_categories);
-  if (!category) return null;
-  const categoryLabel = typeof category.slug === "string" ? category.slug : typeof category.name === "string" ? category.name : "";
-  return resolveListingDepartment(categoryLabel)?.id ?? null;
+function department(subcategory: unknown, family: unknown): string | null {
+  const labels = (row: unknown) => relation(relation(row)?.catalog_categories);
+  return resolveUploadCatalogDepartment(labels(subcategory), labels(relation(family)?.catalog_subcategories));
 }
 
 export type PhotoCatalogPick =
@@ -176,9 +175,8 @@ export async function findIndexedPhotoProduct(code: string, signal: AbortSignal)
       if (existing.brand.id !== brand.id || existing.product.name !== row.name) return { state: "unavailable" };
       continue;
     }
-    const family = relation(row.catalog_product_families);
     candidates.set(row.id, { brand, product: { id: row.id, key: row.id, name: row.name, model: row.model_number ?? null,
-      category: department(row.catalog_subcategories) ?? department(family?.catalog_subcategories) } });
+      category: department(row.catalog_subcategories, row.catalog_product_families) } });
   }
   if (candidates.size > 1) return { state: "ambiguous" };
   const pick = candidates.values().next().value;
@@ -256,9 +254,8 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
   for (const row of reads.flat()) {
     if (row.brand_id !== activeBrand || typeof row.id !== "string" || !uuid.test(row.id) ||
       typeof row.name !== "string" || !row.name.trim() || results.has(row.id)) continue;
-    const family = relation(row.catalog_product_families);
     results.set(row.id, { id: row.id, key: row.id, name: row.name, model: row.model_number ?? null,
-      category: department(row.catalog_subcategories) ?? department(family?.catalog_subcategories) });
+      category: department(row.catalog_subcategories, row.catalog_product_families) });
   }
   // The photo reader knows it has a barcode, not a text guess. Do not
   // surface fuzzy results or call an incomplete exact search a no-match.

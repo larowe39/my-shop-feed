@@ -290,3 +290,9 @@ first post photo, select a replacement from the error, then deliberately
 publish the replacement. The label never becomes the post photo or
 uploads to Storage. The caption and explicitly chosen tag survive the
 retry. The fixture checks both written bytes and the single saved post.
+
+For an exact product match, a catalog department can come from a recognized
+category name even if its internal slug is unfamiliar. If the labels point
+to different departments, the creator's own category stays in control.
+This applies to both an accepted barcode suggestion and a manually chosen
+catalog product. A product match is not treated as proof of a category.

@@ -16,8 +16,11 @@ const item = (brand, suffix, name, slug, category) => ({
 const motoProduct = item(moto, "8200", "Fixture Trail Bike", "automotive", "Automotive");
 const accentedProduct = item(accented, "8209", "Fixture Élan Speakers", "electronics", "Electronics");
 const audioProduct = item(audio, "8201", "Fixture Desk Speakers", "electronics", "Electronics");
-const unclassifiedProduct = { ...item(audio, "8203", "Fixture Turntable", "electronics", "Electronics"),
-  catalog_subcategories: null };
+const manualNameMatch = item(audio, "8201", audioProduct.name, "taxon-042", "Electronics");
+const unclassifiedProduct = {
+  ...item(audio, "8203", "Fixture Turntable", "electronics", "Outdoors"),
+  catalog_product_families: { catalog_subcategories: audioProduct.catalog_subcategories },
+};
 const nikeProduct = item(nike, "8202", "Air Max 1", "shoes", "Shoes");
 const codeProduct = item(audio, "8220", "Fixture Barcode Speakers", "electronics", "Electronics");
 const variantCodeProduct = item(audio, "8221", "Fixture Barcode Amplifier", "electronics", "Electronics");
@@ -134,7 +137,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.match(query.get(index) ?? "", /^in\.\(012345678905,00012345678905,0012345678905\)$/);
       assert.equal(query.get("limit"), "4");
       assert.equal(query.has("name") || query.has("model_number") || query.has("slug"), false);
-      const canonical = { ...codeProduct, [index]: "012345678905", catalog_brands: audio };
+      const scanned = labelRetry ? item(audio, "8220", codeProduct.name, "taxon-042", "Electronics") : codeProduct;
+      const canonical = { ...scanned, [index]: "012345678905", catalog_brands: audio };
       unscopedReads.push(index);
       if (photoCatalogPhase === "partial" && index === "upc") {
         return route.fulfill({ status: 503, json: { message: "Synthetic index unavailable" } });
@@ -220,7 +224,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     // The extra response row cannot override the selected brand.
     return route.fulfill({ status: 200, json: manualCategory
-      ? [audioProduct, unclassifiedProduct, motoProduct] : [audioProduct, motoProduct] });
+      ? [manualNameMatch, unclassifiedProduct, motoProduct] : [audioProduct, motoProduct] });
   });
   await page.route((url) => url.origin === origin && url.pathname.startsWith("/storage/v1/object/product-images/"), (route) => {
     uploads++;
@@ -381,7 +385,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await brand.fill(audio.name);
     await button("Brand suggestion: " + audio.name).press("Enter");
     await button("Product suggestion: " + unclassifiedProduct.name).press("Enter");
-    assert.equal(await home.getAttribute("aria-pressed"), "true", "no catalog department must not erase a manual category");
+    assert.equal(await automatic.count(), 0, "conflicting catalog metadata must not use the family override");
+    assert.equal(await home.getAttribute("aria-pressed"), "true", "a conflicting department must not erase a manual category");
   } else if (slowCatalog) {
     try {
       await brand.fill(audio.name);
