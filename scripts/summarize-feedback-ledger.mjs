@@ -169,7 +169,8 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
 const KIND_LABELS = Object.freeze({ blocked: "Blocker", disliked: "Dislike", suggestion: "Suggestion" });
 const TOPIC_LABELS = Object.freeze({
   "sign-in": "Sign-in", "post-and-edit": "Posting and editing", "find-and-browse": "Find and browse",
-  "saved-posts": "Saved photos", following: "Following", "links-and-sharing": "Links and sharing",
+  "saved-posts": "Saved photos", "caption-find": "Finding photos by caption", "device-history": "Device viewing history",
+  following: "Following", "links-and-sharing": "Links and sharing",
   "feedback-and-safety": "Feedback and safety", "availability-and-speed": "Availability and speed",
   "accessibility-and-layout": "Accessibility and layout",
 });
@@ -179,11 +180,21 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
   "post-and-edit": "Post a photo without a retailer link, then edit its story and confirm the original photo stays attached.",
   "find-and-browse": "Try the same search from the start, then refresh results without clearing the query or filter.",
   "saved-posts": "Save one photo, reopen the app, and check that it is still in Saved.",
+  "caption-find": "Find a known photo by a word only in its approved caption, then check that a covered caption cannot match.",
+  "device-history": "With a disposable account, verify that viewing history starts off and clearing it does not remove Saves.",
   following: "Follow one creator and confirm their next approved photo appears on Following.",
   "links-and-sharing": "Check that the photo and its optional external link open the destinations the app describes.",
   "feedback-and-safety": "With a disposable account, confirm feedback stays private and only the operator can review it.",
   "availability-and-speed": "Separate a loading delay or read failure from a confirmed empty result before changing anything.",
   "accessibility-and-layout": "Try the affected screen at a narrow width with keyboard and screen-reader navigation.",
+});
+
+const SECTION_NEXT_CHECKS = Object.freeze({
+  "profile:caption-find": "In Profile → Saved, search by a word only in a bookmarked photo’s approved caption and check an unrelated bookmark is unchanged.",
+  "saved_history:caption-find": "In Recently Viewed on the same device, search for a viewed photo by an approved caption word, not its title.",
+  "saved_history:device-history": "Turn off or clear local Recently Viewed and check that deliberate bookmarks remain in Saved.",
+  "category:caption-find": "Search inside the same Category by an approved caption word and confirm refreshing keeps the filter.",
+  "brand:caption-find": "Search inside the same Brand by an approved caption word and make sure unrelated brands don’t appear.",
 });
 
 function markdownLedgerBrief(report) {
@@ -198,10 +209,23 @@ function markdownLedgerBrief(report) {
   const priorities = compared
     ? report.currentSectionTopics.filter((row) => row.blockers.current || row.dislikes.current)
     : report.sectionTopicMentions.filter((row) => row.blocked || row.disliked);
-  for (const { topic, surface } of priorities) {
-    if (checkedTopics.has(topic) || !TOPIC_NEXT_CHECKS[topic]) continue;
-    checkedTopics.add(topic);
-    nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${TOPIC_NEXT_CHECKS[topic]}`);
+  const targeted = new Set(priorities.filter(({ surface, topic }) => topic === "caption-find" &&
+    SECTION_NEXT_CHECKS[surface + ":" + topic]).map(({ surface }) => surface));
+  const count = (row, key) => compared ? row[key + "s"].current : row[key === "blocker" ? "blocked" : "disliked"];
+  const hasScopedCheck = (row) => Number(Boolean(SECTION_NEXT_CHECKS[row.surface + ":" + row.topic]));
+  const scopedPriorities = [...priorities].sort((a, b) => count(b, "blocker") - count(a, "blocker") ||
+    count(b, "dislike") - count(a, "dislike") || hasScopedCheck(b) - hasScopedCheck(a));
+  for (const { topic, surface } of scopedPriorities) {
+    const scopedKey = surface + ":" + topic;
+    const scopedCheck = SECTION_NEXT_CHECKS[scopedKey];
+    const checkKey = scopedCheck ? scopedKey : topic;
+    const next = scopedCheck ?? TOPIC_NEXT_CHECKS[topic];
+    // Keep broad counts intact; avoid suggesting the same investigation
+    // twice if this section already has a more direct caption check.
+    if (targeted.has(surface) && ["find-and-browse", "post-and-edit"].includes(topic)) continue;
+    if (checkedTopics.has(checkKey) || !next) continue;
+    checkedTopics.add(checkKey);
+    nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${next}`);
     if (nextChecks.length === 3) break;
   }
   const formatWindow = ({ from, until }) => `${from ?? "All earlier receipts"} → ${until ?? "latest receipt"}`;

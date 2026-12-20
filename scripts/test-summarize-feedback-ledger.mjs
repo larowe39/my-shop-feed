@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
 import { compareLedgerWindows, parseReportFlags, summarizeLedger } from "./summarize-feedback-ledger.mjs";
 
 const entry = (n, kind, day, surface) => ({
@@ -211,4 +212,27 @@ test("the private brief suggests at most three distinct checks from current bloc
     assert.doesNotMatch(checks, /Posting and editing|Following/);
     assert.doesNotMatch(result.stdout, /qxy|f0f0f0f0/);
   }
+});
+
+test("private brief distinguishes locating the same caption in Saved versus device history", () => {
+  const fixtures = [
+    { ...entry(71, "blocked", 2, "profile"), body: "I can't search for a caption in Saved, marker xyzprivate" },
+    { ...entry(72, "blocked", 2, "saved_history"), body: "Recently viewed search by caption stopped working, marker xyzprivate" },
+    { ...entry(73, "disliked", 2, "saved_history"), body: "Clear history confused me, marker xyzprivate" },
+    { ...entry(74, "suggestion", 2, "post"), body: "I want to edit a caption, marker xyzprivate" },
+  ];
+  assert.ok(ledgerTopicMentions("I can't find a photo story").includes("caption-find"));
+  assert.ok(!ledgerTopicMentions("I edit the title and caption").includes("caption-find"));
+  assert.ok(!ledgerTopicMentions("Review my purchase history on the retailer site").includes("device-history"));
+  const report = summarizeLedger(fixtures, { expected: 4 });
+  assert.equal(report.topicMentions.find(({ topic }) => topic === "caption-find")?.count, 2);
+  assert.equal(report.topicMentions.find(({ topic }) => topic === "device-history")?.count, 2);
+  const result = spawnSync(process.execPath, [new URL("./summarize-feedback-ledger.mjs", import.meta.url).pathname,
+    "--format", "markdown", "--expected", "4"], { input: JSON.stringify(fixtures), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const checks = result.stdout.split("## Suggested first checks")[1];
+  assert.match(checks, /Profile \/ Finding photos by caption: In Profile → Saved/);
+  assert.match(checks, /Recently viewed \/ Finding photos by caption: In Recently Viewed on the same device/);
+  assert.doesNotMatch(checks, /\/ Find and browse|\/ Posting and editing/);
+  assert.doesNotMatch(result.stdout, /xyzprivate|f0f0f0f0/);
 });

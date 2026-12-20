@@ -109,3 +109,11 @@ fixed investigation prompts, not automated diagnoses or claims about a
 specific person. Prior-only issues, suggestions, and unmatched receipts do
 not create a topic action. Keep using the private operator review to read a
 specific unmatched complaint.
+
+
+The private count-only brief distinguishes a report about finding a photo
+by an approved caption in Saved from finding it in local Recently Viewed.
+It can suggest separate checks when both surfaces have receipts. Turning
+off viewing history should not affect intentional bookmarks. Labels and
+suggestions are fixed work prompts: they contain no comment, search query,
+image ID, account ID, or assertion of a confirmed defect.
