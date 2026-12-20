@@ -138,3 +138,11 @@ suggests checking Search retry without clearing the query or Photos
 filter. It does not label that record as no matches, repeat the private
 comment, or include the receipt identifier. No live feedback is
 collected by this rehearsal.
+
+
+A distinct Following rehearsal demonstrates that a stalled personalized
+feed can be reported privately, retried without changing who the visitor
+follows, and recovered without disturbing Saved. In the brief, an explicit
+Following read failure suggests retrying that feed independently. A
+complaint about a Follow button is not treated as a loading failure. The
+operator sees counts and a fixed next check, not the original comment.

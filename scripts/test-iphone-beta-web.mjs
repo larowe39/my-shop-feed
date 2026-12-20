@@ -16,7 +16,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
-import { reportInvitedPhotoSearchProblem } from "./fixtures/invite-ledger-recovery.mjs";
+import { reportFollowingReadProblem, reportInvitedPhotoSearchProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
@@ -211,6 +211,7 @@ const emptyFeedFreshPhotosSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED_FRESH_PH
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRefreshSmoke = process.env.PENCHANT_SMOKE_FOLLOWING_REFRESH === "1";
 const followingReadDeadline = process.env.PENCHANT_SMOKE_FOLLOWING_READ_DEADLINE === "1";
+const followingPrivateLedger = followingReadDeadline && process.env.PENCHANT_SMOKE_FOLLOWING_PRIVATE_LEDGER === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
 const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
@@ -293,7 +294,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -345,6 +346,8 @@ test(sourceRecheckSmoke
   ? "Home and Search share personalized discovery and reset to guest ranking on sign-out"
   : followingRefreshSmoke
   ? "Following reloads new posts and recovers inline without reloading the entire app or changing a follow"
+  : followingPrivateLedger
+  ? "a viewer reports a stalled Following feed privately and retries without losing Saved"
   : followingReadDeadline
   ? "an unanswered Following read can retry without changing Saved or adding recommendations"
   : followingRecoverySmoke
@@ -8733,6 +8736,12 @@ test(sourceRecheckSmoke
         assert.ok(requested > 0);
         assert.equal(await card.count(), 0);
         assert.equal(await unrelated.count(), 0);
+        if (followingPrivateLedger) {
+          await reportFollowingReadProblem(page, { origin, viewerId: commerceCreatorId });
+          assert.equal(await following.getAttribute("aria-selected"), "true");
+          assert.equal(await card.count(), 0);
+          assert.equal(state.followAttempts + state.unfollowWrites + state.saveWrites, 0);
+        }
         const before = [state.catalogReads, state.savedReads, state.followReads];
         held = false;
         await page.getByRole("button", { name: "Retry Following", exact: true }).press("Enter");

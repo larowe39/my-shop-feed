@@ -6,14 +6,33 @@ import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
 
 // Runs only inside the existing loopback browser guard. The operator
 // database is disposable; neither the app nor the test contacts Staging.
-export async function reportInvitedPhotoSearchProblem(page, { origin, viewerId }) {
+export function reportInvitedPhotoSearchProblem(page, context) {
+  return reportPrivateReadProblem(page, context, {
+    surface: "search", section: "Search", text: "The Search screen stopped loading photos after I signed in.",
+    family: "search-", topic: "search-read-stalled",
+    nextCheck: /Search \/ Search results not loading: With a disposable viewer, retry the Search read/,
+    excluded: /Search reports no matches/,
+  });
+}
+
+export function reportFollowingReadProblem(page, context) {
+  return reportPrivateReadProblem(page, context, {
+    surface: "feed", section: "Feed", text: "The Following feed kept loading after I opened it.",
+    family: "following-feed-", topic: "following-feed-stalled",
+    nextCheck: /Feed \/ Following feed not loading: With a disposable viewer, retry Following/,
+    excluded: /feed is empty/i,
+  });
+}
+
+async function reportPrivateReadProblem(page, { origin, viewerId }, {
+  surface, section, text: feedbackText, family, topic, nextCheck, excluded,
+}) {
   const db = await openFeedbackLedgerFixture();
   const button = (name) => page.getByRole("button", { name, exact: true });
   const exact = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
   const mintPath = (url) => url.origin === origin && url.pathname === "/rest/v1/rpc/new_ledger_request_id";
   const acceptPath = (url) => url.origin === origin && url.pathname === "/rest/v1/rpc/accept_ledger_feedback";
   const requests = [];
-  const feedbackText = "The Search screen stopped loading photos after I signed in.";
   let id;
   let releaseReceipt;
   let doneReceipt;
@@ -32,7 +51,7 @@ export async function reportInvitedPhotoSearchProblem(page, { origin, viewerId }
     assert.equal(request.method(), "POST");
     assert.match(request.headers().authorization ?? "", /^Bearer .+/);
     const body = request.postDataJSON();
-    assert.deepEqual(body, { p_request_id: id, p_surface: "search", p_kind: "blocked", p_body: feedbackText });
+    assert.deepEqual(body, { p_request_id: id, p_surface: surface, p_kind: "blocked", p_body: feedbackText });
     requests.push(body);
     const { rows } = await asLedgerViewer(db, viewerId,
       "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",
@@ -50,7 +69,7 @@ export async function reportInvitedPhotoSearchProblem(page, { origin, viewerId }
   try {
     const startDocument = await page.evaluate(() => performance.timeOrigin);
     await button("Ledger").press("Enter");
-    await exact("Feedback about: Search").waitFor();
+    await exact("Feedback about: " + section).waitFor();
     await button("I got stuck").press("Enter");
     const form = page.getByRole("textbox", { name: "Your feedback", exact: true });
     await form.fill(feedbackText);
@@ -69,20 +88,20 @@ export async function reportInvitedPhotoSearchProblem(page, { origin, viewerId }
     assert.equal(requests.length, 2);
     const rows = (await readOperatorLedger(db)).map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
     const report = summarizeLedger(rows, { expected: 1 });
-    assert.deepEqual(report.groups, [{ surface: "search", kind: "blocked", count: 1 }]);
+    assert.deepEqual(report.groups, [{ surface, kind: "blocked", count: 1 }]);
     assert.equal(report.exportCountVerified, true);
-    const searchTopics = report.sectionTopicMentions.filter(({ surface, topic }) =>
-      surface === "search" && topic.startsWith("search-"));
-    assert.deepEqual(searchTopics, [
-      { surface: "search", topic: "search-read-stalled", count: 1, blocked: 1, disliked: 0, suggestion: 0 },
+    const specialized = report.sectionTopicMentions.filter(({ surface: source, topic: value }) =>
+      source === surface && value.startsWith(family));
+    assert.deepEqual(specialized, [
+      { surface, topic, count: 1, blocked: 1, disliked: 0, suggestion: 0 },
     ]);
     const cli = fileURLToPath(new URL("../summarize-feedback-ledger.mjs", import.meta.url));
     const brief = spawnSync(process.execPath, [cli, "--expected", "1", "--format", "markdown"],
       { input: JSON.stringify(rows), encoding: "utf8" });
     assert.equal(brief.status, 0, brief.stderr);
     const targeted = brief.stdout.split("## Suggested first checks")[1];
-    assert.match(targeted, /Search \/ Search results not loading: With a disposable viewer, retry the Search read/);
-    assert.doesNotMatch(brief.stdout, /Search reports no matches/);
+    assert.match(targeted, nextCheck);
+    assert.doesNotMatch(brief.stdout, excluded);
     assert.ok(!brief.stdout.includes(feedbackText));
     assert.ok(!brief.stdout.includes(id));
 

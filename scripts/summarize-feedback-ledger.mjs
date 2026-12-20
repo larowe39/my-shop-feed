@@ -181,6 +181,7 @@ const KIND_LABELS = Object.freeze({ blocked: "Blocker", disliked: "Dislike", sug
 const TOPIC_LABELS = Object.freeze({
   "sign-in": "Sign-in", "post-and-edit": "Posting and editing", "find-and-browse": "Find and browse",
   "search-read-stalled": "Search results not loading", "search-no-matches": "Search reports no matches",
+  "following-feed-stalled": "Following feed not loading",
   "setup-photos": "Setup photo choices",
   "setup-photo-load": "Setup photos not loading",
   "saved-posts": "Saved photos", "saved-availability": "Availability of saved photos",
@@ -215,6 +216,8 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
 });
 
 const SECTION_NEXT_CHECKS = Object.freeze({
+  "feed:following-feed-stalled": "With a disposable viewer, retry Following only and confirm For You and Saved stay available. Do not assume anyone was unfollowed.",
+
   "search:search-read-stalled": "With a disposable viewer, retry the Search read and check that the query and Photos filter are preserved. A read failure is not an empty result.",
   "search:search-no-matches": "Try the query against a known eligible photo and confirm the active filter; do not assume a network failure.",
 
@@ -249,6 +252,8 @@ function markdownLedgerBrief(report) {
     SECTION_NEXT_CHECKS[surface + ":" + topic]).map(({ surface }) => surface));
   const searchHasSpecificCheck = priorities.some(({ surface, topic }) => surface === "search" &&
     ["search-read-stalled", "search-no-matches"].includes(topic));
+  const followingHasSpecificCheck = priorities.some(({ surface, topic }) =>
+    surface === "feed" && topic === "following-feed-stalled");
   const count = (row, key) => compared ? row[key + "s"].current : row[key === "blocker" ? "blocked" : "disliked"];
   const hasScopedCheck = (row) => Number(Boolean(SECTION_NEXT_CHECKS[row.surface + ":" + row.topic]));
   const scopedPriorities = [...priorities].sort((a, b) => count(b, "blocker") - count(a, "blocker") ||
@@ -262,6 +267,7 @@ function markdownLedgerBrief(report) {
     // twice if this section already has a more direct caption check.
     if (targeted.has(surface) && ["find-and-browse", "post-and-edit", "creator-browsing"].includes(topic)) continue;
     if (surface === "search" && searchHasSpecificCheck && ["find-and-browse", "availability-and-speed"].includes(topic)) continue;
+    if (surface === "feed" && followingHasSpecificCheck && ["following", "availability-and-speed"].includes(topic)) continue;
     if (checkedTopics.has(checkKey) || !next) continue;
     checkedTopics.add(checkKey);
     nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${next}`);

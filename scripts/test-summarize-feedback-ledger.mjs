@@ -350,3 +350,25 @@ test("Search stalled reads and explicit no-match feedback have different private
   for (const body of bodies) assert.ok(!brief.stdout.includes(body));
   assert.ok(!brief.stdout.includes(rows[0].id));
 });
+
+test("private Feed triage distinguishes a stalled Following read from a Follow button issue", () => {
+  const messages = ["The Following feed kept loading after I opened it.", "The Follow button did not work for this creator."];
+  const receipts = messages.map((body, n) => ({
+    id: "74747474-0000-4000-8000-" + String(n + 1).padStart(12, "0"),
+    surface: "feed", kind: n ? "disliked" : "blocked", body,
+    created_at: "2026-10-02T12:00:00Z",
+  }));
+  const report = summarizeLedger(receipts, { expected: 2 });
+  const readIssue = report.sectionTopicMentions.filter((entry) => entry.topic === "following-feed-stalled");
+  assert.deepEqual(readIssue, [{ surface: "feed", topic: "following-feed-stalled", count: 1, blocked: 1, disliked: 0, suggestion: 0 }]);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const brief = spawnSync(process.execPath, [cli.pathname, "--expected", "2", "--format", "markdown"],
+    { input: JSON.stringify(receipts), encoding: "utf8" });
+  assert.equal(brief.status, 0, brief.stderr);
+  assert.match(brief.stdout.split("## Suggested first checks")[1],
+    /Feed \/ Following feed not loading: With a disposable viewer, retry Following only/);
+  for (const row of receipts) {
+    assert.ok(!brief.stdout.includes(row.body));
+    assert.ok(!brief.stdout.includes(row.id));
+  }
+});
