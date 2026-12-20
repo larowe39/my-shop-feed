@@ -47,3 +47,20 @@ can put a linked post ahead of an explicitly saved post, even though the
 attempts are not confirmed visits. The comparison ignores attempts only when
 rebuilding taste and leaves event collection untouched. This is an experiment,
 not a production setting or a measurement of real user behavior.
+
+### Read-only photo-led model variant
+
+The audit also exercises an explicitly versioned `photo-led-shadow` replay.
+It examines the exact same raw rows, but attempted off-site opens contribute
+no affinity. Existing views, likes, saves, follows, browse behavior, and
+completed preference choices still use their current weights. The default
+model remains unchanged, and the persistence helper rejects shadow snapshots
+before either entity metadata or affinities can be written.
+
+The comparison is a policy check on fabricated data, not a claim about real
+retention. Before any future rollout, add compatibility for identifying the
+version of a user's stored snapshot, verify fallback while rebuilding a small
+authorized cohort, compare against voluntary saves/returns rather than
+outbound attempts, and keep a safe rollback to the existing model. Do not
+treat this experiment as approval to replay real account data or change
+reporting/commerce attribution.

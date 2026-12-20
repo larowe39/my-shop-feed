@@ -104,6 +104,11 @@ export type TasteSnapshot = {
   stats: TasteSnapshotStats;
 };
 
+// Unpublished recommendation policy. Keeping a separate version prevents
+// an experimental score from being mistaken for a durable worker snapshot.
+export const PHOTO_LED_SHADOW_SIGNAL_VERSION = 3;
+type TastePolicy = "current" | "photo-led-shadow";
+
 export type BuildTasteSnapshotOptions = {
   // Required explicit reference time (ISO string or Date). The engine never
   // reads Date.now() itself — callers inject "now" so replays are testable
@@ -111,6 +116,7 @@ export type BuildTasteSnapshotOptions = {
   asOf: string | Date;
   // product_id -> trustworthy product context.
   productContext?: Map<string, TasteProductContext>;
+  policy?: TastePolicy;
 };
 
 // Convenience for scripts/tests: build the context map from product rows.
@@ -402,6 +408,10 @@ export function buildTasteSnapshot(
   };
 
   for (const event of parsed) {
+    if (options.policy === "photo-led-shadow" && event.event_type === "shop_click") {
+      stats.skippedNonTasteEvents += 1;
+      continue;
+    }
     const def = getSignalDefinition(event.event_type);
 
     if (def.kind === "none") {
@@ -557,7 +567,7 @@ export function buildTasteSnapshot(
   stats.unresolvedProducts = [...unresolvedProducts].sort();
 
   return {
-    version: TASTE_SIGNAL_VERSION,
+    version: options.policy === "photo-led-shadow" ? PHOTO_LED_SHADOW_SIGNAL_VERSION : TASTE_SIGNAL_VERSION,
     asOf: asOfIso,
     entities: snapshotEntities,
     affinities,

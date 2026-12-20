@@ -22,6 +22,7 @@
 // scripts/taste-graph-rebuild.js while tests drive an in-memory fake. The
 // mobile client NEVER calls this — derived state is service-side only.
 
+import { TASTE_SIGNAL_VERSION } from "./tasteSignals.ts";
 import { buildProductContextMap, buildTasteSnapshot } from "./tasteGraph.ts";
 import type {
   TasteAffinityRow,
@@ -218,6 +219,9 @@ export async function persistTasteSnapshotEntities(
   store: Pick<TasteGraphStore, "upsertTasteEntities">,
   snapshot: TasteSnapshot
 ) {
+  if (snapshot.version !== TASTE_SIGNAL_VERSION) {
+    throw new Error("Experimental taste snapshots cannot be persisted.");
+  }
   const persistedEntities = await store.upsertTasteEntities(
     snapshot.entities.map((entity) => ({
       entity_type: entity.entity_type,

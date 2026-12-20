@@ -20,8 +20,8 @@ const activity = [
   event(21, "shop_click", linked.id),
 ];
 
-function compare(events) {
-  const { affinities } = buildTasteSnapshot(events, { asOf, productContext: buildProductContextMap(posts) });
+function compare(events, policy = "current") {
+  const { affinities, version, stats } = buildTasteSnapshot(events, { asOf, productContext: buildProductContextMap(posts), policy });
   const entities = affinities.map((row, i) => ({ ...row, id: id(100 + i), display_name: null }));
   const rows = affinities.map((row, i) => ({ ...row, taste_entity_id: entities[i].id, updated_at: asOf }));
   const affinityLookup = buildTasteAffinityLookup(rows, entities);
@@ -29,7 +29,7 @@ function compare(events) {
     .map(({ title }) => title);
   const recentProductTaste = (post) => affinities.find((row) =>
     row.entity_type === "product" && row.entity_key === post.id)?.recent_score ?? 0;
-  return { order, savedPostTaste: recentProductTaste(saved), linkedPostTaste: recentProductTaste(linked) };
+  return { version, inputEvents: stats.eventsProcessed, order, savedPostTaste: recentProductTaste(saved), linkedPostTaste: recentProductTaste(linked) };
 }
 
 const result = {
@@ -39,7 +39,7 @@ const result = {
   })),
   comparisonReplay: {
     policy: "ignore link attempts for taste only; do not alter recorded events",
-    ...compare(activity.filter(({ event_type }) => event_type !== "shop_click")),
+    ...compare(activity, "photo-led-shadow"),
   },
 };
 console.log(JSON.stringify(result, null, 2));
