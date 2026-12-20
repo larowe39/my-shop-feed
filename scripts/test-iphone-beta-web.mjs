@@ -38,6 +38,7 @@ const owner = "d7915650-ffbf-4c8c-a7a7-1585f0f5f364";
 const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
 const photoName = "1797623000000-a1.png";
 const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/${uid}/${photoName}`;
+const stageBrowserHeicDraft = process.env.PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT === "1";
 const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
@@ -92,7 +93,9 @@ const onboardingStateRetrySmoke = stagingSetupDiagnosticSmoke || process.env.PEN
 const onboardingResumeSmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RESUME === "1";
 const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
-const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
+const stagingSparseGateSmoke = process.env.PENCHANT_SMOKE_STAGE_SPARSE_RECOVERY === "1";
+const stagingFirstViewSmoke = process.env.PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER === "1";
+const guestOnboardingReturnSmoke = stagingFirstViewSmoke || skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const replacedGridPhotoRace = process.env.PENCHANT_SMOKE_REPLACED_GRID_PHOTO_RACE === "1";
 const searchFreshAccountBoundary = process.env.PENCHANT_SMOKE_SEARCH_FRESH_ACCOUNT_BOUNDARY === "1";
@@ -101,7 +104,8 @@ const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
 const historyAccountSwitchSmoke = process.env.PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH === "1";
 const historyUnavailableSmoke = process.env.PENCHANT_SMOKE_HISTORY_UNAVAILABLE === "1";
-const recentlyViewedSmoke = historyAccountSwitchSmoke || historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
+const historyTabClearSmoke = process.env.PENCHANT_SMOKE_HISTORY_TAB_CLEAR === "1";
+const recentlyViewedSmoke = historyTabClearSmoke || historyAccountSwitchSmoke || historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
@@ -163,10 +167,10 @@ const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
-const stagingGuestSearchSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
+const stagingGuestSearchSmoke = stagingFirstViewSmoke || process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
 const stagingGuestFeedSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_FEED === "1";
 const stagingGuestListingSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_LISTING === "1";
-const mockStagingHost = stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
+const mockStagingHost = stageBrowserHeicDraft || stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
@@ -219,7 +223,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
-      ...(captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+      ...(stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
@@ -243,7 +247,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(discoveryRankingSmoke
+test(stageBrowserHeicDraft
+  ? "a browser HEIC fallback preserves the photo story and publishes exactly one compatible JPEG after retry"
+  : discoveryRankingSmoke
   ? "Home and Search share personalized discovery and reset to guest ranking on sign-out"
   : followingRefreshSmoke
   ? "Following reloads new posts and recovers inline without reloading the entire app or changing a follow"
@@ -359,6 +365,8 @@ test(discoveryRankingSmoke
   ? "required onboarding restores saved choices after reopening and returns to Upload"
   : historyAccountSwitchSmoke
   ? "separate people sharing a browser see only their own separately enabled local history"
+  : historyTabClearSmoke
+  ? "clearing or disabling local history in another open tab updates the current history without a reload"
   : historyUnavailableSmoke
   ? "local opt-in history still lets the viewer clear it when every viewed photo becomes unavailable"
   : historyRecoverySmoke
@@ -483,6 +491,10 @@ test(discoveryRankingSmoke
   ? "direct collection and seller links have a Back destination without losing in-app history"
   : stagingGuestListingSmoke
   ? "a guest can sign in from a gated Staging listing and return without saving it"
+  : stagingSparseGateSmoke
+  ? "Staging explains its five-photo minimum before submit and keeps four picks until another photo arrives"
+  : stagingFirstViewSmoke
+  ? "new Staging viewer completes five-photo setup, finds a photo in Search and reopens a deliberate Save"
   : stagingGuestSearchSmoke
   ? guestOnboardingReturnSmoke
     ? "gated Search returns after required setup without carrying the guest search term"
@@ -513,7 +525,7 @@ test(discoveryRankingSmoke
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
   const dist = join(tmp, "dist");
   const commercePhotos = new Map();
-  if (commerceJourney) {
+  if (commerceJourney || stagingFirstViewSmoke) {
     const fixtureDir = join(tmp, "approved-fixture-pack");
     testContext.after(() => rm(fixtureDir, { recursive: true, force: true }));
     const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
@@ -563,7 +575,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -726,6 +738,105 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/profile");
     };
+    if (stageBrowserHeicDraft) {
+      const postTitle = "Fixture Keepsake on the Workbench";
+      const story = "The first one I finished by hand.";
+      const browse = page.getByPlaceholder("e.g. The lamp over my workbench", { exact: true });
+      const captionInput = page.getByPlaceholder("What’s the story behind this photo?");
+      const publish = visibleText("Publish to Feed");
+      const requests = { jpeg: 0, posts: 0, pending: 0, review: 0 };
+      const expectedId = publishedSellerListingId;
+      let finalLocator;
+      await page.route((url) => url.origin === origin &&
+        url.pathname.startsWith(`/storage/v1/object/product-images/${commerceCreatorId}/`), async (route) => {
+        const request = route.request();
+        assert.equal(request.method(), "POST");
+        assert.match(new URL(request.url()).pathname, /[0-9]+-[a-f0-9]+[.]jpg$/);
+        assert.equal(request.headers()["content-type"], "image/jpeg");
+        assert.deepEqual(request.postDataBuffer(), replacementJpeg);
+        requests.jpeg++;
+        const path = new URL(request.url()).pathname.split("/product-images/")[1];
+        if (requests.jpeg === 1) return route.fulfill({ status: 503, json: { message: "Synthetic retry" } });
+        finalLocator = origin + "/storage/v1/object/public/product-images/" + path;
+        return route.fulfill({ status: 200, json: { Key: "product-images/" + path } });
+      });
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+        if (route.request().method() !== "POST") return route.fallback();
+        requests.posts++;
+        const draft = route.request().postDataJSON();
+        assert.equal(draft.image_url, finalLocator, "only the successfully uploaded JPEG can be posted");
+        assert.equal(draft.user_id, commerceCreatorId);
+        assert.equal(draft.title, postTitle);
+        assert.equal(draft.caption, story);
+        assert.equal(draft.category, "home");
+        assert.equal(draft.url, null, "no retailer link is needed");
+        assert.equal(draft.catalog_product_id, null, "no catalog match is needed");
+        await route.fulfill({ status: 201, json: { id: expectedId, catalog_product_id: null, catalog_variant_id: null } });
+      });
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/product_moderation", async (route) => {
+        if (route.request().method() !== "POST") return route.fallback();
+        requests.pending++;
+        assert.deepEqual(route.request().postDataJSON(), {
+          product_id: expectedId, status: "pending", is_blurred: false, is_hidden: false,
+        });
+        await route.fulfill({ status: 201, body: "" });
+      });
+      await page.route((url) => url.origin === origin && url.pathname === "/functions/v1/moderate-product-image", async (route) => {
+        assert.equal(route.request().method(), "POST");
+        requests.review++;
+        assert.deepEqual(route.request().postDataJSON(), { productId: expectedId, imageUrl: finalLocator });
+        await route.fulfill({ status: 503, json: { message: "Synthetic review unavailable" } });
+      });
+      const choose = async (file, label) => {
+        const [chooser] = await Promise.all([
+          page.waitForEvent("filechooser"), page.getByRole("button", { name: label, exact: true }).click(),
+        ]);
+        await chooser.setFiles(file);
+      };
+      const retainedDraft = async () => {
+        assert.equal(await browse.inputValue(), postTitle);
+        assert.equal(await captionInput.inputValue(), story);
+      };
+      await signInFromProfile();
+      await page.getByRole("tab", { name: /Upload$/ }).click();
+      await page.waitForURL(origin + "/upload");
+      await browse.fill(postTitle);
+      await captionInput.fill(story);
+      await page.getByRole("button", { name: "Category: Home", exact: true }).click();
+      await choose({
+        name: "unavailable-on-web.HEIC", mimeType: "image/heic",
+        buffer: Buffer.from("00000018667479706d69663100000000686569636d696166", "hex"),
+      }, "Photo Library");
+      await visibleText("Photo selected").waitFor();
+      const heicHint = visibleText("If this browser can’t open your photo, choose a JPEG or PNG copy or use the iPhone app.");
+      await heicHint.waitFor();
+      assert.equal(await visibleText("Photo Ready").count(), 0, "selection isn’t proof of compatibility");
+      await publish.click();
+      await visibleText("The photo wasn’t uploaded. Your draft is still here.").waitFor();
+      await page.getByText(/To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy\./).filter({ visible: true }).waitFor();
+      await retainedDraft();
+      assert.deepEqual(requests, { jpeg: 0, posts: 0, pending: 0, review: 0 });
+
+      await choose({ name: "compatible.jpg", mimeType: "image/jpeg", buffer: replacementJpeg }, "Change photo");
+      await visibleText("Photo Ready").waitFor();
+      assert.equal(await heicHint.count(), 0);
+      await publish.click();
+      await visibleText("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.").waitFor();
+      await retainedDraft();
+      assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
+      await Promise.all([
+        page.waitForResponse((response) => new URL(response.url()).pathname === "/functions/v1/moderate-product-image"
+          && response.status() === 503),
+        publish.click(),
+      ]);
+      await visibleText("Post saved.").waitFor();
+      await page.getByRole("button", { name: "View your post", exact: true }).waitFor();
+      assert.equal(await browse.inputValue(), "", "clear only after the post receipt");
+      assert.deepEqual(requests, { jpeg: 2, posts: 1, pending: 1, review: 1 });
+      assert.equal(state.shopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (discoveryRankingSmoke) {
       const rankedTitles = page.getByText(/^Fixture Trail (?:Pack|Hat)$/).filter({ visible: true });
       const expectFirst = async (title) => {
@@ -2544,6 +2655,8 @@ test(discoveryRankingSmoke
     }
     if (stagingGuestSearchSmoke) {
       state.denyGuestCatalog = true;
+      if (guestOnboardingReturnSmoke) state.strictOnboardingProductMinimum = true;
+      if (stagingSparseGateSmoke) state.sparseSetupPhotos = true;
       await page.goto(origin + "/search");
       const gate = page.getByRole("alert").filter({ hasText: "Sign in to search Staging photos" });
       await gate.waitFor();
@@ -2562,8 +2675,30 @@ test(discoveryRankingSmoke
         await visibleText("What are you into?").waitFor();
         for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
         await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
-        await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
-        await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+        const candidates = page.getByRole("button", { name: /^Select Fixture / });
+        const summary = page.getByRole("button", { name: "Continue to summary", exact: true });
+        const photoCount = (count) => page.waitForFunction((total) =>
+          new Set([...document.images].filter((image) => image.src.includes("/fixture-commerce/") &&
+            image.complete && image.naturalWidth === 320 && image.naturalHeight === 400).map((image) => image.src)).size === total, count);
+        const tooFew = page.getByRole("alert").filter({ hasText: "Setup needs 5 eligible photos." });
+        if (stagingSparseGateSmoke) {
+          await tooFew.waitFor();
+          await photoCount(4);
+          assert.equal(await summary.isDisabled(), true);
+        } else if (stagingFirstViewSmoke) await photoCount(5);
+        for (let i = 0; i < 4; i++) await candidates.first().press("Enter");
+        assert.equal(await summary.isDisabled(), true);
+        assert.equal(state.onboardingCompletionAttempts, 0);
+        if (stagingSparseGateSmoke) {
+          assert.equal(await page.getByRole("button", { name: /^Deselect Fixture / }).count(), 4);
+          state.sparseSetupPhotos = false;
+          await page.getByRole("button", { name: "Check for photos", exact: true }).press("Enter");
+          await photoCount(5);
+          await tooFew.waitFor({ state: "hidden" });
+          assert.equal(await page.getByRole("button", { name: /^Deselect Fixture / }).count(), 4);
+          assert.equal(await summary.isDisabled(), true, "only an intentional fifth pick can advance");
+        }
+        await candidates.first().press("Enter");
         await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
         await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
       }
@@ -2573,6 +2708,36 @@ test(discoveryRankingSmoke
       await gate.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "");
       assert.equal(state.saveWrites, 0);
+      if (stagingFirstViewSmoke) {
+        assert.equal(state.onboardingCompletionAttempts, 1);
+        assert.equal(state.onboardingProgress.selected_product_ids.length, 5);
+        await search.fill(fixtureTitle);
+        await page.getByRole("button", { name: "Filter results to photos", exact: true }).press("Enter");
+        const photo = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+        await photo.press("Enter");
+        await page.waitForURL(origin + "/" + productId);
+        await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+        await page.waitForFunction(() => [...document.images].some((image) =>
+          image.src.includes("/fixture-commerce/") && image.complete && image.naturalWidth === 320));
+        assert.equal(state.saveWrites, 0, "setup selections and opening a photo do not Save it");
+        const [saved] = await Promise.all([
+          page.waitForResponse((reply) => new URL(reply.url()).pathname === "/rest/v1/product_saves" &&
+            reply.request().method() === "POST"),
+          page.getByRole("button", { name: "Save product", exact: true }).press("Enter"),
+        ]);
+        assert.equal(saved.status(), 201);
+        await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+        await page.getByRole("tab", { name: /Profile$/ }).click();
+        await page.waitForURL(origin + "/profile");
+        const savedPhoto = page.getByRole("button", { name: `Remove ${fixtureTitle} from Saved`, exact: true });
+        await savedPhoto.waitFor();
+        await page.reload();
+        await savedPhoto.waitFor();
+        assert.equal(state.saveWrites, 1, "reopening does not replay the Save");
+        assert.equal(state.signIns, 1, "reopening uses the existing session");
+        assert.equal(state.shopClicks, 0, "setting up or finding a photo never opens a retailer");
+      }
       assert.deepEqual(failures, []);
       return;
     }
@@ -3255,6 +3420,50 @@ test(discoveryRankingSmoke
         assert.equal(await row(fixtureTitle).count(), 0);
         assert.equal(state.saveWrites, 0);
         assert.deepEqual(failures, []);
+        return;
+      }
+
+      if (historyTabClearSmoke) {
+        const otherTab = await context.newPage();
+        try {
+          const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+          const firstRow = row(fixtureTitle);
+          const secondRow = row(otherFixtureTitle);
+          await otherTab.goto(origin + "/recently-viewed");
+          await otherTab.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+          await page.getByRole("button", { name: "Clear history", exact: true }).press("Enter");
+          const firstConfirm = page.getByRole("button", { name: "Confirm clear history", exact: true });
+          await firstConfirm.waitFor();
+          await page.getByRole("button", { name: "Keep history", exact: true }).and(page.locator(":focus")).waitFor();
+          await otherTab.getByRole("button", { name: "Clear history", exact: true }).press("Enter");
+          await otherTab.getByRole("button", { name: "Confirm clear history", exact: true }).press("Enter");
+          await otherTab.getByText("History cleared on this device.", { exact: true }).waitFor();
+          await visibleText("Nothing to show yet").waitFor();
+          assert.equal(await firstRow.count(), 0);
+          assert.equal(await secondRow.count(), 0);
+          assert.equal(await firstConfirm.count(), 0, "an old confirmation cannot clear newer viewing history");
+          await page.getByRole("button", { name: "Back from Recently Viewed", exact: true }).and(page.locator(":focus")).waitFor();
+
+          await otherTab.goto(origin + "/" + productId);
+          await otherTab.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+          await firstRow.waitFor();
+          await otherTab.goto(origin + "/recently-viewed");
+          await otherTab.getByRole("button", { name: "Turn off and clear", exact: true }).press("Enter");
+          const optIn = page.getByRole("button", { name: "Turn on history", exact: true });
+          await optIn.waitFor();
+          await otherTab.goto(origin + "/" + otherProductId);
+          await otherTab.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+          await optIn.press("Enter");
+          await visibleText("Nothing to show yet").waitFor();
+          assert.equal(await firstRow.count(), 0);
+          assert.equal(await secondRow.count(), 0);
+          assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin);
+          assert.equal(state.saveWrites, 0);
+          assert.equal(state.shopClicks, 0);
+          assert.deepEqual(failures, []);
+        } finally {
+          await otherTab.close();
+        }
         return;
       }
 
@@ -7113,6 +7322,7 @@ test(discoveryRankingSmoke
         if (message.text().startsWith("[PENCHANT Staging setup]")) setupLogs.push(message.text());
       });
       state.failEligibilityRead = true;
+      if (stagingSetupDiagnosticSmoke) state.strictOnboardingProductMinimum = true;
       const listingUrl = origin + "/" + productId;
       await page.goto(listingUrl);
       await page.getByRole("button", { name: "Save product", exact: true }).click();
@@ -7152,8 +7362,13 @@ test(discoveryRankingSmoke
       await visibleText("What are you into?").waitFor();
       for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
       await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
-      await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
-      await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+      if (stagingSetupDiagnosticSmoke) {
+        const choices = page.getByRole("button", { name: /^Select Fixture / });
+        for (let i = 0; i < 5; i++) await choices.first().press("Enter");
+      } else {
+        await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+        await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).click();
+      }
       await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
       await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
       await page.waitForURL(listingUrl);
@@ -7670,7 +7885,7 @@ test(discoveryRankingSmoke
         name: "fixture.heic", mimeType: "image/heic",
         buffer: Buffer.from("00000018667479706d69663100000000686569636d696166", "hex"),
       });
-      await visibleText("Photo Ready").waitFor();
+      await visibleText("Photo selected").waitFor();
       await visibleText("Publish to Feed").click();
       await page.getByText(/To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy\./).filter({ visible: true }).waitFor();
       await visibleText("The photo wasn’t uploaded. Your draft is still here.").waitFor();

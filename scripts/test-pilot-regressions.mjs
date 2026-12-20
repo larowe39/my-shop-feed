@@ -385,3 +385,26 @@ test("the private feedback review group keeps the photo journey and outage check
     assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
   }
 });
+
+test("the first-run resilience plan keeps browser-only Stage cases and local privacy cases distinct", () => {
+  const { names, plan } = selectChecks(["--group", "photoPilotFirstRunResilience", "--plan"]);
+  assert.equal(plan, true);
+  assert.deepEqual(names, ["stagingSparsePhotoRecovery", "stageBrowserHeicDraftRecovery", "creatorViewingHistory",
+    "viewingHistoryTabClear", "sellerRecoverReceipt", "feedbackLedger"]);
+  const inherited = {
+    EXPO_PUBLIC_SUPABASE_URL: "not-for-tests",
+    EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1",
+    SUPABASE_ACCESS_TOKEN: "not-for-tests",
+    PENCHANT_SMOKE_STAGE_SPARSE_RECOVERY: "1",
+    PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1",
+  };
+  for (const name of names) {
+    const env = environmentForCheck(inherited, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    for (const key of ["EXPO_PUBLIC_SUPABASE_URL", "EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS", "SUPABASE_ACCESS_TOKEN"]) {
+      assert.equal(env[key], undefined);
+    }
+    assert.equal(env.PENCHANT_SMOKE_STAGE_SPARSE_RECOVERY, name === "stagingSparsePhotoRecovery" ? "1" : undefined);
+    assert.equal(env.PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT, name === "stageBrowserHeicDraftRecovery" ? "1" : undefined);
+  }
+});

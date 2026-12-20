@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createRecentlyViewedStore } from "../lib/recentlyViewedStore.ts";
+import { createRecentlyViewedStore, recentlyViewedStorageChange } from "../lib/recentlyViewedStore.ts";
 
 function fixture() {
   const data = new Map();
@@ -129,4 +129,16 @@ test("clearing in one tab does not re-enable history disabled in another tab", a
   release();
   await clearing;
   assert.deepEqual(await first.read("buyer-a"), { enabled: false, ids: [] });
+});
+
+test("browser storage updates are limited to the signed-in viewer’s exact history keys", () => {
+  const key = "penchant.recently-viewed.v1.buyer-a";
+  assert.equal(recentlyViewedStorageChange("buyer-a", key), "entries");
+  assert.equal(recentlyViewedStorageChange("buyer-a", key + ".permission"), "reset");
+  assert.equal(recentlyViewedStorageChange("buyer-a", key + ".reset"), "reset");
+  assert.equal(recentlyViewedStorageChange("buyer-a", null), "reset");
+  assert.equal(recentlyViewedStorageChange("buyer-b", key), null);
+  assert.equal(recentlyViewedStorageChange("buyer-a", key + "b.permission"), null);
+  assert.equal(recentlyViewedStorageChange("buyer-a", key + ".other"), null);
+  assert.equal(recentlyViewedStorageChange("unknown/invalid", null), null);
 });

@@ -30,7 +30,7 @@ import { useWebDraftUnloadWarning } from "../../hooks/useWebDraftUnloadWarning";
 import { trackEvent } from "../../lib/analytics";
 import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
 import { supabase } from "../../lib/supabase";
-import { StagingHeicUploadError } from "../../lib/stagingHeicUpload";
+import { isStagingPhotoUpload, StagingHeicUploadError } from "../../lib/stagingHeicUpload";
 import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
 import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
@@ -86,13 +86,16 @@ function SignedInUpload() {
 
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const imageUri = photo?.uri ?? null;
+  const selectedPhotoFormat = photo ? getListingPhotoFormat(photo)?.extension : undefined;
+  const needsWebHeicHint = Platform.OS === "web" && isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL) &&
+    (selectedPhotoFormat === "heic" || selectedPhotoFormat === "heif");
   const [pickerNotice, setPickerNotice] = useState<{ text: string; error?: boolean; offerSettings?: boolean } | null>(null);
   const pickerAttempt = useRef(0);
   const nativePickerOpen = useRef(false);
   const submitLock = useRef(false);
   const uncertainOwnerRef = useRef<string | null>(null);
   const ownerId = session?.user.id;
-  const [uncertainOwner, setUncertainOwner] = useState<string | null>(null);
+  const [publishReview, setPublishReview] = useState<{ ownerId: string; canFind: boolean } | null>(null);
   const uncertainPhoto = useRef<{ ownerId: string; url: string } | null>(null);
   const activeReceiptRead = useRef<symbol | null>(null);
   const openingRecoveredPost = useRef(false);
@@ -103,11 +106,11 @@ function SignedInUpload() {
     uncertainOwnerRef.current = null;
     uncertainPhoto.current = null;
     activeReceiptRead.current = null;
-    setUncertainOwner(null);
+    setPublishReview(null);
     setReceiptReview(null);
   };
   const [confirmDraftDiscard, setConfirmDraftDiscard] = useState(false);
-  const needsPublishReview = Boolean(ownerId && uncertainOwner === ownerId);
+  const needsPublishReview = Boolean(ownerId && publishReview?.ownerId === ownerId);
   const currentOwnerId = useRef(ownerId);
   useLayoutEffect(() => {
     currentOwnerId.current = ownerId;
@@ -560,7 +563,7 @@ function SignedInUpload() {
         uncertainOwnerRef.current = session.user.id;
         uncertainPhoto.current = attemptImageUrl ? { ownerId: session.user.id, url: attemptImageUrl } : null;
         setReceiptReview(null);
-        setUncertainOwner(session.user.id);
+        setPublishReview({ ownerId: session.user.id, canFind: !!attemptImageUrl });
         setSubmitError("Couldn’t confirm whether your post was published. Check your profile before posting again.");
       } else if (step === "insert") {
         setSubmitError("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
@@ -660,7 +663,7 @@ function SignedInUpload() {
 
                 <View style={styles.readyBadge}>
                   <Ionicons name="checkmark-circle" size={14} color="#10b981" />
-                  <Text style={styles.readyBadgeText}>Photo Ready</Text>
+                  <Text style={styles.readyBadgeText}>{needsWebHeicHint ? "Photo selected" : "Photo Ready"}</Text>
                 </View>
               </View>
             ) : (
@@ -703,6 +706,11 @@ function SignedInUpload() {
               </View>
             )}
 
+            {needsWebHeicHint && (
+              <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptySubtitle}>
+                If this browser can’t open your photo, choose a JPEG or PNG copy or use the iPhone app.
+              </Text>
+            )}
             {pickerNotice && (
               <View>
                 <Text accessibilityRole={pickerNotice.error ? "alert" : undefined}
@@ -1053,7 +1061,7 @@ function SignedInUpload() {
                     <Text style={styles.reviewHint}>
                       If the post is there, don’t publish it again. If it’s missing, the first attempt still might go through.
                     </Text>
-                    {uncertainPhoto.current && (
+                    {publishReview?.canFind && (
                       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Find this post"
                         accessibilityState={{ busy: receiptReview?.state === "checking", disabled: receiptReview?.state === "checking" }}
                         style={styles.reviewButton} onPress={() => void checkEarlierPost()}>

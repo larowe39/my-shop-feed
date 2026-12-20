@@ -157,6 +157,15 @@ does not see the first person’s viewed photos, and clearing the second
 person’s history does not clear the first person’s. Merely opening a photo
 with history off is not recorded later. Nothing is enabled on a real device.
 
+On web, use two open tabs signed in to the same synthetic account.
+Clear **Recently Viewed** in one tab and confirm that the other tab
+drops the cleared entries without reloading. Repeat with **Turn off and
+clear**; the other tab should return to **Turn on history**. A photo
+viewed while off must not appear after opting in again. This synchronizes
+only local browser controls, not accounts across devices. Run
+`node scripts/pilot-regressions.mjs --suite viewingHistoryTabClear`
+to exercise the case with no live accounts or hosted writes.
+
 A saved or previously viewed photo can become unavailable. A verified
 catalog with hidden photos is not the same as an empty history or a
 failed request. The local joined case also hides an actually created,
@@ -184,6 +193,31 @@ photo under the current creator's account, without submitting the draft again.
 An unavailable, unmatched or ambiguous read does not establish a result. A
 matching post can be opened while the local draft is kept until deliberately
 discarded. This confirms an earlier record, not another viewer's access.
+
+For a browser fallback, use a JPEG or PNG copy if a camera-original
+HEIC can’t be uploaded. The synthetic `stageBrowserHeicDraftRecovery`
+case checks that a HEIC rejection writes no photo or post, changing to a
+JPEG keeps the title/category/caption, and a temporary upload failure
+recovers without a duplicate post. The final receipt confirms only
+that the post was saved, not that another person can see its photo.
+This exercises a mocked Staging origin with private preview off; real
+iPhone decoding, rotation, image metadata, and permissions still need
+their own authorized device checks.
+The later `stagingSparsePhotoRecovery` candidate checks what happens
+if the fixed five-photo Staging setup has only four eligible photos.
+It should explain the prerequisite before any completion write, keep the
+four selected photos, and let the viewer check again. When a fifth arrives,
+the viewer still chooses it, then completes setup and deliberately saves
+a photo from Search. The Save survives reopening. This isolated browser
+exercise does not prove the exact pinned build on a real phone, and does
+not enable setup skipping or change the hosted completion policy.
+
+To rehearse these transitions together on synthetic data, run
+`node scripts/pilot-regressions.mjs --group photoPilotFirstRunResilience --plan`.
+Without `--plan`, the isolated cases exercise the five-photo recovery,
+browser upload fallback, recently viewed and Saved independence,
+lost publish receipts, and signed-in-only private Ledger. They do not
+start an Expo tunnel or contact Supabase.
 
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional

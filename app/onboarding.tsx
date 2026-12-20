@@ -34,6 +34,7 @@ import { useProducts } from "../hooks/ProductsContext";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 import { useTasteOnboarding, type TasteOnboardingStateRow } from "../hooks/TasteOnboardingContext";
 import { listingSignInReturnId } from "../lib/listingSignInReturn";
+import { isStagingEnvironment } from "../lib/stagingEnvironment";
 import {
   getOnboardingCategories,
   ONBOARDING_MIN_CATEGORY_SELECTIONS,
@@ -117,7 +118,11 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
     [products, savedProductIds, selectedCategories]
   );
 
-  const productMinimum = serverNeedsFullProductMinimum
+  // The pinned Staging completion RPC requires five eligible photos. Say so
+  // before sending a completion attempt, and preserve picks as the catalog changes.
+  const stagingSetup = isStagingEnvironment();
+  const needsFullProductMinimum = stagingSetup || serverNeedsFullProductMinimum;
+  const productMinimum = needsFullProductMinimum
     ? ONBOARDING_MIN_PRODUCT_SELECTIONS : requiredProductMinimum(candidates.length);
   const canContinueCategories =
     selectedCategories.length >= ONBOARDING_MIN_CATEGORY_SELECTIONS;
@@ -335,13 +340,14 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                   <Text style={styles.backText}>Retry product picks</Text>
                 </Pressable>
               </View>
-            ) : productStepReady && serverNeedsFullProductMinimum && candidates.length < productMinimum ? (
+            ) : productStepReady && needsFullProductMinimum && candidates.length < productMinimum ? (
               <View style={styles.recovery}>
                 <Text accessibilityRole="alert" style={styles.recoveryError}>
-                  Setup needs {productMinimum} available products. Your picks are still here.
+                  {stagingSetup ? `Setup needs ${productMinimum} eligible photos. Your picks are still here.`
+                    : `Setup needs ${productMinimum} available products. Your picks are still here.`}
                 </Text>
                 <Pressable accessibilityRole="button" onPress={() => void refresh()}>
-                  <Text style={styles.backText}>Check for products</Text>
+                  <Text style={styles.backText}>{stagingSetup ? "Check for photos" : "Check for products"}</Text>
                 </Pressable>
               </View>
             ) : productStepReady && candidates.length === 0 ? (

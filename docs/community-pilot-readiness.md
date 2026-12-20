@@ -76,6 +76,30 @@ hours or in the future do not qualify as current evidence. Read
 }
 ```
 
+For a first-time viewer on the exact pinned phone revision, optionally add:
+
+```json
+{
+  "firstView": {
+    "separateNewStagingViewer": null,
+    "completedRequiredTasteSetup": null,
+    "foundPhotoFromFeedOrSearch": null,
+    "explicitlySavedAndReopenedPhoto": null
+  }
+}
+```
+
+Use the same fixed outcomes as the workshop observation below. Five
+eligible approved photos is a catalog prerequisite, not evidence anyone
+completed setup. Use a separate new disposable Staging viewer account.
+Have that person complete setup, find a photo from Feed or Search, save
+it on purpose, then reopen PENCHANT and find the same photo under Saved.
+Add no account identifiers or screenshots. A complete coached attempt stays
+separate from an unassisted one. A browser rehearsal, a returning viewer,
+a merchant opening, or a different revision does not substitute for
+this observation. Older worksheets still work and leave `firstView`
+unproven when it was not checked.
+
 For the separate workshop observation on the same pinned phone revision, add
 this optional field to the local worksheet:
 

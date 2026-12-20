@@ -146,3 +146,59 @@ test("caption schema and owner-edit checks alone cannot establish a public read 
   data.optional.captionReadBoundaryVerified = "verified";
   assert.throws(read, /Invalid readiness evidence/);
 });
+
+
+const firstRun = () => ({
+  separateNewStagingViewer: "unassisted",
+  completedRequiredTasteSetup: "unassisted",
+  foundPhotoFromFeedOrSearch: "unassisted",
+  explicitlySavedAndReopenedPhoto: "unassisted",
+});
+
+test("a catalog of five enables a new-account attempt, not a completed first experience", () => {
+  const data = evidence();
+  data.catalog = { visibleApprovedPhotos: 5, exactOutboundDestinations: 0 };
+  assert.equal(assessCommunityPilot(data, { now }).device.newAccountFivePhotoGate, "catalog-observed");
+  assert.equal(assessCommunityPilot(data, { now }).device.firstView.status, "not-yet-proven");
+  data.firstView = { ...firstRun(), explicitlySavedAndReopenedPhoto: null, completedRequiredTasteSetup: "coached" };
+  assert.equal(assessCommunityPilot(data, { now }).device.firstView.status, "not-yet-proven");
+  data.firstView.explicitlySavedAndReopenedPhoto = "unassisted";
+  assert.equal(assessCommunityPilot(data, { now }).device.firstView.status, "coached");
+  data.firstView.completedRequiredTasteSetup = "blocked";
+  assert.equal(assessCommunityPilot(data, { now }).device.firstView.status, "blocked");
+});
+
+test("pinned first-view checks require a real, current staged phone but no retailer and no returning-account pass", () => {
+  const data = evidence();
+  data.catalog = { visibleApprovedPhotos: 5, exactOutboundDestinations: 0 };
+  data.device = { ...data.device, signedInStagingViewer: null, photoOpened: null, explicitSave: null,
+    savePersistedAfterRestart: null, externalDestinationOpened: null };
+  data.firstView = firstRun();
+  data.workshopLoop = { separateCreatorAndViewer: null, creatorPostedWithoutProductLink: null,
+    viewerFoundThatExactPhoto: null, viewerSavedAndReopenedThatPhoto: null };
+  const check = (result) => result.device.firstView.status;
+  const live = assessCommunityPilot(data, { now });
+  assert.equal(check(live), "operator-observed-unassisted");
+  assert.equal(live.device.returningViewerWalkthrough, "not-yet-proven");
+  assert.equal(live.device.workshopLoop.status, "not-yet-proven");
+  assert.equal(live.device.optionalExternalDestination.status, "not-present");
+  assert.equal(live.optionalCandidate.launchApproved, false);
+  for (const variant of [
+    { ...data, basis: "synthetic-fixture" },
+    { ...data, sourceSha: candidate },
+    { ...data, catalog: { ...data.catalog, visibleApprovedPhotos: 4 } },
+    { ...data, device: { ...data.device, realQr: null } },
+    { ...data, device: { ...data.device, trustedNetwork: false } },
+  ]) assert.equal(check(assessCommunityPilot(variant, { now })), "not-yet-proven");
+  assert.equal(check(assessCommunityPilot(data, { now: now + 7 * 3600_000 })), "not-yet-proven");
+});
+
+test("first-view observations only accept fixed outcomes and never copy personal details", () => {
+  for (const firstView of [
+    null, { ...firstRun(), userName: "DO-NOT-ECHO-FIXTURE" },
+    { ...firstRun(), foundPhotoFromFeedOrSearch: "DO-NOT-ECHO-FIXTURE" },
+  ]) {
+    assert.throws(() => assessCommunityPilot({ ...evidence(), firstView }, { now }), (err) =>
+      /Invalid readiness evidence/.test(err.message) && !err.message.includes("DO-NOT-ECHO-FIXTURE"));
+  }
+});

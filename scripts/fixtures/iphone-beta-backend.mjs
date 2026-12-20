@@ -55,7 +55,7 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], photoPilotLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false, additionalBuyerSaveId = null } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], approvedSetupPhotos = false, photoPilotLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false, additionalBuyerSaveId = null } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -425,9 +425,13 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           assert.equal(commercePhotoPaths.length, ids.length);
           for (const product of products) {
             const photo = commercePhotoPaths[ids.indexOf(product.id)];
-            if (photo) product.image_url = new URL(photo, url.origin).href;
+            if (photo) {
+              product.image_url = new URL(photo, url.origin).href;
+              if (approvedSetupPhotos) product.product_moderation = { status: "approved", is_hidden: false, is_blurred: false };
+            }
           }
         }
+        if (approvedSetupPhotos && state.sparseSetupPhotos) products.splice(4);
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)

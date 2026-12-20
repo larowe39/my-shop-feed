@@ -8,6 +8,16 @@ export type RecentlyViewed = { enabled: boolean; ids: string[] };
 
 const MAX_IDS = 12;
 const ID = /^[a-zA-Z0-9_-]{1,100}$/;
+const key = (userId: string) => "penchant.recently-viewed.v1." + userId;
+const prefsKey = (userId: string) => key(userId) + ".permission";
+const resetKey = (userId: string) => key(userId) + ".reset";
+
+export function recentlyViewedStorageChange(userId: string, changedKey: string | null) {
+  if (!ID.test(userId)) return null;
+  if (changedKey === null || changedKey === prefsKey(userId) || changedKey === resetKey(userId)) return "reset";
+  return changedKey === key(userId) ? "entries" : null;
+}
+
 const blank = (): RecentlyViewed => ({ enabled: false, ids: [] });
 const empty = (): RecentlyViewed => ({ enabled: true, ids: [] });
 
@@ -24,9 +34,6 @@ function parse(raw: string | null, revision: string): string[] {
 
 export function createRecentlyViewedStore(storage: Storage) {
   const pending = new Map<string, Promise<void>>();
-  const key = (userId: string) => "penchant.recently-viewed.v1." + userId;
-  const prefsKey = (userId: string) => key(userId) + ".permission";
-  const resetKey = (userId: string) => key(userId) + ".reset";
   const revision = () => Date.now().toString(36) + "_" + Math.random().toString(36).slice(2);
 
   async function version(userId: string) {
