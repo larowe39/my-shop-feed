@@ -80,6 +80,13 @@ any newer candidate require separate device verification.
   equivalent and verify there is one entry, not two. On web, using or
   deleting a focused history button should return focus to the search field.
   Check that recent searches disappear on sign-out.
+- [ ] With disposable fixtures only, open a product from Search, then open its
+  seller and block it. On web, Back should focus the unavailable listing's Back
+  button; Back again should focus the Search field, keep the term and filter,
+  and hide the blocked listing. From Profile, open Manage block and return
+  once with the block still present; focus should return to that row.
+  Reopen, unblock, and return again; focus should move to Recently Viewed.
+  Confirm Search restores the product and its selected price order.
 - [ ] Open a seller from Search and check Back returns to Search. If testing
   the seller sign-in path, confirm it returns to the seller without following
   automatically.

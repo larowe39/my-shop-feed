@@ -93,7 +93,10 @@ function SearchContent() {
   const allResultTypes = useRef<React.ComponentRef<typeof Pressable>>(null);
   const [productOrder, setProductOrder] = useState<ListingSortOrder>("default");
   const browseFocusPrefix = useId();
-  const rememberListingFocus = useListingReturnFocus(JSON.stringify([viewerId, resultFilter, query, productOrder]));
+  const searchFieldId = `${browseFocusPrefix}-search-field`;
+  const rememberListingFocus = useListingReturnFocus(
+    JSON.stringify([viewerId, resultFilter, query, productOrder]), 0, searchFieldId,
+  );
   const [sellerRetry, setSellerRetry] = useState(0);
   const [sellerRetryQuery, setSellerRetryQuery] = useState("");
   const [retryingCatalog, setRetryingCatalog] = useState(false);
@@ -450,7 +453,7 @@ function SearchContent() {
         <View style={styles.searchBox}>
           <Ionicons name="search-outline" size={20} color="#777" accessible={false} />
           <TextInput
-            ref={inputControl}
+            ref={inputControl} nativeID={searchFieldId}
             accessibilityLabel="Search products, brands, sellers, and categories"
             value={input} onChangeText={updateInput} onSubmitEditing={submitSearch} returnKeyType="search"
             placeholder="Products, brands, sellers, categories" placeholderTextColor="#696969"

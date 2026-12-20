@@ -35,6 +35,7 @@ const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/$
 const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
+const searchMissingReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_MISSING_RETURN === "1";
 const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
@@ -265,6 +266,8 @@ test(discoveryRankingSmoke
   ? "seller search can retry without discarding its query or available product results"
   : browsePriceOrderSmoke
   ? "category and brand grids sort prices without losing filters or treating an outage as a sort result"
+  : searchMissingReturnSmoke
+  ? "Search returns to its keyboard field when a blocked listing disappears and preserves the query"
   : searchPriceOrderSmoke
   ? "product Search sorts known prices and returns to relevance without changing other results"
   : searchMetadataSmoke
@@ -857,6 +860,83 @@ test(discoveryRankingSmoke
       await page.waitForURL(emptyDepartment);
       await page.waitForFunction((id) => document.activeElement?.id === id, browseId);
       assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (searchMissingReturnSmoke) {
+      await page.setViewportSize({ width: 320, height: 580 });
+      await signInFromProfile();
+      await page.getByRole("tab", { name: /Search$/ }).click();
+      await page.waitForURL(origin + "/search");
+      const search = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+      const products = page.getByRole("button", { name: "Filter results to products", exact: true });
+      const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      const remaining = page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
+      await search.fill("Fixture Trail");
+      await products.press("Enter");
+      const priceOrder = page.getByRole("button", { name: "Sort product results: Price: low to high", exact: true });
+      await priceOrder.press("Enter");
+      assert.equal(await priceOrder.getAttribute("aria-pressed"), "true");
+      await listing.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "View seller profile", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await page.getByRole("button", { name: "Block seller", exact: true }).press("Enter");
+      await visibleText("Seller blocked. Their listings are hidden for you.").waitFor();
+      await page.getByRole("button", { name: "Back from seller", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await visibleText("Product unavailable").waitFor();
+      assert.equal(await page.getByRole("button", { name: "Open store link", exact: true }).count(), 0);
+      const unavailableBack = page.getByRole("button", { name: "Back from listing", exact: true });
+      await page.waitForFunction((id) => document.activeElement?.id === id, await unavailableBack.getAttribute("id"));
+      await unavailableBack.press("Enter");
+      await page.waitForURL(origin + "/search");
+      await remaining.waitFor();
+      assert.equal(await listing.count(), 0);
+      assert.equal(await products.getAttribute("aria-pressed"), "true");
+      assert.equal(await search.inputValue(), "Fixture Trail");
+      await page.waitForFunction(() => document.activeElement?.tagName === "INPUT", undefined, { timeout: 4000 });
+      assert.equal(await search.evaluate((field) => field === document.activeElement), true,
+        "keyboard Back must land on the search field if the original result disappeared");
+
+      // The fallback must not break ordinary Back to a result that survives.
+      const remainingId = await remaining.getAttribute("id");
+      await remaining.press("Enter");
+      await page.waitForURL(origin + "/" + otherProductId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/search");
+      await page.waitForFunction((id) => document.activeElement?.id === id, remainingId);
+      assert.equal(await search.inputValue(), "Fixture Trail");
+      await page.getByRole("tab", { name: /Profile$/ }).click();
+      const manage = page.getByRole("button", { name: `Manage block for ${sellerName}`, exact: true });
+      const sellerBack = page.getByRole("button", { name: "Back from seller", exact: true });
+      await manage.press("Enter");
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await sellerBack.press("Enter");
+      await page.waitForURL(origin + "/profile");
+      await manage.waitFor();
+      await page.waitForFunction((label) => document.activeElement?.getAttribute("aria-label") === label,
+        `Manage block for ${sellerName}`, { timeout: 4000 });
+      await manage.press("Enter");
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await page.getByRole("button", { name: "Unblock seller", exact: true }).press("Enter");
+      await listing.waitFor();
+      await sellerBack.press("Enter");
+      await page.waitForURL(origin + "/profile");
+      await manage.waitFor({ state: "detached" });
+      await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Recently Viewed",
+        undefined, { timeout: 4000 });
+      await page.getByRole("tab", { name: /Search$/ }).click();
+      await page.waitForURL(origin + "/search");
+      await listing.waitFor();
+      assert.equal(await search.inputValue(), "Fixture Trail");
+      assert.equal(await products.getAttribute("aria-pressed"), "true");
+      assert.equal(await priceOrder.getAttribute("aria-pressed"), "true", "unblocking restores the chosen sort");
+      assert.equal(state.blockWrites, 1);
+      assert.equal(state.unblockWrites, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.followWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }
