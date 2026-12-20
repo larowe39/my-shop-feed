@@ -379,6 +379,8 @@ const groups = Object.freeze({
   mobileCreatorRelease: ["stagingIndicator", "taggedComposerCaptionBackup", "stageBrowserHeicDraftRecovery",
     "studioPublishProgress", "taggedComposerRecoveredProductDiscovery", "sellerReceiptAccountSwitch", "mockPrivatePhoto"],
   creatorReplacementContinuity: ["mockReplacementLostReceipt", "mockPrivatePhoto", "stageAuthorPendingText", "viewingHistory"],
+  photoLedPilotRehearsal: ["stageBrowserHeicDraftRecovery", "taggedComposerRecoveredProductDiscovery",
+    "taggedCaptionEdit", "mockTaggedReplacementLostReceipt", "inviteGuestSave", "stagingCategoryPhotoSaveLedger"],
   creatorCatalogContinuity: ["taggedComposerSlowCatalog", "taggedComposerManualCategory", "taggedComposerBarcodeLookup",
     "taggedComposerModelAndAlias", "taggedComposerRecoveredProductDiscovery", "studioPublishProgress",
     "studioReviewAccountSwitch", "stageAuthorPendingText"],

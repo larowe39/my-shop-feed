@@ -128,6 +128,23 @@ test("combined photo-first replacement relies only on its own fixture flags", ()
   assert.equal(environmentForCheck({ PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" }, "mockPrivatePhoto").PENCHANT_SMOKE_TAGGED_REPLACEMENT, undefined);
 });
 
+test("photo-led pilot rehearses the original post through optional sharing and private feedback offline", () => {
+  const plan = selectChecks(["--group", "photoLedPilotRehearsal", "--keep-going"]);
+  assert.deepEqual(plan.names, ["stageBrowserHeicDraftRecovery", "taggedComposerRecoveredProductDiscovery",
+    "taggedCaptionEdit", "mockTaggedReplacementLostReceipt", "inviteGuestSave", "stagingCategoryPhotoSaveLedger"]);
+  for (const name of plan.names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "hosted",
+      EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1",
+      PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1",
+    }, name);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT, undefined);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.PENCHANT_SMOKE_TAGGED_REPLACEMENT, name === "mockTaggedReplacementLostReceipt" ? "1" : undefined);
+  }
+});
+
 test("Profile sign-in contexts include browsing and session fixture checks without hosted configuration", () => {
   const args = ["--group", "profileSignInContexts", "--suite", "studio", "--plan"];
   const plan = selectChecks(args);

@@ -34,6 +34,17 @@ If a retest still fails before saving a post, keep the draft and follow the
 [read-only Staging photo triage](staging-photo-upload-triage.md). The metadata
 interpreter does not contact the backend, change permissions or confirm an upload.
 
+## One offline photo-first rehearsal
+
+From the exact checkout, run
+`node scripts/pilot-regressions.mjs --group photoLedPilotRehearsal --keep-going`.
+Add `--plan` to see the cases without starting a run. These isolated
+fixtures verify rejected-photo recovery, posting and discovering a photo,
+Caption editing, safe replacement confirmation, intentional Save after
+sign-in, and private feedback. They strip inherited hosted settings and do
+not confirm a real iPhone upload. Keep the original pilot and physical
+retest instructions separate from this evidence.
+
 ## Replacement photo rehearsal
 
 The replacement control stays off in the normal pilot. These checks use
