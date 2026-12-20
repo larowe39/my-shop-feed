@@ -27,6 +27,7 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
   const grouped = new Map();
   const topics = new Map();
   const sectionTopics = new Map();
+  const unmatchedSections = new Map();
   let unclassified = 0;
   let total = 0;
   for (const row of rows) {
@@ -48,7 +49,13 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
     total++;
     byKind[row.kind]++;
     const mentions = ledgerTopicMentions(row.body);
-    if (!mentions.length) unclassified++;
+    if (!mentions.length) {
+      unclassified++;
+      const key = row.surface + ":" + row.kind;
+      const bucket = unmatchedSections.get(key) ?? { surface: row.surface, kind: row.kind, count: 0 };
+      bucket.count++;
+      unmatchedSections.set(key, bucket);
+    }
     for (const topic of mentions) {
       if (!topics.has(topic)) topics.set(topic, { topic, count: 0, blocked: 0, disliked: 0, suggestion: 0 });
       const bucket = topics.get(topic);
@@ -77,13 +84,15 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
       entries: entries.sort((a, b) => b.created - a.created).map(({ at, text }) => ({ at, text })),
     } : {}),
   }));
-  groups.sort((a, b) => priorities[a.kind] - priorities[b.kind] || b.count - a.count || a.surface.localeCompare(b.surface));
+  const sectionOrder = (a, b) => priorities[a.kind] - priorities[b.kind] || b.count - a.count || a.surface.localeCompare(b.surface);
+  groups.sort(sectionOrder);
+  const unclassifiedBySection = [...unmatchedSections.values()].sort(sectionOrder);
   const topicMentions = [...topics.values()].sort((a, b) =>
     b.blocked - a.blocked || b.count - a.count || a.topic.localeCompare(b.topic));
   const sectionTopicMentions = [...sectionTopics.values()].sort((a, b) =>
     b.blocked - a.blocked || b.disliked - a.disliked || b.count - a.count ||
     a.surface.localeCompare(b.surface) || a.topic.localeCompare(b.topic));
-  return { total, unclassified, topicMentions, sectionTopicMentions, rowsOutsideWindow: rows.length - total, window: { from: from ?? null, until: until ?? null },
+  return { total, unclassified, unclassifiedBySection, topicMentions, sectionTopicMentions, rowsOutsideWindow: rows.length - total, window: { from: from ?? null, until: until ?? null },
     exportCountVerified: expected !== undefined, byKind, groups };
 }
 
@@ -120,6 +129,10 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
     ({ surface, kind }) => ({ surface, kind }));
   bySection.sort((a, b) => priority[a.kind] - priority[b.kind] || b.current - a.current ||
     b.change - a.change || a.surface.localeCompare(b.surface));
+  const unclassifiedBySection = deltaRows(current.unclassifiedBySection, prior.unclassifiedBySection,
+    (row) => row.surface + ":" + row.kind, ({ surface, kind }) => ({ surface, kind }));
+  unclassifiedBySection.sort((a, b) => priority[a.kind] - priority[b.kind] || b.current - a.current ||
+    a.surface.localeCompare(b.surface));
   const topics = deltaRows(current.topicMentions, prior.topicMentions, (row) => row.topic, ({ topic }) => ({ topic }));
   topics.sort((a, b) => b.current - a.current || b.change - a.change || a.topic.localeCompare(b.topic));
   const totals = (a, b) => ({ current: a, previous: b, change: a - b });
@@ -137,6 +150,7 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
     exportCountsVerified: true,
     receipts: totals(current.total, prior.total),
     unclassified: totals(current.unclassified, prior.unclassified),
+    unclassifiedBySection,
     byKind: Object.fromEntries(LEDGER_KINDS.map((kind) => [kind, totals(current.byKind[kind], prior.byKind[kind])])),
     bySection,
     topicMentions: topics,
@@ -158,6 +172,7 @@ function markdownLedgerBrief(report) {
   const sectionLines = [];
   const topicLines = [];
   const triageLines = [];
+  const manualReviewLines = [];
   const formatWindow = ({ from, until }) => `${from ?? "All earlier receipts"} → ${until ?? "latest receipt"}`;
   const movement = (row) => `${row.current} now, ${row.previous} prior (${row.change > 0 ? "+" : ""}${row.change})`;
   if (compared) {
@@ -166,6 +181,9 @@ function markdownLedgerBrief(report) {
     }
     for (const row of report.topicMentions) {
       topicLines.push(`- ${TOPIC_LABELS[row.topic]}: ${movement(row)}`);
+    }
+    for (const row of report.unclassifiedBySection.filter((row) => row.current && row.kind !== "suggestion")) {
+      manualReviewLines.push(`- ${KIND_LABELS[row.kind]} · ${ledgerSectionLabel(row.surface)}: ${movement(row)}.`);
     }
     for (const row of report.currentSectionTopics.filter((row) => row.blockers.current || row.dislikes.current).slice(0, 5)) {
       triageLines.push(`- ${ledgerSectionLabel(row.surface)} / ${TOPIC_LABELS[row.topic]}: blockers ${movement(row.blockers)}; dislikes ${movement(row.dislikes)}.`);
@@ -176,6 +194,9 @@ function markdownLedgerBrief(report) {
     }
     for (const row of report.topicMentions) {
       topicLines.push(`- ${TOPIC_LABELS[row.topic]}: ${row.count} mention${row.count === 1 ? "" : "s"}`);
+    }
+    for (const row of report.unclassifiedBySection.filter((row) => row.kind !== "suggestion")) {
+      manualReviewLines.push(`- ${KIND_LABELS[row.kind]} · ${ledgerSectionLabel(row.surface)}: ${row.count}.`);
     }
     for (const row of report.sectionTopicMentions.filter((row) => row.blocked || row.disliked).slice(0, 5)) {
       triageLines.push(`- ${ledgerSectionLabel(row.surface)} / ${TOPIC_LABELS[row.topic]}: blockers ${row.blocked}, dislikes ${row.disliked}.`);
@@ -197,6 +218,12 @@ function markdownLedgerBrief(report) {
     ...(triageLines.length ? triageLines : ["No topic-matched blockers or dislikes in the current receipts."]),
     "",
     "These are topic mentions, not confirmed causes; the section is where feedback was opened.",
+    "",
+    "## Blockers and dislikes to read privately",
+    "",
+    "These current receipts didn’t match a fixed topic. This counts feedback, not how many distinct problems exist.",
+    "",
+    ...(manualReviewLines.length ? manualReviewLines : ["None in the current window."]),
     "",
     "## Topics to review",
     "",

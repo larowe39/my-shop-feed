@@ -123,9 +123,39 @@ test("ties recurring blockers and dislikes to sections without exposing raw feed
     "--from", options.from, "--until", options.until, "--expected", "3", "--expected-previous", "1"],
     { input: JSON.stringify(fixtures), encoding: "utf8" });
   assert.equal(result.status, 0);
-  const triage = result.stdout.split("## Where to investigate first")[1].split("## Topics to review")[0];
+  const triage = result.stdout.split("## Where to investigate first")[1].split("## Blockers and dislikes to read privately")[0];
   assert.match(triage, /Search \/ Saved photos: blockers 1 now, 1 prior \(0\)/);
   assert.match(triage, /Photo \/ Accessibility and layout: blockers 0 now.*; dislikes 1 now/);
   assert.doesNotMatch(triage, /Photo \/ Posting and editing|Find and browse/);
   assert.doesNotMatch(result.stdout, /private bakery|f0f0f0f0/);
+});
+
+test("flags unmatched current blockers and dislikes for private review even when fixed topics get no hits", () => {
+  const fixtures = [
+    { ...entry(31, "blocked", 1, "feed"), body: "redacted prior note" },
+    { ...entry(32, "blocked", 2, "photo"), body: "unique phrase xyz" },
+    { ...entry(33, "disliked", 2, "search"), body: "unique phrase qrs" },
+    { ...entry(34, "suggestion", 2, "post"), body: "unique phrase mno" },
+    { ...entry(35, "blocked", 2, "photo"), body: "sign in and save" },
+  ];
+  const options = { from: "2026-10-02T00:00:00Z", until: "2026-10-03T00:00:00Z", expected: 4 };
+  const report = summarizeLedger(fixtures, options);
+  assert.equal(report.unclassified, 3);
+  assert.deepEqual(report.unclassifiedBySection, [
+    { surface: "photo", kind: "blocked", count: 1 },
+    { surface: "search", kind: "disliked", count: 1 },
+    { surface: "post", kind: "suggestion", count: 1 },
+  ]);
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const cli = (...extra) => spawnSync(process.execPath, [script.pathname, "--format", "markdown",
+    "--from", options.from, "--until", options.until, "--expected", "4", ...extra],
+    { input: JSON.stringify(fixtures), encoding: "utf8" });
+  for (const [result, formattedCount] of [[cli(), "1."], [cli("--expected-previous", "1"), "1 now, 0 prior (+1)."]]) {
+    assert.equal(result.status, 0);
+    const manual = result.stdout.split("## Blockers and dislikes to read privately")[1].split("## Topics to review")[0];
+    assert.ok(manual.includes("Blocker · Photo: " + formattedCount));
+    assert.ok(manual.includes("Dislike · Search: " + formattedCount));
+    assert.doesNotMatch(manual, /Suggestion|Feed/);
+    assert.doesNotMatch(result.stdout, /unique phrase|redacted prior note|f0f0f0f0/);
+  }
 });

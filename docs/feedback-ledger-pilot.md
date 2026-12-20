@@ -90,3 +90,10 @@ investigate first, before the site-wide topic totals. In comparisons, a
 topic that only appeared in the prior window is not presented as a current
 priority. A mention is not proof of a defect, and two topics can be counted
 for the same receipt. No raw comment or receipt ID is in this brief.
+
+The brief includes a separate **Blockers and dislikes to read privately** list.
+These are current receipts without a fixed-topic match, grouped by the section
+where feedback was opened. This surfaces unusual complaints for operator review
+instead of burying them in the unclassified total. Suggestions remain in the
+overall counts, and prior-only complaints do not appear on this list. Open the
+operator export privately if you need to read a comment; the brief never repeats it.
