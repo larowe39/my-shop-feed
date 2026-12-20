@@ -556,11 +556,19 @@ export async function exerciseTaggedCaptionEdit({ page, origin }) {
     assert.equal(request.method(), "PATCH");
     assert.equal(params.get("id"), "eq." + current.id);
     assert.equal(params.get("user_id"), "eq." + userId);
-    assert.equal(params.get("title"), "eq." + oldCaption);
+    const patch = request.postDataJSON();
     assert.equal(params.get("caption"), null);
-    assert.deepEqual(request.postDataJSON(), { title: caption }, "only the published caption's existing field changes");
+    assert.equal(params.get("price"), null, "the hidden legacy price is outside the edit");
+    if (writes === 0) {
+      assert.equal(params.get("title"), "eq." + oldCaption);
+      assert.deepEqual(patch, { title: caption }, "only the published caption's existing field changes");
+    } else {
+      assert.equal(writes, 1, "clearing visible details saves only once");
+      assert.equal(params.get("title"), null);
+      assert.deepEqual(patch, { brand: "", url: null }, "only visible optional details are cleared");
+    }
     writes++;
-    current = { ...current, title: caption };
+    current = { ...current, ...patch };
     return route.fulfill({ status: 200, json: current });
   };
   await page.route(products, handle);
@@ -575,6 +583,14 @@ export async function exerciseTaggedCaptionEdit({ page, origin }) {
     assert.equal(await page.getByRole("textbox", { name: "Title", exact: true }).count(), 0);
     assert.equal(await page.getByRole("textbox", { name: "Photo story (optional)", exact: true }).inputValue(), story);
     const save = page.getByRole("button", { name: "Save changes", exact: true });
+    const clear = page.getByRole("button", { name: "Clear brand and link", exact: true });
+    await clear.waitFor();
+    assert.equal(await page.getByRole("textbox", { name: "Price (optional)", exact: true }).count(), 0);
+    await clear.press("Enter");
+    await page.getByText("Brand and link cleared in this draft. Save changes to update your post.", { exact: true }).waitFor();
+    assert.equal(writes, 0, "clear and restore only edit the local draft");
+    await page.getByRole("button", { name: "Restore optional details", exact: true }).press("Enter");
+    assert.equal(await page.getByRole("textbox", { name: "Brand (optional)", exact: true }).inputValue(), original.brand);
     await field.fill(" ");
     await save.press("Enter");
     await page.getByText("Add a caption for your photo.", { exact: true }).waitFor();
@@ -590,6 +606,20 @@ export async function exerciseTaggedCaptionEdit({ page, origin }) {
     assert.equal(current.price, original.price);
     assert.equal(current.url, original.url);
     assert.equal(writes, 1);
+    await page.goto(editUrl);
+    await clear.waitFor();
+    await clear.press("Enter");
+    const removedDetails = page.waitForResponse((response) => products(new URL(response.url())) &&
+      response.request().method() === "PATCH");
+    await save.press("Enter");
+    assert.equal((await removedDetails).status(), 200);
+    await page.waitForURL((url) => url.origin === origin && url.href !== editUrl);
+    assert.equal(current.title, caption);
+    assert.equal(current.caption, story);
+    assert.equal(current.price, original.price);
+    assert.equal(current.brand, "");
+    assert.equal(current.url, null);
+    assert.equal(writes, 2);
   } finally {
     await page.unroute(products, handle);
   }

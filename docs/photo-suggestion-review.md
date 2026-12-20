@@ -312,3 +312,10 @@ without changing the public photo. Following the simulated Storage
 rejection and a deliberate replacement, a different viewer finds and
 saves the single recovered post. This does not change the post upload
 limits or ship a new supported iPhone configuration.
+
+The optional-source rehearsal uses the same recovered photo with a link
+the creator explicitly typed. Editing the caption sends only the caption
+update. A separate viewer finds and saves the revised post and explicitly
+opens the exact supplied URL, captured in the test browser. Without an
+entered link, the other rehearsal continues to show no link at all.
+The recorded local click is not evidence of an external retailer visit.

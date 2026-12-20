@@ -211,11 +211,19 @@ export async function exerciseClearOptionalDetails({ author, authorContext, brow
     const commit = key(author, "Save changes");
     const [failedEdit] = await Promise.all([watchResponse(author, "/rest/v1/products", "PATCH"), commit.press("Enter")]);
     assert.equal(failedEdit.status(), 503);
-    await text(author, "Couldn’t save those changes. Your edits are still here. Try again.").waitFor();
+    await text(author, "We couldn’t confirm the post save. Your edits are still here.").waitFor();
+    await text(author, "The latest post doesn’t match your draft. Review it before choosing whether to save again.").waitFor();
+    const keep = key(author, "Keep my edits");
+    await keep.waitFor();
+    assert.equal(await commit.isEnabled(), false, "a missing write confirmation must be reviewed before retry");
     assert.deepEqual(await Promise.all(fields.map((field) => field.inputValue())), ["", "", ""]);
     assert.equal(current.brand, originalBrand, "a failed write is not a published removal");
+    assert.equal(editAttempts, 1, "verification reads must not replay the previous change");
     // The clearing draft must not replay a stale title from a separate editor.
     current = { ...current, title: updatedTitle };
+    await keep.press("Enter");
+    await text(author, "Your edits were kept. Review them, then choose Save changes.").waitFor();
+    assert.equal(editAttempts, 1, "keeping a draft doesn't submit it");
     const [savedEdit] = await Promise.all([watchResponse(author, "/rest/v1/products", "PATCH"), commit.press("Enter")]);
     assert.equal(savedEdit.status(), 200);
     await author.waitForURL(detail);

@@ -32,7 +32,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
-  const recoveredViewer = mode === "photo-barcode-label-retry-viewer";
+  const linkedRecovery = mode === "photo-barcode-label-retry-source";
+  const recoveredViewer = mode === "photo-barcode-label-retry-viewer" || linkedRecovery;
+  const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
+  const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
   const photoScanBoundary = mode === "photo-scan-boundary";
   const labelRetry = mode === "photo-barcode-label-retry" || recoveredViewer;
@@ -80,6 +83,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let savedPost;
   let uploadedReplacement;
   let publishedPhotoReads = 0;
+  let captionEdits = 0;
   let uploads = 0;
   await page.route(at("/rest/v1/catalog_brands"), (route) => {
     const { searchParams } = new URL(route.request().url());
@@ -255,7 +259,20 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       return route.fulfill({ status: 200, contentType: "image/jpeg", body: uploadedReplacement });
     });
   await page.route(at("/rest/v1/products"), async (route) => {
-    if (route.request().method() !== "POST") {
+    const request = route.request();
+    if (linkedRecovery && request.method() === "PATCH") {
+      assert.ok(savedPost);
+      const filters = new URL(request.url()).searchParams;
+      assert.equal(filters.get("user_id"), "eq." + commerceCreatorId);
+      assert.equal(filters.get("id"), "eq." + taggedPostId);
+      assert.equal(filters.get("url"), null);
+      assert.equal(filters.get("price"), null);
+      assert.deepEqual(request.postDataJSON(), { title: revisedCaption });
+      captionEdits++;
+      savedPost = { ...savedPost, title: revisedCaption };
+      return route.fulfill({ status: 200, json: savedPost });
+    }
+    if (request.method() !== "POST") {
       if (!savedPost) return route.fallback();
       const original = await route.fetch();
       const rows = await original.json();
@@ -757,6 +774,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
     assert.equal(await button("Suggest brand and product from photo").count(), 0, "default pilot has no photo suggestions");
   }
+  if (linkedRecovery) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
   await button("Publish to Feed").press("Enter");
   if (storageRejectsFirst) {
     await page.getByText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.", { exact: true }).waitFor();
@@ -847,6 +865,22 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     : accentBrand ? accentedProduct.id : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
   assert.equal(await brand.inputValue(), "", "a confirmed publish resets the catalog draft");
+  if (linkedRecovery) {
+    assert.equal(postBodies[0].url, intendedSource);
+    const view = origin + "/" + taggedPostId;
+    await page.goto(view);
+    await button("Edit Post").press("Enter");
+    await page.waitForURL(origin + "/edit/" + taggedPostId);
+    const authorCaption = page.getByRole("textbox", { name: "Caption", exact: true });
+    await authorCaption.fill(revisedCaption);
+    assert.equal(await page.getByRole("textbox", { name: "Price (optional)", exact: true }).count(), 0);
+    await button("Save changes").press("Enter");
+    await page.waitForURL(view);
+    await page.getByRole("heading", { name: revisedCaption, exact: true }).waitFor();
+    assert.equal(savedPost.url, intendedSource);
+    assert.equal(captionEdits, 1);
+  }
+  const viewerCaption = linkedRecovery ? revisedCaption : postText;
   if (discovery) {
     await page.goto(origin + "/profile");
     await button("Sign Out").press("Enter");
@@ -862,9 +896,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
     await search.fill(codeDiscovery ? codeProduct.name : audioProduct.name);
     await button("Filter results to photos").press("Enter");
-    await button("Open " + postText).press("Enter");
+    await button("Open " + viewerCaption).press("Enter");
     await page.waitForURL(origin + "/" + taggedPostId);
-    await page.getByRole("heading", { name: postText, exact: true }).waitFor();
+    await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
     if (codeDiscovery) {
       const book = button("Save product");
       const remove = button("Remove saved product");
@@ -877,7 +911,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           image.src === uri && image.complete && image.naturalWidth > 0), displayedPhoto);
         assert.ok(publishedPhotoReads > 0, "the viewer read the stored replacement image");
       }
-      assert.equal(await button("Open Link").count(), 0, "catalog recognition cannot invent a store link");
+      assert.equal(await button("Open Link").count(), linkedRecovery ? 1 : 0,
+        "catalog recognition cannot invent a source link");
       assert.equal(await page.getByText("012345678905", { exact: true }).count(), 0);
       const [reject] = await Promise.all([page.waitForResponse(incoming), book.press("Enter")]);
       assert.equal(reject.status(), 503);
@@ -887,8 +922,25 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await remove.waitFor();
       await page.reload();
       await remove.waitFor();
-      await page.getByRole("heading", { name: postText, exact: true }).waitFor();
-      assert.equal(await button("Open Link").count(), 0);
+      await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
+      if (linkedRecovery) {
+        // Capture the destination in the isolated viewer's browser, without
+        // following any real network request or changing the app's click event.
+        await page.evaluate(() => {
+          window.fixtureOpenedSources = [];
+          window.open = (url) => { window.fixtureOpenedSources.push(String(url)); return null; };
+        });
+        await page.getByText("External site: studio-fixture-source.example.invalid", { exact: true }).waitFor();
+        const clickReceipt = page.waitForResponse((res) => {
+          const request = res.request();
+          const url = new URL(request.url());
+          return url.pathname === "/rest/v1/user_events" && request.method() === "POST" &&
+            JSON.stringify(request.postDataJSON()).includes('"shop_click"');
+        });
+        await button("Open Link").press("Enter");
+        await clickReceipt;
+        assert.deepEqual(await page.evaluate(() => window.fixtureOpenedSources), [intendedSource]);
+      } else assert.equal(await button("Open Link").count(), 0);
       assert.equal(uploads, recoveredViewer ? 2 : 1, "discovery and saving do not reupload the creator’s photo");
       if (recoveredViewer) await page.waitForFunction((uri) => [...document.images].some((image) =>
         image.src === uri && image.complete && image.naturalWidth > 0), displayedPhoto);
