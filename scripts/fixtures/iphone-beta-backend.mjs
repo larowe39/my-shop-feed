@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 
 export const testerEmail = "tester@example.invalid";
 export const testerPassword = "offline-fixture-only";
+export const commerceBuyerId = "00000000-0000-4000-8000-000000009001";
 export const commerceBuyerEmail = "returning-buyer@example.invalid";
-const commerceBuyerId = "00000000-0000-4000-8000-000000009001";
 export const fixtureTitle = "Fixture Trail Pack";
 export const fixtureReportDetails = "The listing has repeated text.";
 export const fixtureAvatarPng = Buffer.from(
@@ -53,7 +53,7 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [] } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], photoPilotLedger = null } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -98,6 +98,18 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     const userId = buyerRequest ? commerceBuyerId : fixtureUserId;
     const method = request.method;
     const key = `${method} ${url.pathname}`;
+    if (photoPilotLedger && method === "POST" && [
+      "/rest/v1/rpc/new_ledger_request_id", "/rest/v1/rpc/accept_ledger_feedback",
+    ].includes(url.pathname)) {
+      if (!buyerRequest) {
+        sendJson(response, 401, { message: "Buyer fixture session required" });
+        return true;
+      }
+      const body = await readJson(request);
+      const result = await photoPilotLedger({ isMint: url.pathname.endsWith("new_ledger_request_id"), body });
+      sendJson(response, result.status, result.body);
+      return true;
+    }
     const avatarPrefix = `/storage/v1/object/product-images/${userId}/avatar-`;
     const publicAvatarPrefix = `/storage/v1/object/public/product-images/${userId}/avatar-`;
     if (method === "POST" && url.pathname.startsWith(avatarPrefix)) {

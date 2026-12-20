@@ -1,19 +1,11 @@
 // Apply the exact draft migration in a disposable in-memory PostgreSQL instance.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { PGlite } from "@electric-sql/pglite";
-
-const migration = readFileSync(new URL("../supabase/migrations/20261220000100_add_private_feedback_ledger.sql", import.meta.url), "utf8");
+import { openFeedbackLedgerFixture } from "./fixtures/feedback-ledger-db.mjs";
 
 test("Ledger is one-way and private; lost receipts and changed drafts behave safely", async () => {
-  const db = new PGlite();
+  const db = await openFeedbackLedgerFixture();
   try {
-    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
-      create schema auth; grant usage on schema auth to authenticated;
-      create function auth.uid() returns uuid language sql stable as
-        'select nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';`);
-    await db.exec(migration);
     const mint = async () => (await db.query("select public.new_ledger_request_id() as id")).rows[0].id;
     const submit = async (id, kind = "blocked", body = "Fixture only", surface = "post") =>
       (await db.query("select public.accept_ledger_feedback($1,$2,$3,$4) as result", [id, surface, kind, body])).rows[0].result;

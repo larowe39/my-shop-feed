@@ -10,10 +10,12 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
+import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
+import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
-  commerceBuyerEmail,
+  commerceBuyerEmail, commerceBuyerId,
   fixtureReportDetails,
   fixtureAvatarPng,
   fixtureTitle,
@@ -45,7 +47,8 @@ const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
-const commerceJourney = process.env.PENCHANT_SMOKE_COMMERCE_JOURNEY === "1";
+const photoLedPilot = process.env.PENCHANT_SMOKE_PHOTO_LED_PILOT === "1";
+const commerceJourney = photoLedPilot || process.env.PENCHANT_SMOKE_COMMERCE_JOURNEY === "1";
 const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const uploadValidationSmoke = process.env.PENCHANT_SMOKE_UPLOAD_VALIDATION === "1";
@@ -166,7 +169,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
-      ...(ledgerSmoke ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
       ...(sellerAccentSmoke ? { EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1" } : {}),
@@ -196,6 +199,8 @@ test(discoveryRankingSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
+  : photoLedPilot
+  ? "photo-led pilot: create, discover, recover a Save, and report a blocker privately"
   : commerceJourney
   ? "a viewer finds, saves and reopens an unbranded post, then optionally opens its external link"
   : sellerFirstListing
@@ -389,11 +394,33 @@ test(discoveryRankingSmoke
       commercePhotos.set(`/fixture-commerce/${image}`, await readFile(join(fixtureDir, image)));
     }
   }
+  const ledgerDb = photoLedPilot ? await openFeedbackLedgerFixture() : null;
+  const ledgerPuts = [];
+  let ledgerMintCount = 0;
+  const feedbackText = "I tapped Save and the photo wasn’t saved the first time.";
+  if (ledgerDb) testContext.after(() => ledgerDb.close());
+  const photoPilotLedger = ledgerDb ? async ({ isMint, body }) => {
+    if (isMint) {
+      ledgerMintCount++;
+      const { rows } = await asLedgerViewer(ledgerDb, commerceBuyerId, "select public.new_ledger_request_id() as id");
+      return { status: 200, body: rows[0].id };
+    }
+    assert.deepEqual(Object.keys(body).sort(), ["p_body", "p_kind", "p_request_id", "p_surface"]);
+    const { p_request_id: id, p_surface: surface, p_kind: kind, p_body: text } = body;
+    assert.deepEqual({ surface, kind, text }, { surface: "photo", kind: "blocked", text: feedbackText });
+    ledgerPuts.push(id);
+    const { rows } = await asLedgerViewer(ledgerDb, commerceBuyerId,
+      "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted", [id, surface, kind, text]);
+    assert.equal(rows[0].accepted, true);
+    return ledgerPuts.length === 1
+      ? { status: 503, body: { message: "Fixture committed; response unavailable" } }
+      : { status: 200, body: true };
+  } : null;
   const oldPhoto = stagingPath(owner).replace(/\.png$/, ".heic");
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, commercePhotoPaths: [...commercePhotos.keys()], savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -720,13 +747,43 @@ test(discoveryRankingSmoke
         assert.equal(state.commerceBuyerSignIns, 1);
         assert.equal(state.commerceBuyerSaveAttempts, 0, "returning from authentication must not save automatically");
         assert.equal(await page.getByRole("button", { name: "Edit Product", exact: true }).count(), 0);
-        await page.waitForFunction((src) => [...document.images].some(img => img.src === src && img.complete), imageUrl);
+        await page.waitForFunction(({ src, fullPhoto }) => [...document.images].some(img =>
+          img.src === src && img.complete && (!fullPhoto || (img.naturalWidth === 320 && img.naturalHeight === 400))),
+        { src: imageUrl, fullPhoto: photoLedPilot });
         const waitSaveReply = () => page.waitForResponse((res) =>
           res.url().startsWith(origin + "/rest/v1/product_saves") && res.request().method() === "POST");
         const [failed] = await Promise.all([waitSaveReply(), save.press("Enter")]);
         assert.equal(failed.status(), 503);
         await page.getByRole("alert").filter({ hasText: "Couldn’t update your save" }).waitFor();
         assert.equal(state.commerceBuyerSaved, false);
+        if (photoLedPilot) {
+          await page.getByRole("button", { name: "Ledger", exact: true }).click();
+          const ledgerHeading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+          await ledgerHeading.waitFor();
+          await page.getByRole("button", { name: "I got stuck", exact: true }).click();
+          const feedback = page.getByRole("textbox", { name: "Your feedback", exact: true });
+          await feedback.fill(feedbackText);
+          const send = page.getByRole("button", { name: "Send privately", exact: true });
+          await send.click();
+          await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
+          assert.equal(await feedback.inputValue(), feedbackText);
+          await send.click();
+          await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+          await page.getByRole("button", { name: "Close", exact: true }).click();
+          await ledgerHeading.waitFor({ state: "hidden" });
+          assert.equal(page.url(), listingUrl, "feedback should not interrupt the post being viewed");
+          assert.equal(ledgerMintCount, 1);
+          assert.equal(ledgerPuts.length, 2);
+          assert.equal(ledgerPuts[0], ledgerPuts[1]);
+          await assert.rejects(asLedgerViewer(ledgerDb, commerceBuyerId, "select * from public.feedback_ledger"), { code: "42501" });
+          await assert.rejects(asLedgerViewer(ledgerDb, null, "select * from public.feedback_ledger"), { code: "42501" });
+          const rows = await readOperatorLedger(ledgerDb);
+          const report = summarizeLedger(rows.map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() })), { expected: 1 });
+          assert.equal(report.total, 1);
+          assert.deepEqual(report.groups, [{ surface: "photo", kind: "blocked", count: 1 }]);
+          assert.doesNotMatch(JSON.stringify(report), /first time/);
+          assert.equal(rows[0].body, feedbackText);
+        }
         const [saved] = await Promise.all([waitSaveReply(), save.press("Enter")]);
         assert.equal(saved.status(), 201);
         await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
@@ -763,7 +820,8 @@ test(discoveryRankingSmoke
         await editedListing.press("Enter");
         await page.waitForURL(listingUrl);
         await page.getByRole("heading", { name: editedTitle, exact: true }).waitFor();
-        await visibleText("$34.50").waitFor();
+        if (photoLedPilot) assert.equal(await page.getByTestId("listing-main-price").count(), 0);
+        else await visibleText("$34.50").waitFor();
         await visibleText(`External site: ${new URL(storeUrl).host}`).waitFor();
         assert.equal(await page.getByRole("button", { name: /^(Buy|Purchase|Checkout)$/i }).count(), 0);
         await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
@@ -790,7 +848,9 @@ test(discoveryRankingSmoke
         assert.equal(state.commerceBuyerShopClicks, 1);
         assert.equal(state.saveWrites, 0, "seller's Saved collection must not be changed");
       } : null;
-      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer });
+      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer,
+        ...(photoLedPilot ? { omitPrice: true, photoBytes: [...commercePhotos.values()][0], postTitle: "Workshop Task Light", revisedTitle: "Workshop Task Light Above the Bench" } : {}),
+      });
       assert.equal(state.signIns, 1);
       assert.deepEqual(failures, []);
       return;
@@ -3564,15 +3624,19 @@ test(discoveryRankingSmoke
         await popup.close();
       }
       state.firstListingUrl = "mailto:fixture@example.invalid";
+      state.firstListingPrice = " ";
       await page.reload();
       await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
       await save.waitFor();
+      assert.equal(await page.getByTestId("listing-main-price").count(), 0);
       assert.equal(await outbound.count(), 0);
       assert.equal(await page.getByRole("button", { name: "No Link", exact: true }).count(), 0,
         "a post without a link should not show a broken-looking button");
       await page.goto(origin + "/");
       await detail.waitFor();
       assert.equal(await website.count(), 0);
+      assert.equal(await card.getByText("Price not listed", { exact: true }).count(), 0);
+      assert.equal(await detail.getAttribute("aria-describedby"), null);
       assert.equal(state.shopClicks, 0, "guest browsing should not create signed-in metrics");
       assert.deepEqual(failures, []);
       return;
@@ -3887,7 +3951,8 @@ test(discoveryRankingSmoke
       await page.waitForURL(origin + "/category/all");
       await row.press("Enter");
       await page.waitForURL(origin + "/" + productId);
-      await page.getByTestId("listing-main-price").filter({ hasText: "Price not listed" }).waitFor();
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.equal(await page.getByTestId("listing-main-price").count(), 0);
       assert.equal(state.saveWrites, 0, "navigation alone must not save");
       await page.getByRole("button", { name: "Save product", exact: true }).click();
       await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
@@ -4615,9 +4680,8 @@ test(discoveryRankingSmoke
       assert.equal(priceDescription, "$18.25", "screen readers get the same price shown on the row");
       await unpriced.waitFor();
       assert.equal(await related.count(), 1, "the same title and store destination must not appear twice");
-      await unpriced.getByText("Price not listed", { exact: true }).waitFor();
-      assert.equal(await unpriced.evaluate((row) =>
-        document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent), "Price not listed");
+      assert.equal(await unpriced.getByText("Price not listed", { exact: true }).count(), 0);
+      assert.equal(await unpriced.getAttribute("aria-describedby"), null);
       assert.equal(await unpriced.getByText(/\$/).count(), 0);
       await related.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
       const relatedBefore = await related.boundingBox();
@@ -4705,13 +4769,15 @@ test(discoveryRankingSmoke
 
       state.firstListingPrice = "   ";
       await page.reload();
-      await feedCard.getByText("Price not listed", { exact: true }).waitFor();
+      await title.waitFor();
+      assert.equal(await feedCard.getByText("Price not listed", { exact: true }).count(), 0);
       const missingPriceHint = await feedCard.getByRole("button", { name: `View ${fixtureTitle}`, exact: true }).evaluate((button) =>
         document.getElementById(button.getAttribute("aria-describedby") ?? "")?.textContent);
-      assert.equal(missingPriceHint, "Price not listed");
+      assert.equal(missingPriceHint, undefined);
       await feedCard.getByRole("button", { name: `View ${fixtureTitle}`, exact: true }).click();
       await page.waitForURL(origin + "/" + productId);
-      assert.equal(await page.getByTestId("listing-main-price").innerText(), "Price not listed");
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.equal(await page.getByTestId("listing-main-price").count(), 0);
       await page.getByRole("button", { name: "Open Link", exact: true }).waitFor();
       await page.goto(origin + "/search");
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click();
