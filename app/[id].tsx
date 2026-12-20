@@ -67,6 +67,9 @@ export default function ProductDetailsScreen() {
   const recoveryKey = JSON.stringify([user?.id, id]);
   const detailBackButton = React.useRef<React.ComponentRef<typeof Pressable>>(null);
   const detailRetryButton = React.useRef<React.ComponentRef<typeof Pressable>>(null);
+  const detailTitle = React.useRef<React.ComponentRef<typeof Text>>(null);
+  const missingPhotoAction = React.useRef<React.ComponentRef<typeof Pressable>>(null);
+  const retryFocus = React.useRef<{ scope: string; source: HTMLElement } | null>(null);
   const reviewCheckButton = React.useRef<React.ComponentRef<typeof Pressable>>(null);
   const reviewRefresh = useBrowseCatalogRetry({
     loading: productsLoading, failed: Boolean(catalogError), refresh, scope: recoveryKey,
@@ -74,8 +77,40 @@ export default function ProductDetailsScreen() {
   });
   const manuallyRetrying = retryingListing?.key === recoveryKey;
 
-  const retryListing = async () => {
+  React.useLayoutEffect(() => {
+    const origin = retryFocus.current;
+    if (!origin) return;
+    if (origin.scope !== recoveryKey) {
+      retryFocus.current = null;
+      return;
+    }
+    if (productsLoading || manuallyRetrying) return;
+    retryFocus.current = null;
+    const active = document.activeElement;
+    if (active !== document.body && active !== origin.source) return;
+    const target: unknown = catalogError ? detailRetryButton.current : missingPhotoAction.current ?? detailTitle.current;
+    if (target instanceof HTMLElement && target.getClientRects().length &&
+        !target.closest('[aria-hidden="true"], [inert]')) target.focus({ preventScroll: true });
+  }, [catalogError, manuallyRetrying, productsLoading, recoveryKey]);
+
+  React.useLayoutEffect(() => {
+    if (Platform.OS !== "web" || !manuallyRetrying) return;
+    const cancel = () => { retryFocus.current = null; };
+    document.addEventListener("keydown", cancel, true);
+    document.addEventListener("pointerdown", cancel, true);
+    return () => {
+      document.removeEventListener("keydown", cancel, true);
+      document.removeEventListener("pointerdown", cancel, true);
+    };
+  }, [manuallyRetrying, recoveryKey]);
+
+  const retryListing = async (event: GestureResponderEvent) => {
     if (retryInFlight.current || productsLoading) return;
+    const activator = event.target;
+    const button = Platform.OS === "web" && activator instanceof HTMLElement
+      ? activator.closest<HTMLElement>('[role="button"]') : null;
+    retryFocus.current = button && document.activeElement === button
+      ? { scope: recoveryKey, source: button } : null;
     const token = Symbol();
     retryInFlight.current = token;
     setRetryingListing({ key: recoveryKey, token });
@@ -207,7 +242,7 @@ export default function ProductDetailsScreen() {
               </Text>
               {stagingSignInRequired && <Text style={styles.meta}>Use a staging test account to continue.</Text>}
               <Pressable ref={detailRetryButton} accessibilityRole="button" style={styles.retryBtn}
-                onPress={stagingSignInRequired ? () => router.navigate(listingSignInHref(id)) : () => void retryListing()}>
+                onPress={stagingSignInRequired ? () => router.navigate(listingSignInHref(id)) : (event) => void retryListing(event)}>
                 <Text style={styles.btnText}>{stagingSignInRequired ? "Sign in" : "Retry listing"}</Text>
               </Pressable>
             </View>
@@ -216,7 +251,7 @@ export default function ProductDetailsScreen() {
               <Text accessibilityRole="alert" style={styles.header}>Photo unavailable</Text>
               <Text style={styles.meta}>This photo isn’t available to view. You can still explore other posts.</Text>
               {/* Resume an existing Search; cold listing links still open Search. */}
-              <Pressable accessibilityRole="button" style={styles.retryBtn}
+              <Pressable ref={missingPhotoAction} accessibilityRole="button" style={styles.retryBtn}
                 onPress={(event) => {
                   if (Platform.OS === "web") {
                     // Pressable on web receives a keyboard event or a zero-detail
@@ -369,7 +404,8 @@ export default function ProductDetailsScreen() {
               <Text accessible={false} style={styles.brandChevron}>›</Text>
             </Pressable>
           )}
-          <Text accessibilityRole="header" style={styles.title}>{product.title}</Text>
+          <Text ref={detailTitle} accessibilityRole="header"
+            {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})} style={styles.title}>{product.title}</Text>
           {caption && <Text style={styles.postCaption}>{caption}</Text>}
 
           {!!categoryLabel && (department ? (

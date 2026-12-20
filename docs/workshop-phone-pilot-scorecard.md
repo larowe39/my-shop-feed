@@ -671,3 +671,11 @@ keeps normal focus behavior. The existing return to a surviving Search
 result still restores that result, and returning from a withdrawn result
 preserves the earlier query and filters. No native keyboard is opened by
 the web focus handoff.
+
+When the direct photo page is recovering from a catalog outage, a
+keyboard retry keeps a clear next action. Retry remains focused if the
+read still fails. A successful read moves focus to the resolved photo
+heading; if the photo is genuinely unavailable, it moves to **Find
+another photo** instead. A new keyboard or pointer action during the
+read cancels automatic focus, and the native app does not autofocus a
+web control.

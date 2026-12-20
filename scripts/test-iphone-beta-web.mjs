@@ -225,6 +225,7 @@ const authorPhotoReviewSmoke = authorReviewAccountBoundary || authorReviewRefres
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
+const listingRetryKeyboardFocus = process.env.PENCHANT_SMOKE_LISTING_RETRY_KEYBOARD_FOCUS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
@@ -644,6 +645,8 @@ test(sourceRecheckSmoke
   ? "a held catalog read shows honest Feed recovery and cannot replace a fresh response"
   : feedRecoverySmoke
   ? "Feed shows an outage instead of a sample product and loads the real listings after Retry"
+  : listingRetryKeyboardFocus
+  ? "a direct listing retry keeps keyboard focus on the resolved photo or next action"
   : listingRecoverySmoke
   ? "a direct listing link can retry a catalog outage and still distinguishes genuinely missing listings"
   : browseBackSmoke
@@ -9488,6 +9491,17 @@ test(sourceRecheckSmoke
       await error.waitFor();
       assert.equal(await visibleText("Photo unavailable").count(), 0);
       assert.equal(await page.getByRole("button", { name: "Save product", exact: true }).count(), 0);
+      if (listingRetryKeyboardFocus) {
+        const [failed] = await Promise.all([
+          page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/products" &&
+            response.request().method() === "GET" && response.status() === 503),
+          retry.press("Enter"),
+        ]);
+        assert.equal(failed.status(), 503);
+        await error.waitFor();
+        await retry.and(page.locator(":focus")).waitFor();
+        assert.equal(await visibleText("Photo unavailable").count(), 0);
+      }
       state.failCatalog = false;
       const readsBeforeRetry = state.catalogReads;
       const productPath = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
@@ -9508,6 +9522,10 @@ test(sourceRecheckSmoke
         await page.unroute(productPath, holdRetry);
       }
       await page.getByRole("button", { name: "Save product", exact: true }).waitFor();
+      if (listingRetryKeyboardFocus) {
+        await page.getByRole("heading", { name: fixtureTitle, exact: true })
+          .and(page.locator(":focus")).waitFor({ timeout: 4_000 });
+      }
       assert.equal(page.url(), listingUrl);
       assert.ok(state.catalogReads > readsBeforeRetry);
       assert.equal(state.saveWrites, 0);
@@ -9524,6 +9542,7 @@ test(sourceRecheckSmoke
       assert.equal(await missing.getByRole("button", { name: "Retry listing", exact: true }).count(), 0);
       assert.equal(await missing.getByRole("button", { name: "Save product", exact: true }).count(), 0);
       const explore = missing.getByRole("button", { name: "Find another photo", exact: true });
+      if (listingRetryKeyboardFocus) await explore.and(missing.locator(":focus")).waitFor({ timeout: 4_000 });
       const target = await explore.boundingBox();
       assert.ok(target && target.height >= 44 && target.x >= 0 && target.x + target.width <= 320);
       await explore.press("Enter");
