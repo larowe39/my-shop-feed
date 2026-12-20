@@ -946,7 +946,7 @@ test(discoveryRankingSmoke
       } else await page.goto(origin + "/upload");
       await page.getByRole("heading", { name: "Post a Photo", exact: true }).waitFor();
       await visibleText("Sign in to share something you own.").waitFor();
-      const title = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie").filter({ visible: true });
+      const title = page.getByPlaceholder("e.g. The lamp over my workbench").filter({ visible: true });
       assert.equal(await title.count(), 0);
       await page.getByRole("button", { name: "Sign In", exact: true }).click();
       await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("upload") === "1");
@@ -1326,9 +1326,9 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
       await page.goto(origin + "/upload");
-      const title = page.getByRole("textbox", { name: "Product title", exact: true });
+      const title = page.getByRole("textbox", { name: "Post title", exact: true });
       const price = page.getByRole("textbox", { name: "Price (USD)", exact: true });
-      const link = page.getByRole("textbox", { name: "Product or store link", exact: true });
+      const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
       const photo = page.getByRole("button", { name: "Photo Library", exact: true });
       const publish = page.getByRole("button", { name: "Publish to Feed", exact: true });
       const fashion = page.getByRole("button", { name: "Category: Fashion", exact: true });
@@ -1357,10 +1357,10 @@ test(discoveryRankingSmoke
       await publish.press("Enter");
       await page.getByRole("alert").filter({ hasText: "Check the highlighted fields before publishing." }).waitFor();
       assert.equal(await photo.evaluate((node) => node === document.activeElement), true);
-      assert.equal(await description(title), "Product title is required.");
+      assert.equal(await description(title), "Post title is required.");
       assert.equal(await description(price), "Enter a price like 29.99, or leave it blank.");
       assert.equal(await description(link), "Enter an HTTP(S) store link, like brand.com/product.");
-      assert.match(await description(photo), /Please select or take a product photo/);
+      assert.match(await description(photo), /Choose or take a photo first/);
       for (const control of [title, price, link]) assert.equal(await control.getAttribute("aria-invalid"), "true");
       await title.fill("Fixture Studio Lamp");
       assert.equal(await title.getAttribute("aria-invalid"), "false");
@@ -1371,7 +1371,7 @@ test(discoveryRankingSmoke
       await link.fill("");
       await publish.click();
       assert.equal(await link.getAttribute("aria-invalid"), "false");
-      assert.match(await description(photo), /Please select or take a product photo/);
+      assert.match(await description(photo), /Choose or take a photo first/);
       assert.equal(await title.inputValue(), "Fixture Studio Lamp");
       const suggestion = page.getByRole("button", { name: "Brand suggestion: Nike", exact: true });
       const alternateBrand = page.getByRole("button", { name: "Brand suggestion: Salomon", exact: true });
@@ -1415,12 +1415,12 @@ test(discoveryRankingSmoke
       };
       await cancelPicker(photo);
       await visibleText("No photo selected. Your draft is still here.").waitFor();
-      assert.match(await description(photo), /Please select or take a product photo/);
+      assert.match(await description(photo), /Choose or take a photo first/);
       assert.equal(await title.inputValue(), "Fixture Studio Lamp");
       const chooser = await openPicker(photo);
       await chooser.setFiles({ name: "listing.png", mimeType: "image/png", buffer: fixtureAvatarPng });
       await visibleText("Photo Ready").waitFor();
-      const changePhoto = page.getByRole("button", { name: "Change product photo", exact: true });
+      const changePhoto = page.getByRole("button", { name: "Change photo", exact: true });
       await cancelPicker(changePhoto);
       await visibleText("Kept your current photo.").waitFor();
       await visibleText("Photo Ready").waitFor();
@@ -2203,7 +2203,7 @@ test(discoveryRankingSmoke
       await page.waitForURL(origin + "/");
       const upload = page.getByRole("tab", { name: /Upload$/ });
       const profile = page.getByRole("tab", { name: /Profile$/ });
-      const title = page.getByRole("textbox", { name: "Product title", exact: true });
+      const title = page.getByRole("textbox", { name: "Post title", exact: true });
       const blocksUnload = () => page.evaluate(() =>
         !window.dispatchEvent(new Event("beforeunload", { cancelable: true })));
       await upload.click();
@@ -2938,7 +2938,7 @@ test(discoveryRankingSmoke
       });
       await page.goto(origin + "/upload");
       await visibleText("Sign in to share something you own.").waitFor();
-      const title = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie").filter({ visible: true });
+      const title = page.getByPlaceholder("e.g. The lamp over my workbench").filter({ visible: true });
       assert.equal(await title.count(), 0);
       await page.getByRole("button", { name: "Sign In", exact: true }).click();
       await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("upload") === "1");
@@ -2964,7 +2964,7 @@ test(discoveryRankingSmoke
         await signIn(authTab, "/profile");
         await title.waitFor();
         assert.equal(await title.inputValue(), "");
-        await visibleText("Select a Product Photo").waitFor();
+        await visibleText("Choose a Photo").waitFor();
         assert.deepEqual(writes, []);
         assert.equal(state.signIns, 2);
         assert.deepEqual(failures, []);
@@ -5444,7 +5444,7 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
       await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
       await page.waitForURL(origin + "/upload");
-      assert.equal(await page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie").inputValue(), "");
+      assert.equal(await page.getByPlaceholder("e.g. The lamp over my workbench").inputValue(), "");
       assert.equal(state.onboardingCompletions, 1);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
@@ -5928,10 +5928,10 @@ test(discoveryRankingSmoke
       await page.route((url) => url.origin === origin && url.pathname.startsWith("/rest/v1/catalog_"),
         (route) => route.fulfill({ status: 200, json: [] }));
       await page.goto(`${origin}/upload`);
-      const draftTitle = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
+      const draftTitle = page.getByPlaceholder("e.g. The lamp over my workbench");
       await draftTitle.fill("Private HEIC upload fixture");
       await page.getByRole("button", { name: "Category: Home", exact: true }).click();
-      await page.getByPlaceholder("https://brand.com/item/...").fill("https://fixture-store.example.invalid/item");
+      await page.getByPlaceholder("https://example.com/item").fill("https://fixture-store.example.invalid/item");
       const [chooser] = await Promise.all([page.waitForEvent("filechooser"), visibleText("Photo Library").click()]);
       await chooser.setFiles({
         name: "fixture.heic", mimeType: "image/heic",

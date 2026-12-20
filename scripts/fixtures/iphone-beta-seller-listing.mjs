@@ -167,10 +167,10 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.ok(description?.includes(captionDisclosure), "caption visibility is described to assistive technology");
   };
   if (firstCaption) await assertCaptionDisclosure(captionInput);
-  const titleInput = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
+  const titleInput = page.getByPlaceholder("e.g. The lamp over my workbench");
   const brandInput = page.getByPlaceholder("Add a brand if you know it");
   const priceInput = page.getByPlaceholder("98", { exact: true });
-  const storeLink = page.getByPlaceholder("https://brand.com/item/...");
+  const storeLink = page.getByPlaceholder("https://example.com/item");
   const publish = visibleText("Publish to Feed");
   const waitPost = (path) => page.waitForResponse((res) =>
     new URL(res.url()).origin === origin && path(new URL(res.url()).pathname) &&
@@ -191,9 +191,12 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   try {
     await page.goto(origin + "/upload");
     await visibleText("Post a Photo").waitFor();
+    await visibleText("Only add a link if it helps someone find the same thing.").waitFor();
+    assert.notEqual(await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true })
+      .getAttribute("aria-required"), "true", "an outbound source remains an optional convenience");
     await publish.click();
-    await page.getByText(/Please select or take a product photo\./).filter({ visible: true }).waitFor();
-    await visibleText("Product title is required.").waitFor();
+    await page.getByText(/Choose or take a photo first\./).filter({ visible: true }).waitFor();
+    await visibleText("Post title is required.").waitFor();
     assert.deepEqual(counts, { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 });
 
     const [chooser] = await Promise.all([
@@ -244,7 +247,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
 
     const [rejected] = await Promise.all([productPost(), publish.click()]);
     assert.equal(rejected.status(), 403);
-    await visibleText("The listing wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.").waitFor();
+    await visibleText("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.").waitFor();
     await assertDraft();
     assert.deepEqual(counts, { uploads: 2, inserts: 1, published: 0, pending: 0, moderate: 0 });
 
@@ -259,13 +262,14 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(moderated.status(), moderationUnavailable ? 503 : 200);
     for (const response of [pending, moderated]) await response.finished();
     await publish.waitFor();
-    await visibleText("Listing saved.").waitFor();
+    await visibleText("Post saved.").waitFor();
+    await visibleText("Photo visibility can change after review.").waitFor();
     assert.equal(await visibleText(storeReminder).count(), 0, "a post without a store link is complete");
     assert.equal(await blocksUnload(), false, "successful publish removes the warning");
     assert.equal(await titleInput.inputValue(), "");
     assert.equal(await brandInput.inputValue(), "");
-    await visibleText("Select a Product Photo").waitFor();
-    const viewPublished = page.getByRole("button", { name: "View published listing", exact: true });
+    await visibleText("Choose a Photo").waitFor();
+    const viewPublished = page.getByRole("button", { name: "View your post", exact: true });
     await viewPublished.waitFor({ timeout: 5000 });
     await viewPublished.press("Enter");
     await page.waitForURL(`${origin}/${listingId}`);
@@ -285,13 +289,13 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await page.getByRole("button", { name: "Edit Product", exact: true }).waitFor();
     await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
     await page.waitForURL(`${origin}/upload`);
-    await visibleText("Listing saved.").waitFor();
+    await visibleText("Post saved.").waitFor();
     await viewPublished.waitFor();
-    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "View published listing",
+    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "View your post",
       null, { timeout: 4500 });
     assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
 
-    const viewListings = page.getByRole("button", { name: "View my listings", exact: true });
+    const viewListings = page.getByRole("button", { name: "View my posts", exact: true });
     const viewFeed = page.getByRole("button", { name: "View feed", exact: true });
     for (const control of [viewPublished, viewListings, viewFeed]) {
       const box = await control.boundingBox();
@@ -360,10 +364,10 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await visibleText(editedTitle).waitFor();
     await page.getByRole("button", { name: "Back from creator", exact: true }).click();
     await page.waitForURL(`${origin}/upload`);
-    await visibleText("Listing saved.").waitFor();
+    await visibleText("Post saved.").waitFor();
     assert.equal(await visibleText(storeReminder).count(), 0, "returning from an edit must not prompt for commerce metadata");
     assert.equal(await titleInput.inputValue(), "");
-    await visibleText("Select a Product Photo").waitFor();
+    await visibleText("Choose a Photo").waitFor();
     assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
 
     // Pressing Publish after the success is visible validates a new, empty
@@ -394,7 +398,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.ok(stored.has(unconfirmedFile));
     await assertDraft();
 
-    const checkListings = page.getByRole("button", { name: "Check my listings", exact: true });
+    const checkListings = page.getByRole("button", { name: "Check my posts", exact: true });
     assert.equal(await publishControl.isDisabled(), true);
     assert.equal(await checkListings.evaluate((node) => node === document.activeElement), true);
     await publishControl.evaluate((button) => button.click());
@@ -465,7 +469,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await blocksUnload(), false, "confirmed discard removes the warning");
     assert.equal(await brandInput.inputValue(), "");
     assert.equal(await publishControl.isDisabled(), false);
-    await visibleText("Select a Product Photo").waitFor();
+    await visibleText("Choose a Photo").waitFor();
     assert.ok(stored.has(unconfirmedFile), "discard must not delete the committed listing photo");
     assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
 
@@ -566,7 +570,7 @@ export async function exerciseCatalogReview({ page, origin }) {
   });
   await addRoute((path) => path === "/rest/v1/product_moderation" || path === "/functions/v1/moderate-product-image",
     (route) => route.request().method() === "POST" ? browserJson(route, 200, { ok: true }) : route.fallback());
-  const titleInput = page.getByRole("textbox", { name: "Product title", exact: true });
+  const titleInput = page.getByRole("textbox", { name: "Post title", exact: true });
   const brandInput = page.getByRole("textbox", { name: "Brand", exact: true });
   const dialog = page.getByRole("heading", { name: "Possible catalog match", exact: true });
   const publish = page.getByRole("button", { name: "Publish to Feed", exact: true });
@@ -610,13 +614,13 @@ export async function exerciseCatalogReview({ page, origin }) {
       button.click();
       button.click();
     });
-    await page.getByText("Listing saved with the catalog match.", { exact: true }).waitFor();
+    await page.getByText("Post saved with the catalog match.", { exact: true }).waitFor();
     assert.deepEqual(writes, ["photo", catalogId]);
     await fillDraft();
     await publish.press("Enter");
     await dialog.waitFor();
     await page.getByRole("button", { name: "Publish without a match", exact: true }).press("Enter");
-    await page.getByText("Listing saved.", { exact: true }).waitFor();
+    await page.getByText("Post saved.", { exact: true }).waitFor();
     assert.deepEqual(writes, ["photo", catalogId, "photo", null]);
     // The server can save the listing but decline the requested binding.
     returnMatch = false;
@@ -624,8 +628,8 @@ export async function exerciseCatalogReview({ page, origin }) {
     await publish.press("Enter");
     await dialog.waitFor();
     await page.getByRole("button", { name: "Publish with this match", exact: true }).press("Enter");
-    await page.getByText("Listing saved without the catalog match.", { exact: true }).waitFor();
-    assert.equal(await page.getByText("Listing saved with the catalog match.", { exact: true }).count(), 0);
+    await page.getByText("Post saved without the catalog match.", { exact: true }).waitFor();
+    assert.equal(await page.getByText("Post saved with the catalog match.", { exact: true }).count(), 0);
     assert.deepEqual(writes, ["photo", catalogId, "photo", null, "photo", catalogId]);
   } finally {
     for (const [match, action] of routes) await page.unroute(match, action);

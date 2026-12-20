@@ -29,7 +29,7 @@ function normalizeListingFields(draft: Fields) {
   const urlInput = draft.url.trim();
   const parsed = urlInput ? resolveStoreLink(urlInput) : null;
   const validPrice = !priceInput || /^\$?\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(priceInput);
-  if (!title) errors.title = "Product title is required.";
+  if (!title) errors.title = "Post title is required.";
   else if (title.length < 2) errors.title = "Title must be at least 2 characters long.";
   if (caption && caption.length > PHOTO_POST_CAPTION_MAX_LENGTH) errors.caption = "Use 280 characters or fewer for your caption.";
   if (!category) errors.category = "Please choose or specify a category.";
@@ -83,7 +83,7 @@ export function prepareListingDraft(draft: Draft) {
     category: draft.selectedCategory === "other" ? draft.customCategory : draft.selectedCategory,
   });
   if (!draft.hasPhoto) {
-    return { errors: { image: "Please select or take a product photo.", ...checked.errors }, listing: null };
+    return { errors: { image: "Choose or take a photo first.", ...checked.errors }, listing: null };
   }
   return checked;
 }

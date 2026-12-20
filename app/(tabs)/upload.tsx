@@ -292,7 +292,7 @@ function SignedInUpload() {
     if (!session) {
       Alert.alert(
         "Authentication Required",
-        "Please sign in to upload new products to PENCHANT.",
+        "Sign in to share a photo on PENCHANT.",
         [
           { text: "Cancel", style: "cancel" },
           { text: "Sign In", onPress: () => router.push(uploadSignInHref) },
@@ -469,13 +469,13 @@ function SignedInUpload() {
       step = "saved";
       confirmedListingId = typeof product.id === "string" ? product.id : null;
 
-      let savedMessage = "Listing saved.";
+      let savedMessage = "Post saved.";
       if (catalogProductId) {
         savedMessage = product.catalog_product_id !== catalogProductId
-          ? "Listing saved without the catalog match."
+          ? "Post saved without the catalog match."
           : catalogVariantId && product.catalog_variant_id !== catalogVariantId
-            ? "Listing saved with the catalog product, but the variant wasn’t matched."
-            : "Listing saved with the catalog match.";
+            ? "Post saved with the catalog product, but the variant wasn’t matched."
+            : "Post saved with the catalog match.";
       }
       resetListingDraft();
       setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId });
@@ -496,14 +496,14 @@ function SignedInUpload() {
     } catch (error: unknown) {
       if (__DEV__) console.warn("Listing publish interrupted", error);
       if (step === "saved") {
-        setSubmitSuccess({ message: "Listing saved.", listingId: confirmedListingId });
+        setSubmitSuccess({ message: "Post saved.", listingId: confirmedListingId });
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
         if (currentOwnerId.current !== session.user.id) return;
         uncertainOwnerRef.current = session.user.id;
         setUncertainOwner(session.user.id);
         setSubmitError("Couldn’t confirm whether your post was published. Check your profile before posting again.");
       } else if (step === "insert") {
-        setSubmitError("The listing wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
+        setSubmitError("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
       } else if (step === "photo") {
         if (error instanceof StagingHeicUploadError) {
           setFormErrors({ image: error.message });
@@ -512,7 +512,7 @@ function SignedInUpload() {
           setSubmitError("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.");
         }
       } else {
-        setSubmitError("Couldn’t get the listing ready. Your draft is still here. Please try again.");
+        setSubmitError("Couldn’t get the post ready. Your draft is still here. Please try again.");
       }
     } finally {
       submitLock.current = false;
@@ -564,7 +564,7 @@ function SignedInUpload() {
           {/* 1. Image Picker & Preview Section */}
           <View style={styles.section}>
             <View style={styles.sectionHeaderRow}>
-              <Text style={styles.sectionLabel}>PRODUCT IMAGE</Text>
+              <Text style={styles.sectionLabel}>YOUR PHOTO</Text>
               <Text style={styles.requiredTag}>* Required</Text>
             </View>
 
@@ -579,7 +579,7 @@ function SignedInUpload() {
                 <View style={styles.previewOverlay}>
                   <TouchableOpacity
                     style={styles.overlayButton}
-                    nativeID={fields.controlId("image")} accessibilityRole="button" accessibilityLabel="Change product photo" {...fields.describe("image")}
+                    nativeID={fields.controlId("image")} accessibilityRole="button" accessibilityLabel="Change photo" {...fields.describe("image")}
                     onPress={() => void pickListingPhoto("library")}
                     disabled={submitting}
                   >
@@ -589,7 +589,7 @@ function SignedInUpload() {
 
                   <TouchableOpacity
                     style={[styles.overlayButton, styles.overlayButtonDanger]}
-                    accessibilityRole="button" accessibilityLabel="Remove product photo"
+                    accessibilityRole="button" accessibilityLabel="Remove photo"
                     onPress={handleRemoveImage}
                     disabled={submitting}
                   >
@@ -613,7 +613,7 @@ function SignedInUpload() {
                 <View style={styles.emptyIconCircle}>
                   <Ionicons name="cloud-upload-outline" size={32} color="#555" />
                 </View>
-                <Text style={styles.emptyTitle}>Select a Product Photo</Text>
+                <Text style={styles.emptyTitle}>Choose a Photo</Text>
                 <Text style={styles.emptySubtitle}>
                   High quality 4:5 portrait photo works best
                 </Text>
@@ -674,13 +674,13 @@ function SignedInUpload() {
                 <Text style={styles.requiredTag}>*</Text>
               </View>
               <TextInput
-                {...fields.input("title", "Product title", true)}
+                {...fields.input("title", "Post title", true)}
                 value={title}
                 onChangeText={(text) => {
                   setTitle(text);
                   clearError("title");
                 }}
-                placeholder="e.g. Heavyweight Boxy Fit Hoodie"
+                placeholder="e.g. The lamp over my workbench"
                 placeholderTextColor="#999"
                 style={[
                   styles.input,
@@ -904,9 +904,10 @@ function SignedInUpload() {
             {/* URL */}
             <View style={styles.fieldGroup}>
               <View style={styles.labelRow}>
-                <Text style={styles.fieldLabel}>PRODUCT / STORE LINK</Text>
+                <Text style={styles.fieldLabel}>WHERE TO FIND IT</Text>
                 <Text style={styles.optionalTag}>Optional</Text>
               </View>
+              <Text style={styles.captionHint}>Only add a link if it helps someone find the same thing.</Text>
               <View
                 style={[
                   styles.urlInputWrapper,
@@ -920,13 +921,13 @@ function SignedInUpload() {
                   style={{ marginLeft: 12 }}
                 />
                 <TextInput
-                  {...fields.input("url", "Product or store link")}
+                  {...fields.input("url", "Where to find it (optional link)")}
                   value={url}
                   onChangeText={(text) => {
                     setUrl(text);
                     clearError("url");
                   }}
-                  placeholder="https://brand.com/item/..."
+                  placeholder="https://example.com/item"
                   placeholderTextColor="#999"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -950,10 +951,10 @@ function SignedInUpload() {
                 <TouchableOpacity ref={reviewButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
                   router.push(`/seller/${encodeURIComponent(ownerId)}`);
                 }}>
-                  <Text style={styles.reviewLink}>Check my listings</Text>
+                  <Text style={styles.reviewLink}>Check my posts</Text>
                 </TouchableOpacity>
                 <Text style={styles.reviewHint}>
-                  If the listing is there, don’t publish it again. If it’s missing, the first attempt still might go through.
+                  If the post is there, don’t publish it again. If it’s missing, the first attempt still might go through.
                 </Text>
                 <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
                   uncertainOwnerRef.current = null;
@@ -969,7 +970,7 @@ function SignedInUpload() {
                   <Text accessibilityRole="header" style={styles.reviewTitle}>Discard the draft on this device?</Text>
                   <Text accessibilityLiveRegion="polite" style={styles.reviewHint}>
                     {needsPublishReview
-                      ? "This clears the draft and selected photo. It won’t delete a listing that already published."
+                      ? "This clears the draft and selected photo. It won’t delete a post that was already published."
                       : "This clears the text and any selected photo without publishing anything."}
                   </Text>
                   <TouchableOpacity ref={keepDraftButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
@@ -1001,19 +1002,20 @@ function SignedInUpload() {
           {submitSuccess ? (
             <View style={styles.publishSuccess}>
               <Text accessibilityLiveRegion="polite" style={styles.publishSuccessText}>{submitSuccess.message}</Text>
+              <Text style={styles.reviewHint}>Photo visibility can change after review.</Text>
               {publishedListingId && (
                 <TouchableOpacity nativeID={receiptActionId} accessibilityRole="button" style={styles.reviewButton}
                   onPress={(event) => {
                     rememberReceiptFocus(event.target, receiptActionId);
                     router.push(`/${encodeURIComponent(publishedListingId)}`);
                   }}>
-                  <Text style={styles.publishSuccessText}>View published listing</Text>
+                  <Text style={styles.publishSuccessText}>View your post</Text>
                 </TouchableOpacity>
               )}
               {!!ownerId && (
                 <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
                   onPress={() => router.push(`/seller/${encodeURIComponent(ownerId)}`)}>
-                  <Text style={styles.publishSuccessText}>View my listings</Text>
+                  <Text style={styles.publishSuccessText}>View my posts</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => router.navigate("/(tabs)")}>

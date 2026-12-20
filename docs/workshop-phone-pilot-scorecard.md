@@ -47,3 +47,8 @@ closing the app. Check that focus stays with the control, the feed remains on
 Following, and a temporary read interruption does not show an empty success
 or change who is followed. An offline keyboard check does not establish
 VoiceOver or touch behavior on the phone.
+
+On the later post-language candidate, **Post saved** confirms the author’s
+write, not that another account can see it, and it does not promise when
+review occurs. Verify visibility independently. **Where to find it** is an optional external
+link; posts do not need a price, retailer, or buying action.
