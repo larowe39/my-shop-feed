@@ -947,7 +947,7 @@ function SignedInUpload() {
               <>
                 <Text style={styles.postDivider}>Your post is the photo and caption above.</Text>
                 <TaggedUploadFields brand={brand} selectedBrand={taggedBrand} selectedProduct={taggedProduct}
-                  disabled={submitting}
+                  barcodePhoto={pickerPending ? null : photo} disabled={submitting}
                   onBrandText={(value) => {
                     setBrand(value);
                     setTaggedBrand(null);

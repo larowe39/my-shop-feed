@@ -7,18 +7,26 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const platforms = ["ios", "android"];
 
-export async function verifyNativeExportSources(exportDir, paths, sourceRoot = repo) {
+export async function verifyNativeExportSources(exportDir, paths, sourceRoot = repo, {
+  onlyPlatforms = platforms, absent = [],
+} = {}) {
   if (!exportDir || paths.length === 0) {
     throw new Error("Usage: node scripts/verify-native-export-sources.mjs EXPORT_DIR SOURCE_PATH [SOURCE_PATH...]");
   }
+  if (!onlyPlatforms.length || onlyPlatforms.some((name) => !platforms.includes(name))) {
+    throw new Error("Expected a supported native platform.");
+  }
   const expected = new Map();
+  const validPath = (path) => !path.includes("\\") && !path.includes(":") &&
+    !path.split("/").some((part) => !part || part === "." || part === "..");
   for (const path of paths) {
-    if (path.includes("\\") || path.split("/").some((part) => !part || part === "." || part === "..")) {
+    if (!validPath(path)) {
       throw new Error(`Expected a repository-relative source path: ${path}`);
     }
     expected.set(path, await readFile(join(sourceRoot, path), "utf8"));
   }
-  for (const platform of platforms) {
+  if (absent.some((path) => !validPath(path))) throw new Error("Expected a repository-relative excluded source path.");
+  for (const platform of onlyPlatforms) {
     const directory = join(resolve(exportDir), "_expo", "static", "js", platform);
     const names = await readdir(directory).catch((error) => {
       if (error.code === "ENOENT") throw new Error(`${platform}: native bundle directory missing`);
@@ -40,8 +48,10 @@ export async function verifyNativeExportSources(exportDir, paths, sourceRoot = r
       for (const [index, entry] of map.sources.entries()) {
         if (typeof entry !== "string") continue;
         const source = entry.replaceAll("\\", "/").replace(/^\.\//, "");
+        const isSource = (path) => source === path || source.endsWith(`/${path}`);
+        for (const path of absent) if (isSource(path)) throw new Error(`${platform}: unexpected source in export: ${path}`);
         for (const [path, content] of expected) {
-          if (source !== path && !source.endsWith(`/${path}`)) continue;
+          if (!isSource(path)) continue;
           if (map.sourcesContent[index] !== content) throw new Error(`${platform}: stale or mismatched source: ${path}`);
           seen.add(path);
         }

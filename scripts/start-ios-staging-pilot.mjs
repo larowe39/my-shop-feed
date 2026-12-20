@@ -71,7 +71,7 @@ function isStagingClientKey(key) {
   }
 }
 
-export function pilotEnvironment(env) {
+export function pilotEnvironment(env, { tryPhotoBarcode = false } = {}) {
   if (env.EXPO_PUBLIC_SUPABASE_URL && ![stagingUrl, stagingUrl + "/"].includes(env.EXPO_PUBLIC_SUPABASE_URL)) {
     throw Error("Clear the non-staging Supabase URL before starting the iPhone pilot.");
   }
@@ -90,13 +90,19 @@ export function pilotEnvironment(env) {
     EXPO_PUBLIC_SUPABASE_URL: stagingUrl,
     EXPO_PUBLIC_SUPABASE_ANON_KEY: key,
     EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
+    ...(tryPhotoBarcode ? { EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE: "1" } : {}),
   };
 }
 
-async function start(args, env) {
-  if (args.length > 1 || (args.length === 1 && args[0] !== "--check")) {
-    throw Error("Usage: npm run pilot:iphone [-- --check]");
+export function pilotLaunchOptions(args) {
+  if (new Set(args).size !== args.length || args.some((arg) => arg !== "--check" && arg !== "--try-photo-barcode")) {
+    throw Error("Usage: npm run pilot:iphone [-- [--check] [--try-photo-barcode]]");
   }
+  return { check: args.includes("--check"), tryPhotoBarcode: args.includes("--try-photo-barcode") };
+}
+
+async function start(args, env) {
+  const options = pilotLaunchOptions(args);
 
   const expoDirectory = new URL("../node_modules/expo/", import.meta.url);
   let installed;
@@ -104,13 +110,14 @@ async function start(args, env) {
   catch { throw Error("Run npm ci from the SDK 58 candidate checkout first."); }
   if (!/^58\./.test(installed.version ?? "")) throw Error("This pilot requires the SDK 58 candidate and matching Expo Go.");
 
-  const childEnv = pilotEnvironment(env);
+  const childEnv = pilotEnvironment(env, options);
   const cwd = fileURLToPath(new URL("../", import.meta.url));
   // This identifies the local source only, not a launched server, phone,
   // resolved network address, or completed test.
   const source = readPilotSource(cwd, env);
   console.log(formatPilotSourceReceipt(source));
-  if (args[0] === "--check") {
+  if (options.tryPhotoBarcode) console.log("Optional iPhone photo-barcode check requested for this run only. This is not a device test result.");
+  if (options.check) {
     console.log("Local config checks passed. Photo preview, photo replacement, and deletion flags are off. No server started. Expo sign-in, network reachability, and staging credentials were not verified.");
     return 0;
   }

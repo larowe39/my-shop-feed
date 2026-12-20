@@ -1,5 +1,6 @@
+import { verifyNativeExportSources } from "./verify-native-export-sources.mjs";
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -128,4 +129,40 @@ test("the explicit caption fixture only enables local caption compilation", asyn
       return { status: 0 };
     },
   });
+});
+
+test("retail-barcode native fixture cannot inherit live data or other hosted switches", () => {
+  const launch = parseNativePilotArgs(["--retail-barcode-fixture", sourcePath]);
+  assert.equal(launch.retailBarcodeFixture, true);
+  const inherited = { EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE: "1", EXPO_PUBLIC_SUPABASE_URL: "hosted",
+    EXPO_PUBLIC_ENABLE_LEDGER: "1", EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" };
+  assert.equal(offlineNativeEnvironment(inherited, "/var/test").EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE, undefined);
+  const env = offlineNativeEnvironment(inherited, "/var/test", launch);
+  assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE, "1");
+  assert.equal(env.EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER, "1");
+  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, "http://127.0.0.1:54321");
+  assert.equal(env.EXPO_PUBLIC_ENABLE_LEDGER, undefined);
+  assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT, undefined);
+  assert.throws(() => parseNativePilotArgs(["--retail-barcode-fixture", "--retail-barcode-fixture", sourcePath]), /repeated/);
+});
+
+test("native source proofs can require an iOS-only file and confirm its absence on Android", async (context) => {
+  const root = await fixtureRoot(context);
+  const output = join(root, "sample-export");
+  await fixtureMaps(output);
+  const privateSource = "src/reader.ios.ts";
+  await writeFile(join(root, privateSource), "export const foo = 1;\n");
+  for (const platform of ["ios", "android"]) {
+    const mapPath = join(output, "_expo", "static", "js", platform, "entry.hbc.map");
+    const map = JSON.parse(await readFile(mapPath, "utf8"));
+    if (platform === "ios") {
+      map.sources.push(privateSource);
+      map.sourcesContent.push("export const foo = 1;\n");
+    }
+    await writeFile(mapPath, JSON.stringify(map));
+  }
+  await verifyNativeExportSources(output, [privateSource], root, { onlyPlatforms: ["ios"] });
+  await verifyNativeExportSources(output, [sourcePath], root, { onlyPlatforms: ["android"], absent: [privateSource] });
+  await assert.rejects(verifyNativeExportSources(output, [sourcePath], root,
+    { onlyPlatforms: ["ios"], absent: [privateSource] }), /unexpected source/);
 });

@@ -1,0 +1,45 @@
+import { Platform } from "react-native";
+import { catalogTradeItemForms } from "./catalogTradeItemCode";
+
+export type PickedBarcodePhoto = { uri: string; width?: number; height?: number; fileName?: string | null };
+const browserFixture = Platform.OS === "web" && process.env.EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE === "1" &&
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY === "offline-test-only" &&
+  /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.EXPO_PUBLIC_SUPABASE_URL ?? "");
+const iphonePilot = Platform.OS === "ios" && process.env.EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE === "1";
+
+export function supportsPickedPhotoBarcode(photo?: PickedBarcodePhoto | null) {
+  return !!photo && (browserFixture || (iphonePilot && photo.uri.startsWith("file:///") &&
+    !!photo.width && !!photo.height));
+}
+
+export async function readPickedPhotoBarcode(photo: PickedBarcodePhoto, controller: AbortController): Promise<string | null> {
+  if (!supportsPickedPhotoBarcode(photo) || controller.signal.aborted) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let onAbort: (() => void) | undefined;
+  try {
+    const expired = new Promise<null>((resolve) => {
+      onAbort = () => resolve(null);
+      controller.signal.addEventListener("abort", onAbort, { once: true });
+      timer = setTimeout(() => controller.abort(), 5_000);
+    });
+    return await Promise.race([expired, (async () => {
+      if (browserFixture) {
+        // Isolated UI fixture; never open or inspect the selected file.
+        await new Promise<void>((resolve) => setTimeout(resolve, 500));
+        return controller.signal.aborted || photo.fileName === "fixture-no-code.png" ? null : "012345678905";
+      }
+      const { inspectPickedIphoneBarcode } = await import("./iphoneRetailBarcodeReader");
+      if (controller.signal.aborted) return null;
+      const result = await inspectPickedIphoneBarcode(photo.uri, {
+        width: photo.width ?? 0, height: photo.height ?? 0,
+      }, controller.signal);
+      if (controller.signal.aborted || result.printedCodes.length !== 1) return null;
+      return catalogTradeItemForms(result.printedCodes[0]).length ? result.printedCodes[0] : null;
+    })()]);
+  } catch {
+    return null;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+    if (onAbort) controller.signal.removeEventListener("abort", onAbort);
+  }
+}

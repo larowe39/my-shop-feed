@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import { Platform, Pressable, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from "react-native";
+import { AppState, Platform, Pressable, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from "react-native";
+import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
 import { combineUploadBrands, combineUploadProducts, findUploadBrands, findUploadProducts, type UploadBrand, type UploadProduct } from "../lib/uploadCatalog";
 
 type Result<T> = { scope: string; rows: readonly T[]; state: "ready" | "error" };
@@ -84,13 +85,14 @@ type Props = {
   selectedBrand: UploadBrand | null;
   selectedProduct: UploadProduct | null;
   disabled: boolean;
+  barcodePhoto?: PickedBarcodePhoto | null;
   onBrandText: (text: string) => void;
   onBrand: (item: UploadBrand) => void;
   onProduct: (item: UploadProduct | null) => void;
 };
 
 export function TaggedUploadFields({
-  brand, selectedBrand, selectedProduct, disabled, onBrandText, onBrand, onProduct,
+  brand, selectedBrand, selectedProduct, disabled, barcodePhoto, onBrandText, onBrand, onProduct,
 }: Props) {
   const [focused, setFocused] = useState(false);
   useFocusEffect(useCallback(() => {
@@ -98,6 +100,31 @@ export function TaggedUploadFields({
     return () => setFocused(false);
   }, []));
   const [productSearch, setProductSearch] = useState("");
+  const barcodeScope = useMemo(() => ({ barcodePhoto, selectedBrand, selectedProduct, disabled, focused }),
+    [barcodePhoto, selectedBrand, selectedProduct, disabled, focused]);
+  const [barcodeState, setBarcodeState] = useState<{ scope: typeof barcodeScope; pending: boolean; notice: string }>();
+  const currentBarcode = barcodeState?.scope === barcodeScope ? barcodeState : undefined;
+  const barcodePending = currentBarcode?.pending ?? false;
+  const barcodeNotice = currentBarcode?.notice ?? "";
+  const activeBarcode = useRef<AbortController | null>(null);
+  const cancelBarcode = useCallback(() => {
+    activeBarcode.current?.abort();
+    activeBarcode.current = null;
+    setBarcodeState(undefined);
+  }, []);
+  useEffect(() => {
+    if (Platform.OS !== "ios") return;
+    const state = AppState.addEventListener("change", (value) => {
+      // A barcode scan is optional. Backgrounding never completes or
+      // restarts it, and a prior manually typed/confirmed value stays put.
+      if (value !== "active" && activeBarcode.current) cancelBarcode();
+    });
+    return () => state.remove();
+  }, [cancelBarcode]);
+  useLayoutEffect(() => () => {
+    activeBarcode.current?.abort();
+    activeBarcode.current = null;
+  }, [barcodeScope]);
   const productInput = useRef<React.ComponentRef<typeof TextInput>>(null);
   const changeProduct = useRef<React.ComponentRef<typeof Pressable>>(null);
   const focusAfterChoice = useRef<"product-input" | "change-product" | null>(null);
@@ -127,12 +154,14 @@ export function TaggedUploadFields({
 
   const chooseBrand = (item: UploadBrand, moveFocus: boolean) => {
     if (disabled) return;
+    cancelBarcode();
     if (moveFocus) focusAfterChoice.current = "product-input";
     setProductSearch("");
     onBrand(item);
   };
   const chooseProduct = (item: UploadProduct, moveFocus: boolean) => {
     if (disabled) return;
+    cancelBarcode();
     if (moveFocus) focusAfterChoice.current = "change-product";
     onProduct(item);
   };
@@ -140,6 +169,23 @@ export function TaggedUploadFields({
     (entry) => chooseBrand(entry, true));
   const productKeys = useSuggestionKeys(JSON.stringify([selectedBrand?.id, selectedBrand?.slug, productSearch]),
     !selectedProduct && !disabled ? productChoices : [], (entry) => chooseProduct(entry, true));
+  const lookForBarcode = async () => {
+    if (activeBarcode.current || !barcodePhoto || !selectedBrand || selectedProduct || disabled || !focused) return;
+    if (Platform.OS === "ios" && AppState.currentState && AppState.currentState !== "active") return;
+    const attempt = new AbortController();
+    activeBarcode.current = attempt;
+    setBarcodeState({ scope: barcodeScope, pending: true, notice: "" });
+    const code = await readPickedPhotoBarcode(barcodePhoto, attempt);
+    if (activeBarcode.current !== attempt) return;
+    activeBarcode.current = null;
+    if (code) {
+      productKeys.reset();
+      setProductSearch(code);
+    }
+    setBarcodeState({ scope: barcodeScope, pending: false, notice: code
+      ? "Barcode found. Review the matching products before choosing one."
+      : "No readable product barcode found. Type it in or leave the product blank." });
+  };
 
   return (
     <View style={styles.group}>
@@ -150,6 +196,7 @@ export function TaggedUploadFields({
         placeholder="Start typing a brand" placeholderTextColor="#666" style={styles.input}
         onKeyPress={brandKeys.onKeyPress}
         onChangeText={(value) => {
+          cancelBarcode();
           brandKeys.reset();
           productKeys.reset();
           focusAfterChoice.current = null;
@@ -201,9 +248,21 @@ export function TaggedUploadFields({
               <TextInput ref={productInput} accessibilityLabel="Search products for selected brand" value={productSearch} editable={!disabled}
                 placeholder="Search by name, model, or barcode" placeholderTextColor="#666" maxLength={80}
                 style={styles.input} onKeyPress={productKeys.onKeyPress} onChangeText={(value) => {
+                  cancelBarcode();
                   productKeys.reset();
                   setProductSearch(value);
                 }} />
+              {supportsPickedPhotoBarcode(barcodePhoto) && (
+                <>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Read product barcode from photo"
+                    accessibilityState={{ busy: barcodePending, disabled: disabled || barcodePending }}
+                    disabled={disabled || barcodePending} onPress={() => void lookForBarcode()} style={styles.option}>
+                    <Text style={styles.optionText}>{barcodePending ? "Checking barcode…" : "Read product barcode from photo"}</Text>
+                  </Pressable>
+                  <Text style={styles.hint}>Only the product number is looked up. Checking does not upload your photo.</Text>
+                  {barcodeNotice ? <Text accessibilityLiveRegion="polite" style={styles.hint}>{barcodeNotice}</Text> : null}
+                </>
+              )}
               {productRead.state === "loading" && (
                 <Text accessibilityLiveRegion="polite" style={styles.hint}>
                   {productChoices.length ? "Showing starter products while checking the catalog…" : "Finding products…"}

@@ -3,7 +3,7 @@ import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { formatPilotSourceReceipt, pilotEnvironment, pilotLaunchSourceMarker, readPilotSource, stagingUrl } from "./start-ios-staging-pilot.mjs";
+import { formatPilotSourceReceipt, pilotEnvironment, pilotLaunchOptions, pilotLaunchSourceMarker, readPilotSource, stagingUrl } from "./start-ios-staging-pilot.mjs";
 
 const publicFixtureKey = "sb_publishable_fixture_only_not_a_real_key";
 
@@ -114,4 +114,29 @@ test("missing Git evidence never looks like a clean or successful phone run", ()
     status: 0, stdout: "folder-inside-unrelated-checkout/\n" + revision + "\n",
   }));
   assert.deepEqual(nested, { revision: null, state: "unavailable" });
+});
+
+test("photo-barcode pilot is explicit, local for this launch, and keeps hosted feature flags off", () => {
+  const configured = {
+    PENCHANT_STAGING_PUBLIC_KEY: "sb_publishable_synthetic12345678900000",
+    EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE: "1",
+    EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1",
+    EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1",
+    EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1",
+    EXPO_PUBLIC_ENABLE_ACCOUNT_DELETION: "1",
+  };
+  assert.deepEqual(pilotLaunchOptions([]), { check: false, tryPhotoBarcode: false });
+  assert.equal(pilotEnvironment(configured).EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE, undefined);
+  const requested = pilotLaunchOptions(["--check", "--try-photo-barcode"]);
+  assert.deepEqual(requested, { check: true, tryPhotoBarcode: true });
+  const env = pilotEnvironment(configured, requested);
+  assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE, "1");
+  assert.equal(env.EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE, undefined);
+  assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+  assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT, undefined);
+  assert.equal(env.EXPO_PUBLIC_ENABLE_ACCOUNT_DELETION, undefined);
+  assert.throws(() => pilotLaunchOptions(["--try-photo-barcode", "--try-photo-barcode"]), /Usage/);
+  assert.throws(() => pilotLaunchOptions(["--production"]), /Usage/);
+  assert.throws(() => pilotEnvironment({ ...configured, EXPO_PUBLIC_SUPABASE_URL: "https://other.example.invalid" }, requested),
+    /non-staging/);
 });

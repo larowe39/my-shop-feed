@@ -25,7 +25,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starter = mode === "starter" || nestedStarter;
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
-  const barcodeLookup = mode === "barcode-lookup";
+  const photoBarcode = mode === "photo-barcode";
+  const barcodeLookup = mode === "barcode-lookup" || photoBarcode;
   const accentProduct = mode === "accented-product";
   const accentBrand = mode === "accented-brand" || accentProduct;
   const changeBrand = mode === "brand-change";
@@ -342,7 +343,38 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await brand.fill(audio.name);
     await button("Brand suggestion: " + audio.name).press("Enter");
     const filter = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
-    await filter.fill("0 12345-67890 5");
+    if (photoBarcode) {
+      const scan = button("Read product barcode from photo");
+      assert.equal(await scan.count(), 0, "selecting a brand without a photo does not offer a scan");
+      const [picked] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+      await picked.setFiles({ name: "fixture-no-code.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+      await page.getByText("Photo Ready", { exact: true }).waitFor();
+      await scan.waitFor();
+      await page.clock.install();
+      await filter.fill("Earlier manual model");
+      await scan.press("Enter");
+      await page.clock.runFor(800);
+      await page.getByText("No readable product barcode found. Type it in or leave the product blank.", { exact: true }).waitFor();
+      assert.equal(await filter.inputValue(), "Earlier manual model", "no result keeps existing search text");
+      assert.equal(await caption.inputValue(), postText);
+      assert.deepEqual(barcodeReads, []);
+      assert.equal(uploads, 0);
+      const [replacement] = await Promise.all([page.waitForEvent("filechooser"), button("Change photo").press("Enter")]);
+      await replacement.setFiles({ name: "fixture-picked.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+      await page.getByText("Photo Ready", { exact: true }).waitFor();
+      await scan.press("Enter");
+      await page.getByText("Checking barcode…", { exact: true }).waitFor();
+      await filter.fill("My manually entered model");
+      await page.clock.runFor(800);
+      assert.equal(await filter.inputValue(), "My manually entered model", "a late code must not overwrite what the creator typed");
+      assert.deepEqual(barcodeReads, []);
+      await scan.press("Enter");
+      await page.clock.runFor(800);
+      await page.getByText("Barcode found. Review the matching products before choosing one.", { exact: true }).waitFor();
+      assert.equal(await filter.inputValue(), "012345678905");
+      assert.equal(uploads, 0, "checking the selected photo must not upload it");
+      assert.deepEqual(postBodies, []);
+    } else await filter.fill("0 12345-67890 5");
     await button("Product suggestion: " + codeProduct.name).waitFor();
     const derivative = button("Product suggestion: " + variantCodeProduct.name);
     await derivative.waitFor();
@@ -404,9 +436,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
   }
   assert.equal(await caption.inputValue(), postText);
-  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
-  await chooser.setFiles({ name: "photo.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+  if (!photoBarcode) {
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+    await chooser.setFiles({ name: "photo.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+  }
   await page.getByText("Photo Ready", { exact: true }).waitFor();
+  if (!photoBarcode) assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
   await button("Publish to Feed").press("Enter");
   if (storageRejectsFirst) {
     await page.getByText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.", { exact: true }).waitFor();
