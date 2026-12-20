@@ -1,10 +1,12 @@
 export class PhotoUploadTransferError extends Error {
   readonly phase: "read" | "storage";
   readonly status?: number;
-  constructor(phase: "read" | "storage", status?: number) {
+  readonly preparedMime?: string;
+  constructor(phase: "read" | "storage", status?: number, preparedMime?: string) {
     super(phase === "read" ? "Could not read the selected photo" : "Storage did not accept the photo");
     this.phase = phase;
     this.status = status;
+    this.preparedMime = preparedMime;
   }
 }
 
@@ -42,12 +44,13 @@ export function photoUploadNextStep(
 ): string | null {
   if (!(error instanceof PhotoUploadTransferError) || error.phase !== "storage") return null;
   const status = error.status;
+  const sentJpeg = error.preparedMime ? error.preparedMime === "image/jpeg" : jpeg;
   if (status === 400 && staging) {
-    return jpeg ? "Keep this draft. Note the error number and approximate time so Staging can be checked."
+    return sentJpeg ? "Keep this draft. Note the error number and approximate time so Staging can be checked."
       : "Try a JPEG copy once. If it is rejected too, keep this draft and note the error number and time.";
   }
   if (status === 400 || status === 415) {
-    return jpeg ? "Keep this draft. Try a different photo or a smaller JPEG copy."
+    return sentJpeg ? "Keep this draft. Try a different photo or a smaller JPEG copy."
       : "Try a JPEG copy of the same photo. You don't need to retype your caption.";
   }
   if (status === 401) return "Check that you're signed in before trying again. Keep this draft open if you can.";

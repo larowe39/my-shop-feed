@@ -66,7 +66,7 @@ export async function storeListingPhoto(
     cacheControl,
     upsert: false,
   });
-  if (error) throw new PhotoUploadTransferError("storage", photoStorageStatus(error));
+  if (error) throw new PhotoUploadTransferError("storage", photoStorageStatus(error), format.contentType);
 
   const { data } = bucket.getPublicUrl(path);
   if (!data.publicUrl) throw new Error("Photo URL was not available");

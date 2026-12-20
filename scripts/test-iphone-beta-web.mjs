@@ -1273,11 +1273,13 @@ test(pendingAuthProbe
       assert.equal(await heicHint.count(), 0);
       await publish.click();
       await visibleText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.").waitFor();
+      await visibleText("Keep this draft. Note the error number and approximate time so Staging can be checked.").waitFor();
       assert.equal(await page.getByText("Private synthetic backend diagnostic").count(), 0);
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
       await publish.click();
       await visibleText("Photo storage rejected the upload (503). No post was saved. Your draft is still here.").waitFor();
+      await visibleText("Try again later with this same draft. You don't need to choose the photo again.").waitFor();
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 2, posts: 0, pending: 0, review: 0 });
       const [reviewResponse] = await Promise.all([

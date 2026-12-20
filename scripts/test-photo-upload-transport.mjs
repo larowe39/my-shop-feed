@@ -40,3 +40,13 @@ test("photo-only failure advice keeps the draft and does not guess at permission
   assert.equal(photoUploadNextStep(new PhotoUploadTransferError("read", 400), { staging: true, jpeg: false }), null);
   assert.equal(photoUploadNextStep({ status: 400, message: "a raw service path" }, { staging: true, jpeg: false }), null);
 });
+
+test("rejected JPEG guidance trusts the prepared bytes, not the iPhone's picked filename", async () => {
+  const { photoUploadNextStep, PhotoUploadTransferError } = await import("../lib/photoUploadTransport.ts");
+  const file = new PhotoUploadTransferError("storage", 400, "image/jpeg");
+  const guidance = photoUploadNextStep(file, { staging: true, jpeg: false });
+  assert.match(guidance, /note the error number and approximate time/i);
+  assert.doesNotMatch(guidance, /try a JPEG/i);
+  const alternate = new PhotoUploadTransferError("storage", 415, "image/png");
+  assert.match(photoUploadNextStep(alternate, { staging: true, jpeg: true }), /try a JPEG copy/i);
+});
