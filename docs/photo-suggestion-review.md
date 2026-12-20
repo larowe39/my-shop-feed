@@ -270,3 +270,23 @@ Run this group with revision-bound receipts. Only the mock replacement
 case uses the fixture preview; no hosted flag or public Ledger is enabled.
 The source gate does not change the pinned phone checkout or replace a
 real upload and rendering test on the iPhone.
+
+On the optional barcode pilot, select a post photo first. If the code is on
+the package instead of that picture, **Choose a separate barcode photo**
+lets you select an uncropped reference from the library. The reference is
+not uploaded or posted. Use the suggestion control to read it and check
+for an exact catalog match, then review the match before approving it.
+**Use post photo for barcode** clears the separate reference. This still
+reads printed product codes; it does not identify arbitrary objects, and
+catalog coverage may be missing.
+
+The isolated `pickedSeparateBarcodeLabel` case verifies that selecting and
+matching a separate synthetic JPEG never uploads it and that a deliberate
+publish instead sends the original PNG and caption.
+
+The joined `studioPhotoLabelRecoveryGate` covers the full journey: use a
+separate barcode label to choose a tag, get a simulated Storage 400 on the
+first post photo, select a replacement from the error, then deliberately
+publish the replacement. The label never becomes the post photo or
+uploads to Storage. The caption and explicitly chosen tag survive the
+retry. The fixture checks both written bytes and the single saved post.

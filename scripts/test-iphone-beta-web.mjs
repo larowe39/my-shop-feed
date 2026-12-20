@@ -339,7 +339,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(taggedComposer || taggedReplacement ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
-      ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-viewer", "photo-scan-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
+      ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-viewer", "photo-scan-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
       ...(taggedComposer === "caption-backup" ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),

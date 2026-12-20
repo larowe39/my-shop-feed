@@ -23,6 +23,7 @@ import {
   type GestureResponderEvent,
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
+import { canChooseBarcodeLabelPhoto, supportsPickedPhotoBarcode } from "../../lib/pickedPhotoBarcode";
 import { TaggedUploadFields } from "../../components/TaggedUploadFields";
 import { DeviceCaptionBackup } from "../../components/DeviceCaptionBackup";
 import { captionBackupFixture, nativeCaptionDraft } from "../../lib/nativeCaptionDraft";
@@ -105,6 +106,8 @@ function SignedInUpload() {
   const { refresh } = useProducts();
 
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
+  const [barcodeLabel, setBarcodeLabel] = useState<{ postPhoto: PickedPhoto; labelPhoto: PickedPhoto } | null>(null);
+  const currentBarcodeLabel = barcodeLabel?.postPhoto === photo ? barcodeLabel?.labelPhoto ?? null : null;
   const imageUri = photo?.uri ?? null;
   const selectedPhotoFormat = photo ? getListingPhotoFormat(photo)?.extension : undefined;
   const needsWebHeicHint = Platform.OS === "web" && isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL) &&
@@ -294,7 +297,11 @@ function SignedInUpload() {
     }
   };
 
-  const pickListingPhoto = async (source: "library" | "camera", recoveryFocusFrom?: HTMLElement) => {
+  const pickListingPhoto = async (source: "library" | "camera", {
+    mode = "post", recoveryFocusFrom,
+  }: { mode?: "post" | "barcode-label"; recoveryFocusFrom?: HTMLElement } = {}) => {
+    const labelOnly = mode === "barcode-label";
+    if (labelOnly && (!photo || source !== "library" || !canChooseBarcodeLabelPhoto())) return;
     if (!ownerId || !uploadFocused.current || submitLock.current || pendingPickerAttempt.current !== null || nativePickerOpen.current) return;
     const version = ++pickerAttempt.current;
     pendingPickerAttempt.current = version;
@@ -318,13 +325,26 @@ function SignedInUpload() {
       }
 
       const opts: ImagePicker.ImagePickerOptions = {
-        mediaTypes: ["images"], quality: 0.9, allowsEditing: true, aspect: [4, 5],
+        mediaTypes: ["images"], quality: 0.9, allowsEditing: !labelOnly,
+        ...(labelOnly ? {} : { aspect: [4, 5] as [number, number] }),
       };
       const result = await (fromCamera ? ImagePicker.launchCameraAsync(opts) : ImagePicker.launchImageLibraryAsync(opts));
       if (!stillCurrent()) return;
       const selection = result.assets?.[0];
       if (result.canceled || !selection?.uri) {
-        setPickerNotice({ text: photo ? "Kept your current photo." : "No photo selected. Your draft is still here." });
+        setPickerNotice({ text: labelOnly ? "No new barcode photo selected. Your post photo was kept."
+          : photo ? "Kept your current photo." : "No photo selected. Your draft is still here." });
+        return;
+      }
+      if (labelOnly && photo) {
+        if (!getListingPhotoFormat(selection) || !supportsPickedPhotoBarcode(selection)) {
+          setPickerNotice({ text: "Couldn’t use that barcode photo. Your post photo was kept.", error: true });
+        } else {
+          // Reference media is held only in this draft. It can never replace
+          // the selected post photo or become the Storage upload body.
+          setBarcodeLabel({ postPhoto: photo, labelPhoto: selection });
+          setPickerNotice({ text: "Barcode photo selected. Your post photo was kept." });
+        }
         return;
       }
       if (!getListingPhotoFormat(selection)) {
@@ -335,6 +355,7 @@ function SignedInUpload() {
         return;
       }
       uploadedPhoto.current = null;
+      setBarcodeLabel(null);
       setPhoto(selection);
       setSubmitSuccess(null);
       if (photoFailed) {
@@ -373,6 +394,7 @@ function SignedInUpload() {
     invalidatePicker();
     setPickerNotice(null);
     uploadedPhoto.current = null;
+    setBarcodeLabel(null);
     setPhoto(null);
   };
 
@@ -397,6 +419,7 @@ function SignedInUpload() {
     setPhotoFailed(false);
     setPhotoFailureHint(null);
     uploadedPhoto.current = null;
+    setBarcodeLabel(null);
     setPhoto(null);
     setTitle("");
     setCaption("");
@@ -989,8 +1012,29 @@ function SignedInUpload() {
             {TAGGED_PHOTO_COMPOSER && (
               <>
                 <Text style={styles.postDivider}>Your post is the photo and caption above.</Text>
+                {photo && canChooseBarcodeLabelPhoto() && !taggedProduct && !needsPublishReview && (
+                  <View>
+                    <TouchableOpacity style={styles.reviewButton} accessibilityRole="button"
+                      accessibilityHint="Uses a separate image only to read a barcode. It won’t be posted."
+                      disabled={submitting || pickerPending}
+                      onPress={() => void pickListingPhoto("library", { mode: "barcode-label" })}>
+                      <Text style={styles.reviewLink}>{currentBarcodeLabel ? "Change barcode photo" : "Choose a separate barcode photo"}</Text>
+                    </TouchableOpacity>
+                    {currentBarcodeLabel && (
+                      <>
+                        <Text accessibilityLiveRegion="polite" style={styles.captionHint}>
+                          Use the suggestion control below to check the separate photo. Only your original photo will be posted.
+                        </Text>
+                        <TouchableOpacity style={styles.reviewButton} accessibilityRole="button"
+                          disabled={submitting || pickerPending} onPress={() => setBarcodeLabel(null)}>
+                          <Text style={styles.reviewLink}>Use post photo for barcode</Text>
+                        </TouchableOpacity>
+                      </>
+                    )}
+                  </View>
+                )}
                 <TaggedUploadFields brand={brand} selectedBrand={taggedBrand} selectedProduct={taggedProduct}
-                  barcodePhoto={pickerPending ? null : photo} disabled={submitting}
+                  barcodePhoto={pickerPending ? null : currentBarcodeLabel ?? photo} disabled={submitting}
                   onBrandText={(value) => {
                     setBrand(value);
                     setTaggedBrand(null);
@@ -1319,7 +1363,7 @@ function SignedInUpload() {
                     const control: unknown = errorRepickButton.current;
                     const from = Platform.OS === "web" && control instanceof HTMLElement &&
                       document.activeElement === control ? control : undefined;
-                    void pickListingPhoto("library", from);
+                    void pickListingPhoto("library", { recoveryFocusFrom: from });
                   }}>
                   <Text style={styles.reviewLink}>Choose a different photo</Text>
                 </TouchableOpacity>

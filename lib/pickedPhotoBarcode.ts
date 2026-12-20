@@ -7,6 +7,10 @@ const browserFixture = Platform.OS === "web" && process.env.EXPO_PUBLIC_PENCHANT
   /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.EXPO_PUBLIC_SUPABASE_URL ?? "");
 const iphonePilot = Platform.OS === "ios" && process.env.EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE === "1";
 
+export function canChooseBarcodeLabelPhoto() {
+  return browserFixture || iphonePilot;
+}
+
 export function supportsPickedPhotoBarcode(photo?: PickedBarcodePhoto | null) {
   return !!photo && (browserFixture || (iphonePilot && photo.uri.startsWith("file:///") &&
     !!photo.width && !!photo.height));

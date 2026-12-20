@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
 import { commerceBuyerEmail, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
 
@@ -30,7 +31,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const photoBarcode = mode === "photo-barcode";
   const codeDiscovery = mode === "photo-barcode-viewer";
   const photoScanBoundary = mode === "photo-scan-boundary";
-  const photoBrand = mode === "photo-barcode-brand" || codeDiscovery || photoScanBoundary;
+  const labelRetry = mode === "photo-barcode-label-retry";
+  const photoLabel = mode === "photo-barcode-label" || labelRetry;
+  // A distinct valid JPEG for the replacement; its comment is synthetic.
+  const replacementHero = Buffer.concat([
+    replacementJpeg.subarray(0, 2), Buffer.from([0xff, 0xfe, 0, 4, 0x48, 0x49]), replacementJpeg.subarray(2),
+  ]);
+  const photoBrand = mode === "photo-barcode-brand" || photoLabel || codeDiscovery || photoScanBoundary;
   const barcodeLookup = mode === "barcode-lookup" || photoBarcode;
   const accentProduct = mode === "accented-product";
   const accentBrand = mode === "accented-brand" || accentProduct;
@@ -38,8 +45,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const slowCatalog = mode === "slow-catalog";
   const manualCategory = mode === "manual-category";
   const reportRejectedPhoto = mode === "discovery-retry-ledger";
-  const storageRejectsFirst = mode === "discovery-retry" || reportRejectedPhoto;
-  const discovery = mode === "discovery" || storageRejectsFirst || codeDiscovery;
+  const storageRejectsFirst = mode === "discovery-retry" || reportRejectedPhoto || labelRetry;
+  const discovery = mode === "discovery" || (storageRejectsFirst && !labelRetry) || codeDiscovery;
   const taggedPostId = discovery ? taggedPhotoDiscoveryFixtureId : productId;
   const approvedPhoto = origin + "/fixture-tagged-catalog-photo.png";
   const fallback = mode === "fallback" || starter;
@@ -59,7 +66,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const postBodies = [];
   const barcodeReads = [];
   const unscopedReads = [];
-  let photoCatalogPhase = photoScanBoundary ? "matches" : "partial", releaseIndex, indexEntered;
+  let photoCatalogPhase = photoScanBoundary || photoLabel ? "matches" : "partial", releaseIndex, indexEntered;
   const indexHeld = new Promise((resolve) => { releaseIndex = resolve; });
   const indexStarted = new Promise((resolve) => { indexEntered = resolve; });
   let barcodeCatalog = "matches";
@@ -218,9 +225,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await page.route((url) => url.origin === origin && url.pathname.startsWith("/storage/v1/object/product-images/"), (route) => {
     uploads++;
     assert.equal(route.request().method(), "POST");
+    if (photoLabel || storageRejectsFirst) {
+      const replaced = labelRetry && uploads === 2;
+      assert.equal(route.request().headers()["content-type"], replaced ? "image/jpeg" : "image/png");
+      assert.deepEqual(route.request().postDataBuffer(), replaced ? replacementHero : fixtureAvatarPng,
+        "upload bytes are from the selected post photo, never the barcode reference");
+    }
     if (storageRejectsFirst) {
-      assert.equal(route.request().headers()["content-type"], "image/png");
-      assert.deepEqual(route.request().postDataBuffer(), fixtureAvatarPng);
       photoPaths.push(new URL(route.request().url()).pathname);
       if (uploads === 1) return route.fulfill({ status: 400, json: { error: "FixtureBadRequest", message: "Synthetic unavailable upload" } });
     }
@@ -389,6 +400,29 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       releaseAlias();
       releaseNike();
     }
+  } else if (photoLabel) {
+    const scan = button("Suggest brand and product from photo");
+    const reference = button("Choose a separate barcode photo");
+    await caption.fill(postText);
+    assert.equal(await reference.count(), 0, "a label photo is optional and belongs to a selected post photo");
+    const [hero] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+    await hero.setFiles({ name: "fixture-no-code.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+    await page.getByText("Photo Ready", { exact: true }).waitFor();
+    const [label] = await Promise.all([page.waitForEvent("filechooser"), reference.press("Enter")]);
+    await label.setFiles({ name: "package-label.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
+    await button("Use post photo for barcode").waitFor();
+    assert.equal(await caption.inputValue(), postText);
+    assert.deepEqual([uploads, postBodies.length, unscopedReads.length], [0, 0, 0],
+      "choosing a reference photo never uploads, publishes or looks up a code");
+    await scan.press("Enter");
+    const use = button("Use suggested product: Fixture Audio, Fixture Barcode Speakers");
+    await use.waitFor();
+    assert.equal(await brand.inputValue(), "", "matching is advisory until the creator chooses");
+    await use.press("Enter");
+    await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+    assert.equal(await brand.inputValue(), audio.name);
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(uploads, 0);
   } else if (photoBrand) {
     const scan = button("Suggest brand and product from photo");
     const use = button(`Use suggested product: ${audio.name}, ${codeProduct.name}`);
@@ -756,6 +790,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await page.getByText("Photo Ready", { exact: true }).waitFor();
     } else {
       assert.equal(await button("Report upload problem privately").count(), 0, "the shortcut stays off without Ledger");
+    }
+    if (labelRetry) {
+      const choose = button("Choose a different photo");
+      const [retryFile] = await Promise.all([page.waitForEvent("filechooser"), choose.press("Enter")]);
+      await retryFile.setFiles({ name: "replacement-post.jpg", mimeType: "image/jpeg", buffer: replacementHero });
+      await choose.waitFor({ state: "hidden" });
+      await button("Change photo").and(page.locator(":focus")).waitFor();
+      assert.equal(await caption.inputValue(), postText);
+      assert.equal(await brand.inputValue(), expectedBrand);
+      await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+      assert.deepEqual([uploads, postBodies.length], [1, 0], "picking another file does not retry the write");
     }
     await button("Publish to Feed").press("Enter");
   }
