@@ -346,7 +346,7 @@ test(discoveryRankingSmoke
   : emptyFeedSmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
   : followingDiscoverySmoke
-  ? "empty Following points to seller discovery without making a follow request"
+  ? "empty Following points to creator discovery without making a follow request"
   : profileControlsSmoke
   ? "Profile actions fit a narrow viewport and support keyboard navigation"
   : profileRetrySmoke
@@ -620,7 +620,7 @@ test(discoveryRankingSmoke
       await openSearch();
       await expectFirst(fixtureTitle);
       await page.getByRole("heading", { name: "SEARCH & DISCOVER", exact: true, level: 1 }).waitFor();
-      for (const label of ["EXPLORE", "BRANDS TO KNOW", "SELLERS TO FOLLOW", "CATEGORIES"]) {
+      for (const label of ["EXPLORE", "BRANDS TO KNOW", "CREATORS TO FOLLOW", "CATEGORIES"]) {
         await page.getByRole("heading", { name: label, exact: true, level: 2 }).waitFor();
       }
 
@@ -1090,7 +1090,7 @@ test(discoveryRankingSmoke
             const reads = state.blockReads;
             await page.goto(origin);
             await loadFollowing.press("Enter");
-            await visibleText("No posts from followed sellers").waitFor();
+            await visibleText("No posts from the creators you follow").waitFor();
             assert.equal(await photo.count(), 0);
             assert.ok(state.blockReads > reads, "block must load again after navigating fresh");
             await page.goto(listingUrl);
@@ -2012,7 +2012,7 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: `Unfollow ${sellerName}`, exact: true }).click();
       await follow.waitFor();
       await page.getByRole("button", { name: "Clear search", exact: true }).click();
-      await visibleText("SELLERS TO FOLLOW").waitFor();
+      await visibleText("CREATORS TO FOLLOW").waitFor();
       await follow.waitFor();
       const followUrl = origin + "/rest/v1/user_follows";
       let releaseFollow;
@@ -2044,7 +2044,7 @@ test(discoveryRankingSmoke
       assert.equal(unfollow.status(), 204);
       await follow.waitFor();
       await page.getByRole("button", { name: "Clear search", exact: true }).click();
-      await visibleText("SELLERS TO FOLLOW").waitFor();
+      await visibleText("CREATORS TO FOLLOW").waitFor();
       assert.equal(await page.getByRole("status").filter({ hasText: `Now following ${sellerName}.` }).count(), 0);
       assert.equal(state.unfollowWrites, 2);
       assert.deepEqual(failures, []);
@@ -4341,7 +4341,7 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
       const following = page.getByRole("tab", { name: "Following feed", exact: true });
-      const failed = page.getByRole("alert").filter({ hasText: "Couldn’t load followed sellers" });
+      const failed = page.getByRole("alert").filter({ hasText: "Couldn’t load Following" });
       const card = page.getByTestId(`feed-listing-${productId}`);
       const other = page.getByTestId(`feed-listing-${otherProductId}`);
       await card.waitFor();
@@ -4369,7 +4369,7 @@ test(discoveryRankingSmoke
       try {
         await retry.focus();
         await retry.evaluate((button) => { button.click(); button.click(); });
-        await visibleText("Checking followed sellers…").waitFor();
+        await visibleText("Checking Following…").waitFor();
         assert.equal(await retry.getAttribute("aria-busy"), "true");
         assert.equal(await retry.evaluate((button) => button === document.activeElement), true);
       } finally {
@@ -4404,7 +4404,7 @@ test(discoveryRankingSmoke
       const tabs = page.getByRole("tablist", { name: "Feed views", exact: true });
       const forYou = tabs.getByRole("tab", { name: "For You feed", exact: true });
       const following = tabs.getByRole("tab", { name: "Following feed", exact: true });
-      const findSellers = page.getByRole("button", { name: "Find sellers", exact: true });
+      const findSellers = page.getByRole("button", { name: "Find creators", exact: true });
       for (const control of [forYou, following, page.getByRole("button", { name: "Explore categories", exact: true })]) {
         await control.waitFor();
         const box = await control.boundingBox();
@@ -4430,7 +4430,7 @@ test(discoveryRankingSmoke
       await forYou.press("ArrowRight");
       await visibleText("Sign in to see Following").waitFor();
       assert.equal(await findSellers.count(), 0);
-      const browseCatalog = page.getByRole("button", { name: "Browse all products from Following", exact: true });
+      const browseCatalog = page.getByRole("button", { name: "Browse all posts from Following", exact: true });
       await browseCatalog.scrollIntoViewIfNeeded();
       const browseCatalogBox = await browseCatalog.boundingBox();
       const browseCatalogId = await browseCatalog.getAttribute("id");
@@ -4495,7 +4495,7 @@ test(discoveryRankingSmoke
       }
       await findSellers.press("Enter");
       await page.waitForURL(origin + "/search");
-      await visibleText("SELLERS TO FOLLOW").waitFor();
+      await visibleText("CREATORS TO FOLLOW").waitFor();
       await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).click();
       await page.waitForURL(origin + "/seller/" + sellerId);
       await page.getByRole("button", { name: "Follow seller", exact: true }).waitFor();
@@ -6224,13 +6224,13 @@ test(discoveryRankingSmoke
     state.failFollowReads = true;
     await page.reload();
     await followingFeed.click();
-    await visibleText("Couldn’t load followed sellers").waitFor();
+    await visibleText("Couldn’t load Following").waitFor();
     await emptyFollowing.waitFor({ state: "hidden" });
     await visibleText(fixtureTitle).waitFor({ state: "hidden" });
     await page.getByLabel("For You feed", { exact: true }).click();
     await visibleText(fixtureTitle).waitFor();
     await followingFeed.click();
-    await visibleText("Couldn’t load followed sellers").waitFor();
+    await visibleText("Couldn’t load Following").waitFor();
 
     state.failFollowReads = false;
     const catalogReadsBeforeFollowRetry = state.catalogReads;

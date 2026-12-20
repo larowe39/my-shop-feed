@@ -532,7 +532,7 @@ function SearchContent() {
               </View>}
             {!catalogPending && (suggestedSellers.length > 0 || (sellerSuggestionsPending && products.some((product) => product.user_id))) &&
               <View style={styles.section}>
-                <Text {...searchHeading(2)} style={styles.sectionLabel}>SELLERS TO FOLLOW</Text>
+                <Text {...searchHeading(2)} style={styles.sectionLabel}>CREATORS TO FOLLOW</Text>
                 <FollowStatusNotice />
                 {suggestedSellers.map((seller) => renderSeller(seller, true))}
               </View>}

@@ -269,13 +269,13 @@ export default function FeedScreen() {
       nativeID={followingBrowseId}
       style={styles.emptySecondaryAction}
       accessibilityRole="button"
-      accessibilityLabel="Browse all products from Following"
+      accessibilityLabel="Browse all posts from Following"
       onPress={(event) => {
         rememberListingFocus(event.target, followingBrowseId);
         router.push("/category/all");
       }}
     >
-      <Text style={styles.emptySecondaryText}>Browse all products</Text>
+      <Text style={styles.emptySecondaryText}>Browse all posts</Text>
     </Pressable>
   );
 
@@ -287,7 +287,7 @@ export default function FeedScreen() {
         rememberListingFocus(event.target, followingSellersId);
         router.push("/search");
       }} accessibilityRole="button">
-        <Text style={styles.emptyActionText}>Find sellers</Text>
+        <Text style={styles.emptyActionText}>Find creators</Text>
       </Pressable>
       <Pressable style={styles.emptySecondaryAction} nativeID={followingCategoriesId} onPress={(event) => {
         rememberListingFocus(event.target, followingCategoriesId);
@@ -309,7 +309,7 @@ export default function FeedScreen() {
             </View>
             <Text accessibilityRole="header" style={styles.emptyTitle}>Sign in to see Following</Text>
             <Text style={styles.emptyDescription}>
-              Sign in to follow sellers and see their latest listings, or keep browsing without an account.
+              Sign in to follow creators and see their latest posts, or keep browsing without an account.
             </Text>
             <Pressable
               style={styles.emptyActionButton}
@@ -329,7 +329,7 @@ export default function FeedScreen() {
         return (
           <View style={styles.emptyContainer}>
             <ActivityIndicator size="small" color="#18181b" />
-            <Text accessibilityLiveRegion="polite" style={styles.loadingText}>Loading followed sellers…</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.loadingText}>Loading Following…</Text>
           </View>
         );
       }
@@ -338,9 +338,9 @@ export default function FeedScreen() {
         return (
           <View style={styles.emptyContainer}>
             {followingRetry.retrying
-              ? <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptyTitle}>Checking followed sellers…</Text>
-              : <Text accessibilityRole="alert" style={styles.emptyTitle}>Couldn’t load followed sellers</Text>}
-            <Text style={styles.emptyDescription}>Try again to see posts from the sellers you follow.</Text>
+              ? <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptyTitle}>Checking Following…</Text>
+              : <Text accessibilityRole="alert" style={styles.emptyTitle}>Couldn’t load Following</Text>}
+            <Text style={styles.emptyDescription}>Try again to see posts from the creators you follow.</Text>
             <Pressable
               style={styles.emptyActionButton}
               accessibilityRole="button"
@@ -365,7 +365,7 @@ export default function FeedScreen() {
             </View>
             <Text style={styles.emptyTitle}>{"You're not following anyone yet"}</Text>
             <Text style={styles.emptyDescription}>
-              Follow creators and curators to build your personalized feed of their latest pieces.
+              Follow creators to see new photos of the things they share.
             </Text>
             {renderFollowingDiscovery()}
           </View>
@@ -377,9 +377,9 @@ export default function FeedScreen() {
           <View style={styles.emptyIconContainer}>
             <Ionicons name="sparkles-outline" size={34} color="#71717a" />
           </View>
-          <Text style={styles.emptyTitle}>No posts from followed sellers</Text>
+          <Text style={styles.emptyTitle}>No posts from the creators you follow</Text>
           <Text style={styles.emptyDescription}>
-            {"The sellers you follow haven't posted any products yet. Discover more curators or check back soon."}
+            Discover more creators or check back soon for new photos.
           </Text>
           {renderFollowingDiscovery()}
         </View>
