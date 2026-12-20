@@ -789,3 +789,11 @@ snapshot. Profile searches only already-saved missing IDs, applies the
 same public photo checks and signed-in creator blocks, and preserves
 bookmark order. A temporary public read outage in Saved is retryable
 without writing another bookmark. The discovery feed is unchanged.
+
+The combined candidate checks the whole invite → sign-in → explicit
+bookmark → restart → Saved → photo journey. Its synthetic bookmark is
+past the first Saved page and its approved public photo is absent from
+the discovery snapshot. The viewer's Saved read and bounded anonymous
+photo read are separate. A late summary after sign-out cannot populate
+the next session's collection. None of these checks distributes the app
+or makes a production or hosted Staging change.

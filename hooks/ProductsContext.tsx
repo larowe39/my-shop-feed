@@ -316,13 +316,44 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         // lookup. It must not leak a count or make the opposite action stale.
         const targets = reaction === "save" ? [...unconfirmedSavedIdsRef.current] : [];
         const ids = await catalogReadWithDeadline(async (signal) => {
-          const query = supabase.from(reaction === "like" ? "product_likes" : "product_saves")
-            .select("product_id").eq("user_id", userId).abortSignal(signal);
-          const { data, error: readError } = await (reaction === "save"
-            ? query.order("created_at", { ascending: false }).order("product_id", { ascending: true })
-            : query);
-          if (readError || !Array.isArray(data)) throw readError ?? new Error("No reaction rows");
-          const result = new Set((data as ProductReactionRow[]).map((row) => row.product_id));
+          const result = new Set<string>();
+          if (reaction === "like") {
+            const { data, error } = await supabase.from("product_likes").select("product_id")
+              .eq("user_id", userId).abortSignal(signal);
+            if (error || !Array.isArray(data)) throw error ?? new Error("No liked rows");
+            for (const row of data as ProductReactionRow[]) result.add(row.product_id);
+          } else {
+            // Return all known membership or leave the previous collection
+            // intact. An incomplete load is not an empty or complete list.
+            const size = 128;
+            const maxPages = 32;
+            let offset = 0;
+            let expectedCount: number | null = null;
+            let finished = false;
+            for (let page = 0; page < maxPages && isCurrent() && !signal.aborted; page++) {
+              const { data, error, count } = await supabase.from("product_saves")
+                .select("product_id", page === 0 ? { count: "exact" } : undefined)
+                .eq("user_id", userId)
+                .order("created_at", { ascending: false }).order("product_id", { ascending: true })
+                .range(offset, offset + size - 1).abortSignal(signal);
+              if (error || !Array.isArray(data) || data.length > size) throw error ?? new Error("No usable Saved page");
+              if (!isCurrent() || signal.aborted) break;
+              if (page === 0 && typeof count === "number" && count >= 0) expectedCount = count;
+              for (const row of data as ProductReactionRow[]) {
+                if (result.has(row.product_id)) throw new Error("Saved pages changed during the read");
+                result.add(row.product_id);
+              }
+              offset += data.length;
+              if (expectedCount === null ? data.length < size : offset === expectedCount) {
+                finished = true;
+                break;
+              }
+              if (data.length === 0 || (expectedCount !== null && offset > expectedCount)) {
+                throw new Error("Saved page count changed during the read");
+              }
+            }
+            if (!finished) throw new Error("Saved read exceeded its page budget");
+          }
           const unresolved = targets.filter((id) => !result.has(id));
           if (unresolved.length && isCurrent()) {
             // A list page can omit an existing row. Confirm only the

@@ -14,6 +14,8 @@ const suites = Object.freeze({
   olderDirectPhotoSavedHistory: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "saved-history", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoSavedRetry: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "saved-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoSavedBlocked: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "saved-blocked", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  olderDirectPhotoSavedSignOut: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "saved-signout", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  olderDirectPhotoSavedMultipage: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "saved-multipage", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   viewerSourceRecheck: { PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS: "1", PENCHANT_SMOKE_SOURCE_RECHECK: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   clearOptionalPhotoDetails: { PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   workshopCategoryHandoff: { PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

@@ -2292,6 +2292,35 @@ test(pendingAuthProbe
       let exactReads = 0;
       let imageReads = 0;
       let failExactRead = olderDirectPhoto === "retry";
+      let holdProfileRead = false;
+      let markHeld;
+      let releaseHeld;
+      let markFinished;
+      const entered = new Promise((resolve) => { markHeld = resolve; });
+      const release = new Promise((resolve) => { releaseHeld = resolve; });
+      const finished = new Promise((resolve) => { markFinished = resolve; });
+      const many = olderDirectPhoto === "saved-multipage";
+      const firstPage = Array.from({ length: 128 }, (_, idx) =>
+        `19000000-0000-4000-8000-${String(idx).padStart(12, "0")}`);
+      const savedPageOffsets = [];
+      const publicBatchSizes = [];
+      if (many) {
+        await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/product_saves", async (route) => {
+          const request = route.request();
+          if (request.method() !== "GET") return route.fallback();
+          const { searchParams } = new URL(request.url());
+          assert.equal(searchParams.get("user_id"), "eq." + commerceCreatorId);
+          assert.equal(searchParams.get("limit"), "128");
+          const offset = Number(searchParams.get("offset") ?? "0");
+          assert.ok(offset === 0 || offset === 128);
+          savedPageOffsets.push(offset);
+          const savedIds = state.saved ? [...firstPage, productId] : firstPage;
+          const rows = savedIds.slice(offset, offset + 128).map((product_id) => ({ product_id }));
+          return route.fulfill({ status: 200, json: rows, headers: {
+            "Content-Range": `${offset}-${offset + rows.length - 1}/${savedIds.length}`,
+          } });
+        });
+      }
       await page.route(publicImage, (route) => {
         imageReads++;
         return route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng });
@@ -2303,16 +2332,40 @@ test(pendingAuthProbe
         if (!url.searchParams.has("id")) {
           return route.fulfill({ response: original, json: catalog.filter((row) => row.id !== productId) });
         }
-        assert.equal(url.searchParams.get("id"), "eq." + productId);
-        assert.equal(url.searchParams.get("limit"), "1");
+        assert.equal(route.request().method(), "GET");
+        assert.equal(route.request().headers().authorization, "Bearer offline-test-only");
+        const idFilter = url.searchParams.get("id");
+        if (many && idFilter.startsWith("in.(")) {
+          const ids = idFilter.slice(4, -1).split(",");
+          assert.ok(ids.length <= 24);
+          assert.equal(Number(url.searchParams.get("limit")), ids.length);
+          assert.ok(ids.every((id) => firstPage.includes(id) || state.saved && id === productId));
+          publicBatchSizes.push(ids.length);
+          if (!ids.includes(productId)) return route.fulfill({ status: 200, json: [] });
+        } else if (many && idFilter !== "eq." + productId) {
+          assert.ok(firstPage.includes(idFilter.slice(3)));
+          return route.fulfill({ status: 200, json: [] });
+        } else {
+          assert.equal(idFilter, "eq." + productId);
+          assert.equal(url.searchParams.get("limit"), "1");
+        }
         assert.equal(route.request().method(), "GET");
         assert.equal(route.request().headers().authorization, "Bearer offline-test-only");
         exactReads++;
         if (failExactRead) return route.fulfill({ status: 503, json: { message: "Synthetic exact photo read outage" } });
         const row = catalog.find((product) => product.id === productId);
         const allowed = olderDirectPhoto !== "hidden";
-        return route.fulfill({ response: original, json: [{ ...row, title, image_url: publicImage,
+        const reply = () => route.fulfill({ response: original, json: [{ ...row, title, image_url: publicImage,
           product_moderation: [{ status: allowed ? "approved" : "hidden", is_hidden: !allowed, is_blurred: false }] }] });
+        if (!holdProfileRead) return reply();
+        holdProfileRead = false;
+        markHeld();
+        try {
+          await release;
+          await reply().catch(() => {}); // The former viewer's request may have been aborted.
+        } finally {
+          markFinished();
+        }
       });
       if (olderDirectPhoto === "blocked") {
         state.blocked = true;
@@ -2337,10 +2390,28 @@ test(pendingAuthProbe
         await page.reload();
         await button("Remove saved product").waitFor();
         failExactRead = olderDirectPhoto === "saved-retry";
+        holdProfileRead = olderDirectPhoto === "saved-signout";
         if (olderDirectPhoto === "saved-blocked") state.blocked = true;
         const beforeProfileImages = imageReads;
         await page.goto(origin + "/profile");
-        if (olderDirectPhoto === "saved-blocked") {
+        if (olderDirectPhoto === "saved-signout") {
+          try {
+            await entered;
+            await button("Sign Out").press("Enter");
+            await button("Sign In").waitFor();
+          } finally {
+            releaseHeld();
+          }
+          await finished;
+          assert.equal(await button("Open " + title).count(), 0);
+          assert.equal(imageReads, beforeProfileImages);
+          state.saved = false;
+          const readsBeforeNextLogin = exactReads;
+          await signInFromProfile();
+          await page.getByText("No saved photos yet", { exact: true }).waitFor();
+          assert.equal(await button("Open " + title).count(), 0);
+          assert.equal(exactReads, readsBeforeNextLogin);
+        } else if (olderDirectPhoto === "saved-blocked") {
           await page.getByText("Your saved photos aren’t available", { exact: true }).waitFor();
           assert.equal(await button("Open " + title).count(), 0);
           assert.equal(imageReads, beforeProfileImages, "do not fetch a blocked creator's image in Saved");
@@ -2356,6 +2427,10 @@ test(pendingAuthProbe
           await button("Remove saved product").waitFor();
         }
         assert.equal(state.saveWrites, 1, "opening or retrying Saved does not resend the bookmark");
+        if (many) {
+          assert.ok(savedPageOffsets.includes(128), "membership reaches the second Saved page");
+          assert.ok(publicBatchSizes.length >= 5, "older post details were recovered in bounded public reads");
+        }
         assert.equal(state.shopClicks + state.likeWrites, 0);
         assert.deepEqual(failures, []);
         return;
