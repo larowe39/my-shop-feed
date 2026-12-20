@@ -70,6 +70,7 @@ hours or in the future do not qualify as current evidence. Read
     "ledgerAuthRolesVerified": null,
     "tasteSkipAuthRolesVerified": null,
     "captionPermissionsVerified": null,
+    "captionReadBoundaryVerified": null,
     "approvedGuestShareHostVerified": null
   }
 }
@@ -98,3 +99,16 @@ A successful report describes the observed session, not launch approval.
 Do not add credentials, domains, retailer URLs, visitor IDs or raw feedback to
 the worksheet. Keep files private. An off-site opening is not proof of retailer
 traffic, a sale, or billable activity.
+
+## Caption privacy evidence
+
+The SQL worksheet reads only whether the caption column exists and whether
+the two browsing roles have effective direct read grants on it. That tells
+you nothing about which rows those roles can see. A successful screen check
+or a creator editing their own caption is not evidence of the read boundary.
+Keep captions off until an authorized staging operator verifies, with
+disposable accounts and synthetic photos, that guest and other-account
+responses do not contain withheld captions and that the author path still
+works. Record that separately as `captionReadBoundaryVerified`; leave it
+`null` without that observation. Older worksheets remain readable but do not
+satisfy the new gate. No worksheet result approves rollout or changes grants.
