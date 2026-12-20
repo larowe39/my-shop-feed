@@ -59,7 +59,7 @@ Per candidate product:
 
 ```
 score = 1.0                                  base
-      + quality  (≤ 0.20, V1 unchanged: image .10 / brand .04 / price .03 / url .03)
+      + quality  (≤ 0.10, shared with V1: photo presence only)
       + recency  (≤ 0.25, 14-day linear decay vs INJECTED nowMs; invalid date → 0.05)
       + taste    (bounded, see below)
       + 0.30 if product.user_id ∈ followingIds
@@ -67,6 +67,12 @@ score = 1.0                                  base
       − 0.15 if product.user_id === currentUserId
       + hash("product.id") × 0.08            deterministic tie jitter
 ```
+
+Optional brand, price, and destination URL do not add a base quality boost.
+Brand can still be a genuine taste and diversity signal. This does not change
+photo moderation or event weights, including how existing outbound attempts are
+handled in the Taste Graph. The policy requires no database migration.
+
 
 Exploration is NOT an additive bonus in the score; it is a structural
 interleaving pass (see "Diversity + exploration").

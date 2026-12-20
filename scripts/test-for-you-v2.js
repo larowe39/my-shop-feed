@@ -94,6 +94,32 @@ async function main() {
   const aff = await import("../lib/tasteAffinities.ts");
   const v1 = await import("../lib/feedRanking.ts");
 
+  // Photo-led community: optional commerce fields do not buy a ranking lift.
+  {
+    const post = makeProduct({ id: uuid(991), brand: null, price: null, url: null });
+    const withMetadata = { ...post, brand: "Example Studio", price: "29", url: "https://example.invalid/object" };
+    assert.strictEqual(v1.computeQualityScore(post), 0.1, "a photo supplies the full basic quality bonus");
+    assert.strictEqual(v1.computeQualityScore(withMetadata), v1.computeQualityScore(post),
+      "brand, price and external URL are context, not a photo quality boost");
+    assert.strictEqual(v1.computeQualityScore({ ...withMetadata, image_url: " " }), 0,
+      "commerce fields do not substitute for a photograph");
+
+    const candidates = [post, { ...post, id: uuid(992) }];
+    const lookup = aff.buildTasteAffinityLookup([], []);
+    for (const sort of [
+      (posts) => v1.rankForYouFeed(posts, { nowMs: NOW_MS }),
+      (posts) => rank(v2, posts, lookup),
+    ]) {
+      const order = sort(candidates).map(({ id }) => id);
+      const metadataChanged = candidates.map((item) => item.id === order[1]
+        ? { ...item, price: "29", url: "https://example.invalid/object" }
+        : item);
+      assert.deepStrictEqual(sort(metadataChanged).map(({ id }) => id), order,
+        "changing only price and an optional link must not reorder otherwise unchanged posts");
+    }
+  }
+
+
   const sat = v2.saturateAffinity;
   const blend = v2.blendAffinityScores;
 
