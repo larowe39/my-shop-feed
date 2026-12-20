@@ -35,8 +35,11 @@ change production settings as part of this test.
    After saving the link on the same item, the reminder clears; verify
    the expected destination without making a purchase.
 4. Go back, open My Listings, and confirm the same listing appears once.
-   Edit the title and price only. Reopen after a fresh launch and confirm
-   the edit persisted without replacing the original photo.
+   In a candidate with the price-formatting fix, first try formatting an
+   existing amount differently without changing the price; it should not
+   prompt to discard or send an update. Then edit the title and actual
+   price. Reopen after a fresh launch and confirm the edit persisted
+   without replacing the original photo.
 5. If remote private photo preview is disabled or unavailable, a missing
    image on the listing is not evidence that publish failed. Record that
    display check as not run. Keep HEIC and private replacement checks

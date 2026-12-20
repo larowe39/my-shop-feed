@@ -1,4 +1,5 @@
 import { resolveStoreLink } from "./storeLink.ts";
+import { displayListingPrice } from "./listingPrice.ts";
 
 type Draft = {
   hasPhoto: boolean;
@@ -59,8 +60,14 @@ export function prepareListingEdit(original: Fields, edited: Fields) {
     after.errors[field] ? [[field, after.errors[field]]] : []));
   if (Object.keys(errors).length) return { errors, patch: null };
 
+  const sameValue = (field: typeof fields[number]) => {
+    if (field !== "price") return before.listing[field] === after.listing[field];
+    // The rendered dollar amounts compare digits exactly. Never use a
+    // floating point conversion that could erase a real change in price.
+    return displayListingPrice(before.listing.price) === displayListingPrice(after.listing.price);
+  };
   const patch = Object.fromEntries(changed
-    .filter((field) => before.errors[field] || before.listing[field] !== after.listing[field])
+    .filter((field) => before.errors[field] || !sameValue(field))
     .map((field) => [field, after.listing[field]])) as Partial<typeof after.listing>;
   return { errors, patch };
 }

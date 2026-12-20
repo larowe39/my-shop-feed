@@ -110,3 +110,15 @@ test("photo permission recovery offers Settings only when the device cannot prom
   assert.match(replacement.text, /current photo was kept/);
   assert.doesNotMatch(replacement.text, /use the camera/);
 });
+
+test("equivalent dollar amounts are formatting-only, without losing precise changes", () => {
+  const existing = { title: "Fixture desk lamp", brand: "Fixture", category: "home", url: "", price: "39.90" };
+  const equivalent = { ...existing, price: " $00039.9 " };
+  assert.deepEqual(prepareListingEdit(existing, equivalent), { errors: {}, patch: {} });
+  assert.deepEqual(prepareListingEdit(existing, { ...equivalent, title: "Fixture floor lamp" }).patch,
+    { title: "Fixture floor lamp" });
+  assert.deepEqual(prepareListingEdit(existing, { ...existing, price: "39.91" }).patch, { price: "39.91" });
+  assert.deepEqual(prepareListingEdit({ ...existing, price: "0.00" }, { ...existing, price: "00" }).patch, {});
+  assert.deepEqual(prepareListingEdit({ ...existing, price: "9007199254740992.00" },
+    { ...existing, price: "9007199254740993.00" }).patch, { price: "9007199254740993.00" });
+});

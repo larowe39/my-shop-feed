@@ -7,7 +7,7 @@ const userId = "00000000-0000-4000-8000-000000000001";
 export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
   const original = {
     id: ownedEditListingId, user_id: userId, title: "Existing Seller Fixture",
-    brand: "Original Studio", price: "39.95", category: "fashion",
+    brand: "Original Studio", price: "39.90", category: "fashion",
     url: "https://fixture-store.example.invalid/original", image_url: null,
     created_at: "2026-01-01T00:00:00.000Z", catalog_product_id: null,
     catalog_variant_id: null, product_moderation: null,
@@ -145,7 +145,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     });
     assert.equal(await refreshWouldWarn(), false, "clean editors leave without a browser warning");
     await fields.title.fill("  " + original.title + " ");
-    await fields.price.fill("$" + original.price);
+    await fields.price.fill("$00039.9");
     await fields.category.fill(original.category.toUpperCase());
     await fields.url.fill(original.url.replace(/^https:\/\//, ""));
     assert.equal(await refreshWouldWarn(), false, "equivalent listing values need no discard warning");
