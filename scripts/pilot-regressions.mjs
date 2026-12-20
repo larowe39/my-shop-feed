@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
 
 const suites = Object.freeze({
   core: {},
@@ -184,9 +185,7 @@ export function selectChecks(args) {
 
 export function environmentForCheck(base, name) {
   if (!isOwn(suites, name)) throw new Error(`Unknown suite: ${name}`);
-  const env = Object.fromEntries(Object.entries(base).filter(([key]) =>
-    !/^(?:PENCHANT_SMOKE_|EXPO_PUBLIC_|SUPABASE_)/.test(key)
-  ));
+  const env = offlineFixtureParentEnvironment(base);
   return {
     ...env,
     CI: "1",

@@ -4,14 +4,13 @@ import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
 import { verifyNativeExportSources } from "./verify-native-export-sources.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 
 export function offlineNativeEnvironment(base, temp) {
-  const filtered = Object.fromEntries(Object.entries(base).filter(([key]) =>
-    !/^(?:EXPO_PUBLIC_|SUPABASE_|PENCHANT_SMOKE_|TMPDIR$|TMP$|TEMP$)/i.test(key)
-  ));
+  const filtered = offlineFixtureParentEnvironment(base, { isolateTemp: true });
   return {
     ...filtered,
     TMPDIR: temp, TMP: temp, TEMP: temp,

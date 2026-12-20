@@ -102,3 +102,11 @@ The operator report counts creator and photo feedback separately without
 including the creator link, raw route, search terms or comment text. Only the
 synthetic test activates feedback; this does not enable it on hosted Staging
 or change the morning preview.
+
+### Isolation on machines already signed into Expo or Staging
+
+Offline browser and native exports drop inherited Expo public configuration,
+Supabase and PENCHANT Staging variables, Expo/EAS tokens, and inherited
+fixture flags before selecting the exact loopback fixture. Variable name
+matching is case-insensitive so this also holds on Windows. Continue to keep
+phone/Staging sessions separate; an offline success is not a device result.

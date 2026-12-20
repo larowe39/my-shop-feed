@@ -9,6 +9,7 @@ import { extname, join, resolve, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
 import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
@@ -183,8 +184,7 @@ function exportWeb(dir, origin, tempRoot) {
   ], {
     cwd: repo,
     env: {
-      ...Object.fromEntries(Object.entries(process.env).filter(([name]) =>
-        !name.startsWith("EXPO_PUBLIC_") && !name.startsWith("SUPABASE_"))),
+      ...offlineFixtureParentEnvironment(process.env, { isolateTemp: true }),
       TMPDIR: tempRoot,
       TEMP: tempRoot,
       TMP: tempRoot,
