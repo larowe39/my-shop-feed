@@ -54,6 +54,7 @@ const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMO
 const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
 const sharedPostRevokedDuringSignIn = sharedPostGuestSave && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED === "1";
 const sharedPostFindAnother = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE === "1";
+const sharedPostEmptyDiscovery = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
@@ -230,6 +231,8 @@ test(discoveryRankingSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : skipTasteSetupSmoke
   ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
+  : sharedPostEmptyDiscovery
+  ? "a cold invite leads to honest empty discovery, then an independently saved replacement"
   : sharedPostFindAnother
   ? "an invitee can find and save a different photo when the original is no longer visible"
   : shareNewCreatorPhoto
@@ -796,6 +799,7 @@ test(discoveryRankingSmoke
       assert.equal(state.shopClicks, 0);
       assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
       let guestPhotoHidden = false;
+      let guestCatalogEmpty = false;
       const guestContext = await browser.newContext({ serviceWorkers: "block", viewport: { width: 320, height: 640 } });
       await guestContext.route((url) => url.origin !== origin, (route) => {
         failures.push(`Unexpected invite origin: ${new URL(route.request().url()).origin}`);
@@ -812,6 +816,7 @@ test(discoveryRankingSmoke
         if (sharePublicCaptionSmoke) {
           await guest.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
           await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+            if (guestCatalogEmpty) return route.fulfill({ status: 200, json: [] });
             const original = await route.fetch();
             const catalog = await original.json();
             return route.fulfill({ response: original, json: catalog.map((row) => row.id === productId ? {
@@ -832,6 +837,7 @@ test(discoveryRankingSmoke
           await guest.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("listing") === productId);
           assert.equal(state.commerceBuyerSaveAttempts, 0, "a guest never writes a Save");
           guestPhotoHidden = sharedPostRevokedDuringSignIn;
+          guestCatalogEmpty = sharedPostEmptyDiscovery;
           await guest.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
           await guest.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
           await guest.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -850,6 +856,24 @@ test(discoveryRankingSmoke
             assert.equal(state.commerceBuyerSaveAttempts, 0);
             if (sharedPostFindAnother) {
               await searchField.fill("Fixture Trail");
+              if (sharedPostEmptyDiscovery) {
+                await guest.getByRole("button", { name: "Filter results to products", exact: true }).press("Enter");
+                try {
+                  await guest.getByText(/^No products match “fixture trail”$/i).waitFor();
+                } catch (error) {
+                  testContext.diagnostic(`Guest Search fixture: ${(await guest.locator("body").innerText()).slice(0, 1700)}`);
+                  throw error;
+                }
+                assert.equal(await guest.getByRole("button", { name: /^Open external product page/ }).count(), 0);
+                assert.equal(await guest.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).count(), 0);
+                assert.equal(await inviteCaption.count(), 0);
+                assert.equal(state.commerceBuyerSaved, false);
+                assert.equal(state.commerceBuyerSaveAttempts, 0);
+                guestCatalogEmpty = false;
+                await guest.reload();
+                await searchField.waitFor();
+                await searchField.fill("Fixture Trail");
+              }
               const alternative = guest.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
               await alternative.waitFor();
               assert.equal(await guest.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).count(), 0);
