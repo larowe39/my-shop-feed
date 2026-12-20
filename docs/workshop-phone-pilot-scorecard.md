@@ -154,3 +154,8 @@ Photo posting does not automatically try to identify a product. Catalog
 matching is explicitly optional in Studio’s More details and starts off
 for each new draft. A creator can skip it even with a brand selected;
 their post can still have a photo, caption, and an optional source link.
+
+On a shared browser, signing out clears the local Studio draft and its
+optional catalog choice. Choosing a match while editing the draft does
+not contact the catalog before Publish. No draft text, photo, or choice
+returns after signing in again in the local session check.

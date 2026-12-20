@@ -3476,8 +3476,11 @@ test(discoveryRankingSmoke
         await authPage.waitForURL(origin + destination);
       };
       const writes = [];
+      const catalogReads = [];
       page.on("request", (request) => {
         const url = new URL(request.url());
+        if (url.origin === origin && request.method() === "GET" &&
+            ["/rest/v1/catalog_brands", "/rest/v1/catalog_products"].includes(url.pathname)) catalogReads.push(url.pathname);
         if (url.origin === origin && request.method() === "POST" &&
           (url.pathname === "/rest/v1/products" || url.pathname.startsWith("/storage/v1/object/product-images/"))) {
           writes.push(url.pathname);
@@ -3502,6 +3505,10 @@ test(discoveryRankingSmoke
       await privateBrand.fill("Private maker draft");
       await privatePrice.fill("44");
       await privateLink.fill("https://fixture-private.example.invalid/object");
+      const catalogChoice = page.getByRole("checkbox", { name: "Look for a catalog match", exact: true });
+      assert.equal(await catalogChoice.getAttribute("aria-checked"), "false");
+      await catalogChoice.press("Enter");
+      assert.equal(await catalogChoice.getAttribute("aria-checked"), "true");
       await more.press("Enter");
       await visibleText("Optional details are kept in your draft.").waitFor();
       const [chooser] = await Promise.all([
@@ -3526,6 +3533,8 @@ test(discoveryRankingSmoke
         assert.equal(await visibleText("Optional details are kept in your draft.").count(), 0);
         await more.press("Enter");
         for (const field of [privateBrand, privatePrice, privateLink]) assert.equal(await field.inputValue(), "");
+        assert.equal(await catalogChoice.getAttribute("aria-checked"), "false", "a new session must not inherit the draft’s opt-in");
+        assert.deepEqual(catalogReads, [], "changing a draft toggle must not look up a product before Publish");
         assert.deepEqual(writes, []);
         assert.equal(state.signIns, 2);
         assert.deepEqual(failures, []);
