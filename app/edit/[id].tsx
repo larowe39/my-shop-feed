@@ -1,4 +1,4 @@
-import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH } from "../../lib/photoPostCaption";
+import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH, PHOTO_POST_CAPTION_VISIBILITY } from "../../lib/photoPostCaption";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
 import React, { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
@@ -287,6 +287,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
           </Pressable>
           {fields.map(({ name, placeholder }) => (
             <View key={name} style={styles.field}>
+              {name === "caption" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>}
               <TextInput
                 style={[styles.input, name === "caption" && styles.captionInput, errors[name] && styles.inputError]}
                 value={draft[name]}
@@ -299,7 +300,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
                   setSaveNotice(null);
                   setErrors((previous) => ({ ...previous, [name]: "" }));
                 }}
-                {...fieldErrors.input(name, placeholder, name === "title" || name === "category")}
+                {...fieldErrors.input(name, placeholder, name === "title" || name === "category",
+                  name === "caption" ? PHOTO_POST_CAPTION_VISIBILITY : undefined)}
                 placeholder={placeholder}
                 multiline={name === "caption"}
                 maxLength={name === "caption" ? PHOTO_POST_CAPTION_MAX_LENGTH : undefined}

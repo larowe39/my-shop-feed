@@ -1,4 +1,4 @@
-import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH } from "../../lib/photoPostCaption";
+import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH, PHOTO_POST_CAPTION_VISIBILITY } from "../../lib/photoPostCaption";
 // app/(tabs)/upload.tsx
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -699,8 +699,9 @@ function SignedInUpload() {
                   <Text style={styles.fieldLabel}>ABOUT THIS PHOTO</Text>
                   <Text style={styles.optionalTag}>Optional</Text>
                 </View>
-                <Text style={styles.captionHint}>Tell people how you use it or what you like about it. Anyone who can see the post can read this.</Text>
-                <TextInput {...fields.input("caption", "Photo caption")} value={caption}
+                <Text style={styles.captionHint}>Tell people how you use it or what you like about it.</Text>
+                <Text nativeID={fields.hintId("caption")} style={styles.captionHint}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>
+                <TextInput {...fields.input("caption", "Photo caption", false, PHOTO_POST_CAPTION_VISIBILITY)} value={caption}
                   placeholder="What’s the story behind this photo?" multiline maxLength={PHOTO_POST_CAPTION_MAX_LENGTH}
                   onChangeText={(value) => { setCaption(value); clearError("caption"); }}
                   editable={!submitting} style={[styles.input, styles.captionInput, formErrors.caption && styles.inputError]} />
