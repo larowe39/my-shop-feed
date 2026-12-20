@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from "../hooks/AuthContext";
 import { useSignOutFeedback } from "../hooks/use-sign-out-feedback";
 import { ProductsProvider } from "../hooks/ProductsContext";
 import { SellerBlocksProvider } from "../hooks/SellerBlocksContext";
+import FeedbackLedger from "../components/FeedbackLedger";
 import {
   TasteOnboardingProvider,
   useTasteOnboarding,
@@ -87,6 +88,7 @@ export default function RootLayout() {
       <SellerBlocksProvider>
         <ProductsProvider>
           <TasteOnboardingProvider>
+            {process.env.EXPO_PUBLIC_ENABLE_LEDGER === "1" && <FeedbackLedger />}
             <Stack screenOptions={{ headerShown: false }} />
             <OnboardingGate />
           </TasteOnboardingProvider>

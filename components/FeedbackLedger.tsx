@@ -1,0 +1,146 @@
+import { useRouter, useSegments } from "expo-router";
+import React, { useRef, useState } from "react";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ledgerDraft, ledgerSurface, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
+import { supabase } from "../lib/supabase";
+import { useAuth } from "../hooks/AuthContext";
+
+const options: readonly { value: LedgerKind; text: string }[] = [
+  { value: "blocked", text: "I got stuck" },
+  { value: "disliked", text: "I didn’t like something" },
+  { value: "suggestion", text: "I have a suggestion" },
+];
+
+export default function FeedbackLedger() {
+  const { user } = useAuth();
+  return <LedgerForm key={user?.id ?? "guest"} canSubmit={Boolean(user)} />;
+}
+
+function LedgerForm({ canSubmit }: { canSubmit: boolean }) {
+  const router = useRouter();
+  const segments = useSegments();
+  const [origin, setOrigin] = useState<LedgerSurface | null>(null);
+  const [kind, setKind] = useState<LedgerKind | null>(null);
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const lock = useRef(false);
+
+  const open = () => {
+    setOrigin(ledgerSurface(segments));
+    setKind(null);
+    setText("");
+    setError("");
+    setSent(false);
+  };
+  const close = () => {
+    if (lock.current) return;
+    setOrigin(null);
+    setText("");
+    setError("");
+  };
+  const submit = async () => {
+    if (lock.current || !origin || sent || !canSubmit) return;
+    const draft = ledgerDraft(origin, kind, text);
+    if ("error" in draft) {
+      setError(draft.error ?? "");
+      return;
+    }
+    lock.current = true;
+    setSending(true);
+    setError("");
+    try {
+      const { data, error: submitError } = await supabase.rpc("accept_ledger_feedback", {
+        p_surface: draft.entry.surface, p_kind: draft.entry.kind, p_body: draft.entry.body,
+      });
+      if (submitError) throw new Error("Unconfirmed feedback");
+      if (data !== true) {
+        setError("Ledger is busy right now. Try again later. Your text is still here.");
+        return;
+      }
+      setSent(true);
+      setText("");
+    } catch {
+      setError("Couldn’t confirm that your feedback was sent. Your text is still here.");
+    } finally {
+      lock.current = false;
+      setSending(false);
+    }
+  };
+
+  return (
+    <SafeAreaView edges={["top"]} style={styles.bar}>
+      <Pressable accessibilityRole="button" accessibilityHint="Open a private feedback form" onPress={open} style={styles.open}>
+        <Text style={styles.openText}>Ledger</Text>
+      </Pressable>
+      <Modal visible={origin !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
+        <SafeAreaView style={styles.page} accessibilityViewIsModal>
+          <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+              <View style={styles.heading}>
+                <Text accessibilityRole="header" style={styles.title}>PENCHANT Ledger</Text>
+                <Pressable style={styles.close} onPress={close} accessibilityRole="button" disabled={sending}>
+                  <Text style={styles.openText}>Close</Text>
+                </Pressable>
+              </View>
+              {sent ? (
+                <Text accessibilityRole="text" accessibilityLiveRegion="polite" style={styles.copy}>Feedback sent privately. Thanks for helping improve PENCHANT.</Text>
+              ) : !canSubmit ? (
+                <>
+                  <Text style={styles.copy}>Ledger is private feedback for the PENCHANT operator. Sign in to tell us what you didn’t like, what blocked you, or what could work better.</Text>
+                  <Pressable accessibilityRole="button" style={styles.submit}
+                    onPress={() => { close(); router.push("/sign-in"); }}>
+                    <Text style={styles.submitText}>Sign in to send feedback</Text>
+                  </Pressable>
+                </>
+              ) : (
+                <>
+                  <Text style={styles.copy}>Tell us what you didn’t like, what stopped you, or what could work better. Only the PENCHANT operator can read your feedback.</Text>
+                  <Text style={styles.copy}>We include the section you opened Ledger from. Don’t include passwords or personal details.</Text>
+                  <View style={styles.choices}>
+                    {options.map(({ value, text: label }) => (
+                      <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: kind === value }}
+                        aria-pressed={kind === value} disabled={sending} style={[styles.choice, kind === value && styles.selected]}
+                        onPress={() => { setKind(value); setError(""); }}>
+                        <Text style={styles.openText}>{label}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                  <TextInput accessibilityLabel="Your feedback" placeholder="What happened?" multiline value={text}
+                    editable={!sending} onChangeText={(value) => { setText(value); setError(""); }}
+                    maxLength={LEDGER_MAX_LENGTH} style={styles.input} textAlignVertical="top" />
+                  {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
+                  <Pressable accessibilityRole="button" accessibilityState={{ disabled: sending, busy: sending }}
+                    disabled={sending} onPress={() => void submit()} style={styles.submit}>
+                    <Text style={styles.submitText}>{sending ? "Sending…" : "Send privately"}</Text>
+                  </Pressable>
+                </>
+              )}
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: { alignItems: "flex-end", paddingHorizontal: 16, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: "#eee" },
+  open: { minHeight: 44, minWidth: 58, justifyContent: "center", alignItems: "center" },
+  openText: { color: "#193b52", fontWeight: "700", fontSize: 15 },
+  page: { flex: 1, backgroundColor: "#fff" },
+  content: { padding: 20, gap: 14 },
+  heading: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 },
+  title: { fontSize: 24, fontWeight: "800", color: "#17242c" },
+  close: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center" },
+  copy: { fontSize: 15, lineHeight: 22, color: "#36424a" },
+  choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  choice: { minHeight: 44, padding: 10, borderWidth: 1, borderColor: "#9caeb9", borderRadius: 9, justifyContent: "center" },
+  selected: { backgroundColor: "#dbeaf3", borderColor: "#315970" },
+  input: { minHeight: 130, borderWidth: 1, borderColor: "#637985", borderRadius: 9, padding: 12, fontSize: 16, color: "#111" },
+  error: { color: "#a62222", fontSize: 15 },
+  submit: { minHeight: 44, borderRadius: 9, backgroundColor: "#193b52", alignItems: "center", justifyContent: "center" },
+  submitText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+});

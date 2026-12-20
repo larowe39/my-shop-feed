@@ -44,6 +44,7 @@ const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN 
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const commerceJourney = process.env.PENCHANT_SMOKE_COMMERCE_JOURNEY === "1";
 const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
@@ -165,6 +166,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+      ...(ledgerSmoke ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
       ...(sellerAccentSmoke ? { EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1" } : {}),
@@ -192,6 +194,8 @@ test(discoveryRankingSmoke
   ? "Following can recover its read outage or switch to For You without changing follows"
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
   ? "Following stays selected through sign-in and required onboarding"
+  : ledgerSmoke
+  ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : commerceJourney
   ? "a viewer finds, saves and reopens an unbranded post, then optionally opens its external link"
   : sellerFirstListing
@@ -583,6 +587,53 @@ test(discoveryRankingSmoke
       await openSearch();
       await expectFirst(fixtureTitle);
       assert.equal(state.signIns, 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (ledgerSmoke) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(origin + "/");
+      const ledger = page.getByRole("button", { name: "Ledger", exact: true });
+      const heading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+      const feedback = page.getByRole("textbox", { name: "Your feedback", exact: true });
+      await ledger.click();
+      await heading.waitFor();
+      assert.equal(await feedback.count(), 0, "signed-out visitors cannot send");
+      await page.getByRole("button", { name: "Sign in to send feedback", exact: true }).click();
+      await page.waitForURL(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await page.goto(origin + "/search");
+      const requests = [];
+      const pathname = "/rest/v1/rpc/accept_ledger_feedback";
+      await page.route((url) => url.origin === origin && url.pathname === pathname, async (route) => {
+        assert.equal(route.request().method(), "POST");
+        requests.push(route.request().postDataJSON());
+        return route.fulfill(requests.length === 1
+          ? { status: 503, json: { message: "Synthetic failure" } }
+          : { status: 200, json: true });
+      });
+      await ledger.click();
+      await heading.waitFor();
+      const send = page.getByRole("button", { name: "Send privately", exact: true });
+      await send.click();
+      await page.getByRole("alert").filter({ hasText: "Choose what kind" }).waitFor();
+      assert.deepEqual(requests, []);
+      await page.getByRole("button", { name: "I got stuck", exact: true }).click();
+      await feedback.fill("Couldn’t find the photos I saved.");
+      await send.click();
+      await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
+      assert.equal(await feedback.inputValue(), "Couldn’t find the photos I saved.");
+      await send.click();
+      await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+      assert.deepEqual(requests, Array.from({ length: 2 }, () => ({
+        p_surface: "search", p_kind: "blocked", p_body: "Couldn’t find the photos I saved.",
+      })));
+      await page.getByRole("button", { name: "Close", exact: true }).click();
+      await heading.waitFor({ state: "hidden" });
+      assert.equal(await page.getByText("Couldn’t find the photos I saved.", { exact: true }).count(), 0);
       assert.deepEqual(failures, []);
       return;
     }
