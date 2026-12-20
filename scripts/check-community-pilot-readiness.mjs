@@ -1,0 +1,119 @@
+/**
+ * Offline assessor for the pinned device demo and a separately authorized
+ * community pilot. It never connects to Supabase, Expo, or a retailer.
+ */
+import { lstat, readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { stagingUrl } from "./start-ios-staging-pilot.mjs";
+
+const PINNED = "c357c12a83f8b5cfe74bf35ebf41577035de3847";
+const CANDIDATE = "a3d4b4ed8eeef6d53ccf82b759e8858d0aac4fbb";
+const STAGE = new URL(stagingUrl).hostname.split(".")[0];
+const VERSION = 1;
+const FRESH_MS = 6 * 60 * 60 * 1000;
+const DEVICE = ["trustedNetwork", "matchingExpoGo", "realQr", "signedInStagingViewer", "photoOpened", "explicitSave", "savePersistedAfterRestart", "externalDestinationOpened"];
+const CATALOG = ["visibleApprovedPhotos", "exactOutboundDestinations"];
+const SCHEMA = ["ledgerRls", "ledgerPrivateTable", "ledgerSignedInIntake", "optionalTasteSchema", "photoCaptionSchema"];
+const OPTIONAL = ["ledgerAuthRolesVerified", "tasteSkipAuthRolesVerified", "captionPermissionsVerified", "approvedGuestShareHostVerified"];
+const boolean = (value) => typeof value === "boolean";
+const optionalBool = (value) => value === null || boolean(value);
+const shortCount = (value) => value === null || (Number.isInteger(value) && value >= 0 && value <= 10000);
+
+function exactKeys(value, keys) {
+  return Boolean(value && typeof value === "object" && !Array.isArray(value) &&
+    Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key)));
+}
+
+function validate(evidence) {
+  if (!exactKeys(evidence, ["version", "basis", "projectRef", "sourceSha", "observedAt", "device", "catalog", "schema", "optional"]) ||
+      evidence.version !== VERSION || !["operator-staging", "synthetic-fixture"].includes(evidence.basis) ||
+      evidence.projectRef !== STAGE || ![PINNED, CANDIDATE].includes(evidence.sourceSha) ||
+      typeof evidence.observedAt !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(evidence.observedAt) ||
+      !Number.isFinite(Date.parse(evidence.observedAt)) ||
+      !exactKeys(evidence.device, DEVICE) || !DEVICE.every((name) => optionalBool(evidence.device[name])) ||
+      !exactKeys(evidence.catalog, CATALOG) || !CATALOG.every((name) => shortCount(evidence.catalog[name])) ||
+      !exactKeys(evidence.optional, OPTIONAL) || !OPTIONAL.every((name) => optionalBool(evidence.optional[name])) ||
+      !(evidence.schema === null || (exactKeys(evidence.schema, ["version", ...SCHEMA]) && evidence.schema.version === VERSION &&
+        SCHEMA.every((name) => boolean(evidence.schema[name]))))) {
+    throw Error("Invalid readiness evidence. Use only the documented fields and the pinned Staging project/revisions.");
+  }
+  const { visibleApprovedPhotos, exactOutboundDestinations } = evidence.catalog;
+  if (visibleApprovedPhotos !== null && exactOutboundDestinations !== null &&
+      exactOutboundDestinations > visibleApprovedPhotos) {
+    throw Error("Verified destinations cannot exceed the number of approved visible photos.");
+  }
+}
+
+export function assessCommunityPilot(evidence, { now = Date.now() } = {}) {
+  validate(evidence);
+  const pinnedMode = evidence.sourceSha === PINNED;
+  const liveBasis = evidence.basis === "operator-staging";
+  const age = now - Date.parse(evidence.observedAt);
+  const fresh = Number.isFinite(age) && age >= 0 && age <= FRESH_MS;
+  const device = evidence.device;
+  const catalog = evidence.catalog;
+  const schema = evidence.schema;
+  const note = [];
+  if (!liveBasis) note.push("Synthetic observations never establish a real device pass.");
+  if (!fresh) note.push("Evidence is older than six hours or has a future timestamp; check again.");
+  if (!pinnedMode) note.push("Later candidate evidence does not replace the pinned 11 AM demo.");
+  const blocks = fresh ? [] : [{ check: "freshObservation", state: "unverified" }];
+  for (const name of DEVICE) {
+    if (device[name] !== true) blocks.push({ check: name, state: device[name] === false ? "not-ready" : "unverified" });
+  }
+  if (catalog.visibleApprovedPhotos === null || catalog.visibleApprovedPhotos < 1) {
+    blocks.push({ check: "atLeastOneApprovedPhoto", state: catalog.visibleApprovedPhotos === null ? "unverified" : "not-ready" });
+  }
+  if (catalog.exactOutboundDestinations === null || catalog.exactOutboundDestinations < 1) {
+    blocks.push({ check: "atLeastOneExactExternalDestination", state: catalog.exactOutboundDestinations === null ? "unverified" : "not-ready" });
+  }
+
+  return {
+    mode: pinnedMode ? "pinned-demo" : "optional-community-candidate",
+    basis: evidence.basis,
+    observedAt: evidence.observedAt,
+    fresh,
+    device: {
+      returningBuyerWalkthrough: liveBasis && pinnedMode && blocks.length === 0 ? "operator-observed" : "not-yet-proven",
+      newAccountFivePhotoGate: !liveBasis || !fresh || !pinnedMode || catalog.visibleApprovedPhotos === null
+        ? "unverified" : catalog.visibleApprovedPhotos >= 5 ? "catalog-observed" : "not-ready",
+      blockers: blocks,
+    },
+    optionalCandidate: {
+      ledger: !pinnedMode && liveBasis && fresh && schema?.ledgerRls && schema.ledgerPrivateTable &&
+        schema.ledgerSignedInIntake && evidence.optional.ledgerAuthRolesVerified === true ? "operator-evidence-present" : "unverified",
+      tasteSkip: !pinnedMode && liveBasis && fresh && schema?.optionalTasteSchema &&
+        evidence.optional.tasteSkipAuthRolesVerified === true ? "operator-evidence-present" : "unverified",
+      photoCaption: !pinnedMode && liveBasis && fresh && schema?.photoCaptionSchema &&
+        evidence.optional.captionPermissionsVerified === true ? "operator-evidence-present" : "unverified",
+      sharePost: !pinnedMode && liveBasis && fresh && evidence.optional.approvedGuestShareHostVerified === true
+        ? "operator-evidence-present" : "unverified",
+      launchApproved: false,
+    },
+    notes: [
+      ...note,
+      "No network, live database, phone, or retailer was contacted by this check.",
+      "Schema observation doesn’t verify live user behavior, permissions beyond the tested roles, or visibility after a write.",
+    ],
+  };
+}
+
+async function main(args) {
+  if (args.length !== 1) throw Error("Usage: node scripts/check-community-pilot-readiness.mjs <private-observations.json>");
+  const info = await lstat(args[0]);
+  // Be strict on scope and size without exposing operator evidence.
+  if (!info.isFile() || info.size > 16 * 1024) throw Error("Expected a regular observations file under 16 KiB.");
+  const file = await readFile(args[0], "utf8");
+  const report = assessCommunityPilot(JSON.parse(file));
+  console.log(JSON.stringify(report, null, 2));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main(process.argv.slice(2)).catch(() => {
+    // Never repeat malformed JSON lines: they may contain private text.
+    console.error("Couldn’t assess readiness. Check the documented file shape, pinned project, and exact revision.");
+    process.exitCode = 1;
+  });
+}

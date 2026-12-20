@@ -54,7 +54,7 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], photoPilotLedger = null, commerceSocialPilot = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], photoPilotLedger = null, commerceSocialPilot = false, communitySafetyPilot = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -156,6 +156,32 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         assert.equal(state.commerceCreatorFollowing, true);
         state.commerceCreatorFollowing = false;
         state.commerceCreatorUnfollowWrites++;
+        response.writeHead(204).end();
+        return true;
+      }
+    }
+    if (communitySafetyPilot && buyerRequest && url.pathname === "/rest/v1/seller_blocks") {
+      expectSignedIn(request);
+      if (method === "GET") {
+        assert.equal(url.searchParams.get("viewer_id"), `eq.${commerceBuyerId}`);
+        state.blockReads++;
+        sendJson(response, 200, state.commerceCreatorBlocked ? [{ seller_id: commerceCreatorId }] : []);
+        return true;
+      }
+      if (method === "POST") {
+        assert.deepEqual(await readJson(request), { viewer_id: commerceBuyerId, seller_id: commerceCreatorId });
+        assert.equal(state.commerceCreatorBlocked ?? false, false);
+        state.commerceCreatorBlocked = true;
+        state.blockWrites++;
+        response.writeHead(201).end();
+        return true;
+      }
+      if (method === "DELETE") {
+        assert.equal(url.searchParams.get("viewer_id"), `eq.${commerceBuyerId}`);
+        assert.equal(url.searchParams.get("seller_id"), `eq.${commerceCreatorId}`);
+        assert.equal(state.commerceCreatorBlocked, true);
+        state.commerceCreatorBlocked = false;
+        state.unblockWrites++;
         response.writeHead(204).end();
         return true;
       }
@@ -628,7 +654,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         expectSignedIn(request);
         const body = await readJson(request);
         assert.deepEqual(body, {
-          product_id: productId,
+          product_id: communitySafetyPilot && buyerRequest ? commerceListingId : productId,
           reporter_id: userId,
           reason: "spam",
           details: fixtureReportDetails,
@@ -666,7 +692,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           assert.ok(event.metadata.duration_ms > 0);
           state.dwellEvents.push(event.product_id);
         } else if (event.event_type === "product_report") {
-          assert.equal(event.product_id, productId);
+          assert.equal(event.product_id, communitySafetyPilot && buyerRequest ? commerceListingId : productId);
           assert.deepEqual(event.metadata, { reason: "spam" });
           state.reportEvents++;
         }

@@ -70,3 +70,24 @@ the post appears in that department as well as Search, and the separate viewer
 can follow, reload and unfollow while retaining a saved copy. This exercise does
 not assign fake intent or require price, brand or a retailer destination to
 publish. No production configuration or the pinned morning preview changes.
+
+## Moderation stays separate from product feedback
+
+The optional `communitySafetyPilot` offline suite makes the second account
+report the new post, recover a report failure, and block its creator. The
+post stops appearing in Following and on direct detail access; Profile hides
+the saved row until the viewer unblocks, without deleting it. The count of private Ledger
+entries stays unchanged by the moderation report. This is fixture evidence of
+the viewer controls, not proof that a moderator has reviewed a real post.
+
+
+## No-retailer community proof
+
+The `shopFreeCommunityPilot` group starts at the real empty Feed, follows the
+personal-photo call to action, lets a signed-in creator complete setup without
+inventory, and deliberately files a captioned photo under Home. Neither the
+creator draft nor its later edit needs a price, brand or product URL. Another
+account finds the photo through Home or Search, saves and follows it, can
+leave private feedback, and verifies report/block protections. Normal
+retailer-link behavior remains checked separately under `coldStartPilot`; its
+success does not imply a sale or any confirmed referral traffic.

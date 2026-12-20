@@ -11,7 +11,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
   const title = postTitle;
   const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
@@ -21,6 +21,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   let unconfirmedFile;
   let beforeUnconfirmedReply;
   let committedWithoutReceipt;
+  let recoveryOwnerAuthorization;
   let publishedListing;
   let receiptCatalog = holdReceiptCatalog ? "hold" : "ready";
   let releaseReceiptCatalog;
@@ -66,7 +67,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     if (request.method() === "GET") {
       const seller = query.get("user_id");
       const id = query.get("id");
-      if (committedWithoutReceipt && seller === `eq.${sellerId}` && !id) {
+      if (committedWithoutReceipt && seller === `eq.${sellerId}` && !id &&
+          request.headers().authorization === recoveryOwnerAuthorization) {
         return browserJson(r, 200, [committedWithoutReceipt]);
       }
       if (publishedListing && !id && !seller && receiptCatalog !== "ready") {
@@ -88,7 +90,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       assert.equal(query.get("user_id"), `eq.${sellerId}`);
       if (revisedCaption) assert.equal(query.get("caption"), `eq.${firstCaption}`);
       assert.deepEqual(request.postDataJSON(), {
-        title: editedTitle, ...(revisedCaption ? { caption: revisedCaption } : {}), ...(editedPrice === null ? {} : { price: editedPrice }), ...(omitInitialStoreLink ? { url: storeUrl } : {}),
+        title: editedTitle, ...(revisedCaption ? { caption: revisedCaption } : {}), ...(editedPrice === null ? {} : { price: editedPrice }), ...(omitInitialStoreLink && !keepUnlinked ? { url: storeUrl } : {}),
       });
       publishedListing = { ...publishedListing, ...request.postDataJSON() };
       editWrites++;
@@ -101,7 +103,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     const file = decodeURIComponent(product.image_url.slice(folder.length));
     assert.ok(stored.has(file), "insert must reference this attempt’s stored photo");
     assert.deepEqual(product, {
-      title, brand: draftBrand.trim(), ...(firstCaption ? { caption: firstCaption } : {}), price: startingPrice, url: omitInitialStoreLink && !simulateUnconfirmed ? null : storeUrl,
+      title, brand: draftBrand.trim(), ...(firstCaption ? { caption: firstCaption } : {}), price: startingPrice, url: keepUnlinked || (omitInitialStoreLink && !simulateUnconfirmed) ? null : storeUrl,
       category, image_url: product.image_url, user_id: sellerId,
       catalog_product_id: null, catalog_variant_id: null,
     });
@@ -110,6 +112,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       unconfirmedFile = file;
       if (beforeUnconfirmedReply) {
         // The listing reached storage and committed before the client lost the reply.
+        recoveryOwnerAuthorization = request.headers().authorization;
+        assert.ok(recoveryOwnerAuthorization, "the recovery-only row belongs to a signed-in synthetic creator");
         committedWithoutReceipt = { ...product, id: recoveredListingId,
           created_at: "2026-12-19T00:00:00.000Z", product_moderation: null };
         await beforeUnconfirmedReply();
@@ -244,8 +248,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     for (const response of [pending, moderated]) await response.finished();
     await publish.waitFor();
     await visibleText("Listing saved.").waitFor();
-    if (omitInitialStoreLink) await visibleText(storeReminder).waitFor({ timeout: 4500 });
-    else assert.equal(await visibleText(storeReminder).count(), 0);
+    assert.equal(await visibleText(storeReminder).count(), 0, "a post without a store link is complete");
     assert.equal(await blocksUnload(), false, "successful publish removes the warning");
     assert.equal(await titleInput.inputValue(), "");
     assert.equal(await brandInput.inputValue(), "");
@@ -321,7 +324,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     if (omitInitialStoreLink) {
       const url = page.getByPlaceholder("URL (optional)", { exact: true });
       assert.equal(await url.inputValue(), "");
-      await url.fill(storeUrl);
+      if (!keepUnlinked) await url.fill(storeUrl);
     }
     const [editReply] = await Promise.all([
       page.waitForResponse((reply) => new URL(reply.url()).pathname === productRoot &&
@@ -332,7 +335,10 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await page.waitForURL(listingUrl);
     await visibleText(editedTitle).waitFor();
     if (revisedCaption) await visibleText(revisedCaption).waitFor();
-    await page.getByRole("button", { name: "Open Link", exact: true }).waitFor();
+    if (keepUnlinked) {
+      assert.equal(publishedListing.url, null);
+      assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+    } else await page.getByRole("button", { name: "Open Link", exact: true }).waitFor();
     assert.equal(publishedListing.image_url, publishedPhoto);
     assert.equal(editWrites, 1);
     assert.equal(counts.uploads, 2, "a title/price edit must not upload the photo again");
@@ -342,7 +348,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await page.getByRole("button", { name: "Back from seller", exact: true }).click();
     await page.waitForURL(`${origin}/upload`);
     await visibleText("Listing saved.").waitFor();
-    await visibleText(storeReminder).waitFor({ state: "hidden" });
+    assert.equal(await visibleText(storeReminder).count(), 0, "returning from an edit must not prompt for commerce metadata");
     assert.equal(await titleInput.inputValue(), "");
     await visibleText("Select a Product Photo").waitFor();
     assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
@@ -361,7 +367,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     if (firstCaption) await captionInput.fill(firstCaption);
     if (!omitBrand) await brandInput.fill(draftBrand);
     await priceInput.fill(startingPrice ?? "");
-    await storeLink.fill(storeUrl.slice("https://".length));
+    if (!keepUnlinked) await storeLink.fill(storeUrl.slice("https://".length));
     const [nextChooser] = await Promise.all([
       page.waitForEvent("filechooser"), visibleText("Photo Library").click(),
     ]);

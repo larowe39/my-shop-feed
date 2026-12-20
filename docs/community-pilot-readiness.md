@@ -1,0 +1,74 @@
+# Readiness check: pinned demo vs. community candidate
+
+This is a local, read-only worksheet. It does not start Expo, contact Staging,
+install migrations, grant permissions, create a public host, collect feedback,
+or promote a candidate. Do not substitute a newer feature candidate for the
+pinned phone demo.
+
+## Pinned morning demo
+
+- Use `dot/photo-discovery-pilot` at
+  `c357c12a83f8b5cfe74bf35ebf41577035de3847` for the prepared Expo Go route.
+- A returning account walkthrough needs one visible, approved test photo,
+  a working signed-in Staging viewer and one exact external destination.
+- New-account setup on that exact version needs five visible approved photos.
+  A five-photo observation is not a real phone sign-in or onboarding pass.
+- Keep no-QR fallback ready. Expo's `--check` checks local configuration, not
+  a real QR, a connection, a credential, or a Staging permission.
+- Only log a device check once it happened on the exact version being reported.
+  Use `null` when unverified, not `false` or guessed results.
+
+## Later community candidate
+
+Use `dot/community-pilot-ready-for-review` at
+`a3d4b4ed8eeef6d53ccf82b759e8858d0aac4fbb` as a separate source. Only when an
+authorized operator has established the Staging environment, run the
+read-only `scripts/staging/read-community-pilot-capabilities.sql` in its SQL
+editor. It reads effective grants and object metadata, not user records,
+products, or feedback text. Copy the object in the `community_schema` value.
+Do not run against production. The SQL output cannot authenticate which
+project generated it, nor does it replace role, device or feedback tests.
+
+## Local worksheet
+
+On an authorized Staging observation, change `basis` to `operator-staging`,
+fill in the observed timestamp and relevant fields, and keep unknowns
+`null`. Run `node scripts/check-community-pilot-readiness.mjs observations.json`.
+Use the later exact SHA only for later candidate observations. The script does
+not infer exposure or approval from reported flags. Observations older than six
+hours or in the future do not qualify as current evidence.
+
+```json
+{
+  "version": 1,
+  "basis": "synthetic-fixture",
+  "projectRef": "vmyxehlsuxkgfebbbzmv",
+  "sourceSha": "c357c12a83f8b5cfe74bf35ebf41577035de3847",
+  "observedAt": "2026-12-20T15:45:00Z",
+  "device": {
+    "trustedNetwork": null,
+    "matchingExpoGo": null,
+    "realQr": null,
+    "signedInStagingViewer": null,
+    "photoOpened": null,
+    "explicitSave": null,
+    "savePersistedAfterRestart": null,
+    "externalDestinationOpened": null
+  },
+  "catalog": {
+    "visibleApprovedPhotos": null,
+    "exactOutboundDestinations": null
+  },
+  "schema": null,
+  "optional": {
+    "ledgerAuthRolesVerified": null,
+    "tasteSkipAuthRolesVerified": null,
+    "captionPermissionsVerified": null,
+    "approvedGuestShareHostVerified": null
+  }
+}
+```
+
+Do not add credentials, domains, retailer URLs, visitor IDs or raw feedback to
+the worksheet. Keep files private. An off-site opening is not proof of retailer
+traffic, a sale, or billable activity.

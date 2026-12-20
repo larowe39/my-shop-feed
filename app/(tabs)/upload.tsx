@@ -35,7 +35,6 @@ import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../..
 import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
-import { resolveStoreLink } from "../../lib/storeLink";
 
 const DEFAULT_CATEGORY = "";
 type CatalogReviewChoice = "accept" | "skip" | "edit";
@@ -83,7 +82,7 @@ export default function UploadScreen() {
 function SignedInUpload() {
   const router = useRouter();
   const { session } = useAuth();
-  const { products, refresh } = useProducts();
+  const { refresh } = useProducts();
 
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
   const imageUri = photo?.uri ?? null;
@@ -114,11 +113,9 @@ function SignedInUpload() {
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<{
-    message: string; listingId: string | null; needsStoreLink: boolean;
+    message: string; listingId: string | null;
   } | null>(null);
   const publishedListingId = submitSuccess?.listingId;
-  const publishedListing = publishedListingId ? products.find(({ id }) => id === publishedListingId) : undefined;
-  const showStoreLinkReminder = submitSuccess?.needsStoreLink && !resolveStoreLink(publishedListing?.url);
   const receiptActionId = useId();
   const rememberReceiptFocus = useListingReturnFocus(JSON.stringify([ownerId, publishedListingId]));
   const [catalogSuggestion, setCatalogSuggestion] = useState<ResolvedCatalogMatch | null>(null);
@@ -481,7 +478,7 @@ function SignedInUpload() {
             : "Listing saved with the catalog match.";
       }
       resetListingDraft();
-      setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId, needsStoreLink: !listing.url });
+      setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId });
 
       // A confirmed insert is success even if later services fail.
       // Do not prompt a duplicate publish because refresh or moderation failed.
@@ -499,7 +496,7 @@ function SignedInUpload() {
     } catch (error: unknown) {
       if (__DEV__) console.warn("Listing publish interrupted", error);
       if (step === "saved") {
-        setSubmitSuccess({ message: "Listing saved.", listingId: confirmedListingId, needsStoreLink: !listing.url });
+        setSubmitSuccess({ message: "Listing saved.", listingId: confirmedListingId });
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
         if (currentOwnerId.current !== session.user.id) return;
         uncertainOwnerRef.current = session.user.id;
@@ -1003,11 +1000,6 @@ function SignedInUpload() {
           {submitSuccess ? (
             <View style={styles.publishSuccess}>
               <Text accessibilityLiveRegion="polite" style={styles.publishSuccessText}>{submitSuccess.message}</Text>
-              {showStoreLinkReminder && (
-                <Text style={styles.publishSuccessText}>
-                  You can add a product link later in Edit Product.
-                </Text>
-              )}
               {publishedListingId && (
                 <TouchableOpacity nativeID={receiptActionId} accessibilityRole="button" style={styles.reviewButton}
                   onPress={(event) => {

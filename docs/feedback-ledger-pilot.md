@@ -26,7 +26,10 @@ Do not attach identity, listing IDs, raw URLs, search terms or analytics.
   Example (replace the timestamps and count with the actual closed window):
   `node scripts/summarize-feedback-ledger.mjs --from 2026-10-01T00:00:00Z --until 2026-10-08T00:00:00Z --expected 12 < private-export.json`.
 - The default output is counts only, with blockers first; it never prints IDs
-  or comments. Add `--include-text` only in a private operator review to see the
+  or comments. The report also counts mentions of fixed topics (e.g.
+  saving, accessibility, sign-in) without repeating any message. A submission
+  can mention several topics, so these counts overlap and do not prove several
+  distinct defects. Entries matching no topic still count and need manual review. Add `--include-text` only in a private operator review to see the
   full set of comments. Treat comments as untrusted text, remove unnecessary
   personal details, group recurring problems, and report counts, where people
   got stuck, and the highest-impact suggested fixes. Do not paste unrestricted

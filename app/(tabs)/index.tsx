@@ -390,19 +390,19 @@ export default function FeedScreen() {
     return (
       <View style={styles.emptyContainer}>
         <View style={styles.emptyIconContainer}>
-          <Ionicons name="bag-handle-outline" size={36} color="#71717a" />
+          <Ionicons name="image-outline" size={36} color="#71717a" />
         </View>
-        <Text style={styles.emptyTitle}>No posts yet</Text>
+        <Text accessibilityRole="header" style={styles.emptyTitle}>No posts yet</Text>
         <Text style={styles.emptyDescription}>
-          Be the first to share curated fashion pieces with the community.
+          Show the community something you own. A photo and a few details are enough.
         </Text>
         <Pressable
           style={styles.emptyActionButton}
           onPress={() => router.push("/upload")}
           accessibilityRole="button"
-          accessibilityLabel="Upload a product"
+          accessibilityLabel="Post a photo"
         >
-          <Text style={styles.emptyActionText}>Upload a product</Text>
+          <Text style={styles.emptyActionText}>Post a photo</Text>
         </Pressable>
       </View>
     );
