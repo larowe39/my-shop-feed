@@ -221,7 +221,7 @@ test("the same-session catalog checks explicit approval and separates optional l
   const input = catalogReceipt(data);
   let report = assessCommunityPilot(data, { now, catalogObservations: input });
   assert.deepEqual(report.catalogEvidence, { basis: "scope-matched-local-observations",
-    visibleApprovedPhotos: 5, exactOutboundDestinations: 0 });
+    visibleApprovedPhotos: 5, exactOutboundDestinations: 0, photoIdentity: "unique-labels-only" });
   assert.equal(report.device.firstView.status, "operator-observed-unassisted");
   assert.equal(report.device.optionalExternalDestination.status, "not-yet-proven",
     "a no-link catalog contradicts an asserted external open");
@@ -377,7 +377,7 @@ test("a counts-only handoff distinguishes an inventory audit from an operator’
   assert.doesNotMatch(reported, /setup still has to finish/);
   data.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
   const audited = formatDeviceBrief(assessCommunityPilot(data, { now, catalogObservations: catalogReceipt(data) }));
-  assert.match(audited, /Same-session audit counted at least five distinct approved photos/);
+  assert.match(audited, /Same-session audit counted at least five approved observations; photo identity was not independently checked/);
   assert.doesNotMatch(audited, /Operator reported|PRIVATE-FIXTURE/);
 });
 
@@ -394,4 +394,24 @@ test("the handoff identifies blocked first-time and workshop steps only after th
   const withoutQr = formatDeviceBrief(assessCommunityPilot(data, { now }));
   assert.match(withoutQr, /scan its actual QR/);
   assert.doesNotMatch(withoutQr, /observed new-account setup blocker|fix the first blocked creator-to-viewer step/);
+});
+
+test("when duplicate used photos are marked, five observations are not enough for the first-account gate", () => {
+  const data = evidence();
+  data.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
+  data.device.externalDestinationOpened = null;
+  data.firstView = firstRun();
+  const receipt = catalogReceipt(data);
+  receipt.listings.forEach((row, index) => { row.photoGroup = "photo-" + (Math.min(index, 3) + 1); });
+  let report = assessCommunityPilot(data, { now, catalogObservations: receipt });
+  assert.equal(report.catalogEvidence.photoIdentity, "operator-grouped");
+  assert.equal(report.catalogEvidence.visibleApprovedPhotos, 4);
+  assert.equal(report.device.newAccountFivePhotoGate, "not-ready");
+  assert.equal(report.device.firstView.status, "not-yet-proven");
+  assert.equal(report.device.returningViewerWalkthrough, "operator-observed");
+  assert.match(formatDeviceBrief(report), /fewer than five operator-identified approved photos/);
+  receipt.listings[4].photoGroup = "photo-5";
+  report = assessCommunityPilot(data, { now, catalogObservations: receipt });
+  assert.equal(report.device.firstView.status, "operator-observed-unassisted");
+  assert.doesNotMatch(JSON.stringify(report), /photo-5|PRIVATE-FIXTURE/);
 });

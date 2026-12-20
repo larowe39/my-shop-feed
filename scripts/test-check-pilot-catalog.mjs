@@ -209,3 +209,24 @@ test("opening a photo and approving its synthetic origin do not establish its mo
   ]);
   assert.ok(!JSON.stringify(report).includes("pending synthetic"));
 });
+
+test("local photo grouping counts each identified photo once and keeps its observed optional link", async t => {
+  const { root } = await lab(t, false);
+  const path = join(root, "grouped.json");
+  const row = (fixtureLabel, photoGroup, storeOpenedAsExpected = false) => ({ fixtureLabel, photoGroup,
+    storeOpenedAsExpected, approvedSynthetic: true, visible: true, photoOpened: true,
+    moderation: { status: "approved" } });
+  await writeFile(path, JSON.stringify({ listings: [
+    row("local A", "photo-1"), row("local B", "photo-1", true),
+    row("local C", undefined), row("local D", "private-example/unsafe-value"),
+    row("local E", "photo-2"),
+  ] }));
+  const report = await auditObservations(path);
+  assert.equal(report.photoIdentity, "operator-grouped");
+  assert.equal(report.counts.eligible, 2);
+  assert.equal(report.counts.optionalExternal, 1);
+  assert.deepEqual(report.rows.map((r) => r.issues), [
+    ["repeated-photo-group"], [], ["photo-group-unverified"], ["photo-group-unverified"], [],
+  ]);
+  assert.doesNotMatch(JSON.stringify(report), /local A|unsafe-value|photo-1/);
+});

@@ -85,7 +85,7 @@ function auditSessionCatalog(evidence, intake) {
   if (CATALOG.some((name) => evidence.catalog[name] !== null && evidence.catalog[name] !== counts[name])) {
     throw Error("Summary catalog counts disagree with audited observations.");
   }
-  return counts;
+  return { ...counts, photoIdentity: audited.photoIdentity };
 }
 
 export function assessCommunityPilot(evidence, { now = Date.now(), catalogObservations } = {}) {
@@ -209,15 +209,18 @@ export function formatDeviceBrief(report) {
   const stagingObservation = report.mode === "pinned-demo" && report.basis === "operator-staging" && report.fresh;
   const link = device.optionalExternalDestination.status;
   const qualifiedCount = report.catalogEvidence?.basis === "scope-matched-local-observations";
+  const groupedPhotos = report.catalogEvidence?.photoIdentity === "operator-grouped";
   const enoughPhotos = device.newAccountFivePhotoGate === "catalog-observed";
   const firstStatus = device.firstView.status;
   const firstCompleted = firstStatus === "operator-observed-unassisted" || firstStatus === "coached";
   const catalog = enoughPhotos
-    ? qualifiedCount ? "Same-session audit counted at least five distinct approved photos."
-      : "Operator reported at least five approved photos; individual photos were not audited."
+    ? groupedPhotos ? "Same-session audit counted at least five operator-identified approved photos."
+      : qualifiedCount ? "Same-session audit counted at least five approved observations; photo identity was not independently checked."
+        : "Operator reported at least five approved photos; individual photos were not audited."
     : device.newAccountFivePhotoGate === "not-ready"
-      ? qualifiedCount ? "Same-session audit counted fewer than five distinct approved photos."
-        : "Operator reported fewer than five approved photos."
+      ? groupedPhotos ? "Same-session audit counted fewer than five operator-identified approved photos."
+        : qualifiedCount ? "Same-session audit counted fewer than five approved observations."
+          : "Operator reported fewer than five approved photos."
       : "The required five approved photos have not been verified.";
   const next = !stagingObservation
     ? ["Use fresh, authorized Staging observations from the pinned preview. Until then use the offline walkthrough."]

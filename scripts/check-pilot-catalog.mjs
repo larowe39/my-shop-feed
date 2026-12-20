@@ -148,6 +148,10 @@ export async function auditObservations(path) {
 export function auditObservationEntries(input) {
   const rows = observationRows(input);
   const ids = new Map();
+  // Optional operator grouping is local to a single observation, never a URL or listing ID.
+  // When the worksheet uses it, require a group for every counted photo.
+  const grouped = rows.some((r) => r && Object.hasOwn(r, "photoGroup"));
+  const groups = new Map();
   for (const r of rows) if (key(r?.fixtureLabel)) ids.set(key(r.fixtureLabel), (ids.get(key(r.fixtureLabel)) ?? 0) + 1);
   const evidence = rows.map((r, index) => {
     const issues = [];
@@ -156,13 +160,25 @@ export function auditObservationEntries(input) {
     if (r?.approvedSynthetic !== true || r?.moderation?.status !== "approved") issues.push("approval-not-confirmed");
     if (r?.visible !== true || listingMediaPolicy(r?.moderation) !== "visible") issues.push("not-confirmed-fully-visible");
     if (r?.photoOpened !== true) issues.push("photo-not-confirmed");
+    const validGroup = typeof r?.photoGroup === "string" && /^photo-[1-9]\d{0,3}$/.test(r.photoGroup);
+    if (grouped && !validGroup) issues.push("photo-group-unverified");
     const eligible = issues.length === 0;
     const shopReady = r?.storeOpenedAsExpected === true;
     const externalIssue = r?.storeOpenedAsExpected === false ? "optional-destination-not-confirmed" : null;
     // Do not emit operator labels, URLs, IDs, account info, or private data.
-    return { row: index + 1, eligible, shopReady, externalIssue, issues };
+    const entry = { row: index + 1, eligible, shopReady, externalIssue, issues };
+    if (grouped && eligible) {
+      const prior = groups.get(r.photoGroup);
+      const redundant = !prior || (shopReady && !prior.shopReady) ? prior : entry;
+      if (redundant) {
+        redundant.eligible = false;
+        redundant.issues.push("repeated-photo-group");
+      }
+      if (redundant !== entry) groups.set(r.photoGroup, entry);
+    }
+    return entry;
   });
-  return summarize("observations", evidence);
+  return { ...summarize("observations", evidence), photoIdentity: grouped ? "operator-grouped" : "unique-labels-only" };
 }
 
 export async function runCatalogAudit(args, print = console.log, error = console.error) {

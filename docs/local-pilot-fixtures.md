@@ -76,3 +76,13 @@ declare a physical pass.
 PENCHANT itself is a photo-led social discovery app. Creators post objects
 they own; others find and save the photos, and an optional link leaves
 PENCHANT for the product's website. No checkout is part of these checks.
+
+To distinguish repeated observations of the same photo, record a local
+`"photoGroup": "photo-1"` (or `photo-2`, etc.) beside the invented
+fixture label. Reuse the same group for the same picture, even if it is
+displayed on different posts. If you use groups, give each counted row a
+group. A group counts once; an observed optional destination can count for
+that group once. Never put filenames, URLs, listing identifiers, or
+account names in this field. The tool does not check the actual image
+pixels in operator observation mode; old ungrouped observations continue
+to check unique labels and are labeled accordingly.
