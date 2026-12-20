@@ -985,11 +985,14 @@ test(discoveryRankingSmoke
       await page.waitForURL(origin + "/");
       await page.goto(origin + "/search");
       const requests = [];
-      const accepted = new Map();
+      const db = await openFeedbackLedgerFixture();
+      testContext.after(() => db.close());
       const minted = [];
+      const temporarilyBusy = "Profile settings were hard to read at first.";
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/new_ledger_request_id", async (route) => {
         assert.equal(route.request().method(), "POST");
-        const id = "f0f0f0f0-0000-4000-8000-" + String(minted.length + 1).padStart(12, "0");
+        const { rows } = await asLedgerViewer(db, commerceCreatorId, "select public.new_ledger_request_id() as id");
+        const id = rows[0].id;
         minted.push(id);
         return route.fulfill({ status: 200, json: id });
       });
@@ -998,9 +1001,11 @@ test(discoveryRankingSmoke
         assert.equal(route.request().method(), "POST");
         const body = route.request().postDataJSON();
         requests.push(body);
-        const previous = accepted.get(body.p_request_id);
-        if (previous) assert.deepEqual(previous, body);
-        else accepted.set(body.p_request_id, body);
+        if (body.p_body === temporarilyBusy) return route.fulfill({ status: 200, json: false });
+        const { rows } = await asLedgerViewer(db, commerceCreatorId,
+          "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",
+          [body.p_request_id, body.p_surface, body.p_kind, body.p_body]);
+        assert.equal(rows[0].accepted, true);
         return route.fulfill(requests.length === 1
           ? { status: 503, json: { message: "Fixture write committed; response lost" } }
           : { status: 200, json: true });
@@ -1024,7 +1029,7 @@ test(discoveryRankingSmoke
       assert.deepEqual(requests, Array.from({ length: 2 }, () => ({
         p_request_id: minted[0], p_surface: "search", p_kind: "blocked", p_body: "Couldn’t find the photos I saved.",
       })));
-      assert.equal(accepted.size, 1, "the lost reply and retry produce one confirmed record");
+      assert.equal((await readOperatorLedger(db)).length, 1, "the lost reply and retry produce one confirmed record");
       await page.getByRole("button", { name: "Close", exact: true }).click();
       await heading.waitFor({ state: "hidden" });
       assert.equal(await page.getByText("Couldn’t find the photos I saved.", { exact: true }).count(), 0);
@@ -1050,7 +1055,41 @@ test(discoveryRankingSmoke
         await page.getByRole("button", { name: "Close", exact: true }).click();
         await heading.waitFor({ state: "hidden" });
       }
-      assert.equal(accepted.size, 4);
+      await page.goto(origin + "/profile");
+      await ledger.press("Enter");
+      await heading.waitFor();
+      await visibleText("Feedback about: Profile").waitFor();
+      await page.getByRole("button", { name: "I have a suggestion", exact: true }).press("Enter");
+      await feedback.fill(temporarilyBusy);
+      await send.press("Enter");
+      await page.getByRole("button", { name: "Retry sending privately", exact: true }).waitFor();
+      const busyId = minted.at(-1);
+      assert.equal((await readOperatorLedger(db)).length, 4, "a busy response did not persist the initial Profile draft");
+      const nextText = "The Profile controls took too much scrolling.";
+      await page.getByRole("button", { name: "I didn’t like something", exact: true }).press("Enter");
+      await feedback.fill(nextText);
+      await send.waitFor();
+      assert.equal(minted.at(-1), busyId, "editing the draft did not send anything");
+      await send.press("Enter");
+      await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+      assert.notEqual(minted.at(-1), busyId, "edited feedback starts a distinct request only when sent");
+      await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+      await heading.waitFor({ state: "hidden" });
+      const rows = (await readOperatorLedger(db)).map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
+      const report = summarizeLedger(rows, { expected: 5 });
+      assert.deepEqual(report.groups, [
+        { surface: "search", kind: "blocked", count: 1 },
+        { surface: "profile", kind: "disliked", count: 1 },
+        { surface: "creator", kind: "suggestion", count: 2 },
+        { surface: "category", kind: "suggestion", count: 1 },
+      ]);
+      assert.equal(report.exportCountVerified, true);
+      for (const row of rows) {
+        assert.ok(!JSON.stringify(report).includes(row.body));
+        assert.ok(!JSON.stringify(report).includes(row.id));
+      }
+      await assert.rejects(asLedgerViewer(db, commerceCreatorId, "select count(*) from public.feedback_ledger"), { code: "42501" });
+      await assert.rejects(asLedgerViewer(db, null, "select count(*) from public.feedback_ledger"), { code: "42501" });
       await ledger.press("Enter");
       await heading.waitFor();
       await feedback.fill("Unsent draft for the keyboard dismissal check.");
@@ -1060,7 +1099,7 @@ test(discoveryRankingSmoke
       await ledger.press("Enter");
       await heading.waitFor();
       assert.equal(await feedback.inputValue(), "");
-      assert.equal(accepted.size, 4, "dismissing a draft is not a submission");
+      assert.equal((await readOperatorLedger(db)).length, 5, "dismissing a draft is not a submission");
       await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
       await heading.waitFor({ state: "hidden" });
       await ledger.and(page.locator(":focus")).waitFor();
