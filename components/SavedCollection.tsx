@@ -165,7 +165,7 @@ export function SavedCollection({
       {confirmedUnavailable && !allUnavailable && (
         <Text accessibilityLiveRegion="polite" style={styles.muted}>Some saved photos aren’t available.</Text>
       )}
-      {showControls && products.length > 0 && !busy && (
+      {!busy && ((showControls && products.length > 0) || allUnavailable) && (
         <BrowsePhotoRefresh controlRef={savedRefresh} label="Refresh Saved photos"
           onRefresh={(event) => void savedRetry.retry(event, onRefresh)} />
       )}

@@ -601,3 +601,20 @@ the five actual photo choices load. The viewer can finish setup with the
 five they selected, without waiting for the spare or including it by
 accident. This is a local synthetic response, not a hosted performance
 measurement.
+
+After the viewer deliberately keeps the first community photo, a local
+mock withdraws it. Refreshing the open photo hides its caption, picture,
+and actions. In Saved, “Your saved photos aren’t available” is not
+treated as an empty bookmark list. The viewer can recheck in place,
+without another Save. When the mock restores the same approved post,
+its existing bookmark reappears; the app did not contact a real service.
+
+A temporary Saved catalog outage is shown as a read failure, not a loss
+of bookmarks or a successful check. A retry after the outage finds the
+same restored photo while keeping the existing Save.
+
+The optional browsing-history extension opts in separately, does not
+backfill the earlier view or bookmark, and records the actual reopened
+photo once it loads. When that approved photo is temporarily unavailable,
+both views hide it. A later read restores its appearance in both without
+creating a Save or an external-link attempt.

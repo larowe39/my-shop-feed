@@ -187,6 +187,8 @@ const creatorPhotoFeedback = process.env.PENCHANT_SMOKE_CREATOR_PHOTO_FEEDBACK =
 const creatorPhotoPath = creatorPhotoFeedback || process.env.PENCHANT_SMOKE_CREATOR_PHOTO_PATH === "1";
 const workshopCategoryHandoff = creatorPhotoPath || savedCaptionWorkshop || process.env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF === "1";
 const workshopFirstCategoryPhoto = workshopCategoryHandoff && process.env.PENCHANT_SMOKE_WORKSHOP_EMPTY_CATEGORY === "1";
+const workshopRestoreUnavailableSave = workshopFirstCategoryPhoto && process.env.PENCHANT_SMOKE_WORKSHOP_RESTORE_SAVE === "1";
+const workshopRestorePhotoLibraries = workshopRestoreUnavailableSave && process.env.PENCHANT_SMOKE_WORKSHOP_RESTORE_HISTORY === "1";
 const collectionCaptionSearch = process.env.PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH === "1";
 const populatedCollectionRefresh = collectionCaptionSearch && process.env.PENCHANT_SMOKE_POPULATED_COLLECTION_REFRESH === "1";
 const sparseRelatedEscape = process.env.PENCHANT_SMOKE_SPARSE_RELATED_ESCAPE === "1";
@@ -565,6 +567,10 @@ test(sourceRecheckSmoke
   ? "a separate viewer privately reports creator discovery friction without exposing the search, photo, or comment"
   : creatorPhotoPath
   ? "the viewer finds an actual new photo by caption through the creator profile and keeps only their deliberate Save"
+  : workshopRestorePhotoLibraries
+  ? "one actual creator photo returns to Saved and separately opted-in history without replaying viewer actions"
+  : workshopRestoreUnavailableSave
+  ? "a saved first community photo can disappear and recover without deleting the bookmark"
   : workshopFirstCategoryPhoto
   ? "an empty category recovers a fresh creator’s photo after a read failure and keeps a deliberate Save"
   : workshopCategoryHandoff
@@ -1301,6 +1307,100 @@ test(sourceRecheckSmoke
       assert.equal(idsSeen.filter((id) => id === postId).length, 1);
       assert.equal(state.commerceBuyerShopClicks, 0);
       assert.equal(state.shopClicks, 0);
+
+      if (workshopRestoreUnavailableSave) {
+        const beforeRefresh = await page.evaluate(() => performance.timeOrigin);
+        await newCard.press("Enter");
+        await page.waitForURL(origin + "/" + postId);
+        await visibleText(newCaption).waitFor();
+        state.collectionAdditions = [{ ...post, product_moderation: { status: "hidden", is_hidden: true, is_blurred: false } }];
+        await button("Refresh photo details").press("Enter");
+        const withdrawn = page.getByRole("alert").filter({ hasText: "Photo unavailable" });
+        await withdrawn.waitFor();
+        assert.equal(await visibleText(newCaption).count(), 0, "the refreshed page must not render a withdrawn caption");
+        assert.equal(await page.locator(`img[src="${post.image_url}"]`).count(), 0, "the withdrawn image is no longer rendered");
+        assert.equal(await button("Open Link").count(), 0);
+        assert.equal(await button("Remove saved product").count(), 0);
+        await button("Back from listing").and(page.locator(":focus")).press("Enter");
+        await page.waitForURL(origin + "/profile");
+        const unavailable = visibleText("Your saved photos aren’t available");
+        const check = button("Refresh Saved photos");
+        await unavailable.waitFor();
+        assert.equal(await visibleText("No saved photos yet").count(), 0, "unavailable media is not an empty bookmark list");
+        const readCatalog = async () => {
+          const fresh = page.waitForResponse((reply) => new URL(reply.url()).pathname === "/rest/v1/products" &&
+            reply.request().method() === "GET");
+          await check.press("Enter");
+          assert.equal((await fresh).status(), 200);
+        };
+        await readCatalog();
+        await unavailable.waitFor();
+        await check.and(page.locator(":focus")).waitFor();
+        assert.equal(await newCard.count(), 0);
+        assert.equal(state.commerceBuyerSaved, true);
+        state.failCatalog = true;
+        const outage = page.waitForResponse((reply) => new URL(reply.url()).pathname === "/rest/v1/products" &&
+          reply.request().method() === "GET");
+        await check.press("Enter");
+        assert.equal((await outage).status(), 503);
+        await page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." }).waitFor();
+        assert.equal(await visibleText("No saved photos yet").count(), 0);
+        assert.equal(await unavailable.count(), 0, "a read failure is not a verified unavailable collection");
+        assert.equal(state.commerceBuyerSaved, true);
+        state.failCatalog = false;
+        state.collectionAdditions = [post];
+        await button("Retry Saved").and(page.locator(":focus")).press("Enter");
+        await newCard.waitFor();
+        await page.getByRole("textbox", { name: "Search saved photos", exact: true }).and(page.locator(":focus")).waitFor();
+        assert.equal(await page.evaluate(() => performance.timeOrigin), beforeRefresh);
+        assert.equal(state.commerceBuyerSaveAttempts, 2, "neither refresh can replay the original Save");
+        assert.equal(state.commerceBuyerSaves, 1);
+        assert.equal(state.commerceBuyerShopClicks, 0);
+      }
+
+      if (workshopRestorePhotoLibraries) {
+        const history = button("Recently Viewed");
+        const backFromHistory = button("Back from Recently Viewed");
+        const detailPath = origin + "/" + postId;
+        const historyPath = origin + "/recently-viewed";
+        await history.press("Enter");
+        await page.waitForURL(historyPath);
+        await visibleText("History is off. Turn it on to keep the last 12 photos you open.").waitFor();
+        await button("Turn on history").press("Enter");
+        await visibleText("Nothing to show yet").waitFor();
+        assert.equal(await newCard.count(), 0, "turning on history does not backfill the earlier viewing or Save");
+        await backFromHistory.press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await newCard.press("Enter");
+        await page.waitForURL(detailPath);
+        await page.waitForFunction((src) => [...document.images].some((image) =>
+          image.src === src && image.complete && image.naturalWidth === 320), post.image_url);
+        await button("Back from listing").press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await history.press("Enter");
+        await page.waitForURL(historyPath);
+        await newCard.waitFor();
+        state.collectionAdditions = [{ ...post, product_moderation: { status: "hidden", is_hidden: true, is_blurred: false } }];
+        const checkHistory = button("Check photo availability");
+        await checkHistory.press("Enter");
+        await visibleText("Your viewed photos aren’t available").waitFor();
+        assert.equal(await newCard.count(), 0);
+        await backFromHistory.press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await visibleText("Your saved photos aren’t available").waitFor();
+        assert.equal(state.commerceBuyerSaved, true);
+        await history.press("Enter");
+        await page.waitForURL(historyPath);
+        state.collectionAdditions = [post];
+        await checkHistory.press("Enter");
+        await newCard.waitFor();
+        await backFromHistory.press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await newCard.waitFor();
+        assert.equal(state.commerceBuyerSaveAttempts, 2, "checking either list does not create a new Save");
+        assert.equal(state.commerceBuyerSaves, 1);
+        assert.equal(state.commerceBuyerShopClicks, 0);
+      }
 
       if (savedCaptionWorkshop) {
         // Save the second photo deliberately, so losing a caption or a failed
