@@ -175,3 +175,16 @@ recovery flow with actual synthetic taps. The main private report
 controls fit the viewport and a lost receipt still produces exactly
 one private operator record after the viewer retries. Closing Ledger
 does not change the selected feed. This is not an iPhone result.
+
+
+A separate narrow touch test reports an unresponsive Edit Profile
+read from the Account section. The viewer can retry the private receipt,
+leave the editor or retry its read without creating a blank draft,
+changing Saved, or uploading an avatar. The private operator brief
+suggests checking the editor read first and does not treat a later
+profile-save complaint as a read failure.
+
+The Edit Profile rehearsal also checks an account change in the same
+isolated browser while the previous profile read is still outstanding.
+A late original response cannot become the next viewer's name or draft.
+Neither account writes anything to the profile during this check.

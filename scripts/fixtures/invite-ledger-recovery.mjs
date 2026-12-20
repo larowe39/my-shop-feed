@@ -24,6 +24,15 @@ export function reportFollowingReadProblem(page, context) {
   });
 }
 
+export function reportProfileEditorReadProblem(page, context) {
+  return reportPrivateReadProblem(page, context, {
+    surface: "account", section: "Account", text: "Edit Profile kept loading before I could edit anything.",
+    family: "account-profile-", topic: "account-profile-editor-stalled",
+    nextCheck: /Account \/ Edit Profile not loading: With a disposable viewer, use Back or retry the profile read/,
+    excluded: /saved changes|profile updated/i,
+  });
+}
+
 async function reportPrivateReadProblem(page, { origin, viewerId, touch = false }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded,
 }) {

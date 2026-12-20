@@ -16,7 +16,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
-import { reportFollowingReadProblem, reportInvitedPhotoSearchProblem } from "./fixtures/invite-ledger-recovery.mjs";
+import { reportFollowingReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
@@ -225,6 +225,8 @@ const profileReturnSmoke = process.env.PENCHANT_SMOKE_PROFILE_RETURN === "1";
 const profileControlsSmoke = process.env.PENCHANT_SMOKE_PROFILE_CONTROLS === "1";
 const profileReadDeadline = process.env.PENCHANT_SMOKE_PROFILE_READ_DEADLINE === "1";
 const editProfileReadDeadline = process.env.PENCHANT_SMOKE_EDIT_PROFILE_READ_DEADLINE === "1";
+const editProfilePrivateLedger = editProfileReadDeadline && process.env.PENCHANT_SMOKE_EDIT_PROFILE_PRIVATE_LEDGER === "1";
+const editProfileAccountBoundary = process.env.PENCHANT_SMOKE_EDIT_PROFILE_ACCOUNT_BOUNDARY === "1";
 const profileRetrySmoke = process.env.PENCHANT_SMOKE_PROFILE_RETRY === "1";
 const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
@@ -302,7 +304,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -648,6 +650,10 @@ test(stagingLedgerNarrowSetup
   ? "Profile actions fit a narrow viewport and support keyboard navigation"
   : profileReadDeadline
   ? "a held Profile-details read offers retry without clearing Saved or letting an old name overwrite it"
+  : editProfilePrivateLedger
+  ? "an editor can privately report a stalled profile read without opening a draft or writing a profile"
+  : editProfileAccountBoundary
+  ? "a different account in a shared browser cannot receive a late previous editor name or draft"
   : editProfileReadDeadline
   ? "an unresponsive profile editor keeps Back available and never initializes a draft from a stale read"
   : profileRetrySmoke
@@ -815,7 +821,7 @@ test(stagingLedgerNarrowSetup
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -8052,6 +8058,70 @@ test(stagingLedgerNarrowSetup
       }
       return;
     }
+    if (editProfileAccountBoundary) {
+      await signInFromProfile();
+      await page.waitForURL(origin + "/profile");
+      const reader = (url) => url.origin === origin && url.pathname === "/rest/v1/user_profiles" &&
+        url.searchParams.get("select") === "display_name,avatar_url,bio";
+      let release;
+      let started;
+      let completed;
+      const pending = new Promise((resolve) => { release = resolve; });
+      const startedOldRead = new Promise((resolve) => { started = resolve; });
+      const completedOldRead = new Promise((resolve) => { completed = resolve; });
+      const firstName = "Original fixture profile never crosses accounts";
+      const secondName = "New fixture account";
+      let readsForNext = 0;
+      const gate = async (route) => {
+        const viewer = new URL(route.request().url()).searchParams.get("user_id");
+        if (viewer === "eq." + commerceBuyerId) {
+          readsForNext++;
+          return route.fulfill({ status: 200, json: [{ display_name: secondName, avatar_url: null, bio: "" }] });
+        }
+        assert.equal(viewer, "eq." + commerceCreatorId);
+        started();
+        await pending;
+        try {
+          return await route.fulfill({ status: 200, json: [{ display_name: firstName, avatar_url: null, bio: "old private draft" }] }).catch(() => {});
+        } finally {
+          completed();
+        }
+      };
+      await page.route(reader, gate);
+      const account = await context.newPage();
+      try {
+        await page.getByRole("button", { name: "Edit Profile", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/edit-profile");
+        await startedOldRead;
+        await visibleText("Loading profile…").waitFor();
+        await account.goto(origin + "/profile");
+        await account.getByText(testerEmail, { exact: true }).waitFor();
+        await account.getByRole("button", { name: "Sign Out", exact: true }).click();
+        await visibleText("Sign in required").waitFor();
+        const name = page.getByRole("textbox", { name: "Display Name", exact: true });
+        assert.equal(await name.count(), 0);
+        await account.getByRole("button", { name: "Sign In", exact: true }).click();
+        await account.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+        await account.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await account.getByRole("button", { name: "Sign in", exact: true }).click();
+        await account.waitForURL(origin + "/profile");
+        await name.waitFor();
+        assert.equal(await name.inputValue(), secondName);
+        assert.ok(readsForNext > 0);
+        release();
+        await completedOldRead;
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await name.inputValue(), secondName);
+        assert.equal(await page.getByText(firstName, { exact: true }).count(), 0);
+        assert.equal(state.profileWrites + state.profileSaveAttempts + state.avatarAttempts + state.saveWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await page.unroute(reader, gate);
+        await account.close();
+      }
+      return;
+    }
     if (editProfileReadDeadline) {
       state.saved = true;
       await page.setViewportSize({ width: 320, height: 530 });
@@ -8091,8 +8161,23 @@ test(stagingLedgerNarrowSetup
         assert.ok(reached > 0);
         assert.equal(await form.count(), 0);
         assert.equal(await button("Save Changes").count(), 0);
+        if (editProfilePrivateLedger) {
+          await reportProfileEditorReadProblem(page, { origin, viewerId: commerceCreatorId, touch: true });
+          assert.equal(await form.count(), 0);
+          assert.equal(await notice.isVisible(), true);
+          assert.equal(state.profileWrites + state.saveWrites + state.avatarAttempts, 0);
+        }
         held = false;
-        await retry.press("Enter");
+        if (editProfilePrivateLedger) {
+          // Let the closed Ledger restore its web opener focus, then exercise
+          // the same touch Retry a person would use in this narrow viewport.
+          await button("Ledger").and(page.locator(":focus")).waitFor();
+          const retryRead = page.waitForResponse((response) => read(new URL(response.url())) && response.ok());
+          await retry.tap();
+          await retryRead;
+        } else {
+          await retry.press("Enter");
+        }
         await form.waitFor();
         assert.equal(await form.inputValue(), "Fixture Tester");
         release();

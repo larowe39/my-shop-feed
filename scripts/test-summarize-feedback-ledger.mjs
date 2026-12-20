@@ -372,3 +372,25 @@ test("private Feed triage distinguishes a stalled Following read from a Follow b
     assert.ok(!brief.stdout.includes(row.id));
   }
 });
+
+test("private Account triage distinguishes an unresponsive editor read from a later save concern", () => {
+  const messages = ["Edit Profile kept loading before I could change anything.", "My edit profile changes were not saved."];
+  const receipts = messages.map((body, n) => ({
+    id: "75757575-0000-4000-8000-" + String(n + 1).padStart(12, "0"),
+    surface: "account", kind: n ? "disliked" : "blocked", body,
+    created_at: "2026-10-02T12:00:00Z",
+  }));
+  const report = summarizeLedger(receipts, { expected: 2 });
+  const editor = report.sectionTopicMentions.filter((entry) => entry.topic === "account-profile-editor-stalled");
+  assert.deepEqual(editor, [{ surface: "account", topic: "account-profile-editor-stalled", count: 1, blocked: 1, disliked: 0, suggestion: 0 }]);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const brief = spawnSync(process.execPath, [cli.pathname, "--expected", "2", "--format", "markdown"],
+    { input: JSON.stringify(receipts), encoding: "utf8" });
+  assert.equal(brief.status, 0, brief.stderr);
+  assert.match(brief.stdout.split("## Suggested first checks")[1],
+    /Account \/ Edit Profile not loading: With a disposable viewer, use Back or retry the profile read/);
+  for (const row of receipts) {
+    assert.ok(!brief.stdout.includes(row.body));
+    assert.ok(!brief.stdout.includes(row.id));
+  }
+});
