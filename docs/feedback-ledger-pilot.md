@@ -224,3 +224,45 @@ primary way to recover. No feed results, query, error details, URLs, or
 account information are attached by the shortcut. Guests and the
 recovered Feed do not see this shortcut. A For You read problem is
 reported separately from a Following problem or an empty community.
+
+When someone explicitly reports a barcode photo size limit, the private
+brief suggests a smaller separate reference photo or leaving product
+details blank. A post upload size limit has its own count and asks
+the operator to check the actual post photo. Ambiguous size comments
+don't imply either cause. The synthetic rehearsal sends one deliberate
+Ledger entry and verifies that no original message, image, barcode, or
+receipt ID appears in the count-only report. Hosted collection stays off.
+
+Studio explains that a photo and caption are enough to publish. The
+private brief separates feedback that the optional fields were confusing
+from a report that one blocked publishing. The former suggests checking
+the instructions; the latter suggests trying a disposable photo-only post.
+Unlisted brands alone don't imply a posting problem. The synthetic
+author/viewer rehearsal verifies a deliberate private entry can be sent
+without adding product details or publishing the draft, and then the
+author can publish separately. No live feedback is collected.
+
+In the disposable intake-to-report rehearsal, separate signed-in
+fixture users submit typed feedback from Studio and Search through
+the real Ledger migration. A retry of an unchanged Studio request
+returns the existing receipt, not a second row. The operator's closed
+window counts both sections and prints fixed next checks; neither
+signed-in viewer has permission to export it. No live collection or
+private report is enabled by this tooling.
+
+For that count-only brief, create a single read-only query with
+`prepare-feedback-ledger-export.mjs --from … --until …` and summarize
+its locally saved JSON with `--input-format snapshot` and the same
+boundaries. To compare equal adjacent closed intervals use `--compare`
+when generating and `--input-format snapshot-comparison` when reading.
+Open or over-limit windows return no entries. Counts describe the
+database's snapshot and don't include later transactions.
+
+The combined browser rehearsal keeps two size problems separate: a
+private barcode reference too large to inspect and a post photo
+explicitly rejected by Storage. The creator deliberately sends two
+typed private entries without uploading from the Ledger. After a
+successful, deliberate replacement, another fixture viewer sees and
+saves the post. The local operator's complete snapshot counts one
+blocker of each kind and prints neither comment. No hosted deployment,
+feedback collection, or device verification is implied.

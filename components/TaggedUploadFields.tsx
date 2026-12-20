@@ -227,7 +227,7 @@ export function TaggedUploadFields({
   return (
     <View style={styles.group}>
       <Text accessibilityRole="header" style={styles.heading}>Product details</Text>
-      <Text style={styles.hint}>Optional. Skip these if you don’t know the brand or product.</Text>
+      <Text style={styles.hint}>Optional. A photo and caption are enough to publish.</Text>
       <Text style={styles.label}>Brand</Text>
       <TextInput accessibilityLabel="Brand" value={brand} editable={!disabled} maxLength={80} autoCorrect={false}
         placeholder="Start typing a brand" placeholderTextColor="#666" style={styles.input}

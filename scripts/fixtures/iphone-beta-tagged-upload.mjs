@@ -1,3 +1,6 @@
+import { spawnSync } from "node:child_process";
+import { buildLedgerSnapshotSql } from "../../lib/feedbackLedgerSnapshot.mjs";
+import { asLedgerViewer } from "./feedback-ledger-db.mjs";
 import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
@@ -25,7 +28,7 @@ const nikeProduct = item(nike, "8202", "Air Max 1", "shoes", "Shoes");
 const codeProduct = item(audio, "8220", "Fixture Barcode Speakers", "electronics", "Electronics");
 const variantCodeProduct = item(audio, "8221", "Fixture Barcode Amplifier", "electronics", "Electronics");
 
-export async function exerciseTaggedComposer({ page, origin, mode }) {
+export async function exerciseTaggedComposer({ page, origin, mode, sizeFeedbackDb }) {
   await page.setViewportSize({ width: 390, height: 670 });
   const nestedStarter = mode === "nested-starter";
   const starter = mode === "starter" || nestedStarter;
@@ -33,7 +36,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
-  const sizeRecovery = mode === "photo-barcode-label-retry-size-viewer";
+  const sizeRecovery = mode === "photo-barcode-label-retry-size-viewer" || !!sizeFeedbackDb;
   const recoveredViewer = mode === "photo-barcode-label-retry-viewer" || linkedRecovery || sizeRecovery;
   const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
   const revisedCaption = "The workbench speaker after the photo retry.";
@@ -319,6 +322,47 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const brand = page.getByRole("textbox", { name: "Brand", exact: true });
   const postedPhotoNotice = page.getByText("This is the photo people can see when you publish. Check it for personal details.", { exact: true });
   const referenceNotice = page.getByText("Use the suggestion control below to check the barcode. This separate photo won’t be shared.", { exact: true });
+  async function reportSizeWithLedger(trigger, typed) {
+    const editor = page.getByRole("textbox", { name: "Your feedback", exact: true });
+    const heading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+    const mintPath = at("/rest/v1/rpc/new_ledger_request_id");
+    const sendPath = at("/rest/v1/rpc/accept_ledger_feedback");
+    let requestId;
+    let writes = 0;
+    const mintHandler = async (route) => {
+      assert.match(route.request().headers().authorization ?? "", /local-fixture-not-a-signature/);
+      const { rows } = await asLedgerViewer(sizeFeedbackDb, commerceCreatorId, "select public.new_ledger_request_id() as id");
+      requestId = rows[0].id;
+      return route.fulfill({ status: 200, json: requestId });
+    };
+    const sendHandler = async (route) => {
+      const payload = route.request().postDataJSON();
+      assert.deepEqual(payload, { p_request_id: requestId, p_surface: "post", p_kind: "blocked", p_body: typed });
+      const { rows } = await asLedgerViewer(sizeFeedbackDb, commerceCreatorId,
+        "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted", [requestId, "post", "blocked", typed]);
+      assert.equal(rows[0].accepted, true);
+      writes++;
+      return route.fulfill({ status: 200, json: true });
+    };
+    await page.route(mintPath, mintHandler);
+    await page.route(sendPath, sendHandler);
+    try {
+      await trigger.press("Enter");
+      await heading.waitFor();
+      assert.equal(await editor.inputValue(), "");
+      assert.equal(writes, 0);
+      await button("I got stuck").press("Enter");
+      await editor.fill(typed);
+      await button("Send privately").press("Enter");
+      await page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
+      await button("Close").press("Enter");
+      await heading.waitFor({ state: "hidden" });
+      assert.equal(writes, 1);
+    } finally {
+      await page.unroute(mintPath, mintHandler);
+      await page.unroute(sendPath, sendHandler);
+    }
+  }
   const postText = photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
   if (mode === "caption-backup") {
     const save = button("Save caption on this phone");
@@ -480,6 +524,11 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.deepEqual([uploads, postBodies.length, unscopedReads.length], [0, 0, 0],
         "a label outside the local size limit never reaches the catalog");
       assert.equal(await caption.inputValue(), postText);
+      if (sizeFeedbackDb) {
+        await reportSizeWithLedger(button("Ledger"), "This photo is too large to check for a barcode. Synthetic label note.");
+        assert.deepEqual([uploads, postBodies.length, unscopedReads.length], [0, 0, 0]);
+        assert.equal(await caption.inputValue(), postText);
+      }
     }
     const labelControl = labelRetry && !recoveredViewer ? reference : button("Change barcode photo");
     const [label] = await Promise.all([page.waitForEvent("filechooser"), labelControl.press("Enter")]);
@@ -892,6 +941,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await brand.inputValue(), expectedBrand);
       await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
       await page.getByText("Photo Ready", { exact: true }).waitFor();
+    } else if (sizeFeedbackDb) {
+      await reportSizeWithLedger(button("Report upload problem privately"),
+        "This post photo is too large to upload. Synthetic post photo note.");
+      assert.deepEqual([uploads, postBodies.length], [1, 0], "feedback does not retry the failed publish");
+      assert.equal(await caption.inputValue(), postText);
+      assert.equal(await brand.inputValue(), expectedBrand);
     } else {
       assert.equal(await button("Report upload problem privately").count(), 0, "the shortcut stays off without Ledger");
     }
@@ -1037,5 +1092,23 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         image.src === uri && image.complete && image.naturalWidth > 0), displayedPhoto);
     }
     assert.equal(postBodies.length, 1, "discovering the photo never republishes the post");
+  }
+  if (sizeFeedbackDb) {
+    const from = "2020-11-01T00:00:00Z", until = "2020-11-02T00:00:00Z";
+    const sql = buildLedgerSnapshotSql({ from, until });
+    const rows = await sizeFeedbackDb.transaction(async (tx) => {
+      await tx.exec("set local role service_role");
+      return (await tx.query(sql)).rows;
+    });
+    const snapshot = rows[0].ledger_window;
+    assert.equal(snapshot.expected, 2);
+    const cli = new URL("../summarize-feedback-ledger.mjs", import.meta.url);
+    const brief = spawnSync(process.execPath, [cli.pathname, "--input-format", "snapshot", "--from", from,
+      "--until", until, "--format", "markdown"], { input: JSON.stringify(rows), encoding: "utf8" });
+    assert.equal(brief.status, 0);
+    assert.match(brief.stdout, /Posting and editing \/ Barcode photo size limit: blockers 1/);
+    assert.match(brief.stdout, /Posting and editing \/ Post photo size limit: blockers 1/);
+    assert.doesNotMatch(brief.stdout, /Synthetic label note|Synthetic post photo note/);
+    for (const receipt of snapshot.rows) assert.ok(!brief.stdout.includes(receipt.id));
   }
 }

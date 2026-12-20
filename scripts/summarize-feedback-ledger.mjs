@@ -1,10 +1,11 @@
 // Only read an authorized local export or fabricated fixtures. No network,
 // credentials, or public destinations. Default reports contain counts only.
-import { readFileSync } from "node:fs";
+import { readFileSync, readSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
 import { parseLedgerCsv } from "../lib/feedbackLedgerCsv.mjs";
+import { LEDGER_SNAPSHOT_INPUT_LIMIT, readLedgerSnapshot, readLedgerSnapshotComparison } from "../lib/feedbackLedgerSnapshot.mjs";
 import { LEDGER_KINDS, LEDGER_MAX_LENGTH, LEDGER_SURFACES, ledgerSectionLabel } from "../lib/feedbackLedger.ts";
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -42,7 +43,7 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
   let total = 0;
   for (const row of rows) {
     if (!row || !LEDGER_SURFACES.includes(row.surface) || !LEDGER_KINDS.includes(row.kind) ||
-      typeof row.body !== "string" || !row.body.trim() || row.body.length > LEDGER_MAX_LENGTH) {
+      typeof row.body !== "string" || !row.body.trim() || (row.body.length > LEDGER_MAX_LENGTH && [...row.body].length > LEDGER_MAX_LENGTH)) {
       throw new Error("Invalid Ledger record; no partial summary produced.");
     }
     const created = epochMicros(row.created_at, "Entry timestamp");
@@ -187,6 +188,10 @@ const TOPIC_LABELS = Object.freeze({
   "account-profile-save-unconfirmed": "Profile save awaiting confirmation",
   "post-edit-save-unconfirmed": "Post edit awaiting confirmation",
   "post-photo-transfer-rejected": "Photo upload rejected",
+  "post-photo-size-limit": "Post photo size limit",
+  "post-optional-details-unclear": "Optional product details unclear",
+  "post-optional-details-block": "Optional details reported as required",
+  "post-barcode-size-limit": "Barcode photo size limit",
   "post-publish-unconfirmed": "Publication awaiting confirmation",
   "post-barcode-unreadable": "No readable barcode",
   "post-barcode-no-match": "Barcode read but no catalog match",
@@ -229,6 +234,10 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
 });
 
 const STUDIO_FIRST_CHECKS = Object.freeze({
+  "post:post-optional-details-unclear": "Check whether Studio explains that a photo and caption are enough. Keep the catalog fields clearly optional; uncertainty is not a failed publish.",
+  "post:post-optional-details-block": "With a disposable creator, try publishing a photo and caption without any product details. Check the composer’s message before treating a catalog omission as the cause.",
+  "post:post-photo-size-limit": "Check the selected post photo against the upload limit. Try a smaller copy while keeping the caption; changing a barcode reference will not resize the post photo.",
+  "post:post-barcode-size-limit": "Try a smaller separate close-up of the barcode or leave the product blank. Check that the post photo and caption stay intact. This is not a post upload failure.",
   "post:post-photo-transfer-rejected": "With a disposable creator, check the upload response, verify no post was saved, then retry a supported copy without clearing the caption.",
   "post:post-publish-unconfirmed": "With a disposable creator, check the profile for the original post before retrying. An unclear response does not mean publishing failed.",
   "post:post-barcode-unreadable": "Try a clearer photo with one visible barcode. Check that the caption and typed product search stay available if it cannot be read.",
@@ -407,7 +416,7 @@ export function parseReportFlags(argv) {
     if (!["--from", "--until", "--expected", "--expected-previous", "--format", "--input-format"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
     const value = argv[++i];
     if (flag === "--input-format") {
-      if (!["json", "csv"].includes(value)) throw new Error("Input format must be json or csv.");
+      if (!["json", "csv", "snapshot", "snapshot-comparison"].includes(value)) throw new Error("Invalid report input format.");
       options.inputFormat = value;
     } else if (flag === "--format") {
       if (!["json", "markdown"].includes(value)) throw new Error("Report format must be json or markdown.");
@@ -422,18 +431,58 @@ export function parseReportFlags(argv) {
   return options;
 }
 
+function readBoundedSnapshot(limit = LEDGER_SNAPSHOT_INPUT_LIMIT) {
+  const fragments = [];
+  const buffer = Buffer.alloc(16 * 1024);
+  let size = 0;
+  for (;;) {
+    const received = readSync(0, buffer, 0, buffer.length, null);
+    if (!received) break;
+    size += received;
+    if (size > limit) throw new Error("Snapshot exceeds the allowed input size.");
+    fragments.push(Buffer.from(buffer.subarray(0, received)));
+  }
+  return JSON.parse(Buffer.concat(fragments).toString("utf8"));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
     const options = parseReportFlags(process.argv.slice(2));
     if (options.inputFormat === "csv" && (options.includeText || options.expected === undefined)) {
       throw new Error("CSV reports require a verified count and cannot print comments.");
     }
-    const input = readFileSync(0, "utf8");
-    const rows = options.inputFormat === "csv" ? parseLedgerCsv(input) : JSON.parse(input);
-    if (options.format === "markdown" && (options.includeText || options.expected === undefined)) {
-      throw new Error("A readable brief requires a verified count and cannot include comments.");
+    let report;
+    if (options.inputFormat === "snapshot-comparison") {
+      if (options.includeText) throw new Error("Snapshot comparisons do not print comments.");
+      const pair = readLedgerSnapshotComparison(readBoundedSnapshot(2 * LEDGER_SNAPSHOT_INPUT_LIMIT),
+        options, options.expected, options.expectedPrevious);
+      for (const { rows, from, until } of [pair.current, pair.previous]) {
+        const start = epochMicros(from, "Window start");
+        const end = epochMicros(until, "Window end");
+        for (const row of rows) {
+          const at = epochMicros(row.created_at, "Entry timestamp");
+          if (at < start || at >= end) throw new Error("Snapshot contains a row outside its own window.");
+        }
+      }
+      const { from, until, expected } = pair.current;
+      report = compareLedgerWindows([...pair.previous.rows, ...pair.current.rows], {
+        from, until, expected, expectedPrevious: pair.previous.expected,
+      });
+    } else if (options.inputFormat === "snapshot") {
+      if (options.includeText || options.expectedPrevious !== undefined) {
+        throw new Error("Snapshots produce count-only reports for a single closed window.");
+      }
+      const { rows, ...window } = readLedgerSnapshot(readBoundedSnapshot(), options, options.expected);
+      report = summarizeLedger(rows, window);
+      if (report.rowsOutsideWindow) throw new Error("Snapshot contains a row outside the requested window.");
+    } else {
+      const input = readFileSync(0, "utf8");
+      const rows = options.inputFormat === "csv" ? parseLedgerCsv(input) : JSON.parse(input);
+      if (options.format === "markdown" && (options.includeText || options.expected === undefined)) {
+        throw new Error("A readable brief requires a verified count and cannot include comments.");
+      }
+      report = options.expectedPrevious === undefined ? summarizeLedger(rows, options) : compareLedgerWindows(rows, options);
     }
-    const report = options.expectedPrevious === undefined ? summarizeLedger(rows, options) : compareLedgerWindows(rows, options);
     process.stdout.write(options.format === "markdown" ? markdownLedgerBrief(report) : JSON.stringify(report, null, 2) + "\n");
   } catch {
     // A JSON parser may incorporate raw message fragments into an error.

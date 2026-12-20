@@ -527,3 +527,59 @@ test("creator stalls are counted without excluding real empty profiles or leakin
   assert.doesNotMatch(checks, /Creator \/ Finding a creator/);
   assert.doesNotMatch(result.stdout, /Private fixture|f0f0f0f0/);
 });
+
+test("tells the operator which photo hit its size limit without revealing feedback", () => {
+  const samples = [
+    ["post", "This photo is too large to check for a barcode. Test-only label name."],
+    ["post", "The photo is too large to upload. Test-only post name."],
+    ["post", "A photo is too large."],
+    ["post", "No readable product barcode found."],
+    ["search", "The barcode reference was too big."],
+  ];
+  const receipts = samples.map(([surface, body], n) => ({
+    id: "31313131-0000-4000-8000-" + String(n + 1).padStart(12, "0"),
+    surface, kind: "blocked", body, created_at: "2026-12-20T20:00:00Z",
+  }));
+  const report = summarizeLedger(receipts, { expected: receipts.length });
+  for (const topic of ["post-photo-size-limit", "post-barcode-size-limit", "post-barcode-unreadable"]) {
+    assert.deepEqual(report.sectionTopicMentions.filter((row) => row.topic === topic).map(({ surface, count }) =>
+      [surface, count]), [["post", 1]]);
+  }
+  assert.equal(report.topicMentions.some(({ topic }) => topic === "post-photo-transfer-rejected"), false);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const out = spawnSync(process.execPath, [cli.pathname, "--expected", String(receipts.length), "--format", "markdown"],
+    { input: JSON.stringify(receipts), encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr);
+  const checks = out.stdout.split("## Suggested first checks")[1].split("\n## ")[0];
+  assert.match(checks, /Barcode photo size limit: Try a smaller separate close-up/);
+  assert.match(checks, /Post photo size limit: Check the selected post photo against the upload limit/);
+  assert.doesNotMatch(out.stdout, /Test-only|31313131/);
+});
+
+test("operator distinguishes uncertain copy from a reported optional-details block", () => {
+  const examples = [
+    ["post", "disliked", "I wasn’t sure I could publish without a product tag. Example-only identifier."],
+    ["post", "blocked", "I couldn't publish without a brand. Example-only identifier."],
+    ["post", "suggestion", "The brand was not listed, but I posted anyway."],
+    ["search", "blocked", "I couldn't publish without a brand."],
+  ];
+  const receipts = examples.map(([surface, kind, body], n) => ({
+    id: "45454545-0000-4000-8000-" + String(n + 1).padStart(12, "0"),
+    surface, kind, body, created_at: "2026-12-20T20:00:00Z",
+  }));
+  const report = summarizeLedger(receipts, { expected: receipts.length });
+  const relevant = report.sectionTopicMentions.filter(({ topic }) => topic.startsWith("post-optional-details-"));
+  assert.deepEqual(relevant.map(({ topic, surface, count, blocked, disliked }) =>
+    [topic, surface, count, blocked, disliked]), [
+    ["post-optional-details-block", "post", 1, 1, 0],
+    ["post-optional-details-unclear", "post", 1, 0, 1],
+  ]);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const out = spawnSync(process.execPath, [cli.pathname, "--expected", String(receipts.length), "--format", "markdown"],
+    { input: JSON.stringify(receipts), encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr);
+  const checks = out.stdout.split("## Suggested first checks")[1].split("\n## ")[0];
+  assert.match(checks, /Optional details reported as required: With a disposable creator/);
+  assert.match(checks, /Optional product details unclear: Check whether Studio explains/);
+  assert.doesNotMatch(out.stdout, /Example-only|45454545/);
+});
