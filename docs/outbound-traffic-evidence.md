@@ -47,3 +47,12 @@ can put a linked post ahead of an explicitly saved post, even though the
 attempts are not confirmed visits. The comparison ignores attempts only when
 rebuilding taste and leaves event collection untouched. This is an experiment,
 not a production setting or a measurement of real user behavior.
+
+The expanded replay also asks whether removing attempts from taste throws
+away genuine interest in a linked photo. In the fixed fixture, two link
+attempts by themselves add 12 points under current replay and zero under
+the comparison. An actual in-app open, meaningful dwell, and like still
+contribute six points in the comparison. Undoing a save or like reverses
+only that action and keeps the qualifying open and dwell. These are
+synthetic scores, not traffic estimates, and do not warrant a hosted
+rebuild or a change to collection.
