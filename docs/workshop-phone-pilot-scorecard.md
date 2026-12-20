@@ -485,3 +485,11 @@ its review. The second creator sees an empty draft and can deliberately
 publish a different image and caption with no price or retailer link. The
 fixture simulates storage and review; it makes no claim that an abandoned
 object was automatically deleted from hosted storage.
+
+While a Studio photo chooser is unfinished, the old preview is not
+permission to publish it. The creator can explicitly keep the current
+draft, or leave Studio and return with its original title and photo.
+Leaving invalidates the unfinished chooser; its late selection cannot
+replace the preview or produce a publish. A current chooser still needs
+to settle before Save/Publish becomes available. The isolated browser
+rehearsal confirms the submitted photo bytes match the intended selection.

@@ -627,3 +627,24 @@ test("creator draft account boundaries use isolated, non-deleting fixture accoun
   assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
   assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
 });
+
+test("Studio picker navigation and account switching remain separate offline cases", () => {
+  const plan = selectChecks(["--suite", "pickerNavigationBoundary", "--suite", "creatorDraftAccountBoundary", "--plan"]);
+  assert.deepEqual(plan.names, ["pickerNavigationBoundary", "creatorDraftAccountBoundary"]);
+  for (const name of plan.names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", SUPABASE_ACCESS_TOKEN: "not-for-tests",
+      PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "1",
+    }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
+    assert.equal(env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS, undefined);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    if (name === "pickerNavigationBoundary") {
+      assert.equal(env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY, "1");
+      assert.equal(env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLISH, "1");
+      assert.equal(env.PENCHANT_SMOKE_DRAFT_ACCOUNT_BOUNDARY, undefined);
+    }
+  }
+});

@@ -91,6 +91,8 @@ const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_
 const sellerReceiptRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_RECOVERY === "1";
 const sellerReceiptAccountSwitchSmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_ACCOUNT_SWITCH === "1";
 const draftAccountBoundary = process.env.PENCHANT_SMOKE_DRAFT_ACCOUNT_BOUNDARY === "1";
+const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLISH === "1";
+const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const uploadValidationSmoke = process.env.PENCHANT_SMOKE_UPLOAD_VALIDATION === "1";
 const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
@@ -392,6 +394,10 @@ test(clearOptionalDetailsSmoke
   ? "the creator can find an already-published photo after losing its reply without retrying the publish"
   : draftAccountBoundary
   ? "a cancelled replacement and a delayed upload stay with the draft owner while a second creator posts independently"
+  : pickerNavigationBoundary
+  ? "leaving Studio retires an open chooser without losing the previous draft or using its late selection"
+  : pendingPhotoPublishSmoke
+  ? "Studio holds publish during a replacement and an abandoned chooser cannot displace the selected photo"
   : sellerPublishSmoke
   ? "Upload preserves draft recovery and never retries or discards without the seller’s choice"
   : uploadValidationSmoke
@@ -3469,7 +3475,7 @@ test(clearOptionalDetailsSmoke
       return;
     }
 
-    if (sellerPublishSmoke) {
+    if (sellerPublishSmoke || pendingPhotoPublishSmoke) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
@@ -3508,9 +3514,54 @@ test(clearOptionalDetailsSmoke
           await authTab.close();
         }
       } : null;
+      const exercisePendingPhoto = pendingPhotoPublishSmoke ? async ({ titleInput, publish }) => {
+        const change = page.getByRole("button", { name: "Change photo", exact: true });
+        const keep = page.getByRole("button", { name: "Keep current draft", exact: true });
+        const preview = page.locator('img[src^="blob:"]').filter({ visible: true }).first();
+        const image = await preview.getAttribute("src");
+        const title = await titleInput.inputValue();
+        const open = () => Promise.all([page.waitForEvent("filechooser"), change.press("Enter")]).then(([chooser]) => chooser);
+        const first = await open();
+        await keep.waitFor();
+        await visibleText("Finish choosing a photo before publishing, or keep this draft as it is.").waitFor();
+        assert.equal(await publish.isDisabled(), true);
+        await publish.evaluate((node) => node.click());
+        await keep.press("Enter");
+        await visibleText("Kept your current photo.").waitFor();
+        await change.and(page.locator(":focus")).waitFor();
+        assert.equal(await publish.isEnabled(), true);
+
+        const second = await open();
+        await keep.waitFor();
+        await first.setFiles({ name: "abandoned.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await publish.isDisabled(), true, "a stale completion cannot settle the current chooser");
+        assert.equal(await preview.getAttribute("src"), image, "the old draft photo was intentionally retained");
+        await second.element().evaluate((input) => input.dispatchEvent(new Event("cancel")));
+        await keep.waitFor({ state: "hidden" });
+        await visibleText("Photo Ready").waitFor();
+        assert.equal(await publish.isEnabled(), true);
+        assert.equal(await titleInput.inputValue(), title);
+        assert.equal(await preview.getAttribute("src"), image);
+        if (pickerNavigationBoundary) {
+          const lateAfterLeaving = await open();
+          await keep.waitFor();
+          await page.getByRole("tab", { name: /Feed$/ }).press("Enter");
+          await page.waitForURL(origin + "/");
+          await page.getByRole("tab", { name: /Upload$/ }).press("Enter");
+          await page.waitForURL(origin + "/upload");
+          await visibleText("Photo selection ended when you left Studio. Your draft is still here.").waitFor();
+          await keep.waitFor({ state: "hidden" });
+          await lateAfterLeaving.setFiles({ name: "late-after-feed.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+          await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          assert.equal(await preview.getAttribute("src"), image);
+          assert.equal(await titleInput.inputValue(), title);
+          assert.equal(await publish.isEnabled(), true);
+        }
+      } : null;
       await exerciseSellerListing({ page, origin, moderationUnavailable: true, omitBrand: true,
-        verifyEarlierReceipt: sellerReceiptRecoverySmoke || sellerReceiptAccountSwitchSmoke, switchRecoveryAccount });
-      if (sellerReceiptAccountSwitchSmoke) {
+        verifyEarlierReceipt: sellerReceiptRecoverySmoke || sellerReceiptAccountSwitchSmoke, switchRecoveryAccount, exercisePendingPhoto });
+      if (sellerReceiptAccountSwitchSmoke || pendingPhotoPublishSmoke) {
         assert.deepEqual(failures, []);
         return;
       }

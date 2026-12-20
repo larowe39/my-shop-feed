@@ -91,6 +91,14 @@ function SignedInUpload() {
     (selectedPhotoFormat === "heic" || selectedPhotoFormat === "heif");
   const [pickerNotice, setPickerNotice] = useState<{ text: string; error?: boolean; offerSettings?: boolean } | null>(null);
   const pickerAttempt = useRef(0);
+  const pendingPickerAttempt = useRef<number | null>(null);
+  const pickerLeftWithRoute = useRef(false);
+  const [pickerPending, setPickerPending] = useState(false);
+  const invalidatePicker = () => {
+    pickerAttempt.current++;
+    pendingPickerAttempt.current = null;
+    setPickerPending(false);
+  };
   const nativePickerOpen = useRef(false);
   const submitLock = useRef(false);
   const uncertainOwnerRef = useRef<string | null>(null);
@@ -152,8 +160,20 @@ function SignedInUpload() {
   }, []);
   useFocusEffect(useCallback(() => {
     uploadFocused.current = true;
+    if (pickerLeftWithRoute.current) {
+      pickerLeftWithRoute.current = false;
+      setPickerPending(false);
+      setPickerNotice({ text: "Photo selection ended when you left Studio. Your draft is still here." });
+    }
     return () => {
       uploadFocused.current = false;
+      if (pendingPickerAttempt.current !== null) {
+        // The OS or browser can still complete the old gallery operation.
+        // Do not let that response change a draft after the creator left.
+        pickerAttempt.current++;
+        pendingPickerAttempt.current = null;
+        pickerLeftWithRoute.current = true;
+      }
       closeCatalogReview("edit");
     };
   }, [closeCatalogReview]));
@@ -186,6 +206,18 @@ function SignedInUpload() {
   const discardButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const keepDraftButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const photoLibraryButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const changePhotoButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const keepCurrentPickerButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const pickerExitFocus = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || pickerPending) return;
+    const previous = pickerExitFocus.current;
+    pickerExitFocus.current = null;
+    if (!previous || (document.activeElement !== previous && document.activeElement !== document.body)) return;
+    const control: unknown = (imageUri ? changePhotoButton : photoLibraryButton).current;
+    if (control instanceof HTMLElement && control.getClientRects().length &&
+        !control.closest('[aria-hidden="true"], [inert]')) control.focus();
+  }, [pickerPending, imageUri]);
   const nextDraftFocus = useRef<"keep" | "discard" | "photo" | null>(null);
   useLayoutEffect(() => {
     if (Platform.OS !== "web" || !nextDraftFocus.current) return;
@@ -213,11 +245,13 @@ function SignedInUpload() {
   };
 
   const pickListingPhoto = async (source: "library" | "camera") => {
-    if (!ownerId || submitLock.current || nativePickerOpen.current) return;
+    if (!ownerId || !uploadFocused.current || submitLock.current || pendingPickerAttempt.current !== null || nativePickerOpen.current) return;
     const version = ++pickerAttempt.current;
+    pendingPickerAttempt.current = version;
+    setPickerPending(true);
     nativePickerOpen.current = Platform.OS !== "web";
     const stillCurrent = () => pickerAttempt.current === version &&
-      currentOwnerId.current === ownerId && !submitLock.current;
+      currentOwnerId.current === ownerId && uploadFocused.current && !submitLock.current;
     const fromCamera = source === "camera";
     setPickerNotice(null);
     try {
@@ -262,6 +296,10 @@ function SignedInUpload() {
       });
     } finally {
       nativePickerOpen.current = false;
+      if (pendingPickerAttempt.current === version) {
+        pendingPickerAttempt.current = null;
+        setPickerPending(false);
+      }
     }
   };
 
@@ -276,7 +314,7 @@ function SignedInUpload() {
   };
 
   const handleRemoveImage = () => {
-    pickerAttempt.current++;
+    invalidatePicker();
     setPickerNotice(null);
     uploadedPhoto.current = null;
     setPhoto(null);
@@ -292,7 +330,7 @@ function SignedInUpload() {
   };
 
   const resetListingDraft = () => {
-    pickerAttempt.current++;
+    invalidatePicker();
     setPickerNotice(null);
     setConfirmDraftDiscard(false);
     uploadedPhoto.current = null;
@@ -342,7 +380,9 @@ function SignedInUpload() {
   };
 
   const onSubmit = async (event: GestureResponderEvent) => {
-    if (submitLock.current || (ownerId && uncertainOwnerRef.current === ownerId)) return;
+    // A queued old preview is not approval to publish it while a replacement is being chosen.
+    if (submitLock.current || pendingPickerAttempt.current !== null ||
+        (ownerId && uncertainOwnerRef.current === ownerId)) return;
     if (!session) {
       Alert.alert(
         "Authentication Required",
@@ -642,9 +682,10 @@ function SignedInUpload() {
                 <View style={styles.previewOverlay}>
                   <TouchableOpacity
                     style={styles.overlayButton}
+                    ref={changePhotoButton}
                     nativeID={fields.controlId("image")} accessibilityRole="button" accessibilityLabel="Change photo" {...fields.describe("image")}
                     onPress={() => void pickListingPhoto("library")}
-                    disabled={submitting}
+                    disabled={submitting || pickerPending}
                   >
                     <Ionicons name="image-outline" size={16} color="#fff" />
                     <Text style={styles.overlayButtonText}>Change</Text>
@@ -663,7 +704,7 @@ function SignedInUpload() {
 
                 <View style={styles.readyBadge}>
                   <Ionicons name="checkmark-circle" size={14} color="#10b981" />
-                  <Text style={styles.readyBadgeText}>{needsWebHeicHint ? "Photo selected" : "Photo Ready"}</Text>
+                  <Text style={styles.readyBadgeText}>{pickerPending ? "Current photo" : needsWebHeicHint ? "Photo selected" : "Photo Ready"}</Text>
                 </View>
               </View>
             ) : (
@@ -687,7 +728,7 @@ function SignedInUpload() {
                     ref={photoLibraryButton}
                     nativeID={fields.controlId("image")} accessibilityRole="button" accessibilityLabel="Photo Library" {...fields.describe("image")}
                     onPress={() => void pickListingPhoto("library")}
-                    disabled={submitting}
+                    disabled={submitting || pickerPending}
                   >
                     <Ionicons name="images-outline" size={18} color="#111" />
                     <Text style={styles.pickerActionBtnText}>Photo Library</Text>
@@ -697,7 +738,7 @@ function SignedInUpload() {
                     style={[styles.pickerActionBtn, styles.pickerActionBtnOutline]}
                     accessibilityRole="button" accessibilityLabel="Camera" {...fields.describe("image")}
                     onPress={() => void pickListingPhoto("camera")}
-                    disabled={submitting}
+                    disabled={submitting || pickerPending}
                   >
                     <Ionicons name="camera-outline" size={18} color="#111" />
                     <Text style={styles.pickerActionBtnText}>Camera</Text>
@@ -706,6 +747,24 @@ function SignedInUpload() {
               </View>
             )}
 
+            {pickerPending && (
+              <View>
+                <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptySubtitle}>
+                  Finish choosing a photo before publishing, or keep this draft as it is.
+                </Text>
+                <TouchableOpacity ref={keepCurrentPickerButton} accessibilityRole="button" style={styles.photoSettingsButton}
+                  onPress={() => {
+                    if (Platform.OS === "web") {
+                      const control: unknown = keepCurrentPickerButton.current;
+                      if (control instanceof HTMLElement && document.activeElement === control) pickerExitFocus.current = control;
+                    }
+                    invalidatePicker();
+                    setPickerNotice({ text: photo ? "Kept your current photo." : "No photo selected. Your draft is still here." });
+                  }}>
+                  <Text style={styles.pickerActionBtnText}>Keep current draft</Text>
+                </TouchableOpacity>
+              </View>
+            )}
             {needsWebHeicHint && (
               <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptySubtitle}>
                 If this browser can’t open your photo, choose a JPEG or PNG copy or use the iPhone app.
@@ -1199,12 +1258,12 @@ function SignedInUpload() {
               accessibilityRole="button"
               accessibilityLabel="Publish to Feed"
               ref={publishControl}
-              accessibilityState={{ busy: submitting, disabled: submitting || !session || needsPublishReview }}
+              accessibilityState={{ busy: submitting, disabled: submitting || !session || needsPublishReview || pickerPending }}
               onPress={onSubmit}
-              disabled={submitting || !session || needsPublishReview}
+              disabled={submitting || !session || needsPublishReview || pickerPending}
               style={[
                 styles.submitButton,
-                (!session || submitting || needsPublishReview) && styles.submitButtonDisabled,
+                (!session || submitting || needsPublishReview || pickerPending) && styles.submitButtonDisabled,
               ]}
               activeOpacity={0.85}
             >
