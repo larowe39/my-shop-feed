@@ -37,7 +37,7 @@ import { createPendingModeration, moderateProductImage } from "../../lib/moderat
 import { uploadSignInHref } from "../../lib/authReturn";
 import { resolveStoreLink } from "../../lib/storeLink";
 
-const DEFAULT_CATEGORY = "fashion";
+const DEFAULT_CATEGORY = "";
 type CatalogReviewChoice = "accept" | "skip" | "edit";
 const supportedPhotoMessage = "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo.";
 
@@ -777,8 +777,9 @@ function SignedInUpload() {
             <View style={styles.fieldGroup}>
               <View style={styles.labelRow}>
                 <Text style={styles.fieldLabel}>CATEGORY</Text>
-                <Text style={styles.requiredTag}>* Curated System</Text>
+                <Text style={styles.requiredTag}>* Required</Text>
               </View>
+              <Text style={styles.captionHint}>Choose where this photo fits so others can find it.</Text>
 
               <ScrollView
                 horizontal
@@ -786,13 +787,17 @@ function SignedInUpload() {
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={styles.categoryChips}
               >
-                {CATEGORIES.map((cat) => {
+                {CATEGORIES.map((cat, index) => {
                   const isSelected = selectedCategory === cat.id;
                   return (
                     <TouchableOpacity
                       key={cat.id}
                       accessibilityRole="button"
                       accessibilityLabel={`Category: ${cat.name}`}
+                      {...(!selectedCategory && index === 0 ? {
+                        nativeID: fields.controlId("category"),
+                        ...fields.describe("category"),
+                      } : {})}
                       accessibilityState={{ selected: isSelected, disabled: submitting }}
                       aria-pressed={isSelected}
                       style={[
