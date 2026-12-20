@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
+import { offlineNativeEnvironment } from "./check-native-pilot.mjs";
 import { environmentForCheck, runPilotChecks, selectChecks } from "./pilot-regressions.mjs";
 
 test("picks an explicit deduplicated group in a stable order", () => {
@@ -281,4 +283,53 @@ test("commerce pilot certifies a full synthetic cross-account shopping journey a
   assert.equal(env.SUPABASE_SERVICE_ROLE_KEY, undefined);
   assert.equal(env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT, undefined);
   assert.equal(env.PENCHANT_SMOKE_COMMERCE_JOURNEY, "1");
+});
+
+test("the Windows-compatible local build environment strips inherited project flags and tokens", () => {
+  const supplied = {
+    Path: "/bin",
+    PENCHANT_CHROMIUM_PATH: "/tmp/chromium",
+    TEMP: "parent-temp",
+    tmpdir: "alternate-parent-temp",
+    EXPO_PUBLIC_SUPABASE_URL: "https://not-a-fixture.invalid",
+    expo_public_photo_post_captions: "1",
+    supabase_service_role_key: "fixture-not-a-secret",
+    PENCHANT_STAGING_PUBLIC_KEY: "fixture-not-a-secret",
+    penchant_smoke_guest_shared_post_save: "1",
+    Expo_Token: "fixture-not-a-secret",
+    EAS_TOKEN: "fixture-not-a-secret",
+  };
+  const localWeb = offlineFixtureParentEnvironment(supplied, { isolateTemp: true });
+  assert.deepEqual(localWeb, { Path: "/bin", PENCHANT_CHROMIUM_PATH: "/tmp/chromium" });
+  const runner = environmentForCheck(supplied, "core");
+  assert.equal(runner.TEMP, "parent-temp", "runner preserves temp until selecting the isolated child directory");
+  assert.equal(runner.EXPO_OFFLINE, "1");
+  assert.equal(runner.EXPO_NO_DOTENV, "1");
+  for (const key of Object.keys(supplied).slice(4)) assert.equal(runner[key], undefined, key);
+  const native = offlineNativeEnvironment(supplied, "/tmp/local-fixture");
+  assert.equal(native.EXPO_PUBLIC_SUPABASE_URL, "http://127.0.0.1:54321");
+  assert.equal(native.EXPO_PUBLIC_SUPABASE_ANON_KEY, "offline-test-only");
+  assert.equal(native.TEMP, "/tmp/local-fixture");
+  assert.equal(native.tmpdir, undefined);
+  assert.equal(native.Expo_Token, undefined);
+});
+
+test("community review plans the whole photo journey without starting any hosted checks", () => {
+  const args = ["--group", "communityReview", "--plan"];
+  const selected = selectChecks(args);
+  assert.deepEqual(selected, { plan: true, list: false, names: [
+    "coldStartPilot", "creatorReturnFeedCaption", "shareNewCreatorPhoto",
+    "inviteGuestFindAnotherPhoto", "searchMissingAction", "feedbackLedger",
+  ] });
+  const spoken = [];
+  assert.equal(runPilotChecks(args, () => assert.fail("preview plan must not start any suite"),
+    { log: (line) => spoken.push(line), error: () => assert.fail("unexpected error") }), 0);
+  assert.equal(spoken.length, selected.names.length);
+  assert.ok(spoken.every((line) => line.includes("Would run") && line.includes("isolated browser fixture")));
+  for (const name of selected.names) {
+    const env = environmentForCheck({ penchant_staging_public_key: "dummy", Expo_Token: "dummy" }, name);
+    assert.equal(env.penchant_staging_public_key, undefined);
+    assert.equal(env.Expo_Token, undefined);
+    assert.equal(env.EXPO_OFFLINE, "1");
+  }
 });

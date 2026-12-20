@@ -237,6 +237,21 @@ export function ProductFeedCard({
           >
             <Text style={styles.optionLabel}>View listing details</Text>
           </Pressable>
+          {storeLink && (
+            <Pressable
+              style={styles.sourceOption}
+              accessibilityRole="button"
+              accessibilityLabel={`Open external product page on ${domainLabel}`}
+              {...optionKeyboardProps}
+              onPress={openStore}
+            >
+              <View style={styles.sourceCopy}>
+                <Text style={styles.optionLabel}>Where to find it</Text>
+                <Text style={styles.sourceDestination} numberOfLines={1}>{domainLabel}</Text>
+              </View>
+              <Ionicons name="open-outline" size={12} color="#111111" />
+            </Pressable>
+          )}
           {canReport && (
             <Pressable
               accessibilityRole="button"
@@ -350,20 +365,7 @@ export function ProductFeedCard({
           </View>
         </Pressable>
         {captionPreview && <Text style={styles.captionPreview} numberOfLines={2}>{captionPreview}</Text>}
-        {storeLink && (
-          <Pressable
-            style={styles.externalLink}
-            onPress={openStore}
-            accessibilityRole="button"
-            accessibilityLabel={`Open external product page on ${domainLabel}`}
-          >
-            <View style={styles.shopCopy}>
-              <Text style={styles.externalLinkText}>View product</Text>
-              <Text style={styles.shopDestination} numberOfLines={1}>{domainLabel}</Text>
-            </View>
-            <Ionicons name="open-outline" size={12} color="#111111" />
-          </Pressable>
-        )}
+
       </View>
       {storeLaunchFailed && (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.storeError}>
@@ -497,25 +499,9 @@ const styles = StyleSheet.create({
   actionDisabled: {
     opacity: 0.45,
   },
-  externalLink: {
-    minHeight: 44,
-    minWidth: 44,
-    maxWidth: "100%",
-    justifyContent: "center",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    alignSelf: "flex-start",
-    paddingVertical: 5,
-    paddingRight: 8,
-  },
-  shopCopy: { flexShrink: 1, minWidth: 0 },
-  shopDestination: { color: "#52525b", fontSize: 11 },
-  externalLinkText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#111111",
-  },
+  sourceOption: { minHeight: 44, minWidth: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 5 },
+  sourceCopy: { flexShrink: 1, minWidth: 0 },
+  sourceDestination: { color: "#52525b", fontSize: 12 },
   storeError: { color: "#a62222", fontSize: 13, marginHorizontal: 14, marginTop: 8 },
   captionPreview: { fontSize: 14, lineHeight: 20, marginTop: 4, color: "#34343b" },
   productInfo: {

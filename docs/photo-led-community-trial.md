@@ -102,3 +102,28 @@ The operator report counts creator and photo feedback separately without
 including the creator link, raw route, search terms or comment text. Only the
 synthetic test activates feedback; this does not enable it on hosted Staging
 or change the morning preview.
+
+### Isolation on machines already signed into Expo or Staging
+
+Offline browser and native exports drop inherited Expo public configuration,
+Supabase and PENCHANT Staging variables, Expo/EAS tokens, and inherited
+fixture flags before selecting the exact loopback fixture. Variable name
+matching is case-insensitive so this also holds on Windows. Continue to keep
+phone/Staging sessions separate; an offline success is not a device result.
+
+### One-command candidate review
+
+On the joined candidate, use
+`node scripts/pilot-regressions.mjs --group communityReview --plan`
+to see the sequence without running it. Remove `--plan` to run local fixtures
+for the first post, a following viewer's later visit, sharing the actual new
+photo with a guest, recovery to another photo, keyboard return through Search,
+and private feedback. No live data or device is used. Then separately run the
+authorized phone observation card against the designated Staging revision;
+the offline group does not launch Expo Go or create a QR.
+
+The later Feed candidate puts **Where to find it** under a card's More
+options. A person can still open the exact optional external link directly
+or from the photo detail, but no retailer action sits on the default photo
+card. Opening the menu is not a referral event. Only deliberate link attempts
+use the existing local event path; that does not prove a retailer visit.

@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
 
 const suites = Object.freeze({
   core: {},
@@ -145,6 +146,10 @@ const groups = Object.freeze({
   shopFreeCommunityPilot: ["socialCommunityPilot", "communitySafetyPilot", "coldStartPilot", "emptyFeed", "feedbackLedger"],
   firstCommunityPilot: ["socialCommunityPilot", "coldStartPilot", "feedbackLedger", "sharePublicPost", "uploadValidation"],
   communityPilot: ["coldStartPilot", "photoLedPilot", "skipTasteSetup", "feedbackLedger", "sharePublicPost", "photoCaptionFallback"],
+  communityReview: [
+    "coldStartPilot", "creatorReturnFeedCaption", "shareNewCreatorPhoto",
+    "inviteGuestFindAnotherPhoto", "searchMissingAction", "feedbackLedger",
+  ],
   commercePilot: ["commerceJourney", "sellerFirstListing", "savedActions", "storeDestination", "outboundIntent", "discoveryPresentation"],
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"],
   profileSignInContexts: [
@@ -185,9 +190,7 @@ export function selectChecks(args) {
 
 export function environmentForCheck(base, name) {
   if (!isOwn(suites, name)) throw new Error(`Unknown suite: ${name}`);
-  const env = Object.fromEntries(Object.entries(base).filter(([key]) =>
-    !/^(?:PENCHANT_SMOKE_|EXPO_PUBLIC_|SUPABASE_)/.test(key)
-  ));
+  const env = offlineFixtureParentEnvironment(base);
   return {
     ...env,
     CI: "1",

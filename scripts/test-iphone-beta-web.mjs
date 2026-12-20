@@ -9,6 +9,7 @@ import { extname, join, resolve, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
 import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
@@ -184,8 +185,7 @@ function exportWeb(dir, origin, tempRoot) {
   ], {
     cwd: repo,
     env: {
-      ...Object.fromEntries(Object.entries(process.env).filter(([name]) =>
-        !name.startsWith("EXPO_PUBLIC_") && !name.startsWith("SUPABASE_"))),
+      ...offlineFixtureParentEnvironment(process.env, { isolateTemp: true }),
       TMPDIR: tempRoot,
       TEMP: tempRoot,
       TMP: tempRoot,
@@ -4357,6 +4357,10 @@ test(discoveryRankingSmoke
       await page.keyboard.press("Enter");
       await report.waitFor();
       await page.keyboard.press("Tab");
+      assert.equal(await isFocused(card.getByRole("button", { name: "View listing details", exact: true })), true);
+      await page.keyboard.press("Tab");
+      assert.equal(await isFocused(card.getByRole("button", { name: /^Open external product page on / })), true);
+      assert.equal(state.shopClicks, 0, "focusing the source does not open it");
       await page.keyboard.press("Tab");
       assert.equal(await isFocused(report), true);
       await page.keyboard.press("Enter");
@@ -4383,9 +4387,15 @@ test(discoveryRankingSmoke
         assert.ok(box);
         return box.y;
       };
-      assert.ok(await vertical(website) > await vertical(detail),
-        "a Feed link should come after the creator's post details, not beside Like and Save");
+      await detail.waitFor();
+      assert.equal(await website.count(), 0, "the photo card does not display a retailer CTA by default");
+      const options = card.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true });
+      await options.press("Enter");
+      await website.getByText("Where to find it", { exact: true }).waitFor();
       assert.equal(await card.getByRole("button", { name: /^(Shop|Buy|Checkout)/ }).count(), 0);
+      await website.press("Escape");
+      assert.equal(await options.getAttribute("aria-expanded"), "false");
+      assert.equal(await options.evaluate((node) => node === document.activeElement), true);
       await detail.press("Enter");
       await page.waitForURL(origin + "/" + productId);
       const save = page.getByRole("button", { name: "Save product", exact: true });
@@ -4461,8 +4471,13 @@ test(discoveryRankingSmoke
       const card = page.getByTestId(`feed-listing-${productId}`);
       const expectedHost = new URL(origin).host;
       const feedStore = card.getByRole("button", { name: `Open external product page on ${expectedHost}`, exact: true });
+      const options = card.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true });
+      await options.waitFor();
+      assert.equal(await feedStore.count(), 0);
+      await options.press("Enter");
       await feedStore.getByText(expectedHost, { exact: true }).waitFor();
-      await feedStore.getByText("View product", { exact: true }).waitFor();
+      await feedStore.getByText("Where to find it", { exact: true }).waitFor();
+      assert.equal(state.shopClicks, 0, "opening the card menu never triggers a retailer action");
       assert.equal(await card.getByText("Shop now", { exact: true }).count(), 0);
       assert.equal(await card.getByRole("button", { name: /^Open external product page on / }).count(), 1);
       assert.equal(await card.getByRole("link", { name: /^View on / }).count(), 0);
@@ -5611,13 +5626,15 @@ test(discoveryRankingSmoke
       }
       await page.getByRole("button", { name: "Back from listing" }).click();
       await page.waitForURL(origin + "/");
+      const options = page.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true });
+      await options.press("Enter");
       const feedActions = [
         ["Feed Like", page.getByRole("button", { name: "Like product", exact: true }).first()],
         ["Feed Save", page.getByRole("button", { name: /^(Save product|Remove from saved)$/ }).first()],
-        ["View product", page.getByRole("button", { name: /^Open external product page on / }).first()],
+        ["Where to find it", page.getByRole("button", { name: /^Open external product page on / }).first()],
         ["Listing options", page.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true })],
       ];
-      await feedActions[2][1].getByText("View product", { exact: true }).evaluate((label) => { label.style.fontSize = "24px"; });
+      await feedActions[2][1].getByText("Where to find it", { exact: true }).evaluate((label) => { label.style.fontSize = "24px"; });
       for (const [label, button] of feedActions) {
         await button.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
         const box = await button.boundingBox();
@@ -5669,6 +5686,7 @@ test(discoveryRankingSmoke
       await catalogBrand.waitFor();
       assert.equal(await catalogBrand.evaluate((label) => label.closest('[role="button"], button, a')), null,
         "a catalog-only seller label is not an unavailable button");
+      await catalogCard.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true }).press("Enter");
       await catalogCard.getByRole("button", { name: /^Open external product page on / }).waitFor();
       // Repeat in a new tab so no previously loaded route can supply back history.
       const coldPage = await context.newPage();
