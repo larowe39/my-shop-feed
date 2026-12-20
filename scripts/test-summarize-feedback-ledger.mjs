@@ -257,3 +257,26 @@ test("a private Creator brief separates caption, poster identity, and deliberate
   assert.doesNotMatch(checks, /\/ Following:|\/ Find and browse:|\/ Finding a creator:/);
   assert.doesNotMatch(run.stdout, /REDACTED-FIXTURE|f0f0f0f0/);
 });
+
+test("account setup photo shortages and sign-in friction lead to different private checks", () => {
+  const rows = [
+    { ...entry(131, "blocked", 2, "account_setup"), body: "Setup had only four selectable photos TRIAGE-FIXTURE" },
+    { ...entry(132, "blocked", 2, "account_setup"), body: "Could not sign in when trying account setup TRIAGE-FIXTURE" },
+    { ...entry(133, "disliked", 2, "category"), body: "Only four selectable photos on this category TRIAGE-FIXTURE" },
+    { ...entry(134, "suggestion", 2, "account_setup"), body: "Show photo picks before setup TRIAGE-FIXTURE" },
+  ];
+  assert.ok(ledgerTopicMentions(rows[0].body).includes("setup-photos"));
+  assert.ok(!ledgerTopicMentions(rows[1].body).includes("setup-photos"));
+  assert.ok(!ledgerTopicMentions(rows[2].body).includes("setup-photos"));
+  const data = summarizeLedger(rows, { expected: 4 });
+  const setup = data.sectionTopicMentions.find(row => row.surface === "account_setup" && row.topic === "setup-photos");
+  assert.deepEqual(setup, { surface: "account_setup", topic: "setup-photos", count: 2, blocked: 1, disliked: 0, suggestion: 1 });
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url).pathname;
+  const run = spawnSync(process.execPath, [script, "--format", "markdown", "--expected", "4"],
+    { input: JSON.stringify(rows), encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  const checks = run.stdout.split("## Suggested first checks")[1];
+  assert.match(checks, /Account setup \/ Setup photo choices: Count distinct approved public photos/);
+  assert.match(checks, /Account setup \/ Sign-in: Try signing in with a disposable account/);
+  assert.doesNotMatch(run.stdout, /TRIAGE-FIXTURE|131|four selectable/);
+});

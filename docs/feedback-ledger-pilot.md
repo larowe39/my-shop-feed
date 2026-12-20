@@ -135,3 +135,9 @@ choosing to follow can suggest different checks. A mention of a creator
 profile alone is not evidence of a Following problem. The default brief
 returns fixed topic counts and a suggested check, not raw feedback or
 evidence that a particular bug caused the complaint.
+
+In the first-time app, a complaint about the number of selectable photos
+is a separate fixed topic from sign-in. The private brief suggests checking
+the same screen with a disposable account and counting distinct, approved
+public photos. The count of feedback receipts is not proof of the number
+of photos that were available at the time.
