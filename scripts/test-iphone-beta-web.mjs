@@ -118,6 +118,7 @@ const stageReturningPhotoHistory = stageReturningPhotoSource ||
 const stageCancelSignIn = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CANCEL_SIGNIN === "1";
 const stageCollectionOnboarding = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING === "1";
 const stageSetupPhotoLedger = stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_SETUP_PHOTO_LEDGER === "1";
+const stageSetupPhotoRetryBudget = stageSetupPhotoLedger && process.env.PENCHANT_SMOKE_STAGE_SETUP_PHOTO_RETRY_BUDGET === "1";
 const stageCategoryPhotoLedger = stageSetupPhotoLedger ||
   (stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_PHOTO_LEDGER === "1");
 const stageBrandSetupBack = stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_BRAND_SETUP_BACK === "1";
@@ -1644,9 +1645,42 @@ test(sourceRecheckSmoke
           assert.equal(await summary.isDisabled(), true);
           assert.equal(state.onboardingCompletions, 0);
           assert.equal(await candidates.count(), 0, "the four still-selected photos and unavailable fifth leave no blind selection");
-          state.rejectSetupPhoto = null;
-          await refreshSetupPhotos();
-          await candidates.first().waitFor();
+          const catalogBeforeRetry = state.catalogReads;
+          const unavailable = button("Photo unavailable: Fixture Onboarding Extra 3");
+          const retryImages = button("Retry unavailable photos");
+          const failedImagePath = state.rejectSetupPhoto;
+          const repeatFailure = page.waitForResponse((reply) => new URL(reply.url()).pathname === failedImagePath);
+          await retryImages.press("Enter");
+          assert.equal((await repeatFailure).status(), 503);
+          await unavailable.waitFor();
+          await retryImages.waitFor();
+          assert.equal(await picked.count(), 4, "a failed media-only retry leaves the four loaded choices alone");
+          assert.equal(state.catalogReads, catalogBeforeRetry, "retrying a thumbnail does not reload the catalog");
+          if (stageSetupPhotoRetryBudget) {
+            const secondFailure = page.waitForResponse((reply) => new URL(reply.url()).pathname === failedImagePath);
+            await retryImages.press("Enter");
+            assert.equal((await secondFailure).status(), 503);
+            await unavailable.waitFor();
+            await retryImages.waitFor({ state: "hidden" });
+            await button("Check for photos").and(page.locator(":focus")).waitFor();
+            assert.equal(await picked.count(), 4);
+            assert.equal(await summary.isDisabled(), true);
+            assert.equal(state.catalogReads, catalogBeforeRetry);
+            assert.equal(state.onboardingCompletionAttempts, 0);
+            state.rejectSetupPhoto = null;
+            await refreshSetupPhotos();
+            await candidates.first().waitFor();
+            assert.ok(state.catalogReads > catalogBeforeRetry, "only a user-chosen full refresh rechecks the catalog");
+          } else {
+            state.rejectSetupPhoto = null;
+            const repairedImage = page.waitForResponse((reply) => new URL(reply.url()).pathname === failedImagePath);
+            await retryImages.press("Enter");
+            assert.equal((await repairedImage).status(), 200);
+            await candidates.first().waitFor();
+            assert.equal(state.catalogReads, catalogBeforeRetry);
+            assert.equal(await retryImages.count(), 0);
+            await candidates.first().and(page.locator(":focus")).waitFor();
+          }
           assert.equal(await picked.count(), 4);
           assert.equal(await summary.isDisabled(), true, "feedback and refresh still do not make a fifth choice");
           await candidates.first().press("Enter");

@@ -47,6 +47,9 @@ import {
   selectOnboardingCandidates,
 } from "../lib/tasteOnboarding";
 
+const MAX_SETUP_PHOTO_RETRIES = 2;
+type SetupPhotoState = { attempt: number; phase?: "loaded" | "failed" };
+
 const STAGE_HEADLINES = [
   "What are you into?",
   "Pick what catches your eye.",
@@ -113,12 +116,17 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   const categories = useMemo(() => getOnboardingCategories(), []);
   const stagingSetup = isStagingEnvironment();
   const [photoPass, setPhotoPass] = useState(0);
-  const [photoPhases, setPhotoPhases] = useState<Record<string, "loaded" | "failed">>({});
+  const mediaRetryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const mediaTileRefs = useRef(new Map<string, React.ComponentRef<typeof Pressable>>());
+  const mediaRetryFocus = useRef<{ button: HTMLElement; keys: string[] } | null>(null);
+  const [photoPhases, setPhotoPhases] = useState<Record<string, SetupPhotoState>>({});
   const photoKey = (id: string, uri?: string | null) => JSON.stringify([photoPass, id, (uri ?? "").trim()]);
-  const setPhotoPhase = (key: string, phase: "loaded" | "failed") => setPhotoPhases((current) =>
-    current[key] === phase ? current : { ...current, [key]: phase });
+  const setPhotoPhase = (key: string, attempt: number, phase: "loaded" | "failed") => setPhotoPhases((current) =>
+    (current[key]?.attempt ?? 0) !== attempt || current[key]?.phase
+      ? current : { ...current, [key]: { attempt, phase } });
   const refreshPhotoCatalog = useCallback(async () => {
     if (stagingSetup) {
+      mediaRetryFocus.current = null;
       setPhotoPass((pass) => pass + 1);
       setPhotoPhases({});
     }
@@ -152,9 +160,49 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   // image can’t fill a taste-selection slot. Load evidence belongs to the
   // exact current image URL and this deliberate image check.
   const eligibleIds = selectedProductList.filter((product) =>
-    !stagingSetup || photoPhases[photoKey(product.id, product.image_url)] === "loaded").map((product) => product.id);
+    !stagingSetup || photoPhases[photoKey(product.id, product.image_url)]?.phase === "loaded").map((product) => product.id);
   const failedPhotos = stagingSetup ? candidates.filter((product) =>
-    photoPhases[photoKey(product.id, product.image_url)] === "failed").length : 0;
+    photoPhases[photoKey(product.id, product.image_url)]?.phase === "failed").length : 0;
+  const stagedPhotoKeys = stagingSetup ? candidates.map((product) => photoKey(product.id, product.image_url)) : [];
+  const retryablePhotos = stagedPhotoKeys.filter((key) =>
+    photoPhases[key]?.phase === "failed" && photoPhases[key].attempt < MAX_SETUP_PHOTO_RETRIES);
+  const retryingPhotos = stagedPhotoKeys.some((key) => (photoPhases[key]?.attempt ?? 0) > 0 && !photoPhases[key]?.phase);
+  useLayoutEffect(() => {
+    const restore = mediaRetryFocus.current;
+    if (Platform.OS !== "web" || !restore || retryingPhotos || retryablePhotos.length > 0) return;
+    mediaRetryFocus.current = null;
+    if (stage !== 1 || (document.activeElement !== restore.button && document.activeElement !== document.body)) return;
+    const recovered = restore.keys.filter((key) => photoPhases[key]?.phase === "loaded");
+    const targets: unknown[] = [...recovered.map((key) => mediaTileRefs.current.get(key)), refreshPhotoPicks.current, stepHeading.current];
+    for (const node of targets) {
+      if (node instanceof HTMLElement && node.getClientRects().length &&
+          !node.closest('[aria-hidden="true"], [inert]')) {
+        node.focus({ preventScroll: true });
+        return;
+      }
+    }
+  }, [photoPhases, retryablePhotos.length, retryingPhotos, stage]);
+  const retryUnavailablePhotos = () => {
+    if (advanceLock.current || finishLock.current || !retryablePhotos.length) return;
+    const button: unknown = mediaRetryButton.current;
+    if (Platform.OS === "web" && button instanceof HTMLElement && document.activeElement === button) {
+      mediaRetryFocus.current = { button, keys: retryablePhotos };
+    } else {
+      mediaRetryFocus.current = null;
+    }
+    setPhotoPhases((current) => {
+      const next = { ...current };
+      let changed = false;
+      for (const key of retryablePhotos) {
+        const item = current[key];
+        if (item?.phase === "failed" && item.attempt < MAX_SETUP_PHOTO_RETRIES) {
+          next[key] = { attempt: item.attempt + 1 };
+          changed = true;
+        }
+      }
+      return changed ? next : current;
+    });
+  };
   const imageShortage = failedPhotos > 0 && candidates.length - failedPhotos < productMinimum;
   const productStepReady = !catalogLoading && !catalogError && blocksStatus === "ready";
   const canContinueProducts = productStepReady && eligibleIds.length >= productMinimum && productMinimum > 0;
@@ -412,6 +460,16 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
             {stagingSetup && productStepReady && candidates.length >= productMinimum && !imageShortage && (
               <BrowsePhotoRefresh controlRef={refreshPhotoPicks} onRefresh={photoPickRetry.retry} label="Refresh photo picks" />
             )}
+            {productStepReady && (retryablePhotos.length > 0 || retryingPhotos) && (
+              <Pressable ref={mediaRetryButton} accessibilityRole="button" style={styles.recoveryPhotoButton}
+                onPress={retryUnavailablePhotos} aria-busy={retryingPhotos}
+                disabled={advancing || submitting} accessibilityState={{ disabled: advancing || submitting, busy: retryingPhotos }}>
+                <Text style={styles.backText}>Retry unavailable photos</Text>
+              </Pressable>
+            )}
+            {productStepReady && retryingPhotos && (
+              <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.subcopy}>Retrying unavailable photos…</Text>
+            )}
             <ScrollView
               style={styles.scroll}
               contentContainerStyle={styles.productGrid}
@@ -421,13 +479,18 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                 const uri = (product.image_url ?? "").trim();
                 const brand = product.brand?.trim();
                 const imageKey = photoKey(product.id, uri);
-                const phase = stagingSetup ? photoPhases[imageKey] : "loaded";
+                const attempt = photoPhases[imageKey]?.attempt ?? 0;
+                const phase = stagingSetup ? photoPhases[imageKey]?.phase : "loaded";
                 const disabled = phase !== "loaded" || advancing || submitting;
                 const action = phase === "failed" ? "Photo unavailable:" : phase !== "loaded" ? "Loading photo:"
                   : selected ? "Deselect" : "Select";
                 return (
                   <Pressable
                     key={product.id}
+                    ref={(element) => {
+                      if (element) mediaTileRefs.current.set(imageKey, element);
+                      else mediaTileRefs.current.delete(imageKey);
+                    }}
                     style={[styles.productTile, selected && styles.tileSelected]}
                     onPress={() => { if (!disabled) toggleProduct(product.id); }}
                     accessibilityRole="button"
@@ -437,16 +500,16 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                     accessibilityLabel={`${action} ${product.title ?? "product"}`}
                   >
                     <ModeratedProductImage
-                      key={imageKey}
+                      key={`${imageKey}:${attempt}`}
                       uri={uri}
                       style={styles.productImage}
                       moderation={product.moderation}
                       productId={product.id}
                       sellerId={product.user_id}
                       allowReveal={false}
-                      publicCachePolicy={stagingSetup && photoPass > 0 ? "reload" : undefined}
-                      onLoad={stagingSetup ? () => setPhotoPhase(imageKey, "loaded") : undefined}
-                      onError={stagingSetup ? () => setPhotoPhase(imageKey, "failed") : undefined}
+                      publicCachePolicy={stagingSetup && (photoPass > 0 || attempt > 0) ? "reload" : undefined}
+                      onLoad={stagingSetup ? () => setPhotoPhase(imageKey, attempt, "loaded") : undefined}
+                      onError={stagingSetup ? () => setPhotoPhase(imageKey, attempt, "failed") : undefined}
                     />
                     <View style={styles.productMeta}>
                       {phase === "failed" && <Text style={styles.productBrand}>Photo unavailable</Text>}
@@ -584,6 +647,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 16,
   },
+  recoveryPhotoButton: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center" },
   recovery: { paddingVertical: 12, gap: 8, alignItems: "flex-start" },
   recoveryError: { color: "#a32323", lineHeight: 20 },
   loadingWrap: { flex: 1, alignItems: "center", justifyContent: "center" },

@@ -567,3 +567,15 @@ an exact-revision pass. Use `summarize-pilot-evidence.mjs --require-revision
 <exact Git revision> <receipt files>` to refuse mixed or unbound evidence.
 Ordinary receipts still measure local timing. Neither mode verifies a
 device, installed dependencies, or the contents of a hosted project.
+
+A failed setup thumbnail can retry without reloading the catalog or
+unloading the viewer’s other four selections. The media-only action is
+bounded to two attempts for the current set of approved photos. It needs
+an actual loaded image before the fifth choice becomes available.
+**Check for photos** is still the separate way to ask for a changed
+catalog. This rehearsal uses isolated photos and feedback only.
+
+If both local retries fail, keyboard focus moves to the existing full
+catalog check. There is no third automatic attempt or blind setup
+completion. The active viewer can choose the full check after their
+connection or photo availability has changed.
