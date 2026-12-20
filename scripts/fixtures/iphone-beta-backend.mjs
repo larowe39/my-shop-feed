@@ -53,7 +53,7 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [] } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -315,6 +315,14 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           for (const extra of strictOnboardingExtras) products.push({ ...products[0], ...extra });
         }
         if (state.singleListingOnboarding || state.singleListingDiscovery) products.splice(1);
+        if (commercePhotoPaths.length) {
+          const ids = [productId, otherProductId, ...strictOnboardingExtras.map(({ id }) => id)];
+          assert.equal(commercePhotoPaths.length, ids.length);
+          for (const product of products) {
+            const photo = commercePhotoPaths[ids.indexOf(product.id)];
+            if (photo) product.image_url = new URL(photo, url.origin).href;
+          }
+        }
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)

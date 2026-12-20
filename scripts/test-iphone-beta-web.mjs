@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { auditPack } from "./check-pilot-catalog.mjs";
 import { once } from "node:events";
 import { readFile, mkdtemp, rm } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -190,7 +191,7 @@ test(discoveryRankingSmoke
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : commerceJourney
-  ? "a distinct buyer finds, saves, reopens, and shops the same listing a first seller published and edited"
+  ? "a viewer finds, saves, reopens, and opens the external link on a creator’s edited post"
   : sellerFirstListing
   ? "a new seller confirms sign-up, finishes setup, and opens their first confirmed listing"
   : sellerPublishSmoke
@@ -364,11 +365,25 @@ test(discoveryRankingSmoke
 }, async (testContext) => {
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
   const dist = join(tmp, "dist");
+  const commercePhotos = new Map();
+  if (commerceJourney) {
+    const fixtureDir = join(tmp, "approved-fixture-pack");
+    testContext.after(() => rm(fixtureDir, { recursive: true, force: true }));
+    const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
+    const build = spawnSync(process.execPath, [generator, "--out", fixtureDir], { encoding: "utf8" });
+    assert.equal(build.status, 0, build.stderr);
+    const report = await auditPack(fixtureDir);
+    assert.deepEqual(report.ready, { returning: true, onboarding: true }, JSON.stringify(report.rows));
+    const manifest = JSON.parse(await readFile(join(fixtureDir, "listings.json"), "utf8"));
+    for (const { image } of manifest.listings) {
+      commercePhotos.set(`/fixture-commerce/${image}`, await readFile(join(fixtureDir, image)));
+    }
+  }
   const oldPhoto = stagingPath(owner).replace(/\.png$/, ".heic");
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, commercePhotoPaths: [...commercePhotos.keys()], savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -439,6 +454,11 @@ test(discoveryRankingSmoke
         privateReads++;
         response.writeHead(previewStatus, { "Content-Type": combinedPhotoSmoke ? "image/jpeg" : "image/png", "Cache-Control": photoCacheControl });
         response.end(previewStatus === 200 ? (combinedPhotoSmoke ? replacementJpeg : png) : undefined);
+        return;
+      }
+      if (request.method === "GET" && commercePhotos.has(url.pathname)) {
+        response.writeHead(200, { "Content-Type": "image/png" });
+        response.end(commercePhotos.get(url.pathname));
         return;
       }
       if (await handle(request, response, url)) return;
@@ -575,7 +595,8 @@ test(discoveryRankingSmoke
         } });
       });
       await page.goto(origin + "/upload");
-      await visibleText("Sign in before starting a listing draft.").waitFor();
+      await page.getByRole("heading", { name: "Post a Photo", exact: true }).waitFor();
+      await visibleText("Sign in to share something you own.").waitFor();
       const title = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie").filter({ visible: true });
       assert.equal(await title.count(), 0);
       await page.getByRole("button", { name: "Sign In", exact: true }).click();
@@ -598,12 +619,18 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
       const candidates = page.getByRole("button", { name: /^Select Fixture / });
       await candidates.nth(4).waitFor();
+      if (commerceJourney) {
+        await page.waitForFunction(() => new Set([...document.images].filter((image) =>
+          image.src.includes("/fixture-commerce/") && image.complete &&
+          image.naturalWidth === 320 && image.naturalHeight === 400).map((image) => image.src)).size === 5);
+      }
       for (let i = 0; i < 5; i++) await candidates.first().click();
       await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
       await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
       await page.waitForURL(origin + "/upload");
       await title.waitFor();
       assert.equal(await title.inputValue(), "");
+      await visibleText("Show something you own. Add an optional link so others can find it.").waitFor();
       assert.equal(state.onboardingCompletions, 1);
       assert.equal(state.onboardingCompletionAttempts, 1);
       assert.equal(state.saveWrites, 0);
@@ -665,6 +692,8 @@ test(discoveryRankingSmoke
         await page.waitForURL(listingUrl);
         await page.getByRole("heading", { name: editedTitle, exact: true }).waitFor();
         await visibleText("$34.50").waitFor();
+        await visibleText(`External site: ${new URL(storeUrl).host}`).waitFor();
+        assert.equal(await page.getByRole("button", { name: /^(Buy|Purchase|Checkout)$/i }).count(), 0);
         await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
 
         const store = (url) => url.href === storeUrl;
@@ -1028,7 +1057,7 @@ test(discoveryRankingSmoke
       assert.equal(await priceOrder.getAttribute("aria-pressed"), "true");
       await listing.press("Enter");
       await page.waitForURL(origin + "/" + productId);
-      await page.getByRole("button", { name: "View seller profile", exact: true }).press("Enter");
+      await page.getByRole("button", { name: "View creator profile", exact: true }).press("Enter");
       await page.waitForURL(origin + "/seller/" + sellerId);
       await page.getByRole("button", { name: "Block seller", exact: true }).press("Enter");
       await visibleText("Seller blocked. Their listings are hidden for you.").waitFor();
@@ -1622,7 +1651,7 @@ test(discoveryRankingSmoke
       assert.equal(await visibleText(testerEmail).count(), 0);
       assert.equal(state.logoutAttempts, 2);
       await upload.click();
-      const uploadGate = visibleText("Sign in before starting a listing draft.");
+      const uploadGate = visibleText("Sign in to share something you own.");
       await uploadGate.waitFor();
       assert.equal(await title.count(), 0);
       assert.equal(await blocksUnload(), false, "signed-out form must not inherit the previous draft");
@@ -2318,12 +2347,12 @@ test(discoveryRankingSmoke
         }
       });
       await page.goto(origin + "/upload");
-      await visibleText("Sign in before starting a listing draft.").waitFor();
+      await visibleText("Sign in to share something you own.").waitFor();
       const title = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie").filter({ visible: true });
       assert.equal(await title.count(), 0);
       await page.getByRole("button", { name: "Sign In", exact: true }).click();
       await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("upload") === "1");
-      await visibleText("After signing in, you’ll return to Upload Product.").waitFor();
+      await visibleText("After signing in, you’ll return to Post a Photo.").waitFor();
       await signIn(page, "/upload");
       if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
       assert.deepEqual(writes, [], "returning to Upload must only navigate");
@@ -2339,7 +2368,7 @@ test(discoveryRankingSmoke
         await authTab.goto(origin + "/profile");
         await authTab.getByText(testerEmail, { exact: true }).waitFor();
         await authTab.getByText("Sign Out", { exact: true }).click();
-        await visibleText("Sign in before starting a listing draft.").waitFor();
+        await visibleText("Sign in to share something you own.").waitFor();
         await title.waitFor({ state: "hidden" });
         await authTab.getByText("Sign In", { exact: true }).click();
         await signIn(authTab, "/profile");
@@ -3234,10 +3263,10 @@ test(discoveryRankingSmoke
         return bounds;
       };
       const edit = action("Edit Profile");
-      const store = action("Public Store");
+      const store = action("Public Profile");
       const signOut = action("Sign Out");
       const editBounds = await check(edit, "Edit Profile");
-      await check(store, "Public Store");
+      await check(store, "Public Profile");
       const signOutBounds = await check(signOut, "Sign Out");
       assert.ok(signOutBounds.y >= editBounds.y + editBounds.height, "actions wrap instead of squeezing three labels");
       await check(page.getByRole("button", { name: "Recently Viewed", exact: true }), "Recently Viewed");
@@ -3469,7 +3498,7 @@ test(discoveryRankingSmoke
       await page.goto(listingUrl);
       const store = page.getByRole("button", { name: "Open Link", exact: true });
       const share = page.getByRole("button", { name: "Share store link", exact: true });
-      const destination = `Store site: ${new URL(origin).host}`;
+      const destination = `External site: ${new URL(origin).host}`;
       await visibleText(destination).waitFor();
       for (const button of [store, share]) {
         assert.equal(await button.evaluate((node) =>
@@ -3483,7 +3512,7 @@ test(discoveryRankingSmoke
       assert.equal(await disabled.isDisabled(), true);
       assert.equal(await disabled.getAttribute("aria-describedby"), null);
       assert.equal(await share.count(), 0);
-      assert.equal(await page.getByText(/^Store site:/).count(), 0);
+      assert.equal(await page.getByText(/^External site:/).count(), 0);
       assert.deepEqual(failures, []);
       return;
     }
@@ -3990,7 +4019,7 @@ test(discoveryRankingSmoke
 
       await page.getByRole("button", { name: "Upload a product", exact: true }).click();
       await page.waitForURL(origin + "/upload");
-      await visibleText("Sign in before starting a listing draft.").waitFor();
+      await visibleText("Sign in to share something you own.").waitFor();
       await page.goto(origin);
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
       assert.equal(await empty.count(), 0);
@@ -4477,7 +4506,7 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: "Back from category", exact: true }).press("Enter");
       await page.waitForURL(origin + "/" + productId);
       await page.waitForFunction((targetId) => document.activeElement?.id === targetId, departmentFocusId);
-      const sellerLink = page.getByRole("button", { name: "View seller profile", exact: true });
+      const sellerLink = page.getByRole("button", { name: "View creator profile", exact: true });
       const detailSellerId = await sellerLink.getAttribute("id");
       assert.ok(detailSellerId);
       await sellerLink.press("Enter");
@@ -5548,7 +5577,7 @@ test(discoveryRankingSmoke
     await page.getByRole("button", { name: "Done", exact: true }).click();
     await page.setViewportSize({ width: 390, height: 844 });
 
-    await page.getByRole("button", { name: "View seller profile", exact: true }).click();
+    await page.getByRole("button", { name: "View creator profile", exact: true }).click();
     const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
     await listing.waitFor();
     const block = page.getByRole("button", { name: "Block seller", exact: true });

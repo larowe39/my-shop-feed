@@ -165,7 +165,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
 
   try {
     await page.goto(origin + "/upload");
-    await visibleText("Upload Product").waitFor();
+    await visibleText("Post a Photo").waitFor();
     await publish.click();
     await page.getByText(/Please select or take a product photo\./).filter({ visible: true }).waitFor();
     await visibleText("Product title is required.").waitFor();
@@ -324,7 +324,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     const publishControl = page.getByRole("button", { name: "Publish to Feed", exact: true });
     const [unknownWrite] = await Promise.all([productPost(), publishControl.press("Enter")]);
     assert.equal(unknownWrite.status(), 503);
-    await visibleText("Couldn’t confirm whether your listing was saved. Check your seller profile before publishing again.").waitFor();
+    await visibleText("Couldn’t confirm whether your post was published. Check your profile before posting again.").waitFor();
     assert.equal(await viewPublished.count(), 0, "an unconfirmed publish does not advertise a confirmed listing");
     assert.ok(stored.has(unconfirmedFile));
     await assertDraft();

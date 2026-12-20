@@ -62,9 +62,9 @@ export default function UploadScreen() {
         <View style={styles.contentContainer}>
           <View style={styles.header}>
             <Text style={styles.eyebrow}>PENCHANT STUDIO</Text>
-            <Text accessibilityRole="header" style={styles.title}>Upload Product</Text>
+            <Text accessibilityRole="header" style={styles.title}>Post a Photo</Text>
             <Text style={styles.subtitle}>
-              {loading ? "Checking your sign-in…" : "Sign in before starting a listing draft."}
+              {loading ? "Checking your sign-in…" : "Sign in to share something you own."}
             </Text>
           </View>
           {loading ? <ActivityIndicator /> : (
@@ -502,7 +502,7 @@ function SignedInUpload() {
         if (currentOwnerId.current !== session.user.id) return;
         uncertainOwnerRef.current = session.user.id;
         setUncertainOwner(session.user.id);
-        setSubmitError("Couldn’t confirm whether your listing was saved. Check your seller profile before publishing again.");
+        setSubmitError("Couldn’t confirm whether your post was published. Check your profile before posting again.");
       } else if (step === "insert") {
         setSubmitError("The listing wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
       } else if (step === "photo") {
@@ -537,9 +537,9 @@ function SignedInUpload() {
           {/* Header Title & Status */}
           <View style={styles.header}>
             <Text style={styles.eyebrow}>PENCHANT STUDIO</Text>
-            <Text accessibilityRole="header" style={styles.title}>Upload Product</Text>
+            <Text accessibilityRole="header" style={styles.title}>Post a Photo</Text>
             <Text style={styles.subtitle}>
-              List a new item in the curated discovery feed
+              Show something you own. Add an optional link so others can find it.
             </Text>
 
             {signedInEmail ? (

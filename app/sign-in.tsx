@@ -104,7 +104,7 @@ export default function SignInScreen() {
             <StagingEnvironmentNotice />
             {target && <Text style={styles.hint}>
               {target.kind === "listing" ? "After signing in, you’ll return to this listing."
-                : target.kind === "upload" ? "After signing in, you’ll return to Upload Product."
+                : target.kind === "upload" ? "After signing in, you’ll return to Post a Photo."
                 : target.kind === "history" ? "After signing in, you’ll return to Recently Viewed."
                 : target.kind === "search" ? "After signing in, you’ll return to Search."
                 : target.kind === "profile" ? "After signing in, you’ll return to Profile."

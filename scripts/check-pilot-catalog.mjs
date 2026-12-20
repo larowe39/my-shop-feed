@@ -1,0 +1,159 @@
+import { readFile, lstat } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { crc32, inflateSync } from "node:zlib";
+import { resolveStoreLink } from "../lib/storeLink.ts";
+import { listingMediaPolicy } from "../lib/listingMediaPolicy.ts";
+import { ONBOARDING_MIN_PRODUCT_SELECTIONS } from "../lib/tasteOnboarding.ts";
+
+const MAX_BYTES = 2 * 1024 * 1024;
+const PNG = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+
+function key(text) {
+  return typeof text === "string" ? text.trim().normalize("NFKC").toLowerCase().replace(/\s+/g, " ") : "";
+}
+
+async function readRegular(path) {
+  const info = await lstat(path);
+  if (!info.isFile() || info.size > MAX_BYTES) throw Error("Expected a regular file under 2 MiB.");
+  return readFile(path);
+}
+
+async function readRows(path) {
+  const parsed = JSON.parse(await readRegular(path));
+  if (!Array.isArray(parsed?.listings) || parsed.listings.length > 128) {
+    throw Error("Expected a listings array with at most 128 entries.");
+  }
+  return parsed.listings;
+}
+
+/** This checks only the PNG format produced by our local fixture generator. */
+export function fixturePngIsReady(data) {
+  if (!Buffer.isBuffer(data) || data.length > MAX_BYTES || !data.subarray(0, 8).equals(PNG)) return false;
+  let head = false, end = false, offset = 8;
+  const pixels = [];
+  while (offset + 12 <= data.length) {
+    const length = data.readUInt32BE(offset);
+    const finish = offset + length + 12;
+    if (finish > data.length) return false;
+    const name = data.toString("ascii", offset + 4, offset + 8);
+    const body = data.subarray(offset + 8, finish - 4);
+    if (crc32(data.subarray(offset + 4, finish - 4)) !== data.readUInt32BE(finish - 4)) return false;
+    if (name === "IHDR" && !head && offset === 8 && length === 13 &&
+        body.readUInt32BE(0) === 320 && body.readUInt32BE(4) === 400 &&
+        body.subarray(8).equals(Buffer.from([8, 2, 0, 0, 0]))) head = true;
+    else if (head && name === "IDAT" && length > 0) pixels.push(body);
+    else if (head && name === "IEND" && length === 0 && finish === data.length) end = true;
+    else return false;
+    offset = finish;
+  }
+  if (!head || !end || !pixels.length) return false;
+  try {
+    const stride = 320 * 3 + 1;
+    const expected = stride * 400;
+    const image = inflateSync(Buffer.concat(pixels), { maxOutputLength: expected });
+    return image.length === expected && image.every((value, i) => i % stride !== 0 || value <= 4);
+  } catch { return false; }
+}
+
+function summarize(mode, rows) {
+  const eligible = rows.filter((r) => r.eligible);
+  const shoppable = rows.filter((r) => r.eligible && r.shopReady);
+  return {
+    mode,
+    scope: mode === "pack" ? "Local candidate fixtures; not Staging evidence." : "Operator observations; no live checks by this tool.",
+    counts: { provided: rows.length, eligible: eligible.length, returningBuyer: shoppable.length },
+    ready: { returning: shoppable.length >= 1, onboarding: eligible.length >= ONBOARDING_MIN_PRODUCT_SELECTIONS },
+    needs: { returning: Math.max(0, 1 - shoppable.length), onboarding: Math.max(0, ONBOARDING_MIN_PRODUCT_SELECTIONS - eligible.length) },
+    rows,
+  };
+}
+
+export async function auditPack(directory) {
+  const rows = await readRows(join(directory, "listings.json"));
+  const titleTotals = new Map();
+  for (const row of rows) if (key(row?.title)) titleTotals.set(key(row.title), (titleTotals.get(key(row.title)) ?? 0) + 1);
+  const pictures = [];
+  const report = [];
+  for (const [index, r] of rows.entries()) {
+    const issues = [];
+    if (!key(r?.title) || !key(r?.brand) || !key(r?.category)) issues.push("missing-listing-details");
+    if ((titleTotals.get(key(r?.title)) ?? 0) > 1) issues.push("duplicate-title");
+    if (typeof r?.image !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}\.png$/.test(r.image)) issues.push("invalid-image-filename");
+    else {
+      try {
+        const picture = await readRegular(join(directory, r.image));
+        if (!fixturePngIsReady(picture)) issues.push("wrong-or-unreadable-fixture-image");
+        else pictures.push({ index, picture });
+      } catch { issues.push("missing-or-unreadable-image"); }
+    }
+    const url = typeof r?.storeUrl === "string" ? resolveStoreLink(r.storeUrl) : null;
+    const isExample = url && url.origin === "https://example.com" && url.pathname === "/" &&
+      /^[a-z0-9-]+$/.test(url.searchParams.get("penchant-pilot") ?? "") && url.searchParams.size === 1 && !url.hash;
+    report.push({ row: index + 1, eligible: false, shopReady: !!isExample, issues });
+  }
+  for (const { index, picture } of pictures) {
+    if (pictures.some((item) => item.index !== index && item.picture.equals(picture))) report[index].issues.push("duplicate-image");
+  }
+  for (const row of report) {
+    row.eligible = row.issues.length === 0;
+    if (!row.shopReady) row.issues.push("missing-safe-example-store-target");
+  }
+  return summarize("pack", report);
+}
+
+export async function auditObservations(path) {
+  const rows = await readRows(path);
+  const ids = new Map();
+  for (const r of rows) if (key(r?.fixtureLabel)) ids.set(key(r.fixtureLabel), (ids.get(key(r.fixtureLabel)) ?? 0) + 1);
+  const evidence = rows.map((r, index) => {
+    const issues = [];
+    if (!key(r?.fixtureLabel)) issues.push("missing-fixture-label");
+    if ((ids.get(key(r?.fixtureLabel)) ?? 0) > 1) issues.push("duplicate-fixture-label");
+    if (r?.approvedSynthetic !== true) issues.push("approval-not-confirmed");
+    if (r?.visible !== true || listingMediaPolicy(r?.moderation) !== "visible") issues.push("not-confirmed-fully-visible");
+    if (r?.photoOpened !== true) issues.push("photo-not-confirmed");
+    const eligible = issues.length === 0;
+    const shopReady = r?.storeOpenedAsExpected === true;
+    if (!shopReady) issues.push("store-not-confirmed");
+    // Do not emit operator labels, URLs, IDs, account info, or private data.
+    return { row: index + 1, eligible, shopReady, issues };
+  });
+  return summarize("observations", evidence);
+}
+
+export async function runCatalogAudit(args, print = console.log, error = console.error) {
+  const [kind, path, ...rest] = args;
+  const usage = "Usage: node scripts/check-pilot-catalog.mjs (--pack DIRECTORY | --observations FILE) [--require returning|onboarding|both] [--json]";
+  if (!path || path.startsWith("-") || !["--pack", "--observations"].includes(kind)) {
+    error(usage); return 2;
+  }
+  let requirement = "both", json = false, requirementSet = false;
+  for (let i = 0; i < rest.length; i++) {
+    if (rest[i] === "--json" && !json) json = true;
+    else if (rest[i] === "--require" && !requirementSet && ["returning", "onboarding", "both"].includes(rest[i + 1])) {
+      requirement = rest[++i]; requirementSet = true;
+    } else { error(usage); return 2; }
+  }
+  try {
+    const report = kind === "--pack" ? await auditPack(resolve(path)) : await auditObservations(resolve(path));
+    if (json) print(JSON.stringify(report, null, 2));
+    else {
+      print(report.scope);
+      const c = report.counts;
+      print(`Returning viewer: ${c.returningBuyer} usable (need 1), ${report.ready.returning ? "ready" : "needs a fixture"}.`);
+      print(`First-account onboarding: ${c.eligible}/${ONBOARDING_MIN_PRODUCT_SELECTIONS} eligible, ${report.ready.onboarding ? "ready" : `needs ${report.needs.onboarding} more`}.`);
+      for (const row of report.rows) if (row.issues.length) print(`Row ${row.row}: ${row.issues.join(", ")}.`);
+    }
+    const pass = requirement !== "onboarding" && requirement !== "returning"
+      ? report.ready.returning && report.ready.onboarding : report.ready[requirement];
+    return pass ? 0 : 1;
+  } catch {
+    error("Could not read a valid local catalog input. Nothing was uploaded or changed.");
+    return 2;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = await runCatalogAudit(process.argv.slice(2));
+}

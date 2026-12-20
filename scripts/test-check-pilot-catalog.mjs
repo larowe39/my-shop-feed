@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { copyFile, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import { auditObservations, auditPack, fixturePngIsReady, runCatalogAudit } from "./check-pilot-catalog.mjs";
+
+const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
+async function lab(t, createPack = true) {
+  const root = await mkdtemp(join(tmpdir(), "pilot-audit-test-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const pack = join(root, "pack");
+  if (createPack) {
+    const made = spawnSync(process.execPath, [generator, "--out", pack], { encoding: "utf8" });
+    assert.equal(made.status, 0, made.stderr);
+  }
+  return { root, pack };
+}
+const readPack = async (pack) => JSON.parse(await readFile(join(pack, "listings.json"), "utf8"));
+const writeRows = (p, rows) => writeFile(p, JSON.stringify({ listings: rows }));
+const record = (fixtureLabel, rest = {}) => ({
+  fixtureLabel, approvedSynthetic: true, visible: true, photoOpened: true, storeOpenedAsExpected: false, ...rest,
+});
+
+test("the exact generator pack clears both local fixture counts without changing it", async t => {
+  const { pack } = await lab(t);
+  const before = await readPack(pack);
+  const report = await auditPack(pack);
+  assert.deepEqual(report.counts, { provided: 5, eligible: 5, returningBuyer: 5 });
+  assert.deepEqual(report.ready, { returning: true, onboarding: true });
+  assert.match(report.scope, /not Staging/);
+  assert.ok(report.rows.every((r) => !r.issues.length));
+  assert.deepEqual(await readPack(pack), before);
+});
+
+test("one ready fixture can support returning buyer while four are still needed for onboarding", async t => {
+  const { pack } = await lab(t);
+  const { listings } = await readPack(pack);
+  await writeRows(join(pack, "listings.json"), listings.slice(0, 1));
+  const lines = [];
+  const print = (line) => lines.push(line);
+  assert.equal(await runCatalogAudit(["--pack", pack, "--require", "returning"], print, print), 0);
+  assert.match(lines.join("\n"), /First-account onboarding: 1\/5 eligible, needs 4 more/);
+  assert.equal(await runCatalogAudit(["--pack", pack, "--require", "onboarding"], print, print), 1);
+});
+
+test("missing image, corrupted image, duplicate photos and unsafe store link are diagnosed separately", async t => {
+  const { pack } = await lab(t);
+  const { listings } = await readPack(pack);
+  await copyFile(join(pack, listings[0].image), join(pack, listings[1].image));
+  await rm(join(pack, listings[2].image));
+  const corrupted = await readFile(join(pack, listings[3].image));
+  corrupted[corrupted.length - 1] ^= 1;
+  assert.equal(fixturePngIsReady(corrupted), false);
+  await writeFile(join(pack, listings[3].image), corrupted);
+  listings[4].storeUrl = "mailto:fixture@example.invalid";
+  await writeRows(join(pack, "listings.json"), listings);
+  const report = await auditPack(pack);
+  assert.deepEqual(report.counts, { provided: 5, eligible: 1, returningBuyer: 0 });
+  assert.deepEqual(report.rows.map((x) => x.issues), [
+    ["duplicate-image"], ["duplicate-image"], ["missing-or-unreadable-image"],
+    ["wrong-or-unreadable-fixture-image"], ["missing-safe-example-store-target"],
+  ]);
+});
+
+test("duplicate labels, covered photos, and unverified observations do not count", async t => {
+  const { root } = await lab(t, false);
+  const path = join(root, "observations.json");
+  await writeRows(path, [
+    record("fixture-one", { storeOpenedAsExpected: true }),
+    record("fixture-two", { storeUrl: "https://example.invalid", photoOpened: false }),
+    record("fixture-three", { moderation: { status: "blurred" }, storeOpenedAsExpected: true }),
+    record("fixture-four"), record("FIXTURE-Four"),
+    record("fixture-five", { approvedSynthetic: false }),
+  ]);
+  const partial = await auditObservations(path);
+  assert.deepEqual(partial.counts, { provided: 6, eligible: 1, returningBuyer: 1 });
+  assert.ok(partial.rows[1].issues.includes("photo-not-confirmed"));
+  assert.ok(partial.rows[2].issues.includes("not-confirmed-fully-visible"));
+  assert.ok(partial.rows[3].issues.includes("duplicate-fixture-label"));
+  assert.ok(partial.rows[5].issues.includes("approval-not-confirmed"));
+  assert.ok(!JSON.stringify(partial).includes("fixture-one"));
+  await writeRows(path, [1, 2, 3, 4, 5].map(n => record(`synthetic-${n}`, { storeOpenedAsExpected: n === 1 })));
+  const complete = await auditObservations(path);
+  assert.deepEqual(complete.ready, { returning: true, onboarding: true });
+  assert.match(complete.scope, /no live checks/);
+});
+
+test("malformed input and symlinked photos are not treated as evidence", async t => {
+  const { root, pack } = await lab(t);
+  const { listings } = await readPack(pack);
+  const correct = join(pack, listings[0].image);
+  const outside = join(root, "outside.png");
+  await copyFile(correct, outside);
+  await rm(correct);
+  await symlink(outside, correct);
+  assert.deepEqual((await auditPack(pack)).rows[0].issues, ["missing-or-unreadable-image"]);
+  const lines = [];
+  const print = (line) => lines.push(line);
+  const bad = join(root, "bad.json");
+  await writeFile(bad, "not JSON");
+  assert.equal(await runCatalogAudit(["--observations", bad, "--json"], print, print), 2);
+  assert.match(lines[0], /Nothing was uploaded or changed/);
+});

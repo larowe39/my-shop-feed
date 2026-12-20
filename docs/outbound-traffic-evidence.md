@@ -1,0 +1,36 @@
+# PENCHANT outbound traffic evidence
+
+PENCHANT is where people post photos of things they own and others discover
+them. No purchase is completed here. The destination site is responsible
+for its products, checkout, and order outcomes.
+
+## What the present event can prove
+
+The existing `shop_click` event in Feed and listing detail is a **signed-in
+outbound attempt**. The button validates the destination, records intent,
+then calls the OS/browser to open the link. A failed open can be retried;
+a short same-link guard avoids an immediate accidental double-open. An
+accepted device launch still does not prove that the retailer page loaded.
+Signed-out traffic is not included in this event. Missing analytics events
+never block navigation.
+
+The current offline cross-account regression checks that a viewer opens the
+same exact destination the creator posted (including its query string), with
+no in-app checkout. That is a fixture proof, not live merchant attribution.
+Do not report the raw count as visits, billable events, purchases, or revenue.
+
+## First partner pilot, only once agreed
+
+- Agree with the participating merchant on the external destination,
+  reporting window, attribution, how duplicates and known invalid traffic
+  are treated, and a spend cap if they later choose per-click payment.
+- Keep PENCHANT's view of attempts distinct from merchant-side confirmed
+  sessions or approved conversions; reconcile only aggregated counts for the
+  agreed reporting window and use the merchant's accepted source of truth.
+- Start with discovery quality and voluntary creator links. Do not append
+  affiliate parameters, intercept links, show advertising claims, or build
+  billing on the basis of this engineering note.
+
+The catalog fixture audit is separate: it checks whether there are enough
+credible, approved photos and one expected outbound destination for the
+phone reviewer. It neither verifies live visits nor creates referrals.

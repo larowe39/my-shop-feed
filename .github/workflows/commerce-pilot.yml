@@ -42,6 +42,8 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Check the synthetic catalog and fixture generator
+        run: node --test scripts/test-generate-pilot-fixtures.mjs scripts/test-check-pilot-catalog.mjs
       - name: Install Playwright Chromium headless shell
         run: npx --no-install playwright-core install --with-deps --only-shell chromium
       - name: Run the local fixture commerce gate

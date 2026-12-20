@@ -1,4 +1,4 @@
-# Offline seller-to-buyer acceptance
+# Offline creator-to-viewer acceptance
 
 Run this from a candidate checkout with dependencies installed:
 
@@ -7,7 +7,8 @@ node scripts/pilot-regressions.mjs --group commercePilot
 ```
 
 The lead browser case walks the same fixture listing through two distinct
-accounts, rather than using unrelated products for the seller and buyer checks.
+accounts rather than unrelated posts. PENCHANT does not process purchases;
+this exercise ends when the viewer opens the exact external product link.
 
 - The initial seller opens Upload, confirms an email in the fixture, completes
   the five-product setup, publishes, and edits one confirmed listing. A failed
@@ -22,8 +23,9 @@ accounts, rather than using unrelated products for the seller and buyer checks.
   exact store destination, including the query string, still belong to that
   listing. The buyer never sees a seller edit control.
 
-Everything runs on the loopback fixture; the synthetic store opens against
-an intercepted response. This does not deploy or verify App Store, real email,
+Everything runs on the loopback fixture; the synthetic external link opens against
+an intercepted response. The five onboarding photos come from the audited
+local pack and are all decoded by the real browser. This does not deploy or verify App Store, real email,
 checkout, Staging, camera selection, or an iPhone. Keep the pinned release
 candidate unchanged until the separate physical acceptance pass.
 

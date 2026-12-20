@@ -183,12 +183,12 @@ export default function ProfileScreen() {
 
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel="Public Store"
+            accessibilityLabel="Public Profile"
             style={[styles.actionButton, styles.compactAction]}
             onPress={() => router.push(`/seller/${encodeURIComponent(user.id)}`)}
           >
             <Ionicons accessible={false} name="storefront-outline" size={15} color="#111" />
-            <Text style={styles.actionButtonText}>Public Store</Text>
+            <Text style={styles.actionButtonText}>Public Profile</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
