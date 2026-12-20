@@ -32,9 +32,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
-  const codeDiscovery = mode === "photo-barcode-viewer";
+  const recoveredViewer = mode === "photo-barcode-label-retry-viewer";
+  const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
   const photoScanBoundary = mode === "photo-scan-boundary";
-  const labelRetry = mode === "photo-barcode-label-retry";
+  const labelRetry = mode === "photo-barcode-label-retry" || recoveredViewer;
   const photoLabel = mode === "photo-barcode-label" || labelRetry;
   // A distinct valid JPEG for the replacement; its comment is synthetic.
   const replacementHero = Buffer.concat([
@@ -77,6 +78,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const rescanHeld = new Promise((resolve) => { releaseRescan = resolve; });
   const photoPaths = [];
   let savedPost;
+  let uploadedReplacement;
+  let publishedPhotoReads = 0;
   let uploads = 0;
   await page.route(at("/rest/v1/catalog_brands"), (route) => {
     const { searchParams } = new URL(route.request().url());
@@ -238,11 +241,19 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     if (storageRejectsFirst) {
       photoPaths.push(new URL(route.request().url()).pathname);
       if (uploads === 1) return route.fulfill({ status: 400, json: { error: "FixtureBadRequest", message: "Synthetic unavailable upload" } });
+      if (recoveredViewer) uploadedReplacement = route.request().postDataBuffer();
     }
     return route.fulfill({ status: 200, json: { Key: "product-images/fixture-upload.png" } });
   });
-  if (discovery) await page.route(at("/fixture-tagged-catalog-photo.png"), (route) =>
+  if (discovery && !recoveredViewer) await page.route(at("/fixture-tagged-catalog-photo.png"), (route) =>
     route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+  if (recoveredViewer) await page.route((url) => url.origin === origin &&
+    url.pathname.startsWith("/storage/v1/object/public/product-images/"), (route) => {
+      if (route.request().url() !== savedPost?.image_url || !uploadedReplacement) return route.fallback();
+      publishedPhotoReads++;
+      assert.deepEqual(uploadedReplacement, replacementHero);
+      return route.fulfill({ status: 200, contentType: "image/jpeg", body: uploadedReplacement });
+    });
   await page.route(at("/rest/v1/products"), async (route) => {
     if (route.request().method() !== "POST") {
       if (!savedPost) return route.fallback();
@@ -252,7 +263,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     const body = route.request().postDataJSON();
     postBodies.push(body);
-    if (discovery) savedPost = { ...body, id: taggedPostId, image_url: approvedPhoto,
+    if (discovery) savedPost = { ...body, id: taggedPostId, image_url: recoveredViewer ? body.image_url : approvedPhoto,
       created_at: "2026-12-20T16:00:00.000Z",
       product_moderation: [{ status: "approved", is_hidden: false, is_blurred: false }] };
     return route.fulfill({ status: 201, json: {
@@ -848,7 +859,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const remove = button("Remove saved product");
       const incoming = (response) => new URL(response.url()).pathname === "/rest/v1/product_saves" &&
         response.request().method() === "POST";
-      await page.locator(`img[src="${approvedPhoto}"]`).filter({ visible: true }).first().waitFor();
+      const displayedPhoto = recoveredViewer ? savedPost.image_url : approvedPhoto;
+      await page.locator(`img[src="${displayedPhoto}"]`).filter({ visible: true }).first().waitFor();
+      if (recoveredViewer) {
+        await page.waitForFunction((uri) => [...document.images].some((image) =>
+          image.src === uri && image.complete && image.naturalWidth > 0), displayedPhoto);
+        assert.ok(publishedPhotoReads > 0, "the viewer read the stored replacement image");
+      }
       assert.equal(await button("Open Link").count(), 0, "catalog recognition cannot invent a store link");
       assert.equal(await page.getByText("012345678905", { exact: true }).count(), 0);
       const [reject] = await Promise.all([page.waitForResponse(incoming), book.press("Enter")]);
@@ -861,7 +878,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await remove.waitFor();
       await page.getByRole("heading", { name: postText, exact: true }).waitFor();
       assert.equal(await button("Open Link").count(), 0);
-      assert.equal(uploads, 1, "neither discovery nor saving reuses the creator’s upload");
+      assert.equal(uploads, recoveredViewer ? 2 : 1, "discovery and saving do not reupload the creator’s photo");
+      if (recoveredViewer) await page.waitForFunction((uri) => [...document.images].some((image) =>
+        image.src === uri && image.complete && image.naturalWidth > 0), displayedPhoto);
     }
     assert.equal(postBodies.length, 1, "discovering the photo never republishes the post");
   }

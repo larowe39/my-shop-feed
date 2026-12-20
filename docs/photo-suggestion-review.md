@@ -296,3 +296,11 @@ category name even if its internal slug is unfamiliar. If the labels point
 to different departments, the creator's own category stays in control.
 This applies to both an accepted barcode suggestion and a manually chosen
 catalog product. A product match is not treated as proof of a category.
+
+The isolated `recoveredBarcodePhotoViewerLoop` continues past a failed
+first upload and successful replacement. A different synthetic viewer
+finds the post by its accepted product tag, actually reads the replacement
+bytes through the saved image URL, and deliberately saves after a failed
+first Save. Reload retains the save and the same image, with no duplicate
+post, unrequested link, or uploaded barcode reference. This is a loopback
+test, not a real device, staging, or distribution result.
