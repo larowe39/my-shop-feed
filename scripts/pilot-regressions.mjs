@@ -22,6 +22,7 @@ const suites = Object.freeze({
   discoveryRanking: { PENCHANT_SMOKE_DISCOVERY_RANKING: "1" },
   feedRecovery: { PENCHANT_SMOKE_FEED_RECOVERY: "1" },
   catalogRace: { PENCHANT_SMOKE_CATALOG_RACE: "1" },
+  feedRetryKeepsChoice: { PENCHANT_SMOKE_FEED_RETRY_CHOICE: "1" },
   emptyFeed: { PENCHANT_SMOKE_EMPTY_FEED: "1" },
   followingOnboarding: { PENCHANT_SMOKE_FOLLOWING_DISCOVERY: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   followingRefresh: { PENCHANT_SMOKE_FOLLOWING_REFRESH: "1" },

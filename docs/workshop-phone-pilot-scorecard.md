@@ -122,3 +122,8 @@ the app. The browser check distinguishes a healthy empty catalog from a
 failed read and confirms keyboard focus returns to the selected feed tab.
 Verify touch and VoiceOver separately on the authorized phone. A Staging
 account requirement is still shown as sign-in, not disguised as an outage.
+
+If a visitor selects Following with the keyboard while Feed retry is in flight,
+the result must respect the newer choice. The offline check confirms focus
+stays on Following, shows its sign-in prompt for a guest, and still permits
+intentional keyboard return to the recovered For You feed.

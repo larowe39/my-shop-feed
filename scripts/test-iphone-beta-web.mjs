@@ -119,6 +119,7 @@ const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand")
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
+const feedRetryChoiceSmoke = process.env.PENCHANT_SMOKE_FEED_RETRY_CHOICE === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRefreshSmoke = process.env.PENCHANT_SMOKE_FOLLOWING_REFRESH === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
@@ -385,6 +386,8 @@ test(discoveryRankingSmoke
   ? "a retired brand link recovers through the remaining catalog and a durable Saved listing"
   : browseRecoverySmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
+  : feedRetryChoiceSmoke
+  ? "catalog recovery honours a later keyboard choice of Following"
   : emptyFeedSmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
   : followingDiscoverySmoke
@@ -5176,6 +5179,42 @@ test(discoveryRankingSmoke
       assert.equal(state.followWrites, 0);
       assert.equal(state.followAttempts, 0);
       assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (feedRetryChoiceSmoke) {
+      state.failCatalog = true;
+      await page.goto(origin);
+      const retry = page.getByRole("button", { name: "Try again", exact: true });
+      await retry.waitFor();
+      const following = page.getByRole("tab", { name: "Following feed", exact: true });
+      const forYou = page.getByRole("tab", { name: "For You feed", exact: true });
+      let release;
+      const held = new Promise((resolve) => { release = resolve; });
+      state.beforeCatalogReply = () => held;
+      state.failCatalog = false;
+      try {
+        await retry.press("Enter");
+        await visibleText("Checking feed…").waitFor();
+        await following.focus();
+        await following.press("Enter");
+        await following.and(page.locator(":focus")).waitFor();
+        assert.equal(await following.getAttribute("aria-selected"), "true");
+        release();
+        await page.getByRole("heading", { name: "Sign in to see Following", exact: true }).waitFor();
+        await following.and(page.locator(":focus")).waitFor();
+        assert.equal(await forYou.getAttribute("aria-selected"), "false");
+        assert.equal(await page.getByRole("heading", { name: "No posts yet", exact: true }).count(), 0);
+        await following.press("ArrowLeft");
+        await forYou.and(page.locator(":focus")).waitFor();
+        await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
+        assert.equal(state.signIns, 0);
+        assert.equal(state.saveWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        state.beforeCatalogReply = undefined;
+      }
       return;
     }
 
