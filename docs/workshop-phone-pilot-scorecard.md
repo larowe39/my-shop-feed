@@ -477,3 +477,11 @@ Recently Viewed, and a direct link, including the optional source. A
 failed unblock keeps it hidden. A deliberate successful unblock makes
 the old Save and history entry available again without new writes.
 This local rehearsal uses two fixture creators, not actual accounts.
+
+With the later Studio chooser guard, Publish is paused while a new photo
+is still being chosen, even if the draft already has a photo. **Keep
+current draft** makes that earlier selection intentional again and returns
+keyboard focus to the photo control. A stale chooser response cannot
+replace that image or unblock a newer chooser. The isolated test checks
+zero uploads before the decision and sends the chosen fixture bytes only
+after pressing Publish. It does not test the iPhone’s native chooser.

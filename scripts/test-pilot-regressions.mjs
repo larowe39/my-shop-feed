@@ -612,3 +612,16 @@ test("creator library blocking rehearses opted-in history with no hosted feature
   assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
   assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
 });
+
+test("Studio pending photo publish rehearsal is offline and does not enable Staging photo or deletion flags", () => {
+  const plan = selectChecks(["--suite", "pendingPhotoPublish", "--plan"]);
+  assert.deepEqual(plan.names, ["pendingPhotoPublish"]);
+  const env = environmentForCheck({
+    EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1",
+  }, plan.names[0]);
+  assert.equal(env.EXPO_OFFLINE, "1");
+  assert.equal(env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLISH, "1");
+  assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
+  assert.equal(env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS, undefined);
+  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+});
