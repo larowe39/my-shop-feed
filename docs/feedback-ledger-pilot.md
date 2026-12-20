@@ -109,3 +109,9 @@ fixed investigation prompts, not automated diagnoses or claims about a
 specific person. Prior-only issues, suggestions, and unmatched receipts do
 not create a topic action. Keep using the private operator review to read a
 specific unmatched complaint.
+
+Closing a populated Ledger form asks whether to keep editing or discard
+the local draft. Keeping it retains the feedback type, text, and any
+pending receipt for a retry. Discarding clears the local text without
+sending it, but does not withdraw an earlier request that was already
+received. Switching accounts must still clear the whole form.
