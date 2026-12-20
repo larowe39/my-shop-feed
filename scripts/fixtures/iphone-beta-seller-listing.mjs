@@ -93,8 +93,12 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
         assert.match(request.headers().authorization ?? "", /local-fixture-not-a-signature/);
         exactReceiptReads++;
         if (exactReceiptReads === 1) {
+          // Deliberately hold a matching result beyond the client deadline.
+          // The earlier attempt must not win after the viewer begins a retry.
+          const heldImage = origin + storageRoot.replace("/object/", "/object/public/") + "/" + unconfirmedFile;
           await firstReceiptGate;
-          return browserJson(r, 503, { message: "Synthetic earlier-post read unavailable" });
+          if (switchRecoveryAccount) return browserJson(r, 503, { message: "Synthetic earlier-post read unavailable" });
+          return browserJson(r, 200, [{ id: recoveredListingId, user_id: sellerId, image_url: heldImage }]);
         }
         if (!committedWithoutReceipt) return browserJson(r, 200, []);
         if (switchRecoveryAccount) {
@@ -532,20 +536,32 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     if (verifyEarlierReceipt) {
       const earlierRead = page.waitForRequest((request) => request.method() === "GET" &&
         new URL(request.url()).searchParams.get("select") === "id,user_id,image_url");
+      let lateReply;
       try {
         await findThisPost.press("Enter");
-        await earlierRead;
+        const firstRequest = await earlierRead;
         await visibleText("Checking…").waitFor();
         await findThisPost.evaluate((button) => { button.click(); button.click(); });
         assert.equal(await findThisPost.evaluate((node) => node === document.activeElement), true);
+        if (switchRecoveryAccount) releaseInitialReceiptRead();
+        else lateReply = page.waitForResponse((response) => response.request().method() === "GET" &&
+          new URL(response.url()).searchParams.get("select") === "id,user_id,image_url" &&
+          response.request() === firstRequest);
+        await visibleText("Couldn’t check this post. Your draft is still here.").waitFor({ timeout: 12_000 });
+        assert.equal(exactReceiptReads, 1, "repeated activation while checking does not create a second read");
+        assert.equal(await publishControl.isDisabled(), true);
+        await findThisPost.press("Enter");
+        await visibleText("Still unconfirmed. Not finding it does not mean it wasn’t published.").waitFor();
       } finally {
         releaseInitialReceiptRead();
       }
-      await visibleText("Couldn’t check this post. Your draft is still here.").waitFor();
-      assert.equal(exactReceiptReads, 1, "repeated activation while checking does not create a second read");
-      assert.equal(await publishControl.isDisabled(), true);
-      await findThisPost.press("Enter");
-      await visibleText("Still unconfirmed. Not finding it does not mean it wasn’t published.").waitFor();
+      if (lateReply) {
+        const reply = await lateReply;
+        assert.equal(reply.status(), 200, "the original matching response really arrived late");
+        await reply.finished();
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await visibleText("Still unconfirmed. Not finding it does not mean it wasn’t published.").waitFor();
+      }
       assert.equal(await page.getByRole("button", { name: "View earlier post", exact: true }).count(), 0);
       assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
       await assertDraft();
