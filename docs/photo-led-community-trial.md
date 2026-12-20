@@ -112,3 +112,9 @@ checks that did not run. It will not overwrite an existing file. A start
 without a finish is not a pass, and a dry plan creates no evidence file.
 This records browser checks only, not total build time, a real device test,
 or whether a merchant saw a visit.
+
+To combine local receipts without double-counting simultaneous browser checks,
+run `node scripts/summarize-pilot-evidence.mjs first.ndjson second.ndjson`.
+It deduplicates identical completed receipts, merges their wall-clock intervals,
+and reports unfinished starts separately rather than counting them as passes.
+These totals cover finished browser checks only, not build, prep, or downtime.
