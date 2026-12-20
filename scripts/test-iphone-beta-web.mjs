@@ -40,6 +40,8 @@ import {
 } from "./fixtures/iphone-beta-backend.mjs";
 
 const phoneTabSymbols = process.env.PENCHANT_SMOKE_PHONE_TAB_SYMBOLS === "1";
+const creatorDisplayNameChoice = process.env.PENCHANT_SMOKE_CREATOR_DISPLAY_NAME_CHOICE === "1";
+
 const stage = "https://vmyxehlsuxkgfebbbzmv.supabase.co";
 const owner = "d7915650-ffbf-4c8c-a7a7-1585f0f5f364";
 const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
@@ -363,7 +365,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(phoneTabSymbols
+test(creatorDisplayNameChoice
+  ? "a new creator chooses a public name rather than publishing private account details"
+  : phoneTabSymbols
   ? "all five phone-shaped tabs show distinct icons while preserving labeled navigation"
   : pendingAuthProbe
   ? "a delayed sign-in keeps the exact return path and only retries on a deliberate second submit"
@@ -1117,6 +1121,74 @@ test(phoneTabSymbols
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/profile");
     };
+    if (creatorDisplayNameChoice) {
+      const authoredName = "Fixture Bench Notes";
+      const bio = "Photos of things I repair in my workshop.";
+      let displayProfile;
+      let bootstrap = 0;
+      const writes = [];
+      const profilePath = (url) => url.origin === origin && url.pathname === "/rest/v1/user_profiles";
+      const intercept = async (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        if (request.method() === "GET" && url.searchParams.get("user_id") === `eq.${commerceCreatorId}`) {
+          return route.fulfill({ status: 200, json: displayProfile ? [displayProfile] : [] });
+        }
+        if (request.method() === "POST") {
+          const payload = request.postDataJSON();
+          if (!Object.hasOwn(payload, "updated_at")) {
+            assert.deepEqual(payload, { user_id: commerceCreatorId, display_name: "Creator", bio: null, avatar_url: null });
+            bootstrap++;
+            return route.fulfill({ status: 409, json: { code: "23505" } });
+          }
+          const { updated_at, ...body } = payload;
+          assert.ok(Number.isFinite(Date.parse(updated_at)));
+          assert.deepEqual(body, { user_id: commerceCreatorId, display_name: authoredName, bio, avatar_url: null });
+          writes.push(body);
+          displayProfile = body;
+          return route.fulfill({ status: 201 });
+        }
+        return route.fallback();
+      };
+      await page.route(profilePath, intercept);
+      try {
+        await signInFromProfile();
+        await page.goto(origin + "/profile");
+        await page.getByRole("heading", { name: "Creator", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Edit Profile", exact: true }).press("Enter");
+        const name = page.getByRole("textbox", { name: "Display Name", exact: true });
+        await name.waitFor();
+        await page.getByText("This name appears publicly. You can use a nickname.", { exact: true }).waitFor();
+        assert.equal(await name.inputValue(), "", "no private account metadata becomes a public default");
+        const save = page.getByRole("button", { name: "Save Changes", exact: true });
+        await save.press("Enter");
+        await page.getByText("Enter a display name before saving.", { exact: true }).waitFor();
+        assert.ok(bootstrap >= 1, "a session bootstraps a neutral profile, never provider identity");
+        assert.equal(writes.length, 0);
+        await name.fill(authoredName);
+        await page.getByRole("textbox", { name: "Bio", exact: true }).fill(bio);
+        await save.press("Enter");
+        await page.getByText("Profile saved.", { exact: true }).waitFor();
+        assert.equal(writes.length, 1);
+        await page.goto(origin + "/profile");
+        await page.getByRole("heading", { name: authoredName, exact: true }).waitFor();
+        await page.getByRole("button", { name: "Public Profile", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/seller/" + commerceCreatorId);
+        const heading = page.getByRole("heading", { name: authoredName, exact: true });
+        await heading.waitFor();
+        // The owner tab can remain mounted under the public route. Inspect the public header.
+        const publicIdentity = heading.locator("..");
+        await publicIdentity.getByText(bio, { exact: true }).waitFor();
+        const exposed = await publicIdentity.innerText();
+        assert.ok(!exposed.includes(testerEmail));
+        assert.ok(!exposed.includes("Fixture Tester"));
+        assert.deepEqual(failures, []);
+      } finally {
+        await page.unroute(profilePath, intercept);
+      }
+      return;
+    }
+
     if (phoneTabSymbols) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/");

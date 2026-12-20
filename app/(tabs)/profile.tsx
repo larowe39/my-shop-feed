@@ -143,7 +143,7 @@ export default function ProfileScreen() {
   }
 
   const avatarUri = avatarImageUrl(profile?.avatar_url);
-  const displayName = profile?.display_name?.trim() || user.email?.split("@")[0] || "Seller";
+  const displayName = profile?.display_name?.trim() || "Creator";
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
@@ -210,7 +210,7 @@ export default function ProfileScreen() {
             style={[styles.actionButton, styles.compactAction]}
             onPress={() => router.push(`/seller/${encodeURIComponent(user.id)}`)}
           >
-            <Ionicons accessible={false} name="storefront-outline" size={15} color="#111" />
+            <Ionicons accessible={false} name="images-outline" size={15} color="#111" />
             <Text style={styles.actionButtonText}>Public Profile</Text>
           </TouchableOpacity>
 

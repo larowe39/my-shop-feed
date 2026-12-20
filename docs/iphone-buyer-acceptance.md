@@ -224,3 +224,11 @@ ID, photo ID, raw path, or error text. Guests cannot submit, and normal
 empty or missing profiles do not get this shortcut. Check it offline with
 `--suite creatorPrivateReadFeedback`. The operator's count-only report
 groups explicitly reported creator page stalls without echoing the text.
+
+Profile setup uses a generic Creator label rather than copying a name or
+avatar from the sign-in account. An empty editor starts blank, and creators
+choose the public name explicitly. Existing profile details are retained.
+The user can type a nickname. A blank name sends no save, and the public
+page shows only the saved name and bio, not the sign-in email. The
+`creatorDisplayNameChoice` browser case checks this with an isolated
+fixture. Existing public names are not changed or cleared.
