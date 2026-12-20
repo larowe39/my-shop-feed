@@ -5,6 +5,7 @@ export const testerPassword = "offline-fixture-only";
 export const commerceCreatorId = "00000000-0000-4000-8000-000000000001";
 export const commerceBuyerId = "00000000-0000-4000-8000-000000009001";
 export const commerceBuyerEmail = "returning-buyer@example.invalid";
+export const returnOtherCreatorEmail = "second-workshop-creator@example.invalid";
 export const fixtureTitle = "Fixture Trail Pack";
 export const fixtureReportDetails = "The listing has repeated text.";
 export const fixtureAvatarPng = Buffer.from(
@@ -54,7 +55,7 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], photoPilotLedger = null, commerceSocialPilot = false, communitySafetyPilot = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], photoPilotLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -86,6 +87,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const fixtureCanonical = "00000000-0000-4000-8000-000000000083";
   const issued = new Set();
   const buyerSessions = new Set();
+  const secondWorkshopSessions = new Set();
   const buyer = { ...user, id: commerceBuyerId, email: commerceBuyerEmail,
     user_metadata: { full_name: "Fixture Returning Buyer" } };
   if (commerceListingId) Object.assign(state, {
@@ -100,7 +102,8 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
   const expectSignedIn = (request) => assert.ok(issued.has(request.headers.authorization));
   async function handle(request, response, url) {
     const buyerRequest = !!commerceListingId && buyerSessions.has(request.headers.authorization);
-    const userId = buyerRequest ? commerceBuyerId : fixtureUserId;
+    const secondWorkshopRequest = secondWorkshopSessions.has(request.headers.authorization);
+    const userId = buyerRequest ? commerceBuyerId : secondWorkshopRequest ? sellerId : fixtureUserId;
     const method = request.method;
     const key = `${method} ${url.pathname}`;
     if (photoPilotLedger && method === "POST" && [
@@ -229,6 +232,18 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             access_token: signedInToken, token_type: "bearer", refresh_token: "offline-buyer-fixture",
             expires_in: 3600, user: buyer,
           });
+          return true;
+        }
+        if (secondWorkshopCreator && body.email === returnOtherCreatorEmail) {
+          assert.equal(body.password, testerPassword);
+          const token = [accessToken.split(".")[0], Buffer.from(
+            JSON.stringify({ sub: sellerId, role: "authenticated", exp: 4102444800 }),
+          ).toString("base64url"), "local-fixture-not-a-signature-second-creator"].join(".");
+          const auth = `Bearer ${token}`;
+          secondWorkshopSessions.add(auth);
+          issued.add(auth);
+          sendJson(response, 200, { access_token: token, token_type: "bearer", refresh_token: "offline-second-creator",
+            expires_in: 3600, user: { ...user, id: sellerId, email: returnOtherCreatorEmail } });
           return true;
         }
         assert.equal(body.email, fixtureEmail);
@@ -454,14 +469,14 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         }
         const profile = {
           user_id: userId,
-          display_name: buyerRequest ? "Fixture Returning Buyer" : "Fixture Tester",
+          display_name: buyerRequest ? "Fixture Returning Buyer" : secondWorkshopRequest ? "Fixture Worktable Creator" : "Fixture Tester",
           avatar_url: buyerRequest ? null : state.profileAvatarUrl,
           bio: buyerRequest ? null : state.profileBio,
           taste_onboarding_version: guestOnboarding ? 1 : null,
         };
         const profiles = [
           profile,
-          { ...profile, user_id: sellerId, display_name: sellerName, bio: null, avatar_url: null },
+          ...(secondWorkshopRequest ? [] : [{ ...profile, user_id: sellerId, display_name: sellerName, bio: null, avatar_url: null }]),
           { ...profile, user_id: otherSellerId, display_name: "Fixture Supply", bio: null, avatar_url: null },
         ];
         if (commerceSocialPilot && buyerRequest) {
@@ -724,8 +739,8 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
       }
       case "GET /rest/v1/user_taste_onboarding":
         expectSignedIn(request);
-        if (buyerRequest) {
-          sendJson(response, 200, [{ user_id: commerceBuyerId, version: 1, status: "completed" }]);
+        if (buyerRequest || secondWorkshopRequest) {
+          sendJson(response, 200, [{ user_id: userId, version: 1, status: "completed" }]);
           return true;
         }
         if (state.failSetupStateRead) {

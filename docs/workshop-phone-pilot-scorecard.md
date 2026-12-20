@@ -42,8 +42,20 @@ In the synthetic `creatorSecondVisit` check the new posts are fixture data and
 reloading the browser is only a second app visit. It is not a real measurement
 of repeat use or an estimate of frequency.
 
+The stronger `creatorPublishAndReturn` check uploads different photos through
+the app in two independent signed-in creator sessions. A failed upload must
+preserve that creator's photo and caption for retry. The returning viewer must
+see the followed creator's actual new photo and caption, preserve the prior
+Save, and be able to view the other new post outside Following. All three
+sessions and records are synthetic, and no hosted requests or device tests
+run as part of this check.
+
 When a newer candidate displays **Refresh Following posts**, try it without
 closing the app. Check that focus stays with the control, the feed remains on
 Following, and a temporary read interruption does not show an empty success
 or change who is followed. An offline keyboard check does not establish
 VoiceOver or touch behavior on the phone.
+
+The combined `creatorPublishAndRefresh` check uses those exact uploads while
+the viewer's Following tab is still open. The viewer refreshes by keyboard
+without navigating away; a later full reload then checks the same separation.
