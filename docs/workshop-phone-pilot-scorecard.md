@@ -143,3 +143,8 @@ to list it, or remove `--plan` to run the isolated browser scenarios.
 It covers first posting, return discovery, outside-free photo sharing,
 unavailable invitations, private feedback, and recovering the Feed.
 It does not perform a phone or hosted check.
+
+A successful Search with no matching photos can deliberately check for new
+ones without renaming the query or changing result type. A read failure
+gets the regular Retry action, not an empty result. The search field and
+keyboard focus recover after the results arrive. This does not add tracking.

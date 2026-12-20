@@ -84,6 +84,7 @@ const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
 const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
+const searchFreshPhotosSmoke = process.env.PENCHANT_SMOKE_SEARCH_FRESH_PHOTOS === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
 const recentlyViewedSmoke = historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
@@ -328,6 +329,8 @@ test(discoveryRankingSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke && !stagingGuestSearchSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
+  : searchFreshPhotosSmoke
+  ? "an empty Search can explicitly check for a fresh photo without losing its query, filter or focus"
   : searchRecoverySmoke
   ? "Search explains a catalog outage and retries without losing the query"
   : savedEmptySmoke
@@ -2323,6 +2326,51 @@ test(discoveryRankingSmoke
       await roundTrip({ filter: "brands", text: "Fixture", label: `Browse brand: ${sellerName}`, type: "brand" });
       await roundTrip({ filter: "sellers", text: "Fixture", label: `Open seller ${sellerName}`, type: "seller" });
       assert.equal(state.followWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (searchFreshPhotosSmoke) {
+      state.emptyCatalog = true;
+      await page.goto(origin + "/search");
+      const search = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+      const products = page.getByRole("button", { name: "Filter results to products", exact: true });
+      await search.fill(fixtureTitle);
+      await products.press("Enter");
+      await visibleText("No photos are available to you right now.").waitFor();
+      const check = page.getByRole("button", { name: "Check for new photos", exact: true });
+      const retry = page.getByRole("button", { name: "Retry product search", exact: true });
+      const unavailable = page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." });
+      const before = await page.evaluate(() => performance.timeOrigin);
+      state.failCatalog = true;
+      const readCount = state.catalogReads;
+      let release;
+      const gate = new Promise((resolve) => { release = resolve; });
+      state.beforeCatalogReply = () => gate;
+      try {
+        await check.press("Enter");
+        await visibleText("Checking product results…").waitFor();
+        assert.equal(await visibleText("No photos are available to you right now.").count(), 0);
+        await retry.evaluate((button) => { button.click(); button.click(); });
+      } finally {
+        release();
+        delete state.beforeCatalogReply;
+      }
+      await unavailable.waitFor();
+      await retry.and(page.locator(":focus")).waitFor();
+      assert.equal(state.catalogReads, readCount + 1, "checking cannot run twice while a read is pending");
+      assert.equal(await products.getAttribute("aria-pressed"), "true");
+      assert.equal(await search.inputValue(), fixtureTitle);
+      state.failCatalog = false;
+      state.emptyCatalog = false;
+      await retry.press("Enter");
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      await search.and(page.locator(":focus")).waitFor();
+      assert.equal(await products.getAttribute("aria-pressed"), "true");
+      assert.equal(await search.inputValue(), fixtureTitle);
+      assert.equal(await page.evaluate(() => performance.timeOrigin), before, "this stays in Search");
+      assert.equal(state.shopClicks, 0);
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }
