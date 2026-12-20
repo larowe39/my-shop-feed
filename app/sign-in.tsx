@@ -5,7 +5,10 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   AppState,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -94,98 +97,104 @@ export default function SignInScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.card}>
-        <Text style={styles.title}>
-          {mode === "signin" ? "Sign in" : "Create account"}
-        </Text>
-        <StagingEnvironmentNotice />
-        {target && <Text style={styles.hint}>
-          {target.kind === "listing" ? "After signing in, you’ll return to this listing."
-            : target.kind === "upload" ? "After signing in, you’ll return to Upload Product."
-            : target.kind === "history" ? "After signing in, you’ll return to Recently Viewed."
-            : target.kind === "search" ? "After signing in, you’ll return to Search."
-            : target.kind === "profile" ? "After signing in, you’ll return to Profile."
-            : target.kind === "following" ? "After signing in, you’ll return to Following."
-            : "After signing in, you’ll return to this seller."}
-        </Text>}
-        {authError && <Text accessibilityRole="alert" style={styles.error}>{authError}</Text>}
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <View style={styles.card}>
+            <Text style={styles.title}>
+              {mode === "signin" ? "Sign in" : "Create account"}
+            </Text>
+            <StagingEnvironmentNotice />
+            {target && <Text style={styles.hint}>
+              {target.kind === "listing" ? "After signing in, you’ll return to this listing."
+                : target.kind === "upload" ? "After signing in, you’ll return to Upload Product."
+                : target.kind === "history" ? "After signing in, you’ll return to Recently Viewed."
+                : target.kind === "search" ? "After signing in, you’ll return to Search."
+                : target.kind === "profile" ? "After signing in, you’ll return to Profile."
+                : target.kind === "following" ? "After signing in, you’ll return to Following."
+                : "After signing in, you’ll return to this seller."}
+            </Text>}
+            {authError && <Text accessibilityRole="alert" style={styles.error}>{authError}</Text>}
 
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          accessibilityLabel="Email"
-          autoComplete="email"
-          autoCapitalize="none"
-          keyboardType="email-address"
-          returnKeyType="next"
-          submitBehavior="submit"
-          onSubmitEditing={() => passwordInput.current?.focus()}
-          value={email}
-          onChangeText={setEmail}
-        />
-        <View style={styles.passwordRow}>
-          <TextInput
-            ref={passwordInput}
-            style={styles.passwordInput}
-            placeholder="Password"
-            accessibilityLabel="Password"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete={mode === "signin" ? "current-password" : "new-password"}
-            secureTextEntry={!showPassword}
-            returnKeyType="go"
-            onSubmitEditing={onSubmit}
-            value={password}
-            onChangeText={setPassword}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={showPassword ? "Hide password" : "Show password"}
-            accessibilityState={{ disabled: busy }}
-            disabled={busy}
-            style={styles.passwordToggle}
-            onPress={() => setShowPassword((show) => !show)}
-          >
-            <Text style={styles.passwordToggleText}>{showPassword ? "Hide" : "Show"}</Text>
-          </Pressable>
-        </View>
+            <TextInput
+              style={styles.input}
+              placeholder="Email"
+              accessibilityLabel="Email"
+              autoComplete="email"
+              autoCapitalize="none"
+              keyboardType="email-address"
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => passwordInput.current?.focus()}
+              value={email}
+              onChangeText={setEmail}
+            />
+            <View style={styles.passwordRow}>
+              <TextInput
+                ref={passwordInput}
+                style={styles.passwordInput}
+                placeholder="Password"
+                accessibilityLabel="Password"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                secureTextEntry={!showPassword}
+                returnKeyType="go"
+                onSubmitEditing={onSubmit}
+                value={password}
+                onChangeText={setPassword}
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={showPassword ? "Hide password" : "Show password"}
+                accessibilityState={{ disabled: busy }}
+                disabled={busy}
+                style={styles.passwordToggle}
+                onPress={() => setShowPassword((show) => !show)}
+              >
+                <Text style={styles.passwordToggleText}>{showPassword ? "Hide" : "Show"}</Text>
+              </Pressable>
+            </View>
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={onSubmit}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityState={{ busy, disabled: busy }}
-        >
-          <Text style={styles.buttonText}>
-            {busy ? "..." : mode === "signin" ? "Sign in" : "Sign up"}
-          </Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.button}
+              onPress={onSubmit}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityState={{ busy, disabled: busy }}
+            >
+              <Text style={styles.buttonText}>
+                {busy ? "..." : mode === "signin" ? "Sign in" : "Sign up"}
+              </Text>
+            </TouchableOpacity>
 
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityState={{ disabled: busy }}
-          disabled={busy}
-          onPress={() => {
-            if (submitInFlight.current) return;
-            setAuthError(null);
-            setShowPassword(false);
-            setPassword("");
-            setMode((m) => (m === "signin" ? "signup" : "signin"));
-          }}
-          style={{ marginTop: 14 }}
-        >
-          <Text style={styles.link}>
-            {mode === "signin" ? "Need an account? Sign up" : "Have an account? Sign in"}
-          </Text>
-        </TouchableOpacity>
-      </View>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityState={{ disabled: busy }}
+              disabled={busy}
+              onPress={() => {
+                if (submitInFlight.current) return;
+                setAuthError(null);
+                setShowPassword(false);
+                setPassword("");
+                setMode((m) => (m === "signin" ? "signup" : "signin"));
+              }}
+              style={{ marginTop: 14 }}
+            >
+              <Text style={styles.link}>
+                {mode === "signin" ? "Need an account? Sign up" : "Have an account? Sign in"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#fff", justifyContent: "center", padding: 18 },
+  safe: { flex: 1, backgroundColor: "#fff" },
+  flex: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: "center", padding: 18 },
   card: { borderWidth: 1, borderColor: "#eee", borderRadius: 12, padding: 16 },
   title: { fontSize: 22, fontWeight: "800", marginBottom: 14 },
   hint: { color: "#444", marginBottom: 12 },
