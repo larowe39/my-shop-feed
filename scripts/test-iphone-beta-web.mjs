@@ -142,8 +142,9 @@ const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
 const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
 const gridImpressionSmoke = process.env.PENCHANT_SMOKE_GRID_IMPRESSIONS === "1";
+const authorReviewAccountBoundary = process.env.PENCHANT_SMOKE_AUTHOR_REVIEW_ACCOUNT_BOUNDARY === "1";
 const authorReviewRefreshSmoke = process.env.PENCHANT_SMOKE_AUTHOR_REVIEW_REFRESH === "1";
-const authorPhotoReviewSmoke = authorReviewRefreshSmoke || process.env.PENCHANT_SMOKE_AUTHOR_PHOTO_REVIEW === "1";
+const authorPhotoReviewSmoke = authorReviewAccountBoundary || authorReviewRefreshSmoke || process.env.PENCHANT_SMOKE_AUTHOR_PHOTO_REVIEW === "1";
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
@@ -440,6 +441,8 @@ test(discoveryRankingSmoke
   ? "listing details retry only the failed public photo and stop after two attempts"
   : photoRetrySmoke
   ? "a broken Feed photo can retry without leaving the listing card"
+  : authorReviewAccountBoundary
+  ? "the former author’s review reply cannot restore a photo after it is no longer available to the viewer"
   : authorReviewRefreshSmoke
   ? "a creator can recheck pending photo review without republishing or exposing a newly hidden photo"
   : authorPhotoReviewSmoke
@@ -528,7 +531,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -5921,15 +5924,20 @@ test(discoveryRankingSmoke
       let author = commerceCreatorId;
       let failReviewRead = false;
       let reviewReads = 0;
-      await page.route(read, (route) => {
+      let holdNextReply;
+      await page.route(read, async (route) => {
         if (route.request().method() !== "GET") return route.fallback();
         reviewReads++;
         if (failReviewRead) return route.fulfill({ status: 503, json: { message: "Synthetic review read interruption" } });
-        return route.fulfill({ status: 200, json: [{
+        const body = [{
           id: productId, title: fixtureTitle, user_id: author, brand: null, price: null,
           image_url: origin + "/fixture-moderation-1.png", url: null, category: "Bags",
           product_moderation: review ? { status: review, is_hidden: false, is_blurred: false } : null,
-        }] });
+        }];
+        const hold = holdNextReply;
+        holdNextReply = undefined;
+        if (hold) await hold(route);
+        return route.fulfill({ status: 200, json: body });
       });
       await signInFromProfile();
       const listingUrl = origin + "/" + productId;
@@ -5938,6 +5946,59 @@ test(discoveryRankingSmoke
       const edit = page.getByRole("button", { name: "Edit Post", exact: true });
       const covered = page.getByRole("button", { name: "View anyway", exact: true });
       const notGuest = page.getByText(/Photo review (?:status isn’t available|is pending)|This photo is covered/);
+      if (authorReviewAccountBoundary) {
+        const check = page.getByRole("button", { name: "Check photo review", exact: true });
+        const back = page.getByRole("button", { name: "Back from listing", exact: true });
+        const tab = await context.newPage();
+        let releaseReply;
+        const gate = new Promise((resolve) => { releaseReply = resolve; });
+        let seen;
+        const requestStarted = new Promise((resolve) => { seen = resolve; });
+        try {
+          await tab.goto(origin + "/profile");
+          await tab.getByText(testerEmail, { exact: true }).waitFor();
+          review = "pending";
+          await page.goto(listingUrl);
+          await check.waitFor();
+          await edit.waitFor();
+          review = "approved";
+          holdNextReply = (route) => { seen(route.request()); return gate; };
+          await check.press("Enter");
+          const heldRequest = await requestStarted;
+          assert.match(heldRequest.headers().authorization ?? "", /local-fixture-not-a-signature$/);
+          const delivered = page.waitForResponse((response) => response.request() === heldRequest);
+          review = "hidden";
+          await tab.getByRole("button", { name: "Sign Out", exact: true }).click();
+          await titleIsUnavailable.waitFor();
+          await tab.getByText("Sign In", { exact: true }).click();
+          await tab.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+          await tab.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+          await tab.getByRole("button", { name: "Sign in", exact: true }).click();
+          await tab.getByText(commerceBuyerEmail, { exact: true }).waitFor();
+          await titleIsUnavailable.waitFor();
+          await back.focus();
+          releaseReply();
+          const response = await delivered;
+          assert.equal(response.status(), 200);
+          assert.equal((await response.json())[0].product_moderation.status, "approved");
+          await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          assert.equal(page.url(), listingUrl);
+          await titleIsUnavailable.waitFor();
+          assert.equal(await title.count(), 0);
+          assert.equal(await check.count(), 0);
+          assert.equal(await edit.count(), 0);
+          assert.equal(await covered.count(), 0);
+          assert.equal(await back.evaluate((button) => button === document.activeElement), true);
+          assert.equal(state.saveWrites, 0);
+          assert.equal(state.shopClicks, 0);
+          assert.equal(state.commerceBuyerSignIns, 1);
+          assert.deepEqual(failures, []);
+          return;
+        } finally {
+          releaseReply();
+          await tab.close();
+        }
+      }
       if (authorReviewRefreshSmoke) {
         const check = page.getByRole("button", { name: "Check photo review", exact: true });
         const back = page.getByRole("button", { name: "Back from listing", exact: true });

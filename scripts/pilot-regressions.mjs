@@ -121,6 +121,7 @@ const suites = Object.freeze({
   browsePriceOrder: { PENCHANT_SMOKE_BROWSE_PRICE_ORDER: "1" },
   followStatusGuard: { PENCHANT_SMOKE_FOLLOW_STATUS_GUARD: "1" },
   sellerSearchRetry: { PENCHANT_SMOKE_SELLER_SEARCH_RETRY: "1" },
+  authorPhotoReviewAccountBoundary: { PENCHANT_SMOKE_AUTHOR_REVIEW_ACCOUNT_BOUNDARY: "1" },
   authorPhotoReviewRefresh: { PENCHANT_SMOKE_AUTHOR_REVIEW_REFRESH: "1" },
   authorPhotoReview: { PENCHANT_SMOKE_AUTHOR_PHOTO_REVIEW: "1" },
   coveredPhoto: { PENCHANT_SMOKE_MODERATED_PHOTO: "1" },
@@ -176,6 +177,9 @@ const groups = Object.freeze({
     "viewingHistoryUnavailable", "viewingHistoryAccountSwitch",
   ],
 
+  photoAccountContinuity: [
+    "sellerReceiptAccountSwitch", "authorPhotoReviewAccountBoundary", "viewingHistoryAccountSwitch",
+  ],
   workshopPhotoContinuity: [
     "coldStartPilot", "emptyFeedFreshPhotos", "authorPhotoReviewRefresh", "creatorLibraryFreshSearch",
   ],
