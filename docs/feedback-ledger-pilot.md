@@ -232,3 +232,31 @@ the operator to check the actual post photo. Ambiguous size comments
 don't imply either cause. The synthetic rehearsal sends one deliberate
 Ledger entry and verifies that no original message, image, barcode, or
 receipt ID appears in the count-only report. Hosted collection stays off.
+
+## Single snapshot for a smaller reporting window
+
+For a closed UTC window with at most 500 receipts, the optional operator
+workflow prepares a read-only query instead of asking someone to count
+pages by hand:
+
+```bash
+node scripts/prepare-feedback-ledger-export.mjs --from 2026-10-01T00:00:00Z --until 2026-10-02T00:00:00Z
+```
+
+Review the query and run it only as an authorized operator in the intended
+project, after a separate rollout approval. Save its single JSON result
+privately. The same database statement produces the count and the rows;
+authorized add/remove changes cannot create a gap between a separate count
+and a later page. Open and over-limit windows expose no rows. Split a large
+window into smaller nonoverlapping closed windows; never use a partial
+snapshot as the whole report.
+
+```bash
+node scripts/summarize-feedback-ledger.mjs --input-format snapshot --from 2026-10-01T00:00:00Z --until 2026-10-02T00:00:00Z --format markdown < private-window.json
+```
+
+The caller supplies the intended boundaries again. The summary rejects
+open, oversized, mismatched or incomplete results and never prints raw
+feedback in this mode. Use the existing manually verified workflow for
+two-window comparisons. These tools do not connect to a project, create
+grants or publish a report. The test database and receipts are synthetic.

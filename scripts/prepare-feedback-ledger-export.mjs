@@ -1,0 +1,10 @@
+import { buildLedgerSnapshotSql } from "../lib/feedbackLedgerSnapshot.mjs";
+
+try {
+  const [first, from, second, until, ...extra] = process.argv.slice(2);
+  if (first !== "--from" || second !== "--until" || extra.length) throw new Error("Expected a fixed window.");
+  process.stdout.write(buildLedgerSnapshotSql({ from, until }));
+} catch {
+  process.stderr.write("Expected --from and --until in UTC, with the end after the start. No query was printed.\n");
+  process.exitCode = 1;
+}
