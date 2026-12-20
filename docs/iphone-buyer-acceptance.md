@@ -161,3 +161,8 @@ browser Back check and does not require changing any hosted flags.
 If you test the signed-out Recently Viewed entry point, use the fixture
 account and confirm sign-in returns to Recently Viewed. History should be
 off until you intentionally turn it on.
+
+If a guest in the deliberate Staging pilot selects Following before
+signing in, the feed's sign-in prompt returns them to Following. The
+default For You route is unchanged. Returning or reloading does not
+automatically follow a creator, save a photo, or open a store.

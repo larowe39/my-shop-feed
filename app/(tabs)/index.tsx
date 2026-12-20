@@ -550,7 +550,7 @@ export default function FeedScreen() {
             accessibilityState={{ busy: checking, disabled: checking }} aria-busy={checking}
             disabled={checking && Platform.OS !== "web"}
             onPress={(event) => {
-              if (stagingSignInRequired) router.push("/sign-in");
+              if (stagingSignInRequired) router.push(activeFeedMode === "following" ? followingSignInHref : "/sign-in");
               else void feedCatalogRetry.retry(event);
             }}>
             <Text style={styles.retryButtonText}>{checking ? "Retrying…" : stagingSignInRequired ? "Sign in" : "Try again"}</Text>

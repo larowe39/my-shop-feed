@@ -269,6 +269,7 @@ const replacementLostAck = photoReplacementSmoke && process.env.PENCHANT_SMOKE_S
 const taggedReplacement = photoReplacementSmoke && process.env.PENCHANT_SMOKE_TAGGED_REPLACEMENT === "1";
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
 const stagingGuestSearchSmoke = stagingFirstViewSmoke || process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
+const stagingGuestFollowingReturn = process.env.PENCHANT_SMOKE_STAGING_GUEST_FOLLOWING_RETURN === "1";
 const stagingGuestFeedSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_FEED === "1";
 const stagingGuestListingSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_LISTING === "1";
 const mockStagingHost = stagingGuestCreator || stageCollectionSignIn || stageBrowserHeicDraft || stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
@@ -5324,15 +5325,29 @@ test(pendingAuthProbe
     }
     if (stagingGuestFeedSmoke) {
       state.denyGuestCatalog = true;
+      if (stagingGuestFollowingReturn) state.followingSeller = true;
       await page.goto(origin);
       await page.getByRole("alert").filter({ hasText: "Sign in to browse Staging" }).waitFor();
+      if (stagingGuestFollowingReturn) {
+        await page.getByRole("tab", { name: "Following feed", exact: true }).press("Enter");
+      }
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await page.waitForURL(origin + "/sign-in");
+      await page.waitForURL(origin + (stagingGuestFollowingReturn ? "/sign-in?following=1" : "/sign-in"));
+      if (stagingGuestFollowingReturn) await visibleText("After signing in, you’ll return to Following.").waitFor();
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await page.waitForURL(origin + "/");
+      await page.waitForURL(origin + (stagingGuestFollowingReturn ? "/?following=1" : "/"));
       await visibleText(fixtureTitle).waitFor();
+      if (stagingGuestFollowingReturn) {
+        const following = page.getByRole("tab", { name: "Following feed", exact: true });
+        assert.equal(await following.getAttribute("aria-selected"), "true");
+        assert.equal(await visibleText(otherFixtureTitle).count(), 0, "Following does not fall back to unrelated posts");
+        await page.reload();
+        await visibleText(fixtureTitle).waitFor();
+        assert.equal(await following.getAttribute("aria-selected"), "true");
+        assert.equal(state.followWrites, 0);
+      }
       assert.equal(await visibleText("Sign in to browse Staging").count(), 0);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
