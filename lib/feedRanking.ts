@@ -53,25 +53,18 @@ export function computeRecencyScore(
   }
 }
 
-// Minimal structural shape the quality signal needs (satisfied by Product).
+// Minimal post metadata needed for the shared V1/V2 quality signal.
 export type QualityScorableProduct = {
   image_url?: string | null;
-  brand?: string | null;
-  price?: string | null;
-  url?: string | null;
 };
 
 /**
- * Computes a quality multiplier (0.0 - 0.20) based on completeness of product data.
- * Shared with the FOR YOU V2 ranker (lib/forYouV2.ts).
+ * A present photo earns the full 0.10 quality bonus. Optional brand, price
+ * and off-site links describe a post; they do not make it rank higher.
+ * Media eligibility and moderation remain the caller's responsibility.
  */
 export function computeQualityScore(product: QualityScorableProduct): number {
-  let score = 0;
-  if (product.image_url && product.image_url.trim().length > 0) score += 0.1;
-  if (product.brand && product.brand.trim().length > 0) score += 0.04;
-  if (product.price && product.price.trim().length > 0) score += 0.03;
-  if (product.url && product.url.trim().length > 0) score += 0.03;
-  return score;
+  return product.image_url?.trim() ? 0.1 : 0;
 }
 
 /**
@@ -115,7 +108,7 @@ function computeUserCategoryAffinity(
  * Ranks products for the "FOR YOU" feed.
  *
  * Algorithm highlights:
- * 1. Base Quality & Recency: Evaluates freshness and listing completeness.
+ * 1. Base Quality & Recency: Evaluates freshness and whether the post has a photo.
  * 2. Personalization Affinities: Boosts items from followed sellers, liked/saved categories.
  * 3. Diversity-Aware Interleaving: Uses maximum marginal diversity to avoid consecutive
  *    clumping of identical categories or sellers/brands.

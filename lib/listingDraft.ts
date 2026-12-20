@@ -28,7 +28,6 @@ function normalizeListingFields(draft: Fields) {
   const validPrice = !priceInput || /^\$?\s*(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(priceInput);
   if (!title) errors.title = "Product title is required.";
   else if (title.length < 2) errors.title = "Title must be at least 2 characters long.";
-  if (!brand) errors.brand = "Brand name is required.";
   if (!category) errors.category = "Please choose or specify a category.";
   if (!validPrice) errors.price = "Enter a price like 29.99, or leave it blank.";
   if (urlInput && (!parsed || !parsed.hostname.includes("."))) {

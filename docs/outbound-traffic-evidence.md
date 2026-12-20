@@ -38,3 +38,12 @@ Do not report the raw count as visits, billable events, purchases, or revenue.
 The catalog fixture audit is separate: it checks whether there are enough
 credible, approved photos and one expected outbound destination for the
 phone reviewer. It neither verifies live visits nor creates referrals.
+
+### Recommendation replay check (offline only)
+
+Run `node scripts/audit-outbound-taste.mjs` to compare the same two fabricated
+posts with zero, one, or two off-site attempts. In this example, two attempts
+can put a linked post ahead of an explicitly saved post, even though the
+attempts are not confirmed visits. The comparison ignores attempts only when
+rebuilding taste and leaves event collection untouched. This is an experiment,
+not a production setting or a measurement of real user behavior.

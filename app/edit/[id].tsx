@@ -25,7 +25,7 @@ import { draftExitDecision } from "../../lib/draftExit";
 type EditValues = { title: string; brand: string; price: string; category: string; url: string };
 const fields = [
   { name: "title", placeholder: "Title" },
-  { name: "brand", placeholder: "Brand" },
+  { name: "brand", placeholder: "Brand (optional)" },
   { name: "price", placeholder: "Price (optional)" },
   { name: "category", placeholder: "Category" },
   { name: "url", placeholder: "URL (optional)" },
@@ -294,7 +294,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
                   setSaveNotice(null);
                   setErrors((previous) => ({ ...previous, [name]: "" }));
                 }}
-                {...fieldErrors.input(name, placeholder, name === "title" || name === "brand" || name === "category")}
+                {...fieldErrors.input(name, placeholder, name === "title" || name === "category")}
                 placeholder={placeholder}
                 editable={!saving}
                 keyboardType={name === "price" ? "decimal-pad" : name === "url" ? "url" : "default"}

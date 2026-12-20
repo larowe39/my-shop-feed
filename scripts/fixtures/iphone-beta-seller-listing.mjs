@@ -11,7 +11,8 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, checkGuestListing = false, exerciseBuyer = null }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, omitBrand = false, checkGuestListing = false, exerciseBuyer = null }) {
+  const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
   const stored = new Set();
   let rejectedFile;
@@ -97,7 +98,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     const file = decodeURIComponent(product.image_url.slice(folder.length));
     assert.ok(stored.has(file), "insert must reference this attempt’s stored photo");
     assert.deepEqual(product, {
-      title, brand, price: "29.50", url: omitInitialStoreLink && !simulateUnconfirmed ? null : storeUrl,
+      title, brand: draftBrand.trim(), price: "29.50", url: omitInitialStoreLink && !simulateUnconfirmed ? null : storeUrl,
       category: "fashion", image_url: product.image_url, user_id: sellerId,
       catalog_product_id: null, catalog_variant_id: null,
     });
@@ -144,7 +145,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
 
   const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
   const titleInput = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
-  const brandInput = page.getByPlaceholder("e.g. PENCHANT, Nike, Ami Paris");
+  const brandInput = page.getByPlaceholder("Add a brand if you know it");
   const priceInput = page.getByPlaceholder("98", { exact: true });
   const storeLink = page.getByPlaceholder("https://brand.com/item/...");
   const publish = visibleText("Publish to Feed");
@@ -159,7 +160,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await publish.waitFor();
     assert.equal(await blocksUnload(), true, "a retained draft continues to warn");
     assert.equal(await titleInput.inputValue(), "  " + title + "  ");
-    assert.equal(await brandInput.inputValue(), "  " + brand + "  ");
+    assert.equal(await brandInput.inputValue(), draftBrand);
     await visibleText("Photo Ready").waitFor();
   };
 
@@ -178,7 +179,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await visibleText("Photo Ready").waitFor();
     assert.equal(await blocksUnload(), true, "an unsent photo alone is a draft");
     await titleInput.fill("  " + title + "  ");
-    await brandInput.fill("  " + brand + "  ");
+    if (!omitBrand) await brandInput.fill(draftBrand);
     await priceInput.fill("29.50");
     await storeLink.fill(storeUrl.slice("https://".length));
     await priceInput.fill("-10");
@@ -227,7 +228,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     else assert.equal(await visibleText(storeReminder).count(), 0);
     assert.equal(await blocksUnload(), false, "successful publish removes the warning");
     assert.equal(await titleInput.inputValue(), "");
-    assert.equal(await brandInput.inputValue(), "PENCHANT");
+    assert.equal(await brandInput.inputValue(), "");
     await visibleText("Select a Product Photo").waitFor();
     const viewPublished = page.getByRole("button", { name: "View published listing", exact: true });
     await viewPublished.waitFor({ timeout: 5000 });
@@ -267,12 +268,24 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     const publishedPhoto = publishedListing.image_url;
     await visibleText(title).click();
     await page.waitForURL(listingUrl);
+    await page.getByRole("heading", { name: title, exact: true }).waitFor();
+    if (omitInitialStoreLink) {
+      assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+      assert.equal(await page.getByRole("button", { name: "No Link", exact: true }).count(), 0);
+    }
+    if (omitBrand) {
+      assert.equal(publishedListing.brand, "");
+      assert.equal(await page.getByRole("button", { name: /^Browse brand:/ }).count(), 0);
+    }
     await visibleText("Edit Product").click();
     await page.waitForURL(editUrl);
     const existingTitle = page.getByPlaceholder("Title", { exact: true });
     const existingPrice = page.getByPlaceholder("Price (optional)", { exact: true });
     assert.equal(await existingTitle.inputValue(), title);
     assert.equal(await existingPrice.inputValue(), "29.50");
+    const existingBrand = page.getByPlaceholder("Brand (optional)", { exact: true });
+    assert.equal(await existingBrand.inputValue(), draftBrand.trim());
+    assert.notEqual(await existingBrand.getAttribute("aria-required"), "true");
     await existingTitle.fill(editedTitle);
     await existingPrice.fill(editedPrice);
     if (omitInitialStoreLink) {
@@ -313,7 +326,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     // tap nor looking at the seller page may automatically submit this draft.
     simulateUnconfirmed = true;
     await titleInput.fill("  " + title + "  ");
-    await brandInput.fill("  " + brand + "  ");
+    if (!omitBrand) await brandInput.fill(draftBrand);
     await priceInput.fill("29.50");
     await storeLink.fill(storeUrl.slice("https://".length));
     const [nextChooser] = await Promise.all([
@@ -398,7 +411,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await picker.evaluate((node) => node === document.activeElement), true);
     assert.equal(await titleInput.inputValue(), "");
     assert.equal(await blocksUnload(), false, "confirmed discard removes the warning");
-    assert.equal(await brandInput.inputValue(), "PENCHANT");
+    assert.equal(await brandInput.inputValue(), "");
     assert.equal(await publishControl.isDisabled(), false);
     await visibleText("Select a Product Photo").waitFor();
     assert.ok(stored.has(unconfirmedFile), "discard must not delete the committed listing photo");

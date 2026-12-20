@@ -193,7 +193,7 @@ test(discoveryRankingSmoke
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : commerceJourney
-  ? "a viewer finds, saves, reopens, and opens the external link on a creator’s edited post"
+  ? "a viewer finds, saves and reopens an unbranded post, then optionally opens its external link"
   : sellerFirstListing
   ? "a new seller confirms sign-up, finishes setup, and opens their first confirmed listing"
   : sellerPublishSmoke
@@ -724,7 +724,7 @@ test(discoveryRankingSmoke
         assert.equal(state.commerceBuyerShopClicks, 1);
         assert.equal(state.saveWrites, 0, "seller's Saved collection must not be changed");
       } : null;
-      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, checkGuestListing: true, exerciseBuyer });
+      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer });
       assert.equal(state.signIns, 1);
       assert.deepEqual(failures, []);
       return;
@@ -737,7 +737,7 @@ test(discoveryRankingSmoke
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
-      await exerciseSellerListing({ page, origin, moderationUnavailable: true });
+      await exerciseSellerListing({ page, origin, moderationUnavailable: true, omitBrand: true });
       await exerciseCatalogReview({ page, origin });
       assert.deepEqual(failures, []);
       return;
@@ -800,7 +800,8 @@ test(discoveryRankingSmoke
       assert.match(await description(photo), /Please select or take a product photo/);
       assert.equal(await title.inputValue(), "Fixture Studio Lamp");
       const suggestion = page.getByRole("button", { name: "Brand suggestion: Nike", exact: true });
-      const currentBrand = page.getByRole("button", { name: "Brand suggestion: PENCHANT", exact: true });
+      const alternateBrand = page.getByRole("button", { name: "Brand suggestion: Salomon", exact: true });
+      const brandField = page.getByRole("textbox", { name: "Brand", exact: true });
       const fashion = page.getByRole("button", { name: "Category: Fashion", exact: true });
       const other = page.getByRole("button", { name: "Category: Other", exact: true });
       for (const control of [suggestion, fashion, other, photo]) {
@@ -808,11 +809,15 @@ test(discoveryRankingSmoke
         const box = await control.boundingBox();
         assert.ok(box && box.height >= 44 && box.width >= 44, "each control keeps a distinct 44 px target");
       }
-      assert.equal(await currentBrand.getAttribute("aria-pressed"), "true");
+      assert.equal(await brandField.inputValue(), "");
+      assert.notEqual(await brandField.getAttribute("aria-required"), "true");
+      assert.equal(await suggestion.getAttribute("aria-pressed"), "false");
+      assert.equal(await alternateBrand.getAttribute("aria-pressed"), "false");
+      assert.equal(await page.getByRole("button", { name: "Brand suggestion: PENCHANT", exact: true }).count(), 0);
       await suggestion.focus();
       await suggestion.press("Enter");
       assert.equal(await suggestion.getAttribute("aria-pressed"), "true");
-      assert.equal(await currentBrand.getAttribute("aria-pressed"), "false");
+      assert.equal(await alternateBrand.getAttribute("aria-pressed"), "false");
       assert.equal(await page.getByRole("textbox", { name: "Brand", exact: true }).inputValue(), "Nike");
       assert.equal(await fashion.getAttribute("aria-pressed"), "true");
       await other.focus();
@@ -878,7 +883,7 @@ test(discoveryRankingSmoke
       assert.equal(await title.inputValue(), "");
       assert.equal(await price.inputValue(), "");
       assert.equal(await link.inputValue(), "");
-      assert.equal(await page.getByRole("textbox", { name: "Brand", exact: true }).inputValue(), "PENCHANT");
+      assert.equal(await page.getByRole("textbox", { name: "Brand", exact: true }).inputValue(), "");
       assert.equal(await photo.evaluate((node) => node === document.activeElement), true);
       assert.equal(await blocksUnload(), false);
       assert.deepEqual(writes, []);
