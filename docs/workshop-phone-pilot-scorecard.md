@@ -416,3 +416,12 @@ collection or an auth form. From a category, abandoning a drafted complaint
 is explicit and never sends it. The separate lost-receipt test uses a
 disposable local database. These are offline checks, not hosted permission
 evidence or an iPhone pass.
+
+The local `verify-phone-qr-checkout.mjs` companion can check the exact
+pinned demo or held buyer revision before starting the separate Expo
+workflow. Run it from the checkout you intend to use; the checker reports
+only whether its commit, clean working tree, and installed Expo SDK
+match. A clean result is not a real QR, working LAN, successful sign-in,
+or proof of the Staging catalog. Do not reset or overwrite local files
+just to make the check pass. The companion does not need to be present in
+the older pinned checkout; run its copy separately from that folder.
