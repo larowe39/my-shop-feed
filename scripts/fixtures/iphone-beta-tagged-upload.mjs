@@ -53,6 +53,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const productSlugReads = [];
   const postBodies = [];
   const barcodeReads = [];
+  let barcodeCatalog = 'matches';
   const photoPaths = [];
   let savedPost;
   let uploads = 0;
@@ -96,6 +97,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const code = query.get("gtin") ?? query.get("upc");
     assert.match(code ?? "", /00012345678905/);
     barcodeReads.push("variant");
+    if (barcodeCatalog === "partial") return route.fulfill({ status: 503, json: { message: "Fixture variant catalog unavailable" } });
+    if (barcodeCatalog === "empty") return route.fulfill({ status: 200, json: [] });
     return route.fulfill({ status: 200, json: [
       { product_id: variantCodeProduct.id, catalog_products: { brand_id: audio.id } },
       { product_id: motoProduct.id, catalog_products: { brand_id: moto.id } },
@@ -137,9 +140,14 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       return route.fulfill({ status: 200, json: [motoProduct] }).catch(() => {});
     }
     assert.equal(id, "eq." + audio.id);
+    if (photoBarcode && barcodeCatalog !== "matches" &&
+        [query.get("name"), query.get("model_number")].some((value) => value?.includes("012345678905"))) {
+      assert.fail("photo-derived barcode should never be sent as a fuzzy name/model query");
+    }
     if (barcodeLookup && (query.has("gtin") || query.has("upc"))) {
       assert.match(query.get("gtin") ?? query.get("upc") ?? "", /00012345678905/);
       barcodeReads.push("product");
+      if (barcodeCatalog !== "matches") return route.fulfill({ status: 200, json: [] });
       return route.fulfill({ status: 200, json: [codeProduct, motoProduct] });
     }
     if (barcodeLookup && query.get("id")?.includes(variantCodeProduct.id)) {
@@ -368,6 +376,27 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await page.clock.runFor(800);
       assert.equal(await filter.inputValue(), "My manually entered model", "a late code must not overwrite what the creator typed");
       assert.deepEqual(barcodeReads, []);
+      barcodeCatalog = "partial";
+      await scan.press("Enter");
+      await page.clock.runFor(850);
+      await page.getByText("Barcode read, but the catalog couldn’t be checked. You can retry or search by name.", { exact: true }).waitFor();
+      assert.equal(await filter.inputValue(), "012345678905");
+      assert.equal(await caption.inputValue(), postText);
+      assert.equal(uploads, 0);
+      barcodeCatalog = "empty";
+      await button("Retry product suggestions").press("Enter");
+      await page.clock.runFor(850);
+      await page.getByText("Barcode read, but no match came back for Fixture Audio. Search by name or leave the product blank.", { exact: true }).waitFor();
+      assert.equal(await button("Change selected product").count(), 0);
+      await button("Browse products without barcode").press("Enter");
+      assert.equal(await filter.inputValue(), "");
+      assert.ok(await filter.evaluate((node) => document.activeElement === node), "return keyboard focus to the search field");
+      await page.clock.runFor(850);
+      await button("Product suggestion: " + audioProduct.name).waitFor();
+      assert.equal(await brand.inputValue(), audio.name);
+      assert.equal(await caption.inputValue(), postText);
+      assert.equal(uploads, 0, "browse recovery must not upload a photo");
+      barcodeCatalog = "matches";
       await scan.press("Enter");
       await page.clock.runFor(800);
       await page.getByText("Barcode found. Review the matching products before choosing one.", { exact: true }).waitFor();

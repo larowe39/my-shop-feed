@@ -142,7 +142,7 @@ function department(row: unknown): string | null {
   return resolveListingDepartment(categoryLabel)?.id ?? null;
 }
 
-export async function findUploadProducts(brand: UploadBrand, term: string, signal: AbortSignal): Promise<UploadProduct[]> {
+export async function findUploadProducts(brand: UploadBrand, term: string, signal: AbortSignal, exactBarcodeOnly = false): Promise<UploadProduct[]> {
   let id = brand.id;
   if (!id) {
     const match = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
@@ -160,10 +160,10 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
     .eq("brand_id", activeBrand).order("name").order("id").limit(20).abortSignal(abort);
   const pattern = lookupPattern(term);
   const exactAlias = normalizeCatalogText(term.slice(0, 80));
-  const names = boundedCatalogRead(signal, (abort) => pattern ? query(abort).ilike("name", pattern) : query(abort), 3_500);
-  const models = pattern ? boundedCatalogRead(signal, (abort) =>
+  const names = exactBarcodeOnly ? Promise.resolve(null) : boundedCatalogRead(signal, (abort) => pattern ? query(abort).ilike("name", pattern) : query(abort), 3_500);
+  const models = !exactBarcodeOnly && pattern ? boundedCatalogRead(signal, (abort) =>
     query(abort).ilike("model_number", pattern)) : Promise.resolve(null);
-  const aliases = pattern && exactAlias ? (async () => {
+  const aliases = !exactBarcodeOnly && pattern && exactAlias ? (async () => {
     const aliasRows = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select("entity_id")
       .eq("entity_type", "product").eq("normalized_alias", exactAlias).limit(8).abortSignal(abort));
     const ids = [...new Set(aliasRows?.error ? [] : (aliasRows?.data ?? [])
@@ -191,17 +191,24 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
     const ids = [...new Set(reads.flatMap((result) => !result || result.error ? [] :
       (result.data ?? []).flatMap((row) => relation(row.catalog_products)?.brand_id === activeBrand &&
         typeof row.product_id === "string" && uuid.test(row.product_id) ? [row.product_id] : [])))];
-    return ids.length ? boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
+    const resolved = ids.length ? await boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
+    return {
+      resolved,
+      complete: reads.every((read) => read && !read.error && Array.isArray(read.data)) &&
+        (!ids.length || !!resolved && !resolved.error && Array.isArray(resolved.data)),
+    };
   })() : Promise.resolve(null);
-  const barcode = Promise.all([...exactProducts, exactVariantProducts]);
-  const [ordinaryReads, codeReads] = await Promise.all([Promise.all([names, models, aliases, slugs]), barcode]);
+  const [ordinaryReads, exactReads, variants] = await Promise.all([
+    Promise.all([names, models, aliases, slugs]), Promise.all(exactProducts), exactVariantProducts,
+  ]);
+  const codeReads = [...exactReads, variants?.resolved ?? null];
   const usableRows = (result: (typeof ordinaryReads)[number]) =>
     result && !result.error && Array.isArray(result.data) ? result.data : null;
   const exactIds = new Set(codeReads.flatMap((result) => (usableRows(result) ?? []).flatMap((row) =>
     row.brand_id === activeBrand && typeof row.id === "string" ? [row.id] : [])));
   const reads = [...codeReads, ...ordinaryReads].flatMap((result) =>
     result && !result.error && Array.isArray(result.data) ? [result.data] : []);
-  if (!reads.length && !signal.aborted) throw new Error("Catalog product search is unavailable.");
+  if (!reads.length && !signal.aborted && !(exactBarcodeOnly && variants?.complete)) throw new Error("Catalog product search is unavailable.");
   const results = new Map<string, UploadProduct>();
   for (const row of reads.flat()) {
     if (row.brand_id !== activeBrand || typeof row.id !== "string" || !uuid.test(row.id) ||
@@ -209,6 +216,12 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
     const family = relation(row.catalog_product_families);
     results.set(row.id, { id: row.id, key: row.id, name: row.name, model: row.model_number ?? null,
       category: department(row.catalog_subcategories) ?? department(family?.catalog_subcategories) });
+  }
+  // The photo reader knows it has a barcode, not a text guess. Do not
+  // surface fuzzy results or call an incomplete exact search a no-match.
+  if (exactBarcodeOnly && !results.size && !signal.aborted &&
+      (!variants?.complete || exactReads.some((result) => !usableRows(result)))) {
+    throw new Error("Catalog barcode search is unavailable.");
   }
   if (!pattern) return [...results.values()];
   const exactTerm = compactToken(term);

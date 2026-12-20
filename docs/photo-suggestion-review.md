@@ -118,8 +118,12 @@ barcode in the already picked photo. It only fills the existing product
 search for the selected brand; the creator still chooses a matching
 product and decides whether to publish. Editing the search, switching brands
 or photos, leaving Upload, and backgrounding the iPhone cancel a pending
-review. Coming back never restarts it automatically. The code is used for
-the same catalog lookup as a typed code; the photo is not sent by checking it.
+review. Coming back never restarts it automatically. A photo-derived code
+uses exact product and variant code fields for the chosen brand, never a
+fuzzy name search. The app separates an unreadable barcode, an incomplete
+catalog lookup, and an exact lookup with no match. Retry keeps the code;
+**Browse products without barcode** clears only the search and leaves the
+photo, caption and brand intact. The photo is not sent by checking it.
 
 The new option is off by default. Only the iOS export includes the photo
 decoder; Android and the web retain the manual search without that decoder. `pickedPhotoBarcodeSuggestion` uses a

@@ -102,10 +102,10 @@ export function TaggedUploadFields({
   const [productSearch, setProductSearch] = useState("");
   const barcodeScope = useMemo(() => ({ barcodePhoto, selectedBrand, selectedProduct, disabled, focused }),
     [barcodePhoto, selectedBrand, selectedProduct, disabled, focused]);
-  const [barcodeState, setBarcodeState] = useState<{ scope: typeof barcodeScope; pending: boolean; notice: string }>();
+  const [barcodeState, setBarcodeState] = useState<{ scope: typeof barcodeScope; outcome: "pending" | "unreadable" | "decoded" }>();
   const currentBarcode = barcodeState?.scope === barcodeScope ? barcodeState : undefined;
-  const barcodePending = currentBarcode?.pending ?? false;
-  const barcodeNotice = currentBarcode?.notice ?? "";
+  const barcodePending = currentBarcode?.outcome === "pending";
+  const barcodeDecoded = currentBarcode?.outcome === "decoded";
   const activeBarcode = useRef<AbortController | null>(null);
   const cancelBarcode = useCallback(() => {
     activeBarcode.current?.abort();
@@ -145,9 +145,10 @@ export function TaggedUploadFields({
   const brandChoices = useMemo(() => !selectedBrand && brandTerm ? combineUploadBrands(brandTerm, brandRead.rows) : [],
     [brandRead.rows, brandTerm, selectedBrand]);
   const searchProducts = useCallback((signal: AbortSignal) =>
-    selectedBrand ? findUploadProducts(selectedBrand, productSearch, signal) : Promise.resolve([]), [productSearch, selectedBrand]);
+    selectedBrand ? findUploadProducts(selectedBrand, productSearch, signal, barcodeDecoded) : Promise.resolve([]),
+    [barcodeDecoded, productSearch, selectedBrand]);
   const productRead = useOptions(focused && !disabled && selectedBrand && !selectedProduct
-    ? JSON.stringify([selectedBrand.id, selectedBrand.slug, productSearch]) : "", searchProducts);
+    ? JSON.stringify([selectedBrand.id, selectedBrand.slug, productSearch, barcodeDecoded]) : "", searchProducts);
   const productChoices = useMemo(() => selectedBrand && productRead.state !== "idle"
     ? combineUploadProducts(selectedBrand, productSearch, productRead.rows) : [],
   [productRead.rows, productRead.state, productSearch, selectedBrand]);
@@ -174,7 +175,7 @@ export function TaggedUploadFields({
     if (Platform.OS === "ios" && AppState.currentState && AppState.currentState !== "active") return;
     const attempt = new AbortController();
     activeBarcode.current = attempt;
-    setBarcodeState({ scope: barcodeScope, pending: true, notice: "" });
+    setBarcodeState({ scope: barcodeScope, outcome: "pending" });
     const code = await readPickedPhotoBarcode(barcodePhoto, attempt);
     if (activeBarcode.current !== attempt) return;
     activeBarcode.current = null;
@@ -182,9 +183,7 @@ export function TaggedUploadFields({
       productKeys.reset();
       setProductSearch(code);
     }
-    setBarcodeState({ scope: barcodeScope, pending: false, notice: code
-      ? "Barcode found. Review the matching products before choosing one."
-      : "No readable product barcode found. Type it in or leave the product blank." });
+    setBarcodeState({ scope: barcodeScope, outcome: code ? "decoded" : "unreadable" });
   };
 
   return (
@@ -260,15 +259,38 @@ export function TaggedUploadFields({
                     <Text style={styles.optionText}>{barcodePending ? "Checking barcode…" : "Read product barcode from photo"}</Text>
                   </Pressable>
                   <Text style={styles.hint}>Only the product number is looked up. Checking does not upload your photo.</Text>
-                  {barcodeNotice ? <Text accessibilityLiveRegion="polite" style={styles.hint}>{barcodeNotice}</Text> : null}
+                  {currentBarcode?.outcome === "unreadable" && (
+                    <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
+                      No readable product barcode found. Type it in or leave the product blank.
+                    </Text>
+                  )}
+                  {barcodeDecoded && (
+                    <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
+                      {productRead.state === "loading" ? "Barcode read. Checking this brand’s catalog…"
+                        : productRead.state === "error" ? "Barcode read, but the catalog couldn’t be checked. You can retry or search by name."
+                          : productChoices.length ? "Barcode found. Review the matching products before choosing one."
+                            : `Barcode read, but no match came back for ${selectedBrand.name}. Search by name or leave the product blank.`}
+                    </Text>
+                  )}
+                  {barcodeDecoded && (productRead.state === "error" || (productRead.state === "ready" && !productChoices.length)) && (
+                    <Pressable accessibilityRole="button" accessibilityLabel="Browse products without barcode" style={styles.option}
+                      onPress={() => {
+                        cancelBarcode();
+                        productKeys.reset();
+                        setProductSearch("");
+                        productInput.current?.focus();
+                      }}>
+                      <Text style={styles.optionText}>Browse products without barcode</Text>
+                    </Pressable>
+                  )}
                 </>
               )}
-              {productRead.state === "loading" && (
+              {productRead.state === "loading" && !barcodeDecoded && (
                 <Text accessibilityLiveRegion="polite" style={styles.hint}>
                   {productChoices.length ? "Showing starter products while checking the catalog…" : "Finding products…"}
                 </Text>
               )}
-              {productRead.state === "ready" && !productChoices.length &&
+              {productRead.state === "ready" && !productChoices.length && !barcodeDecoded &&
                 <Text style={styles.hint}>No matching products for {selectedBrand.name}. You can still post.</Text>}
               {productRead.state === "error" && (
                 <Pressable accessibilityRole="button" accessibilityLabel="Retry product suggestions" style={styles.option} onPress={productRead.retry}>
