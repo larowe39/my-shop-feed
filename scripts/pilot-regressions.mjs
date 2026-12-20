@@ -59,6 +59,8 @@ const suites = Object.freeze({
   pendingBookmarkFeed: { PENCHANT_SMOKE_BOOKMARK_PENDING_PROBE: "feed", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   bookmarkReceiptPrivateLedger: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "ledger", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   bookmarkReceiptNavigation: { PENCHANT_SMOKE_BOOKMARK_NAVIGATION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  bookmarkPointReceipt: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "page-targeted", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  bookmarkPointReceiptReadRetry: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "page-read-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   bookmarkLostReceiptApplied: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "applied", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   bookmarkLostReceiptNotApplied: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "not-applied", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   bookmarkLostReceiptReadRetry: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "read-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

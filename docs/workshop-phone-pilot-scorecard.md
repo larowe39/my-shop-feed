@@ -767,3 +767,10 @@ write reply is lost, the confirming Saved read must not acknowledge or
 clear the other photo’s pending control. Confirm the second only when
 its own response arrives. Reopen Saved and verify both intentional
 bookmarks persist, with no automatic Like or external visit.
+
+A returned Saved page cannot by itself prove that an exact photo is
+absent. During an uncertain bookmark update, check missing target rows
+within the same signed-in account and read deadline. If that check
+fails, an explicit Retry saves checks the same target again without
+sending another bookmark change. This is a receipt check, not full
+Saved pagination.

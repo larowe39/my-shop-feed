@@ -172,6 +172,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const pendingReactionValuesRef = useRef<PendingReactionValues>(
     makePendingReactionValues()
   );
+  // Account-scoped membership checks that must survive a failed Saved read.
+  const unconfirmedSavedIdsRef = useRef<Set<string>>(new Set<string>());
   const pendingFollowsRef = useRef<Set<string>>(new Set<string>());
   const pendingFollowValuesRef = useRef<Map<string, boolean>>(new Map<string, boolean>());
 
@@ -196,6 +198,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     savedIdsRef.current = [];
     pendingReactionsRef.current = makePendingReactionSets();
     pendingReactionValuesRef.current = makePendingReactionValues();
+    unconfirmedSavedIdsRef.current.clear();
     setLikedIds([]);
     setSavedIds([]);
     reactionHealthRef.current = unknownReactions;
@@ -311,16 +314,38 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       try {
         // A held read fails independently like any other unavailable reaction
         // lookup. It must not leak a count or make the opposite action stale.
-        const { data, error: readError } = await catalogReadWithDeadline((signal) => {
+        const targets = reaction === "save" ? [...unconfirmedSavedIdsRef.current] : [];
+        const ids = await catalogReadWithDeadline(async (signal) => {
           const query = supabase.from(reaction === "like" ? "product_likes" : "product_saves")
             .select("product_id").eq("user_id", userId).abortSignal(signal);
-          return reaction === "save"
+          const { data, error: readError } = await (reaction === "save"
             ? query.order("created_at", { ascending: false }).order("product_id", { ascending: true })
-            : query;
+            : query);
+          if (readError || !Array.isArray(data)) throw readError ?? new Error("No reaction rows");
+          const result = new Set((data as ProductReactionRow[]).map((row) => row.product_id));
+          const unresolved = targets.filter((id) => !result.has(id));
+          if (unresolved.length && isCurrent()) {
+            // A list page can omit an existing row. Confirm only the
+            // uncertain products, within the same deadline and actor.
+            // Chunk requests so the query string stays bounded.
+            for (let offset = 0; offset < unresolved.length; offset += 24) {
+              if (!isCurrent()) break;
+              const chunk = unresolved.slice(offset, offset + 24);
+              const point = supabase.from("product_saves").select("product_id")
+                .eq("user_id", userId).abortSignal(signal);
+              const exact = await (chunk.length === 1
+                ? point.eq("product_id", chunk[0]).limit(1)
+                : point.in("product_id", chunk).limit(chunk.length));
+              if (exact.error || !Array.isArray(exact.data)) throw exact.error ?? new Error("No verified Saved rows");
+              for (const row of exact.data as ProductReactionRow[]) {
+                if (chunk.includes(row.product_id)) result.add(row.product_id);
+              }
+            }
+          }
+          return result;
         }, 8_000);
         if (!isCurrent()) return;
-        if (readError || !Array.isArray(data)) throw readError ?? new Error("No reaction rows");
-        const ids = new Set((data as ProductReactionRow[]).map((row) => row.product_id));
+        for (const id of targets) unconfirmedSavedIdsRef.current.delete(id);
         // Snapshot the requested product's actual row before merging local
         // optimistic operations for this and any other pending products.
         const confirmed = checkProductId === undefined ? undefined : ids.has(checkProductId);
@@ -603,6 +628,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
           // but let an authoritative read verify this product without its
           // optimistic override. Never resend the original operation.
           checkedUnconfirmedWrite = true;
+          unconfirmedSavedIdsRef.current.add(productId);
           pendingReactionValuesRef.current.save.delete(productId);
           const actual = await loadUserReactions(viewerId, "save", productId);
           if (!sameActor()) return "auth_required";

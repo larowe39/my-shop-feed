@@ -7248,7 +7248,7 @@ test(pendingAuthProbe
       const profileRemove = bookmarkLostReceipt === "profile-remove";
       const removing = bookmarkLostReceipt === "removed" || profileRemove;
       const outcomeApplied = bookmarkLostReceipt !== "not-applied";
-      const willFailRead = bookmarkLostReceipt === "read-retry" || profileRemove || bookmarkReceiptPrivateLedger;
+      const willFailRead = bookmarkLostReceipt === "read-retry" || bookmarkLostReceipt === "page-read-retry" || profileRemove || bookmarkReceiptPrivateLedger;
       state.saved = removing;
       await signInFromProfile();
       await page.goto(profileRemove ? origin + "/profile" : origin + "/" + productId);
@@ -7258,6 +7258,8 @@ test(pendingAuthProbe
       const saves = (url) => url.origin === origin && url.pathname === "/rest/v1/product_saves";
       let attempts = 0;
       let verificationReads = 0;
+      let exactReads = 0;
+      const sparsePage = ["page-baseline", "page-targeted", "page-read-retry"].includes(bookmarkLostReceipt);
       let allowRead = !willFailRead;
       let method;
       const handle = async (route) => {
@@ -7265,7 +7267,17 @@ test(pendingAuthProbe
         if (req.method() === "GET") {
           if (attempts) {
             verificationReads++;
-            if (!allowRead) return route.fulfill({ status: 503, json: { message: "Synthetic read outage" } });
+            if (!allowRead && !sparsePage) return route.fulfill({ status: 503, json: { message: "Synthetic read outage" } });
+            if (sparsePage) {
+              const exact = new URL(req.url()).searchParams.get("product_id") === `eq.${productId}`;
+              if (exact) {
+                exactReads++;
+                if (!allowRead) return route.fulfill({ status: 503, json: { message: "Synthetic point read outage" } });
+              }
+              // The normal listing response lacks this row, but the account
+              // still has it. The fixture models an incomplete first page.
+              return route.fulfill({ status: 200, json: exact && state.saved ? [{ product_id: productId }] : [] });
+            }
           }
           return route.fallback();
         }
@@ -7284,12 +7296,13 @@ test(pendingAuthProbe
       await page.route(saves, handle);
       try {
         await button(initial).press("Enter");
-        if (bookmarkLostReceipt === "baseline") {
+        if (bookmarkLostReceipt === "baseline" || bookmarkLostReceipt === "page-baseline") {
           await page.getByRole("alert").filter({ hasText: "Couldn’t update your save. Try again." }).waitFor();
           await button(initial).waitFor();
           assert.equal(state.saved, true, "backend committed even though the old UI rolled back");
           assert.ok(verificationReads > 0);
           assert.equal(attempts, 1);
+          assert.equal(exactReads, 0);
           return;
         }
         if (willFailRead) {
@@ -7327,7 +7340,9 @@ test(pendingAuthProbe
         assert.equal(attempts, 1);
         assert.equal(method, removing ? "DELETE" : "POST");
         if (!profileRemove) assert.equal(await button("Like product").isEnabled(), true);
-        if (outcomeApplied) {
+        if (sparsePage) assert.ok(exactReads >= (willFailRead ? 2 : 1),
+          "a list page cannot conclusively show that a bookmark is absent");
+        if (outcomeApplied && !sparsePage) {
           assert.equal(state.saved, !removing);
           await page.goto(origin + "/profile");
           const open = button("Open " + fixtureTitle);
