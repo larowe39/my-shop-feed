@@ -50,7 +50,8 @@ const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
-const creatorSearchCommunityPilot = process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
+const creatorReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_RETURN === "1";
+const creatorSearchCommunityPilot = creatorReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
 const socialCommunityPilot = creatorSearchCommunityPilot || communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
 const coldStartPilot = socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
 const captionFallbackSmoke = process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
@@ -141,7 +142,11 @@ const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const missingSellerId = "00000000-0000-4000-8000-000000000099";
-const routes = new Set([`/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/seller-followers", "/seller-following", "/shoe-brands", "/category/shoes", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const returnNextPhotoId = "00000000-0000-4000-8000-000000000098";
+const returnOtherPhotoId = "00000000-0000-4000-8000-000000000099";
+const returnNextPhotoTitle = "Fixture Workshop Clamp Rack";
+const returnOtherPhotoTitle = "Fixture Another Creator’s Worktable";
+const routes = new Set(["/" + returnNextPhotoId, "/" + returnOtherPhotoId, `/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/seller-followers", "/seller-following", "/shoe-brands", "/category/shoes", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 if (brandEncodingSmoke) {
   for (const b of literalBrandFixtures) {
     const encoded = encodeURIComponent(b.brand);
@@ -217,6 +222,8 @@ test(discoveryRankingSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : communitySafetyPilot
   ? "the first community viewer can report or block a creator without losing Saved or private feedback"
+  : creatorReturnSmoke
+  ? "a returning viewer sees the followed creator’s new photo without following another creator"
   : creatorSearchCommunityPilot
   ? "creator discovery returns to Search and accepts private feedback without source identifiers"
   : socialCommunityPilot
@@ -983,6 +990,7 @@ test(discoveryRankingSmoke
       assert.equal(skips, coldStartPilot ? 1 : 0);
       if (coldStartPilot) assert.deepEqual(state.onboardingProgress.selected_product_ids, []);
       assert.equal(state.saveWrites, 0);
+      let secondVisitPhotos = [];
       const exerciseBuyer = commerceJourney ? async ({ listingUrl, editedTitle, storeUrl, imageUrl, caption }) => {
         const save = page.getByRole("button", { name: "Save product", exact: true });
         const editedListing = page.getByRole("button", { name: `Open ${editedTitle}`, exact: true });
@@ -1147,11 +1155,44 @@ test(discoveryRankingSmoke
           await loadFollowing.press("Enter");
           await photo.waitFor();
           const followReads = state.commerceCreatorFollowReads;
+          const nextPhoto = page.getByTestId(`feed-listing-${returnNextPhotoId}`);
+          const otherPhoto = page.getByTestId(`feed-listing-${returnOtherPhotoId}`);
+          if (creatorReturnSmoke) {
+            assert.equal(await nextPhoto.count(), 0, "the next photo is not available on the first visit");
+            const shared = { image_url: imageUrl, brand: "", price: null, url: null, category: "home",
+              caption: null, product_moderation: { status: "approved", is_hidden: false, is_blurred: false },
+              catalog_product_id: null, catalog_variant_id: null };
+            secondVisitPhotos = [
+              { ...shared, id: returnOtherPhotoId, title: returnOtherPhotoTitle, user_id: sellerId,
+                created_at: "2026-12-20T05:45:00.000Z" },
+              { ...shared, id: returnNextPhotoId, title: returnNextPhotoTitle, user_id: commerceCreatorId,
+                created_at: "2026-12-20T05:40:00.000Z" },
+            ];
+          }
           await page.reload();
           await loadFollowing.press("Enter");
           await photo.waitFor();
           assert.ok(state.commerceCreatorFollowReads > followReads);
           assert.equal(state.commerceBuyerSignIns, 1);
+          if (creatorReturnSmoke) {
+            await nextPhoto.waitFor();
+            assert.equal(await otherPhoto.count(), 0, "the newer post from a different creator stays out of Following");
+            assert.ok((await nextPhoto.boundingBox()).y < (await photo.boundingBox()).y, "Following puts the next post first");
+            assert.equal(state.commerceBuyerSaved, true, "returning must not alter an earlier Save");
+            assert.equal(state.commerceCreatorFollowWrites, 1, "returning must not follow anyone automatically");
+            await nextPhoto.getByRole("button", { name: `View ${returnNextPhotoTitle}`, exact: true }).press("Enter");
+            await page.waitForURL(origin + "/" + returnNextPhotoId);
+            await page.getByRole("heading", { name: returnNextPhotoTitle, exact: true }).waitFor();
+            assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+            // Independently verify the other creator's photo is available and
+            // not an absent/hidden fixture mistaken for a Following exclusion.
+            await page.goto(origin + "/" + returnOtherPhotoId);
+            await page.getByRole("heading", { name: returnOtherPhotoTitle, exact: true }).waitFor();
+            await page.goto(origin);
+            await loadFollowing.press("Enter");
+            await nextPhoto.waitFor();
+            assert.equal(await otherPhoto.count(), 0);
+          }
           await photo.getByRole("button", { name: `View ${editedTitle}`, exact: true }).press("Enter");
           await page.waitForURL(listingUrl);
           if (creatorSearchCommunityPilot) {
@@ -1245,6 +1286,7 @@ test(discoveryRankingSmoke
         assert.equal(state.saveWrites, 0, "seller's Saved collection must not be changed");
       } : null;
       await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, keepUnlinked: socialCommunityPilot, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer,
+        extraPublishedPhotos: creatorReturnSmoke ? () => secondVisitPhotos : undefined,
         ...(photoLedPilot ? { omitPrice: true, category: "home", photoBytes: [...commercePhotos.values()][0],
           postTitle: "Workshop Task Light", revisedTitle: "Workshop Task Light Above the Bench",
           ...(captionPilot ? { firstCaption: "This light keeps shadows off the vise.", revisedCaption: "Mounted it behind the bench so I can see both jaws." } : {}),

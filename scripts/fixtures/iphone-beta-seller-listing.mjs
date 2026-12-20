@@ -11,7 +11,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
   const title = postTitle;
   const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
@@ -75,12 +75,16 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
         if (receiptCatalog === "hold") await receiptCatalogGate;
         if (receiptCatalog === "outage") return browserJson(r, 503, { message: "Synthetic receipt catalog outage" });
       }
-      if (publishedListing && (!id || id === `eq.${listingId}`) &&
-          (!seller || seller === `eq.${sellerId}`)) {
-        if (id) return browserJson(r, 200, [publishedListing]);
-        const base = await r.fetch({ maxRedirects: 0 });
-        assert.equal(base.status(), 200);
-        return r.fulfill({ response: base, json: [...await base.json(), publishedListing] });
+      if (publishedListing) {
+        const authorMatches = (row) => !seller || seller === `eq.${row.user_id}`;
+        const posted = [...extraPublishedPhotos(), publishedListing].filter(authorMatches);
+        const single = id && posted.find((row) => id === `eq.${row.id}`);
+        if (single) return browserJson(r, 200, [single]);
+        if (!id && posted.length) {
+          const base = await r.fetch({ maxRedirects: 0 });
+          assert.equal(base.status(), 200);
+          return r.fulfill({ response: base, json: [...await base.json(), ...posted] });
+        }
       }
       return r.fallback();
     }

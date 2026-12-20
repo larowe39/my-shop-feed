@@ -31,3 +31,13 @@ If Metro runs out of memory when checks overlap, finish the synthetic browser
 run first. Set `PENCHANT_METRO_WORKERS=1` for the offline browser or native
 check to limit worker count. The native check still exports both platforms and
 compares exact sources. Neither export stands in for the authorized phone run.
+
+## Returning visit
+
+If the same viewer returns on another day, have a creator they followed share a
+different post. Let the viewer find it without giving them navigation hints.
+A newer post from a different creator belongs in discovery, but not Following
+unless the viewer followed that person. Confirm the earlier Save still exists.
+In the synthetic `creatorSecondVisit` check the new posts are fixture data and
+reloading the browser is only a second app visit. It is not a real measurement
+of repeat use or an estimate of frequency.
