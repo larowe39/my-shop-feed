@@ -224,3 +224,11 @@ primary way to recover. No feed results, query, error details, URLs, or
 account information are attached by the shortcut. Guests and the
 recovered Feed do not see this shortcut. A For You read problem is
 reported separately from a Following problem or an empty community.
+
+When someone explicitly reports a barcode photo size limit, the private
+brief suggests a smaller separate reference photo or leaving product
+details blank. A post upload size limit has its own count and asks
+the operator to check the actual post photo. Ambiguous size comments
+don't imply either cause. The synthetic rehearsal sends one deliberate
+Ledger entry and verifies that no original message, image, barcode, or
+receipt ID appears in the count-only report. Hosted collection stays off.

@@ -187,6 +187,8 @@ const TOPIC_LABELS = Object.freeze({
   "account-profile-save-unconfirmed": "Profile save awaiting confirmation",
   "post-edit-save-unconfirmed": "Post edit awaiting confirmation",
   "post-photo-transfer-rejected": "Photo upload rejected",
+  "post-photo-size-limit": "Post photo size limit",
+  "post-barcode-size-limit": "Barcode photo size limit",
   "post-publish-unconfirmed": "Publication awaiting confirmation",
   "post-barcode-unreadable": "No readable barcode",
   "post-barcode-no-match": "Barcode read but no catalog match",
@@ -229,6 +231,8 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
 });
 
 const STUDIO_FIRST_CHECKS = Object.freeze({
+  "post:post-photo-size-limit": "Check the selected post photo against the upload limit. Try a smaller copy while keeping the caption; changing a barcode reference will not resize the post photo.",
+  "post:post-barcode-size-limit": "Try a smaller separate close-up of the barcode or leave the product blank. Check that the post photo and caption stay intact. This is not a post upload failure.",
   "post:post-photo-transfer-rejected": "With a disposable creator, check the upload response, verify no post was saved, then retry a supported copy without clearing the caption.",
   "post:post-publish-unconfirmed": "With a disposable creator, check the profile for the original post before retrying. An unclear response does not mean publishing failed.",
   "post:post-barcode-unreadable": "Try a clearer photo with one visible barcode. Check that the caption and typed product search stay available if it cannot be read.",

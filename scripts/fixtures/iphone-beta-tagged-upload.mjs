@@ -41,7 +41,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const viewerDiscovery = codeDiscovery || photoOnly;
   const photoScanBoundary = mode === "photo-scan-boundary";
   const labelRetry = mode === "photo-barcode-label-retry" || recoveredViewer;
-  const photoLabel = mode === "photo-barcode-label" || labelRetry;
+  const reportLabelSize = mode === "photo-barcode-size-ledger";
+  const photoLabel = mode === "photo-barcode-label" || labelRetry || reportLabelSize;
   // A distinct valid JPEG for the replacement; its comment is synthetic.
   const replacementHero = Buffer.concat([
     replacementJpeg.subarray(0, 2), Buffer.from([0xff, 0xfe, 0, 4, 0x48, 0x49]), replacementJpeg.subarray(2),
@@ -459,6 +460,37 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.deepEqual([uploads, postBodies.length, unscopedReads.length], [0, 0, 0],
         "a label outside the local size limit never reaches the catalog");
       assert.equal(await caption.inputValue(), postText);
+      if (reportLabelSize) {
+        const requestId = makeId("8602");
+        const typed = "This photo is too large to check for a barcode. Test-only label serial.";
+        const editor = page.getByRole("textbox", { name: "Your feedback", exact: true });
+        const ledger = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+        const receipts = [];
+        await page.route(at("/rest/v1/rpc/new_ledger_request_id"), (route) =>
+          route.fulfill({ status: 200, json: requestId }));
+        await page.route(at("/rest/v1/rpc/accept_ledger_feedback"), (route) => {
+          const payload = route.request().postDataJSON();
+          assert.deepEqual(payload, { p_request_id: requestId, p_surface: "post", p_kind: "blocked", p_body: typed });
+          receipts.push({ id: requestId, surface: "post", kind: "blocked", body: typed, created_at: "2026-12-20T20:00:00Z" });
+          return route.fulfill({ status: 200, json: true });
+        });
+        assert.equal(receipts.length, 0);
+        await button("Ledger").press("Enter");
+        await ledger.waitFor();
+        assert.equal(await editor.inputValue(), "", "feedback contains no automatic photo or error detail");
+        await button("I got stuck").press("Enter");
+        await editor.fill(typed);
+        await button("Send privately").press("Enter");
+        await page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
+        await button("Close").press("Enter");
+        await ledger.waitFor({ state: "hidden" });
+        const report = summarizeLedger(receipts, { expected: 1 });
+        assert.ok(report.sectionTopicMentions.some((row) => row.topic === "post-barcode-size-limit" && row.blocked === 1));
+        assert.equal(report.sectionTopicMentions.some((row) => row.topic === "post-photo-size-limit" || row.topic === "post-photo-transfer-rejected"), false);
+        assert.doesNotMatch(JSON.stringify(report), /Test-only|8602/);
+        assert.deepEqual([uploads, postBodies.length, unscopedReads.length], [0, 0, 0], "feedback never publishes or reads the catalog");
+        assert.equal(await caption.inputValue(), postText);
+      }
     }
     const labelControl = labelRetry && !recoveredViewer ? reference : button("Change barcode photo");
     const [label] = await Promise.all([page.waitForEvent("filechooser"), labelControl.press("Enter")]);
