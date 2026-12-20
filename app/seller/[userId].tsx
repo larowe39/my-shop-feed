@@ -21,9 +21,11 @@ import {
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
+import { BrowsePhotoRefresh } from "../../components/BrowseCatalogStatus";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
+import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
 import { useAuth } from "../../hooks/AuthContext";
 import { sellerSignInHref } from "../../lib/authReturn";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
@@ -73,6 +75,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const listingSearch = useRef<React.ComponentRef<typeof TextInput>>(null);
   const listingHeading = useRef<React.ComponentRef<typeof Text>>(null);
   const listingScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const refreshButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const retryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const scrollY = useRef(0);
   const restoreListingScroll = useRef(false);
   const pendingListingScroll = useRef<{ id: string; y: number } | null>(null);
@@ -256,6 +260,17 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     loadSeller(true);
   }, [loadSeller]);
 
+  const creatorRetry = useBrowseCatalogRetry({
+    loading: loading || refreshing,
+    failed: !!error,
+    refresh: loadSeller,
+    scope: JSON.stringify([sellerId, viewerId]),
+    primary: listingSearch,
+    fallback: listingHeading,
+    failureFallback: retryButton,
+    successAction: refreshButton,
+  });
+
   const retryCounts = async () => {
     if (countsController.current || refreshing || followTap.current || followPending) return;
     const attempt = new AbortController();
@@ -362,7 +377,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             {error === "missing" ? "This profile is unavailable. You can search for another creator." : "Try again to reload the creator’s profile and posts."}
           </Text>
           {error === "unavailable" ? (
-            <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => void loadSeller()}>
+            <Pressable ref={retryButton} style={styles.backBtn} accessibilityRole="button" onPress={creatorRetry.retry}>
               <Text style={styles.backText}>Retry creator</Text>
             </Pressable>
           ) : (
@@ -574,6 +589,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           <ListingPriceSort label="Sort creator posts" defaultLabel="Newest first"
             order={listingOrder} onChange={setListingOrder} />
         )}
+
+        <BrowsePhotoRefresh controlRef={refreshButton} onRefresh={creatorRetry.retry} label="Refresh creator posts" />
 
         {/* 2-Column Product Grid */}
         <ProductGrid

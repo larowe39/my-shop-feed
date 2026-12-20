@@ -138,6 +138,7 @@ const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === 
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
 const creatorCaptionBrowse = process.env.PENCHANT_SMOKE_CREATOR_CAPTION_BROWSE === "1";
 const creatorCaptionReturn = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_CREATOR_CAPTION_RETURN === "1";
+const creatorPhotoRefresh = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_REFRESH === "1";
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
@@ -381,6 +382,8 @@ test(clearOptionalDetailsSmoke
   ? "seller Back stays available while loading, and a failed seller can be retried"
   : sellerImpressionSmoke
   ? "seller listing impressions count once on return, and again on a fresh visit"
+  : creatorPhotoRefresh
+  ? "creator refresh preserves a caption search, drops unverifiable results, and provides keyboard recovery"
   : creatorCaptionReturn
   ? "creator Back keeps the search and restores usable focus after a caption changes or is withdrawn"
   : creatorCaptionBrowse
@@ -5091,6 +5094,36 @@ test(clearOptionalDetailsSmoke
         ?.split(" ").some((ariaId) => document.getElementById(ariaId)?.textContent === story), caption), true);
       assert.equal(await wrongSeller.count(), 0);
       assert.equal(await covered.count(), 0);
+      if (creatorPhotoRefresh) {
+        const refresh = button("Refresh creator posts");
+        const retry = button("Retry creator");
+        const initialDocument = await page.evaluate(() => performance.timeOrigin);
+        const revised = "Restored the café table with new varnish.";
+        state.collectionAdditions[0] = { ...post, caption: revised };
+        await refresh.press("Enter");
+        await listing.getByText(revised, { exact: true }).waitFor();
+        await refresh.and(page.locator(":focus")).waitFor();
+        assert.equal(await filter.inputValue(), "cafe table");
+        state.failSellerProfile = true;
+        await refresh.press("Enter");
+        await page.getByRole("alert").filter({ hasText: "Couldn’t load this creator" }).waitFor();
+        await retry.and(page.locator(":focus")).waitFor();
+        assert.equal(await listing.count(), 0, "a failed read is not a verified stale profile");
+        assert.equal(await page.getByText(revised, { exact: true }).count(), 0);
+        state.failSellerProfile = false;
+        state.collectionAdditions[0] = { ...post, caption: "Newly covered caption marker",
+          product_moderation: { ...post.product_moderation, is_blurred: true } };
+        await retry.press("Enter");
+        await filter.and(page.locator(":focus")).waitFor();
+        assert.equal(await filter.inputValue(), "cafe table");
+        await visibleText("No posts match").waitFor();
+        assert.equal(await listing.count(), 0);
+        assert.equal(await page.getByText("Newly covered caption marker", { exact: true }).count(), 0);
+        assert.equal(await page.evaluate(() => performance.timeOrigin), initialDocument);
+        assert.equal(state.saveWrites + state.followWrites + state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       const listingId = await listing.getAttribute("id");
       assert.ok(listingId);
       await listing.press("Enter");
