@@ -299,6 +299,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const caption = page.getByRole("textbox", { name: "Caption", exact: true });
   const brand = page.getByRole("textbox", { name: "Brand", exact: true });
+  const postedPhotoNotice = page.getByText("This is the photo people can see when you publish. Check it for personal details.", { exact: true });
+  const referenceNotice = page.getByText("Use the suggestion control below to check the barcode. This separate photo won’t be shared.", { exact: true });
   const postText = photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
   if (mode === "caption-backup") {
     const save = button("Save caption on this phone");
@@ -357,6 +359,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   if (photoOnly) {
     await caption.fill(postText);
     assert.equal(await brand.inputValue(), "");
+    assert.equal(await postedPhotoNotice.count(), 0, "do not describe an unselected post photo");
     assert.equal(optionalCatalogReads, 0);
   } else if (mode === "keyboard") {
     const product = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
@@ -464,6 +467,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const [label] = await Promise.all([page.waitForEvent("filechooser"), labelControl.press("Enter")]);
     await label.setFiles({ name: "package-label.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
     await button("Use post photo for barcode").waitFor();
+    await referenceNotice.waitFor();
+    await postedPhotoNotice.waitFor();
     assert.equal(await caption.inputValue(), postText);
     assert.deepEqual([uploads, postBodies.length, unscopedReads.length], [0, 0, 0],
       "choosing a reference photo never uploads, publishes or looks up a code");
@@ -779,6 +784,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await chooser.setFiles({ name: "photo.png", mimeType: "image/png", buffer: fixtureAvatarPng });
   }
   await page.getByText("Photo Ready", { exact: true }).waitFor();
+  await postedPhotoNotice.waitFor();
   if (!photoBarcode && !photoBrand) {
     assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
     assert.equal(await button("Suggest brand and product from photo").count(), 0, "default pilot has no photo suggestions");
@@ -874,6 +880,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     : accentBrand ? accentedProduct.id : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
   assert.equal(await brand.inputValue(), "", "a confirmed publish resets the catalog draft");
+  assert.equal(await postedPhotoNotice.count(), 0, "a confirmed publish clears the previous photo preview");
+  assert.equal(await referenceNotice.count(), 0, "a confirmed publish clears the private reference notice");
   if (photoOnly) {
     assert.equal(postBodies[0].url, null);
     assert.equal(optionalCatalogReads, 0, "a photo-only contribution never needs a catalog lookup");

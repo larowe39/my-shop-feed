@@ -319,3 +319,8 @@ update. A separate viewer finds and saves the revised post and explicitly
 opens the exact supplied URL, captured in the test browser. Without an
 entered link, the other rehearsal continues to show no link at all.
 The recorded local click is not evidence of an external retailer visit.
+
+Studio now labels the selected post photo where the creator can still
+review it for personal details. A separate barcode reference has its
+own notice that it will not be shared. These are plain-language cues,
+not a scan for sensitive content or a change to post visibility.

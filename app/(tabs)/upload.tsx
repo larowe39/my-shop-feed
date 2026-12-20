@@ -887,6 +887,11 @@ function SignedInUpload() {
               </View>
             )}
 
+            {TAGGED_PHOTO_COMPOSER && photo && (
+              <Text style={styles.captionHint}>
+                This is the photo people can see when you publish. Check it for personal details.
+              </Text>
+            )}
             {pickerPending && (
               <View>
                 <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptySubtitle}>
@@ -1023,7 +1028,7 @@ function SignedInUpload() {
                     {currentBarcodeLabel && (
                       <>
                         <Text accessibilityLiveRegion="polite" style={styles.captionHint}>
-                          Use the suggestion control below to check the separate photo. Only your original photo will be posted.
+                          Use the suggestion control below to check the barcode. This separate photo won’t be shared.
                         </Text>
                         <TouchableOpacity style={styles.reviewButton} accessibilityRole="button"
                           disabled={submitting || pickerPending} onPress={() => setBarcodeLabel(null)}>
