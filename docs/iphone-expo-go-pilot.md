@@ -45,6 +45,13 @@ sign-in, and private feedback. They strip inherited hosted settings and do
 not confirm a real iPhone upload. Keep the original pilot and physical
 retest instructions separate from this evidence.
 
+To keep an exact evidence record, pass `--evidence <new-file.ndjson>
+--evidence-for <full-checkout-sha>` to the group run. The offline interpreter
+`node scripts/summarize-photo-pilot-evidence.mjs --revision <full-checkout-sha>`
+can read that file on standard input. It lists any checks that failed, did
+not finish, or did not run, and exits nonzero unless all cases passed. These
+are fixture durations, not overall build time or real-device proof.
+
 ## Replacement photo rehearsal
 
 The replacement control stays off in the normal pilot. These checks use
