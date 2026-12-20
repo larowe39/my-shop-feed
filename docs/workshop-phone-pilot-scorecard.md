@@ -148,3 +148,8 @@ A successful Search with no matching photos can deliberately check for new
 ones without renaming the query or changing result type. A read failure
 gets the regular Retry action, not an empty result. The search field and
 keyboard focus recover after the results arrive. This does not add tracking.
+
+An in-flight photo refresh must respect a newer Search term and result
+type. The isolated check switches to Categories before the photo catalog
+returns. Focus stays there; the fresh photos are ready later only when
+the visitor deliberately comes back to product results.

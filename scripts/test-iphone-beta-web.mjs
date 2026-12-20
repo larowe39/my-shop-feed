@@ -84,6 +84,7 @@ const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
 const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
+const searchRefreshChoiceSmoke = process.env.PENCHANT_SMOKE_SEARCH_REFRESH_CHOICE === "1";
 const searchFreshPhotosSmoke = process.env.PENCHANT_SMOKE_SEARCH_FRESH_PHOTOS === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
@@ -329,6 +330,8 @@ test(discoveryRankingSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke && !stagingGuestSearchSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
+  : searchRefreshChoiceSmoke
+  ? "a late photo refresh does not override a newer Search term or keyboard-selected result type"
   : searchFreshPhotosSmoke
   ? "an empty Search can explicitly check for a fresh photo without losing its query, filter or focus"
   : searchRecoverySmoke
@@ -2326,6 +2329,53 @@ test(discoveryRankingSmoke
       await roundTrip({ filter: "brands", text: "Fixture", label: `Browse brand: ${sellerName}`, type: "brand" });
       await roundTrip({ filter: "sellers", text: "Fixture", label: `Open seller ${sellerName}`, type: "seller" });
       assert.equal(state.followWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (searchRefreshChoiceSmoke) {
+      state.emptyCatalog = true;
+      await page.goto(origin + "/search");
+      const search = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+      const products = page.getByRole("button", { name: "Filter results to products", exact: true });
+      const categories = page.getByRole("button", { name: "Filter results to categories", exact: true });
+      await search.fill(fixtureTitle);
+      await products.press("Enter");
+      await visibleText("No photos are available to you right now.").waitFor();
+      let release;
+      const gate = new Promise((resolve) => { release = resolve; });
+      state.beforeCatalogReply = () => gate;
+      const reads = state.catalogReads;
+      try {
+        await page.getByRole("button", { name: "Check for new photos", exact: true }).press("Enter");
+        await visibleText("Checking product results…").waitFor();
+        await search.fill("jewelry");
+        await categories.press("Enter");
+        await page.getByRole("button", { name: "Browse category: Accessories", exact: true }).waitFor();
+        await categories.and(page.locator(":focus")).waitFor();
+        assert.equal(await search.inputValue(), "jewelry");
+        assert.equal(await categories.getAttribute("aria-pressed"), "true");
+        const response = page.waitForResponse((reply) =>
+          new URL(reply.url()).pathname === "/rest/v1/products" && reply.request().method() === "GET");
+        state.emptyCatalog = false;
+        release();
+        assert.equal((await response).status(), 200);
+        await page.getByRole("button", { name: "Browse category: Accessories", exact: true }).waitFor();
+        await categories.and(page.locator(":focus")).waitFor();
+        assert.equal(await products.getAttribute("aria-pressed"), "false");
+        assert.equal(await search.inputValue(), "jewelry");
+        assert.equal(await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).count(), 0);
+        assert.equal(state.catalogReads, reads + 1, "switching result type need not read the catalog again");
+      } finally {
+        delete state.beforeCatalogReply;
+        release();
+      }
+      await search.fill(fixtureTitle);
+      await products.press("Enter");
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      assert.equal(state.catalogReads, reads + 1, "the fresh catalog is available to a later deliberate product search");
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.shopClicks, 0);
       assert.deepEqual(failures, []);
       return;
     }
