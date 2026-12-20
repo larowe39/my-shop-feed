@@ -225,6 +225,7 @@ const sparseRelatedEscape = process.env.PENCHANT_SMOKE_SPARSE_RELATED_ESCAPE ===
 const collectionFreshPhotos = process.env.PENCHANT_SMOKE_COLLECTION_FRESH_PHOTOS === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const catalogDeadlineSmoke = process.env.PENCHANT_SMOKE_CATALOG_READ_DEADLINE === "1";
+const sellerBlockReadDeadline = process.env.PENCHANT_SMOKE_SELLER_BLOCK_READ_DEADLINE === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedFreshPhotosSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
@@ -10731,6 +10732,51 @@ test(pendingAuthProbe
       return;
     }
 
+    if (sellerBlockReadDeadline) {
+      await signInFromProfile();
+      await page.goto(origin);
+      await page.getByTestId(`feed-listing-${productId}`).waitFor();
+      state.blocked = true;
+      let release;
+      const held = new Promise((resolve) => { release = resolve; });
+      let calls = 0;
+      const blocks = (url) => url.origin === origin && url.pathname === "/rest/v1/seller_blocks";
+      await page.route(blocks, async (route) => {
+        if (++calls === 1) {
+          await held;
+          return route.fulfill({ status: 200, json: [] }).catch(() => {});
+        }
+        return route.fallback();
+      });
+      try {
+        await page.goto(origin);
+        const blocked = page.getByTestId(`feed-listing-${productId}`);
+        const allowed = page.getByTestId(`feed-listing-${otherProductId}`);
+        await visibleText("Checking who you’ve blocked…").waitFor();
+        assert.equal(await blocked.count(), 0);
+        assert.equal(await allowed.count(), 0);
+        assert.equal(await visibleText("No posts yet").count(), 0);
+        const retry = page.getByRole("button", { name: "Retry block check", exact: true });
+        await retry.waitFor({ timeout: 9_000 });
+        await visibleText("Couldn’t check who you’ve blocked. Other creators’ posts are paused.").waitFor();
+        assert.equal(await blocked.count(), 0);
+        assert.equal(await allowed.count(), 0);
+        assert.ok((await retry.boundingBox())?.height >= 44);
+        await retry.press("Enter");
+        await allowed.waitFor();
+        assert.equal(await blocked.count(), 0);
+        release();
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await blocked.count(), 0, "a late empty read never exposes the blocked creator");
+        assert.equal(await retry.count(), 0);
+        assert.equal(calls, 2);
+        assert.equal(state.blockWrites + state.unblockWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+      }
+      return;
+    }
     if (feedRecoverySmoke) {
       await page.setViewportSize({ width: 320, height: 600 });
       state.failCatalog = true;

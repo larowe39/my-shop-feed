@@ -74,6 +74,7 @@ const suites = Object.freeze({
   onboardingRetry: { PENCHANT_SMOKE_ONBOARDING_RECOVERY: "1" },
   discoveryRanking: { PENCHANT_SMOKE_DISCOVERY_RANKING: "1" },
   catalogDeadline: { PENCHANT_SMOKE_CATALOG_READ_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  sellerBlockReadDeadline: { PENCHANT_SMOKE_SELLER_BLOCK_READ_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   feedRecovery: { PENCHANT_SMOKE_FEED_RECOVERY: "1" },
   catalogRace: { PENCHANT_SMOKE_CATALOG_RACE: "1" },
   emptyFeedFreshPhotos: { PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS: "1" },
