@@ -1,9 +1,10 @@
 import { useRouter, useSegments } from "expo-router";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ledgerDraft, ledgerSendWithinDeadline, ledgerSectionLabel, ledgerSurface, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
 import { supabase } from "../lib/supabase";
+import { useLedgerEntry } from "../hooks/LedgerEntryContext";
 import { useAuth } from "../hooks/AuthContext";
 import { profileSignInHref, searchSignInHref } from "../lib/authReturn";
 
@@ -22,6 +23,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
   const canSubmit = Boolean(viewerId);
   const router = useRouter();
   const segments = useSegments();
+  const entry = useLedgerEntry();
   const [origin, setOrigin] = useState<LedgerSurface | null>(null);
   const [kind, setKind] = useState<LedgerKind | null>(null);
   const [text, setText] = useState("");
@@ -32,6 +34,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
   const [hadUnconfirmedSend, setHadUnconfirmedSend] = useState(false);
   const [reviewDiscard, setReviewDiscard] = useState(false);
   const opener = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const openerTarget = useRef<HTMLElement | null>(null);
   const keepEditing = useRef<React.ComponentRef<typeof Pressable>>(null);
   const editor = useRef<React.ComponentRef<typeof TextInput>>(null);
   const returnTarget = useRef<"opener" | "discard" | "editor" | null>(null);
@@ -46,21 +49,22 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
   useEffect(() => {
     if (Platform.OS !== "web" || !returnTarget.current) return;
     const target = returnTarget.current;
-    if ((target === "opener" && origin !== null) ||
-        (target === "discard" && !reviewDiscard) ||
+    if (target === "opener" || (target === "discard" && !reviewDiscard) ||
         (target === "editor" && (reviewDiscard || origin === null))) return;
     const frame = requestAnimationFrame(() => {
       returnTarget.current = null;
       if (target === "editor") editor.current?.focus();
       else {
-        const current: unknown = target === "discard" ? keepEditing.current : opener.current;
+        const current: unknown = keepEditing.current;
         if (current instanceof HTMLElement && current.isConnected) current.focus({ preventScroll: true });
       }
     });
     return () => cancelAnimationFrame(frame);
   }, [origin, reviewDiscard]);
 
-  const open = () => {
+  const open = (trigger: unknown) => {
+    if (origin !== null || lock.current) return;
+    openerTarget.current = Platform.OS === "web" && trigger instanceof HTMLElement ? trigger : null;
     returnTarget.current = null;
     setReviewDiscard(false);
     pendingRequest.current = null;
@@ -71,6 +75,20 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
     setSent(false);
     setRetryNeeded(false);
     setHadUnconfirmedSend(false);
+  };
+  // The screen shortcut carries only its focus target, not draft data.
+  useLayoutEffect(() => entry?.connect(open));
+  const restoreOpener = () => {
+    if (Platform.OS !== "web" || returnTarget.current !== "opener") return;
+    returnTarget.current = null;
+    const saved = openerTarget.current;
+    openerTarget.current = null;
+    requestAnimationFrame(() => {
+      if (!live.current) return;
+      const target: unknown = saved?.isConnected ? saved : opener.current;
+      if (target instanceof HTMLElement && target.getClientRects().length &&
+          !target.closest('[aria-hidden="true"], [inert]')) target.focus({ preventScroll: true });
+    });
   };
   const finishClose = (restoreFocus = true) => {
     if (lock.current) return;
@@ -155,10 +173,10 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
 
   return (
     <SafeAreaView edges={["top"]} style={styles.bar}>
-      <Pressable ref={opener} accessibilityRole="button" accessibilityHint="Open a private feedback form" onPress={open} style={styles.open}>
+      <Pressable ref={opener} accessibilityRole="button" accessibilityHint="Open a private feedback form" onPress={() => open(opener.current)} style={styles.open}>
         <Text style={styles.openText}>Ledger</Text>
       </Pressable>
-      <Modal visible={origin !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
+      <Modal visible={origin !== null} animationType="slide" presentationStyle="pageSheet" onRequestClose={close} onDismiss={restoreOpener}>
         <SafeAreaView style={styles.page} accessibilityViewIsModal>
           <KeyboardAvoidingView style={styles.page} behavior={Platform.OS === "ios" ? "padding" : undefined}>
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">

@@ -12,7 +12,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, exercisePendingPhoto = null, assertPublishProgress = false, beforeEditing = null, afterEditing = null, verifyEarlierReceipt = false, switchRecoveryAccount = null, switchReviewAccount = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, ledgerAfterPhotoRejection = false, exercisePendingPhoto = null, assertPublishProgress = false, beforeEditing = null, afterEditing = null, verifyEarlierReceipt = false, switchRecoveryAccount = null, switchReviewAccount = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
   const title = postTitle;
   const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
@@ -301,7 +301,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.deepEqual(counts, { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 });
     await priceInput.fill(startingPrice ?? "");
     await storeLink.fill(omitInitialStoreLink ? "" : storeUrl.slice("https://".length));
-    if (exerciseStudioLedger) {
+    if (exerciseStudioLedger && !ledgerAfterPhotoRejection) {
       await exerciseStudioLedger({ titleInput, captionInput, brandInput, priceInput, storeLink, moreDetails, publish });
       await assertDraft();
       assert.deepEqual(counts, { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 });
@@ -332,6 +332,12 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await visibleText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.").waitFor();
     await assertDraft();
     assert.deepEqual(counts, { uploads: 1, inserts: 0, published: 0, pending: 0, moderate: 0 });
+    if (exerciseStudioLedger && ledgerAfterPhotoRejection) {
+      await exerciseStudioLedger({ titleInput, captionInput, brandInput, priceInput, storeLink, moreDetails, publish });
+      await assertDraft();
+      assert.deepEqual(counts, { uploads: 1, inserts: 0, published: 0, pending: 0, moderate: 0 },
+        "reporting the rejection must not re-upload or publish the draft");
+    }
 
     const firstInsert = productPost();
     await publish.click();

@@ -7,6 +7,7 @@ import { useSignOutFeedback } from "../hooks/use-sign-out-feedback";
 import { ProductsProvider } from "../hooks/ProductsContext";
 import { SellerBlocksProvider } from "../hooks/SellerBlocksContext";
 import FeedbackLedger from "../components/FeedbackLedger";
+import { LedgerEntryProvider } from "../hooks/LedgerEntryContext";
 import {
   TasteOnboardingProvider,
   useTasteOnboarding,
@@ -84,14 +85,17 @@ function OnboardingGate() {
 }
 
 export default function RootLayout() {
+  const ledgerEnabled = process.env.EXPO_PUBLIC_ENABLE_LEDGER === "1";
   return (
     <AuthProvider>
       <SellerBlocksProvider>
         <ProductsProvider>
           <TasteOnboardingProvider>
-            {process.env.EXPO_PUBLIC_ENABLE_LEDGER === "1" && <FeedbackLedger />}
-            <Stack screenOptions={{ headerShown: false }} />
-            <OnboardingGate />
+            <LedgerEntryProvider enabled={ledgerEnabled}>
+              {ledgerEnabled && <FeedbackLedger />}
+              <Stack screenOptions={{ headerShown: false }} />
+              <OnboardingGate />
+            </LedgerEntryProvider>
           </TasteOnboardingProvider>
         </ProductsProvider>
       </SellerBlocksProvider>

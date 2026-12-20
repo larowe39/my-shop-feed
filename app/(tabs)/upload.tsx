@@ -27,6 +27,7 @@ import { DeviceCaptionBackup } from "../../components/DeviceCaptionBackup";
 import { captionBackupFixture, nativeCaptionDraft } from "../../lib/nativeCaptionDraft";
 import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { TAGGED_PHOTO_COMPOSER, type UploadBrand, type UploadProduct } from "../../lib/uploadCatalog";
+import { useLedgerEntry } from "../../hooks/LedgerEntryContext";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
 import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
@@ -158,6 +159,9 @@ function SignedInUpload() {
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const ledgerEntry = useLedgerEntry();
+  const feedbackButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const [photoFailed, setPhotoFailed] = useState(false);
   const [photoFailureHint, setPhotoFailureHint] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<{
     message: string; listingId: string | null;
@@ -316,7 +320,8 @@ function SignedInUpload() {
       uploadedPhoto.current = null;
       setPhoto(selection);
       setSubmitSuccess(null);
-      if (photoFailureHint) {
+      if (photoFailed) {
+        setPhotoFailed(false);
         setPhotoFailureHint(null);
         setSubmitError(null);
       }
@@ -371,6 +376,7 @@ function SignedInUpload() {
     invalidatePicker();
     setPickerNotice(null);
     setConfirmDraftDiscard(false);
+    setPhotoFailed(false);
     setPhotoFailureHint(null);
     uploadedPhoto.current = null;
     setPhoto(null);
@@ -451,6 +457,7 @@ function SignedInUpload() {
     }
     setFormErrors(errors);
     setSubmitError(null);
+    setPhotoFailed(false);
     setPhotoFailureHint(null);
     setSubmitSuccess(null);
     if (!listing || !photo) {
@@ -679,6 +686,7 @@ function SignedInUpload() {
       } else if (step === "insert") {
         setSubmitError("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
       } else if (step === "photo") {
+        setPhotoFailed(true);
         setPhotoFailureHint(photoUploadNextStep(error, {
           staging: isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL),
           jpeg: getListingPhotoFormat(photo)?.extension === "jpg",
@@ -1250,6 +1258,13 @@ function SignedInUpload() {
             <View>
               <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
               {photoFailureHint ? <Text accessibilityLiveRegion="polite" style={styles.captionHint}>{photoFailureHint}</Text> : null}
+              {photoFailed && ledgerEntry && !submitting ? (
+                <TouchableOpacity ref={feedbackButton} accessibilityRole="button" style={styles.reviewButton}
+                  accessibilityHint="Opens a blank private feedback form. Your draft is not included."
+                  onPress={() => ledgerEntry.open(feedbackButton.current)}>
+                  <Text style={styles.reviewLink}>Report upload problem privately</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
           ) : null}
           {!submitting && (hasListingDraft || needsPublishReview || confirmDraftDiscard) && (
