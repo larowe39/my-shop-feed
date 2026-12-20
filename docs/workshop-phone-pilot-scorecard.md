@@ -493,3 +493,11 @@ Leaving invalidates the unfinished chooser; its late selection cannot
 replace the preview or produce a publish. A current chooser still needs
 to settle before Save/Publish becomes available. The isolated browser
 rehearsal confirms the submitted photo bytes match the intended selection.
+
+The later Studio progress cue distinguishes uploading a photo, waiting
+for the post to save, and the actual **Post saved** receipt. An uploaded
+image alone is not a post. The browser fixture holds the insert response
+at the second stage and verifies the cue is a polite live region outside
+the button. It later verifies a confirmed save even when photo review
+has not completed. This does not establish native screen-reader behavior
+or whether a hosted photo is already visible.

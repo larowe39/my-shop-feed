@@ -11,7 +11,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, exercisePendingPhoto = null, beforeEditing = null, afterEditing = null, verifyEarlierReceipt = false, switchRecoveryAccount = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, exercisePendingPhoto = null, assertPublishProgress = false, beforeEditing = null, afterEditing = null, verifyEarlierReceipt = false, switchRecoveryAccount = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
   const title = postTitle;
   const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
@@ -44,6 +44,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   const successfulInserts = new Set();
   let releaseUpload;
   const holdFirstUpload = new Promise((resolve) => { releaseUpload = resolve; });
+  let releaseFirstInsert;
+  const holdFirstInsert = new Promise((resolve) => { releaseFirstInsert = resolve; });
   const routes = [];
   const route = async (matchesPath, handler) => {
     const match = (url) => url.origin === origin && matchesPath(url.pathname);
@@ -160,6 +162,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     }
     if (counts.inserts === 1) {
       rejectedFile = file;
+      if (assertPublishProgress) await holdFirstInsert;
       return browserJson(r, 403, { code: "42501", message: "Fixture listing rejected" });
     }
     assert.equal(file, rejectedFile, "the same stored photo must be reused after confirmed insert rejection");
@@ -291,14 +294,29 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       button.click();
       button.click();
     });
-    await visibleText("Uploading image to storage...").waitFor();
+    await visibleText("Uploading your photo…").waitFor();
+    const progress = page.getByTestId("studio-publish-progress");
+    if (assertPublishProgress) {
+      assert.equal(await progress.getAttribute("aria-live"), "polite");
+      assert.equal(await progress.getByText("Uploading your photo…", { exact: true }).isVisible(), true);
+      assert.equal(await visibleText("Post saved.").count(), 0);
+    }
     releaseUpload();
     assert.equal((await failedUpload).status(), 400);
     await visibleText("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.").waitFor();
     await assertDraft();
     assert.deepEqual(counts, { uploads: 1, inserts: 0, published: 0, pending: 0, moderate: 0 });
 
-    const [rejected] = await Promise.all([productPost(), publish.click()]);
+    const firstInsert = productPost();
+    await publish.click();
+    if (assertPublishProgress) {
+      await progress.getByText("Photo uploaded. Saving your post…", { exact: true }).waitFor();
+      assert.equal(await page.getByRole("button", { name: "Publish to Feed", exact: true }).isDisabled(), true);
+      assert.equal(await visibleText("Post saved.").count(), 0, "an uploaded image is not a saved post");
+      assert.equal(counts.pending + counts.moderate, 0);
+      releaseFirstInsert();
+    }
+    const rejected = await firstInsert;
     assert.equal(rejected.status(), 403);
     await visibleText("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.").waitFor();
     await assertDraft();
@@ -316,6 +334,10 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     for (const response of [pending, moderated]) await response.finished();
     await publish.waitFor();
     await visibleText("Post saved.").waitFor();
+    if (assertPublishProgress) {
+      assert.equal(await progress.innerText(), "");
+      assert.deepEqual(counts, { uploads: 2, inserts: 2, published: 1, pending: 1, moderate: 1 });
+    }
     await visibleText("Photo visibility can change after review.").waitFor();
     assert.equal(await visibleText(storeReminder).count(), 0, "a post without a store link is complete");
     assert.equal(await blocksUnload(), false, "successful publish removes the warning");
@@ -661,6 +683,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     releaseInitialReceiptRead();
     releaseHeldRead();
     releaseUpload();
+    releaseFirstInsert();
     for (const [match, handler] of routes) await page.unroute(match, handler);
   }
 }

@@ -427,6 +427,7 @@ function SignedInUpload() {
     let attemptImageUrl: string | null = null;
     try {
       setSubmitting(true);
+      setSubmitStatus("Preparing your post…");
 
       const matchInput = { title: listing.title, brand: listing.brand, category: listing.category };
       let catalogProductId: string | null = null;
@@ -442,7 +443,7 @@ function SignedInUpload() {
           metadata: { confidence: null, match_method: "bounded_catalog_lookup" },
         });
 
-        setSubmitStatus("Identifying product...");
+        setSubmitStatus("Checking for a catalog match…");
         try {
           catalogMatch = await findCatalogMatch(matchInput);
         } catch (catalogError) {
@@ -541,7 +542,7 @@ function SignedInUpload() {
         return;
       }
       step = "photo";
-      setSubmitStatus("Uploading image to storage...");
+      setSubmitStatus("Uploading your photo…");
       const publicUrl = await uploadToSupabaseStorage(photo, session.user.id);
       attemptImageUrl = publicUrl;
 
@@ -550,7 +551,7 @@ function SignedInUpload() {
         return;
       }
       step = "insert";
-      setSubmitStatus("Publishing product listing...");
+      setSubmitStatus("Photo uploaded. Saving your post…");
       const payload = {
         ...listing,
         image_url: publicUrl,
@@ -1254,37 +1255,43 @@ function SignedInUpload() {
                 </TouchableOpacity>
               </View>
             )}
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Publish to Feed"
-              ref={publishControl}
-              accessibilityState={{ busy: submitting, disabled: submitting || !session || needsPublishReview || pickerPending }}
-              onPress={onSubmit}
-              disabled={submitting || !session || needsPublishReview || pickerPending}
-              style={[
-                styles.submitButton,
-                (!session || submitting || needsPublishReview || pickerPending) && styles.submitButtonDisabled,
-              ]}
-              activeOpacity={0.85}
-            >
-              {submitting ? (
-                <View style={styles.submitLoadingRow}>
-                  <ActivityIndicator size="small" color="#fff" />
-                  <Text style={styles.submitButtonText}>
-                    {submitStatus || "Publishing..."}
-                  </Text>
-                </View>
-              ) : (
-                <View style={styles.submitContentRow}>
-                  <Ionicons name="sparkles-outline" size={18} color="#fff" />
-                  <Text style={styles.submitButtonText}>Publish to Feed</Text>
-                </View>
-              )}
-            </TouchableOpacity>
+            <View style={submitting ? styles.submitProgressGroup : undefined}>
+              <View testID="studio-publish-progress" accessibilityLiveRegion="polite"
+                {...(Platform.OS === "web" ? { "aria-live": "polite" as const } : {})}>
+                {submitting && submitStatus ? <Text style={styles.submitProgressText}>{submitStatus}</Text> : null}
+              </View>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Publish to Feed"
+                ref={publishControl}
+                accessibilityState={{ busy: submitting, disabled: submitting || !session || needsPublishReview || pickerPending }}
+                onPress={onSubmit}
+                disabled={submitting || !session || needsPublishReview || pickerPending}
+                style={[
+                  styles.submitButton,
+                  (!session || submitting || needsPublishReview || pickerPending) && styles.submitButtonDisabled,
+                ]}
+                activeOpacity={0.85}
+              >
+                {submitting ? (
+                  <View style={styles.submitLoadingRow}>
+                    <ActivityIndicator size="small" color="#fff" />
+                    <Text style={styles.submitButtonText}>
+                      Posting…
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={styles.submitContentRow}>
+                    <Ionicons name="sparkles-outline" size={18} color="#fff" />
+                    <Text style={styles.submitButtonText}>Publish to Feed</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            </View>
 
             {!session && (
               <Text style={styles.submitHelperNote}>
-                Sign in above to enable product publishing.
+                Sign in to share your photo.
               </Text>
             )}
           </View>
@@ -1667,6 +1674,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
     gap: 8,
   },
+  submitProgressGroup: { gap: 6 },
+  submitProgressText: { color: "#374151", fontSize: 14, lineHeight: 20, textAlign: "center" },
   submitButton: {
     backgroundColor: "#111827",
     paddingVertical: 16,

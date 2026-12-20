@@ -91,6 +91,7 @@ const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_
 const sellerReceiptRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_RECOVERY === "1";
 const sellerReceiptAccountSwitchSmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_ACCOUNT_SWITCH === "1";
 const draftAccountBoundary = process.env.PENCHANT_SMOKE_DRAFT_ACCOUNT_BOUNDARY === "1";
+const studioPublishProgress = process.env.PENCHANT_SMOKE_STUDIO_PUBLISH_PROGRESS === "1";
 const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLISH === "1";
 const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
@@ -398,6 +399,8 @@ test(clearOptionalDetailsSmoke
   ? "leaving Studio retires an open chooser without losing the previous draft or using its late selection"
   : pendingPhotoPublishSmoke
   ? "Studio holds publish during a replacement and an abandoned chooser cannot displace the selected photo"
+  : studioPublishProgress
+  ? "Studio distinguishes image upload, pending post save, and the actual saved receipt"
   : sellerPublishSmoke
   ? "Upload preserves draft recovery and never retries or discards without the seller’s choice"
   : uploadValidationSmoke
@@ -3475,7 +3478,7 @@ test(clearOptionalDetailsSmoke
       return;
     }
 
-    if (sellerPublishSmoke || pendingPhotoPublishSmoke) {
+    if (sellerPublishSmoke || pendingPhotoPublishSmoke || studioPublishProgress) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
@@ -3560,8 +3563,8 @@ test(clearOptionalDetailsSmoke
         }
       } : null;
       await exerciseSellerListing({ page, origin, moderationUnavailable: true, omitBrand: true,
-        verifyEarlierReceipt: sellerReceiptRecoverySmoke || sellerReceiptAccountSwitchSmoke, switchRecoveryAccount, exercisePendingPhoto });
-      if (sellerReceiptAccountSwitchSmoke || pendingPhotoPublishSmoke) {
+        verifyEarlierReceipt: sellerReceiptRecoverySmoke || sellerReceiptAccountSwitchSmoke, switchRecoveryAccount, exercisePendingPhoto, assertPublishProgress: studioPublishProgress });
+      if (sellerReceiptAccountSwitchSmoke || pendingPhotoPublishSmoke || studioPublishProgress) {
         assert.deepEqual(failures, []);
         return;
       }
