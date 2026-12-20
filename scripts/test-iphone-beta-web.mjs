@@ -1067,8 +1067,8 @@ test(discoveryRankingSmoke
         if (socialCommunityPilot) {
           const creatorPage = origin + "/seller/" + commerceCreatorId;
           const clickCreator = page.getByRole("button", { name: "View creator profile", exact: true });
-          const follow = page.getByRole("button", { name: "Follow seller", exact: true });
-          const unfollow = page.getByRole("button", { name: "Unfollow seller", exact: true });
+          const follow = page.getByRole("button", { name: "Follow creator", exact: true });
+          const unfollow = page.getByRole("button", { name: "Unfollow creator", exact: true });
           const loadFollowing = page.getByRole("tab", { name: "Following feed", exact: true });
           const photo = page.getByTestId(`feed-listing-${publishedSellerListingId}`);
           const change = async (button, method, status) => {
@@ -1104,7 +1104,7 @@ test(discoveryRankingSmoke
             await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
             await ledgerPanel.waitFor({ state: "hidden" });
             assert.equal(page.url(), creatorPage);
-            await page.getByRole("button", { name: "Back from seller", exact: true }).press("Enter");
+            await page.getByRole("button", { name: "Back from creator", exact: true }).press("Enter");
             await page.waitForURL(discoveryUrl);
             await creator.and(page.locator(":focus")).waitFor();
             await creator.press("Enter");
@@ -1162,8 +1162,8 @@ test(discoveryRankingSmoke
             await page.waitForURL(creatorPage);
             const newPost = page.getByRole("button", { name: `Open ${editedTitle}`, exact: true });
             await newPost.waitFor();
-            await page.getByRole("button", { name: "Block seller", exact: true }).press("Enter");
-            await visibleText("Seller blocked. Their listings are hidden for you.").waitFor();
+            await page.getByRole("button", { name: "Block creator", exact: true }).press("Enter");
+            await visibleText("Creator blocked. Their posts are hidden for you.").waitFor();
             await newPost.waitFor({ state: "hidden" });
             assert.equal(state.blockWrites, 1);
             const reads = state.blockReads;
@@ -1178,7 +1178,7 @@ test(discoveryRankingSmoke
             await visibleText("Blocked sellers").waitFor();
             assert.equal(await newPost.count(), 0);
             await page.getByRole("button", { name: "Manage block for Fixture Workshop Creator", exact: true }).click();
-            await page.getByRole("button", { name: "Unblock seller", exact: true }).click();
+            await page.getByRole("button", { name: "Unblock creator", exact: true }).click();
             await newPost.waitFor();
             assert.equal(state.unblockWrites, 1);
             assert.equal(state.commerceBuyerSaved, true, "block/unblock must not remove a Saved record");
@@ -1577,9 +1577,9 @@ test(discoveryRankingSmoke
       await page.waitForURL(origin + "/" + productId);
       await page.getByRole("button", { name: "View creator profile", exact: true }).press("Enter");
       await page.waitForURL(origin + "/seller/" + sellerId);
-      await page.getByRole("button", { name: "Block seller", exact: true }).press("Enter");
-      await visibleText("Seller blocked. Their listings are hidden for you.").waitFor();
-      await page.getByRole("button", { name: "Back from seller", exact: true }).press("Enter");
+      await page.getByRole("button", { name: "Block creator", exact: true }).press("Enter");
+      await visibleText("Creator blocked. Their posts are hidden for you.").waitFor();
+      await page.getByRole("button", { name: "Back from creator", exact: true }).press("Enter");
       await page.waitForURL(origin + "/" + productId);
       await visibleText("Product unavailable").waitFor();
       assert.equal(await page.getByRole("button", { name: "Open store link", exact: true }).count(), 0);
@@ -1609,7 +1609,7 @@ test(discoveryRankingSmoke
       assert.equal(await search.inputValue(), "Fixture Trail");
       await page.getByRole("tab", { name: /Profile$/ }).click();
       const manage = page.getByRole("button", { name: `Manage block for ${sellerName}`, exact: true });
-      const sellerBack = page.getByRole("button", { name: "Back from seller", exact: true });
+      const sellerBack = page.getByRole("button", { name: "Back from creator", exact: true });
       await manage.press("Enter");
       await page.waitForURL(origin + "/seller/" + sellerId);
       await sellerBack.press("Enter");
@@ -1619,7 +1619,7 @@ test(discoveryRankingSmoke
         `Manage block for ${sellerName}`, { timeout: 4000 });
       await manage.press("Enter");
       await page.waitForURL(origin + "/seller/" + sellerId);
-      await page.getByRole("button", { name: "Unblock seller", exact: true }).press("Enter");
+      await page.getByRole("button", { name: "Unblock creator", exact: true }).press("Enter");
       await listing.waitFor();
       await sellerBack.press("Enter");
       await page.waitForURL(origin + "/profile");
@@ -1659,7 +1659,7 @@ test(discoveryRankingSmoke
       const sourceId = await row.getAttribute("id");
       await row.press("Enter");
       await page.waitForURL(origin + "/seller/" + sellerId);
-      await page.getByRole("alert").filter({ hasText: "Seller not found" }).waitFor();
+      await page.getByRole("alert").filter({ hasText: "Creator not found" }).waitFor();
       await page.getByRole("button", { name: "Go to Search", exact: true }).press("Enter");
       await page.waitForURL(origin + "/search");
       await search.waitFor();
@@ -1672,7 +1672,7 @@ test(discoveryRankingSmoke
         await cold.setViewportSize({ width: 320, height: 580 });
         cold.on("pageerror", (error) => failures.push(error.message));
         await cold.goto(origin + "/seller/" + missingSellerId);
-        await cold.getByRole("alert").filter({ hasText: "Seller not found" }).waitFor();
+        await cold.getByRole("alert").filter({ hasText: "Creator not found" }).waitFor();
         await cold.getByRole("button", { name: "Go to Search", exact: true }).press("Enter");
         await cold.waitForURL(origin + "/search");
         const coldSearch = cold.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
@@ -2531,7 +2531,7 @@ test(discoveryRankingSmoke
       assert.ok(id);
       await row.press("Enter");
       await page.waitForURL((url) => url.pathname.startsWith("/seller/") && url.pathname !== `/seller/${sellerId}`);
-      await page.getByRole("button", { name: "Back from seller", exact: true }).click();
+      await page.getByRole("button", { name: "Back from creator", exact: true }).click();
       await page.waitForURL(directoryType("following"));
       await page.waitForFunction((target) => document.activeElement?.id === target, id);
       assert.equal(await followers.getAttribute("aria-selected"), "true");
@@ -2599,10 +2599,10 @@ test(discoveryRankingSmoke
         await holdRequest;
         await route.continue().catch(() => {}); // Leaving the route may abort its read.
       });
-      const back = page.getByRole("button", { name: "Back from seller", exact: true });
+      const back = page.getByRole("button", { name: "Back from creator", exact: true });
       try {
         await page.goto(sellerUrl);
-        await visibleText("Loading seller profile…").waitFor();
+        await visibleText("Loading creator profile…").waitFor();
         const hitArea = await back.boundingBox();
         assert.ok(hitArea && hitArea.height >= 44);
         await back.press("Enter");
@@ -2614,20 +2614,20 @@ test(discoveryRankingSmoke
 
       state.failSellerProfile = true;
       await page.goto(sellerUrl);
-      await page.getByRole("alert").filter({ hasText: "Couldn’t load this seller" }).waitFor();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t load this creator" }).waitFor();
       assert.equal(await back.count(), 1);
       const tile = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
       assert.equal(await tile.count(), 0, "an unverified seller must not show stale listings");
       assert.equal(await page.getByRole("button", { name: "Go to Search", exact: true }).count(), 0);
       state.failSellerProfile = false;
       state.failSellerCounts = "followers";
-      await page.getByRole("button", { name: "Retry seller", exact: true }).press("Enter");
+      await page.getByRole("button", { name: "Retry creator", exact: true }).press("Enter");
       await tile.waitFor();
       assert.equal(await back.count(), 1);
       const following = page.getByRole("button", { name: "View 0 following", exact: true });
       await following.waitFor();
       const retryCounts = page.getByRole("button", { name: "Retry counts", exact: true });
-      const filter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
+      const filter = page.getByPlaceholder("Search this creator’s posts", { exact: true });
       await filter.fill("TRÁIL");
       await tile.waitFor();
       await retryCounts.waitFor();
@@ -2671,9 +2671,9 @@ test(discoveryRankingSmoke
       missing.on("pageerror", (error) => failures.push(error.message));
       await missing.setViewportSize({ width: 320, height: 560 });
       await missing.goto(origin + "/seller/" + missingSellerId);
-      await missing.getByRole("alert").filter({ hasText: "Seller not found" }).waitFor();
-      assert.equal(await missing.getByRole("button", { name: "Retry seller", exact: true }).count(), 0);
-      assert.equal(await missing.getByRole("button", { name: "Back from seller", exact: true }).count(), 1);
+      await missing.getByRole("alert").filter({ hasText: "Creator not found" }).waitFor();
+      assert.equal(await missing.getByRole("button", { name: "Retry creator", exact: true }).count(), 0);
+      assert.equal(await missing.getByRole("button", { name: "Back from creator", exact: true }).count(), 1);
       const search = missing.getByRole("button", { name: "Go to Search", exact: true });
       const target = await search.boundingBox();
       assert.ok(target && target.height >= 44 && target.width >= 44);
@@ -2737,7 +2737,7 @@ test(discoveryRankingSmoke
       assert.equal(sellerOpens.length, 2, "a fresh seller visit can count once");
       state.blocked = true;
       await page.goto(sellerUrl);
-      await visibleText("Seller blocked. Their listings are hidden for you.").waitFor();
+      await visibleText("Creator blocked. Their posts are hidden for you.").waitFor();
       await page.waitForTimeout(650);
       assert.equal(await tile.count(), 0, "blocked listings remain hidden");
       assert.equal(sellerOpens.length, 2, "a blocked seller does not add a discovery signal");
@@ -2758,17 +2758,17 @@ test(discoveryRankingSmoke
       await unknown.getByText("Price not listed", { exact: true }).waitFor();
       assert.equal(await unknown.evaluate((row) =>
         document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent), "Price not listed");
-      const recent = page.getByRole("button", { name: "Sort seller listings: Newest first", exact: true });
-      const low = page.getByRole("button", { name: "Sort seller listings: Price: low to high", exact: true });
+      const recent = page.getByRole("button", { name: "Sort creator posts: Newest first", exact: true });
+      const low = page.getByRole("button", { name: "Sort creator posts: Price: low to high", exact: true });
       assert.equal(await recent.getAttribute("aria-pressed"), "true");
       await low.click();
       assert.equal(await low.getAttribute("aria-pressed"), "true");
       assert.equal(await recent.getAttribute("aria-pressed"), "false");
       assert.deepEqual(await titles(), ["Open Fixture Pocket Pack", `Open ${fixtureTitle}`, "Open Fixture Unknown Price"]);
-      const filter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
+      const filter = page.getByPlaceholder("Search this creator’s posts", { exact: true });
       await filter.fill("no matching product");
-      await visibleText("No listings match").waitFor();
-      await page.getByRole("button", { name: "Clear listing filter", exact: true }).press("Enter");
+      await visibleText("No posts match").waitFor();
+      await page.getByRole("button", { name: "Clear post filter", exact: true }).press("Enter");
       await listings.nth(2).waitFor();
       assert.equal(await filter.inputValue(), "");
       assert.equal(await filter.evaluate((node) => node === document.activeElement), true);
@@ -2797,7 +2797,7 @@ test(discoveryRankingSmoke
       await page.waitForURL(origin + "/seller/" + sellerId);
       try {
         await waitingForSellerReturn;
-        await visibleText("Loading seller profile…").waitFor();
+        await visibleText("Loading creator profile…").waitFor();
         assert.equal(await listing.count(), 0, "the grid is unmounted while the seller reloads");
         await page.evaluate(() => new Promise((resolve) => {
           let frames = 0;
@@ -2812,7 +2812,7 @@ test(discoveryRankingSmoke
       assert.equal(await listing.evaluate((node) => node === document.activeElement), true);
       assert.equal(await filter.inputValue(), "pack", "Back keeps the seller's active filter");
       assert.deepEqual(await titles(), lowToHigh, "Back keeps the seller's active price order");
-      const high = page.getByRole("button", { name: "Sort seller listings: Price: high to low", exact: true });
+      const high = page.getByRole("button", { name: "Sort creator posts: Price: high to low", exact: true });
       await high.click();
       assert.equal(await high.getAttribute("aria-pressed"), "true");
       assert.equal(await filter.inputValue(), "pack");
@@ -2820,6 +2820,12 @@ test(discoveryRankingSmoke
       await filter.fill("");
       await listings.nth(2).waitFor();
       assert.deepEqual(await titles(), newest);
+      state.creatorPostsNoPrices = true;
+      await page.goto(origin + "/seller/" + sellerId);
+      await listings.nth(2).waitFor();
+      assert.deepEqual(await titles(), newest, "all unpriced posts stay in their ordinary order");
+      assert.equal(await low.count(), 0, "unpriced creator profiles do not promote price sorting");
+      assert.equal(await high.count(), 0);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
@@ -3094,10 +3100,10 @@ test(discoveryRankingSmoke
       const retry = page.getByRole("button", { name: "Retry follow status", exact: true });
       await page.goto(origin + "/seller/" + sellerId);
       await retry.waitFor();
-      assert.equal(await page.getByRole("button", { name: "Follow seller", exact: true }).count(), 0);
+      assert.equal(await page.getByRole("button", { name: "Follow creator", exact: true }).count(), 0);
       state.failFollowReads = false;
       await retry.click();
-      await page.getByRole("button", { name: "Unfollow seller", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Unfollow creator", exact: true }).waitFor();
 
       const sellerSearch = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
       const followedSuggestion = page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true });
@@ -4583,7 +4589,23 @@ test(discoveryRankingSmoke
         "Find creators puts people before object browsing");
       await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).click();
       await page.waitForURL(origin + "/seller/" + sellerId);
-      await page.getByRole("button", { name: "Follow seller", exact: true }).waitFor();
+      await page.getByRole("button", { name: "Follow creator", exact: true }).waitFor();
+      const discovery = origin + "/search?discovery=creators";
+      state.emptyCatalog = true;
+      await page.goto(discovery);
+      const noSuggestions = visibleText("No suggested creators yet. Try searching for a creator by name or browse posts below.");
+      await noSuggestions.waitFor();
+      assert.equal(await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).count(), 0);
+      state.failCatalog = true;
+      await page.goto(discovery);
+      await visibleText("Couldn’t load products right now.").waitFor();
+      assert.equal(await noSuggestions.count(), 0, "an outage is not an empty creator shelf");
+      state.emptyCatalog = false;
+      state.failCatalog = false;
+      await page.getByRole("button", { name: "Retry product search", exact: true }).press("Enter");
+      await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).waitFor();
+      assert.equal(await noSuggestions.count(), 0);
+      assert.equal(await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).count(), 1);
       assert.equal(state.followWrites, 0);
       assert.equal(state.followAttempts, 0);
       assert.deepEqual(failures, []);
@@ -5040,7 +5062,7 @@ test(discoveryRankingSmoke
       for (const [path, label, fallback] of [
         ["/category/accessories", "Back from category", "/categories"],
         ["/brand/" + encodeURIComponent(sellerName), "Back from brand", "/search"],
-        ["/seller/" + sellerId, "Back from seller", "/search"],
+        ["/seller/" + sellerId, "Back from creator", "/search"],
       ]) {
         const fresh = await context.newPage();
         fresh.on("pageerror", (error) => failures.push(error.message));
@@ -5101,7 +5123,7 @@ test(discoveryRankingSmoke
       assert.ok(detailSellerId);
       await sellerLink.press("Enter");
       await page.waitForURL(origin + "/seller/" + sellerId);
-      await page.getByRole("button", { name: "Back from seller", exact: true }).press("Enter");
+      await page.getByRole("button", { name: "Back from creator", exact: true }).press("Enter");
       await page.waitForURL(origin + "/" + productId);
       await page.waitForFunction((targetId) => document.activeElement?.id === targetId, detailSellerId);
       const actions = [
@@ -5399,7 +5421,7 @@ test(discoveryRankingSmoke
     if (sellerReturnSmoke) {
       const sellerUrl = origin + "/seller/" + sellerId;
       await page.goto(sellerUrl);
-      const followSeller = page.getByRole("button", { name: "Follow seller", exact: true });
+      const followSeller = page.getByRole("button", { name: "Follow creator", exact: true });
       await followSeller.click();
       await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("seller") === sellerId);
       await visibleText("After signing in, you’ll return to this seller.").waitFor();
@@ -6173,9 +6195,9 @@ test(discoveryRankingSmoke
     await page.getByRole("button", { name: "View creator profile", exact: true }).click();
     const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
     await listing.waitFor();
-    const block = page.getByRole("button", { name: "Block seller", exact: true });
+    const block = page.getByRole("button", { name: "Block creator", exact: true });
     await block.click();
-    await visibleText("Seller blocked. Their listings are hidden for you.").waitFor();
+    await visibleText("Creator blocked. Their posts are hidden for you.").waitFor();
     await listing.waitFor({ state: "hidden" });
     assert.equal(state.blockWrites, 1);
 
@@ -6212,7 +6234,7 @@ test(discoveryRankingSmoke
     await page.getByText("Blocked sellers", { exact: true }).waitFor();
     await listing.waitFor({ state: "hidden" });
     await page.getByRole("button", { name: `Manage block for ${sellerName}`, exact: true }).click();
-    await page.getByRole("button", { name: "Unblock seller", exact: true }).click();
+    await page.getByRole("button", { name: "Unblock creator", exact: true }).click();
     await listing.waitFor();
     assert.equal(state.unblockWrites, 1);
     await page.goto(`${origin}/profile`);
@@ -6223,8 +6245,8 @@ test(discoveryRankingSmoke
     const followingFeed = page.getByLabel("Following feed", { exact: true });
     const sellerUrl = `${origin}/seller/${sellerId}`;
     const emptyFollowing = visibleText("You're not following anyone yet");
-    const follow = page.getByRole("button", { name: "Follow seller", exact: true });
-    const unfollow = page.getByRole("button", { name: "Unfollow seller", exact: true });
+    const follow = page.getByRole("button", { name: "Follow creator", exact: true });
+    const unfollow = page.getByRole("button", { name: "Unfollow creator", exact: true });
     const followers = (count) => page.getByRole("button", { name: `View ${count} ${count === 1 ? "follower" : "followers"}`, exact: true });
     const toggleFollow = async (control, method, status) => {
       const [reply] = await Promise.all([
@@ -6243,22 +6265,22 @@ test(discoveryRankingSmoke
     await emptyFollowing.waitFor();
     state.failSellerProfile = true;
     await page.goto(sellerUrl);
-    await visibleText("Couldn’t load this seller").waitFor();
+    await visibleText("Couldn’t load this creator").waitFor();
     assert.equal(await page.getByText("Internal seller fixture").count(), 0);
     assert.equal(await listing.count(), 0);
     state.failSellerProfile = false;
     state.failSellerCounts = true;
-    await page.getByRole("button", { name: "Retry seller", exact: true }).click();
+    await page.getByRole("button", { name: "Retry creator", exact: true }).click();
     await listing.waitFor();
     await visibleText("Some follower counts are unavailable.").waitFor();
-    const listingFilter = page.getByPlaceholder("Search this seller’s listings", { exact: true });
+    const listingFilter = page.getByPlaceholder("Search this creator’s posts", { exact: true });
     await listingFilter.fill("TRÁIL bags");
     await listing.waitFor();
     await visibleText("1 of 1").waitFor();
     await listingFilter.fill("a missing product");
-    await visibleText("No listings match").waitFor();
+    await visibleText("No posts match").waitFor();
     await listing.waitFor({ state: "hidden" });
-    await page.getByRole("button", { name: "Clear listing filter", exact: true }).click();
+    await page.getByRole("button", { name: "Clear post filter", exact: true }).click();
     await listing.waitFor();
     assert.equal(await listingFilter.inputValue(), "");
     assert.equal(await followers(0).count(), 0, "an unavailable follower count is not zero");

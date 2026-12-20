@@ -1,0 +1,26 @@
+# PENCHANT workshop phone pilot: observation card
+
+Use this card during an **authorized staging session** with the exact designated
+revision. It is not a launch approval. Do not use real account details, private
+photos, or production records. Keep private Ledger, preview, account deletion,
+and replacement toggles in their approved states; skip a check when its switch
+is off. Never mark an offline fixture or a QR scan as a successful phone run.
+
+**Record once:** revision; device/app version; date; test account type
+(returning or new); which features were authorized; what a QR scan actually
+opened. Use roles like Creator A and Viewer B in notes, not account names.
+
+| Ask for an outcome, not button instructions | Evidence to record |
+| --- | --- |
+| Creator A: Share a photo of something useful on the bench. | First screen reached, whether they understood Post a Photo, category chosen, confirmation, and whether the post worked without retailer, price, or brand. |
+| Viewer B: Find the photo, then find the person who posted it. | Discovery starting point, wrong turns, whether the profile returned to the same context, and whether the next Follow action was understood. |
+| Viewer B: Keep the photo somewhere you can find tomorrow. | Save confirmation, location of Saved, and persistence after restarting. |
+| If authorized: Viewer B, privately tell us one place you got stuck. | Whether the privacy explanation was understood, submission receipt, a count in the right section, and no comments exposed to ordinary viewers. |
+| Optional and separate: If one photo offers an external product link, open it only if the viewer wants that information. | Whether the destination matched what PENCHANT described. An attempt is not a verified merchant visit, sale, or billable event. |
+
+For each row mark **unassisted**, **coached**, **blocked**, or **not tested**.
+If blocked, record the first failing action, the observed message, and whether
+a single retry succeeded. Keep reports aggregate and separate from raw Ledger
+comments. Fix a blocker before inviting more observers. A later return is only
+a return if someone actually revisits; enthusiasm at the first session does
+not count. Do not turn this small pilot into an estimate of revenue.

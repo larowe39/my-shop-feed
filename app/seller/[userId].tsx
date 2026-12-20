@@ -29,7 +29,7 @@ import { sellerSignInHref } from "../../lib/authReturn";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { createImpressionTracker, trackEvent } from "../../lib/analytics";
 import { normalizeSearchQuery } from "../../lib/searchRanking";
-import { sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 import { supabase } from "../../lib/supabase";
 
 
@@ -118,7 +118,9 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     const searchable = normalizeSearchQuery([product.title, product.brand, product.category].filter(Boolean).join(" "));
     return listingQuery.split(" ").every((word) => searchable.includes(word));
   }) : visibleProducts;
-  const filteredProducts = listingOrder === "default" ? matchedProducts : sortListingsByPrice(matchedProducts, listingOrder);
+  const canSortCreatorPostsByPrice = hasSortableListingPrices(visibleProducts);
+  const filteredProducts = !canSortCreatorPostsByPrice || listingOrder === "default"
+    ? matchedProducts : sortListingsByPrice(matchedProducts, listingOrder);
 
   const toggleBlock = async () => {
     setBlockError(null);
@@ -325,12 +327,12 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     <SafeAreaView style={styles.container}>
       {/* Top App Bar */}
       <View style={styles.navBar}>
-        <Pressable style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from seller" onPress={leaveSeller}>
+        <Pressable style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from creator" onPress={leaveSeller}>
           <Ionicons name="chevron-back" size={22} color="#111" />
           <Text style={styles.backText}>Back</Text>
         </Pressable>
         <Text style={styles.navTitle} numberOfLines={1}>
-          {loading || error ? "Seller Profile" : profile?.display_name ?? "Seller Profile"}
+          {loading || error ? "Creator Profile" : profile?.display_name ?? "Creator Profile"}
         </Text>
         <View style={{ width: 60 }} />
       </View>
@@ -338,19 +340,19 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
       {loading && !refreshing ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#111" />
-          <Text accessibilityLiveRegion="polite" style={styles.muted}>Loading seller profile…</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.muted}>Loading creator profile…</Text>
         </View>
       ) : error ? (
         <View style={styles.center}>
           <Text accessibilityRole="alert" style={styles.errorTitle}>
-            {error === "missing" ? "Seller not found" : "Couldn’t load this seller"}
+            {error === "missing" ? "Creator not found" : "Couldn’t load this creator"}
           </Text>
           <Text style={styles.errorText}>
-            {error === "missing" ? "This seller page is unavailable. You can search for another seller." : "Try again to reload the seller’s profile and listings."}
+            {error === "missing" ? "This profile is unavailable. You can search for another creator." : "Try again to reload the creator’s profile and posts."}
           </Text>
           {error === "unavailable" ? (
             <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => void loadSeller()}>
-              <Text style={styles.backText}>Retry seller</Text>
+              <Text style={styles.backText}>Retry creator</Text>
             </Pressable>
           ) : (
             <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => router.dismissTo("/search")}>
@@ -384,14 +386,14 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             ) : (
               <View style={styles.avatarPlaceholder}>
                 <Text style={styles.avatarPlaceholderText}>
-                  {(profile?.display_name ?? "S").charAt(0).toUpperCase()}
+                  {(profile?.display_name ?? "C").charAt(0).toUpperCase()}
                 </Text>
               </View>
             )}
           </View>
 
           <View style={styles.profileDetails}>
-            <Text style={styles.name}>{profile?.display_name ?? "Seller"}</Text>
+            <Text style={styles.name}>{profile?.display_name ?? "Creator"}</Text>
             {!!profile?.bio && <Text style={styles.bio}>{profile.bio}</Text>}
           </View>
         </View>
@@ -399,7 +401,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         <View style={[styles.statsCard, stackStats && styles.statsCardStacked]}>
           <View style={[styles.statItem, stackStats && styles.statItemStacked]}>
             <Text style={styles.statNumber}>{visibleProducts.length}</Text>
-            <Text style={styles.statLabel}>Products</Text>
+            <Text style={styles.statLabel}>Posts</Text>
           </View>
 
           <View style={[styles.statDivider, stackStats && styles.statDividerStacked]} />
@@ -471,7 +473,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             ]}
             disabled={followPending || countsRetrying || refreshing}
             accessibilityRole="button"
-            accessibilityLabel={isFollowing ? "Unfollow seller" : "Follow seller"}
+            accessibilityLabel={isFollowing ? "Unfollow creator" : "Follow creator"}
             accessibilityState={{ disabled: followPending || countsRetrying || refreshing, busy: followPending }}
             onPress={onToggleFollow}
           >
@@ -524,7 +526,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         <SellerListingStatus />
         {!!user && !isOwnProfile && !!sellerId && status === "ready" && (
           <View style={styles.blockActions}>
-            {isBlocked && <Text accessibilityLiveRegion="polite">Seller blocked. Their listings are hidden for you.</Text>}
+            {isBlocked && <Text accessibilityLiveRegion="polite">Creator blocked. Their posts are hidden for you.</Text>}
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: pendingSellerId != null, busy: pendingSellerId === sellerId }}
@@ -532,7 +534,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
               style={[styles.editProfileButton, pendingSellerId != null && styles.buttonDisabled]}
               onPress={toggleBlock}
             >
-              <Text style={styles.editProfileButtonText}>{isBlocked ? "Unblock seller" : "Block seller"}</Text>
+              <Text style={styles.editProfileButtonText}>{isBlocked ? "Unblock creator" : "Block creator"}</Text>
             </Pressable>
             {!!blockError && <Text accessibilityRole="alert" style={styles.errorText}>{blockError}</Text>}
           </View>
@@ -542,7 +544,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         {showListings && <>
         <View style={styles.productsHeader}>
           <Text ref={listingHeading} {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
-            accessibilityRole="header" style={styles.productsTitle}>{isOwnProfile ? "Your listings" : "Products"}</Text>
+            accessibilityRole="header" style={styles.productsTitle}>{isOwnProfile ? "Your posts" : "Posts"}</Text>
           <Text accessibilityLiveRegion="polite" style={styles.productsCount}>
             {listingQuery ? `${filteredProducts.length} of ${visibleProducts.length}` : visibleProducts.length}
           </Text>
@@ -553,12 +555,12 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             inputRef={listingSearch}
             value={listingFilter}
             onChangeText={setListingFilter}
-            placeholder="Search this seller’s listings"
+            placeholder="Search this creator’s posts"
           />
         )}
 
-        {visibleProducts.length > 1 && (
-          <ListingPriceSort label="Sort seller listings" defaultLabel="Newest first"
+        {canSortCreatorPostsByPrice && (
+          <ListingPriceSort label="Sort creator posts" defaultLabel="Newest first"
             order={listingOrder} onChange={setListingOrder} />
         )}
 
@@ -592,10 +594,10 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
               });
             });
           } : undefined}
-          emptyTitle={listingQuery ? "No listings match" : "No products yet"}
+          emptyTitle={listingQuery ? "No posts match" : "No posts yet"}
           emptyDescription={listingQuery ? "Try a different title, brand, or category."
-            : isOwnProfile ? "Your published listings will appear here." : "This seller hasn’t uploaded any products yet."}
-          emptyActionLabel={listingQuery ? "Clear listing filter" : undefined}
+            : isOwnProfile ? "Your published posts will appear here." : "This creator hasn’t shared any posts yet."}
+          emptyActionLabel={listingQuery ? "Clear post filter" : undefined}
           onEmptyAction={listingQuery ? clearListingFilter : undefined}
         />
         </>}
