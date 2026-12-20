@@ -628,3 +628,8 @@ then copy or open share options. This does not check merchant traffic.
 A deliberate recheck immediately disables the previous copy action,
 even before the next on-screen update. The older result cannot be used
 while a fresh guest availability decision is still pending.
+
+Optional product model and alias terms have independent short deadlines.
+If either term source stalls, the genuine catalog photos and the terms
+from the other source still appear. A stale late term does not change the
+current search results; a later deliberate refresh may obtain it.
