@@ -221,3 +221,14 @@ into the Expo pilot's photo library only after deliberately choosing the
 opt-in candidate. Do not publish the files; a real match still needs an
 authorized test catalog row. No phone result is implied by decoding these
 files in the offline tests.
+
+The optional `scripts/staging-photo-barcode-readiness.sql` query is a
+separate, aggregate, read-only check for the designated Staging project
+when access is authorized. Run it in that project's Supabase SQL Editor,
+not in PowerShell. It checks indexed product and variant coverage,
+distinct products with an unambiguous direct code, and collision counts.
+It does not show identifiers, photos, listings, or user information; it
+has a statement timeout. A positive count does not certify a particular
+label, an iPhone run, or successful photo publishing. This query has only
+been tested against a disposable local database; no hosted results are
+implied.
