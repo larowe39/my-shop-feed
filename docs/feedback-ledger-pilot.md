@@ -153,3 +153,11 @@ to sign in, the app returns to that fixed section. It does not reopen
 Ledger or send anything, and it does not keep guest search terms or a
 draft. Other sections use the usual sign-in route rather than carrying
 a listing ID or another private route detail.
+
+
+The first-visit rehearsal uses the Ledger sign-in entry on Search with
+photo-only setup required. At least five loaded approved fixture photos
+and deliberate picks are needed; neither setup nor returning to Search
+sends feedback. The previous guest query does not return. An explicit
+new Ledger open shows a blank private form, and later Save still takes
+a deliberate action. This is a disposable, loopback-only rehearsal.

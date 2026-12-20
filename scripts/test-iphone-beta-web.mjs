@@ -140,6 +140,7 @@ const stageCategoryReturn = stageReturningPhotoHistory || (stageCollectionOnboar
   (stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_RETURN === "1");
 const stagingFirstViewSmoke = process.env.PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER === "1";
 const stagePhotoOnlySetup = stagingFirstViewSmoke && process.env.PENCHANT_SMOKE_STAGE_PHOTO_ONLY_SETUP === "1";
+const stagingLedgerGuestSetup = stagePhotoOnlySetup && process.env.PENCHANT_SMOKE_LEDGER_GUEST_FIRST_SETUP === "1";
 const guestOnboardingReturnSmoke = stageCollectionOnboarding || stagingFirstViewSmoke || skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const replacedGridPhotoRace = process.env.PENCHANT_SMOKE_REPLACED_GRID_PHOTO_RACE === "1";
@@ -297,7 +298,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -320,7 +321,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(sourceRecheckSmoke
+test(stagingLedgerGuestSetup
+  ? "a guest Ledger sign-in completes photo-only setup, returns to Search, and never sends feedback for the viewer"
+  : sourceRecheckSmoke
   ? "a viewer can check a cleared optional source on the open photo without a reload or an accidental link attempt"
   : clearOptionalDetailsSmoke
   ? "the author can clear optional commerce details while another viewer keeps the same photo in Saved"
@@ -4625,6 +4628,15 @@ test(sourceRecheckSmoke
       return;
     }
     if (stagingGuestSearchSmoke) {
+      const setupLedgerWrites = [];
+      const ledgerHeading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+      const ledgerInput = page.getByRole("textbox", { name: "Your feedback", exact: true });
+      if (stagingLedgerGuestSetup) {
+        await page.route((url) => url.origin === origin && /^\/rest\/v1\/rpc\/(new_ledger_request_id|accept_ledger_feedback)$/.test(url.pathname), (route) => {
+          setupLedgerWrites.push(route.request().method());
+          return route.fulfill({ status: 400, json: { message: "No unsolicited feedback is expected" } });
+        });
+      }
       let releaseSpare;
       const sparePhotoId = "00000000-0000-4000-8000-000000001503";
       if (stagingSparePhotoHeld) {
@@ -4646,7 +4658,12 @@ test(sourceRecheckSmoke
       await search.fill("guest-only lamp term");
       await page.getByRole("button", { name: "Filter results to photos", exact: true }).waitFor();
       assert.equal(await page.getByRole("button", { name: "Retry photo search", exact: true }).count(), 0);
-      await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+      if (stagingLedgerGuestSetup) {
+        await page.getByRole("button", { name: "Ledger", exact: true }).press("Enter");
+        await ledgerHeading.waitFor();
+        assert.equal(await ledgerInput.count(), 0);
+        await page.getByRole("button", { name: "Sign in to send feedback", exact: true }).press("Enter");
+      } else await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
       await page.waitForURL(origin + "/sign-in?search=1");
       await visibleText("After signing in, you’ll return to Search.").waitFor();
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
@@ -4654,6 +4671,10 @@ test(sourceRecheckSmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       if (guestOnboardingReturnSmoke) {
         await page.waitForURL(origin + "/onboarding?search=1");
+        if (stagingLedgerGuestSetup) {
+          assert.equal(await ledgerHeading.count(), 0);
+          assert.deepEqual(setupLedgerWrites, []);
+        }
         await visibleText("What are you into?").waitFor();
         for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
         await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
@@ -4780,6 +4801,16 @@ test(sourceRecheckSmoke
       await gate.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "");
       assert.equal(state.saveWrites, 0);
+      if (stagingLedgerGuestSetup) {
+        assert.equal(await ledgerHeading.count(), 0);
+        assert.deepEqual(setupLedgerWrites, []);
+        await page.getByRole("button", { name: "Ledger", exact: true }).press("Enter");
+        await visibleText("Feedback about: Search").waitFor();
+        assert.equal(await ledgerInput.inputValue(), "");
+        await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+        await ledgerHeading.waitFor({ state: "hidden" });
+        assert.deepEqual(setupLedgerWrites, []);
+      }
       if (stagingFirstViewSmoke) {
         assert.equal(state.onboardingCompletionAttempts, stagingPhotoReviewRace ? 2 : 1);
         assert.equal(state.onboardingProgress.selected_product_ids.length, 5);
@@ -4814,6 +4845,7 @@ test(sourceRecheckSmoke
         assert.equal(state.signIns, 1, "reopening uses the existing session");
         assert.equal(state.shopClicks, 0, "setting up or finding a photo never opens a retailer");
       }
+      assert.deepEqual(setupLedgerWrites, []);
       assert.deepEqual(failures, []);
       return;
     }
