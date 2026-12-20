@@ -984,7 +984,7 @@ function SignedInUpload() {
               <Text accessibilityLiveRegion="polite" style={styles.publishSuccessText}>{submitSuccess.message}</Text>
               {showStoreLinkReminder && (
                 <Text style={styles.publishSuccessText}>
-                  No store link yet. Open the listing and choose Edit Product to add one.
+                  You can add a product link later in Edit Product.
                 </Text>
               )}
               {publishedListingId && (

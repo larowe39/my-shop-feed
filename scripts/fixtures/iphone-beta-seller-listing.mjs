@@ -28,7 +28,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   const editedPrice = "34.50";
   const storeUrl = exerciseBuyer ? "https://fixture-store.example.invalid/item?ref=penchant&campaign=buyer"
     : "https://fixture-store.example.invalid/item";
-  const storeReminder = "No store link yet. Open the listing and choose Edit Product to add one.";
+  const storeReminder = "You can add a product link later in Edit Product.";
   const successfulInserts = new Set();
   let releaseUpload;
   const holdFirstUpload = new Promise((resolve) => { releaseUpload = resolve; });

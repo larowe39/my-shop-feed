@@ -306,30 +306,12 @@ export function ProductFeedCard({
 
         </View>
 
-        {storeLink && (
-          <Pressable
-            style={styles.shopPill}
-            onPress={openStore}
-            accessibilityRole="button"
-            accessibilityLabel={`Open external product page on ${domainLabel}`}
-          >
-            <View style={styles.shopCopy}>
-              <Text style={styles.shopPillText}>View product</Text>
-              <Text style={styles.shopDestination} numberOfLines={1}>{domainLabel}</Text>
-            </View>
-            <Ionicons name="open-outline" size={12} color="#111111" />
-          </Pressable>
-        )}
+
       </View>
 
       {reactionMessage && (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.storeError}>
           {reactionMessage}
-        </Text>
-      )}
-      {storeLaunchFailed && (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.storeError}>
-          Couldn’t open the store link. Try again.
         </Text>
       )}
       {/* 4. Product Information */}
@@ -364,8 +346,26 @@ export function ProductFeedCard({
             )}
           </View>
         </Pressable>
-
+        {storeLink && (
+          <Pressable
+            style={styles.externalLink}
+            onPress={openStore}
+            accessibilityRole="button"
+            accessibilityLabel={`Open external product page on ${domainLabel}`}
+          >
+            <View style={styles.shopCopy}>
+              <Text style={styles.externalLinkText}>View product</Text>
+              <Text style={styles.shopDestination} numberOfLines={1}>{domainLabel}</Text>
+            </View>
+            <Ionicons name="open-outline" size={12} color="#111111" />
+          </Pressable>
+        )}
       </View>
+      {storeLaunchFailed && (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.storeError}>
+          Couldn’t open the store link. Try again.
+        </Text>
+      )}
       {canReport && showReport && (
         <ReportProductModal visible productId={product.id} onClose={closeReport} />
       )}
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   actionDisabled: {
     opacity: 0.45,
   },
-  shopPill: {
+  externalLink: {
     minHeight: 44,
     minWidth: 44,
     maxWidth: "100%",
@@ -501,16 +501,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: "#f4f4f5",
-    paddingHorizontal: 10,
+    alignSelf: "flex-start",
     paddingVertical: 5,
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: "#e4e4e7",
+    paddingRight: 8,
   },
   shopCopy: { flexShrink: 1, minWidth: 0 },
   shopDestination: { color: "#52525b", fontSize: 11 },
-  shopPillText: {
+  externalLinkText: {
     fontSize: 12,
     fontWeight: "600",
     color: "#111111",
@@ -537,8 +534,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexShrink: 1,
     minWidth: 0,
-    fontSize: 14.5,
-    fontWeight: "600",
+    fontSize: 16,
+    fontWeight: "700",
     color: "#18181b",
     lineHeight: 20,
     letterSpacing: -0.2,
@@ -548,9 +545,9 @@ const styles = StyleSheet.create({
     // Keeping it bounded preserves the whole title and the full price label.
     maxWidth: "100%",
     flexShrink: 1,
-    fontSize: 15,
-    fontWeight: "700",
-    color: "#18181b",
+    fontSize: 13,
+    fontWeight: "500",
+    color: "#52525b",
   },
   missingPrice: { color: "#555", fontWeight: "500" },
   metaRow: {

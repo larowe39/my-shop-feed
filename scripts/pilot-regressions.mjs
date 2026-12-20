@@ -32,6 +32,7 @@ const suites = Object.freeze({
   stagingGuestFeed: { PENCHANT_SMOKE_STAGING_GUEST_FEED: "1" },
   stagingIndicator: { PENCHANT_SMOKE_STAGING_INDICATOR: "1" },
   storeShare: { PENCHANT_SMOKE_STORE_SHARE: "1" },
+  discoveryPresentation: { PENCHANT_SMOKE_DISCOVERY_PRESENTATION: "1" },
   outboundIntent: { PENCHANT_SMOKE_OUTBOUND_INTENT: "1" },
   storeDestination: { PENCHANT_SMOKE_STORE_RETRY: "1" },
   listingRecovery: { PENCHANT_SMOKE_LISTING_RECOVERY: "1" },
@@ -119,7 +120,7 @@ const groups = Object.freeze({
     "sellerLoadRecovery", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
     "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",
   ],
-  commercePilot: ["commerceJourney", "sellerFirstListing", "savedActions", "storeDestination", "outboundIntent"],
+  commercePilot: ["commerceJourney", "sellerFirstListing", "savedActions", "storeDestination", "outboundIntent", "discoveryPresentation"],
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"],
   profileSignInContexts: [
     "savedEmpty", "savedCatalogRecovery", "searchControls", "searchFollow", "reactionSession", "studio",

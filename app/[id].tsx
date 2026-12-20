@@ -329,25 +329,7 @@ export default function ProductDetailsScreen() {
             <ListingReportAction key={`${viewerId}:${product.id}`} productId={product.id} />
           )}
 
-          {storeLaunchFailed && (
-            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
-              Couldn’t open the store link. Try again.
-            </Text>
-          )}
           <View style={styles.row}>
-            <Pressable
-              style={[styles.btn, !storeLink && styles.btnDisabled]}
-              disabled={!storeLink}
-              accessibilityRole="button"
-              {...storeDescription}
-              accessibilityHint={Platform.OS !== "web" && destinationHost ? `Opens ${destinationHost} outside PENCHANT` : undefined}
-              onPress={openStore}
-            >
-              <Text style={styles.btnText}>
-                {storeLink ? "Open Link" : "No Link"}
-              </Text>
-            </Pressable>
-
             <Pressable
               style={[styles.reactionBtn, (likePending || !canChangeLike) && styles.btnDisabled]}
               disabled={likePending || !canChangeLike}
@@ -388,9 +370,14 @@ export default function ProductDetailsScreen() {
               </Text>
             </Pressable>
           </View>
-          {destinationHost && (
+          {storeLink && destinationHost && (
             <View style={styles.storeActions}>
               <Text nativeID={storeDestinationId} style={styles.storeDestination}>External site: {destinationHost}</Text>
+              <Pressable style={styles.storeShare} accessibilityRole="button" {...storeDescription}
+                accessibilityHint={Platform.OS !== "web" ? `Opens ${destinationHost} outside PENCHANT` : undefined}
+                onPress={openStore}>
+                <Text style={styles.storeShareText}>Open Link</Text>
+              </Pressable>
               <Pressable style={styles.storeShare} accessibilityRole="button" {...storeDescription}
                 accessibilityLabel="Share store link"
                 accessibilityHint={Platform.OS !== "web" ? `Shares the link to ${destinationHost}` : undefined}
@@ -399,6 +386,11 @@ export default function ProductDetailsScreen() {
                 <Text style={styles.storeShareText}>{sharingStore ? "Sharing…" : "Share store link"}</Text>
               </Pressable>
             </View>
+          )}
+          {storeLaunchFailed && (
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
+              Couldn’t open the store link. Try again.
+            </Text>
           )}
           {shareFeedback && shareFeedback.listingId === product.id && shareFeedback.href === storeLink?.href && (
             <>
@@ -532,7 +524,7 @@ const styles = StyleSheet.create({
     borderColor: "#bbf7d0",
   },
   catalogBadgeText: { color: "#166534", fontSize: 12, fontWeight: "700" },
-  price: { marginTop: 10, fontSize: 18, fontWeight: "800", color: "#111" },
+  price: { marginTop: 10, fontSize: 14, fontWeight: "500", color: "#525252" },
   missingPrice: { color: "#555", fontWeight: "500" },
   storeActions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 },
   storeDestination: { color: "#525252", fontSize: 13, marginTop: 7, lineHeight: 19, maxWidth: "100%" },
@@ -558,17 +550,6 @@ const styles = StyleSheet.create({
 
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", marginTop: 16, gap: 12 },
 
-  btn: {
-    flexGrow: 1,
-    minWidth: 80,
-    minHeight: 44,
-    maxWidth: "100%",
-    backgroundColor: "#111",
-    paddingVertical: 12,
-    borderRadius: 999,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   btnDisabled: { opacity: 0.4 },
   btnText: { color: "#fff", fontWeight: "700", textAlign: "center" },
 

@@ -82,6 +82,7 @@ const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === 
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
+const discoveryPresentation = process.env.PENCHANT_SMOKE_DISCOVERY_PRESENTATION === "1";
 const outboundIntentSmoke = process.env.PENCHANT_SMOKE_OUTBOUND_INTENT === "1";
 const storeRetrySmoke = outboundIntentSmoke || process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
@@ -291,6 +292,8 @@ test(discoveryRankingSmoke
   ? "Search removes individual and all recent terms without leaking them after sign-out"
   : storeShareSmoke
   ? "a buyer can share or copy only the validated external store link"
+  : discoveryPresentation
+  ? "photo posts lead with context and social actions, and optional links never take over"
   : outboundIntentSmoke
   ? "the external link counts signed-in attempts without treating failed launches as visits"
   : storeRetrySmoke
@@ -3208,7 +3211,8 @@ test(discoveryRankingSmoke
 
       state.firstListingUrl = "mailto:fixture@example.invalid";
       await page.reload();
-      await page.getByRole("button", { name: "No Link", exact: true }).waitFor();
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
       assert.equal(await share.count(), 0);
       assert.equal(await manual.count(), 0);
       assert.deepEqual(failures, []);
@@ -3460,6 +3464,48 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (discoveryPresentation) {
+      await page.setViewportSize({ width: 320, height: 580 });
+      await page.goto(origin + "/");
+      const card = page.getByTestId(`feed-listing-${productId}`);
+      const detail = card.getByRole("button", { name: `View ${fixtureTitle}`, exact: true });
+      const website = card.getByRole("button", { name: /^Open external product page on / });
+      const vertical = async (element) => {
+        await element.waitFor();
+        const box = await element.boundingBox();
+        assert.ok(box);
+        return box.y;
+      };
+      assert.ok(await vertical(website) > await vertical(detail),
+        "a Feed link should come after the creator's post details, not beside Like and Save");
+      assert.equal(await card.getByRole("button", { name: /^(Shop|Buy|Checkout)/ }).count(), 0);
+      await detail.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      const save = page.getByRole("button", { name: "Save product", exact: true });
+      const outbound = page.getByRole("button", { name: "Open Link", exact: true });
+      assert.ok(await vertical(outbound) > await vertical(save),
+        "detail reactions should appear before the optional external link");
+      const [popup] = await Promise.all([page.waitForEvent("popup"), outbound.press("Enter")]);
+      try {
+        await popup.waitForURL(origin + storePath);
+        await popup.getByRole("heading", { name: "Fixture Store", exact: true }).waitFor();
+      } finally {
+        await popup.close();
+      }
+      state.firstListingUrl = "mailto:fixture@example.invalid";
+      await page.reload();
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      await save.waitFor();
+      assert.equal(await outbound.count(), 0);
+      assert.equal(await page.getByRole("button", { name: "No Link", exact: true }).count(), 0,
+        "a post without a link should not show a broken-looking button");
+      await page.goto(origin + "/");
+      await detail.waitFor();
+      assert.equal(await website.count(), 0);
+      assert.equal(state.shopClicks, 0, "guest browsing should not create signed-in metrics");
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (storeRetrySmoke) {
       await page.addInitScript(({ path }) => {
         const nativeOpen = window.open;
@@ -3524,10 +3570,9 @@ test(discoveryRankingSmoke
       assert.equal(state.shopClicks, outboundIntentSmoke ? 4 : 0);
       state.firstListingUrl = "mailto:fixture@example.invalid";
       await page.reload();
-      const disabled = page.getByRole("button", { name: "No Link", exact: true });
-      await disabled.waitFor();
-      assert.equal(await disabled.isDisabled(), true);
-      assert.equal(await disabled.getAttribute("aria-describedby"), null);
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.equal(await store.count(), 0);
+      assert.equal(await page.getByRole("button", { name: "No Link", exact: true }).count(), 0);
       assert.equal(await share.count(), 0);
       assert.equal(await page.getByText(/^External site:/).count(), 0);
       assert.deepEqual(failures, []);
