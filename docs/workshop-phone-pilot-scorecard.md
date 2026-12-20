@@ -641,3 +641,16 @@ or a falsely empty catalog. A new intentional retry uses a new read;
 its verified photos do not depend on the previous request finishing.
 This protects the isolated pilot flow, not the reliability of hosted
 Staging or of an iPhone connection.
+
+In the independent invite recovery rehearsal, the original photo is
+withdrawn while a guest signs in. A separate author publishes an actual
+fixture image with a caption and no store URL. The now-signed-in visitor
+retries a failed Search read with the same query and Photos filter, then
+finds that new post by its caption. Only a deliberate retry of Save
+sticks after reloading; neither the withdrawn caption nor an external
+purchase action appears. The rehearsal uses an isolated catalog.
+
+The joined invite rehearsal also holds the core Search read rather than
+returning an immediate outage. The existing filter, field and internal
+navigation are recoverable; a late response from the abandoned request
+cannot override the replacement or expose the withdrawn photo.

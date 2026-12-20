@@ -65,6 +65,8 @@ const sharedPostRevokedDuringSignIn = sharedPostGuestSave && process.env.PENCHAN
 const sharedPostFindAnother = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE === "1";
 const studioPrivateFeedback = process.env.PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK === "1";
 const sharedPostCaptionAlternative = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_CAPTION_ALTERNATE === "1";
+const sharedPostAuthoredAlternative = sharedPostCaptionAlternative && process.env.PENCHANT_SMOKE_INVITE_AUTHORED_ALTERNATIVE === "1";
+const sharedPostHeldCoreCatalog = sharedPostAuthoredAlternative && process.env.PENCHANT_SMOKE_INVITE_AUTHORED_HELD_CATALOG === "1";
 const sharedPostEmptyDiscovery = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const ledgerDraftChoice = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE === "1";
@@ -341,6 +343,10 @@ test(sourceRecheckSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : skipTasteSetupSmoke
   ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
+  : sharedPostHeldCoreCatalog
+  ? "an invitee gets retry after a withheld core Search read while the new author’s photo remains available"
+  : sharedPostAuthoredAlternative
+  ? "an invitee recovers from a lost photo and interrupted Search by finding and keeping a newly authored photo"
   : sharedPostCaptionAlternative
   ? "an invited viewer can recover from an unavailable photo by finding another by its public caption"
   : sharedPostEmptyDiscovery
@@ -681,7 +687,7 @@ test(sourceRecheckSmoke
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
   const dist = join(tmp, "dist");
   const commercePhotos = new Map();
-  if (stageCategoryPhotoLedger || commerceJourney || stagingFirstViewSmoke || clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke) {
+  if (sharedPostAuthoredAlternative || stageCategoryPhotoLedger || commerceJourney || stagingFirstViewSmoke || clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke) {
     const fixtureDir = join(tmp, "approved-fixture-pack");
     testContext.after(() => rm(fixtureDir, { recursive: true, force: true }));
     const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
@@ -2229,7 +2235,15 @@ test(sourceRecheckSmoke
       let guestCatalogEmpty = false;
       const alternateWord = "routerlift";
       const alternateStory = `The ${alternateWord} tucks under this bench.`;
-      const alternateImage = origin + "/fixture-alternate-invited-photo.png";
+      let alternateImage = origin + "/fixture-alternate-invited-photo.png";
+      const alternateBytes = sharedPostAuthoredAlternative ? commercePhotos.values().next().value : fixtureAvatarPng;
+      let authoredAlternative;
+      let failGuestCatalog = false;
+      let requestedFailedCatalog = 0;
+      let releaseHeldSearch;
+      let settledHeldSearch;
+      const heldCoreSearch = sharedPostHeldCoreCatalog ? new Promise((resolve) => { releaseHeldSearch = resolve; }) : null;
+      const heldSearchSettled = sharedPostHeldCoreCatalog ? new Promise((resolve) => { settledHeldSearch = resolve; }) : null;
       const guestContext = await browser.newContext({ serviceWorkers: "block", viewport: { width: 320, height: 640 } });
       await guestContext.route((url) => url.origin !== origin, (route) => {
         failures.push(`Unexpected invite origin: ${new URL(route.request().url()).origin}`);
@@ -2259,19 +2273,34 @@ test(sourceRecheckSmoke
         }
         if (sharePublicCaptionSmoke) {
           await guest.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
-          if (sharedPostCaptionAlternative) await guest.route(alternateImage, (route) =>
-            route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+          if (sharedPostCaptionAlternative) await guest.route((url) => url.href === alternateImage, (route) =>
+            route.fulfill({ status: 200, contentType: "image/png", body: alternateBytes }));
           await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+            const listingId = new URL(route.request().url()).searchParams.get("id");
+            if (failGuestCatalog && !listingId) {
+              requestedFailedCatalog++;
+              if (heldCoreSearch) {
+                await heldCoreSearch;
+                try {
+                  return await route.fulfill({ status: 200, json: [] }).catch(() => {});
+                } finally {
+                  settledHeldSearch();
+                }
+              }
+              return route.fulfill({ status: 503, json: { message: "Synthetic guest catalog interruption" } });
+            }
             if (guestCatalogEmpty) return route.fulfill({ status: 200, json: [] });
             const original = await route.fetch();
             const catalog = await original.json();
-            return route.fulfill({ response: original, json: catalog.map((row) => row.id === productId ? {
+            const available = sharedPostAuthoredAlternative && !authoredAlternative
+              ? catalog.filter((row) => row.id !== otherProductId) : catalog;
+            return route.fulfill({ response: original, json: available.map((row) => row.id === productId ? {
               ...row, image_url: publicImage, caption: publicStory,
               ...(sharedPostGuestWithoutTerms ? { catalog_product_id: guestCatalogId, brand: null, price: null, url: null } : {}),
               product_moderation: guestPhotoHidden
                 ? { ...moderation, status: "hidden", is_hidden: true } : moderation,
             } : sharedPostCaptionAlternative && row.id === otherProductId ? {
-              ...row, image_url: alternateImage, caption: alternateStory,
+              ...(authoredAlternative ?? row), image_url: alternateImage, caption: alternateStory,
               product_moderation: moderation, price: null, url: null, brand: "",
             } : row) });
           });
@@ -2317,6 +2346,39 @@ test(sourceRecheckSmoke
             await searchField.waitFor();
             assert.equal(state.commerceBuyerSaveAttempts, 0);
             if (sharedPostFindAnother) {
+              if (sharedPostAuthoredAlternative) {
+                // A separate author creates the alternative through the real
+                // fixture upload and moderation path, not a seeded caption.
+                assert.ok(Buffer.isBuffer(alternateBytes) && !alternateBytes.equals(fixtureAvatarPng));
+                const author = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: "block" });
+                try {
+                  await author.route((url) => url.origin !== origin, (route) => {
+                    failures.push("Unexpected alternate author origin: " + new URL(route.request().url()).origin);
+                    return route.abort();
+                  });
+                  await author.routeWebSocket(/.*/, (socket) => {
+                    failures.push("Unexpected alternate author WebSocket: " + new URL(socket.url()).origin);
+                    socket.close();
+                  });
+                  const authorPage = await author.newPage();
+                  authorPage.setDefaultTimeout(12_000);
+                  authorPage.on("pageerror", (error) => failures.push(error.message));
+                  authoredAlternative = await publishReturningCreatorPhoto(authorPage, {
+                    origin, authorId: commerceCreatorId, email: testerEmail, password: testerPassword,
+                    postId: otherProductId, title: otherFixtureTitle, caption: alternateStory,
+                    bytes: alternateBytes, createdAt: "2026-12-20T10:00:00Z",
+                  });
+                  alternateImage = authoredAlternative.image_url;
+                } finally {
+                  await author.close();
+                }
+                assert.equal(authoredAlternative.user_id, commerceCreatorId);
+                assert.notEqual(authoredAlternative.id, productId);
+                failGuestCatalog = true;
+                await guest.reload();
+                await guest.getByRole("alert").filter({ hasText: "Couldn’t load photos and brands right now." }).waitFor();
+                assert.ok(requestedFailedCatalog > 0);
+              }
               await searchField.fill(sharedPostCaptionAlternative ? alternateWord : "Fixture Trail");
               if (sharedPostCaptionAlternative) {
                 await guest.getByRole("button", { name: "Filter results to photos", exact: true }).press("Enter");
@@ -2341,8 +2403,28 @@ test(sourceRecheckSmoke
                 await searchField.waitFor();
                 await searchField.fill("Fixture Trail");
               }
+              if (sharedPostAuthoredAlternative) {
+                const beforeRetry = await guest.evaluate(() => performance.timeOrigin);
+                const photos = guest.getByRole("button", { name: "Filter results to photos", exact: true });
+                await photos.and(guest.locator('[aria-pressed="true"]')).waitFor();
+                const retry = guest.getByRole("button", { name: "Retry photo search", exact: true });
+                failGuestCatalog = false;
+                await retry.press("Enter");
+                await searchField.and(guest.locator(":focus")).waitFor();
+                await photos.and(guest.locator('[aria-pressed="true"]')).waitFor();
+                assert.equal(await searchField.inputValue(), alternateWord);
+                assert.equal(await guest.evaluate(() => performance.timeOrigin), beforeRetry);
+                assert.equal(await inviteCaption.count(), 0);
+                assert.equal(state.commerceBuyerSaveAttempts, 0);
+              }
               const alternative = guest.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
               await alternative.waitFor();
+              if (heldCoreSearch) {
+                releaseHeldSearch();
+                await heldSearchSettled;
+                await alternative.waitFor();
+                assert.equal(await guest.getByText("No photos are available to you right now.", { exact: true }).count(), 0);
+              }
               if (sharedPostCaptionAlternative) {
                 assert.doesNotMatch(otherFixtureTitle.toLowerCase(), /routerlift/);
                 await alternative.getByText(alternateStory, { exact: true }).waitFor();
@@ -2395,6 +2477,7 @@ test(sourceRecheckSmoke
           assert.equal(state.saveWrites, 0, "invitee Save must not change the sharer's state");
         }
       } finally {
+        releaseHeldSearch?.();
         await guestContext.close();
       }
       approvedNow = false;
