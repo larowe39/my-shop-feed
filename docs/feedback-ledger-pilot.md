@@ -149,3 +149,10 @@ JSON keeps the complete group list. A suggestion about the same topic, a
 report from a different section, and no submitted feedback are distinct
 cases. Zero repeats means zero matching receipts, not that the issue was
 resolved; a separate product check is still required before closing it.
+
+The private, counts-only brief separates clearly identified optional
+external-source issues from sharing a PENCHANT photo. If a comment just
+says “the link,” the brief does not guess which feature failed. A comment
+can mention both features and still counts as one submission. Recompute
+both comparison periods with the same topic definitions; a change in
+label is not proof of a product fix or an external visit.

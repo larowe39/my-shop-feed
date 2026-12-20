@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { spawnSync } from "node:child_process";
 import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 
@@ -29,4 +30,35 @@ test("fixed aggregate topics never emit untrusted user text or equate overlappin
   ]);
   assert.doesNotMatch(JSON.stringify(result), /DO NOT ECHO|private contact|filters felt strange/);
   assert.equal(summarizeLedger(entries, { from: "2026-12-20T00:00:00Z" }).topicMentions.length, 0);
+});
+
+test("optional source failures and PENCHANT photo sharing produce different private next checks", () => {
+  assert.deepEqual(ledgerTopicMentions("Check link didn’t show the changed retailer page."), ["external-source"]);
+  assert.deepEqual(ledgerTopicMentions("I cannot share this photo to my friend."), ["photo-sharing"]);
+  assert.deepEqual(ledgerTopicMentions("The link is strange."), ["links-and-sharing"]);
+  assert.deepEqual(ledgerTopicMentions("I shared feedback with the operator."), ["feedback-and-safety"]);
+  assert.deepEqual(ledgerTopicMentions("I shared the photo, but its store link pointed to the wrong page."),
+    ["external-source", "photo-sharing"]);
+  const rows = [{
+    surface: "photo", kind: "blocked", created_at: "2026-12-20T00:00:00Z",
+    body: "The retailer page was wrong. PRIVATE-COMMENT-NOT-FOR-REPORT",
+  }, {
+    surface: "creator", kind: "disliked", created_at: "2026-12-20T00:00:00Z",
+    body: "I could not share this photo. ANOTHER-PRIVATE-COMMENT",
+  }];
+  const report = summarizeLedger(rows);
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const share = spawnSync(process.execPath, [script.pathname, "--format", "markdown", "--expected", "2",
+    "--from", "2026-12-20T00:00:00Z", "--until", "2026-12-21T00:00:00Z"], {
+    input: JSON.stringify(rows.map((entry, n) => ({ ...entry, id: `00000000-0000-4000-8000-00000000000${n + 1}` }))),
+    encoding: "utf8",
+  });
+  assert.equal(share.status, 0, share.stderr);
+  const markdown = share.stdout;
+  assert.equal(report.total, 2);
+  assert.match(markdown, /Optional external sources/);
+  assert.match(markdown, /Sharing a PENCHANT photo/);
+  assert.match(markdown, /Check the optional source without opening it/);
+  assert.match(markdown, /Open the shared PENCHANT photo as a permitted viewer/);
+  assert.doesNotMatch(markdown + JSON.stringify(report), /PRIVATE-COMMENT/);
 });
