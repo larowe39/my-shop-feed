@@ -19,7 +19,7 @@ import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
-import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoStorageDeadline, exerciseStudioPublishReceiptDeadline } from "./fixtures/studio-publish-receipt-deadline.mjs";
+import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoReplacementAfterFailure, exerciseStudioPhotoStorageDeadline, exerciseStudioPublishReceiptDeadline } from "./fixtures/studio-publish-receipt-deadline.mjs";
 import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, exerciseTaggedCaptionEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
@@ -4719,6 +4719,12 @@ test(discoveryPhotoRecovery
       return;
     }
 
+    if (process.env.PENCHANT_SMOKE_STUDIO_REPICK_AFTER_FAILURE === "1") {
+      await signInFromProfile();
+      await exerciseStudioPhotoReplacementAfterFailure(page, origin);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (process.env.PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE === "1") {
       await signInFromProfile();
       await exerciseStudioPhotoStorageDeadline(page, origin);

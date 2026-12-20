@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
 
 export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false } = {}) {
@@ -254,4 +255,73 @@ export async function exerciseStudioLocalPhotoReadDeadline(page, origin) {
   } finally {
     await page.evaluate(() => { window.fixtureReleaseLocalPhoto?.(); });
   }
+}
+
+
+export async function exerciseStudioPhotoReplacementAfterFailure(page, origin) {
+  const title = "Synthetic lamp replacement photo";
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const text = (name) => page.getByText(name, { exact: true }).filter({ visible: true });
+  const storage = "/storage/v1/object/product-images/";
+  const uploads = [];
+  let posts = 0;
+  await page.route((url) => url.origin === origin && url.pathname.startsWith(storage), (route) => {
+    const request = route.request();
+    assert.equal(request.method(), "POST");
+    const path = new URL(request.url()).pathname.slice(storage.length);
+    assert.ok(path.startsWith(commerceCreatorId + "/"));
+    assert.equal(request.headers()["x-upsert"], "false");
+    uploads.push(path);
+    if (uploads.length === 1) {
+      assert.deepEqual(request.postDataBuffer(), fixtureAvatarPng);
+      return route.fulfill({ status: 400, json: { statusCode: "400", message: "Synthetic rejection" } });
+    }
+    assert.equal(uploads.length, 2);
+    assert.notEqual(path, uploads[0]);
+    assert.equal(request.headers()["content-type"], "image/jpeg");
+    assert.deepEqual(request.postDataBuffer(), replacementJpeg);
+    return route.fulfill({ status: 200, json: { Key: "product-images/" + path } });
+  });
+  await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    assert.equal(++posts, 1);
+    const row = route.request().postDataJSON();
+    assert.equal(row.title, title);
+    assert.equal(row.user_id, commerceCreatorId);
+    assert.equal(row.image_url, origin + "/storage/v1/object/public/product-images/" + uploads[1]);
+    return route.fulfill({ status: 201, json: { id: productId, catalog_product_id: null, catalog_variant_id: null } });
+  });
+  await page.route((url) => url.origin === origin &&
+    ["/functions/v1/moderate-product-image", "/rest/v1/product_moderation"].includes(url.pathname),
+  (route) => route.fulfill({ status: 201, json: { status: "approved" } }));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(origin + "/upload");
+  const draft = page.getByRole("textbox", { name: "Caption", exact: true });
+  await draft.fill(title);
+  const ready = text("Photo Ready");
+  const choose = async (action, name, mimeType, buffer) => {
+    const [picker] = await Promise.all([page.waitForEvent("filechooser"), button(action).press("Enter")]);
+    await picker.setFiles({ name, mimeType, buffer });
+    await ready.waitFor();
+  };
+  await choose("Photo Library", "rejected.png", "image/png", fixtureAvatarPng);
+  const publish = button("Publish to Feed");
+  await publish.press("Enter");
+  await text("Photo storage rejected the upload (400). No post was saved. Your draft is still here.").waitFor();
+  assert.equal(posts, 0);
+  assert.equal(uploads.length, 1);
+  assert.equal(await button("Find this post").count(), 0);
+  const alternative = button("Choose a different photo");
+  await alternative.scrollIntoViewIfNeeded();
+  const bounds = await alternative.boundingBox();
+  assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44);
+  await choose("Choose a different photo", "replacement.jpg", "image/jpeg", replacementJpeg);
+  await alternative.waitFor({ state: "hidden" });
+  assert.equal(await draft.inputValue(), title);
+  assert.equal(posts, 0);
+  assert.equal(uploads.length, 1, "choosing a replacement alone never uploads");
+  await publish.press("Enter");
+  await text("Post saved.").waitFor();
+  assert.equal(uploads.length, 2);
+  assert.equal(posts, 1);
 }

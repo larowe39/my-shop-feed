@@ -51,3 +51,11 @@ assigned SHA and check that `git status --porcelain` prints nothing before
 starting the original command. Then match the first 12 characters on the
 phone's Staging badge if present. This identifies the checkout; it does not
 check credentials, upload a photo, or confirm the physical iPhone test.
+
+On the candidate with the in-place recovery control, **Choose a different
+photo** is available by the upload error. It keeps the caption; selecting
+a new file only changes the draft. Verify the preview before deliberately
+pressing **Publish to Feed** again. If the problem instead says the post
+save is unconfirmed, check the existing post rather than replacing the
+photo from that state. The local `studioRepickAfterFailure` rehearsal
+uses a simulated 400 and a synthetic replacement, not a phone or Staging.

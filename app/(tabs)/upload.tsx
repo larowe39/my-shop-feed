@@ -1309,6 +1309,14 @@ function SignedInUpload() {
             <View>
               <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
               {photoFailureHint ? <Text accessibilityLiveRegion="polite" style={styles.captionHint}>{photoFailureHint}</Text> : null}
+              {photoFailed && ownerId && !needsPublishReview && !submitting ? (
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                  accessibilityHint="Opens your photo library. Keeps your caption and does not publish."
+                  disabled={pickerPending} accessibilityState={{ disabled: pickerPending }}
+                  onPress={() => void pickListingPhoto("library")}>
+                  <Text style={styles.reviewLink}>Choose a different photo</Text>
+                </TouchableOpacity>
+              ) : null}
               {photoFailed && ledgerEntry && !submitting ? (
                 <TouchableOpacity ref={feedbackButton} accessibilityRole="button" style={styles.reviewButton}
                   accessibilityHint="Opens a blank private feedback form. Your draft is not included."
