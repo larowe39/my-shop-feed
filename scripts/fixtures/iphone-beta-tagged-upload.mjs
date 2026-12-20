@@ -13,8 +13,13 @@ const audioProduct = item(audio, "8201", "Fixture Desk Speakers", "electronics",
 
 export async function exerciseTaggedComposer({ page, origin, mode }) {
   await page.setViewportSize({ width: 390, height: 670 });
-  const starter = mode === "starter";
-  const fallback = mode !== "catalog";
+  const nestedStarter = mode === "nested-starter";
+  const starter = mode === "starter" || nestedStarter;
+  const starterBrand = nestedStarter ? "Hoka" : "Nike";
+  const lookup = mode === "lookup";
+  const changeBrand = mode === "brand-change";
+  const fallback = mode === "fallback" || starter;
+  const lookupProduct = { ...audioProduct, model_number: "DX-42" };
   const at = (pathname) => (url) => url.origin === origin && url.pathname === pathname;
   let motoRequested, releaseMoto;
   const motoEntered = new Promise((resolve) => { motoRequested = resolve; });
@@ -25,7 +30,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await page.route(at("/rest/v1/catalog_brands"), (route) => {
     const { searchParams } = new URL(route.request().url());
     if (starter && searchParams.has("slug")) {
-      assert.equal(searchParams.get("slug"), "eq.nike");
+      assert.equal(searchParams.get("slug"), "eq." + starterBrand.toLowerCase());
     } else {
       assert.match(searchParams.get("name") ?? "", /^ilike\./);
     }
@@ -34,12 +39,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     return route.fulfill({ status: 200, json: [moto, audio].filter((brand) =>
       term.includes(brand.name.toLowerCase())) });
   });
-  await page.route(at("/rest/v1/catalog_aliases"), (route) => route.fulfill({
-    status: fallback ? 503 : 200, json: fallback ? { message: "Fixture aliases unavailable" } : [],
-  }));
+  await page.route(at("/rest/v1/catalog_aliases"), (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const alias = lookup && query.get("entity_type") === "eq.product" && query.get("normalized_alias") === "eq.bench audio";
+    return route.fulfill({ status: fallback ? 503 : 200,
+      json: fallback ? { message: "Fixture aliases unavailable" }
+        : alias ? [{ entity_id: audioProduct.id }, { entity_id: motoProduct.id }] : [] });
+  });
   await page.route(at("/rest/v1/catalog_products"), async (route) => {
     assert.equal(fallback, false, "a custom brand cannot search unrelated products");
-    const id = new URL(route.request().url()).searchParams.get("brand_id");
+    const query = new URL(route.request().url()).searchParams;
+    const id = query.get("brand_id");
     productReads.push(id);
     if (id === "eq." + moto.id) {
       motoRequested();
@@ -47,6 +57,20 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       return route.fulfill({ status: 200, json: [motoProduct] }).catch(() => {});
     }
     assert.equal(id, "eq." + audio.id);
+    if (lookup) {
+      if (query.has("name")) {
+        return route.fulfill({ status: 503, json: { message: "Fixture name lookup unavailable" } });
+      }
+      if (query.has("model_number")) {
+        assert.match(query.get("model_number") ?? "", /^ilike\./);
+        return route.fulfill({ status: 200, json: query.get("model_number").includes("DX-42")
+          ? [lookupProduct, motoProduct] : [] });
+      }
+      if (query.has("id")) {
+        assert.match(query.get("id") ?? "", new RegExp(audioProduct.id));
+      }
+      return route.fulfill({ status: 200, json: [lookupProduct, motoProduct] });
+    }
     // The extra response row cannot override the selected brand.
     return route.fulfill({ status: 200, json: [audioProduct, motoProduct] });
   });
@@ -81,13 +105,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     return Boolean(first && next && (first.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING));
   });
   assert.equal(sameOrder, true);
-  const expectedBrand = starter ? "Nike" : fallback ? "An Unlisted Fixture Brand" : audio.name;
+  const expectedBrand = starter ? starterBrand : fallback || changeBrand ? "An Unlisted Fixture Brand" : audio.name;
   if (starter) {
     await brand.fill(expectedBrand);
     await button("Retry brand suggestions").waitFor();
-    await button("Brand suggestion: Nike").press("Enter");
+    await button("Brand suggestion: " + starterBrand).press("Enter");
     await button("Retry product suggestions").waitFor();
-    await button("Product suggestion: Air Max 1").press("Enter");
+    await button("Product suggestion: " + (nestedStarter ? "Clifton 9" : "Air Max 1")).press("Enter");
     await page.getByText("Shoes · Filled from the product", { exact: true }).waitFor();
     await page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true }).waitFor();
   } else if (fallback) {
@@ -101,14 +125,34 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await motoEntered;
       await brand.fill(audio.name);
       await button("Brand suggestion: " + audio.name).press("Enter");
-      const product = button("Product suggestion: " + audioProduct.name);
+      const product = button("Product suggestion: " + audioProduct.name + (lookup ? ", DX-42" : ""));
       await product.waitFor();
       releaseMoto();
       assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
+      if (lookup) {
+        const filter = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
+        await filter.fill("DX-42");
+        await product.waitFor({ state: "hidden" });
+        await product.waitFor();
+        assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
+        await filter.fill("Bench Audio");
+        await product.waitFor({ state: "hidden" });
+        await product.waitFor();
+        assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
+      }
       await product.press("Enter");
       await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
       assert.equal(await brand.inputValue(), audio.name);
-      assert.deepEqual(productReads, ["eq." + moto.id, "eq." + audio.id]);
+      if (lookup) {
+        assert.equal(productReads[0], "eq." + moto.id);
+        assert.ok(productReads.slice(1).every((id) => id === "eq." + audio.id));
+      } else assert.deepEqual(productReads, ["eq." + moto.id, "eq." + audio.id]);
+      if (changeBrand) {
+        await brand.fill(expectedBrand);
+        await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor({ state: "hidden" });
+        assert.equal(await page.getByRole("textbox", { name: "Search products for selected brand" }).count(), 0);
+        assert.equal(await button("Change selected product").count(), 0);
+      }
     } finally {
       releaseMoto();
     }
@@ -118,14 +162,14 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await chooser.setFiles({ name: "photo.png", mimeType: "image/png", buffer: fixtureAvatarPng });
   await page.getByText("Photo Ready", { exact: true }).waitFor();
   await button("Publish to Feed").press("Enter");
-  await page.getByText(fallback ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
+  await page.getByText(fallback || changeBrand ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
   assert.equal(uploads, 1);
   assert.equal(postBodies.length, 1);
   assert.equal(postBodies[0].title, postText);
   assert.equal(postBodies[0].brand, expectedBrand);
   assert.equal(postBodies[0].price, null);
-  assert.equal(postBodies[0].category, starter ? "shoes" : fallback ? "uncategorized" : "electronics");
-  assert.equal(postBodies[0].catalog_product_id, fallback ? null : audioProduct.id);
+  assert.equal(postBodies[0].category, starter ? "shoes" : fallback || changeBrand ? "uncategorized" : "electronics");
+  assert.equal(postBodies[0].catalog_product_id, fallback || changeBrand ? null : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
   assert.equal(await brand.inputValue(), "", "a confirmed publish resets the catalog draft");
 }

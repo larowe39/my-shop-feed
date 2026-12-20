@@ -51,9 +51,13 @@ npm.cmd run pilot:iphone
    Choosing a product fills a known category. Brand, product, category, and
    the safe external link are optional; missing catalog records cannot stop
    a post. The bundled starter list is generated from the repository catalog
-   by `node scripts/sync-upload-catalog-starter.mjs`. It is not a worldwide
+   (including its nested batches) by `node scripts/sync-upload-catalog-starter.mjs`.
+   Check the generated lists with the same command and `--check`. It is not a worldwide
    catalog. A starter suggestion can fill the category even when the live
    record is unavailable, but only a live match links a product ID.
+   Products can also be found by model number or a known catalog alias.
+   Name, model, and alias lookups stay within the selected brand; one
+   unavailable lookup does not discard the others' matches.
    Leave PowerShell
    running. If the QR code opens but the bundle never loads, check that both
    devices are on the same Wi-Fi and that the network permits devices to
