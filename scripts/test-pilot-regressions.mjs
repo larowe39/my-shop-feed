@@ -295,7 +295,7 @@ test("seller navigation isolates the full buyer-facing seller regression set", (
   const plan = selectChecks(args);
   assert.equal(plan.plan, true);
   assert.deepEqual(plan.names, [
-    "sellerLoadRecovery", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
+    "sellerLoadRecovery", "creatorCountDeadline", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
     "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",
   ]);
   for (const name of plan.names) {

@@ -181,6 +181,7 @@ const sellerFollowSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOW_SESSIO
 const sellerFollowRetryFocusSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOW_RETRY_FOCUS === "1";
 const sellerFollowersReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOWERS_RETURN === "1";
 const sellerScrollReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_SCROLL_RETURN === "1";
+const creatorCountDeadlineSmoke = process.env.PENCHANT_SMOKE_CREATOR_COUNT_DEADLINE === "1";
 const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY === "1";
 const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
@@ -518,6 +519,8 @@ test(pendingAuthProbe
   ? "Saved retries a failed public photo without changing the existing bookmark"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : creatorCountDeadlineSmoke
+  ? "creator posts stay browsable while a follower count stalls and its late reply is ignored"
   : sellerFollowSessionSmoke
   ? "a seller follow list discards the old viewer’s rows and pending requests after sign-out"
   : sellerFollowRetryFocusSmoke
@@ -6955,6 +6958,62 @@ test(pendingAuthProbe
         throw new Error(`Back scroll expected ${previous}; observed ${await tile.evaluate(scrollPosition)}`, { cause: error });
       });
       assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (creatorCountDeadlineSmoke) {
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      const followCountRead = (url) => url.pathname === "/rest/v1/user_follows" &&
+        url.searchParams.get("following_id") === `eq.${sellerId}`;
+      let held = 0;
+      let release;
+      const gate = new Promise((resolve) => { release = resolve; });
+      const filesInFlight = [];
+      const hold = (route) => {
+        if (route.request().method() !== "HEAD") return route.continue();
+        held++;
+        if (held > 1) return route.continue();
+        const reply = gate.then(async () => {
+          await route.fulfill({ status: 200, headers: { "Content-Range": "*/9" } }).catch(() => {});
+        });
+        filesInFlight.push(reply);
+        return reply;
+      };
+      await page.route(followCountRead, hold);
+      try {
+        await page.goto(origin + "/seller/" + sellerId);
+        const tile = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+        await tile.waitFor();
+        await visibleText("Checking follower and following counts…").waitFor();
+        assert.equal(held, 1);
+        await page.getByRole("button", { name: "View 0 following", exact: true }).waitFor();
+        const filter = page.getByPlaceholder("Search this creator’s posts", { exact: true });
+        await filter.fill("TRÁIL");
+        await tile.waitFor();
+        await visibleText("Some follower counts are unavailable.").waitFor();
+        await page.getByRole("button", { name: "View followers", exact: true }).waitFor();
+        const retry = page.getByRole("button", { name: "Retry counts", exact: true });
+        await retry.press("Enter");
+        const recovered = page.getByRole("button", { name: "View 0 followers", exact: true });
+        await recovered.waitFor();
+        await visibleText("Follower and following counts updated.").waitFor();
+        assert.equal(await recovered.evaluate((node) => node === document.activeElement), true);
+        release();
+        await Promise.all(filesInFlight);
+        await tile.waitFor();
+        assert.equal(await filter.inputValue(), "TRÁIL");
+        assert.equal(await page.getByRole("button", { name: "View 9 followers", exact: true }).count(), 0);
+        assert.equal(held, 2, "manual retry only and no duplicate count reads");
+        assert.equal(state.followWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await page.unroute(followCountRead, hold);
+      }
       return;
     }
 

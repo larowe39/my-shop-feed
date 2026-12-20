@@ -195,3 +195,17 @@ uncertain block change, guest sign-in paths and the core viewer flow with
 synthetic fixtures. It is not permission to run against a hosted project
 or to delete an account; all write assertions are against disposable
 fixture data.
+
+### Creator profile when follower counts stall
+
+A verified creator profile and its photos do not wait for optional
+follower/following counts. A stalled count is unknown, not zero; the
+other count can still appear. Keep the post filter and visible photos
+usable through the timeout. **Retry counts** fetches only missing counts,
+does not reload posts or write a follow, and returns keyboard focus to
+the recovered count after success.
+
+Rehearse this with `node scripts/pilot-regressions.mjs --suite creatorCountDeadline`.
+The fixture delays one count, confirms posts stay browsable, and checks
+that a late reply cannot replace a successful retry. This is local
+browser evidence, not a hosted or physical iPhone result.

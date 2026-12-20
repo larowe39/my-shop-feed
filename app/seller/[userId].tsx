@@ -36,6 +36,7 @@ import { approvedCollectionCaptionWords, collectionCaptionContainsWords, normali
 import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 import { supabase } from "../../lib/supabase";
+import { optionalCreatorCount } from "../../lib/optionalCreatorCount";
 
 
 type SellerProfile = {
@@ -150,6 +151,48 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
     }
   };
 
+  const loadCounts = useCallback(async (
+    currentFollowers: number | null,
+    currentFollowing: number | null,
+    manualRetry: boolean,
+  ) => {
+    if (countsController.current) return;
+    const attempt = new AbortController();
+    countsController.current = attempt;
+    setCountsRetrying(true);
+    const followWriteWasInProgress = followTap.current;
+    const read = (kind: "followers" | "following", previous: number | null) =>
+      previous === null
+        ? optionalCreatorCount((signal) => readSellerCount(sellerId, kind, signal), attempt.signal)
+        : Promise.resolve(previous);
+    try {
+      const isCurrent = () => !attempt.signal.aborted && countsController.current === attempt;
+      const [followers, following] = await Promise.all([
+        read("followers", currentFollowers).then((count) => {
+          // A refresh may start while a prior follow write is settling.
+          if (isCurrent() && !followTap.current && !followWriteWasInProgress) setFollowerCount(count);
+          return count;
+        }),
+        read("following", currentFollowing).then((count) => {
+          if (isCurrent()) setFollowingCount(count);
+          return count;
+        }),
+      ]);
+      if (isCurrent() && manualRetry && !followTap.current && !followWriteWasInProgress &&
+        followers !== null && following !== null) {
+        if (Platform.OS === "web" && document.activeElement?.id === `${listingFocusPrefix}-retry-counts`) {
+          document.getElementById(currentFollowers === null ? followersFocusId : followingFocusId)?.focus({ preventScroll: true });
+        }
+        setCountsRecovered(true);
+      }
+    } finally {
+      if (countsController.current === attempt) {
+        countsController.current = null;
+        setCountsRetrying(false);
+      }
+    }
+  }, [sellerId, listingFocusPrefix, followersFocusId, followingFocusId]);
+
   const loadSeller = useCallback(
     async (isPullToRefresh = false) => {
       if (!sellerId) {
@@ -175,8 +218,6 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         const [
           { data: profileData, error: profileError },
           { data: productData, error: productsError },
-          { count: followers, error: followersError },
-          { count: following, error: followingError },
         ] = await Promise.all([
           supabase
             .from("user_profiles")
@@ -190,8 +231,6 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             .eq("user_id", sellerId)
             .order("created_at", { ascending: false })
             .abortSignal(attempt.signal),
-          readSellerCount(sellerId, "followers", attempt.signal),
-          readSellerCount(sellerId, "following", attempt.signal),
         ]);
 
         if (attempt.signal.aborted) return;
@@ -226,8 +265,10 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
               }
         );
         setProducts(typedProducts);
-        setFollowerCount(followersError ? null : followers);
-        setFollowingCount(followingError ? null : following);
+        // The verified profile and posts render without waiting for optional counts.
+        setFollowerCount(null);
+        setFollowingCount(null);
+        void loadCounts(null, null, false);
 
       } catch {
         if (!attempt.signal.aborted) setError("unavailable");
@@ -238,7 +279,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         }
       }
     },
-    [sellerId, isOwnProfile, viewerId]
+    [sellerId, isOwnProfile, viewerId, loadCounts]
   );
 
   useFocusEffect(
@@ -281,37 +322,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
 
   const retryCounts = async () => {
     if (countsController.current || refreshing || followTap.current || followPending) return;
-    const attempt = new AbortController();
-    countsController.current = attempt;
-    setCountsRetrying(true);
-    try {
-      const read = async (kind: "followers" | "following", previous: number | null) => {
-        if (previous !== null) return previous;
-        try {
-          const { count, error } = await readSellerCount(sellerId, kind, attempt.signal);
-          return error ? null : count;
-        } catch {
-          return null;
-        }
-      };
-      const [followers, following] = await Promise.all([
-        read("followers", followerCount), read("following", followingCount),
-      ]);
-      if (attempt.signal.aborted) return;
-      setFollowerCount(followers);
-      setFollowingCount(following);
-      if (followers !== null && following !== null) {
-        if (Platform.OS === "web" && document.activeElement?.id === `${listingFocusPrefix}-retry-counts`) {
-          document.getElementById(followerCount === null ? followersFocusId : followingFocusId)?.focus({ preventScroll: true });
-        }
-        setCountsRecovered(true);
-      }
-    } finally {
-      if (countsController.current === attempt) {
-        countsController.current = null;
-        setCountsRetrying(false);
-      }
-    }
+    await loadCounts(followerCount, followingCount, true);
   };
 
   const onToggleFollow = async () => {

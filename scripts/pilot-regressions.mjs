@@ -137,6 +137,7 @@ const suites = Object.freeze({
   sellerFollowRetryFocus: { PENCHANT_SMOKE_SELLER_FOLLOW_RETRY_FOCUS: "1" },
   sellerFollowersReturn: { PENCHANT_SMOKE_SELLER_FOLLOWERS_RETURN: "1" },
   sellerScrollReturn: { PENCHANT_SMOKE_SELLER_SCROLL_RETURN: "1" },
+  creatorCountDeadline: { PENCHANT_SMOKE_CREATOR_COUNT_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   sellerLoadRecovery: { PENCHANT_SMOKE_SELLER_LOAD_RECOVERY: "1" },
   sellerImpressions: { PENCHANT_SMOKE_SELLER_IMPRESSIONS: "1" },
   sellerPriceOrder: { PENCHANT_SMOKE_SELLER_PRICE_ORDER: "1" },
@@ -319,7 +320,7 @@ const groups = Object.freeze({
     "viewingHistory", "historyRecovery", "reactionReadGuard",
   ],
   sellerNavigation: [
-    "sellerLoadRecovery", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
+    "sellerLoadRecovery", "creatorCountDeadline", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
     "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",
   ],
   shopFreeCommunityPilot: ["socialCommunityPilot", "communitySafetyPilot", "coldStartPilot", "emptyFeed", "feedbackLedger"],
