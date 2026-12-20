@@ -3,6 +3,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts, type Product } from "../hooks/ProductsContext";
+import { getListingPhotoFormat } from "../lib/listingDraft";
 import { storeListingPhoto, type PickedListingPhoto } from "../lib/storeListingPhoto";
 import { photoReplacementConfirmed, photoReplacementEnabled } from "../lib/stagingPhotoReplacement";
 import { StagingHeicUploadError } from "../lib/stagingHeicUpload";
@@ -27,7 +28,22 @@ export function StagingListingPhotoReplacement({
     product.user_id, viewerId,
   );
   const mounted = useRef(false);
-  const picking = useRef(false);
+  const pickSequence = useRef(0);
+  const pendingPick = useRef<number | null>(null);
+  const nativePickerOpen = useRef(false);
+  const [choosing, setChoosing] = useState(false);
+  const keepChooserButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const chooserButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const focusAfterKeep = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || choosing) return;
+    const previous = focusAfterKeep.current;
+    focusAfterKeep.current = null;
+    if (!previous || (document.activeElement !== previous && document.activeElement !== document.body)) return;
+    const control: unknown = chooserButton.current;
+    if (control instanceof HTMLElement && control.getClientRects().length &&
+        !control.closest('[aria-hidden="true"], [inert]')) control.focus();
+  }, [choosing]);
   const saving = useRef(false);
   const uploaded = useRef<{ draft: Draft; token: string; path: string; locator: string } | null>(null);
   const confirmedPhoto = useRef<string | null>(null);
@@ -41,34 +57,63 @@ export function StagingListingPhotoReplacement({
     return () => { mounted.current = false; };
   }, []);
 
+  const keepCurrentChoice = () => {
+    const control: unknown = keepChooserButton.current;
+    if (Platform.OS === "web" && control instanceof HTMLElement && document.activeElement === control) {
+      focusAfterKeep.current = control;
+    }
+    pendingPick.current = null;
+    setChoosing(false);
+    setAlert("");
+    setMessage(draft ? "Kept the selected replacement." : "No replacement chosen. The current photo is unchanged.");
+  };
+
   const choose = async () => {
-    if (!eligible || disabled || reopen || picking.current || saving.current || !token) return;
-    picking.current = true;
+    if (!eligible || disabled || reopen || pendingPick.current !== null || nativePickerOpen.current || saving.current || !token) return;
+    const attempt = ++pickSequence.current;
+    pendingPick.current = attempt;
+    nativePickerOpen.current = Platform.OS !== "web";
+    setChoosing(true);
+    setMessage("");
+    setAlert("");
+    const current = () => mounted.current && liveToken.current === token && pendingPick.current === attempt;
     try {
       if (Platform.OS !== "web") {
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!current()) return;
         if (!permission.granted) {
-          if (mounted.current) setAlert("Allow photo library access to choose a replacement.");
+          setAlert("Allow photo library access to choose a replacement.");
           return;
         }
       }
       const choice = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"], allowsEditing: true, aspect: [4, 5], quality: 0.9,
       });
-      if (!mounted.current || liveToken.current !== token || choice.canceled || !choice.assets[0]?.uri) return;
+      if (!current()) return;
+      if (choice.canceled || !choice.assets[0]?.uri) {
+        setMessage(draft ? "Kept the selected replacement." : "No replacement chosen. The current photo is unchanged.");
+        return;
+      }
+      if (!getListingPhotoFormat(choice.assets[0])) {
+        setAlert(draft ? "Choose a supported photo. Your selected replacement was kept."
+          : "Choose a supported photo. The current photo is unchanged.");
+        return;
+      }
       uploaded.current = null;
       setDraft({ photo: choice.assets[0], expectedPhoto: confirmedPhoto.current ?? product.image_url ?? null });
-      setMessage("");
-      setAlert("");
     } catch {
-      if (mounted.current) setAlert("Couldn’t select that photo. Your current listing photo is still in place.");
+      if (current()) setAlert("Couldn’t select that photo. Your current listing photo is still in place.");
     } finally {
-      picking.current = false;
+      nativePickerOpen.current = false;
+      if (pendingPick.current === attempt) {
+        pendingPick.current = null;
+        if (mounted.current) setChoosing(false);
+      }
     }
   };
 
   const save = async () => {
-    if (!eligible || disabled || reopen || product.moderation || picking.current || saving.current ||
+    if (!eligible || disabled || reopen || product.moderation || pendingPick.current !== null || saving.current ||
         !draft || !viewerId || !token) return;
     saving.current = true;
     onBusy(true);
@@ -129,19 +174,30 @@ export function StagingListingPhotoReplacement({
 
   if (!eligible) return null;
   if (product.moderation) {
-    return <Text style={styles.hint}>Photo replacement isn’t available for listings with a moderation record in staging.</Text>;
+    return <Text style={styles.hint}>This photo has entered review, so it can’t be replaced in the Staging pilot. You can still edit the post’s text.</Text>;
   }
   return (
     <View style={styles.section}>
       <Text accessibilityRole="header" style={styles.title}>Replace listing photo</Text>
       <Text style={styles.hint}>The current photo stays until the replacement is saved. This does not save your text edits.</Text>
-      <Pressable accessibilityRole="button" disabled={disabled || busy || reopen} onPress={choose} style={styles.outline}>
+      <Pressable ref={chooserButton} accessibilityRole="button"
+        disabled={disabled || busy || reopen || choosing} onPress={choose} style={styles.outline}>
         <Text>{draft ? "Choose a different photo" : "Choose replacement photo"}</Text>
       </Pressable>
+      {choosing && (
+        <View style={styles.choiceNote}>
+          <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
+            Finish choosing before saving a replacement, or keep your current selection.
+          </Text>
+          <Pressable ref={keepChooserButton} accessibilityRole="button" onPress={keepCurrentChoice} style={styles.outline}>
+            <Text>Keep current selection</Text>
+          </Pressable>
+        </View>
+      )}
       {draft && <Text style={styles.hint}>Replacement selected, not yet saved.</Text>}
       {draft && !reopen && (
-        <Pressable accessibilityRole="button" accessibilityState={{ busy }}
-          disabled={disabled || busy} onPress={save} style={styles.primary}>
+        <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: disabled || busy || choosing }}
+          disabled={disabled || busy || choosing} onPress={save} style={styles.primary}>
           <Text style={styles.primaryText}>{busy ? "Saving replacement…" : "Save replacement photo"}</Text>
         </Pressable>
       )}
@@ -155,8 +211,9 @@ const styles = StyleSheet.create({
   section: { padding: 14, borderWidth: 1, borderColor: "#ddd", borderRadius: 12, gap: 8 },
   title: { fontSize: 17, fontWeight: "700" },
   hint: { color: "#555", lineHeight: 19 },
-  outline: { alignItems: "center", padding: 10, borderWidth: 1, borderColor: "#999", borderRadius: 10 },
-  primary: { alignItems: "center", padding: 10, backgroundColor: "#111", borderRadius: 10 },
+  choiceNote: { gap: 6 },
+  outline: { minHeight: 44, justifyContent: "center", alignItems: "center", padding: 10, borderWidth: 1, borderColor: "#999", borderRadius: 10 },
+  primary: { minHeight: 44, justifyContent: "center", alignItems: "center", padding: 10, backgroundColor: "#111", borderRadius: 10 },
   primaryText: { color: "#fff", fontWeight: "700" },
   alert: { color: "#b00020" },
 });

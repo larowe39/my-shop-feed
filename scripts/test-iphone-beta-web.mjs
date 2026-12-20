@@ -41,6 +41,7 @@ const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
 const photoName = "1797623000000-a1.png";
 const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/${uid}/${photoName}`;
 const stageBrowserHeicDraft = process.env.PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT === "1";
+const stageAuthorPendingText = stageBrowserHeicDraft && process.env.PENCHANT_SMOKE_STAGE_AUTHOR_PENDING_TEXT === "1";
 const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
@@ -274,7 +275,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
-      ...(photoReplacementSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
+      ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
       ...(sellerAccentSmoke ? { EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1" } : {}),
       ...(sellerIndexTrialSmoke ? {
         EXPO_PUBLIC_ENABLE_STAGING_SELLER_INDEX_TRIAL: "1",
@@ -313,6 +314,8 @@ test(clearOptionalDetailsSmoke
     ? "a gated Staging category returns after required setup without carrying a guest search"
     : stageCategoryReturn ? "a returning Staging viewer gets a fresh category after sign-in"
       : "a gated Staging brand returns after sign-in without an automatic Save"
+  : stageAuthorPendingText
+  ? "a real fixture photo save and pending review survive an independent title edit without exposing replacement"
   : stageBrowserHeicDraft
   ? "a browser HEIC fallback preserves the photo story and publishes exactly one compatible JPEG after retry"
   : discoveryRankingSmoke
@@ -904,6 +907,9 @@ test(clearOptionalDetailsSmoke
       const requests = { jpeg: 0, posts: 0, pending: 0, review: 0 };
       const expectedId = publishedSellerListingId;
       let finalLocator;
+      let authored;
+      let titleEdits = 0;
+      const editedTitle = "The keepsake on my workbench";
       await page.route((url) => url.origin === origin &&
         url.pathname.startsWith(`/storage/v1/object/product-images/${commerceCreatorId}/`), async (route) => {
         const request = route.request();
@@ -918,7 +924,20 @@ test(clearOptionalDetailsSmoke
         return route.fulfill({ status: 200, json: { Key: "product-images/" + path } });
       });
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
-        if (route.request().method() !== "POST") return route.fallback();
+        const request = route.request();
+        if (stageAuthorPendingText && request.method() === "PATCH") {
+          assert.ok(authored, "the editor must be working on this run’s authored photo");
+          const query = new URL(request.url()).searchParams;
+          assert.equal(query.get("id"), "eq." + expectedId);
+          assert.equal(query.get("user_id"), "eq." + commerceCreatorId);
+          assert.equal(query.get("title"), "eq." + postTitle);
+          assert.equal(query.get("image_url"), null);
+          assert.deepEqual(request.postDataJSON(), { title: editedTitle });
+          authored.title = editedTitle;
+          titleEdits++;
+          return route.fulfill({ status: 200, json: authored });
+        }
+        if (request.method() !== "POST") return route.fallback();
         requests.posts++;
         const draft = route.request().postDataJSON();
         assert.equal(draft.image_url, finalLocator, "only the successfully uploaded JPEG can be posted");
@@ -928,6 +947,10 @@ test(clearOptionalDetailsSmoke
         assert.equal(draft.category, "home");
         assert.equal(draft.url, null, "no retailer link is needed");
         assert.equal(draft.catalog_product_id, null, "no catalog match is needed");
+        if (stageAuthorPendingText) {
+          authored = { ...draft, id: expectedId, product_moderation: null, created_at: "2026-12-20T09:00:00Z" };
+          state.collectionAdditions = [authored];
+        }
         await route.fulfill({ status: 201, json: { id: expectedId, catalog_product_id: null, catalog_variant_id: null } });
       });
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/product_moderation", async (route) => {
@@ -936,6 +959,7 @@ test(clearOptionalDetailsSmoke
         assert.deepEqual(route.request().postDataJSON(), {
           product_id: expectedId, status: "pending", is_blurred: false, is_hidden: false,
         });
+        if (stageAuthorPendingText) authored.product_moderation = route.request().postDataJSON();
         await route.fulfill({ status: 201, body: "" });
       });
       await page.route((url) => url.origin === origin && url.pathname === "/functions/v1/moderate-product-image", async (route) => {
@@ -990,6 +1014,37 @@ test(clearOptionalDetailsSmoke
       await page.getByRole("button", { name: "View your post", exact: true }).waitFor();
       assert.equal(await browse.inputValue(), "", "clear only after the post receipt");
       assert.deepEqual(requests, { jpeg: 2, posts: 1, pending: 1, review: 1 });
+      if (stageAuthorPendingText) {
+        const priorLocator = finalLocator;
+        await page.getByRole("button", { name: "View your post", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/" + expectedId);
+        await page.getByRole("heading", { name: postTitle, exact: true }).waitFor();
+        await visibleText("Photo review is pending.").waitFor();
+        assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+        await page.getByRole("button", { name: "Edit Post", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/edit/" + expectedId);
+        const forbidden = page.getByRole("button", { name: /Choose (a different|replacement) photo|Save replacement photo/ });
+        const input = page.getByLabel("Title", { exact: true });
+        await input.waitFor();
+        assert.equal(await forbidden.count(), 0);
+        assert.equal(await visibleText("Replace listing photo").count(), 0,
+          "the author is synthetic but not on the distinct replacement test allowlist");
+        assert.equal(await input.inputValue(), postTitle);
+        await input.fill(editedTitle);
+        const saved = page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/products" &&
+          response.request().method() === "PATCH");
+        await page.getByRole("button", { name: "Save changes", exact: true }).press("Enter");
+        assert.equal((await saved).status(), 200);
+        await page.waitForURL(origin + "/" + expectedId);
+        await page.getByRole("heading", { name: editedTitle, exact: true }).waitFor();
+        await visibleText("Photo review is pending.").waitFor();
+        assert.equal(titleEdits, 1);
+        assert.equal(authored.image_url, priorLocator);
+        assert.equal(authored.caption, story);
+        assert.equal(authored.url, null);
+        assert.deepEqual(requests, { jpeg: 2, posts: 1, pending: 1, review: 1 });
+        assert.equal(privateReads, 0);
+      }
       assert.equal(state.shopClicks, 0);
       assert.deepEqual(failures, []);
       return;

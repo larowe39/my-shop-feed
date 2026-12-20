@@ -501,3 +501,12 @@ at the second stage and verifies the cue is a polite live region outside
 the button. It later verifies a confirmed save even when photo review
 has not completed. This does not establish native screen-reader behavior
 or whether a hosted photo is already visible.
+
+The joined Stage-style browser rehearsal publishes an actual app-selected
+fixture JPEG after an incompatible HEIC and a failed upload. The insert
+receipt and simulated failed review are distinct: the app says the post
+was saved, while the owner can still see that photo review is pending.
+The owner edits only the title. The photo path, caption, pending state and
+absence of a retailer link stay unchanged. This author is not on the
+separate replacement fixture allowlist, so even the synthetic replacement
+switch exposes no controls. No hosted preview, account or deployment is used.
