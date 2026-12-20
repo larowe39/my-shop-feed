@@ -71,7 +71,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const stackStats = width < 350 || fontScale >= 1.3;
   const { user } = useAuth();
   const { followingIds, followsStatus, toggleFollow, isFollowPending } = useProducts();
-  const { status, blockedSellerIds, pendingSellerId, canShowSeller, setSellerBlocked } = useSellerBlocks();
+  const { status, blockedSellerIds, pendingSellerId, unconfirmedBlockIds, canShowSeller, setSellerBlocked } = useSellerBlocks();
   const loadController = useRef<AbortController | null>(null);
   const countsController = useRef<AbortController | null>(null);
   const followTap = useRef(false);
@@ -94,7 +94,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const [followingCount, setFollowingCount] = useState<number | null>(null);
   const [countsRetrying, setCountsRetrying] = useState(false);
   const [countsRecovered, setCountsRecovered] = useState(false);
-  const [blockError, setBlockError] = useState<string | null>(null);
+  const [blockError, setBlockError] = useState<{ actor: string; seller: string; kind: "error" | "unconfirmed"; text: string } | null>(null);
   const [listingFilter, setListingFilter] = useState("");
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
 
@@ -143,8 +143,10 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const toggleBlock = async () => {
     setBlockError(null);
     const result = await setSellerBlocked(sellerId, !isBlocked);
-    if (result === "error") {
-      setBlockError(isBlocked ? "Couldn’t unblock this creator. Try again." : "Couldn’t block this creator. Try again.");
+    if (user?.id && sellerId && (result === "error" || result === "unconfirmed")) {
+      setBlockError({ actor: user.id, seller: sellerId, kind: result, text: result === "unconfirmed"
+        ? "Couldn’t confirm this change. Retry the block check before trying again."
+        : isBlocked ? "Couldn’t unblock this creator. Try again." : "Couldn’t block this creator. Try again." });
     }
   };
 
@@ -570,6 +572,9 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
         {!!user && !isOwnProfile && !!sellerId && status === "ready" && (
           <View style={styles.blockActions}>
             {isBlocked && <Text accessibilityLiveRegion="polite">Creator blocked. Their posts are hidden for you.</Text>}
+            {!isBlocked && unconfirmedBlockIds.has(sellerId) && (
+              <Text accessibilityLiveRegion="polite">This creator’s posts are hidden here until the block is confirmed. You can try blocking again.</Text>
+            )}
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: pendingSellerId != null, busy: pendingSellerId === sellerId }}
@@ -579,9 +584,12 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             >
               <Text style={styles.editProfileButtonText}>{isBlocked ? "Unblock creator" : "Block creator"}</Text>
             </Pressable>
-            {!!blockError && <Text accessibilityRole="alert" style={styles.errorText}>{blockError}</Text>}
           </View>
         )}
+        {blockError && blockError.actor === user?.id && blockError.seller === sellerId &&
+          (blockError.kind === "error" ? status === "ready" : status === "error") && (
+            <Text accessibilityRole="alert" style={styles.errorText}>{blockError.text}</Text>
+          )}
 
         {/* Products Section Header */}
         {showListings && <>

@@ -562,7 +562,7 @@ export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBro
         assert.deepEqual(await readJson(request), { viewer_id: userId, seller_id: sellerId });
         if (state.failNextBlockChange) {
           state.failNextBlockChange = false;
-          sendJson(response, 503, { code: "fixture_block_change_error", message: "Synthetic change failure" });
+          sendJson(response, 403, { code: "42501", message: "Synthetic rejected change before any write" });
           return true;
         }
         state.blocked = true;
@@ -575,7 +575,7 @@ export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBro
         assert.equal(url.searchParams.get("seller_id"), `eq.${sellerId}`);
         if (state.failNextBlockChange) {
           state.failNextBlockChange = false;
-          sendJson(response, 503, { code: "fixture_block_change_error", message: "Synthetic change failure" });
+          sendJson(response, 403, { code: "42501", message: "Synthetic rejected change before any write" });
           return true;
         }
         state.blocked = false;

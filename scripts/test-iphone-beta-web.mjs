@@ -225,6 +225,7 @@ const sparseRelatedEscape = process.env.PENCHANT_SMOKE_SPARSE_RELATED_ESCAPE ===
 const collectionFreshPhotos = process.env.PENCHANT_SMOKE_COLLECTION_FRESH_PHOTOS === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const catalogDeadlineSmoke = process.env.PENCHANT_SMOKE_CATALOG_READ_DEADLINE === "1";
+const sellerBlockWriteReceipt = process.env.PENCHANT_SMOKE_SELLER_BLOCK_WRITE_RECEIPT === "1";
 const sellerBlockReadDeadline = process.env.PENCHANT_SMOKE_SELLER_BLOCK_READ_DEADLINE === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedFreshPhotosSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS === "1";
@@ -10732,6 +10733,70 @@ test(pendingAuthProbe
       return;
     }
 
+    if (sellerBlockWriteReceipt) {
+      await signInFromProfile();
+      await page.goto(origin + "/seller/" + sellerId);
+      const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      const block = page.getByRole("button", { name: "Block creator", exact: true });
+      const unblock = page.getByRole("button", { name: "Unblock creator", exact: true });
+      const retry = page.getByRole("button", { name: "Retry block check", exact: true });
+      const uncertain = page.getByRole("alert").filter({ hasText: "Couldn’t confirm this change. Retry the block check before trying again." });
+      await listing.waitFor();
+      const writes = [];
+      const releases = [];
+      const path = (url) => url.origin === origin && url.pathname === "/rest/v1/seller_blocks";
+      await page.route(path, async (route) => {
+        const method = route.request().method();
+        if (method === "GET") return route.fallback();
+        if (method === "POST") {
+          assert.deepEqual(route.request().postDataJSON(), { viewer_id: commerceCreatorId, seller_id: sellerId });
+        } else {
+          assert.equal(method, "DELETE");
+          const { searchParams } = new URL(route.request().url());
+          assert.equal(searchParams.get("viewer_id"), "eq." + commerceCreatorId);
+          assert.equal(searchParams.get("seller_id"), "eq." + sellerId);
+        }
+        writes.push(method);
+        state.blocked = method === "POST";
+        await new Promise((resolve) => releases.push(resolve));
+        return route.fulfill({ status: method === "POST" ? 201 : 204 }).catch(() => {});
+      });
+      try {
+        await page.clock.install();
+        for (const [index, intent] of [block, unblock].entries()) {
+          const started = page.waitForRequest((request) => path(new URL(request.url())) && request.method() !== "GET");
+          await intent.press("Enter");
+          await started;
+          await listing.waitFor({ state: "hidden" });
+          assert.equal(await retry.count(), 0);
+          await page.clock.runFor(5_400);
+          await uncertain.waitFor();
+          assert.equal(await block.count() + await unblock.count(), 0);
+          assert.equal(await listing.count(), 0);
+          assert.equal(writes.length, index + 1);
+          if (index === 0) state.blocked = false; // First readback races a late commit.
+          await retry.press("Enter");
+          await uncertain.waitFor({ state: "hidden" });
+          if (index === 0) {
+            await visibleText("This creator’s posts are hidden here until the block is confirmed. You can try blocking again.").waitFor();
+            assert.equal(await listing.count(), 0, "an early readback cannot reveal a creator after an uncertain Block");
+            state.blocked = true;
+            releases[index]?.();
+            await page.reload();
+          }
+          const confirmed = index === 0 ? unblock : block;
+          await confirmed.waitFor();
+          await listing.waitFor({ state: index === 0 ? "hidden" : "visible" });
+          releases[index]?.();
+          assert.equal(writes.length, index + 1);
+        }
+        assert.deepEqual(writes, ["POST", "DELETE"]);
+        assert.deepEqual(failures, []);
+      } finally {
+        releases.forEach((release) => release());
+      }
+      return;
+    }
     if (sellerBlockReadDeadline) {
       await signInFromProfile();
       await page.goto(origin);

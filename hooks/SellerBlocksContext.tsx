@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "./AuthContext";
 import { canShowSellerListing, type SellerBlockStatus } from "../lib/sellerListingVisibility";
+import { confirmSellerBlockWrite, type SellerBlockWriteResult } from "../lib/sellerBlockWrite";
 import { readSellerBlockSnapshot, SELLER_BLOCK_PAGE_SIZE } from "../lib/sellerBlocksRead";
 import { supabase } from "../lib/supabase";
 
@@ -12,12 +13,13 @@ type Snapshot = {
   status: Exclude<SellerBlockStatus, "signed_out">;
   ids: ReadonlySet<string>;
 };
-type Mutation = { viewerId: string; sellerId: string };
-type MutationResult = "updated" | "unavailable" | "error";
+type Mutation = { viewerId: string; sellerId: string; blocked: boolean };
+type MutationResult = SellerBlockWriteResult | "unavailable";
 type BlocksContext = {
   status: SellerBlockStatus;
   blockedSellerIds: ReadonlySet<string>;
   pendingSellerId: string | null;
+  unconfirmedBlockIds: ReadonlySet<string>;
   canShowSeller: (sellerId?: string | null) => boolean;
   retry: () => void;
   setSellerBlocked: (sellerId: string, blocked: boolean) => Promise<MutationResult>;
@@ -30,7 +32,12 @@ export function SellerBlocksProvider({ children }: { children: React.ReactNode }
   const viewerId = user?.id ?? null;
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const scope = useMemo(() => ({ viewerId, authLoading, attempt }), [viewerId, authLoading, attempt]);
+  const actorScope = useMemo(() => ({ viewerId, authLoading }), [viewerId, authLoading]);
+  const currentActor = useRef<object>(actorScope);
+  useLayoutEffect(() => { currentActor.current = actorScope; }, [actorScope]);
+  const [protectedBlocks, setProtectedBlocks] = useState<{ actor: object; ids: ReadonlySet<string> }>();
+  const unconfirmedBlockIds = protectedBlocks?.actor === actorScope ? protectedBlocks.ids : EMPTY_IDS;
+  const scope = useMemo(() => ({ actorScope, attempt }), [actorScope, attempt]);
   const [pending, setPending] = useState<Mutation | null>(null);
   const pendingRef = useRef<Mutation | null>(null);
 
@@ -67,45 +74,53 @@ export function SellerBlocksProvider({ children }: { children: React.ReactNode }
   const blockedSellerIds = status === "ready" ? snapshot?.ids ?? EMPTY_IDS : EMPTY_IDS;
   const pendingSellerId = pending?.viewerId === viewerId ? pending?.sellerId ?? null : null;
   const retry = useCallback(() => setAttempt((previous) => previous + 1), []);
+  const pendingBlockId = pending?.viewerId === viewerId && pending.blocked ? pending.sellerId : null;
   const canShowSeller = useCallback((sellerId?: string | null) => (
-    canShowSellerListing(sellerId, viewerId, status, blockedSellerIds)
-  ), [blockedSellerIds, status, viewerId]);
+    (!sellerId || (sellerId !== pendingBlockId && !unconfirmedBlockIds.has(sellerId))) &&
+      canShowSellerListing(sellerId, viewerId, status, blockedSellerIds)
+  ), [blockedSellerIds, pendingBlockId, status, unconfirmedBlockIds, viewerId]);
 
   const setSellerBlocked = useCallback(async (sellerId: string, blocked: boolean): Promise<MutationResult> => {
     if (!viewerId || !sellerId || sellerId === viewerId || status !== "ready" ||
         pendingRef.current?.viewerId === viewerId) return "unavailable";
 
-    const operation = { viewerId, sellerId };
+    const operation = { viewerId, sellerId, blocked };
     pendingRef.current = operation;
     setPending(operation);
 
     try {
-      const { error } = blocked
-        ? await supabase.from("seller_blocks").insert({ viewer_id: viewerId, seller_id: sellerId })
-        : await supabase.from("seller_blocks").delete().eq("viewer_id", viewerId).eq("seller_id", sellerId);
-      if (error && !(blocked && error.code === "23505")) return "error";
+      const result = await confirmSellerBlockWrite(blocked, (signal) => blocked
+        ? supabase.from("seller_blocks").insert({ viewer_id: viewerId, seller_id: sellerId }).abortSignal(signal)
+        : supabase.from("seller_blocks").delete().eq("viewer_id", viewerId).eq("seller_id", sellerId).abortSignal(signal));
 
-      setSnapshot((previous) => {
+      if (currentActor.current === actorScope && (result === "updated" || (result === "unconfirmed" && blocked))) {
+        setProtectedBlocks((current) => {
+          const ids = new Set(current?.actor === actorScope ? current.ids : EMPTY_IDS);
+          if (result === "updated") ids.delete(sellerId);
+          else ids.add(sellerId);
+          return { actor: actorScope, ids };
+        });
+      }
+      if (result !== "error") setSnapshot((previous) => {
         if (previous?.scope !== scope || previous.viewerId !== viewerId || previous.status !== "ready") return previous;
+        if (result === "unconfirmed") return { ...previous, status: "error", ids: EMPTY_IDS };
         const ids = new Set(previous.ids);
         if (blocked) ids.add(sellerId);
         else ids.delete(sellerId);
         return { ...previous, ids };
       });
-      return "updated";
-    } catch {
-      return "error";
+      return result;
     } finally {
       if (pendingRef.current === operation) {
         pendingRef.current = null;
         setPending(null);
       }
     }
-  }, [scope, status, viewerId]);
+  }, [actorScope, scope, status, viewerId]);
 
   const value = useMemo(() => ({
-    status, blockedSellerIds, pendingSellerId, canShowSeller, retry, setSellerBlocked,
-  }), [status, blockedSellerIds, pendingSellerId, canShowSeller, retry, setSellerBlocked]);
+    status, blockedSellerIds, pendingSellerId, unconfirmedBlockIds, canShowSeller, retry, setSellerBlocked,
+  }), [status, blockedSellerIds, pendingSellerId, unconfirmedBlockIds, canShowSeller, retry, setSellerBlocked]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

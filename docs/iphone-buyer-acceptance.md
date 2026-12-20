@@ -169,3 +169,9 @@ appears. Retrying reads again without changing who is blocked. A late
 reply from the earlier request must not unhide a creator. The loopback
 browser fixture exercises the delayed reply and retry; it does not use an
 actual account or phone.
+
+If a Block or Unblock reply times out, do not resend the change
+automatically. Retry the block check to see the current state. Even if
+the first check is too early to see a new Block, that creator's posts
+stay hidden in the current viewing session until the change is confirmed.
+A definite rejection is shown separately from an unknown outcome.
