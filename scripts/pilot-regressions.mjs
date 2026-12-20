@@ -105,6 +105,7 @@ const suites = Object.freeze({
   feedOptions: { PENCHANT_SMOKE_FEED_OPTIONS: "1" },
   feedImpressions: { PENCHANT_SMOKE_FEED_IMPRESSIONS: "1" },
   gridImpressions: { PENCHANT_SMOKE_GRID_IMPRESSIONS: "1" },
+  searchFreshAccountBoundary: { PENCHANT_SMOKE_SEARCH_FRESH_ACCOUNT_BOUNDARY: "1" },
   searchFreshPhotos: { PENCHANT_SMOKE_SEARCH_FRESH_PHOTOS: "1" },
   searchRecovery: { PENCHANT_SMOKE_SEARCH_RECOVERY: "1" },
   searchControls: { PENCHANT_SMOKE_SEARCH_PRIVACY: "1" },

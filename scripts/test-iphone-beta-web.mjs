@@ -90,6 +90,7 @@ const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
 const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
+const searchFreshAccountBoundary = process.env.PENCHANT_SMOKE_SEARCH_FRESH_ACCOUNT_BOUNDARY === "1";
 const searchFreshPhotosSmoke = process.env.PENCHANT_SMOKE_SEARCH_FRESH_PHOTOS === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
@@ -356,6 +357,8 @@ test(discoveryRankingSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke && !stagingGuestSearchSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
+  : searchFreshAccountBoundary
+  ? "a late photo refresh leaves another account’s Search choices alone"
   : searchFreshPhotosSmoke
   ? "an empty Search can explicitly check for a fresh photo without losing its query, filter or focus"
   : searchRecoverySmoke
@@ -542,7 +545,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -2573,6 +2576,78 @@ test(discoveryRankingSmoke
       await roundTrip({ filter: "creators", text: "Fixture", label: `Open creator ${sellerName}`, type: "seller" });
       assert.equal(state.followWrites, 0);
       assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (searchFreshAccountBoundary) {
+      await signInFromProfile();
+      await page.goto(origin + "/search");
+      const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+      const original = "Unindexed Chalkline";
+      await search.fill(original);
+      await search.press("Enter");
+      await visibleText(`No results for “${original.toLowerCase()}”`).waitFor();
+      const authTab = await context.newPage();
+      const catalog = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+      let release;
+      let observed;
+      let holdNext = false;
+      const gate = new Promise((resolve) => { release = resolve; });
+      const started = new Promise((resolve) => { observed = resolve; });
+      const holdOriginalReply = async (route) => {
+        if (!holdNext || route.request().method() !== "GET") return route.fallback();
+        holdNext = false;
+        const response = await route.fetch({ maxRedirects: 0 });
+        assert.equal(response.status(), 200);
+        const photos = await response.json();
+        assert.match(route.request().headers().authorization ?? "", /local-fixture-not-a-signature$/);
+        observed(route.request());
+        await gate;
+        return route.fulfill({ response, json: photos.filter((photo) => photo.id === productId) });
+      };
+      await page.route(catalog, holdOriginalReply);
+      try {
+        await authTab.goto(origin + "/profile");
+        await authTab.getByText(testerEmail, { exact: true }).waitFor();
+        holdNext = true;
+        await page.getByRole("button", { name: "Check for new photos", exact: true }).press("Enter");
+        const stale = await started;
+        const received = page.waitForResponse((response) => response.request() === stale);
+        await visibleText("Checking photo results…").waitFor();
+        await authTab.getByRole("button", { name: "Sign Out", exact: true }).click();
+        await authTab.getByText("You’re not signed in.", { exact: true }).waitFor();
+        await page.waitForFunction(() => document.querySelector('[placeholder="Photos, creators, categories, brands"]')?.value === "");
+        assert.equal(await page.getByRole("button", { name: `Use recent search: ${original}`, exact: true }).count(), 0);
+        await authTab.getByText("Sign In", { exact: true }).click();
+        await authTab.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+        await authTab.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await authTab.getByRole("button", { name: "Sign in", exact: true }).click();
+        await authTab.getByText(commerceBuyerEmail, { exact: true }).waitFor();
+        await search.fill(otherFixtureTitle);
+        const photos = page.getByRole("button", { name: "Filter results to photos", exact: true });
+        await photos.press("Enter");
+        const tile = page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
+        await tile.and(page.locator(":visible")).waitFor();
+        await photos.focus();
+        release();
+        const response = await received;
+        assert.equal(response.status(), 200);
+        assert.deepEqual((await response.json()).map((row) => row.id), [productId]);
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await tile.waitFor();
+        assert.equal(await photos.getAttribute("aria-pressed"), "true");
+        assert.equal(await photos.evaluate((button) => button === document.activeElement), true);
+        assert.equal(await search.inputValue(), otherFixtureTitle);
+        assert.equal(await visibleText(original).count(), 0);
+        assert.equal(state.signIns, 1);
+        assert.equal(state.commerceBuyerSignIns, 1);
+        assert.equal(state.saveWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await page.unroute(catalog, holdOriginalReply);
+        await authTab.close();
+      }
       return;
     }
 
