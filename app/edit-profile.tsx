@@ -26,6 +26,7 @@ import { useProducts } from "../hooks/ProductsContext";
 import { supabase } from "../lib/supabase";
 import { getListingPhotoFormat } from "../lib/listingDraft";
 import { draftExitDecision } from "../lib/draftExit";
+import { startProfileReadWindow } from "../lib/profileReadWindow";
 
 function makeFileName(ext: string) {
   return `avatar-${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`;
@@ -49,11 +50,16 @@ export default function EditProfileScreen() {
   return <OwnedProfileEditor key={user.id} user={user} />;
 }
 
-function ProfileLoading() {
+function ProfileLoading({ onBack }: { onBack?: () => void } = {}) {
   return (
     <SafeAreaView style={styles.center}>
       <ActivityIndicator size="large" color="#111" />
-      <Text style={styles.muted}>Loading profile…</Text>
+      <Text accessibilityLiveRegion="polite" style={styles.muted}>Loading profile…</Text>
+      {onBack && (
+        <Pressable accessibilityRole="button" style={[styles.btnSecondary, styles.loadingBack]} onPress={onBack}>
+          <Text style={styles.btnSecondaryText}>Back</Text>
+        </Pressable>
+      )}
     </SafeAreaView>
   );
 }
@@ -123,6 +129,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
 
   useEffect(() => {
     const controller = new AbortController();
+    const finishRead = startProfileReadWindow(controller, () => setLoadStatus("error"));
     const fetchProfile = async () => {
       try {
         const { data, error } = await supabase
@@ -145,10 +152,15 @@ function OwnedProfileEditor({ user }: { user: User }) {
         setLoadStatus("ready");
       } catch {
         if (!controller.signal.aborted) setLoadStatus("error");
+      } finally {
+        finishRead();
       }
     };
     void fetchProfile();
-    return () => controller.abort();
+    return () => {
+      finishRead();
+      controller.abort();
+    };
   }, [userId, fallbackName, loadAttempt]);
 
   const hasDraft = loadStatus === "ready" && (
@@ -313,7 +325,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
     }
   };
 
-  if (loadStatus === "loading") return <ProfileLoading />;
+  if (loadStatus === "loading") return <ProfileLoading onBack={goBack} />;
   if (loadStatus === "error") {
     return (
       <SafeAreaView style={styles.center}>
@@ -682,6 +694,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#ddd",
   },
+  loadingBack: { minHeight: 44, minWidth: 96, marginTop: 14, paddingHorizontal: 16 },
   btnSecondaryText: {
     color: "#555",
     fontSize: 15,

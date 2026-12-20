@@ -698,3 +698,11 @@ Retry rereads only the signed-in viewer's profile and a late name from
 the superseded request cannot replace the displayed profile. Leaving the
 screen cancels the pending timer instead of presenting a failure there.
 This is an isolated read-only recovery rehearsal, not a hosted timing claim.
+
+
+Edit Profile keeps Back available while loading and shows the existing
+Retry action after an unanswered read. The editor does not invent an
+empty draft, upload a photo, or save changes. A late reply from an
+abandoned editor cannot reopen it or initialize the next draft.
+Both this editor and the main Profile details use the same bounded
+read; leaving either cancels the pending timeout without a false error.

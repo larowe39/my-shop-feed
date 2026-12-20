@@ -224,6 +224,7 @@ const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
 const profileReturnSmoke = process.env.PENCHANT_SMOKE_PROFILE_RETURN === "1";
 const profileControlsSmoke = process.env.PENCHANT_SMOKE_PROFILE_CONTROLS === "1";
 const profileReadDeadline = process.env.PENCHANT_SMOKE_PROFILE_READ_DEADLINE === "1";
+const editProfileReadDeadline = process.env.PENCHANT_SMOKE_EDIT_PROFILE_READ_DEADLINE === "1";
 const profileRetrySmoke = process.env.PENCHANT_SMOKE_PROFILE_RETRY === "1";
 const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
@@ -647,6 +648,8 @@ test(stagingLedgerNarrowSetup
   ? "Profile actions fit a narrow viewport and support keyboard navigation"
   : profileReadDeadline
   ? "a held Profile-details read offers retry without clearing Saved or letting an old name overwrite it"
+  : editProfileReadDeadline
+  ? "an unresponsive profile editor keeps Back available and never initializes a draft from a stale read"
   : profileRetrySmoke
   ? "Profile can retry its own details without disrupting the saved collection"
   : reportKeyboardSmoke
@@ -8046,6 +8049,83 @@ test(stagingLedgerNarrowSetup
       } finally {
         release();
         await page.unroute(profileRead, hold);
+      }
+      return;
+    }
+    if (editProfileReadDeadline) {
+      state.saved = true;
+      await page.setViewportSize({ width: 320, height: 530 });
+      await signInFromProfile();
+      await page.waitForURL(origin + "/profile");
+      const initialName = page.getByRole("heading", { name: "Fixture Tester", exact: true });
+      const saved = page.getByRole("button", { name: "Open " + fixtureTitle, exact: true });
+      await initialName.waitFor();
+      await saved.waitFor();
+
+      const read = (url) => url.origin === origin && url.pathname === "/rest/v1/user_profiles" &&
+        url.searchParams.get("select") === "display_name,avatar_url,bio";
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const form = page.getByRole("textbox", { name: "Display Name", exact: true });
+      const retry = button("Retry profile");
+      const loading = visibleText("Loading profile…");
+      const notice = page.getByRole("alert").filter({ hasText: "Couldn’t load your profile." });
+      let held = true;
+      let reached = 0;
+      let release;
+      let opened = new Promise((resolve) => { release = resolve; });
+      let noticed;
+      const stall = async (route) => {
+        if (!held) return route.fallback();
+        reached++;
+        noticed?.();
+        await opened;
+        return route.fulfill({ status: 200, json: { display_name: "Old response cannot become a draft", avatar_url: null, bio: null } }).catch(() => {});
+      };
+      await page.route(read, stall);
+      try {
+        await button("Edit Profile").press("Enter");
+        await page.waitForURL(origin + "/edit-profile");
+        await loading.waitFor();
+        assert.equal(await form.count(), 0);
+        await notice.waitFor({ timeout: 10_000 });
+        assert.ok(reached > 0);
+        assert.equal(await form.count(), 0);
+        assert.equal(await button("Save Changes").count(), 0);
+        held = false;
+        await retry.press("Enter");
+        await form.waitFor();
+        assert.equal(await form.inputValue(), "Fixture Tester");
+        release();
+
+        await button("Back").press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await initialName.waitFor();
+        await saved.waitFor();
+        held = true;
+        opened = new Promise((resolve) => { release = resolve; });
+        const pending = new Promise((resolve) => { noticed = resolve; });
+        await button("Edit Profile").press("Enter");
+        await page.waitForURL(origin + "/edit-profile");
+        await loading.waitFor();
+        await pending;
+        assert.equal(await form.count(), 0);
+        held = false;
+        const back = button("Back");
+        await back.scrollIntoViewIfNeeded();
+        const tapTarget = await back.boundingBox();
+        assert.ok(tapTarget && tapTarget.height >= 44 && tapTarget.width >= 44 &&
+          tapTarget.x >= 0 && tapTarget.x + tapTarget.width <= 320);
+        await back.tap();
+        await page.waitForURL(origin + "/profile");
+        release();
+        await initialName.waitFor();
+        await saved.waitFor();
+        assert.equal(await visibleText("Old response cannot become a draft").count(), 0);
+        assert.equal(state.profileWrites + state.saveWrites + state.avatarAttempts, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await page.unroute(read, stall);
       }
       return;
     }

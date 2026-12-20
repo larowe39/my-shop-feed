@@ -25,6 +25,7 @@ import { useProducts } from "../../hooks/ProductsContext";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { trackEvent } from "../../lib/analytics";
 import { supabase } from "../../lib/supabase";
+import { startProfileReadWindow } from "../../lib/profileReadWindow";
 
 type UserProfile = {
   display_name: string;
@@ -76,10 +77,7 @@ export default function ProfileScreen() {
     };
     // A held details read must release the Retry control independently
     // of Saved. Cancelling the request on blur is not a failed read.
-    const deadline = setTimeout(() => {
-      markFailed();
-      controller.abort();
-    }, 8_000);
+    const finishRead = startProfileReadWindow(controller, markFailed);
     const load = async () => {
       try {
         const { data, error: profileError } = await supabase
@@ -95,12 +93,12 @@ export default function ProfileScreen() {
       } catch {
         markFailed();
       } finally {
-        clearTimeout(deadline);
+        finishRead();
       }
     };
     void load();
     return () => {
-      clearTimeout(deadline);
+      finishRead();
       controller.abort();
     };
   }, [viewerId, profileAttempt]));
