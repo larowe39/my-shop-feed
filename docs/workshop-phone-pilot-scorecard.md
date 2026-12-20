@@ -122,3 +122,10 @@ available to that viewer, not that they chose the wrong words; it does not
 show an old caption or stale destination. When the synthetic catalog has
 another photo later, the visitor still chooses that photo and saves it
 explicitly. No availability, real invitation or retailer visit is inferred.
+
+If the Feed is genuinely unreachable, **Try again** stays usable after a
+failed retry. A successful retry shows the selected feed without restarting
+the app. The browser check distinguishes a healthy empty catalog from a
+failed read and confirms keyboard focus returns to the selected feed tab.
+Verify touch and VoiceOver separately on the authorized phone. A Staging
+account requirement is still shown as sign-in, not disguised as an outage.

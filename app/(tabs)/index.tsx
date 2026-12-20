@@ -74,6 +74,11 @@ export default function FeedScreen() {
   const rememberListingFocus = useListingReturnFocus(`${userId ?? "guest"}:${activeFeedMode}`);
   const forYouTab = useRef<React.ComponentRef<typeof Pressable>>(null);
   const followingTab = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const feedCatalogRetry = useBrowseCatalogRetry({
+    loading, failed: Boolean(error), refresh,
+    scope: JSON.stringify([userId, activeFeedMode]),
+    primary: activeFeedMode === "following" ? followingTab : forYouTab,
+  });
   const followingRetry = useBrowseCatalogRetry({
     loading: followsStatus === "loading",
     failed: followsStatus !== "ready",
@@ -500,7 +505,7 @@ export default function FeedScreen() {
     </View>
   );
 
-  if (loading && products.length === 0) {
+  if (loading && products.length === 0 && !feedCatalogRetry.retrying) {
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />
@@ -513,23 +518,31 @@ export default function FeedScreen() {
     );
   }
 
-  if (error && products.length === 0) {
-    const stagingSignInRequired = stagingCatalogRequiresSignIn(userId, catalogErrorCode);
+  if ((error || feedCatalogRetry.retrying) && products.length === 0) {
+    const checking = feedCatalogRetry.retrying;
+    const stagingSignInRequired = !checking && stagingCatalogRequiresSignIn(userId, catalogErrorCode);
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />
         {renderHeader()}
         <View nativeID={feedPanelId} {...feedPanel} style={styles.center}>
           <Ionicons name="alert-circle-outline" size={44} color="#dc2626" />
-          <Text accessibilityRole="alert" style={styles.errorTitle}>
-            {stagingSignInRequired ? "Sign in to browse Staging" : "Unable to load feed"}
-          </Text>
+          {checking
+            ? <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.errorTitle}>Checking feed…</Text>
+            : <Text accessibilityRole="alert" style={styles.errorTitle}>
+                {stagingSignInRequired ? "Sign in to browse Staging" : "Unable to load feed"}
+              </Text>}
           <Text style={styles.errorText}>
             {stagingSignInRequired ? "Use a staging test account to continue." : "Try again to reload your feed."}
           </Text>
           <Pressable accessibilityRole="button" style={styles.retryButton}
-            onPress={stagingSignInRequired ? () => router.push("/sign-in") : refresh}>
-            <Text style={styles.retryButtonText}>{stagingSignInRequired ? "Sign in" : "Try again"}</Text>
+            accessibilityState={{ busy: checking, disabled: checking }} aria-busy={checking}
+            disabled={checking && Platform.OS !== "web"}
+            onPress={(event) => {
+              if (stagingSignInRequired) router.push("/sign-in");
+              else void feedCatalogRetry.retry(event);
+            }}>
+            <Text style={styles.retryButtonText}>{checking ? "Retrying…" : stagingSignInRequired ? "Sign in" : "Try again"}</Text>
           </Pressable>
         </View>
       </SafeAreaView>

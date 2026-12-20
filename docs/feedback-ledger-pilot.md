@@ -75,3 +75,11 @@ another tab and signs in again. The old reply must not reopen Ledger, show
 a new-session success message, or restore the prior draft. It is still
 possible that the separately authorized old request reached the operator;
 the new session must not replay it.
+
+The browser suite also submits feedback through Search, Creator, Category
+and Profile into one disposable Ledger using the actual migration. One lost
+reply is deduplicated; a busy Profile draft can be edited and deliberately
+sent as a new request. Read checks prove signed-in and guest visitors
+cannot access those records. The count-only brief shows the section and
+kind without including the verbatim feedback or receipt IDs. This does
+not enable collection on a hosted project.
