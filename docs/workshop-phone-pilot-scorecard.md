@@ -654,3 +654,12 @@ The joined invite rehearsal also holds the core Search read rather than
 returning an immediate outage. The existing filter, field and internal
 navigation are recoverable; a late response from the abandoned request
 cannot override the replacement or expose the withdrawn photo.
+
+
+The combined private feedback rehearsal opens Ledger while the invite
+recipient is seeing the Search recovery state. One isolated request
+receives no acknowledgment before retry; the operator fixture counts
+one Search blocker, while anonymous and signed-in visitors cannot read
+it. Closing Ledger keeps the query and Photos filter and returns focus
+to its opener. The visitor can then retry Search and explicitly save the
+new photo. This does not enable Ledger or collect hosted feedback.

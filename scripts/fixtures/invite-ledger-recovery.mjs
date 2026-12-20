@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./feedback-ledger-db.mjs";
+import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
+
+// Runs only inside the existing loopback browser guard. The operator
+// database is disposable; neither the app nor the test contacts Staging.
+export async function reportInvitedPhotoSearchProblem(page, { origin, viewerId }) {
+  const db = await openFeedbackLedgerFixture();
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const exact = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+  const mintPath = (url) => url.origin === origin && url.pathname === "/rest/v1/rpc/new_ledger_request_id";
+  const acceptPath = (url) => url.origin === origin && url.pathname === "/rest/v1/rpc/accept_ledger_feedback";
+  const requests = [];
+  const feedbackText = "The Search screen stopped loading photos after I signed in.";
+  let id;
+  let releaseReceipt;
+  let doneReceipt;
+  const holdReceipt = new Promise((resolve) => { releaseReceipt = resolve; });
+  const receiptEnded = new Promise((resolve) => { doneReceipt = resolve; });
+  const mint = async (route) => {
+    const request = route.request();
+    assert.equal(request.method(), "POST");
+    assert.match(request.headers().authorization ?? "", /^Bearer .+/);
+    assert.equal(id, undefined, "an unconfirmed fixed draft must not mint a second ID");
+    id = (await asLedgerViewer(db, viewerId, "select public.new_ledger_request_id() as id")).rows[0].id;
+    return route.fulfill({ status: 200, json: id });
+  };
+  const accept = async (route) => {
+    const request = route.request();
+    assert.equal(request.method(), "POST");
+    assert.match(request.headers().authorization ?? "", /^Bearer .+/);
+    const body = request.postDataJSON();
+    assert.deepEqual(body, { p_request_id: id, p_surface: "search", p_kind: "blocked", p_body: feedbackText });
+    requests.push(body);
+    const { rows } = await asLedgerViewer(db, viewerId,
+      "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",
+      [body.p_request_id, body.p_surface, body.p_kind, body.p_body]);
+    assert.equal(rows[0].accepted, true);
+    if (requests.length === 1) {
+      await holdReceipt;
+      try { return await route.fulfill({ status: 200, json: true }).catch(() => {}); }
+      finally { doneReceipt(); }
+    }
+    return route.fulfill({ status: 200, json: true });
+  };
+  await page.route(mintPath, mint);
+  await page.route(acceptPath, accept);
+  try {
+    const startDocument = await page.evaluate(() => performance.timeOrigin);
+    await button("Ledger").press("Enter");
+    await exact("Feedback about: Search").waitFor();
+    await button("I got stuck").press("Enter");
+    const form = page.getByRole("textbox", { name: "Your feedback", exact: true });
+    await form.fill(feedbackText);
+    await button("Send privately").press("Enter");
+    await page.getByRole("alert").filter({ hasText: "Couldn’t confirm that your feedback was sent." }).waitFor({ timeout: 11_000 });
+    assert.equal(await form.inputValue(), feedbackText);
+    assert.equal((await readOperatorLedger(db)).length, 1);
+    await button("Retry sending privately").press("Enter");
+    await exact("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+    await button("Close").press("Enter");
+    await form.waitFor({ state: "hidden" });
+    await button("Ledger").and(page.locator(":focus")).waitFor();
+    releaseReceipt();
+    await receiptEnded;
+    assert.equal(await page.evaluate(() => performance.timeOrigin), startDocument);
+    assert.equal(requests.length, 2);
+    const rows = (await readOperatorLedger(db)).map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
+    const report = summarizeLedger(rows, { expected: 1 });
+    assert.deepEqual(report.groups, [{ surface: "search", kind: "blocked", count: 1 }]);
+    assert.equal(report.exportCountVerified, true);
+    assert.ok(!JSON.stringify(report).includes(feedbackText));
+    assert.ok(!JSON.stringify(report).includes(id));
+    await assert.rejects(asLedgerViewer(db, viewerId, "select count(*) from public.feedback_ledger"), { code: "42501" });
+    await assert.rejects(asLedgerViewer(db, null, "select count(*) from public.feedback_ledger"), { code: "42501" });
+  } finally {
+    releaseReceipt();
+    await page.unroute(mintPath, mint);
+    await page.unroute(acceptPath, accept);
+    await db.close();
+  }
+}

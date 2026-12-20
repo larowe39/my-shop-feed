@@ -16,6 +16,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
+import { reportInvitedPhotoSearchProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
@@ -67,9 +68,11 @@ const studioPrivateFeedback = process.env.PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK
 const sharedPostCaptionAlternative = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_CAPTION_ALTERNATE === "1";
 const sharedPostAuthoredAlternative = sharedPostCaptionAlternative && process.env.PENCHANT_SMOKE_INVITE_AUTHORED_ALTERNATIVE === "1";
 const sharedPostHeldCoreCatalog = sharedPostAuthoredAlternative && process.env.PENCHANT_SMOKE_INVITE_AUTHORED_HELD_CATALOG === "1";
+const sharedPostHeldCatalogLedger = sharedPostHeldCoreCatalog && process.env.PENCHANT_SMOKE_INVITE_PRIVATE_LEDGER === "1";
 const sharedPostEmptyDiscovery = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const ledgerDraftChoice = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE === "1";
+const ledgerNetworkDeadline = ledgerDraftChoice && process.env.PENCHANT_SMOKE_LEDGER_NETWORK_DEADLINE === "1";
 const ledgerSessionBoundary = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
@@ -285,7 +288,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -343,6 +346,8 @@ test(sourceRecheckSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : skipTasteSetupSmoke
   ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
+  : sharedPostHeldCatalogLedger
+  ? "an invitee reports a real isolated Search interruption privately and returns to find and keep a new photo"
   : sharedPostHeldCoreCatalog
   ? "an invitee gets retry after a withheld core Search read while the new author’s photo remains available"
   : sharedPostAuthoredAlternative
@@ -365,6 +370,8 @@ test(sourceRecheckSmoke
   ? "private Studio feedback recovers a lost receipt without exposing or publishing the photo draft"
   : ledgerSessionBoundary
   ? "a late Ledger receipt cannot restore the previous signed-in session’s feedback draft"
+  : ledgerNetworkDeadline
+  ? "Ledger unlocks a stalled send while preserving draft and single private receipt"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : historyCaptionSearch
@@ -2408,6 +2415,12 @@ test(sourceRecheckSmoke
                 const photos = guest.getByRole("button", { name: "Filter results to photos", exact: true });
                 await photos.and(guest.locator('[aria-pressed="true"]')).waitFor();
                 const retry = guest.getByRole("button", { name: "Retry photo search", exact: true });
+                if (sharedPostHeldCatalogLedger) {
+                  await reportInvitedPhotoSearchProblem(guest, { origin, viewerId: commerceBuyerId });
+                  assert.equal(await searchField.inputValue(), alternateWord);
+                  await photos.and(guest.locator('[aria-pressed="true"]')).waitFor();
+                  assert.equal(state.commerceBuyerSaveAttempts, 0);
+                }
                 failGuestCatalog = false;
                 await retry.press("Enter");
                 await searchField.and(guest.locator(":focus")).waitFor();
@@ -2741,10 +2754,24 @@ test(sourceRecheckSmoke
       const minted = [];
       const temporarilyBusy = "Profile settings were hard to read at first.";
       let failBeforeWrite = ledgerDraftChoice;
+      let releaseMint;
+      let releaseReceipt;
+      let pendingMint;
+      let lateReceiptDone;
+      const lateReceiptSettled = ledgerNetworkDeadline ? new Promise((resolve) => { lateReceiptDone = resolve; }) : null;
+      const mintDeadlineGate = ledgerNetworkDeadline ? new Promise((resolve) => { releaseMint = resolve; }) : null;
+      const receiptDeadlineGate = ledgerNetworkDeadline ? new Promise((resolve) => { releaseReceipt = resolve; }) : null;
+      testContext.after(() => { releaseMint?.(); releaseReceipt?.(); });
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/new_ledger_request_id", async (route) => {
         assert.equal(route.request().method(), "POST");
         if (failBeforeWrite) {
           failBeforeWrite = false;
+          if (mintDeadlineGate) {
+            const { rows } = await asLedgerViewer(db, commerceCreatorId, "select public.new_ledger_request_id() as id");
+            pendingMint = rows[0].id;
+            await mintDeadlineGate;
+            return route.fulfill({ status: 200, json: pendingMint }).catch(() => {});
+          }
           return route.fulfill({ status: 400, json: { message: "Synthetic request ID unavailable" } });
         }
         const { rows } = await asLedgerViewer(db, commerceCreatorId, "select public.new_ledger_request_id() as id");
@@ -2762,6 +2789,14 @@ test(sourceRecheckSmoke
           "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",
           [body.p_request_id, body.p_surface, body.p_kind, body.p_body]);
         assert.equal(rows[0].accepted, true);
+        if (receiptDeadlineGate && requests.length === 1) {
+          await receiptDeadlineGate;
+          try {
+            return await route.fulfill({ status: 200, json: true }).catch(() => {});
+          } finally {
+            lateReceiptDone();
+          }
+        }
         return route.fulfill(requests.length === 1
           ? { status: 503, json: { message: "Fixture write committed; response lost" } }
           : { status: 200, json: true });
@@ -2800,7 +2835,12 @@ test(sourceRecheckSmoke
         await page.getByRole("button", { name: "I got stuck", exact: true }).press("Enter");
         await feedback.fill(fixture);
         await send.press("Enter");
-        await page.getByRole("alert").filter({ hasText: "Couldn’t start sending your feedback." }).waitFor();
+        await page.getByRole("alert").filter({ hasText: "Couldn’t start sending your feedback." }).waitFor({ timeout: 11_000 });
+        if (mintDeadlineGate) {
+          assert.ok(pendingMint, "the fixture did send a mint request, but did not receive its reply yet");
+          assert.equal(await feedback.inputValue(), fixture);
+          assert.equal(await page.getByRole("button", { name: "Close", exact: true }).isEnabled(), true);
+        }
         assert.deepEqual(requests, []);
         assert.deepEqual(minted, []);
         await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
@@ -2808,7 +2848,14 @@ test(sourceRecheckSmoke
         await choice.press("Enter");
         await feedback.and(page.locator(":focus")).waitFor();
         await page.getByRole("button", { name: "Retry sending privately", exact: true }).press("Enter");
-        await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
+        await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor({ timeout: 11_000 });
+        if (mintDeadlineGate) {
+          releaseMint();
+          assert.equal(await feedback.inputValue(), fixture);
+          assert.equal((await readOperatorLedger(db)).length, 1);
+          assert.notEqual(requests[0].p_request_id, pendingMint);
+          assert.equal(await page.getByRole("button", { name: "Close", exact: true }).isEnabled(), true);
+        }
         assert.equal((await readOperatorLedger(db)).length, 1);
         await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
         await visibleText("Clearing this draft won’t undo feedback that was already received.").waitFor();
@@ -2826,6 +2873,16 @@ test(sourceRecheckSmoke
         await feedback.fill(fixture);
         await send.press("Enter");
         await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+        if (receiptDeadlineGate) {
+          await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+          await heading.waitFor({ state: "hidden" });
+          await ledger.press("Enter");
+          await feedback.fill("New text has not been sent.");
+          releaseReceipt();
+          await lateReceiptSettled;
+          assert.equal(await feedback.inputValue(), "New text has not been sent.");
+          assert.equal(await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").count(), 0);
+        }
         assert.equal(minted.length, 1);
         assert.equal(requests.length, 2);
         assert.equal(requests[0].p_request_id, requests[1].p_request_id);

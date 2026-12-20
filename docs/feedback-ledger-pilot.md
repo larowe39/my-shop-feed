@@ -122,3 +122,11 @@ close prompt still explains that distinction. If the viewer restores the
 exact original draft before another send, the same request identifier can
 confirm the first stored report without a duplicate. No draft or previous
 receipt is carried into a different sign-in session.
+
+
+A feedback send that does not answer releases the form after eight
+seconds. If the request never reached the send step, the draft remains
+and Ledger says it could not start. If the write may have happened,
+Ledger says it could not confirm and the same draft explicitly retries
+the same identifier. A late acknowledgment cannot close or reopen a
+later draft, and a late request-ID response cannot start a new write.

@@ -2,7 +2,7 @@ import { useRouter, useSegments } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ledgerDraft, ledgerSectionLabel, ledgerSurface, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
+import { ledgerDraft, ledgerSendWithinDeadline, ledgerSectionLabel, ledgerSurface, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../hooks/AuthContext";
 
@@ -109,22 +109,26 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
     setRetryNeeded(false);
     let attemptedSend = false;
     try {
-      const draftKey = JSON.stringify(draft.entry);
-      let requestId = pendingRequest.current?.draftKey === draftKey ? pendingRequest.current.id : null;
-      if (!requestId) {
-        const { data: id, error: idError } = await supabase.rpc("new_ledger_request_id");
-        if (idError || typeof id !== "string") throw new Error("Missing request ID");
-        if (!live.current) return;
-        pendingRequest.current = { id, draftKey };
-        requestId = id;
-      }
-      if ((await supabase.auth.getSession()).data.session?.user.id !== viewerId || !live.current) return;
-      attemptedSend = true;
-      const { data, error: submitError } = await supabase.rpc("accept_ledger_feedback", {
-        p_request_id: requestId, p_surface: draft.entry.surface,
-        p_kind: draft.entry.kind, p_body: draft.entry.body,
+      const result = await ledgerSendWithinDeadline(async (signal) => {
+        const draftKey = JSON.stringify(draft.entry);
+        let requestId = pendingRequest.current?.draftKey === draftKey ? pendingRequest.current.id : null;
+        if (!requestId) {
+          const { data: id, error: idError } = await supabase.rpc("new_ledger_request_id").abortSignal(signal);
+          if (signal.aborted || !live.current) return null;
+          if (idError || typeof id !== "string") throw new Error("Missing request ID");
+          pendingRequest.current = { id, draftKey };
+          requestId = id;
+        }
+        if ((await supabase.auth.getSession()).data.session?.user.id !== viewerId ||
+            signal.aborted || !live.current) return null;
+        attemptedSend = true;
+        return supabase.rpc("accept_ledger_feedback", {
+          p_request_id: requestId, p_surface: draft.entry.surface,
+          p_kind: draft.entry.kind, p_body: draft.entry.body,
+        }).abortSignal(signal);
       });
-      if (!live.current) return;
+      if (!live.current || !result) return;
+      const { data, error: submitError } = result;
       if (submitError) throw new Error("Unconfirmed feedback");
       if (data !== true) {
         setError("Ledger is busy right now. Try again later. Your text is still here.");

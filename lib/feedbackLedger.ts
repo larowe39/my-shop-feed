@@ -62,3 +62,24 @@ export function ledgerDraft(surface: LedgerSurface, kind: LedgerKind | null, tex
   if (body.length > LEDGER_MAX_LENGTH) return { error: `Use ${LEDGER_MAX_LENGTH} characters or fewer.` } as const;
   return { entry: { surface, kind, body } } as const;
 }
+
+
+// The form can recover even when transport ignores abort. A deadline is
+// deliberately not evidence that the operator did or did not get a write.
+export async function ledgerSendWithinDeadline<T>(
+  send: (signal: AbortSignal) => PromiseLike<T>, timeoutMs = 8000,
+): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error("Ledger send deadline"));
+      controller.abort();
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([Promise.resolve().then(() => send(controller.signal)), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
