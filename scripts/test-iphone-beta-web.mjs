@@ -39,6 +39,7 @@ import {
   testerPassword,
 } from "./fixtures/iphone-beta-backend.mjs";
 
+const phoneTabSymbols = process.env.PENCHANT_SMOKE_PHONE_TAB_SYMBOLS === "1";
 const stage = "https://vmyxehlsuxkgfebbbzmv.supabase.co";
 const owner = "d7915650-ffbf-4c8c-a7a7-1585f0f5f364";
 const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
@@ -353,7 +354,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(pendingAuthProbe
+test(phoneTabSymbols
+  ? "all five phone-shaped tabs show distinct icons while preserving labeled navigation"
+  : pendingAuthProbe
   ? "a delayed sign-in keeps the exact return path and only retries on a deliberate second submit"
   : stagingLedgerNarrowSetup
   ? "a narrow phone-shaped guest Ledger entry can complete photo-only setup without clipped primary controls"
@@ -1062,7 +1065,7 @@ test(pendingAuthProbe
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((phoneTabSymbols || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -1087,6 +1090,43 @@ test(pendingAuthProbe
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/profile");
     };
+    if (phoneTabSymbols) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(origin + "/");
+      const entries = [
+        ["index", "Feed", "/"], ["categories", "Categories", "/categories"], ["search", "Search", "/search"],
+        ["upload", "Upload", "/upload"], ["profile", "Profile", "/profile"],
+      ];
+      // Feed also has the For You and Following tabs. Count only the bottom bar.
+      const tabs = page.getByRole("tab").filter({ has: page.getByTestId(/^pilot-tab-icon-/) });
+      const check = async (active) => {
+        const symbols = [];
+        for (const [route, label] of entries) {
+          const tab = page.getByRole("tab", { name: new RegExp(`^${label}$`) });
+          const icon = tab.getByTestId(`pilot-tab-icon-${route}-${route === active ? "active" : "idle"}`);
+          await icon.waitFor();
+          assert.equal(await icon.getAttribute("aria-hidden"), "true");
+          assert.equal(await tab.getAttribute("aria-selected"), route === active ? "true" : "false");
+          const hit = await tab.boundingBox();
+          assert.ok(hit && hit.width >= 44 && hit.height >= 44, `${label} keeps its tap target`);
+          symbols.push(await icon.textContent());
+        }
+        assert.equal(await tabs.count(), 5);
+        assert.equal(new Set(symbols).size, 5);
+        assert.ok(symbols.every((glyph) => glyph && !/[▼▾]/.test(glyph)), "no generic triangle is visible");
+      };
+      await check("index");
+      for (const [route, label, pathname] of [...entries.slice(1), entries[0]]) {
+        const tab = page.getByRole("tab", { name: new RegExp(`^${label}$`) });
+        if (route === "search") await tab.press("Enter");
+        else await tab.click();
+        await page.waitForURL(origin + pathname);
+        await check(route);
+      }
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (pendingAuthProbe) {
       await page.setViewportSize({ width: 320, height: 530 });
       await page.goto(origin + "/profile");
