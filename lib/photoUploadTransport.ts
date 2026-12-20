@@ -2,11 +2,31 @@ export class PhotoUploadTransferError extends Error {
   readonly phase: "read" | "storage";
   readonly status?: number;
   readonly preparedMime?: string;
-  constructor(phase: "read" | "storage", status?: number, preparedMime?: string) {
+  readonly confirmationUnknown: boolean;
+  constructor(phase: "read" | "storage", status?: number, preparedMime?: string, confirmationUnknown = false) {
     super(phase === "read" ? "Could not read the selected photo" : "Storage did not accept the photo");
     this.phase = phase;
     this.status = status;
     this.preparedMime = preparedMime;
+    this.confirmationUnknown = confirmationUnknown;
+  }
+}
+
+export const PHOTO_STORAGE_RECEIPT_DEADLINE_MS = 25_000;
+
+// This SDK version cannot pass a cancellation signal to Storage.upload.
+// End the wait without claiming the upload was canceled or repeating it.
+export async function waitForPhotoStorageReceipt<T>(
+  response: PromiseLike<T>, mime: string, timeout = PHOTO_STORAGE_RECEIPT_DEADLINE_MS,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const expired = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => reject(new PhotoUploadTransferError("storage", undefined, mime, true)), timeout);
+    });
+    return await Promise.race([Promise.resolve(response), expired]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -43,6 +63,7 @@ export function photoUploadNextStep(
   error: unknown, { staging, jpeg }: { staging: boolean; jpeg: boolean },
 ): string | null {
   if (!(error instanceof PhotoUploadTransferError) || error.phase !== "storage") return null;
+  if (error.confirmationUnknown) return "Give the upload a moment before trying again. You don’t need to retype the caption.";
   const status = error.status;
   const sentJpeg = error.preparedMime ? error.preparedMime === "image/jpeg" : jpeg;
   if (status === 400 && staging) {

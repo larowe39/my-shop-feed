@@ -251,3 +251,13 @@ claims what the creator paid or owns. If the creator already wrote a
 caption, the button is absent. Undo only clears the untouched suggested
 text. Replacing a photo removes the old offer, not a caption the creator
 already chose or wrote. Publishing is still a separate action.
+
+The combined photo-first candidate also provides
+`--group photoFirstBuyerCreatorGate`. It rehearses creator publish and edit
+recovery through guest discovery, optional exact-code caption assistance,
+Storage response loss, creator count failure, buyer Feed and Following
+recovery, and the basic pilot. Use the same group with
+`summarize-pilot-evidence.mjs --require-group photoFirstBuyerCreatorGate`
+and the exact revision; isolated results from other code revisions do not
+qualify. These are synthetic checks, not a report about live catalog
+coverage or the pinned iPhone build.

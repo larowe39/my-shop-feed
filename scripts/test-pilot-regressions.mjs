@@ -862,3 +862,32 @@ test("checkout observation uses the selected directory, ignores stray Git overri
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("the combined Studio gate requires the same photo journey and all receipt boundaries", () => {
+  const { names } = selectChecks(["--group", "studioEndToEndRecoveryGate", "--plan"]);
+  assert.deepEqual(names, [
+    "studioLocalPhotoReadDeadline", "studioPhotoStorageDeadline", "studioPublishReceiptDeadline",
+    "studioPublishEditViewerReceipts", "postEditWriteDeadline", "postEditWriteGateway", "postEditLostReceiptNotApplied",
+  ]);
+  for (const name of names) {
+    const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", EXPO_TOKEN: "not-for-tests" }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_TOKEN, undefined);
+  }
+});
+
+test("photo-first candidate evidence joins buyer recovery and the actual author-to-guest photo journey", () => {
+  const { names } = selectChecks(["--group", "photoFirstBuyerCreatorGate", "--plan"]);
+  assert.deepEqual(names, [
+    "buyerFeedSafeRecovery", "sellerBlockWriteReceipt", "studioPublishEditViewerReceipts",
+    "pickedPhotoSuggestBrand", "studioPhotoStorageDeadline", "stagingGuestFollowingReturn",
+    "creatorCountDeadline", "core",
+  ]);
+  for (const name of names) {
+    const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", SUPABASE_ACCESS_TOKEN: "not-for-tests" }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+  }
+});

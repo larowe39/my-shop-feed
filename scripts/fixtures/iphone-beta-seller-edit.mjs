@@ -235,13 +235,15 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await assertValues(draft);
 
     await saveAndWait(503, true);
-    await visible("Couldn’t save those changes. Your edits are still here. Try again.").waitFor();
-    await save.waitFor();
+    await visible("We couldn’t confirm the post save. Your edits are still here.").waitFor();
+    await visible("The latest post doesn’t match your draft. Review it before choosing whether to save again.").waitFor();
     await heading.waitFor();
     await assertValues(draft);
-    assert.deepEqual(counts, { attempts: 1, writes: 0 });
+    assert.deepEqual(counts, { attempts: 1, writes: 0 }, "verification did not send a second save");
     assert.equal(current.title, original.title);
-
+    await page.getByRole("button", { name: "Keep my edits", exact: true }).press("Enter");
+    await assertValues(draft);
+    assert.deepEqual(counts, { attempts: 1, writes: 0 }, "reviewing the verified old version did not write");
     await saveAndWait(200);
     await page.waitForURL(origin + ownedPath);
     await visible(expected.title).waitFor();
