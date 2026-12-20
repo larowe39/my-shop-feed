@@ -425,3 +425,10 @@ match. A clean result is not a real QR, working LAN, successful sign-in,
 or proof of the Staging catalog. Do not reset or overwrite local files
 just to make the check pass. The companion does not need to be present in
 the older pinned checkout; run its copy separately from that folder.
+
+The later local checkout verifier distinguishes a matching Expo Go SDK
+family from the exact Expo dependency locked in both pinned checkouts
+(`58.1.4`). It also checks whether the local Node runtime satisfies that
+dependency’s supported generations. A version mismatch does not prompt an
+automatic install or upgrade; this tool still never starts Expo or checks
+what is installed on an iPhone.

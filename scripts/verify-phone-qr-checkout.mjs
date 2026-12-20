@@ -8,6 +8,16 @@ export const phonePilotPins = Object.freeze({
   demo: "c357c12a83f8b5cfe74bf35ebf41577035de3847",
   buyer: "432f9cdde751d6d07a793a157c53962dca79400f",
 });
+// Exact Expo dependency is identical in the two pinned package locks.
+// This is local dependency evidence, not a check of the installed Expo Go app.
+const lockedExpoVersion = "58.1.4";
+const versionPattern = /^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})$/;
+const supportedRuntime = (version) => {
+  const match = typeof version === "string" ? versionPattern.exec(version) : null;
+  if (!match) return null;
+  const [, major, minor] = match.map(Number);
+  return (major === 22 && minor >= 13) || (major === 24 && minor >= 3) || major >= 26;
+};
 const shaPattern = /^[a-f0-9]{40}$/;
 
 function git(cwd, args, sourceEnv) {
@@ -22,37 +32,41 @@ function git(cwd, args, sourceEnv) {
   return result.status === 0 ? result.stdout : null;
 }
 
-export function observePhoneCheckout(cwd, env = process.env) {
+export function observePhoneCheckout(cwd, env = process.env, nodeVersion = process.versions.node) {
   const root = git(cwd, ["rev-parse", "--show-toplevel"], env)?.trim();
   const head = root ? git(cwd, ["rev-parse", "--verify", "HEAD"], env)?.trim() : null;
   const changes = root && shaPattern.test(head ?? "")
     ? git(cwd, ["status", "--short", "--untracked-files=normal"], env) : null;
-  let expoMajor = null;
+  let expoVersion = null;
   if (root) {
     try {
       const manifest = join(root, "node_modules", "expo", "package.json");
       if (statSync(manifest).size > 65536) throw Error("Invalid package manifest");
       const { version } = JSON.parse(readFileSync(manifest, "utf8"));
-      const found = typeof version === "string" ? /^([0-9]{1,3})\./.exec(version) : null;
-      if (found) expoMajor = Number(found[1]);
+      if (typeof version === "string" && versionPattern.test(version)) expoVersion = version;
     } catch {
       // A missing or invalid manifest is not proof of a locally installed SDK.
     }
   }
-  return { head: shaPattern.test(head ?? "") ? head : null, clean: changes === null ? null : changes.trim() === "", expoMajor };
+  return { head: shaPattern.test(head ?? "") ? head : null, clean: changes === null ? null : changes.trim() === "",
+    expoVersion, nodeVersion };
 }
 
 export function assessPhoneCheckout(observation, lane = "demo") {
   if (!Object.hasOwn(phonePilotPins, lane)) throw Error("Select demo or buyer.");
   const expected = phonePilotPins[lane];
+  const supported = supportedRuntime(observation.nodeVersion);
   const checks = {
     revision: !observation.head ? "not-verified" : observation.head === expected ? "matches" : "different-checkout",
     workingTree: observation.clean == null ? "not-verified" : observation.clean ? "clean" : "local-changes",
-    expoSdk: observation.expoMajor == null ? "not-installed-or-unreadable" : observation.expoMajor === 58 ? "matches" : "different-sdk",
+    expoSdk: !observation.expoVersion ? "not-installed-or-unreadable"
+      : observation.expoVersion === lockedExpoVersion ? "matches"
+        : observation.expoVersion.startsWith("58.") ? "different-locked-version" : "different-sdk",
+    nodeRuntime: supported === null ? "not-verified" : supported ? "supported" : "unsupported",
   };
   return {
     lane, expected, checks,
-    readyForLocalConfigCheck: checks.revision === "matches" && checks.workingTree === "clean" && checks.expoSdk === "matches",
+    readyForLocalConfigCheck: checks.revision === "matches" && checks.workingTree === "clean" && checks.expoSdk === "matches" && checks.nodeRuntime === "supported",
     note: "Read-only local check. No install, sign-in, Staging call, or QR launch was performed.",
   };
 }
