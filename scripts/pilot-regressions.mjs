@@ -29,6 +29,7 @@ const suites = Object.freeze({
   taggedComposerManualCategory: { PENCHANT_SMOKE_TAGGED_COMPOSER: "manual-category", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedPhotoNavigationBoundary: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-scan-boundary", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedPhotoViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  pickedSeparateBarcodeLabel: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedPhotoSuggestBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-brand", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedPhotoBarcodeSuggestion: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerBarcodeLookup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "barcode-lookup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
