@@ -1087,7 +1087,7 @@ test(discoveryRankingSmoke
         assert.equal(state.saveWrites, 0, "seller's Saved collection must not be changed");
       } : null;
       await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer,
-        ...(photoLedPilot ? { omitPrice: true, photoBytes: [...commercePhotos.values()][0],
+        ...(photoLedPilot ? { omitPrice: true, category: "home", photoBytes: [...commercePhotos.values()][0],
           postTitle: "Workshop Task Light", revisedTitle: "Workshop Task Light Above the Bench",
           ...(captionPilot ? { firstCaption: "This light keeps shadows off the vise.", revisedCaption: "Mounted it behind the bench so I can see both jaws." } : {}),
         } : {}),
@@ -1128,6 +1128,7 @@ test(discoveryRankingSmoke
       const link = page.getByRole("textbox", { name: "Product or store link", exact: true });
       const photo = page.getByRole("button", { name: "Photo Library", exact: true });
       const publish = page.getByRole("button", { name: "Publish to Feed", exact: true });
+      const fashion = page.getByRole("button", { name: "Category: Fashion", exact: true });
       const description = (control) => control.evaluate((node) =>
         document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent);
       assert.equal(await title.getAttribute("aria-required"), "true");
@@ -1144,7 +1145,10 @@ test(discoveryRankingSmoke
       await dialog.dismiss();
       assert.equal(await title.inputValue(), "Unfinished listing");
       await title.fill("");
+      assert.equal(await fashion.getAttribute("aria-pressed"), "false");
       assert.equal(await blocksUnload(), false, "clearing the draft removes the warning");
+      await fashion.click();
+      assert.equal(await blocksUnload(), true, "an explicit category is part of the draft");
       await price.fill("not a price");
       await link.fill("mailto:fixture@example.invalid");
       await publish.press("Enter");
@@ -1169,7 +1173,6 @@ test(discoveryRankingSmoke
       const suggestion = page.getByRole("button", { name: "Brand suggestion: Nike", exact: true });
       const alternateBrand = page.getByRole("button", { name: "Brand suggestion: Salomon", exact: true });
       const brandField = page.getByRole("textbox", { name: "Brand", exact: true });
-      const fashion = page.getByRole("button", { name: "Category: Fashion", exact: true });
       const other = page.getByRole("button", { name: "Category: Other", exact: true });
       for (const control of [suggestion, fashion, other, photo]) {
         await control.scrollIntoViewIfNeeded();
@@ -5621,6 +5624,7 @@ test(discoveryRankingSmoke
       await page.goto(`${origin}/upload`);
       const draftTitle = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
       await draftTitle.fill("Private HEIC upload fixture");
+      await page.getByRole("button", { name: "Category: Home", exact: true }).click();
       await page.getByPlaceholder("https://brand.com/item/...").fill("https://fixture-store.example.invalid/item");
       const [chooser] = await Promise.all([page.waitForEvent("filechooser"), visibleText("Photo Library").click()]);
       await chooser.setFiles({

@@ -62,3 +62,11 @@ person's photos, not a shopping prompt. For example, follow a creator after
 saving a post, then look for their next photo on another day. Record actual
 week-to-week behavior privately using the existing pilot and Ledger consent.
 Do not report how enthusiastic someone sounded as a repeat visit.
+
+
+In the full first-community group (`--group firstCommunityPilot`), the new
+workshop post has no automatic category. The author deliberately chooses Home,
+the post appears in that department as well as Search, and the separate viewer
+can follow, reload and unfollow while retaining a saved copy. This exercise does
+not assign fake intent or require price, brand or a retailer destination to
+publish. No production configuration or the pinned morning preview changes.

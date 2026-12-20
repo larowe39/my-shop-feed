@@ -11,7 +11,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", firstCaption = null, revisedCaption = null }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
   const title = postTitle;
   const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
@@ -102,7 +102,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.ok(stored.has(file), "insert must reference this attempt’s stored photo");
     assert.deepEqual(product, {
       title, brand: draftBrand.trim(), ...(firstCaption ? { caption: firstCaption } : {}), price: startingPrice, url: omitInitialStoreLink && !simulateUnconfirmed ? null : storeUrl,
-      category: "fashion", image_url: product.image_url, user_id: sellerId,
+      category, image_url: product.image_url, user_id: sellerId,
       catalog_product_id: null, catalog_variant_id: null,
     });
     counts.inserts++;
@@ -187,6 +187,17 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await visibleText("Photo Ready").waitFor();
     assert.equal(await blocksUnload(), true, "an unsent photo alone is a draft");
     await titleInput.fill("  " + title + "  ");
+    const chooseCategory = page.getByRole("button", {
+      name: "Category: " + (category === "home" ? "Home" : "Fashion"), exact: true,
+    });
+    assert.equal(await chooseCategory.getAttribute("aria-pressed"), "false", "unstarted posts must not silently select a category");
+    await publish.click();
+    await visibleText("Please choose or specify a category.").waitFor();
+    const firstCategory = page.getByRole("button", { name: "Category: Fashion", exact: true });
+    assert.equal(await firstCategory.evaluate((element) => document.activeElement === element), true);
+    assert.deepEqual(counts, { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 });
+    await chooseCategory.click();
+    assert.equal(await chooseCategory.getAttribute("aria-pressed"), "true");
     if (firstCaption) await captionInput.fill(firstCaption);
     if (!omitBrand) await brandInput.fill(draftBrand);
     await priceInput.fill(startingPrice ?? "");
@@ -346,6 +357,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     // tap nor looking at the seller page may automatically submit this draft.
     simulateUnconfirmed = true;
     await titleInput.fill("  " + title + "  ");
+    await chooseCategory.click();
     if (firstCaption) await captionInput.fill(firstCaption);
     if (!omitBrand) await brandInput.fill(draftBrand);
     await priceInput.fill(startingPrice ?? "");
@@ -453,6 +465,12 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       await page.goto(origin + "/profile");
       await page.getByText("Sign Out", { exact: true }).click();
       await page.getByRole("button", { name: "Sign In", exact: true }).waitFor();
+      if (category === "home") {
+        await page.goto(origin + "/categories");
+        await page.getByRole("button", { name: "Browse Home category", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/category/home");
+        await page.getByRole("button", { name: `Open ${editedTitle}`, exact: true }).waitFor();
+      }
       await page.goto(origin + "/search");
       const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
       await search.fill(editedTitle);
@@ -536,6 +554,7 @@ export async function exerciseCatalogReview({ page, origin }) {
   const fillDraft = async () => {
     await titleInput.fill(draftName);
     await brandInput.fill(brand);
+    await page.getByRole("button", { name: "Category: Fashion", exact: true }).click();
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser"), page.getByRole("button", { name: "Photo Library", exact: true }).click(),
     ]);

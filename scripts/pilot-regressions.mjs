@@ -128,6 +128,7 @@ const groups = Object.freeze({
     "sellerLoadRecovery", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
     "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",
   ],
+  firstCommunityPilot: ["socialCommunityPilot", "coldStartPilot", "feedbackLedger", "sharePublicPost", "uploadValidation"],
   communityPilot: ["coldStartPilot", "photoLedPilot", "skipTasteSetup", "feedbackLedger", "sharePublicPost", "photoCaptionFallback"],
   commercePilot: ["commerceJourney", "sellerFirstListing", "savedActions", "storeDestination", "outboundIntent", "discoveryPresentation"],
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"],
