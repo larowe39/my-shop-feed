@@ -53,3 +53,23 @@ not extracted text, an invented caption, or a store link. Only a creator's
 explicit Apply may use the result, and stale or manually edited fields are
 preserved. This module is covered by synthetic Node tests; no scanner,
 network, or app runtime wiring is enabled.
+
+### Selected-photo adapter boundary
+
+The offline adapter contract is tested with synthetic responses. It starts
+only when the creator explicitly asks for suggestions for the current local
+photo. The adapter takes a device-local file URI, stops on timeout or route
+cancellation, and its observations are discarded when the draft, account, or
+request changes. Only canonical catalog candidates reach review; paths, raw
+observations and adapter errors are not sent or logged. A missing or
+unrecognized result leaves the manual fields usable. The contract does not
+install an analyzer, enable an in-app action, or depend on a hosted service.
+
+There are two different device paths. Expo SDK 58's
+[existing-image scanner](https://docs.expo.dev/versions/v58.0.0/sdk/camera/#camerascanfromurlasyncurl-barcodetypes)
+only recognizes QR codes on iOS. A separate live-camera scan can support
+retail barcodes, but it does not analyze a photo the creator already picked.
+Reading a selected photo's printed product labels on iPhone still calls for
+an on-device Vision adapter in a development build, followed by a physical
+device acceptance test. Do not imply that the current Expo Go pilot provides
+that behavior.
