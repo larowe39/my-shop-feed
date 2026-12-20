@@ -95,14 +95,34 @@ export function pilotEnvironment(env, { tryPhotoBarcode = false } = {}) {
 }
 
 export function pilotLaunchOptions(args) {
-  if (new Set(args).size !== args.length || args.some((arg) => arg !== "--check" && arg !== "--try-photo-barcode")) {
-    throw Error("Usage: npm run pilot:iphone [-- [--check] [--try-photo-barcode]]");
+  const fail = () => Error("Usage: npm run pilot:iphone [-- [--check] [--try-photo-barcode] [--expect-revision FULL_GIT_SHA]]");
+  const seen = new Set();
+  let expectedRevision;
+  for (let index = 0; index < args.length; index++) {
+    const option = args[index];
+    if (seen.has(option) || !["--check", "--try-photo-barcode", "--expect-revision"].includes(option)) throw fail();
+    seen.add(option);
+    if (option === "--expect-revision") {
+      expectedRevision = args[++index];
+      if (typeof expectedRevision !== "string" || !/^[a-f0-9]{40}$/.test(expectedRevision)) throw fail();
+    }
   }
-  return { check: args.includes("--check"), tryPhotoBarcode: args.includes("--try-photo-barcode") };
+  return { check: seen.has("--check"), tryPhotoBarcode: seen.has("--try-photo-barcode"),
+    ...(expectedRevision === undefined ? {} : { expectedRevision }) };
+}
+
+export function assertPilotRevision(source, expectedRevision) {
+  if (expectedRevision === undefined) return;
+  if (source.state !== "clean") throw Error("The iPhone retest needs a verified clean checkout. No server started.");
+  if (source.revision !== expectedRevision) throw Error("The checkout is not the selected iPhone retest revision. No server started.");
 }
 
 async function start(args, env) {
   const options = pilotLaunchOptions(args);
+  const cwd = fileURLToPath(new URL("../", import.meta.url));
+  // Reject a known mismatch before asking for Expo or the staging key.
+  const exactSource = options.expectedRevision === undefined ? undefined : readPilotSource(cwd, env);
+  if (exactSource) assertPilotRevision(exactSource, options.expectedRevision);
 
   const expoDirectory = new URL("../node_modules/expo/", import.meta.url);
   let installed;
@@ -111,10 +131,10 @@ async function start(args, env) {
   if (!/^58\./.test(installed.version ?? "")) throw Error("This pilot requires the SDK 58 candidate and matching Expo Go.");
 
   const childEnv = pilotEnvironment(env, options);
-  const cwd = fileURLToPath(new URL("../", import.meta.url));
   // This identifies the local source only, not a launched server, phone,
   // resolved network address, or completed test.
   const source = readPilotSource(cwd, env);
+  assertPilotRevision(source, options.expectedRevision);
   console.log(formatPilotSourceReceipt(source));
   if (options.tryPhotoBarcode) console.log("Optional iPhone photo-barcode check requested for this run only. This is not a device test result.");
   if (options.check) {

@@ -33,3 +33,21 @@ configured result only describes metadata; it never confirms which account
 can upload. For an unexpected public bucket, check that the project and
 settings are the intended Staging configuration and stop before testing.
 Don't infer a fix from a generic HTTP status or make storage public.
+
+### Verify the selected checkout before retesting
+
+On a candidate whose launcher supports the optional revision guard, use
+the full verified commit given with the retest instructions in both commands:
+
+```powershell
+npm.cmd run pilot:iphone -- --check --expect-revision FULL_GIT_SHA
+npm.cmd run pilot:iphone -- --expect-revision FULL_GIT_SHA
+```
+
+The launcher stops without starting Expo for a different commit or for a
+checkout whose source is not verified clean. Older pinned launchers do not
+have this option. For those, compare `git rev-parse HEAD` with the full
+assigned SHA and check that `git status --porcelain` prints nothing before
+starting the original command. Then match the first 12 characters on the
+phone's Staging badge if present. This identifies the checkout; it does not
+check credentials, upload a photo, or confirm the physical iPhone test.

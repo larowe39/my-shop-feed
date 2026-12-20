@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { formatPilotSourceReceipt, pilotEnvironment, pilotLaunchOptions, pilotLaunchSourceMarker, readPilotSource, stagingUrl } from "./start-ios-staging-pilot.mjs";
+import { assertPilotRevision, formatPilotSourceReceipt, pilotEnvironment, pilotLaunchOptions, pilotLaunchSourceMarker, readPilotSource, stagingUrl } from "./start-ios-staging-pilot.mjs";
 
 const publicFixtureKey = "sb_publishable_fixture_only_not_a_real_key";
 
@@ -139,4 +142,67 @@ test("photo-barcode pilot is explicit, local for this launch, and keeps hosted f
   assert.throws(() => pilotLaunchOptions(["--production"]), /Usage/);
   assert.throws(() => pilotEnvironment({ ...configured, EXPO_PUBLIC_SUPABASE_URL: "https://other.example.invalid" }, requested),
     /non-staging/);
+});
+
+test("expected iPhone source must be a full SHA and a verified clean checkout", () => {
+  const revision = "a".repeat(40);
+  assert.deepEqual(pilotLaunchOptions(["--expect-revision", revision, "--check"]), {
+    check: true, tryPhotoBarcode: false, expectedRevision: revision,
+  });
+  for (const args of [
+    ["--expect-revision"], ["--expect-revision", revision.slice(0, 12)],
+    ["--expect-revision", "--check"], ["--expect-revision", revision, "--expect-revision", revision],
+    ["--expect-revision", revision, "--check", "--check"], ["--expect-revision", "unshared file path"],
+  ]) assert.throws(() => pilotLaunchOptions(args), (error) => /Usage/.test(error.message) && !error.message.includes("unshared file path"));
+  for (const state of ["local-changes", "unavailable", "unverified"]) {
+    assert.throws(() => assertPilotRevision({ revision, state }, revision), /verified clean checkout/);
+  }
+  assert.throws(() => assertPilotRevision({ revision: "b".repeat(40), state: "clean" }, revision), /not the selected/);
+  assert.doesNotThrow(() => assertPilotRevision({ revision, state: "clean" }, revision));
+});
+
+test("an exact retest aborts before Expo or key checks on a wrong or dirty fixture checkout", () => {
+  const root = mkdtempSync(join(tmpdir(), "penchant-device-guard-"));
+  const systemEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
+    /^(path|pathext|systemroot|systemdrive|windir|home|userprofile|tmp|temp|appdata|localappdata)$/i.test(name)));
+  const git = (...argv) => {
+    const result = spawnSync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", ...argv], {
+      cwd: root, env: { ...systemEnv, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: join(root, "unused.gitconfig") },
+      encoding: "utf8", timeout: 5000,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  try {
+    mkdirSync(join(root, "scripts"));
+    const launch = join(root, "scripts", "start-ios-staging-pilot.mjs");
+    copyFileSync(new URL("./start-ios-staging-pilot.mjs", import.meta.url), launch);
+    mkdirSync(join(root, "node_modules", "expo"), { recursive: true });
+    writeFileSync(join(root, "node_modules", "expo", "package.json"), '{"version":"58.0.0"}');
+    writeFileSync(join(root, ".gitignore"), "node_modules/\n.env.local\n");
+    git("init", "-q");
+    git("add", ".gitignore", "scripts");
+    git("commit", "-qm", "Synthetic source only");
+    const actual = git("rev-parse", "HEAD");
+    const invoke = (sha, ...flags) => spawnSync(process.execPath, [launch, "--expect-revision", sha, ...flags], {
+      cwd: root, env: { ...systemEnv, PENCHANT_STAGING_PUBLIC_KEY: publicFixtureKey },
+      encoding: "utf8", timeout: 10_000,
+    });
+    const wrong = invoke("b".repeat(40)); // deliberately not --check; it still must never launch Expo
+    assert.equal(wrong.status, 1);
+    assert.match(wrong.stderr, /not the selected iPhone retest revision. No server started/);
+    assert.equal(wrong.stdout, "");
+    writeFileSync(join(root, ".env.local"), "SYNTHETIC_DO_NOT_READ=fixture");
+    const matched = invoke(actual, "--check");
+    assert.equal(matched.status, 0, matched.stderr);
+    assert.match(matched.stdout, /Local config checks passed.*No server started/);
+    assert.doesNotMatch(matched.stdout, /SYNTHETIC_DO_NOT_READ|sb_publishable/);
+    writeFileSync(join(root, "private-fixture-draft.txt"), "should not appear in a source error");
+    const dirty = invoke(actual);
+    assert.equal(dirty.status, 1);
+    assert.match(dirty.stderr, /verified clean checkout. No server started/);
+    assert.doesNotMatch(dirty.stderr, /private-fixture|publishable|node_modules/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
