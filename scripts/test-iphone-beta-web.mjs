@@ -2533,6 +2533,43 @@ test(discoveryRankingSmoke
       const event = opened.request().postDataJSON();
       assert.equal(event.product_id, productId);
       assert.deepEqual(event.metadata, { source: "search", result_type: "product", target_id: productId });
+
+      // A healthy optional source must not lose its searchable terms just
+      // because the other request failed; ordinary listing title still works.
+      const canonicalId = "00000000-0000-4000-8000-000000000083";
+      let failedSource;
+      const endpoint = (path) => (url) => url.origin === origin && url.pathname === path;
+      await page.route(endpoint("/rest/v1/products"), async (route) => {
+        if (route.request().method() !== "GET") return route.fallback();
+        const response = await route.fetch();
+        const rows = await response.json();
+        return route.fulfill({ response, json: rows.map((row) =>
+          row.id === productId ? { ...row, catalog_product_id: canonicalId } : row) });
+      });
+      await page.route(endpoint("/rest/v1/catalog_products"), (route) =>
+        failedSource === "model"
+          ? route.fulfill({ status: 503, json: { message: "Synthetic model outage" } })
+          : route.fulfill({ status: 200, json: [{ id: canonicalId, name: "Catalog record", model_number: "Moonbeam 475" }] }));
+      await page.route(endpoint("/rest/v1/catalog_aliases"), (route) =>
+        failedSource === "alias"
+          ? route.fulfill({ status: 503, json: { message: "Synthetic alias outage" } })
+          : route.fulfill({ status: 200, json: [{ entity_id: canonicalId, alias: "Riverstone Carrier" }] }));
+
+      for (const [failed, availableTerm, missingTerm] of [
+        ["alias", "Moonbeam 475", "Riverstone Carrier"],
+        ["model", "Riverstone Carrier", "Moonbeam 475"],
+      ]) {
+        failedSource = failed;
+        await page.goto(origin + "/search");
+        await search.fill(availableTerm);
+        await productResult.waitFor();
+        await search.fill(missingTerm);
+        await visibleText(`No results for “${missingTerm.toLowerCase()}”`).waitFor();
+        assert.equal(await productResult.count(), 0, "do not display terms from a failed or previously loaded source");
+        await search.fill(fixtureTitle);
+        await productResult.waitFor();
+        assert.equal(await page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." }).count(), 0);
+      }
       assert.deepEqual(failures, []);
       return;
     }

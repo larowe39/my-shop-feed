@@ -239,7 +239,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     ) as string[];
     if (!catalogProductIds.length) return rows;
 
-    const [{ data: catalogProducts, error: catalogProductsError }, { data: catalogAliases, error: catalogAliasesError }] = await Promise.all([
+    // Optional search metadata comes from two independent sources. Keep the
+    // verified listings and any terms that arrived when just one read fails.
+    const [productTerms, aliasTerms] = await Promise.allSettled([
       supabase
         .from("catalog_products")
         .select("id, name, model_number")
@@ -251,10 +253,11 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         .in("entity_id", catalogProductIds),
     ]);
 
-    if (catalogProductsError || catalogAliasesError) {
-      if (__DEV__) console.warn("Could not load canonical search terms", catalogProductsError ?? catalogAliasesError);
-      return rows;
-    }
+    const catalogProducts = productTerms.status === "fulfilled" && !productTerms.value.error
+      ? productTerms.value.data : null;
+    const catalogAliases = aliasTerms.status === "fulfilled" && !aliasTerms.value.error
+      ? aliasTerms.value.data : null;
+    if (catalogProducts === null && catalogAliases === null) return rows;
 
     const termsByProduct = new Map<string, string[]>();
     for (const product of (catalogProducts as { id: string; name: string; model_number: string | null }[] | null) ?? []) {
