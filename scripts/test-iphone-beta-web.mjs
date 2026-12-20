@@ -1,3 +1,4 @@
+import { exercisePostEditLostReceipt } from "./fixtures/iphone-beta-post-edit-receipt.mjs";
 import { exerciseClearOptionalDetails } from "./fixtures/iphone-beta-clear-optional-details.mjs";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
@@ -182,6 +183,7 @@ const creatorCaptionReturn = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_
 const creatorPhotoRefresh = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_REFRESH === "1";
 const creatorIdentitySeparation = process.env.PENCHANT_SMOKE_CREATOR_IDENTITY_SEPARATION === "1";
 const creatorPhotoCredit = creatorIdentitySeparation && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_CREDIT === "1";
+const postEditLostReceipt = process.env.PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT;
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const pendingPostEdit = captionEditConflict && process.env.PENCHANT_SMOKE_PENDING_POST_EDIT;
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
@@ -309,7 +311,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
-      ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+      ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
@@ -518,6 +520,8 @@ test(pendingAuthProbe
   ? "seller profiles sort by price without changing search or listing visibility"
   : pendingPostEdit
   ? "an uncertain caption save stays pending until one reply and cannot overwrite a newer caption"
+  : postEditLostReceipt
+  ? "a post edit with a missing receipt is checked against the original photo without automatically repeating the write"
   : captionEditConflict
   ? "the author can resolve a concurrent caption change without losing an independent edit"
   : sellerEditSessionSmoke
@@ -7053,6 +7057,16 @@ test(pendingAuthProbe
       assert.deepEqual(failures, []);
       return;
     }
+    if (postEditLostReceipt) {
+      await signInFromProfile();
+      await exercisePostEditLostReceipt({ page, origin, photoBytes: fixtureAvatarPng, mode: postEditLostReceipt });
+      assert.equal(state.signIns, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.shopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (captionEditConflict) {
       await signInFromProfile();
       await exerciseCaptionEditConflict({ page, origin, photoBytes: fixtureAvatarPng, pendingSave: pendingPostEdit });

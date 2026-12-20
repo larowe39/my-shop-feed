@@ -736,3 +736,10 @@ waiting message gives way to review of the latest caption. In the
 fixture, the newer caption wins while an independent title draft can
 still be saved deliberately. The approved photo and absent retailer
 link are unchanged.
+
+If the connection does not return the result of a post edit, check the
+latest version without sending the edit again. A matching post needs no
+retry. A different latest version keeps the draft for review; only an
+explicit new Save may submit it. A failed verification read has its own
+Retry post refresh control and is not permission to resubmit. In all
+three cases, check the original photo and optional link independently.

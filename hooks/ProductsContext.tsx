@@ -88,7 +88,7 @@ type ProductsContextType = {
     id: string,
     input: Partial<EditableListing>,
     expected: EditableListing,
-  ) => Promise<"saved" | "changed">;
+  ) => Promise<"saved" | "changed" | "unconfirmed">;
   loading: boolean;
   error: string | null;
   catalogErrorCode: string | null;
@@ -746,7 +746,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     id: string,
     input: Partial<EditableListing>,
     expected: EditableListing,
-  ): Promise<"saved" | "changed"> => {
+  ): Promise<"saved" | "changed" | "unconfirmed"> => {
     const owner = user?.id;
     if (!owner || viewerRef.current !== owner) {
       throw new Error("Not signed in");
@@ -765,11 +765,14 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       const previous = expected[field];
       update = previous == null ? update.is(field, null) : update.eq(field, previous);
     }
-    const { data, error: updateError } = await update.select().maybeSingle();
+    const { data, error: updateError, status } = await update.select().maybeSingle();
 
     if (!sameActor()) throw new Error("Listing edit session changed");
 
     if (updateError) {
+      // PostgREST reports a fetch failure with status zero. The server
+      // may have accepted the write before the response was lost.
+      if (status === 0) return "unconfirmed";
       throw updateError;
     }
 

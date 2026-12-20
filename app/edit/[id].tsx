@@ -78,7 +78,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   const fieldErrors = useListingFieldErrors(errors);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
-  const [conflictSnapshot, setConflictSnapshot] = useState<EditValues | null>(null);
+  const [saveReview, setSaveReview] = useState<{
+    snapshot: EditValues; outcome: "changed" | "unconfirmed";
+  } | null>(null);
+  const conflictSnapshot = saveReview?.snapshot ?? null;
   const [saving, setSaving] = useState(false);
   const [awaitingWrite, setAwaitingWrite] = useState(false);
   const [slowWrite, setSlowWrite] = useState(false);
@@ -139,10 +142,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         url: product.url,
       });
       if (mounted.current) setAwaitingWrite(false);
-      if (result === "changed") {
+      if (result !== "saved") {
         if (mounted.current) {
           if (Object.keys(checked.patch).some((key) => optionalFields.has(key))) setDetailsExpanded(true);
-          setConflictSnapshot(current);
+          setSaveReview({ snapshot: current, outcome: result });
           await onRefresh();
         }
         return;
@@ -185,7 +188,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     }
     setSaveNotice(useLatest ? "Latest values applied. Other edits were kept."
       : "Your edits were kept. Review them, then choose Save changes.");
-    setConflictSnapshot(null);
+    setSaveReview(null);
   };
 
   const promptToDiscard = useCallback(() => {
@@ -398,9 +401,28 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
           </View>
           {conflictSnapshot && (
             <View style={styles.conflict}>
-              <Text accessibilityRole="alert" style={styles.error}>This post changed before your save. Your edits are still here.</Text>
-              {listingCheck === "verified" && (
+              <Text accessibilityRole="alert" style={styles.error}>
+                {saveReview?.outcome === "unconfirmed"
+                  ? "We couldn’t confirm the post save. Your edits are still here."
+                  : "This post changed before your save. Your edits are still here."}
+              </Text>
+              {listingCheck === "verified" && saveReview?.outcome === "unconfirmed" && !hasDraft && (
                 <>
+                  <Text accessibilityRole="status" accessibilityLiveRegion="polite" style={styles.note}>
+                    The latest post matches your edits. No need to submit again.
+                  </Text>
+                  <Pressable accessibilityRole="button" style={styles.refreshAction} onPress={leaveAfterApproval}>
+                    <Text style={styles.refreshText}>Done reviewing</Text>
+                  </Pressable>
+                </>
+              )}
+              {listingCheck === "verified" && (saveReview?.outcome !== "unconfirmed" || hasDraft) && (
+                <>
+                  {saveReview?.outcome === "unconfirmed" && (
+                    <Text accessibilityLiveRegion="polite" style={styles.note}>
+                      The latest post doesn’t match your draft. Review it before choosing whether to save again.
+                    </Text>
+                  )}
                   {conflicts.map(({ name, placeholder }) => (
                     <View key={name}>
                       <Text style={styles.note}>{`Latest ${placeholder}: ${current[name] || "blank"}`}</Text>
