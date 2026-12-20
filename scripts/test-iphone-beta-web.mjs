@@ -104,6 +104,7 @@ const stagingReviewedGateSmoke = process.env.PENCHANT_SMOKE_STAGE_REVIEWED_RECOV
 const stagingCurrentPicksSmoke = process.env.PENCHANT_SMOKE_STAGE_CURRENT_PICKS === "1";
 const stageCollectionSignIn = process.env.PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN === "1";
 const stageCollectionOnboarding = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING === "1";
+const stageCategoryPhotoLedger = stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_PHOTO_LEDGER === "1";
 const stageCategoryReturn = stageCollectionOnboarding || (stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_RETURN === "1");
 const stagingFirstViewSmoke = process.env.PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER === "1";
 const stagePhotoOnlySetup = stagingFirstViewSmoke && process.env.PENCHANT_SMOKE_STAGE_PHOTO_ONLY_SETUP === "1";
@@ -250,7 +251,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(stageCategoryPhotoLedger || ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -275,6 +276,8 @@ function exportWeb(dir, origin, tempRoot) {
 
 test(clearOptionalDetailsSmoke
   ? "the author can clear optional commerce details while another viewer keeps the same photo in Saved"
+  : stageCategoryPhotoLedger
+  ? "a first-time category viewer intentionally saves a photo and can opt into one private feedback receipt"
   : stageCollectionSignIn
   ? stageCollectionOnboarding
     ? "a gated Staging category returns after required setup without carrying a guest search"
@@ -598,7 +601,7 @@ test(clearOptionalDetailsSmoke
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
   const dist = join(tmp, "dist");
   const commercePhotos = new Map();
-  if (commerceJourney || stagingFirstViewSmoke || clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke) {
+  if (stageCategoryPhotoLedger || commerceJourney || stagingFirstViewSmoke || clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke) {
     const fixtureDir = join(tmp, "approved-fixture-pack");
     testContext.after(() => rm(fixtureDir, { recursive: true, force: true }));
     const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
@@ -646,9 +649,32 @@ test(clearOptionalDetailsSmoke
   } : null;
   const oldPhoto = stagingPath(owner).replace(/\.png$/, ".heic");
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
+  const categoryLedgerDb = stageCategoryPhotoLedger ? await openFeedbackLedgerFixture() : null;
+  const categoryLedgerWrites = [];
+  let categoryLedgerMints = 0;
+  const categoryFeedback = "I had to look twice to find the photo after setup.";
+  if (categoryLedgerDb) testContext.after(() => categoryLedgerDb.close());
+  const stageCategoryLedger = categoryLedgerDb ? async ({ isMint, body }) => {
+    if (isMint) {
+      categoryLedgerMints++;
+      const { rows } = await asLedgerViewer(categoryLedgerDb, commerceCreatorId, "select public.new_ledger_request_id() as id");
+      return { status: 200, body: rows[0].id };
+    }
+    assert.deepEqual(Object.keys(body).sort(), ["p_body", "p_kind", "p_request_id", "p_surface"]);
+    assert.equal(body.p_surface, "category");
+    assert.equal(body.p_kind, "disliked");
+    assert.equal(body.p_body, categoryFeedback);
+    categoryLedgerWrites.push(body.p_request_id);
+    const { rows } = await asLedgerViewer(categoryLedgerDb, commerceCreatorId,
+      "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",
+      [body.p_request_id, body.p_surface, body.p_kind, body.p_body]);
+    assert.equal(rows[0].accepted, true);
+    return categoryLedgerWrites.length === 1 ? { status: 503, body: { message: "Fixture receipt lost" } } :
+      { status: 200, body: true };
+  } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -1359,6 +1385,15 @@ test(clearOptionalDetailsSmoke
       const signInRequired = page.getByRole("alert").filter({ hasText: "Sign in to browse Staging photos" });
       await signInRequired.waitFor();
       assert.equal(await page.getByRole("button", { name: "Retry products", exact: true }).count(), 0);
+      if (stageCategoryPhotoLedger) {
+        const button = (name) => page.getByRole("button", { name, exact: true });
+        await button("Ledger").press("Enter");
+        await page.getByRole("heading", { name: "PENCHANT Ledger", exact: true }).waitFor();
+        assert.equal(await page.getByRole("textbox", { name: "Your feedback", exact: true }).count(), 0);
+        assert.equal(categoryLedgerMints, 0);
+        await button("Close").press("Enter");
+        await signInRequired.waitFor();
+      }
       if (stageCategoryReturn) await page.getByPlaceholder("Search in Accessories...", { exact: true }).fill("guest-private-search");
       await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
       const returns = (route) => (url) => url.pathname === route && url.searchParams.get(key) === collectionName;
@@ -1385,6 +1420,62 @@ test(clearOptionalDetailsSmoke
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites, 0);
       assert.equal(state.shopClicks, 0);
+      if (stageCategoryPhotoLedger) {
+        const button = (name) => page.getByRole("button", { name, exact: true });
+        const card = button(`Open ${fixtureTitle}`);
+        await card.press("Enter");
+        await page.waitForURL(origin + "/" + productId);
+        await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+        await page.waitForFunction(() => [...document.images].some((img) =>
+          img.src.includes("/fixture-commerce/") && img.complete && img.naturalWidth === 320));
+        assert.equal(await button("Open Link").count(), 0);
+        assert.equal(state.saveWrites, 0);
+        await button("Save product").press("Enter");
+        await button("Remove saved product").waitFor();
+        await button("Back from listing").press("Enter");
+        await page.waitForURL(start);
+        await card.and(page.locator(":focus")).waitFor();
+        assert.equal(categoryLedgerMints, 0, "setup and Save don't open or submit feedback");
+        const draft = page.getByRole("textbox", { name: "Your feedback", exact: true });
+        await button("Ledger").press("Enter");
+        await visibleText("Feedback about: Category").waitFor();
+        await button("I didn’t like something").press("Enter");
+        await draft.fill(categoryFeedback);
+        await button("Close").press("Enter");
+        await card.waitFor();
+        assert.equal(categoryLedgerMints, 0, "closing a draft never submits it");
+        await button("Ledger").press("Enter");
+        await draft.waitFor();
+        assert.equal(await draft.inputValue(), "", "discarded text is not preserved for another visit");
+        await button("I didn’t like something").press("Enter");
+        await draft.fill(categoryFeedback);
+        await button("Send privately").press("Enter");
+        await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
+        await button("Retry sending privately").press("Enter");
+        await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+        await button("Close").press("Enter");
+        assert.equal(page.url(), start);
+        assert.equal(categoryLedgerMints, 1);
+        assert.equal(categoryLedgerWrites.length, 2);
+        assert.equal(categoryLedgerWrites[0], categoryLedgerWrites[1]);
+        const rows = (await readOperatorLedger(categoryLedgerDb)).map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
+        const summary = summarizeLedger(rows, { expected: 1 });
+        assert.deepEqual(summary.groups, [{ surface: "category", kind: "disliked", count: 1 }]);
+        assert.doesNotMatch(JSON.stringify(summary), /look twice|guest-private-search|\/category\//);
+        await assert.rejects(asLedgerViewer(categoryLedgerDb, commerceCreatorId, "select * from public.feedback_ledger"), { code: "42501" });
+        await assert.rejects(asLedgerViewer(categoryLedgerDb, null, "select * from public.feedback_ledger"), { code: "42501" });
+        await button("Back from category").press("Enter");
+        await page.getByRole("tab", { name: /Profile$/ }).waitFor();
+        assert.notEqual(page.url(), start, "one Back leaves the original category after sign-in");
+        await page.getByRole("tab", { name: /Profile$/ }).press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await button(`Remove ${fixtureTitle} from Saved`).waitFor();
+        await page.reload();
+        await button(`Remove ${fixtureTitle} from Saved`).waitFor();
+        assert.equal(state.signIns, 1);
+        assert.equal(state.saveWrites, 1);
+        assert.equal(state.shopClicks, 0);
+      }
       assert.deepEqual(failures, []);
       return;
     }

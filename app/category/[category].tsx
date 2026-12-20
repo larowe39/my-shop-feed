@@ -2,7 +2,7 @@ import { collectionSignInHref } from "../../lib/authReturn";
 import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import React, { useId, useMemo, useRef, useState } from "react";
 import {
   Platform,
@@ -45,6 +45,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   categoryParam: string; initialBrand: string; viewerId?: string;
 }) {
   const router = useRouter();
+  const navigation = useNavigation();
   const { products, loading, error, catalogErrorCode, refresh } = useProducts();
   const stagingSignInRequired = !loading && stagingCatalogRequiresSignIn(viewerId, catalogErrorCode);
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
@@ -114,6 +115,29 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
     selectedBrand.trim() || searchQuery.trim()
   );
 
+  const leaveCategory = () => {
+    const stack = navigation.getState();
+    const current = stack?.routes[stack.index];
+    if (!current || !router.canGoBack()) {
+      router.replace("/categories");
+      return;
+    }
+    let prior = stack.index - 1;
+    while (prior >= 0) {
+      const route = stack.routes[prior];
+      const params = route.params as { category?: string; brand?: string } | undefined;
+      // The sign-in/setup continuation can leave behind a second copy of the
+      // same collection or its form. Neither is a useful Back destination.
+      const sameCategory = route.name === current.name && params?.category === categoryParam &&
+        (params?.brand ?? "") === initialBrand;
+      if (route.name !== "sign-in" && route.name !== "onboarding" && !sameCategory) break;
+      prior--;
+    }
+    if (prior < 0) router.dismissTo("/categories");
+    else if (prior === stack.index - 1) router.back();
+    else router.dismiss(stack.index - prior);
+  };
+
   const handleResetFilters = () => {
     if (Platform.OS === "web") categorySearch.current?.focus();
     setSelectedBrand("");
@@ -144,7 +168,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
         <View style={styles.header}>
           <Pressable
             style={styles.backButton}
-            onPress={() => router.canGoBack() ? router.back() : router.replace("/categories")}
+            onPress={leaveCategory}
             accessibilityRole="button"
             accessibilityLabel="Back from category"
           >

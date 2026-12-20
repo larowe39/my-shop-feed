@@ -396,3 +396,12 @@ count. If there are four eligible photos, checking again keeps the viewer’s
 current eligible choices. Only an explicit fifth selection lets setup
 continue. `stagingReviewedPhotoRecovery` simulates the fifth photo’s review
 in the loopback browser. It is not evidence that any real photo was reviewed.
+
+The offline `stagingCategoryPhotoSaveLedger` rehearsal starts from a gated
+category, completes the first-time picker, and returns to that category
+without carrying a guest search. A viewer must still open a photo and
+explicitly choose Save. Feedback is optional, stays in the category, and
+reports only that section. A simulated lost response and retry leave one
+private receipt; the saved photo survives reopening. The one-tap Back
+check catches a duplicate collection left by the sign-in/setup detour.
+No retailer, real account, or live Staging service is contacted.

@@ -56,7 +56,7 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], approvedSetupPhotos = false, photoOnlySetup = false, photoPilotLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false, additionalBuyerSaveId = null } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], approvedSetupPhotos = false, photoOnlySetup = false, photoPilotLedger = null, stageCategoryLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false, additionalBuyerSaveId = null } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -108,15 +108,15 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     const userId = buyerRequest ? commerceBuyerId : secondWorkshopRequest ? sellerId : fixtureUserId;
     const method = request.method;
     const key = `${method} ${url.pathname}`;
-    if (photoPilotLedger && method === "POST" && [
+    if ((photoPilotLedger || stageCategoryLedger) && method === "POST" && [
       "/rest/v1/rpc/new_ledger_request_id", "/rest/v1/rpc/accept_ledger_feedback",
     ].includes(url.pathname)) {
-      if (!buyerRequest) {
-        sendJson(response, 401, { message: "Buyer fixture session required" });
+      if (!buyerRequest && !(stageCategoryLedger && issued.has(request.headers.authorization))) {
+        sendJson(response, 401, { message: "Signed-in fixture session required" });
         return true;
       }
       const body = await readJson(request);
-      const result = await photoPilotLedger({ isMint: url.pathname.endsWith("new_ledger_request_id"), body });
+      const result = await (stageCategoryLedger || photoPilotLedger)({ isMint: url.pathname.endsWith("new_ledger_request_id"), body });
       sendJson(response, result.status, result.body);
       return true;
     }
