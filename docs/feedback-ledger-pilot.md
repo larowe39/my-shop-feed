@@ -241,3 +241,19 @@ Unlisted brands alone don't imply a posting problem. The synthetic
 author/viewer rehearsal verifies a deliberate private entry can be sent
 without adding product details or publishing the draft, and then the
 author can publish separately. No live feedback is collected.
+
+In the disposable intake-to-report rehearsal, separate signed-in
+fixture users submit typed feedback from Studio and Search through
+the real Ledger migration. A retry of an unchanged Studio request
+returns the existing receipt, not a second row. The operator's closed
+window counts both sections and prints fixed next checks; neither
+signed-in viewer has permission to export it. No live collection or
+private report is enabled by this tooling.
+
+For that count-only brief, create a single read-only query with
+`prepare-feedback-ledger-export.mjs --from … --until …` and summarize
+its locally saved JSON with `--input-format snapshot` and the same
+boundaries. To compare equal adjacent closed intervals use `--compare`
+when generating and `--input-format snapshot-comparison` when reading.
+Open or over-limit windows return no entries. Counts describe the
+database's snapshot and don't include later transactions.
