@@ -307,11 +307,15 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       if (reactionHealthRef.current[reaction] !== "ready") markStatus(reaction, "loading");
       const isCurrent = () => viewerRef.current === userId && requestId === reactionLoadRequestIdRef.current[reaction];
       try {
-        const query = supabase.from(reaction === "like" ? "product_likes" : "product_saves")
-          .select("product_id").eq("user_id", userId);
-        const { data, error: readError } = await (reaction === "save"
-          ? query.order("created_at", { ascending: false }).order("product_id", { ascending: true })
-          : query);
+        // A held read fails independently like any other unavailable reaction
+        // lookup. It must not leak a count or make the opposite action stale.
+        const { data, error: readError } = await catalogReadWithDeadline((signal) => {
+          const query = supabase.from(reaction === "like" ? "product_likes" : "product_saves")
+            .select("product_id").eq("user_id", userId).abortSignal(signal);
+          return reaction === "save"
+            ? query.order("created_at", { ascending: false }).order("product_id", { ascending: true })
+            : query;
+        }, 8_000);
         if (!isCurrent()) return;
         if (readError || !Array.isArray(data)) throw readError ?? new Error("No reaction rows");
         const ids = new Set((data as ProductReactionRow[]).map((row) => row.product_id));
@@ -355,10 +359,11 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const { data: followsData, error: followsError } = await supabase
+      const { data: followsData, error: followsError } = await catalogReadWithDeadline((signal) => supabase
         .from("user_follows")
         .select("following_id")
-        .eq("follower_id", userId);
+        .eq("follower_id", userId)
+        .abortSignal(signal), 8_000);
 
       if (!isCurrent()) return;
       if (followsError) throw followsError;

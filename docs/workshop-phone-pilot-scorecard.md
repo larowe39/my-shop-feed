@@ -679,3 +679,14 @@ heading; if the photo is genuinely unavailable, it moves to **Find
 another photo** instead. A new keyboard or pointer action during the
 read cancels automatic focus, and the native app does not autofocus a
 web control.
+
+
+If a signed-in viewer's Saved read never replies, the recovery state
+appears instead of an empty list. The independent Likes read is not
+blocked. **Retry Saved** only rereads bookmarks, and a late reply from
+the original read cannot erase the confirmed bookmark or replay a
+write. This is an isolated test of the client’s behavior, not a
+statement about hosted response times. The same independent recovery for
+**Following** keeps For You and already-confirmed Saved available.
+Retrying Following does not refresh the whole catalog or turn a read
+error into an empty list or into recommendations.

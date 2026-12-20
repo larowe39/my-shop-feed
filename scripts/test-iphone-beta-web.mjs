@@ -185,6 +185,7 @@ const sourceSessionSmoke = process.env.PENCHANT_SMOKE_SOURCE_SESSION === "1";
 const storeRetrySmoke = outboundIntentSmoke || process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const reactionReadGuardSmoke = process.env.PENCHANT_SMOKE_REACTION_READ_GUARD === "1";
+const savedReadDeadlineSmoke = process.env.PENCHANT_SMOKE_SAVED_READ_DEADLINE === "1";
 const savedReadRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_READ_RETRY === "1";
 const searchFilterEscape = process.env.PENCHANT_SMOKE_SEARCH_FILTER_ESCAPE === "1";
 const sparseBrandJourney = process.env.PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY === "1";
@@ -209,6 +210,7 @@ const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedFreshPhotosSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRefreshSmoke = process.env.PENCHANT_SMOKE_FOLLOWING_REFRESH === "1";
+const followingReadDeadline = process.env.PENCHANT_SMOKE_FOLLOWING_READ_DEADLINE === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
 const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
@@ -343,6 +345,8 @@ test(sourceRecheckSmoke
   ? "Home and Search share personalized discovery and reset to guest ranking on sign-out"
   : followingRefreshSmoke
   ? "Following reloads new posts and recovers inline without reloading the entire app or changing a follow"
+  : followingReadDeadline
+  ? "an unanswered Following read can retry without changing Saved or adding recommendations"
   : followingRecoverySmoke
   ? "Following can recover its read outage or switch to For You without changing follows"
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
@@ -577,6 +581,8 @@ test(sourceRecheckSmoke
   ? "a failed store link can be retried on Feed and listing details"
   : reactionReadGuardSmoke
   ? "Feed and listing detail do not toggle unavailable like or save state"
+  : savedReadDeadlineSmoke
+  ? "a held Saved read times out independently and returns the actual bookmark on explicit retry"
   : savedReadRetrySmoke
   ? "Saved retries its own read without treating a separate likes outage as empty"
   : savedRecoverySmoke
@@ -8328,6 +8334,58 @@ test(sourceRecheckSmoke
       return;
     }
 
+    if (savedReadDeadlineSmoke) {
+      state.liked = true;
+      state.saved = true;
+      let stalled = true;
+      let heldReads = 0;
+      let releasedRead;
+      const blocked = new Promise((release) => { releasedRead = release; });
+      const savedRead = (url) => url.origin === origin && url.pathname === "/rest/v1/product_saves";
+      const holdSaved = async (route) => {
+        if (!stalled || route.request().method() !== "GET") return route.fallback();
+        heldReads++;
+        await blocked;
+        return route.fulfill({ status: 200, json: [] }).catch(() => {});
+      };
+      await page.route(savedRead, holdSaved);
+      try {
+        await page.goto(origin + "/sign-in");
+        await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page.waitForURL(origin + "/");
+        const feedCard = page.getByTestId("feed-listing-" + productId);
+        await feedCard.getByRole("button", { name: "Unlike product", exact: true }).waitFor();
+        await page.getByRole("tab", { name: /Profile$/ }).click();
+        await page.waitForURL(origin + "/profile");
+        const error = page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." });
+        const retry = page.getByRole("button", { name: "Retry Saved", exact: true });
+        await error.waitFor({ timeout: 10_000 });
+        assert.ok(heldReads > 0);
+        assert.equal(await visibleText("No saved photos yet").count(), 0);
+        assert.equal(await page.getByLabel("0 saved photos", { exact: true }).count(), 0);
+        const before = [state.catalogReads, state.likeReads, state.savedReads];
+        stalled = false;
+        await retry.press("Enter");
+        const saved = page.getByRole("button", { name: "Open " + fixtureTitle, exact: true });
+        await saved.waitFor();
+        assert.deepEqual([state.catalogReads, state.likeReads, state.savedReads],
+          [before[0], before[1], before[2] + 1]);
+        releasedRead();
+        await saved.press("Enter");
+        await page.waitForURL(origin + "/" + productId);
+        await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Unlike product", exact: true }).waitFor();
+        assert.equal(state.saveWrites + state.likeAttempts + state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        releasedRead();
+        await page.unroute(savedRead, holdSaved);
+      }
+      return;
+    }
+
     if (savedReadRetrySmoke) {
       state.saved = true;
       state.failSavedReads = true;
@@ -8637,6 +8695,64 @@ test(sourceRecheckSmoke
       assert.equal(state.unfollowWrites, 0);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
+      return;
+    }
+    if (followingReadDeadline) {
+      state.saved = true;
+      state.followingSeller = true;
+      let held = true;
+      let requested = 0;
+      let release;
+      const oldResponse = new Promise((resolve) => { release = resolve; });
+      const followingRead = (url) => url.origin === origin && url.pathname === "/rest/v1/user_follows";
+      const stall = async (route) => {
+        if (!held || route.request().method() !== "GET") return route.fallback();
+        requested++;
+        await oldResponse;
+        return route.fulfill({ status: 200, json: [] }).catch(() => {});
+      };
+      await page.route(followingRead, stall);
+      try {
+        await page.goto(origin + "/sign-in");
+        await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page.waitForURL(origin + "/");
+        const card = page.getByTestId("feed-listing-" + productId);
+        const unrelated = page.getByTestId("feed-listing-" + otherProductId);
+        await card.waitFor();
+        await page.getByRole("tab", { name: /Profile$/ }).click();
+        await page.waitForURL(origin + "/profile");
+        await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+        await page.getByRole("tab", { name: /Feed$/ }).click();
+        await page.waitForURL(origin + "/");
+        const following = page.getByRole("tab", { name: "Following feed", exact: true });
+        await following.press("Enter");
+        const error = page.getByRole("alert").filter({ hasText: "Couldn’t load Following" });
+        await error.waitFor({ timeout: 10_000 });
+        assert.ok(requested > 0);
+        assert.equal(await card.count(), 0);
+        assert.equal(await unrelated.count(), 0);
+        const before = [state.catalogReads, state.savedReads, state.followReads];
+        held = false;
+        await page.getByRole("button", { name: "Retry Following", exact: true }).press("Enter");
+        await card.waitFor();
+        await following.and(page.locator(":focus")).waitFor();
+        assert.deepEqual([state.catalogReads, state.savedReads, state.followReads],
+          [before[0], before[1], before[2] + 1]);
+        release();
+        await card.getByRole("button", { name: "View details for " + fixtureTitle, exact: true }).press("Enter");
+        await page.waitForURL(origin + "/" + productId);
+        await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/");
+        await card.waitFor();
+        assert.equal(await unrelated.count(), 0);
+        assert.equal(state.followAttempts + state.unfollowWrites + state.saveWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await page.unroute(followingRead, stall);
+      }
       return;
     }
     if (followingRecoverySmoke) {
