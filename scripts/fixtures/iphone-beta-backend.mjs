@@ -434,6 +434,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           }
         }
         if (approvedSetupPhotos && state.sparseSetupPhotos) products.splice(4);
+        if (state.collectionAdditions) products.push(...state.collectionAdditions);
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)

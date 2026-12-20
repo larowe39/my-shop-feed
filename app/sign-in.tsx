@@ -21,7 +21,7 @@ import { afterAuthReturnHref, authReturnTarget } from "../lib/authReturn";
 
 export default function SignInScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[]; search?: string | string[] }>();
+  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[]; search?: string | string[]; returnBrand?: string | string[]; returnCategory?: string | string[] }>();
   const target = authReturnTarget(params);
   const { signInWithEmail, signUpWithEmail } = useAuth();
 
@@ -44,7 +44,7 @@ export default function SignInScreen() {
   }, []);
 
   const finishSignIn = () => {
-    if (target?.kind === "upload" || target?.kind === "history" || target?.kind === "profile" || target?.kind === "search") router.dismissTo(afterAuthReturnHref(target));
+    if (target?.kind === "upload" || target?.kind === "history" || target?.kind === "profile" || target?.kind === "search" || target?.kind === "brand" || target?.kind === "category") router.dismissTo(afterAuthReturnHref(target));
     else router.replace(afterAuthReturnHref(target));
   };
 
@@ -109,6 +109,8 @@ export default function SignInScreen() {
                 : target.kind === "search" ? "After signing in, you’ll return to Search."
                 : target.kind === "profile" ? "After signing in, you’ll return to Profile."
                 : target.kind === "following" ? "After signing in, you’ll return to Following."
+                : target.kind === "brand" ? "After signing in, you’ll return to this brand."
+                : target.kind === "category" ? "After signing in, you’ll return to this category."
                 : "After signing in, you’ll return to this seller."}
             </Text>}
             {showEmailConfirmation && (

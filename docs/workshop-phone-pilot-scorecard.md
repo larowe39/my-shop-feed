@@ -232,6 +232,7 @@ needed, and choose **Save changes** to apply the removal without overwriting
 the caption or an unrelated title edit. The independently signed-in
 viewer should still find the same photo, story and existing Save.
 No one needs to open a retailer to complete this workflow.
+
 Default Brand and Category browsing keeps a photo without a price or
 brand free of placeholder labels. A genuine price still appears; the
 optional price sort keeps its explicit unavailable-price reading so someone
@@ -242,6 +243,22 @@ Use `node scripts/pilot-regressions.mjs --group photoFirstAuthorAndBrowse --plan
 to see the combined offline checks for creator editing, visitor discovery,
 filters/sorting, and retaining the right Saved photo. A local pass does
 not change the pinned phone build or authorize a public rollout.
+
+When a Brand or Category has no matching photos, a viewer can explicitly
+check that collection again without leaving it. If the read fails, the app
+offers a retry rather than claiming there are no photos. A newer manual search
+keeps its text and keyboard focus when the earlier read resolves. The
+`collectionFreshPhotos` fixture tests this on synthetic browser data.
+
+A signed-out viewer encountering a sign-in-only Brand or Category on
+Staging should see **Sign in** instead of an outage. The return applies to the
+same brand or category, not old guest search text, Saves, or source links.
+Test both an existing viewer and required first-time setup locally before
+assuming that handoff works on a real device.
+
+Run `node scripts/pilot-regressions.mjs --group collectionContinuity --plan`
+to view the joined local checks for empty-collection freshness, safe Staging
+sign-in returns, normal failure recovery, and unaffected history.
 
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional

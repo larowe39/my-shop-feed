@@ -8,6 +8,10 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 const suites = Object.freeze({
   core: {},
   clearOptionalPhotoDetails: { PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  collectionFreshPhotos: { PENCHANT_SMOKE_COLLECTION_FRESH_PHOTOS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  stagingBrandSignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  stagingCategorySignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  stagingCategoryReturningSignIn: { PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1", PENCHANT_SMOKE_STAGE_CATEGORY_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studio: { PENCHANT_SMOKE_LISTING_OWNERSHIP: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   skipTasteSetup: { PENCHANT_SMOKE_SKIP_TASTE_SETUP: "1" },
   sparseOnboarding: { PENCHANT_SMOKE_SPARSE_ONBOARDING: "1" },
@@ -191,6 +195,10 @@ const groups = Object.freeze({
     "viewingHistoryUnavailable", "viewingHistoryAccountSwitch",
   ],
 
+  collectionContinuity: [
+    "collectionFreshPhotos", "stagingBrandSignIn", "stagingCategorySignIn", "stagingCategoryReturningSignIn",
+    "browseRecovery", "sparseBrandJourney", "viewingHistory",
+  ],
   photoFirstAuthorAndBrowse: [
     "clearOptionalPhotoDetails", "browsePriceOrder", "sparseBrandJourney", "browseRecovery", "sellerEdit",
   ],

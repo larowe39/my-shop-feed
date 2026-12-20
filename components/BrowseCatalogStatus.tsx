@@ -1,19 +1,34 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ComponentRef, Ref } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 
-type Props = { loading: boolean; retrying?: boolean; onRetry: NonNullable<ComponentProps<typeof Pressable>["onPress"]> };
+type Props = {
+  loading: boolean;
+  retrying?: boolean;
+  retryingText?: string;
+  retryRef?: Ref<ComponentRef<typeof Pressable>>;
+  onRetry: NonNullable<ComponentProps<typeof Pressable>["onPress"]>;
+  onStagingSignIn?: () => void;
+};
 
-export function BrowseCatalogStatus({ loading, retrying = false, onRetry }: Props) {
+export function BrowseCatalogStatus({ loading, retrying = false, retryingText = "Retrying products…", retryRef, onRetry, onStagingSignIn }: Props) {
+  if (onStagingSignIn) return (
+    <View style={styles.panel}>
+      <Text accessibilityRole="alert" style={styles.title}>Sign in to browse Staging photos</Text>
+      <Pressable accessibilityRole="button" style={styles.retry} onPress={onStagingSignIn}>
+        <Text style={styles.retryLabel}>Sign in</Text>
+      </Pressable>
+    </View>
+  );
   return (
     <View style={styles.panel}>
       {loading || retrying ? (
         <>
           <ActivityIndicator color="#111" />
-          <Text accessibilityLiveRegion="polite" style={styles.hint}>{retrying ? "Retrying products…" : "Loading products…"}</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.hint}>{retrying ? retryingText : "Loading products…"}</Text>
         </>
       ) : <Text accessibilityRole="alert" style={styles.title}>Couldn’t load products right now.</Text>}
       {(!loading || retrying) && (
-        <Pressable accessibilityRole="button" accessibilityLabel="Retry products"
+        <Pressable ref={retryRef} accessibilityRole="button" accessibilityLabel="Retry products"
           accessibilityState={{ busy: retrying, disabled: retrying }}
           aria-busy={retrying} disabled={Platform.OS !== "web" && retrying}
           onPress={onRetry} style={styles.retry}>

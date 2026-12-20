@@ -4,7 +4,7 @@ import { Platform, type Pressable } from "react-native";
 type RetryPress = Parameters<NonNullable<ComponentProps<typeof Pressable>["onPress"]>>[0];
 
 export function useBrowseCatalogRetry({
-  loading, failed, refresh, scope, primary, fallback, failureFallback,
+  loading, failed, refresh, scope, primary, fallback, failureFallback, emptySuccess,
 }: {
   loading: boolean;
   failed: boolean;
@@ -13,6 +13,7 @@ export function useBrowseCatalogRetry({
   primary: RefObject<unknown>;
   fallback?: RefObject<unknown>;
   failureFallback?: RefObject<unknown>;
+  emptySuccess?: RefObject<unknown>;
 }) {
   const [retrying, setRetrying] = useState(false);
   const inFlight = useRef(false);
@@ -28,7 +29,7 @@ export function useBrowseCatalogRetry({
     originRef.current = null;
     if (document.activeElement !== origin.button && document.activeElement !== document.body) return;
     if (failed && origin.button.isConnected) return;
-    const targets = failed ? [failureFallback?.current] : [primary.current, fallback?.current];
+    const targets = failed ? [failureFallback?.current] : [emptySuccess?.current, primary.current, fallback?.current];
     for (const node of targets) {
       if (node instanceof HTMLElement && node.getClientRects().length &&
           !node.closest('[aria-hidden="true"], [inert]')) {
@@ -36,7 +37,7 @@ export function useBrowseCatalogRetry({
         return;
       }
     }
-  }, [failed, failureFallback, fallback, loading, primary, retrying, scope]);
+  }, [emptySuccess, failed, failureFallback, fallback, loading, primary, retrying, scope]);
 
   const retry = async (event: RetryPress) => {
     if (inFlight.current || loading) return;

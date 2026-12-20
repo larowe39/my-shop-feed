@@ -1,3 +1,4 @@
+import { collectionSignInHref } from "../lib/authReturn.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { authReturnTarget, authReturnTargetForRoute, sellerSignInHref, searchSignInHref, uploadSignInHref, historySignInHref, profileSignInHref, authOnboardingHref, afterAuthReturnHref } from "../lib/authReturn.ts";
@@ -98,4 +99,30 @@ test("Search carries only its destination across sign-in and setup", () => {
   assert.equal(authReturnTarget({ search: ["1"] }), null);
   assert.equal(authReturnTarget({ search: "/elsewhere" }), null);
   assert.equal(authReturnTarget({ search: "1", profile: "1" }), null);
+});
+
+
+test("category and brand continuations carry only one validated destination through onboarding", () => {
+  const brand = "Café & Field";
+  const starting = collectionSignInHref("brand", brand);
+  assert.deepEqual(starting, { pathname: "/sign-in", params: { returnBrand: brand } });
+  const target = authReturnTarget(starting.params);
+  assert.deepEqual(authOnboardingHref(target), { pathname: "/onboarding", params: { returnBrand: brand } });
+  assert.deepEqual(afterAuthReturnHref(authReturnTargetForRoute(["brand", "[brand]"], { brand })),
+    { pathname: "/brand/[brand]", params: { brand } });
+  const category = authReturnTargetForRoute(["category", "[category]"], { category: "accessories", brand: "one-off filter" });
+  assert.deepEqual(authOnboardingHref(category), { pathname: "/onboarding", params: { returnCategory: "accessories" } });
+  assert.deepEqual(afterAuthReturnHref(category), { pathname: "/category/[category]", params: { category: "accessories" } });
+});
+
+test("collection returns do not accept several targets, external routes or arrays", () => {
+  for (const params of [
+    { returnBrand: ["First", "Second"] },
+    { returnBrand: "Café & Field", search: "1" },
+    { returnBrand: "Photo Studio", returnCategory: "accessories" },
+    { returnBrand: "/profile" },
+    { returnBrand: "" },
+    { returnCategory: "not-a-category" },
+  ]) assert.equal(authReturnTarget(params), null);
+  assert.deepEqual(collectionSignInHref("brand", "/profile"), { pathname: "/sign-in", params: { search: "1" } });
 });

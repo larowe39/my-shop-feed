@@ -1,7 +1,9 @@
+import { CATEGORIES } from "../constants/categories.ts";
 import { listingSignInReturnId } from "./listingSignInReturn.ts";
 
-type ReturnTarget = { kind: "listing" | "seller"; id: string } | { kind: "upload" | "history" | "following" | "profile" | "search"; id?: never };
-type RouteParams = { listing?: unknown; seller?: unknown; upload?: unknown; history?: unknown; following?: unknown; profile?: unknown; search?: unknown; id?: unknown; userId?: unknown };
+type ReturnTarget = { kind: "listing" | "seller" | "brand" | "category"; id: string } | { kind: "upload" | "history" | "following" | "profile" | "search"; id?: never };
+type RouteParams = { listing?: unknown; seller?: unknown; upload?: unknown; history?: unknown; following?: unknown; profile?: unknown; search?: unknown; id?: unknown; userId?: unknown;
+  returnBrand?: unknown; returnCategory?: unknown; brand?: unknown; category?: unknown };
 
 export const uploadSignInHref = { pathname: "/sign-in", params: { upload: "1" } } as const;
 export const followingSignInHref = { pathname: "/sign-in", params: { following: "1" } } as const;
@@ -9,13 +11,35 @@ export const profileSignInHref = { pathname: "/sign-in", params: { profile: "1" 
 export const searchSignInHref = { pathname: "/sign-in", params: { search: "1" } } as const;
 export const historySignInHref = { pathname: "/sign-in", params: { history: "1" } } as const;
 
+function collectionId(kind: "brand" | "category", value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const label = value.trim();
+  if (kind === "category") return label === "all" || CATEGORIES.some(({ id }) => id === label) ? label : null;
+  // Pass one label as a route parameter, never a URL or another route.
+  if (!label || label.length > 100 || label === "." || label === ".." ||
+      [...label].some((character) => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) ||
+      label.includes("/") || label.includes("\\")) return null;
+  return label;
+}
+
+export function collectionSignInHref(kind: "brand" | "category", value: unknown) {
+  const id = collectionId(kind, value);
+  if (!id) return searchSignInHref;
+  return kind === "brand" ? { pathname: "/sign-in" as const, params: { returnBrand: id } }
+    : { pathname: "/sign-in" as const, params: { returnCategory: id } };
+}
+
 export function authReturnTarget(params: RouteParams): ReturnTarget | null {
-  if ([params.listing, params.seller, params.upload, params.history, params.following, params.profile, params.search].filter((value) => value != null).length > 1) return null;
+  if ([params.listing, params.seller, params.upload, params.history, params.following, params.profile, params.search, params.returnBrand, params.returnCategory].filter((value) => value != null).length > 1) return null;
   if (params.search === "1") return { kind: "search" };
   if (params.upload === "1") return { kind: "upload" };
   if (params.history === "1") return { kind: "history" };
   if (params.profile === "1") return { kind: "profile" };
   if (params.following === "1") return { kind: "following" };
+  const brand = collectionId("brand", params.returnBrand);
+  const category = collectionId("category", params.returnCategory);
+  if (brand) return { kind: "brand", id: brand };
+  if (category) return { kind: "category", id: category };
   const listing = listingSignInReturnId(params.listing);
   const seller = listingSignInReturnId(params.seller);
   return listing ? { kind: "listing", id: listing } : seller ? { kind: "seller", id: seller } : null;
@@ -26,6 +50,8 @@ export function authReturnTargetForRoute(segments: readonly string[], params: Ro
   if (first === "sign-in" || first === "onboarding") return authReturnTarget(params);
   if (first === "[id]") return authReturnTarget({ listing: params.id });
   if (first === "seller" && second === "[userId]") return authReturnTarget({ seller: params.userId });
+  if (first === "brand" && second === "[brand]") return authReturnTarget({ returnBrand: params.brand });
+  if (first === "category" && second === "[category]") return authReturnTarget({ returnCategory: params.category });
   if (first === "upload" || (first === "(tabs)" && second === "upload")) return { kind: "upload" };
   if (first === "profile" || (first === "(tabs)" && second === "profile")) return { kind: "profile" };
   if (first === "search" || (first === "(tabs)" && second === "search")) return { kind: "search" };
@@ -47,6 +73,11 @@ export function authOnboardingHref(target: ReturnTarget | null) {
   if (target?.kind === "history") return { pathname: "/onboarding" as const, params: { history: "1" } };
   if (target?.kind === "profile") return { pathname: "/onboarding" as const, params: { profile: "1" } };
   if (target?.kind === "following") return { pathname: "/onboarding" as const, params: { following: "1" } };
+  if (target?.kind === "brand" || target?.kind === "category") {
+    const collection = collectionId(target.kind, target.id);
+    if (collection) return target.kind === "brand" ? { pathname: "/onboarding" as const, params: { returnBrand: collection } }
+      : { pathname: "/onboarding" as const, params: { returnCategory: collection } };
+  }
   const id = listingSignInReturnId(target?.id);
   if (id && target?.kind === "listing") return { pathname: "/onboarding" as const, params: { listing: id } };
   if (id && target?.kind === "seller") return { pathname: "/onboarding" as const, params: { seller: id } };
@@ -59,6 +90,11 @@ export function afterAuthReturnHref(target: ReturnTarget | null) {
   if (target?.kind === "history") return "/recently-viewed" as const;
   if (target?.kind === "profile") return "/profile" as const;
   if (target?.kind === "following") return { pathname: "/" as const, params: { following: "1" } };
+  if (target?.kind === "brand" || target?.kind === "category") {
+    const collection = collectionId(target.kind, target.id);
+    if (collection) return target.kind === "brand" ? { pathname: "/brand/[brand]" as const, params: { brand: collection } }
+      : { pathname: "/category/[category]" as const, params: { category: collection } };
+  }
   const id = listingSignInReturnId(target?.id);
   if (id && target?.kind === "listing") return { pathname: "/[id]" as const, params: { id } };
   if (id && target?.kind === "seller") return { pathname: "/seller/[userId]" as const, params: { userId: id } };

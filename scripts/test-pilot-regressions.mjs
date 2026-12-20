@@ -408,3 +408,28 @@ test("the first-run resilience plan keeps browser-only Stage cases and local pri
     assert.equal(env.PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT, name === "stageBrowserHeicDraftRecovery" ? "1" : undefined);
   }
 });
+
+test("collection continuity distinguishes normal reads from synthetic Staging sign-in routes", () => {
+  const { names, plan } = selectChecks(["--group", "collectionContinuity", "--plan"]);
+  assert.equal(plan, true);
+  assert.deepEqual(names, [
+    "collectionFreshPhotos", "stagingBrandSignIn", "stagingCategorySignIn", "stagingCategoryReturningSignIn",
+    "browseRecovery", "sparseBrandJourney", "viewingHistory",
+  ]);
+  for (const name of names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "ignore-hosted-url",
+      SUPABASE_SERVICE_ROLE_KEY: "ignore-service-key",
+      EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1",
+      PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN: "1",
+      PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING: "1",
+    }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.SUPABASE_SERVICE_ROLE_KEY, undefined);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+    assert.equal(env.PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN, name.startsWith("staging") ? "1" : undefined);
+    assert.equal(env.PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING, name === "stagingCategorySignIn" ? "1" : undefined);
+    assert.equal(env.PENCHANT_SMOKE_STAGE_CATEGORY_RETURN, name === "stagingCategoryReturningSignIn" ? "1" : undefined);
+  }
+});

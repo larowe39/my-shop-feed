@@ -25,6 +25,9 @@ type ProductGridProps = {
   emptyActionLabel?: string;
   emptyActionNativeID?: string;
   onEmptyAction?: NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>;
+  emptyCheckLabel?: string;
+  emptyCheckRef?: React.Ref<React.ComponentRef<typeof Pressable>>;
+  onEmptyCheck?: NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>;
 };
 
 function safeImageUri(uri?: string | null) {
@@ -169,6 +172,9 @@ export function ProductGrid({
   emptyActionLabel,
   emptyActionNativeID,
   onEmptyAction,
+  emptyCheckLabel,
+  emptyCheckRef,
+  onEmptyCheck,
 }: ProductGridProps) {
   // Dedupes impressions per mounted grid so scroll/re-render cycles don't spam analytics.
   const impressedIdsRef = useRef<Set<string>>(new Set());
@@ -198,6 +204,11 @@ export function ProductGrid({
         {!!emptyActionLabel && !!onEmptyAction && (
           <Pressable nativeID={emptyActionNativeID} accessibilityRole="button" style={styles.emptyActionButton} onPress={onEmptyAction}>
             <Text style={styles.emptyActionButtonText}>{emptyActionLabel}</Text>
+          </Pressable>
+        )}
+        {emptyCheckLabel && onEmptyCheck && (
+          <Pressable ref={emptyCheckRef} accessibilityRole="button" style={styles.emptyCheckButton} onPress={onEmptyCheck}>
+            <Text style={styles.emptyCheckText}>{emptyCheckLabel}</Text>
           </Pressable>
         )}
       </View>
@@ -357,6 +368,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
+  emptyCheckButton: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
+  emptyCheckText: { color: "#07599b", fontWeight: "700", textAlign: "center" },
   emptyTitle: {
     fontSize: 17,
     fontWeight: "800",

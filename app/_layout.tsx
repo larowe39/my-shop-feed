@@ -33,6 +33,7 @@ function OnboardingGate() {
   const params = useGlobalSearchParams<{
     id?: string | string[]; userId?: string | string[]; listing?: string | string[]; seller?: string | string[];
     upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[]; search?: string | string[];
+    returnBrand?: string | string[]; returnCategory?: string | string[]; brand?: string | string[]; category?: string | string[];
   }>();
   const inOnboarding = segments[0] === "onboarding";
   const target = authReturnTargetForRoute(segments, params);
@@ -46,7 +47,7 @@ function OnboardingGate() {
       router.replace(authOnboardingHref(continuation));
     } else if (decision === "to_app") {
       // A signed-out or unenrolled session must not inherit a pending return.
-      if (status === "completed" && (continuation?.kind === "upload" || continuation?.kind === "history" || continuation?.kind === "profile" || continuation?.kind === "search")) {
+      if (status === "completed" && (continuation?.kind === "upload" || continuation?.kind === "history" || continuation?.kind === "profile" || continuation?.kind === "search" || continuation?.kind === "brand" || continuation?.kind === "category")) {
         router.dismissTo(afterAuthReturnHref(continuation));
       }
       else router.replace(status === "completed" ? afterAuthReturnHref(continuation) : "/");

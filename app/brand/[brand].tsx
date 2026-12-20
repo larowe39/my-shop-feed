@@ -1,3 +1,5 @@
+import { collectionSignInHref } from "../../lib/authReturn";
+import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRoute, useRouter } from "expo-router";
@@ -22,20 +24,25 @@ export default function BrandProductsScreen() {
   const param = (route.params as { brand?: unknown } | undefined)?.brand;
   const brand = Array.isArray(param) ? param[0] : param;
   const brandName = typeof brand === "string" ? brand.trim() : "";
-  return <BrandProductsContent key={brandName.toLowerCase()} brandName={brandName} />;
+  const { user } = useAuth();
+  return <BrandProductsContent key={JSON.stringify([user?.id ?? null, brandName.toLowerCase()])} brandName={brandName} />;
 }
 
 function BrandProductsContent({ brandName }: { brandName: string }) {
   const router = useRouter();
   const { user } = useAuth();
-  const { products, loading, error, refresh } = useProducts();
+  const { products, loading, error, catalogErrorCode, refresh } = useProducts();
+  const stagingSignInRequired = !loading && stagingCatalogRequiresSignIn(user?.id, catalogErrorCode);
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
   const [search, setSearch] = useState("");
   const query = normalizeSearchQuery(search);
   const brandSearch = useRef<React.ComponentRef<typeof TextInput>>(null);
   const backButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const checkButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const catalogRetryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const catalogRetry = useBrowseCatalogRetry({
     loading, failed: !!error, refresh, primary: brandSearch, fallback: backButton,
+    emptySuccess: checkButton, failureFallback: catalogRetryButton,
     scope: JSON.stringify([user?.id, brandName, search, listingOrder]),
   });
   const clearBrandSearch = () => {
@@ -92,12 +99,15 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
               <ListingPriceSort label="Sort brand listings" defaultLabel="Default order" order={listingOrder} onChange={setListingOrder} />
             </View>
           )}
-          {loading || error || catalogRetry.retrying ? <BrowseCatalogStatus loading={loading} retrying={catalogRetry.retrying} onRetry={catalogRetry.retry} /> : (
+          {loading || error || catalogRetry.retrying ? <BrowseCatalogStatus loading={loading} retrying={catalogRetry.retrying}
+            retryingText="Checking photos…" retryRef={catalogRetryButton} onRetry={catalogRetry.retry}
+            onStagingSignIn={stagingSignInRequired ? () => router.push(collectionSignInHref("brand", brandName)) : undefined} /> : (
             <ProductGrid products={orderedProducts} photoFirst={!canSort || listingOrder === "default"} onOpenFocus={rememberListingFocus} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No products from this brand"}
               emptyDescription={brandProducts.length > 0 ? "Try a different product name." :
                 canBrowseElsewhere ? "Find listings from other brands in the full catalog." : "Check back as sellers add products."}
               emptyActionLabel={brandProducts.length > 0 ? "Clear brand search" : canBrowseElsewhere ? "Browse all products" : undefined}
               emptyActionNativeID={canBrowseElsewhere ? emptyBrowseId : undefined}
+              emptyCheckLabel="Check for brand photos" emptyCheckRef={checkButton} onEmptyCheck={catalogRetry.retry}
               onEmptyAction={brandProducts.length > 0 ? clearBrandSearch : canBrowseElsewhere ? browseAllFromEmpty : undefined} />
           )}
         </View>

@@ -1,3 +1,5 @@
+import { collectionSignInHref } from "../../lib/authReturn";
+import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -30,24 +32,34 @@ import { normalizeSearchQuery } from "../../lib/searchRanking";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 
 export default function CategoryProductsScreen() {
-  const router = useRouter();
   const params = useLocalSearchParams<{ category?: string; brand?: string }>();
   const categoryParam = params.category ?? "all";
   const initialBrand = params.brand ?? "";
-
   const { user } = useAuth();
-  const { products, loading, error, refresh } = useProducts();
+  return <CategoryProductsContent key={JSON.stringify([user?.id ?? null, categoryParam, initialBrand])}
+    categoryParam={categoryParam} initialBrand={initialBrand} viewerId={user?.id} />;
+}
+
+function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
+  categoryParam: string; initialBrand: string; viewerId?: string;
+}) {
+  const router = useRouter();
+  const { products, loading, error, catalogErrorCode, refresh } = useProducts();
+  const stagingSignInRequired = !loading && stagingCatalogRequiresSignIn(viewerId, catalogErrorCode);
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
   const categorySearch = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const checkButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const catalogRetryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const emptyBrowseId = useId();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
   const catalogRetry = useBrowseCatalogRetry({
     loading, failed: !!error, refresh, primary: categorySearch,
-    scope: JSON.stringify([user?.id, categoryParam, selectedBrand, searchQuery, listingOrder]),
+    emptySuccess: checkButton, failureFallback: catalogRetryButton,
+    scope: JSON.stringify([viewerId, categoryParam, selectedBrand, searchQuery, listingOrder]),
   });
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([
-    user?.id, categoryParam, selectedBrand, searchQuery, listingOrder,
+    viewerId, categoryParam, selectedBrand, searchQuery, listingOrder,
   ]));
 
   const categoryInfo = useMemo(
@@ -201,7 +213,9 @@ export default function CategoryProductsScreen() {
 
           {/* Product Grid or Loading */}
           {loading || error || catalogRetry.retrying ? (
-            <BrowseCatalogStatus loading={loading} retrying={catalogRetry.retrying} onRetry={catalogRetry.retry} />
+            <BrowseCatalogStatus loading={loading} retrying={catalogRetry.retrying} retryingText="Checking photos…"
+              retryRef={catalogRetryButton} onRetry={catalogRetry.retry}
+              onStagingSignIn={stagingSignInRequired ? () => router.push(collectionSignInHref("category", categoryParam)) : undefined} />
           ) : (
             <ProductGrid
               products={orderedProducts}
@@ -230,6 +244,7 @@ export default function CategoryProductsScreen() {
               emptyDescription={emptyDescription}
               emptyActionLabel={hasActiveFilters ? "Clear Filters" : browseElsewhere ? "Browse all products" : undefined}
               emptyActionNativeID={!hasActiveFilters && browseElsewhere ? emptyBrowseId : undefined}
+              emptyCheckLabel="Check for category photos" emptyCheckRef={checkButton} onEmptyCheck={catalogRetry.retry}
               onEmptyAction={hasActiveFilters ? handleResetFilters : browseElsewhere ? browseAllFromEmpty : undefined}
             />
           )}
