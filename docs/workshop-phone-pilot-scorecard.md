@@ -743,3 +743,9 @@ retry. A different latest version keeps the draft for review; only an
 explicit new Save may submit it. A failed verification read has its own
 Retry post refresh control and is not permission to resubmit. In all
 three cases, check the original photo and optional link independently.
+
+After the author checks an uncertain reply, a separate confirmed viewer
+should be able to find the updated photo by a word in its approved
+caption, explicitly keep it, and find it again after reopening Saved.
+The viewer must not see edit controls or need a retailer link, and the
+viewer’s Save must not replay the author’s edit.

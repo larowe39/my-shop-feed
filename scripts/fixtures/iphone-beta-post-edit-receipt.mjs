@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { commerceBuyerEmail, testerPassword } from "./iphone-beta-backend.mjs";
 import { ownedEditListingId as id } from "./iphone-beta-seller-edit.mjs";
 
 const creatorId = "00000000-0000-4000-8000-000000000001";
 
-export async function exercisePostEditLostReceipt({ page, origin, photoBytes, mode }) {
+export async function exercisePostEditLostReceipt({ page, origin, photoBytes, mode, state }) {
   const original = "My old bench has a new light.";
   const desired = "I moved the light to the end of the bench.";
   const image = origin + "/offline-post-edit-receipt.png";
@@ -111,6 +112,69 @@ export async function exercisePostEditLostReceipt({ page, origin, photoBytes, mo
     assert.equal(writes, 1);
     assert.equal(current.image_url, image);
     assert.equal(current.url, null);
+    if (mode === "returning-viewer") {
+      const browser = page.context().browser();
+      assert.ok(browser);
+      const viewer = await browser.newContext({ viewport: { width: 320, height: 620 }, hasTouch: true, serviceWorkers: "block" });
+      const unexpected = [];
+      try {
+        await viewer.route((url) => url.origin !== origin, (route) => {
+          unexpected.push(new URL(route.request().url()).origin);
+          return route.abort();
+        });
+        await viewer.routeWebSocket(/.*/, (socket) => {
+          unexpected.push(new URL(socket.url()).origin);
+          socket.close();
+        });
+        await viewer.route(products, handle);
+        await viewer.route(picture, fulfillImage);
+        const opened = await viewer.newPage();
+        opened.setDefaultTimeout(12_000);
+        await opened.goto(origin + "/sign-in");
+        await opened.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+        await opened.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await opened.getByRole("button", { name: "Sign in", exact: true }).tap();
+        await opened.waitForURL(origin + "/");
+        assert.equal(state.commerceBuyerSignIns, 1);
+        assert.equal(state.commerceBuyerSaveAttempts, 0);
+        await opened.goto(origin + "/search");
+        await opened.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true }).fill("moved");
+        await opened.getByRole("button", { name: "Filter results to photos", exact: true }).tap();
+        const result = opened.getByRole("button", { name: "Open Bench light", exact: true });
+        await result.getByText(desired, { exact: true }).waitFor();
+        assert.equal(await result.getByText(original, { exact: true }).count(), 0);
+        await result.press("Enter");
+        await opened.waitForURL(detail);
+        await opened.getByText(desired, { exact: true }).filter({ visible: true }).waitFor();
+        assert.equal(await opened.getByRole("button", { name: "Edit Post", exact: true }).count(), 0);
+        assert.equal(await opened.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+        assert.equal(state.commerceBuyerSaveAttempts, 0);
+        const savePhoto = opened.getByRole("button", { name: "Save product", exact: true });
+        const nextSave = () => opened.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return url.origin === origin && url.pathname === "/rest/v1/product_saves" && response.request().method() === "POST";
+        });
+        const [rejected] = await Promise.all([nextSave(), savePhoto.press("Enter")]);
+        assert.equal(rejected.status(), 503);
+        await opened.getByRole("alert").filter({ hasText: "Couldn’t update your save" }).waitFor();
+        assert.equal(state.commerceBuyerSaved, false);
+        const [confirmed] = await Promise.all([nextSave(), savePhoto.press("Enter")]);
+        assert.equal(confirmed.status(), 201);
+        await opened.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+        assert.equal(state.commerceBuyerSaves, 1, "wait for confirmation, not just the optimistic label");
+        await opened.goto(origin + "/profile");
+        await opened.getByRole("button", { name: "Open Bench light", exact: true }).waitFor();
+        await opened.reload();
+        await opened.getByRole("button", { name: "Open Bench light", exact: true }).waitFor();
+        assert.equal(state.commerceBuyerSaves, 1);
+        assert.equal(state.commerceBuyerShopClicks, 0);
+        assert.equal(attempts, 1);
+        assert.equal(writes, 1);
+        assert.deepEqual(unexpected, []);
+      } finally {
+        await viewer.close();
+      }
+    }
   } finally {
     await page.unroute(products, handle);
     await page.unroute(picture, fulfillImage);

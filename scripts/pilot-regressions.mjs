@@ -164,6 +164,7 @@ const suites = Object.freeze({
   captionEditPending: { PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT: "1", PENCHANT_SMOKE_PENDING_POST_EDIT: "status", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   postEditLostReceiptApplied: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "applied", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   postEditLostReceiptNotApplied: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "not-applied", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  postEditLostReceiptViewer: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "returning-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   postEditLostReceiptReadRetry: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "read-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   captionEditConflict: { PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT: "1" },
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
