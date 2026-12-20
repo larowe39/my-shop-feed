@@ -188,3 +188,9 @@ The Edit Profile rehearsal also checks an account change in the same
 isolated browser while the previous profile read is still outstanding.
 A late original response cannot become the next viewer's name or draft.
 Neither account writes anything to the profile during this check.
+
+A pending profile save is distinct from an unreadable editor. The
+signed-in test viewer can privately report the delay without submitting
+the profile twice. The operator brief suggests checking whether the
+original profile write completed before recommending another submit.
+It does not print draft text, feedback text, or receipt identifiers.

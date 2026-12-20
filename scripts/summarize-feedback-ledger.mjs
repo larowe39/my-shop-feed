@@ -183,6 +183,7 @@ const TOPIC_LABELS = Object.freeze({
   "search-read-stalled": "Search results not loading", "search-no-matches": "Search reports no matches",
   "following-feed-stalled": "Following feed not loading",
   "account-profile-editor-stalled": "Edit Profile not loading",
+  "account-profile-save-unconfirmed": "Profile save awaiting confirmation",
   "setup-photos": "Setup photo choices",
   "setup-photo-load": "Setup photos not loading",
   "saved-posts": "Saved photos", "saved-availability": "Availability of saved photos",
@@ -217,6 +218,8 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
 });
 
 const SECTION_NEXT_CHECKS = Object.freeze({
+  "account:account-profile-save-unconfirmed": "With a disposable viewer, check whether the original profile save completed before suggesting another submission. Keep feedback and profile edits separate.",
+
   "account:account-profile-editor-stalled": "With a disposable viewer, use Back or retry the profile read before editing. Confirm no draft or photo upload starts by itself.",
 
   "feed:following-feed-stalled": "With a disposable viewer, retry Following only and confirm For You and Saved stay available. Do not assume anyone was unfollowed.",
@@ -258,7 +261,7 @@ function markdownLedgerBrief(report) {
   const followingHasSpecificCheck = priorities.some(({ surface, topic }) =>
     surface === "feed" && topic === "following-feed-stalled");
   const editorHasSpecificCheck = priorities.some(({ surface, topic }) =>
-    surface === "account" && topic === "account-profile-editor-stalled");
+    surface === "account" && ["account-profile-editor-stalled", "account-profile-save-unconfirmed"].includes(topic));
   const count = (row, key) => compared ? row[key + "s"].current : row[key === "blocker" ? "blocked" : "disliked"];
   const hasScopedCheck = (row) => Number(Boolean(SECTION_NEXT_CHECKS[row.surface + ":" + row.topic]));
   const scopedPriorities = [...priorities].sort((a, b) => count(b, "blocker") - count(a, "blocker") ||

@@ -16,7 +16,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
-import { reportFollowingReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem } from "./fixtures/invite-ledger-recovery.mjs";
+import { reportFollowingReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
@@ -229,6 +229,7 @@ const editProfilePrivateLedger = editProfileReadDeadline && process.env.PENCHANT
 const editProfileAccountBoundary = process.env.PENCHANT_SMOKE_EDIT_PROFILE_ACCOUNT_BOUNDARY === "1";
 const editProfilePendingSave = process.env.PENCHANT_SMOKE_EDIT_PROFILE_PENDING_SAVE;
 const editProfilePendingRejection = editProfilePendingSave === "reject";
+const editProfilePendingLedger = editProfilePendingSave === "ledger";
 const profileRetrySmoke = process.env.PENCHANT_SMOKE_PROFILE_RETRY === "1";
 const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
@@ -306,7 +307,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -655,7 +656,9 @@ test(stagingLedgerNarrowSetup
   : editProfilePrivateLedger
   ? "an editor can privately report a stalled profile read without opening a draft or writing a profile"
   : editProfilePendingSave
-  ? editProfilePendingRejection
+  ? editProfilePendingLedger
+    ? "a slow pending profile save can be reported privately without creating another profile write"
+    : editProfilePendingRejection
     ? "a slow profile rejection preserves the draft and permits one deliberate retry"
     : "a delayed successful profile save confirms the original request without retrying"
   : editProfileAccountBoundary
@@ -8109,6 +8112,13 @@ test(stagingLedgerNarrowSetup
         assert.equal(await button("Cancel").isDisabled(), true);
         assert.equal(writes, 1);
         assert.equal(await confirmed.count(), 0);
+        if (editProfilePendingLedger) {
+          await reportProfileSaveConfirmationProblem(page, { origin, viewerId: commerceCreatorId, touch: true });
+          assert.equal(writes, 1, "reporting a save cannot repeat it");
+          assert.equal(await form.inputValue(), draft);
+          assert.equal(await waiting.isVisible(), true);
+          assert.equal(await confirmed.count(), 0);
+        }
         release();
         if (editProfilePendingRejection) {
           await failed.waitFor();

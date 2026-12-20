@@ -394,3 +394,36 @@ test("private Account triage distinguishes an unresponsive editor read from a la
     assert.ok(!brief.stdout.includes(row.id));
   }
 });
+
+test("private Account triage separates an unconfirmed write from an unreadable editor", () => {
+  const samples = [
+    ["account", "Saving my profile is still waiting for confirmation."],
+    ["account", "Edit Profile kept loading before I could change anything."],
+    ["account", "I wish the profile editor had better colors."],
+    ["profile", "The profile save never confirmed."],
+    ["account", "The profile save did not get stuck; the feed never confirmed."],
+  ];
+  const receipts = samples.map(([surface, body], n) => ({
+    id: "76767676-0000-4000-8000-" + String(n + 1).padStart(12, "0"),
+    surface, kind: n === 2 ? "suggestion" : "blocked", body,
+    created_at: "2026-10-02T12:00:00Z",
+  }));
+  const report = summarizeLedger(receipts, { expected: receipts.length });
+  assert.deepEqual(report.sectionTopicMentions.filter(({ topic }) => topic.startsWith("account-profile-"))
+    .map(({ surface, topic, count }) => ({ surface, topic, count })).sort((a, b) => a.topic.localeCompare(b.topic)),
+  [
+    { surface: "account", topic: "account-profile-editor-stalled", count: 1 },
+    { surface: "account", topic: "account-profile-save-unconfirmed", count: 1 },
+  ]);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const brief = spawnSync(process.execPath, [cli.pathname, "--expected", String(receipts.length), "--format", "markdown"],
+    { input: JSON.stringify(receipts), encoding: "utf8" });
+  assert.equal(brief.status, 0, brief.stderr);
+  const checks = brief.stdout.split("## Suggested first checks")[1];
+  assert.match(checks, /Profile save awaiting confirmation: With a disposable viewer, check whether the original profile save completed/);
+  assert.match(checks, /Edit Profile not loading: With a disposable viewer, use Back or retry the profile read/);
+  for (const row of receipts) {
+    assert.ok(!brief.stdout.includes(row.body));
+    assert.ok(!brief.stdout.includes(row.id));
+  }
+});

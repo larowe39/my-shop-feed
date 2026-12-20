@@ -7,7 +7,7 @@ import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
 // Runs only inside the existing loopback browser guard. The operator
 // database is disposable; neither the app nor the test contacts Staging.
 export function reportInvitedPhotoSearchProblem(page, context) {
-  return reportPrivateReadProblem(page, context, {
+  return reportPrivateOperationProblem(page, context, {
     surface: "search", section: "Search", text: "The Search screen stopped loading photos after I signed in.",
     family: "search-", topic: "search-read-stalled",
     nextCheck: /Search \/ Search results not loading: With a disposable viewer, retry the Search read/,
@@ -16,7 +16,7 @@ export function reportInvitedPhotoSearchProblem(page, context) {
 }
 
 export function reportFollowingReadProblem(page, context) {
-  return reportPrivateReadProblem(page, context, {
+  return reportPrivateOperationProblem(page, context, {
     surface: "feed", section: "Feed", text: "The Following feed kept loading after I opened it.",
     family: "following-feed-", topic: "following-feed-stalled",
     nextCheck: /Feed \/ Following feed not loading: With a disposable viewer, retry Following/,
@@ -25,7 +25,7 @@ export function reportFollowingReadProblem(page, context) {
 }
 
 export function reportProfileEditorReadProblem(page, context) {
-  return reportPrivateReadProblem(page, context, {
+  return reportPrivateOperationProblem(page, context, {
     surface: "account", section: "Account", text: "Edit Profile kept loading before I could edit anything.",
     family: "account-profile-", topic: "account-profile-editor-stalled",
     nextCheck: /Account \/ Edit Profile not loading: With a disposable viewer, use Back or retry the profile read/,
@@ -33,7 +33,16 @@ export function reportProfileEditorReadProblem(page, context) {
   });
 }
 
-async function reportPrivateReadProblem(page, { origin, viewerId, touch = false }, {
+export function reportProfileSaveConfirmationProblem(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "account", section: "Account", text: "Saving my profile is still waiting for confirmation.",
+    family: "account-profile-", topic: "account-profile-save-unconfirmed",
+    nextCheck: /Account \/ Profile save awaiting confirmation: With a disposable viewer, check whether the original profile save completed/,
+    excluded: /Edit Profile not loading|retry the profile read/i,
+  });
+}
+
+async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded,
 }) {
   const db = await openFeedbackLedgerFixture();
