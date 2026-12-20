@@ -101,3 +101,18 @@ References: [Expo Go setup](https://docs.expo.dev/get-started/set-up-your-enviro
   client session-cleanup behavior is separate from moving the app's Expo SDK.
 - The candidate does not enable account deletion or private listing photos on
   the server. Browser checks for protective behavior use fixtures only.
+## Optional local caption backup
+
+In a tagged iPhone or Android composer, **Save caption on this phone**
+backs up only the text for the signed-in account. Reopen Upload on the
+same phone and use **Restore saved caption** while the field is empty.
+Select the photo again. The backup does not store the picture, a file path,
+a product selection, or a source link, and nothing is sent to Staging by
+saving or restoring it. Other accounts on the phone have separate backups.
+
+Backups expire after 24 hours and are removed when next read. A confirmed
+publish clears a matching backup; an interrupted publish leaves it alone.
+**Remove saved caption** deletes it without clearing the current composer.
+This is optional and does not back up or publish the entire post. The local
+browser rehearsal uses only a fake same-tab store and synthetic data. It does
+not verify real device keychain behavior.
