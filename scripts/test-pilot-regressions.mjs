@@ -82,6 +82,18 @@ test("seller Studio covers draft validation, publish, edits, and sign-in recover
   }
 });
 
+test("the photo rejection feedback rehearsal uses an isolated Ledger fixture", () => {
+  const { names } = selectChecks(["--suite", "studioRecoveryPrivateFeedback"]);
+  assert.deepEqual(names, ["studioRecoveryPrivateFeedback"]);
+  const env = environmentForCheck({ SUPABASE_SERVICE_ROLE_KEY: "not-for-tests",
+    EXPO_PUBLIC_SUPABASE_URL: "hosted", PENCHANT_SMOKE_ENABLE_ACCOUNT_DELETION: "1" }, names[0]);
+  assert.equal(env.PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK, "1");
+  assert.equal(env.PENCHANT_SMOKE_STUDIO_FEEDBACK_AFTER_UPLOAD_REJECTION, "1");
+  assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
+  assert.equal(env.SUPABASE_SERVICE_ROLE_KEY, undefined);
+  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+});
+
 test("Profile sign-in contexts include browsing and session fixture checks without hosted configuration", () => {
   const args = ["--group", "profileSignInContexts", "--suite", "studio", "--plan"];
   const plan = selectChecks(args);

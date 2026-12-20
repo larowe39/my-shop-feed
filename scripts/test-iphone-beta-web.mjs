@@ -71,6 +71,8 @@ const sharedPostFocusColdSearch = sharedPostRevokedDuringSignIn && process.env.P
 const sharedPostPointerColdSearch = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_INVITE_POINTER_COLD_SEARCH === "1";
 const sharedPostFindAnother = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE === "1";
 const studioPrivateFeedback = process.env.PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK === "1";
+const studioFeedbackAfterPhotoRejection = studioPrivateFeedback &&
+  process.env.PENCHANT_SMOKE_STUDIO_FEEDBACK_AFTER_UPLOAD_REJECTION === "1";
 const sharedPostCaptionAlternative = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_CAPTION_ALTERNATE === "1";
 const sharedPostAuthoredAlternative = sharedPostCaptionAlternative && process.env.PENCHANT_SMOKE_INVITE_AUTHORED_ALTERNATIVE === "1";
 const sharedPostHeldCoreCatalog = sharedPostAuthoredAlternative && process.env.PENCHANT_SMOKE_INVITE_AUTHORED_HELD_CATALOG === "1";
@@ -4250,7 +4252,8 @@ test(pendingAuthProbe
         const heading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
         const feedback = page.getByRole("textbox", { name: "Your feedback", exact: true });
         const send = page.getByRole("button", { name: "Send privately", exact: true });
-        const comment = "I needed a clearer way to pick a photo from my library.";
+        const comment = studioFeedbackAfterPhotoRejection ? "My photo upload failed and I wasn’t sure how to recover."
+          : "I needed a clearer way to pick a photo from my library.";
         const fields = [titleInput, captionInput, brandInput, priceInput, storeLink];
         const initial = await Promise.all(fields.map((field) => field.inputValue()));
         const route = (url) => url.origin === origin && ["/rest/v1/rpc/new_ledger_request_id", "/rest/v1/rpc/accept_ledger_feedback"].includes(url.pathname);
@@ -4308,7 +4311,7 @@ test(pendingAuthProbe
           assert.equal(rows.length, 1);
           const summary = summarizeLedger(rows.map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() })), { expected: 1 });
           assert.deepEqual(summary.groups, [{ surface: "post", kind: "blocked", count: 1 }]);
-          assert.doesNotMatch(JSON.stringify(summary), /clearer way|Private Studio|fixture-private/);
+          assert.doesNotMatch(JSON.stringify(summary), /clearer way|wasn’t sure|Private Studio|fixture-private/);
           await publish.waitFor();
           await brandInput.fill(initial[2]);
           await priceInput.fill(initial[3]);
@@ -4449,7 +4452,8 @@ test(pendingAuthProbe
       await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true,
         keepUnlinked: socialCommunityPilot || captionEditContinuity, omitBrand: commerceJourney,
         checkGuestListing: !captionEditContinuity, exerciseBuyer: captionEditContinuity ? null : exerciseBuyer,
-        exercisePublishedShare, exerciseStudioLedger, beforeEditing, afterEditing,
+        exercisePublishedShare, exerciseStudioLedger, ledgerAfterPhotoRejection: studioFeedbackAfterPhotoRejection,
+        beforeEditing, afterEditing,
         extraPublishedPhotos: creatorReturnSmoke ? () => secondVisitPhotos.filter((post) =>
           showOtherCreatorInCatalog || post.id !== returnOtherPhotoId) : undefined,
         ...(photoLedPilot ? { omitPrice: true, category: "home", photoBytes: [...commercePhotos.values()][0],
