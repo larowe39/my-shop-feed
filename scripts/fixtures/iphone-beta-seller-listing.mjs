@@ -32,7 +32,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   const startingPrice = omitPrice ? null : "29.50";
   const storeUrl = exerciseBuyer ? "https://fixture-store.example.invalid/item?ref=penchant&campaign=buyer"
     : "https://fixture-store.example.invalid/item";
-  const storeReminder = "You can add a product link later in Edit Product.";
+  const storeReminder = "You can add a product link later in Edit Post.";
   const successfulInserts = new Set();
   let releaseUpload;
   const holdFirstUpload = new Promise((resolve) => { releaseUpload = resolve; });
@@ -286,7 +286,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     }
     await page.getByRole("heading", { name: title, exact: true }).waitFor();
     if (firstCaption) await visibleText(firstCaption).waitFor();
-    await page.getByRole("button", { name: "Edit Product", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Edit Post", exact: true }).waitFor();
     await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
     await page.waitForURL(`${origin}/upload`);
     await visibleText("Post saved.").waitFor();
@@ -321,7 +321,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       assert.equal(publishedListing.brand, "");
       assert.equal(await page.getByRole("button", { name: /^Browse brand:/ }).count(), 0);
     }
-    await visibleText("Edit Product").click();
+    await visibleText("Edit Post").click();
     await page.waitForURL(editUrl);
     const existingTitle = page.getByPlaceholder("Title", { exact: true });
     const existingPrice = page.getByPlaceholder("Price (optional)", { exact: true });
@@ -339,7 +339,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     }
     if (editedPrice !== null) await existingPrice.fill(editedPrice);
     if (omitInitialStoreLink) {
-      const url = page.getByPlaceholder("URL (optional)", { exact: true });
+      const url = page.getByPlaceholder("Where to find it (optional link)", { exact: true });
       assert.equal(await url.inputValue(), "");
       if (!keepUnlinked) await url.fill(storeUrl);
     }
@@ -479,7 +479,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await visibleText(editedTitle).waitFor();
     if (omitPrice) assert.equal(await page.getByTestId("listing-main-price").count(), 0);
     else await visibleText("$34.50").waitFor();
-    await page.getByText("Edit Product", { exact: true }).waitFor();
+    await page.getByText("Edit Post", { exact: true }).waitFor();
     assert.equal(editWrites, 1);
     assert.equal(publishedListing.image_url, publishedPhoto);
     assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
@@ -503,7 +503,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       if (revisedCaption) await visibleText(revisedCaption).waitFor();
       if (omitPrice) assert.equal(await page.getByTestId("listing-main-price").count(), 0);
       else await visibleText("$34.50").waitFor();
-      assert.equal(await page.getByRole("button", { name: "Edit Product", exact: true }).count(), 0);
+      assert.equal(await page.getByRole("button", { name: "Edit Post", exact: true }).count(), 0);
       if (exerciseBuyer) {
         await exerciseBuyer({ listingUrl, editedTitle, storeUrl, imageUrl: publishedListing.image_url, caption: revisedCaption });
         assert.equal(editWrites, 1);

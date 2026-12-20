@@ -30,9 +30,11 @@ const allFields = [
   { name: "brand", placeholder: "Brand (optional)" },
   { name: "price", placeholder: "Price (optional)" },
   { name: "category", placeholder: "Category" },
-  { name: "url", placeholder: "URL (optional)" },
+  { name: "url", placeholder: "Where to find it (optional link)" },
 ] as const;
 const fields = allFields.filter(({ name }) => name !== "caption" || PHOTO_POST_CAPTION_ENABLED);
+
+const SOURCE_LINK_HINT = "Leave this blank if there’s no useful link to the same thing.";
 
 type ListingCheck = "verified" | "loading" | "error";
 
@@ -255,7 +257,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         <View style={styles.leaveOverlay}>
           <View accessibilityViewIsModal style={styles.leaveCard}>
             <Text nativeID={discardHeadingId} accessibilityRole="header" style={styles.leaveTitle}>Discard unsaved changes?</Text>
-            <Text nativeID={discardBodyId} style={styles.leaveBody}>Leaving now won’t change the listing. Your unsaved edits will be lost.</Text>
+            <Text nativeID={discardBodyId} style={styles.leaveBody}>Leaving now won’t change the post. Your unsaved edits will be lost.</Text>
             <View style={styles.leaveActions}>
               <Pressable ref={keepEditingControl} accessibilityRole="button" style={styles.keepEditing}
                 onPress={keepEditing}>
@@ -274,20 +276,21 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         style={{ flex: 1 }}
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Text accessibilityRole="header" style={styles.title}>Edit product</Text>
+          <Text accessibilityRole="header" style={styles.title}>Edit post</Text>
           {listingCheck === "error" && (
-            <Text accessibilityRole="alert" style={styles.error}>Couldn’t refresh this listing. Your unsaved changes are still here.</Text>
+            <Text accessibilityRole="alert" style={styles.error}>Couldn’t refresh this post. Your unsaved changes are still here.</Text>
           )}
           {listingCheck === "loading" && (
-            <Text accessibilityLiveRegion="polite" style={styles.note}>Checking the latest listing…</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.note}>Checking the latest post…</Text>
           )}
           <Pressable accessibilityRole="button" accessibilityState={{ disabled: listingCheck === "loading" || saving || photoSaving }}
             disabled={listingCheck === "loading" || saving || photoSaving} style={styles.refreshAction} onPress={() => void requestRefresh()}>
-            <Text style={styles.refreshText}>{listingCheck === "loading" ? "Checking listing…" : listingCheck === "error" ? "Retry listing refresh" : "Refresh listing"}</Text>
+            <Text style={styles.refreshText}>{listingCheck === "loading" ? "Checking post…" : listingCheck === "error" ? "Retry post refresh" : "Refresh post"}</Text>
           </Pressable>
           {fields.map(({ name, placeholder }) => (
             <View key={name} style={styles.field}>
               {name === "caption" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>}
+              {name === "url" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{SOURCE_LINK_HINT}</Text>}
               <TextInput
                 style={[styles.input, name === "caption" && styles.captionInput, errors[name] && styles.inputError]}
                 value={draft[name]}
@@ -301,7 +304,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
                   setErrors((previous) => ({ ...previous, [name]: "" }));
                 }}
                 {...fieldErrors.input(name, placeholder, name === "title" || name === "category",
-                  name === "caption" ? PHOTO_POST_CAPTION_VISIBILITY : undefined)}
+                  name === "caption" ? PHOTO_POST_CAPTION_VISIBILITY : name === "url" ? SOURCE_LINK_HINT : undefined)}
                 placeholder={placeholder}
                 multiline={name === "caption"}
                 maxLength={name === "caption" ? PHOTO_POST_CAPTION_MAX_LENGTH : undefined}
@@ -316,7 +319,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
           ))}
           {conflictSnapshot && (
             <View style={styles.conflict}>
-              <Text accessibilityRole="alert" style={styles.error}>This listing changed before your save. Your edits are still here.</Text>
+              <Text accessibilityRole="alert" style={styles.error}>This post changed before your save. Your edits are still here.</Text>
               {listingCheck === "verified" && (
                 <>
                   {conflicts.map(({ name, placeholder }) => (
@@ -394,7 +397,7 @@ function EditListingRoute({ listingId, viewerId, authLoading }: {
   if (authLoading || (!product && productsLoading)) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text style={styles.header}>Loading listing…</Text>
+        <Text style={styles.header}>Loading post…</Text>
       </SafeAreaView>
     );
   }
@@ -402,10 +405,10 @@ function EditListingRoute({ listingId, viewerId, authLoading }: {
   if (!product && catalogError) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text accessibilityRole="alert" style={styles.header}>Couldn’t load this listing to edit.</Text>
-        <Text style={styles.note}>Try loading the listing again.</Text>
+        <Text accessibilityRole="alert" style={styles.header}>Couldn’t load this post to edit.</Text>
+        <Text style={styles.note}>Try loading the post again.</Text>
         <Pressable accessibilityRole="button" style={styles.btn} onPress={() => void refresh()}>
-          <Text style={styles.btnText}>Retry listing</Text>
+          <Text style={styles.btnText}>Retry post</Text>
         </Pressable>
         <Pressable accessibilityRole="button" style={styles.topBack} onPress={onFinish}>
           <Text style={styles.topBackText}>Back</Text>
