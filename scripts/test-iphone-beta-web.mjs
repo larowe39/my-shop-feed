@@ -56,10 +56,12 @@ const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
 const creatorPublishRefreshSmoke = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH === "1";
+const creatorReturnFeedCaption = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_RETURN_CAPTION === "1";
 const creatorReturnSmoke = creatorPublishReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_RETURN === "1";
 const creatorSearchCommunityPilot = creatorReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
 const socialCommunityPilot = creatorSearchCommunityPilot || communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
 const coldStartPilot = socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
+const feedCaptionSmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_CAPTION === "1";
 const captionFallbackSmoke = process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
 const captionPilot = coldStartPilot || process.env.PENCHANT_SMOKE_PHOTO_CAPTION_PILOT === "1";
 const photoLedPilot = captionPilot || process.env.PENCHANT_SMOKE_PHOTO_LED_PILOT === "1";
@@ -193,7 +195,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
-      ...(captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+      ...(captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
@@ -251,6 +253,8 @@ test(discoveryRankingSmoke
   ? "the first creator earns a returning follower without requiring a retailer click"
   : coldStartPilot
   ? "an empty community can admit its first creator and turn the first photo into private viewer feedback"
+  : feedCaptionSmoke
+  ? "the Feed previews approved photo stories without displaying pending, covered, or hidden captions"
   : captionFallbackSmoke
   ? "an older database without captions still serves existing photo posts"
   : captionPilot
@@ -896,6 +900,53 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (feedCaptionSmoke) {
+      let moderation = { status: "approved", is_hidden: false, is_blurred: false };
+      let hasPhoto = true;
+      const story = "My workbench has better light now.";
+      const photo = origin + "/fixture-caption-feed.png";
+      await page.route(photo, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+        const response = await route.fetch({ maxRedirects: 0 });
+        const rows = await response.json();
+        return route.fulfill({ response, json: rows.map((row) => row.id === productId ? {
+          ...row, image_url: hasPhoto ? photo : null, caption: "My workbench\n has better light now.",
+          product_moderation: moderation, brand: "", price: null, url: null, category: "home",
+        } : row) });
+      });
+      const card = page.getByTestId(`feed-listing-${productId}`);
+      const other = page.getByTestId(`feed-listing-${otherProductId}`);
+      const preview = card.getByText(story, { exact: true });
+      await page.goto(origin);
+      await preview.waitFor();
+      assert.equal(await card.getByRole("button", { name: /^Open external product page/ }).count(), 0);
+      await card.getByRole("button", { name: `View ${fixtureTitle}`, exact: true }).press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByText(/My workbench\s+has better light now\./).filter({ visible: true }).first().waitFor();
+      for (const visibility of [
+        { status: "pending", is_hidden: false, is_blurred: false },
+        { status: "approved", is_hidden: false, is_blurred: true },
+        { status: "hidden", is_hidden: true, is_blurred: false },
+      ]) {
+        moderation = visibility;
+        await page.goto(origin);
+        await other.waitFor();
+        if (visibility.is_hidden) assert.equal(await card.count(), 0);
+        else await card.waitFor();
+        assert.equal(await preview.count(), 0);
+      }
+      moderation = { status: "approved", is_hidden: false, is_blurred: false };
+      hasPhoto = false;
+      await page.goto(origin);
+      await card.waitFor();
+      assert.equal(await preview.count(), 0);
+      hasPhoto = true;
+      await page.reload();
+      await preview.waitFor();
+      assert.equal(state.shopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (captionFallbackSmoke) {
       let missingColumn = 0;
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
@@ -1326,6 +1377,12 @@ test(discoveryRankingSmoke
           assert.equal(state.commerceBuyerSignIns, 1);
           if (creatorReturnSmoke) {
             await nextPhoto.waitFor();
+            if (creatorReturnFeedCaption) {
+              await nextPhoto.getByText(returnNextPhotoCaption, { exact: true }).waitFor();
+              await photo.getByText(caption, { exact: true }).waitFor();
+              assert.equal(await visibleText(feedbackText).count(), 0);
+              assert.equal(await visibleText(creatorFeedbackText).count(), 0);
+            }
             assert.equal(await otherPhoto.count(), 0, "the newer post from a different creator stays out of Following");
             assert.ok((await nextPhoto.boundingBox()).y < (await photo.boundingBox()).y, "Following puts the next post first");
             assert.equal(state.commerceBuyerSaved, true, "returning must not alter an earlier Save");

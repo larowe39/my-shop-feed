@@ -99,3 +99,7 @@ that draft and resets the section. A normal personal photo does not need it.
 Existing posts with a brand, price or link show their optional details to the
 author when editing. Posts without those fields start collapsed, and any
 invalid edit reopens the relevant section without discarding the draft.
+
+Where captions are authorized, the Feed can preview an approved, visible
+photo's story. A pending, covered or hidden post, or a post without a photo,
+must not reveal that preview. This is the public story and never the private Ledger response.

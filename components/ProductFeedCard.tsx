@@ -1,4 +1,5 @@
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+import { PHOTO_POST_CAPTION_ENABLED, photoPostCaption } from "../lib/photoPostCaption";
 import { displayListingPrice } from "../lib/listingPrice";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
@@ -146,6 +147,11 @@ export function ProductFeedCard({
   const sellerAvatarUri = avatarImageUrl(sellerProfile?.avatar_url);
   const storeLink = resolveStoreLink(product.url);
   const priceLabel = displayListingPrice(product.price);
+  // Feed is a public-facing view even for the author. Preview only a story
+  // attached to an approved, visible photo, never a pending or covered one.
+  const captionPreview = PHOTO_POST_CAPTION_ENABLED && rawImageUri && mediaVisibility === "visible" &&
+    product.moderation?.status === "approved"
+    ? photoPostCaption(product.caption)?.replace(/\s+/g, " ") : undefined;
   const priceId = useId();
   const titleLabel = `View ${product.title}`;
   const describedPrice = Platform.OS === "web" && priceLabel ? { "aria-describedby": priceId } : {};
@@ -343,6 +349,7 @@ export function ProductFeedCard({
             )}
           </View>
         </Pressable>
+        {captionPreview && <Text style={styles.captionPreview} numberOfLines={2}>{captionPreview}</Text>}
         {storeLink && (
           <Pressable
             style={styles.externalLink}
@@ -510,6 +517,7 @@ const styles = StyleSheet.create({
     color: "#111111",
   },
   storeError: { color: "#a62222", fontSize: 13, marginHorizontal: 14, marginTop: 8 },
+  captionPreview: { fontSize: 14, lineHeight: 20, marginTop: 4, color: "#34343b" },
   productInfo: {
     paddingHorizontal: 16,
     paddingBottom: 16,
