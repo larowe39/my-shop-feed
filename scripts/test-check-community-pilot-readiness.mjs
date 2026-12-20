@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { assessCommunityPilot } from "./check-community-pilot-readiness.mjs";
+
+const projectRef = "vmyxehlsuxkgfebbbzmv";
+const pinned = "c357c12a83f8b5cfe74bf35ebf41577035de3847";
+const candidate = "a3d4b4ed8eeef6d53ccf82b759e8858d0aac4fbb";
+const now = Date.parse("2026-12-20T15:00:00Z");
+const evidence = (basis = "operator-staging", sourceSha = pinned) => ({
+  version: 1, basis, sourceSha, projectRef, observedAt: "2026-12-20T14:30:00Z",
+  device: { trustedNetwork: true, matchingExpoGo: true, realQr: true, signedInStagingViewer: true,
+    photoOpened: true, explicitSave: true, savePersistedAfterRestart: true, externalDestinationOpened: true },
+  catalog: { visibleApprovedPhotos: 1, exactOutboundDestinations: 1 },
+  schema: { version: 1, ledgerRls: true, ledgerPrivateTable: true, ledgerSignedInIntake: true,
+    optionalTasteSchema: true, photoCaptionSchema: true },
+  optional: { ledgerAuthRolesVerified: true, tasteSkipAuthRolesVerified: true,
+    captionPermissionsVerified: true, approvedGuestShareHostVerified: true },
+});
+
+test("the returning buyer and new account gates stay separate on the pinned preview", () => {
+  const data = evidence();
+  const report = assessCommunityPilot(data, { now });
+  assert.equal(report.device.returningBuyerWalkthrough, "operator-observed");
+  assert.equal(report.device.newAccountFivePhotoGate, "not-ready");
+  data.catalog.visibleApprovedPhotos = 5;
+  data.device.realQr = null;
+  const after = assessCommunityPilot(data, { now });
+  assert.equal(after.device.newAccountFivePhotoGate, "catalog-observed");
+  assert.equal(after.device.returningBuyerWalkthrough, "not-yet-proven");
+  assert.deepEqual(after.device.blockers, [{ check: "realQr", state: "unverified" }]);
+});
+
+test("a fixture or stale report cannot claim a physical pass or release readiness", () => {
+  const synthetic = assessCommunityPilot(evidence("synthetic-fixture"), { now });
+  assert.equal(synthetic.device.returningBuyerWalkthrough, "not-yet-proven");
+  const stale = assessCommunityPilot(evidence(), { now: now + 7 * 3600_000 });
+  assert.equal(stale.device.returningBuyerWalkthrough, "not-yet-proven");
+  assert.ok(stale.device.blockers.some((item) => item.check === "freshObservation"));
+  const future = assessCommunityPilot(evidence(), { now: now - 3600_000 });
+  assert.equal(future.fresh, false);
+  const later = assessCommunityPilot(evidence("operator-staging", candidate), { now });
+  assert.equal(later.device.returningBuyerWalkthrough, "not-yet-proven");
+  assert.equal(later.optionalCandidate.ledger, "operator-evidence-present");
+  assert.equal(later.optionalCandidate.launchApproved, false);
+});
+
+test("schema evidence and actual role probes both matter for Ledger", () => {
+  const data = evidence("operator-staging", candidate);
+  data.schema.ledgerPrivateTable = false;
+  assert.equal(assessCommunityPilot(data, { now }).optionalCandidate.ledger, "unverified");
+  data.schema.ledgerPrivateTable = true;
+  data.optional.ledgerAuthRolesVerified = null;
+  assert.equal(assessCommunityPilot(data, { now }).optionalCandidate.ledger, "unverified");
+});
+
+test("invalid shape, project, revision and counts fail without echoing source material", () => {
+  for (const bad of [
+    { ...evidence(), projectRef: "some-other-project" },
+    { ...evidence(), sourceSha: "123" },
+    { ...evidence(), secret: "DO-NOT-ECHO-FIXTURE" },
+    { ...evidence(), catalog: { visibleApprovedPhotos: 0, exactOutboundDestinations: 1 } },
+  ]) assert.throws(() => assessCommunityPilot(bad, { now }));
+  const dir = mkdtempSync(join(tmpdir(), "penchant-readiness-"));
+  try {
+    const path = join(dir, "observations.json");
+    writeFileSync(path, "{ DO-NOT-ECHO-FIXTURE");
+    const script = new URL("./check-community-pilot-readiness.mjs", import.meta.url);
+    const result = spawnSync(process.execPath, [script.pathname, path], { encoding: "utf8" });
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.doesNotMatch(result.stderr, /DO-NOT-ECHO-FIXTURE/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
