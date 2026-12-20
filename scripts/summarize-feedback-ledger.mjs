@@ -58,7 +58,7 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
     if ((start !== null && created < start) || (end !== null && created >= end)) continue;
     total++;
     byKind[row.kind]++;
-    const mentions = ledgerTopicMentions(row.body);
+    const mentions = ledgerTopicMentions(row.body, { surface: row.surface });
     if (!mentions.length) {
       unclassified++;
       const key = row.surface + ":" + row.kind;
@@ -181,6 +181,7 @@ const KIND_LABELS = Object.freeze({ blocked: "Blocker", disliked: "Dislike", sug
 const TOPIC_LABELS = Object.freeze({
   "sign-in": "Sign-in", "post-and-edit": "Posting and editing", "find-and-browse": "Find and browse",
   "setup-photos": "Setup photo choices",
+  "setup-photo-load": "Setup photos not loading",
   "saved-posts": "Saved photos", "caption-find": "Finding photos by caption", "device-history": "Device viewing history",
   "creator-browsing": "Finding a creator", "creator-credit": "Identifying the poster",
   following: "Following", "links-and-sharing": "Link or share button (unspecified)",
@@ -192,6 +193,7 @@ const TOPIC_LABELS = Object.freeze({
 const TOPIC_NEXT_CHECKS = Object.freeze({
   "sign-in": "Try signing in with a disposable account, then check whether it returns to the intended screen.",
   "setup-photos": "With a disposable first-time viewer, check which approved public photos are selectable; the complaint is not a catalog inventory.",
+  "setup-photo-load": "Confirm the photo is approved before checking whether the image loads; retry only the unavailable images and confirm earlier choices stay.",
   "post-and-edit": "Post a photo without a retailer link, then edit its story and confirm the original photo stays attached.",
   "find-and-browse": "Try the same search from the start, then refresh results without clearing the query or filter.",
   "saved-posts": "Save one photo, reopen the app, and check that it is still in Saved.",
@@ -209,6 +211,7 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
 });
 
 const SECTION_NEXT_CHECKS = Object.freeze({
+  "account_setup:setup-photo-load": "Check that the listed photo is approved, then retry only the unavailable images and confirm earlier choices stay.",
   "account_setup:setup-photos": "Count distinct approved public photos with a disposable first-time viewer. Refresh the choices and check that only still-eligible picks remain.",
   "profile:caption-find": "In Profile → Saved, search by a word only in a bookmarked photo’s approved caption and check an unrelated bookmark is unchanged.",
   "saved_history:caption-find": "In Recently Viewed on the same device, search for a viewed photo by an approved caption word, not its title.",

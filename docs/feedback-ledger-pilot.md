@@ -156,3 +156,9 @@ says “the link,” the brief does not guess which feature failed. A comment
 can mention both features and still counts as one submission. Recompute
 both comparison periods with the same topic definitions; a change in
 label is not proof of a product fix or an external visit.
+
+A setup complaint about blank or unloaded thumbnails is not the same as
+having too few approved photo choices. The counts-only brief can report
+both if the entry mentions both. Its suggested checks keep approved
+inventory separate from opening the actual photo and retrying media.
+It reports mentions, not confirmed defects or the current catalog size.

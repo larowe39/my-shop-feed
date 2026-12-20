@@ -62,3 +62,27 @@ test("optional source failures and PENCHANT photo sharing produce different priv
   assert.match(markdown, /Open the shared PENCHANT photo as a permitted viewer/);
   assert.doesNotMatch(markdown + JSON.stringify(report), /PRIVATE-COMMENT/);
 });
+
+test("a setup thumbnail failure is different from missing choices, without guessing from a general loading complaint", () => {
+  assert.deepEqual(ledgerTopicMentions("The thumbnail wouldn’t load.", { surface: "account_setup" }), ["availability-and-speed", "setup-photo-load"]);
+  assert.deepEqual(ledgerTopicMentions("Only four approved photos during onboarding"), ["setup-photos"]);
+  assert.deepEqual(ledgerTopicMentions("During setup four photos loaded but another photo stayed blank"),
+    ["availability-and-speed", "setup-photos", "setup-photo-load"]);
+  assert.deepEqual(ledgerTopicMentions("The thumbnail wouldn’t load.", { surface: "creator" }), ["availability-and-speed"]);
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const rows = [
+    { id: "00000000-0000-4000-8000-000000000080", surface: "account_setup", kind: "blocked",
+      created_at: "2026-12-20T00:01:00Z", body: "The fifth thumbnail failed to load. PRIVATE-THUMBNAIL-COMMENT" },
+    { id: "00000000-0000-4000-8000-000000000081", surface: "account_setup", kind: "blocked",
+      created_at: "2026-12-20T00:03:00Z", body: "There weren't enough photos. PRIVATE-SUPPLY-COMMENT" },
+  ];
+  const r = spawnSync(process.execPath, [script.pathname, "--format", "markdown", "--expected", "2",
+    "--from", "2026-12-20T00:00:00Z", "--until", "2026-12-21T00:00:00Z"],
+  { input: JSON.stringify(rows), encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Setup photos not loading/);
+  assert.match(r.stdout, /Setup photo choices/);
+  assert.match(r.stdout, /retry only the unavailable images/);
+  assert.match(r.stdout, /Count distinct approved public photos/);
+  assert.doesNotMatch(r.stdout, /PRIVATE-/);
+});
