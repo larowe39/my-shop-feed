@@ -180,6 +180,7 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
 const KIND_LABELS = Object.freeze({ blocked: "Blocker", disliked: "Dislike", suggestion: "Suggestion" });
 const TOPIC_LABELS = Object.freeze({
   "sign-in": "Sign-in", "post-and-edit": "Posting and editing", "find-and-browse": "Find and browse",
+  "search-read-stalled": "Search results not loading", "search-no-matches": "Search reports no matches",
   "setup-photos": "Setup photo choices",
   "setup-photo-load": "Setup photos not loading",
   "saved-posts": "Saved photos", "saved-availability": "Availability of saved photos",
@@ -214,6 +215,9 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
 });
 
 const SECTION_NEXT_CHECKS = Object.freeze({
+  "search:search-read-stalled": "With a disposable viewer, retry the Search read and check that the query and Photos filter are preserved. A read failure is not an empty result.",
+  "search:search-no-matches": "Try the query against a known eligible photo and confirm the active filter; do not assume a network failure.",
+
   "account_setup:setup-photo-load": "Check that the listed photo is approved, then retry only the unavailable images and confirm earlier choices stay.",
   "account_setup:setup-photos": "Count distinct approved public photos with a disposable first-time viewer. Refresh the choices and check that only still-eligible picks remain.",
   "profile:caption-find": "In Profile → Saved, search by a word only in a bookmarked photo’s approved caption and check an unrelated bookmark is unchanged.",
@@ -243,6 +247,8 @@ function markdownLedgerBrief(report) {
     : report.sectionTopicMentions.filter((row) => row.blocked || row.disliked);
   const targeted = new Set(priorities.filter(({ surface, topic }) => topic === "caption-find" &&
     SECTION_NEXT_CHECKS[surface + ":" + topic]).map(({ surface }) => surface));
+  const searchHasSpecificCheck = priorities.some(({ surface, topic }) => surface === "search" &&
+    ["search-read-stalled", "search-no-matches"].includes(topic));
   const count = (row, key) => compared ? row[key + "s"].current : row[key === "blocker" ? "blocked" : "disliked"];
   const hasScopedCheck = (row) => Number(Boolean(SECTION_NEXT_CHECKS[row.surface + ":" + row.topic]));
   const scopedPriorities = [...priorities].sort((a, b) => count(b, "blocker") - count(a, "blocker") ||
@@ -255,6 +261,7 @@ function markdownLedgerBrief(report) {
     // Keep broad counts intact; avoid suggesting the same investigation
     // twice if this section already has a more direct caption check.
     if (targeted.has(surface) && ["find-and-browse", "post-and-edit", "creator-browsing"].includes(topic)) continue;
+    if (surface === "search" && searchHasSpecificCheck && ["find-and-browse", "availability-and-speed"].includes(topic)) continue;
     if (checkedTopics.has(checkKey) || !next) continue;
     checkedTopics.add(checkKey);
     nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${next}`);

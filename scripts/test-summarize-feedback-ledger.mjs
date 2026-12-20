@@ -319,3 +319,34 @@ test("earlier blocker and dislike types remain visible without claiming that the
   assert.equal(mismatch.stdout, "");
   assert.doesNotMatch(mismatch.stderr, /private example name|f0f0f0f0/);
 });
+
+test("Search stalled reads and explicit no-match feedback have different private next checks", () => {
+  const bodies = [
+    "The Search screen stopped loading photos after I signed in.",
+    "Search said no results for my synthetic workbench term.",
+    "Search results loaded but the image thumbnail was blank.",
+    "The setup page stopped loading photos.",
+    "No results loaded yet; the Search spinner kept spinning.",
+  ];
+  const rows = bodies.map((body, index) => ({
+    id: "73737373-0000-4000-8000-" + String(index + 1).padStart(12, "0"),
+    surface: index === 3 ? "account_setup" : "search",
+    kind: index < 2 ? "blocked" : "disliked", body, created_at: "2026-10-02T12:00:00Z",
+  }));
+  const report = summarizeLedger(rows, { expected: 5 });
+  assert.deepEqual(report.sectionTopicMentions.filter((row) => row.topic.startsWith("search-")).map(
+    ({ surface, topic, blocked, disliked }) => [surface, topic, blocked, disliked]), [
+    ["search", "search-read-stalled", 1, 1],
+    ["search", "search-no-matches", 1, 0],
+  ]);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const brief = spawnSync(process.execPath, [cli.pathname, "--expected", "5", "--format", "markdown"],
+    { input: JSON.stringify(rows), encoding: "utf8" });
+  assert.equal(brief.status, 0, brief.stderr);
+  const checks = brief.stdout.split("## Suggested first checks")[1];
+  assert.match(checks, /Search \/ Search reports no matches: Try the query against a known eligible photo/);
+  assert.match(checks, /Search \/ Search results not loading: With a disposable viewer, retry the Search read/);
+  assert.doesNotMatch(checks, /Search \/ (?:Availability and speed|Find and browse):/);
+  for (const body of bodies) assert.ok(!brief.stdout.includes(body));
+  assert.ok(!brief.stdout.includes(rows[0].id));
+});

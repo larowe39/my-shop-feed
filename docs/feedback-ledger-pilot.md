@@ -168,3 +168,12 @@ the matching private follow-up. Check whether an existing photo is
 available instead of assuming that a bookmark was removed, or that
 local viewing history was erased. Unclear reports still receive the
 general Saved or history checks rather than an inferred cause.
+
+
+In Search feedback, the private brief distinguishes an explicit stalled
+read from an explicit no-match message. A failure to load does not prove
+what is in the catalog; a no-match message does not prove an outage. For
+the former, test a retry with the query and Photos filter retained. For
+the latter, check a known eligible photo and the active filters. A
+complaint about an isolated thumbnail is not treated as a failed results
+read. These are fixed triage prompts, not automatic diagnoses.
