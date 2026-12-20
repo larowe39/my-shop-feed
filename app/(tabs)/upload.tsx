@@ -37,7 +37,7 @@ import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
 import { supabase } from "../../lib/supabase";
 import { isStagingPhotoUpload, StagingHeicUploadError } from "../../lib/stagingHeicUpload";
 import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
-import { PhotoUploadTransferError } from "../../lib/photoUploadTransport";
+import { photoUploadNextStep, PhotoUploadTransferError } from "../../lib/photoUploadTransport";
 import { photoPublishDiagnostic } from "../../lib/photoPublishDiagnostic";
 import { AUTHOR_REVIEW_NOTICE_DEADLINE_MS, applyAuthorReviewOutcome, expireAuthorReviewNotice,
   runAuthorPhotoReview, type AuthorReviewOutcome } from "../../lib/authorReviewReceipt";
@@ -158,6 +158,7 @@ function SignedInUpload() {
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [photoFailureHint, setPhotoFailureHint] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<{
     message: string; listingId: string | null;
     receipt?: symbol; review?: AuthorReviewOutcome;
@@ -315,6 +316,10 @@ function SignedInUpload() {
       uploadedPhoto.current = null;
       setPhoto(selection);
       setSubmitSuccess(null);
+      if (photoFailureHint) {
+        setPhotoFailureHint(null);
+        setSubmitError(null);
+      }
       clearError("image");
     } catch {
       if (stillCurrent()) setPickerNotice({
@@ -366,6 +371,7 @@ function SignedInUpload() {
     invalidatePicker();
     setPickerNotice(null);
     setConfirmDraftDiscard(false);
+    setPhotoFailureHint(null);
     uploadedPhoto.current = null;
     setPhoto(null);
     setTitle("");
@@ -445,6 +451,7 @@ function SignedInUpload() {
     }
     setFormErrors(errors);
     setSubmitError(null);
+    setPhotoFailureHint(null);
     setSubmitSuccess(null);
     if (!listing || !photo) {
       if (errors.brand || errors.price || errors.url) setDetailsExpanded(true);
@@ -672,6 +679,10 @@ function SignedInUpload() {
       } else if (step === "insert") {
         setSubmitError("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
       } else if (step === "photo") {
+        setPhotoFailureHint(photoUploadNextStep(error, {
+          staging: isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL),
+          jpeg: getListingPhotoFormat(photo)?.extension === "jpg",
+        }));
         if (error instanceof StagingHeicUploadError) {
           setFormErrors({ image: error.message });
           setSubmitError("The photo wasn’t uploaded. Your draft is still here.");
@@ -1236,7 +1247,10 @@ function SignedInUpload() {
           </View>
 
           {submitError ? (
-            <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
+            <View>
+              <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
+              {photoFailureHint ? <Text accessibilityLiveRegion="polite" style={styles.captionHint}>{photoFailureHint}</Text> : null}
+            </View>
           ) : null}
           {!submitting && (hasListingDraft || needsPublishReview || confirmDraftDiscard) && (
             <View style={styles.reviewBox}>

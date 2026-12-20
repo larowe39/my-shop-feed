@@ -329,6 +329,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await button("Publish to Feed").press("Enter");
   if (storageRejectsFirst) {
     await page.getByText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.", { exact: true }).waitFor();
+    await page.getByText("Try a JPEG copy of the same photo. You don't need to retype your caption.", { exact: true }).waitFor();
     assert.equal(uploads, 1);
     assert.equal(postBodies.length, 0);
     assert.equal(await caption.inputValue(), postText);

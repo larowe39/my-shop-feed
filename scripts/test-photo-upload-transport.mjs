@@ -27,3 +27,16 @@ test("photo diagnostics expose a status number, not a backend message or key", (
     assert.equal(photoStorageStatus(bad), undefined);
   }
 });
+
+test("photo-only failure advice keeps the draft and does not guess at permissions", async () => {
+  const { photoUploadNextStep, PhotoUploadTransferError } = await import("../lib/photoUploadTransport.ts");
+  const error = (status) => new PhotoUploadTransferError("storage", status);
+  assert.match(photoUploadNextStep(error(400), { staging: true, jpeg: true }), /note the error number and approximate time/i);
+  assert.match(photoUploadNextStep(error(400), { staging: true, jpeg: false }), /try a JPEG copy once/i);
+  assert.match(photoUploadNextStep(error(415), { staging: false, jpeg: false }), /don't need to retype/i);
+  assert.match(photoUploadNextStep(error(403), { staging: true, jpeg: true }), /check(?:ing)? upload access/i);
+  assert.match(photoUploadNextStep(error(429), { staging: false, jpeg: true }), /wait a moment/i);
+  assert.match(photoUploadNextStep(error(503), { staging: true, jpeg: true }), /same draft/i);
+  assert.equal(photoUploadNextStep(new PhotoUploadTransferError("read", 400), { staging: true, jpeg: false }), null);
+  assert.equal(photoUploadNextStep({ status: 400, message: "a raw service path" }, { staging: true, jpeg: false }), null);
+});

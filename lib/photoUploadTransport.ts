@@ -34,3 +34,27 @@ export function photoUploadBody(bytes: Uint8Array): ArrayBuffer {
 function byteCoversBuffer(bytes: Uint8Array) {
   return bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength;
 }
+
+// Recovery tips describe the next safe action, not a guessed server cause.
+// Only call this after the photo upload failed before any post row insert.
+export function photoUploadNextStep(
+  error: unknown, { staging, jpeg }: { staging: boolean; jpeg: boolean },
+): string | null {
+  if (!(error instanceof PhotoUploadTransferError) || error.phase !== "storage") return null;
+  const status = error.status;
+  if (status === 400 && staging) {
+    return jpeg ? "Keep this draft. Note the error number and approximate time so Staging can be checked."
+      : "Try a JPEG copy once. If it is rejected too, keep this draft and note the error number and time.";
+  }
+  if (status === 400 || status === 415) {
+    return jpeg ? "Keep this draft. Try a different photo or a smaller JPEG copy."
+      : "Try a JPEG copy of the same photo. You don't need to retype your caption.";
+  }
+  if (status === 401) return "Check that you're signed in before trying again. Keep this draft open if you can.";
+  if (status === 403) return "Keep this draft. Ask for help checking upload access before trying again.";
+  if (status === 429) return "Wait a moment before trying again. You don't need to choose the photo again.";
+  if (typeof status === "number" && status >= 500 && status <= 599) {
+    return "Try again later with this same draft. You don't need to choose the photo again.";
+  }
+  return null;
+}
