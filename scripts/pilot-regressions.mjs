@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { closeSync, openSync, writeSync } from "node:fs";
+import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
@@ -172,11 +174,18 @@ export function selectChecks(args) {
   const requested = [];
   let plan = false;
   let list = false;
+  let evidencePath;
   for (let index = 0; index < args.length; index++) {
     const flag = args[index];
     if (flag === "--plan") plan = true;
     else if (flag === "--list") list = true;
-    else if (flag === "--suite" || flag === "--group") {
+    else if (flag === "--evidence") {
+      if (evidencePath !== undefined) throw new Error("Supply one evidence file.");
+      evidencePath = args[++index];
+      if (!evidencePath || evidencePath.startsWith("-") || !evidencePath.endsWith(".ndjson") || /[\r\n]/.test(evidencePath)) {
+        throw new Error("Provide an unused .ndjson evidence file.");
+      }
+    } else if (flag === "--suite" || flag === "--group") {
       const name = args[++index];
       const names = flag === "--suite" ? suites : groups;
       if (!name || !isOwn(names, name)) throw new Error(`Unknown ${flag.slice(2)}: ${name ?? "(missing)"}`);
@@ -185,7 +194,9 @@ export function selectChecks(args) {
       throw new Error(`Unknown argument: ${flag}`);
     }
   }
-  return { names: [...new Set(requested.length ? requested : groups.quick)], plan, list };
+  return { names: [...new Set(requested.length ? requested : groups.quick)], plan, list,
+    ...(evidencePath === undefined ? {} : { evidencePath }),
+  };
 }
 
 export function environmentForCheck(base, name) {
@@ -213,21 +224,51 @@ export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, re
     for (const [group, names] of Object.entries(groups)) reporter.log(`${group}: ${names.join(", ")}`);
     return 0;
   }
-  for (const name of selection.names) {
-    reporter.log(`${selection.plan ? "Would run" : "Running"} ${name} (isolated browser fixture)`);
-    if (selection.plan) continue;
-    const result = run(process.execPath, ["--test", profileName], {
-      cwd: workspace, env: environmentForCheck(process.env, name), stdio: "inherit",
-    });
-    if (result.error || result.status !== 0) {
-      reporter.error(`Pilot check failed: ${name}`);
-      return result.status || 1;
+  let evidence;
+  if (!selection.plan && selection.evidencePath) {
+    try {
+      evidence = openSync(selection.evidencePath, "wx", 0o600);
+    } catch {
+      reporter.error("Could not create a new evidence file. Existing files are not overwritten.");
+      return 2;
     }
   }
-  if (!selection.plan) {
-    reporter.log(`Passed ${selection.names.length} isolated browser ${selection.names.length === 1 ? "check" : "checks"}.`);
+  const record = (row) => {
+    if (evidence !== undefined) writeSync(evidence, JSON.stringify(row) + "\n");
+  };
+  try {
+    for (const name of selection.names) {
+      reporter.log(`${selection.plan ? "Would run" : "Running"} ${name} (isolated browser fixture)`);
+      if (selection.plan) continue;
+      const startedAt = new Date().toISOString();
+      const started = performance.now();
+      record({ suite: name, event: "started", at: startedAt });
+      let result;
+      try {
+        result = run(process.execPath, ["--test", profileName], {
+          cwd: workspace, env: environmentForCheck(process.env, name), stdio: "inherit",
+        });
+      } catch {
+        result = { error: true, status: null, signal: null };
+      }
+      const status = result.error ? "failed" : result.signal || result.status == null ? "interrupted"
+        : result.status === 0 ? "passed" : "failed";
+      record({ suite: name, event: "finished", at: new Date().toISOString(), durationMs: Math.round(performance.now() - started), status });
+      if (status !== "passed") {
+        reporter.error(`Pilot check failed: ${name}`);
+        return result.status || 1;
+      }
+    }
+    if (!selection.plan) {
+      reporter.log(`Passed ${selection.names.length} isolated browser ${selection.names.length === 1 ? "check" : "checks"}.`);
+    }
+    return 0;
+  } catch {
+    reporter.error("Could not record pilot evidence. No result was assumed for unfinished tests.");
+    return 1;
+  } finally {
+    if (evidence !== undefined) closeSync(evidence);
   }
-  return 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

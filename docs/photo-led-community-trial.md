@@ -127,3 +127,13 @@ options. A person can still open the exact optional external link directly
 or from the photo detail, but no retailer action sits on the default photo
 card. Opening the menu is not a referral event. Only deliberate link attempts
 use the existing local event path; that does not prove a retailer visit.
+
+### Local verification evidence
+
+Add `--evidence pilot-run.ndjson` to write an explicitly requested new file
+with actual start/end timestamps and outcomes for the local browser checks.
+The file never includes fixture records, browser output, credentials, or
+checks that did not run. It will not overwrite an existing file. A start
+without a finish is not a pass, and a dry plan creates no evidence file.
+This records browser checks only, not total build time, a real device test,
+or whether a merchant saw a visit.
