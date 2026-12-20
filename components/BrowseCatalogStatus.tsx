@@ -39,6 +39,17 @@ export function BrowseCatalogStatus({ loading, retrying = false, retryingText = 
   );
 }
 
+export function BrowsePhotoRefresh({ controlRef, onRefresh }: {
+  controlRef: Ref<ComponentRef<typeof Pressable>>;
+  onRefresh: Props["onRetry"];
+}) {
+  return (
+    <Pressable ref={controlRef} accessibilityRole="button" style={styles.refresh} onPress={onRefresh}>
+      <Text style={styles.refreshLabel}>Refresh photos</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   panel: { alignItems: "center", paddingHorizontal: 16, paddingVertical: 24, gap: 12 },
   title: { fontSize: 16, color: "#111", fontWeight: "700", textAlign: "center" },
@@ -48,4 +59,6 @@ const styles = StyleSheet.create({
     borderRadius: 999, backgroundColor: "#111",
   },
   retryLabel: { color: "#fff", fontWeight: "700" },
+  refresh: { alignSelf: "flex-start", minHeight: 44, paddingRight: 14, justifyContent: "center" },
+  refreshLabel: { color: "#07599b", fontSize: 13, fontWeight: "700" },
 });

@@ -19,6 +19,8 @@ type ProductGridProps = {
   focusIdPrefix?: string;
   onOpenFocus?: (activator: unknown, returnId: string) => void;
   onImpression?: (product: Product) => void;
+  // Refreshable screens can keep the same in-memory Set across a grid remount.
+  seenImpressionsRef?: React.RefObject<Set<string>>;
   renderItemAction?: (product: Product) => React.ReactNode;
   emptyTitle: string;
   emptyDescription: string;
@@ -166,6 +168,7 @@ export function ProductGrid({
   focusIdPrefix,
   onOpenFocus,
   onImpression,
+  seenImpressionsRef,
   renderItemAction,
   emptyTitle,
   emptyDescription,
@@ -177,7 +180,8 @@ export function ProductGrid({
   onEmptyCheck,
 }: ProductGridProps) {
   // Dedupes impressions per mounted grid so scroll/re-render cycles don't spam analytics.
-  const impressedIdsRef = useRef<Set<string>>(new Set());
+  const localImpressionsRef = useRef<Set<string>>(new Set());
+  const impressedIdsRef = seenImpressionsRef ?? localImpressionsRef;
   const gridId = useId();
   const focusRef = useRef(false);
   const [routeFocused, setRouteFocused] = useState(false);

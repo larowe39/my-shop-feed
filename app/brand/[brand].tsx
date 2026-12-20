@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRoute, useRouter } from "expo-router";
 import React, { useId, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { BrowseCatalogStatus } from "../../components/BrowseCatalogStatus";
+import { BrowseCatalogStatus, BrowsePhotoRefresh } from "../../components/BrowseCatalogStatus";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
@@ -40,10 +40,12 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
   const brandSearch = useRef<React.ComponentRef<typeof TextInput>>(null);
   const backButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const checkButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const refreshButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const seenImpressions = useRef(new Set<string>());
   const catalogRetryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const catalogRetry = useBrowseCatalogRetry({
     loading, failed: !!error, refresh, primary: brandSearch, fallback: backButton,
-    emptySuccess: checkButton, failureFallback: catalogRetryButton,
+    emptySuccess: checkButton, successAction: refreshButton, failureFallback: catalogRetryButton,
     scope: JSON.stringify([user?.id, brandName, search, listingOrder]),
   });
   const clearBrandSearch = () => {
@@ -102,10 +104,12 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
               <ListingPriceSort label="Sort brand listings" defaultLabel="Default order" order={listingOrder} onChange={setListingOrder} />
             </View>
           )}
+          {catalogReady && !catalogRetry.retrying && orderedProducts.length > 0 &&
+            <BrowsePhotoRefresh controlRef={refreshButton} onRefresh={catalogRetry.retry} />}
           {loading || error || catalogRetry.retrying ? <BrowseCatalogStatus loading={loading} retrying={catalogRetry.retrying}
             retryingText="Checking photos…" retryRef={catalogRetryButton} onRetry={catalogRetry.retry}
             onStagingSignIn={stagingSignInRequired ? () => router.push(collectionSignInHref("brand", brandName)) : undefined} /> : (
-            <ProductGrid products={orderedProducts} photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && query.length >= 3
+            <ProductGrid products={orderedProducts} seenImpressionsRef={seenImpressions} photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && query.length >= 3
               ? (item) => searchPhotoCaptionExcerpt(item, query) : undefined} photoFirst={!canSort || listingOrder === "default"} onOpenFocus={rememberListingFocus} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No products from this brand"}
               emptyDescription={brandProducts.length > 0 ? (PHOTO_POST_CAPTION_ENABLED ? "Try a different name or caption word." : "Try a different product name.") :
                 canBrowseElsewhere ? "Find listings from other brands in the full catalog." : "Check back as sellers add products."}

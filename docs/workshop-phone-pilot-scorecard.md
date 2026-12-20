@@ -274,6 +274,17 @@ can find a photo by its caption and show the matching public excerpt.
 Choosing that photo and returning keeps the search text and focus. Pending,
 covered, or private photo captions are not searchable in these collections.
 
+If the collection already has results, **Refresh photos** checks for edits
+and new posts without discarding the filter. If the read fails, the page
+offers a retry; only a successful check can confirm no matching photos.
+
+For the workshop pilot, give a creator one prompt: “Post one thing in your
+setup you’d miss if you took it away. What did it improve?” Then have a
+different viewer find a post inside Home using a word from the caption.
+A useful run shows whether they intentionally save it and later find it.
+The `workshopCategoryHandoff` browser fixture rehearses that sequence
+with generated images. It is not proof of adoption or a phone run.
+
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional
 details. That selection stays with the current draft and resets when the

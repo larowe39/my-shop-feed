@@ -16,7 +16,7 @@ import {
 } from "react-native";
 import { BrandFilterChips } from "../../components/BrandFilterChips";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
-import { BrowseCatalogStatus } from "../../components/BrowseCatalogStatus";
+import { BrowseCatalogStatus, BrowsePhotoRefresh } from "../../components/BrowseCatalogStatus";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
 import {
@@ -50,13 +50,15 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
   const categorySearch = useRef<React.ComponentRef<typeof TextInput>>(null);
   const checkButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const refreshButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const seenImpressions = useRef(new Set<string>());
   const catalogRetryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const emptyBrowseId = useId();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [listingOrder, setListingOrder] = useState<ListingSortOrder>("default");
   const catalogRetry = useBrowseCatalogRetry({
     loading, failed: !!error, refresh, primary: categorySearch,
-    emptySuccess: checkButton, failureFallback: catalogRetryButton,
+    emptySuccess: checkButton, successAction: refreshButton, failureFallback: catalogRetryButton,
     scope: JSON.stringify([viewerId, categoryParam, selectedBrand, searchQuery, listingOrder]),
   });
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([
@@ -196,6 +198,9 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
               {visibleProducts.length === 1 ? "Product" : "Products"}
             </Text>}
 
+            {!loading && !error && !catalogRetry.retrying && orderedProducts.length > 0 &&
+              <BrowsePhotoRefresh controlRef={refreshButton} onRefresh={catalogRetry.retry} />}
+
             {hasActiveFilters && (
               <Pressable
                 onPress={handleResetFilters}
@@ -222,6 +227,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
           ) : (
             <ProductGrid
               products={orderedProducts}
+              seenImpressionsRef={seenImpressions}
               photoFirst={!canSort || listingOrder === "default"}
               onOpenFocus={rememberListingFocus}
               photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && query.length >= 3
