@@ -6,7 +6,7 @@ import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
 import { useAuth } from "../../hooks/AuthContext";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -62,6 +62,8 @@ export default function SearchScreen() {
 
 function SearchContent() {
   const router = useRouter();
+  const { discovery } = useLocalSearchParams<{ discovery?: string }>();
+  const prioritizeCreators = discovery === "creators";
   const rankingTime = useFeedRankingClock();
   const viewer = useAuth().user;
   const viewerId = viewer?.id;
@@ -445,6 +447,13 @@ function SearchContent() {
     setResultFilter("all");
   };
 
+  const creatorSuggestions = !catalogPending && (suggestedSellers.length > 0 || (sellerSuggestionsPending && products.some((product) => product.user_id))) &&
+    <View style={styles.section}>
+      <Text {...searchHeading(2)} style={styles.sectionLabel}>CREATORS TO FOLLOW</Text>
+      <FollowStatusNotice />
+      {suggestedSellers.map((seller) => renderSeller(seller, true))}
+    </View>;
+
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -499,6 +508,7 @@ function SearchContent() {
           </View>
         ) : !query ? (
           <>
+            {prioritizeCreators && creatorSuggestions}
             {!!recentSearches.length && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
@@ -530,12 +540,7 @@ function SearchContent() {
                 role={Platform.OS === "web" ? "status" : undefined} tabIndex={Platform.OS === "web" ? -1 : undefined}>
                 <Text style={styles.followConfirmation}>Now following {suggestionConfirmation.name}.</Text>
               </View>}
-            {!catalogPending && (suggestedSellers.length > 0 || (sellerSuggestionsPending && products.some((product) => product.user_id))) &&
-              <View style={styles.section}>
-                <Text {...searchHeading(2)} style={styles.sectionLabel}>CREATORS TO FOLLOW</Text>
-                <FollowStatusNotice />
-                {suggestedSellers.map((seller) => renderSeller(seller, true))}
-              </View>}
+            {!prioritizeCreators && creatorSuggestions}
             <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>CATEGORIES</Text><View style={styles.chips}>{CATEGORIES.slice(0, 8).map((category) => <Pressable style={styles.categoryChip} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Text style={styles.chipText}>{category.name}</Text></Pressable>)}</View></View>
           </>
         ) : (

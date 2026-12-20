@@ -91,3 +91,14 @@ account finds the photo through Home or Search, saves and follows it, can
 leave private feedback, and verifies report/block protections. Normal
 retailer-link behavior remains checked separately under `coldStartPilot`; its
 success does not imply a sale or any confirmed referral traffic.
+
+## Find creators, then leave private feedback
+
+Run `node scripts/pilot-regressions.mjs --suite creatorSearchCommunityPilot`
+with synthetic data. From Following, Find creators puts actual profiles before
+the object grid. The viewer opens a creator, leaves private feedback, returns
+to the same suggested creator with keyboard focus restored, and then follows.
+The operator report counts creator and photo feedback separately without
+including the creator link, raw route, search terms or comment text. Only the
+synthetic test activates feedback; this does not enable it on hosted Staging
+or change the morning preview.

@@ -49,7 +49,8 @@ const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAV
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
-const socialCommunityPilot = communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
+const creatorSearchCommunityPilot = process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
+const socialCommunityPilot = creatorSearchCommunityPilot || communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
 const coldStartPilot = socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
 const captionFallbackSmoke = process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
 const captionPilot = coldStartPilot || process.env.PENCHANT_SMOKE_PHOTO_CAPTION_PILOT === "1";
@@ -215,6 +216,8 @@ test(discoveryRankingSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : communitySafetyPilot
   ? "the first community viewer can report or block a creator without losing Saved or private feedback"
+  : creatorSearchCommunityPilot
+  ? "creator discovery returns to Search and accepts private feedback without source identifiers"
   : socialCommunityPilot
   ? "the first creator earns a returning follower without requiring a retailer click"
   : coldStartPilot
@@ -422,6 +425,7 @@ test(discoveryRankingSmoke
   const ledgerPuts = [];
   let ledgerMintCount = 0;
   const feedbackText = "I tapped Save and the photo wasn’t saved the first time.";
+  const creatorFeedbackText = "Show me more people who post workbench photos.";
   if (ledgerDb) testContext.after(() => ledgerDb.close());
   const photoPilotLedger = ledgerDb ? async ({ isMint, body }) => {
     if (isMint) {
@@ -431,7 +435,9 @@ test(discoveryRankingSmoke
     }
     assert.deepEqual(Object.keys(body).sort(), ["p_body", "p_kind", "p_request_id", "p_surface"]);
     const { p_request_id: id, p_surface: surface, p_kind: kind, p_body: text } = body;
-    assert.deepEqual({ surface, kind, text }, { surface: "photo", kind: "blocked", text: feedbackText });
+    assert.deepEqual({ surface, kind, text }, creatorSearchCommunityPilot && ledgerPuts.length > 1
+      ? { surface: "creator", kind: "suggestion", text: creatorFeedbackText }
+      : { surface: "photo", kind: "blocked", text: feedbackText });
     ledgerPuts.push(id);
     const { rows } = await asLedgerViewer(ledgerDb, commerceBuyerId,
       "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted", [id, surface, kind, text]);
@@ -1073,8 +1079,47 @@ test(discoveryRankingSmoke
             ]);
             assert.equal(reply.status(), status);
           };
-          await clickCreator.press("Enter");
-          await page.waitForURL(creatorPage);
+          if (creatorSearchCommunityPilot) {
+            await page.goto(origin);
+            await loadFollowing.press("Enter");
+            await page.getByRole("button", { name: "Find creators", exact: true }).press("Enter");
+            const discoveryUrl = origin + "/search?discovery=creators";
+            await page.waitForURL(discoveryUrl);
+            const creators = page.getByRole("heading", { name: "CREATORS TO FOLLOW", exact: true });
+            await creators.waitFor();
+            const explore = page.getByRole("heading", { name: "EXPLORE", exact: true });
+            await explore.waitFor();
+            assert.ok((await creators.boundingBox()).y < (await explore.boundingBox()).y);
+            const creator = page.getByRole("button", { name: "Open seller Fixture Workshop Creator", exact: true });
+            await creator.press("Enter");
+            await page.waitForURL(creatorPage);
+            const ledger = page.getByRole("button", { name: "Ledger", exact: true });
+            await ledger.press("Enter");
+            const ledgerPanel = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+            await ledgerPanel.waitFor();
+            await page.getByRole("button", { name: "I have a suggestion", exact: true }).press("Enter");
+            await page.getByRole("textbox", { name: "Your feedback", exact: true }).fill(creatorFeedbackText);
+            await page.getByRole("button", { name: "Send privately", exact: true }).press("Enter");
+            await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+            await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+            await ledgerPanel.waitFor({ state: "hidden" });
+            assert.equal(page.url(), creatorPage);
+            await page.getByRole("button", { name: "Back from seller", exact: true }).press("Enter");
+            await page.waitForURL(discoveryUrl);
+            await creator.and(page.locator(":focus")).waitFor();
+            await creator.press("Enter");
+            await page.waitForURL(creatorPage);
+            const rows = (await readOperatorLedger(ledgerDb)).map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
+            const report = summarizeLedger(rows, { expected: 2 });
+            assert.deepEqual(report.groups, [
+              { surface: "photo", kind: "blocked", count: 1 },
+              { surface: "creator", kind: "suggestion", count: 1 },
+            ]);
+            assert.doesNotMatch(JSON.stringify(report), /workbench photos|\/seller\//);
+          } else {
+            await clickCreator.press("Enter");
+            await page.waitForURL(creatorPage);
+          }
           await visibleText("Fixture Workshop Creator").first().waitFor();
           await change(follow, "POST", 503);
           await visibleText("Couldn’t update this follow. Try again.").waitFor();
@@ -4521,15 +4566,21 @@ test(discoveryRankingSmoke
         const id = await control.getAttribute("id");
         assert.ok(id);
         await control.press("Enter");
-        await page.waitForURL(origin + path);
+        await page.waitForURL((url) => url.pathname === path &&
+          (path !== "/search" || url.searchParams.get("discovery") === "creators"));
         await page.evaluate(() => window.history.back());
         await page.waitForURL(origin + "/");
         await page.waitForFunction((target) => document.activeElement?.id === target, id);
         assert.equal(await following.getAttribute("aria-selected"), "true");
       }
       await findSellers.press("Enter");
-      await page.waitForURL(origin + "/search");
-      await visibleText("CREATORS TO FOLLOW").waitFor();
+      await page.waitForURL((url) => url.pathname === "/search" && url.searchParams.get("discovery") === "creators");
+      const creatorHeading = page.getByRole("heading", { name: "CREATORS TO FOLLOW", exact: true });
+      await creatorHeading.waitFor();
+      const exploreHeading = page.getByRole("heading", { name: "EXPLORE", exact: true });
+      await exploreHeading.waitFor();
+      assert.ok((await creatorHeading.boundingBox()).y < (await exploreHeading.boundingBox()).y,
+        "Find creators puts people before object browsing");
       await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).click();
       await page.waitForURL(origin + "/seller/" + sellerId);
       await page.getByRole("button", { name: "Follow seller", exact: true }).waitFor();

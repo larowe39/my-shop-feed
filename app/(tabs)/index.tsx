@@ -285,7 +285,7 @@ export default function FeedScreen() {
     <>
       <Pressable style={styles.emptyActionButton} nativeID={followingSellersId} onPress={(event) => {
         rememberListingFocus(event.target, followingSellersId);
-        router.push("/search");
+        router.push({ pathname: "/search", params: { discovery: "creators" } });
       }} accessibilityRole="button">
         <Text style={styles.emptyActionText}>Find creators</Text>
       </Pressable>
