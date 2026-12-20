@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { STAGING_LISTING_PHOTO_ORIGIN } from "../lib/stagingListingPhotos.ts";
 import { normalizeSearchQuery, prepareProductSearch, prepareProductSearchGroups, rankSearchProducts, rankSearchSellers } from "../lib/searchRanking.ts";
 
 const products = [
@@ -74,4 +75,26 @@ test("separates complete and typo-recovered results from partial matches", () =>
   assert.deepEqual(titlesOf(groups("trail spaceflight").matches), ["Trail Hat", "Trail Pack"]);
   assert.deepEqual(groups("trail spaceflight").partialMatches, []);
   assert.deepEqual(groups("xylophone"), { ranked: [], matches: [], partialMatches: [] });
+});
+
+test("opt-in photo search uses only whole words from approved visible photo captions, below title matches", () => {
+  const base = { image_url: "https://fixture.example.invalid/photo.png", brand: "", category: "home",
+    moderation: { status: "approved" }, caption: "Better light beside the vise at an empty workbench" };
+  const photo = { ...base, title: "Workshop Lamp" };
+  const exact = { ...base, title: "Workbench", caption: null };
+  const covered = { ...base, title: "Covered Story", moderation: { status: "approved", is_blurred: true } };
+  const hidden = { ...base, title: "Hidden Story", moderation: { status: "approved", is_hidden: true } };
+  const pending = { ...base, title: "Pending Story", moderation: { status: "pending" } };
+  const unknown = { ...base, title: "Unconfirmed Story", moderation: null };
+  const imageless = { ...base, title: "No Photo", image_url: null };
+  const privatePhoto = { ...base, title: "Owner-only Photo",
+    image_url: STAGING_LISTING_PHOTO_ORIGIN + "/storage/v1/object/public/product-images/synthetic/fixture.png" };
+  const photos = [photo, covered, hidden, pending, unknown, imageless, privatePhoto, exact];
+  assert.deepEqual(prepareProductSearchGroups(photos)("vise").ranked, []);
+  const search = prepareProductSearchGroups(photos, { includeApprovedCaptions: true });
+  assert.deepEqual(search("vise").matches, [photo]);
+  assert.deepEqual(search("lamp vise").matches, [photo]);
+  assert.deepEqual(search("workbench").matches, [exact, photo]);
+  assert.deepEqual(search("vies").ranked, [], "caption-only words do not contribute fuzzy matching");
+  assert.deepEqual(search("vis").ranked, [], "caption words are not arbitrary fragments");
 });

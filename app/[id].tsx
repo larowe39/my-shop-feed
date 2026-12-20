@@ -1,4 +1,4 @@
-import { PHOTO_POST_CAPTION_ENABLED, photoPostCaption } from "../lib/photoPostCaption";
+import { PHOTO_POST_CAPTION_ENABLED, photoPostCaption, publicPhotoPostCaption } from "../lib/photoPostCaption";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../components/ReactionReadNotice";
 import { displayListingPrice } from "../lib/listingPrice";
@@ -207,8 +207,9 @@ export default function ProductDetailsScreen() {
   const isOwner = ownsListing(product.user_id, user?.id);
   const reviewNotice = isOwner && (product.image_url || listingMediaPolicy(product.moderation) !== "visible")
     ? authorPhotoReviewNotice(product.moderation) : null;
-  const caption = PHOTO_POST_CAPTION_ENABLED && listingMediaPolicy(product.moderation) === "visible" &&
-    (isOwner || product.moderation?.status === "approved") ? photoPostCaption(product.caption) : null;
+  const caption = !PHOTO_POST_CAPTION_ENABLED ? null
+    : isOwner && listingMediaPolicy(product.moderation) === "visible" ? photoPostCaption(product.caption)
+    : publicPhotoPostCaption(product);
   const likePending = isLikePending(product.id);
   const savePending = isSavePending(product.id);
   const canChangeLike = likesReadStatus === "ready" || likesReadStatus === "signed_out";

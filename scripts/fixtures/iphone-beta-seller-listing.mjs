@@ -613,7 +613,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
         await page.getByRole("button", { name: `Open ${editedTitle}`, exact: true }).waitFor();
       }
       await page.goto(origin + "/search");
-      const search = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      const search = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
       await search.fill(editedTitle);
       await page.getByRole("button", { name: `Open ${editedTitle}`, exact: true }).press("Enter");
       await page.waitForURL(listingUrl);

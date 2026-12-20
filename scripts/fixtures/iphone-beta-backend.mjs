@@ -406,8 +406,8 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
           products[0].product_moderation = { is_hidden: false, is_blurred: true, status: "blurred" };
         }
         if (savedOrder) {
-          products[0].price = "30.00";
-          products[1].price = "12.50";
+          products[0].price = state.savedOrderWithoutPrices ? null : "30.00";
+          products[1].price = state.savedOrderWithoutPrices ? null : "12.50";
           products[1].category = "Home";
         }
         if (state.fillOnboardingCatalog) {

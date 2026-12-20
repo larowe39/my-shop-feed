@@ -208,7 +208,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
               {productsLoading || catalogError || catalogRetry.retrying
                 ? <BrowseCatalogStatus loading={productsLoading} retrying={catalogRetry.retrying} onRetry={catalogRetry.retry} />
                 : blocksStatus !== "ready" ? null
-                : <ProductGrid products={entries}
+                : <ProductGrid photoFirst products={entries}
                     emptyTitle={allHistoryUnavailable ? "Your viewed photos aren’t available" : "Nothing to show yet"}
                     emptyDescription={allHistoryUnavailable
                       ? "You can still clear your history on this device."

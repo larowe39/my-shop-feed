@@ -25,6 +25,7 @@ import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } 
 import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { searchSignInHref, sellerSignInHref } from "../../lib/authReturn";
 import { trackEvent } from "../../lib/analytics";
+import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 import { recentSearchesStore } from "../../lib/recentSearches";
 import { normalizeSearchQuery, prepareProductSearchGroups, rankSearchSellers } from "../../lib/searchRanking";
 import { rankDiscoveryFeed } from "../../lib/discoveryFeed";
@@ -37,10 +38,10 @@ import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 
 const RESULT_FILTERS = [
   { id: "all", label: "All" },
-  { id: "products", label: "Products" },
-  { id: "sellers", label: "Sellers" },
-  { id: "brands", label: "Brands" },
+  { id: "products", label: "Photos" },
+  { id: "sellers", label: "Creators" },
   { id: "categories", label: "Categories" },
+  { id: "brands", label: "Brands" },
 ] as const;
 
 // React Native exposes a header; React Native Web also receives the hierarchy.
@@ -133,7 +134,9 @@ function SearchContent() {
     return () => clearTimeout(timer);
   }, [normalizedInput]);
 
-  const indexedSearch = useMemo(() => prepareProductSearchGroups(products), [products]);
+  const indexedSearch = useMemo(() => prepareProductSearchGroups(products, {
+    includeApprovedCaptions: PHOTO_POST_CAPTION_ENABLED,
+  }), [products]);
   const { matches: productResults, partialMatches } = useMemo(() => indexedSearch(catalogPending ? "" : query),
     [catalogPending, indexedSearch, query]);
   const productResultCount = productResults.length + partialMatches.length;
@@ -289,7 +292,7 @@ function SearchContent() {
               rememberListingFocus(event.target, browseFocusId("seller", sellerId));
               openSeller(seller);
             }}
-            accessibilityRole="button" accessibilityLabel={`Open seller ${name}`}>
+            accessibilityRole="button" accessibilityLabel={`Open creator ${name}`}>
             {avatar ? <Image source={{ uri: avatar }} style={styles.avatar} /> : <View style={styles.avatarFallback}><Ionicons name="person" size={16} color="#777" /></View>}
             <View style={styles.sellerCopy}>
               <Text style={styles.sellerName} numberOfLines={1}>{name}</Text>
@@ -451,6 +454,7 @@ function SearchContent() {
     setResultFilter("all");
   };
 
+  const selectedResultLabel = RESULT_FILTERS.find(({ id }) => id === resultFilter)?.label.toLowerCase();
   const showCreatorShelf = !catalogPending && (
     prioritizeCreators || suggestedSellers.length > 0 || (sellerSuggestionsPending && products.some((product) => product.user_id))
   );
@@ -474,9 +478,9 @@ function SearchContent() {
           <Ionicons name="search-outline" size={20} color="#777" accessible={false} />
           <TextInput
             ref={inputControl} nativeID={searchFieldId}
-            accessibilityLabel="Search products, brands, sellers, and categories"
+            accessibilityLabel="Search photos, creators, categories, and brands"
             value={input} onChangeText={updateInput} onSubmitEditing={submitSearch} returnKeyType="search"
-            placeholder="Products, brands, sellers, categories" placeholderTextColor="#696969"
+            placeholder="Photos, creators, categories, brands" placeholderTextColor="#696969"
             autoCorrect={false} autoCapitalize="none" maxLength={120} style={styles.input}
           />
           {!!input && (
@@ -490,8 +494,8 @@ function SearchContent() {
         <SellerListingStatus />
         {catalogRelevant && stagingSignInRequired && (
           <View style={styles.catalogNotice}>
-            <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Sign in to search Staging products</Text>
-            <Text style={styles.emptyText}>Use a staging test account to see products and brands.</Text>
+            <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Sign in to search Staging photos</Text>
+            <Text style={styles.emptyText}>Use a staging test account to see photos and brands.</Text>
             <Pressable accessibilityRole="button" style={styles.emptyButton} onPress={() => router.push(searchSignInHref)}>
               <Text style={styles.emptyButtonText}>Sign in</Text>
             </Pressable>
@@ -500,14 +504,14 @@ function SearchContent() {
         {catalogRelevant && !stagingSignInRequired && (catalogUnavailable || retryingCatalog) && (
           <View style={styles.catalogNotice}>
             {retryingCatalog
-              ? <Text accessibilityLiveRegion="polite" style={styles.catalogNoticeTitle}>Checking product results…</Text>
-              : <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load products right now.</Text>}
-            <Text style={styles.emptyText}>You can still browse categories and search for sellers.</Text>
+              ? <Text accessibilityLiveRegion="polite" style={styles.catalogNoticeTitle}>Checking photo results…</Text>
+              : <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load photos and brands right now.</Text>}
+            <Text style={styles.emptyText}>You can still browse categories and search for creators.</Text>
             <Pressable ref={retryCatalogControl} accessibilityRole="button"
-              accessibilityLabel="Retry product search" accessibilityState={{ busy: retryingCatalog, disabled: retryingCatalog }}
+              accessibilityLabel="Retry photo search" accessibilityState={{ busy: retryingCatalog, disabled: retryingCatalog }}
               aria-busy={retryingCatalog} disabled={Platform.OS !== "web" && retryingCatalog}
               onPress={(event) => void retryCatalogSearch(event)} style={styles.emptyButton}>
-              <Text style={styles.emptyButtonText}>{retryingCatalog ? "Retrying…" : "Retry product search"}</Text>
+              <Text style={styles.emptyButtonText}>{retryingCatalog ? "Retrying…" : "Retry photo search"}</Text>
             </Pressable>
           </View>
         )}
@@ -544,7 +548,7 @@ function SearchContent() {
                 ))}
               </View>
             )}
-            {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid products={discoveryProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="New pieces will appear here as the catalog grows." /></View>}
+            {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid photoFirst products={discoveryProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="Photos will appear here as people post them." /></View>}
             {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
             {suggestionConfirmation && followingIds.includes(suggestionConfirmation.sellerId) &&
               <View nativeID={suggestionConfirmationId} accessibilityLiveRegion="polite"
@@ -569,43 +573,43 @@ function SearchContent() {
                 );
               })}
             </View>
-            {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
-            {shows("brands") && !!brandResults.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
-            {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>SELLERS</Text><FollowStatusNotice />{visibleSellers.map((seller) => renderSeller(seller))}</View>}
-            {shows("sellers") && (sellerUnavailable || retryingSellers) && (
-              <View style={styles.catalogNotice}>
-                {retryingSellers
-                  ? <Text accessibilityLiveRegion="polite" style={styles.catalogNoticeTitle}>Checking seller results…</Text>
-                  : <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load seller results right now.</Text>}
-                <Pressable accessibilityRole="button"
-                  accessibilityLabel="Retry seller search" accessibilityState={{ busy: retryingSellers, disabled: retryingSellers }}
-                  aria-busy={retryingSellers} disabled={Platform.OS !== "web" && retryingSellers}
-                  onPress={retrySellerSearch} style={styles.emptyButton}>
-                  <Text style={styles.emptyButtonText}>{retryingSellers ? "Retrying…" : "Retry seller search"}</Text>
-                </Pressable>
-              </View>
-            )}
             {waitingForResults && <ActivityIndicator color="#111" style={styles.loader} />}
             {shows("products") && !!productResults.length && <View style={styles.section}>
-              <Text {...searchHeading(2)} style={styles.sectionLabel}>PRODUCTS</Text>
+              <Text {...searchHeading(2)} style={styles.sectionLabel}>PHOTOS</Text>
               {canSortProducts && (
-                <ListingPriceSort label="Sort product results" defaultLabel="Relevance" order={productOrder} onChange={setProductOrder} />
+                <ListingPriceSort label="Sort photo results" defaultLabel="Relevance" order={productOrder} onChange={setProductOrder} />
               )}
-              <ProductGrid products={orderedProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
-                onImpression={trackSearchImpression} emptyTitle="No products" emptyDescription="" />
+              <ProductGrid photoFirst={!canSortProducts || productOrder === "default"} products={orderedProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
+                onImpression={trackSearchImpression} emptyTitle="No photos" emptyDescription="" />
             </View>}
             {shows("products") && partialMatches.length > 0 && (
               <View style={styles.section}>
                 <Text {...searchHeading(2)} style={styles.sectionLabel}>PARTIAL MATCHES</Text>
                 <Text style={styles.emptyText}>These match only part of your search and are shown by relevance.</Text>
-                <ProductGrid products={partialMatches} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
-                  onImpression={trackSearchImpression} emptyTitle="No products" emptyDescription="" />
+                <ProductGrid photoFirst products={partialMatches} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
+                  onImpression={trackSearchImpression} emptyTitle="No photos" emptyDescription="" />
               </View>
             )}
+            {shows("sellers") && !!visibleSellers.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>CREATORS</Text><FollowStatusNotice />{visibleSellers.map((seller) => renderSeller(seller))}</View>}
+            {shows("sellers") && (sellerUnavailable || retryingSellers) && (
+              <View style={styles.catalogNotice}>
+                {retryingSellers
+                  ? <Text accessibilityLiveRegion="polite" style={styles.catalogNoticeTitle}>Checking creator results…</Text>
+                  : <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load creator results right now.</Text>}
+                <Pressable accessibilityRole="button"
+                  accessibilityLabel="Retry creator search" accessibilityState={{ busy: retryingSellers, disabled: retryingSellers }}
+                  aria-busy={retryingSellers} disabled={Platform.OS !== "web" && retryingSellers}
+                  onPress={retrySellerSearch} style={styles.emptyButton}>
+                  <Text style={styles.emptyButtonText}>{retryingSellers ? "Retrying…" : "Retry creator search"}</Text>
+                </Pressable>
+              </View>
+            )}
+            {shows("categories") && !!categoryResults.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>CATEGORIES</Text>{categoryResults.map((category) => <Pressable style={styles.resultRow} key={category.id} accessibilityRole="button" accessibilityLabel={`Browse category: ${category.name}`} {...browseResultPress("category", category.id)}><Ionicons name="grid-outline" size={18} color="#111" /><View><Text style={styles.resultTitle}>{category.name}</Text><Text style={styles.resultSubtitle}>{category.subtitle}</Text></View></Pressable>)}</View>}
+            {shows("brands") && !!brandResults.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>BRANDS</Text>{brandResults.map((brand) => <Pressable style={styles.resultRow} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Ionicons name="pricetag-outline" size={18} color="#111" /><Text style={styles.resultTitle}>{brand}</Text></Pressable>)}</View>}
             {resultFilter === "sellers" && !canLookUpSellers && (
               <View style={styles.empty}>
-                <Text accessibilityLiveRegion="polite" style={styles.emptyTitle}>Type at least two characters to find sellers</Text>
-                <Text style={styles.emptyText}>You can still search products, brands, and categories with a shorter term.</Text>
+                <Text accessibilityLiveRegion="polite" style={styles.emptyTitle}>Type at least two characters to find creators</Text>
+                <Text style={styles.emptyText}>You can still search photos, categories, and brands with a shorter term.</Text>
                 <Pressable accessibilityRole="button" style={styles.emptyButton} onPress={showAllResults}>
                   <Text style={styles.emptyButtonText}>Show all results</Text>
                 </Pressable>
@@ -618,7 +622,7 @@ function SearchContent() {
                 <Ionicons name="search-outline" size={34} color="#999" />
                 <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptyTitle}>
                   {noVisiblePhotos ? "No photos are available to you right now."
-                    : resultFilter === "all" ? `No results for “${query}”` : `No ${resultFilter} match “${query}”`}
+                    : resultFilter === "all" ? `No results for “${query}”` : `No ${selectedResultLabel} match “${query}”`}
                 </Text>
                 <Text style={styles.emptyText}>
                   {noVisiblePhotos ? "See what’s in other sections or check back for new posts."

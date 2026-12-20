@@ -1,5 +1,5 @@
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
-import { PHOTO_POST_CAPTION_ENABLED, photoPostCaption } from "../lib/photoPostCaption";
+import { PHOTO_POST_CAPTION_ENABLED, publicPhotoPostCaption } from "../lib/photoPostCaption";
 import { displayListingPrice } from "../lib/listingPrice";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
@@ -149,9 +149,8 @@ export function ProductFeedCard({
   const priceLabel = displayListingPrice(product.price);
   // Feed is a public-facing view even for the author. Preview only a story
   // attached to an approved, visible photo, never a pending or covered one.
-  const captionPreview = PHOTO_POST_CAPTION_ENABLED && rawImageUri && mediaVisibility === "visible" &&
-    product.moderation?.status === "approved"
-    ? photoPostCaption(product.caption)?.replace(/\s+/g, " ") : undefined;
+  const captionPreview = PHOTO_POST_CAPTION_ENABLED
+    ? publicPhotoPostCaption(product)?.replace(/\s+/g, " ") : undefined;
   const priceId = useId();
   const titleLabel = `View ${product.title}`;
   const describedPrice = Platform.OS === "web" && priceLabel ? { "aria-describedby": priceId } : {};

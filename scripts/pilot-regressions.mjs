@@ -66,6 +66,7 @@ const suites = Object.freeze({
   creatorReturnSafety: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1", PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT: "1" },
   creatorPublishAndRefresh: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1" },
   coldStartPilot: { PENCHANT_SMOKE_COLD_START_PILOT: "1" },
+  approvedPhotoCaptionSearch: { PENCHANT_SMOKE_SEARCH_PHOTO_CAPTION: "1" },
   photoCaptionFallback: { PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK: "1" },
   feedPhotoCaption: { PENCHANT_SMOKE_FEED_PHOTO_CAPTION: "1" },
   photoCaptionPilot: { PENCHANT_SMOKE_PHOTO_CAPTION_PILOT: "1" },
@@ -177,6 +178,10 @@ const groups = Object.freeze({
     "viewingHistoryUnavailable", "viewingHistoryAccountSwitch",
   ],
 
+  photoFirstDiscovery: [
+    "approvedPhotoCaptionSearch", "creatorLibraryFreshSearch", "searchMetadata", "searchBrowseReturn",
+    "sellerSearchRetry", "searchFreshPhotos", "searchPriceOrder",
+  ],
   photoAccountContinuity: [
     "sellerReceiptAccountSwitch", "authorPhotoReviewAccountBoundary", "viewingHistoryAccountSwitch",
   ],

@@ -1,4 +1,5 @@
 import type { Product, SellerProfile } from "../hooks/ProductsContext";
+import { publicPhotoPostCaption, PHOTO_POST_CAPTION_MAX_LENGTH } from "./photoPostCaption.ts";
 
 export function normalizeSearchQuery(value: string): string {
   return (value ?? "")
@@ -66,14 +67,16 @@ type PreparedProduct = {
   brandTokens: string[];
   catalogTokens: string[];
   categoryTokens: string[];
+  publicCaptionTokens: string[];
   combinedTokens: string[];
 };
 
-function prepareProduct(product: Product): PreparedProduct {
+function prepareProduct(product: Product, includeApprovedCaptions: boolean): PreparedProduct {
   const title = normalizeSearchQuery(product.title);
   const brand = normalizeSearchQuery(product.brand);
   const category = normalizeSearchQuery(product.category);
   const catalogTerms = (product.catalog_search_terms ?? []).join(" ");
+  const publicCaption = includeApprovedCaptions ? publicPhotoPostCaption(product) : null;
   return {
     product,
     title,
@@ -82,6 +85,8 @@ function prepareProduct(product: Product): PreparedProduct {
     brandTokens: uniqueWords(brand),
     catalogTokens: uniqueWords(catalogTerms),
     categoryTokens: uniqueWords(category),
+    publicCaptionTokens: publicCaption
+      ? uniqueWords(publicCaption.slice(0, PHOTO_POST_CAPTION_MAX_LENGTH)).filter((token) => token.length >= 3) : [],
     combinedTokens: uniqueWords(`${brand} ${title} ${catalogTerms}`),
   };
 }
@@ -95,12 +100,13 @@ type ProductSearchGroups = {
   partialMatches: Product[];
 };
 
-export function prepareProductSearchGroups(products: Product[]): (query: string) => ProductSearchGroups {
+export function prepareProductSearchGroups(products: Product[], { includeApprovedCaptions = false } = {}):
+  (query: string) => ProductSearchGroups {
   let rows: PreparedProduct[] | undefined;
   return (query) => {
     const tokens = uniqueWords(query);
     if (!tokens.length) return { ranked: [], matches: [], partialMatches: [] };
-    return rankPreparedProducts(rows ??= products.map(prepareProduct), tokens);
+    return rankPreparedProducts(rows ??= products.map((product) => prepareProduct(product, includeApprovedCaptions)), tokens);
   };
 }
 
@@ -116,9 +122,11 @@ export function rankSearchProducts(products: Product[], query: string): Product[
 function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[]): ProductSearchGroups {
   const normalizedQuery = queryTokens.join(" ");
   const candidates = rows.map((row, index) => {
-    const { product, title, brand, combinedTokens } = row;
+    const { product, title, brand, combinedTokens, publicCaptionTokens } = row;
+    // A caption is context, not item identification. Match whole words only;
+    // leave shorter fragments and typo recovery to the existing catalog fields.
     const missing = queryTokens.filter((queryToken) =>
-      !combinedTokens.some((fieldToken) => containsToken(fieldToken, queryToken))
+      !combinedTokens.some((fieldToken) => containsToken(fieldToken, queryToken)) && !publicCaptionTokens.includes(queryToken)
     );
     const matchedTokenCount = queryTokens.length - missing.length;
     if (!matchedTokenCount) return { product, score: 0, missing, combinedTokens };
@@ -131,6 +139,7 @@ function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[]): P
     score += wordRelevance(row.brandTokens, queryTokens) * 5;
     score += wordRelevance(row.catalogTokens, queryTokens) * 3;
     score += wordRelevance(row.categoryTokens, queryTokens);
+    score += queryTokens.filter((token) => publicCaptionTokens.includes(token)).length * 5;
 
     if (queryTokens.every((queryToken) => row.titleTokens.includes(queryToken))) score += 300;
 

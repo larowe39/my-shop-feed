@@ -6,6 +6,7 @@ import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState }
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Product, SavedReadStatus } from "../hooks/ProductsContext";
 import type { SellerBlockStatus } from "../lib/sellerListingVisibility";
+import { hasSortableListingPrices } from "../lib/listingPrice";
 import { normalizeSearchQuery } from "../lib/searchRanking";
 import { ALL_SAVED_CATEGORIES, filterSavedCollection, savedCollectionCategories, sortSavedMatches, type SavedSort } from "../lib/savedCollection";
 import { ListingPriceSort } from "./ListingPriceSort";
@@ -32,7 +33,9 @@ export function SavedCollection({
   const [query, setQuery] = useState("");
   const savedSearch = useRef<React.ComponentRef<typeof TextInput>>(null);
   const savedHeading = useRef<React.ComponentRef<typeof Text>>(null);
-  const [sort, setSort] = useState<SavedSort>("recent");
+  const [preferredSort, setSort] = useState<SavedSort>("recent");
+  const canSortPrices = hasSortableListingPrices(products);
+  const sort = canSortPrices ? preferredSort : "recent";
   const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean }>();
   const [pendingAction, setPendingAction] = useState<"remove" | "undo" | null>(null);
   const busy = pendingAction !== null;
@@ -107,7 +110,7 @@ export function SavedCollection({
   const showControls = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready" &&
     (products.length > 0 || filtersActive);
   const hasFilters = showControls && filtersActive;
-  const savedProductLabel = products.length === 1 ? "saved product" : "saved products";
+  const savedPhotoLabel = products.length === 1 ? "saved photo" : "saved photos";
   const focusAfterClear = (controlsWillHide: boolean) => {
     if (Platform.OS !== "web") return;
     if (!controlsWillHide) savedSearch.current?.focus();
@@ -141,7 +144,7 @@ export function SavedCollection({
           <Text
             accessibilityLiveRegion="polite"
             aria-live="polite"
-            accessibilityLabel={`${hasFilters ? `${matches.length} of ` : ""}${products.length} ${savedProductLabel}`}
+            accessibilityLabel={`${hasFilters ? `${matches.length} of ` : ""}${products.length} ${savedPhotoLabel}`}
             style={styles.count}
           >
             {hasFilters ? `${matches.length} of ${products.length}` : products.length}
@@ -157,7 +160,7 @@ export function SavedCollection({
             <Ionicons name="search-outline" size={17} color="#555" accessible={false} />
             <TextInput
               ref={savedSearch}
-              accessibilityLabel="Search saved products"
+              accessibilityLabel="Search saved photos"
               placeholder="Search Saved"
               placeholderTextColor="#696969"
               autoCorrect={false}
@@ -174,7 +177,7 @@ export function SavedCollection({
               </Pressable>
             )}
           </View>
-          {products.length > 1 && (
+          {canSortPrices && (
             <ListingPriceSort label="Sort Saved" defaultLabel="Recently saved"
               order={sort === "recent" ? "default" : sort}
               onChange={(order) => setSort(order === "default" ? "recent" : order)} />
@@ -222,7 +225,7 @@ export function SavedCollection({
       {savedRetry.retrying || (!readsPending && (catalogError || savedUnavailable)) ? (
         <View style={styles.notice}>
           {savedRetry.retrying
-            ? <Text accessibilityLiveRegion="polite" style={styles.muted}>Checking saved products…</Text>
+            ? <Text accessibilityLiveRegion="polite" style={styles.muted}>Checking saved photos…</Text>
             : <Text accessibilityRole="alert" style={styles.error}>Couldn’t load Saved right now.</Text>}
           <Pressable accessibilityRole="button" accessibilityLabel="Retry Saved"
             accessibilityState={{ busy: savedRetry.retrying, disabled: savedRetry.retrying }} aria-busy={savedRetry.retrying}
@@ -234,10 +237,11 @@ export function SavedCollection({
       ) : waiting ? (
         <View style={styles.loading}>
           <ActivityIndicator size="small" color="#111" />
-          <Text style={styles.muted}>Loading saved products…</Text>
+          <Text style={styles.muted}>Loading saved photos…</Text>
         </View>
       ) : listingStatus === "error" && products.length === 0 ? null : (
         <ProductGrid
+          photoFirst={sort === "recent"}
           products={showControls ? matches : products}
           onPressProduct={onOpen}
           onOpenFocus={rememberListingFocus}
@@ -250,11 +254,11 @@ export function SavedCollection({
               <Text style={styles.removeText}>Remove</Text>
             </Pressable>
           ) : undefined}
-          emptyTitle={allUnavailable ? "Your saved photos aren’t available" : hasFilters ? "No matches in Saved" : "No saved products yet"}
+          emptyTitle={allUnavailable ? "Your saved photos aren’t available" : hasFilters ? "No matches in Saved" : "No saved photos yet"}
           emptyDescription={allUnavailable
             ? "This doesn’t remove anything from your collection."
             : hasFilters ? "Try a different search or category."
-            : "Tap ☆ Save on products in your feed to build your collection."}
+            : "Tap ☆ Save on a photo to keep it here."}
           emptyActionLabel={listingStatus === "ready"
             ? (hasFilters ? "Clear saved filters" : "Browse Feed") : undefined}
           onEmptyAction={hasFilters ? clearFilters : onBrowseFeed}

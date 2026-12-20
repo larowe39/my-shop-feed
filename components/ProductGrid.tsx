@@ -9,6 +9,8 @@ import { ModeratedProductImage } from "./ModeratedProductImage";
 
 type ProductGridProps = {
   products: Product[];
+  // In photo-led views, omitted optional metadata is normal rather than an error.
+  photoFirst?: boolean;
   onPressProduct: (product: Product) => void;
   // A screen-owned ID stays stable if its grid disappears during a reload.
   focusIdPrefix?: string;
@@ -92,6 +94,7 @@ function ProductGridCell({ id, onSeen, children }: { id: string; onSeen?: () => 
 
 export function ProductGrid({
   products,
+  photoFirst = false,
   onPressProduct,
   focusIdPrefix,
   onOpenFocus,
@@ -148,12 +151,14 @@ export function ProductGrid({
       renderItem={({ item }) => {
         const imageUri = safeImageUri(item.image_url);
         const priceLabel = displayListingPrice(item.price);
+        const priceDescription = priceLabel ?? (photoFirst ? null : missingListingPriceLabel);
+        const brandLabel = item.brand?.trim() || (photoFirst ? null : "PENCHANT");
         const listingControlId = `${focusIdPrefix ?? gridId}-open-${item.id}`;
         const priceId = `${gridId}-price-${item.id}`;
         const openLabel = `Open ${item.title}`;
-        const describedPrice = Platform.OS === "web" ? { "aria-describedby": priceId } : {};
-        const openWithPrice = Platform.OS === "web" ? openLabel :
-          `${openLabel}, ${priceLabel ? `price ${priceLabel}` : missingListingPriceLabel}`;
+        const describedPrice = Platform.OS === "web" && priceDescription ? { "aria-describedby": priceId } : {};
+        const openWithPrice = Platform.OS === "web" || !priceDescription ? openLabel :
+          `${openLabel}, ${priceLabel ? `price ${priceLabel}` : priceDescription}`;
         const coveredPhoto = !!imageUri && listingMediaPolicy(item.moderation) === "covered";
         const photo = imageUri ? (
           <ModeratedProductImage
@@ -190,15 +195,13 @@ export function ProductGrid({
             >
               {!coveredPhoto && photo}
               <View style={styles.meta}>
-                <Text style={styles.brand} numberOfLines={1}>
-                  {item.brand || "PENCHANT"}
-                </Text>
+                {brandLabel && <Text style={styles.brand} numberOfLines={1}>{brandLabel}</Text>}
                 <Text style={styles.title} numberOfLines={2}>
                   {item.title}
                 </Text>
-                <Text nativeID={priceId} style={[styles.price, !priceLabel && styles.missingPrice]}>
-                  {priceLabel ?? missingListingPriceLabel}
-                </Text>
+                {priceDescription && <Text nativeID={priceId} style={[styles.price, !priceLabel && styles.missingPrice]}>
+                  {priceDescription}
+                </Text>}
               </View>
             </Pressable>
             {renderItemAction?.(item)}

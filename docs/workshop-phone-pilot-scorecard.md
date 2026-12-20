@@ -197,3 +197,29 @@ For the joined photo read and publish candidate, list its local cases with
 It covers posting with optional details, early Feed discovery, author-only
 review, and a returning viewer’s fresh Search and Saved. Keep the morning
 phone checkout separate from this review candidate.
+
+## Photo-first Search candidate
+
+Search labels the primary result types **Photos** and **Creators**. Brand and
+category filters are separate, and an explicit price sort is still available
+where priced posts support it. The normal photo rows in Search and Saved do
+not fill missing price or brand with placeholders. Open the same saved photo
+after reopening to confirm it was kept.
+
+When the previously authorized caption flag is enabled, a whole word in an
+approved, visible, public photo's caption can surface that photo without a
+brand or price. In the workshop example, try looking for something the
+caption describes that isn't in the title. Do not ask the tester to search
+pending, covered, hidden, or owner-only photos. Those captions do not
+contribute to Search and do not appear in the public Feed or public detail.
+This candidate does not turn on captions or private photos in Staging.
+
+`node scripts/pilot-regressions.mjs --group photoFirstDiscovery --plan`
+lists the local fixture checks. Their browser results cannot establish touch,
+VoiceOver, media reachability, account permissions, or results on a real
+phone.
+
+If every available Saved photo is unpriced, Saved stays in most-recent order
+and does not offer a price sort. Search and category filters still operate on
+the same collection. A catalog interruption is not an empty collection, and
+a temporarily invisible photo is not removed from Saved.
