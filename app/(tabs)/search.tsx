@@ -26,7 +26,7 @@ import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { searchSignInHref, sellerSignInHref } from "../../lib/authReturn";
 import { trackEvent } from "../../lib/analytics";
 import { recentSearchesStore } from "../../lib/recentSearches";
-import { normalizeSearchQuery, prepareProductSearch, rankSearchSellers } from "../../lib/searchRanking";
+import { normalizeSearchQuery, prepareProductSearchGroups, rankSearchSellers } from "../../lib/searchRanking";
 import { rankDiscoveryFeed } from "../../lib/discoveryFeed";
 import { suggestUnfollowedSellers, visibleBrandNames } from "../../lib/searchSuggestions";
 import { sellerSearchRpc } from "../../lib/sellerSearchMode";
@@ -126,8 +126,10 @@ function SearchContent() {
     return () => clearTimeout(timer);
   }, [normalizedInput]);
 
-  const indexedSearch = useMemo(() => prepareProductSearch(products), [products]);
-  const productResults = useMemo(() => catalogPending ? [] : indexedSearch(query), [catalogPending, indexedSearch, query]);
+  const indexedSearch = useMemo(() => prepareProductSearchGroups(products), [products]);
+  const { matches: productResults, partialMatches } = useMemo(() => indexedSearch(catalogPending ? "" : query),
+    [catalogPending, indexedSearch, query]);
+  const productResultCount = productResults.length + partialMatches.length;
   const canSortProducts = resultFilter === "products" && hasSortableListingPrices(productResults);
   const orderedProducts = useMemo(() => canSortProducts && productOrder !== "default"
     ? sortListingsByPrice(productResults, productOrder) : productResults, [canSortProducts, productOrder, productResults]);
@@ -202,20 +204,50 @@ function SearchContent() {
   const submitSearch = async () => {
     const normalized = normalizeSearchQuery(input);
     if (!normalized) return;
-    setInput(normalized);
     setQuery(normalized);
-    if (viewerId) setRecentSearches(await recentSearchesStore.save(viewerId, normalized));
+    if (viewerId) setRecentSearches(await recentSearchesStore.save(viewerId, input));
   };
 
-  const selectRecentSearch = (value: string) => {
+  const recentFocusOrigin = (event: SearchPressEvent) => {
+    const target = event.target;
+    const button = Platform.OS === "web" && target instanceof HTMLElement
+      ? target.closest<HTMLElement>('[role="button"]') : null;
+    return button && button === document.activeElement ? button : null;
+  };
+
+  const restoreRecentFocus = (origin: HTMLElement | null) => {
+    if (!origin || document.activeElement !== origin) return;
+    const field: unknown = inputControl.current;
+    if (field instanceof HTMLElement && field.getClientRects().length &&
+        !field.closest('[aria-hidden="true"], [inert]')) field.focus({ preventScroll: true });
+  };
+
+  const selectRecentSearch = (value: string, event: SearchPressEvent) => {
+    restoreRecentFocus(recentFocusOrigin(event));
     setInput(value);
     setQuery(normalizeSearchQuery(value));
+  };
+
+  const removeRecentSearch = async (event: SearchPressEvent, value?: string) => {
+    const origin = recentFocusOrigin(event);
+    const next = await (value === undefined
+      ? recentSearchesStore.clear(viewerId)
+      : recentSearchesStore.remove(viewerId, value));
+    // These controls can disappear after the write. Leave a shopper who moved
+    // elsewhere while local storage was busy on their current control.
+    restoreRecentFocus(origin);
+    setRecentSearches(next);
   };
 
   const openProduct = (product: Product) => {
     if (viewerId) void trackEvent({ eventType: "search_result_open", expectedViewerId: viewerId,
       productId: product.id, metadata: { source: "search", result_type: "product", target_id: product.id } });
     router.push(`/${encodeURIComponent(product.id)}`);
+  };
+
+  const trackSearchImpression = (product: Product) => {
+    if (viewerId) void trackEvent({ eventType: "product_impression", expectedViewerId: viewerId,
+      productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search" } });
   };
 
   const openSeller = (seller: SellerProfile) => {
@@ -320,21 +352,21 @@ function SearchContent() {
       expectedViewerId: viewerId,
       metadata: {
         source: "search",
-        result_count: productResults.length + visibleSellers.length + brandResults.length + categoryResults.length,
-        product_result_count: productResults.length,
+        result_count: productResultCount + visibleSellers.length + brandResults.length + categoryResults.length,
+        product_result_count: productResultCount,
         seller_result_count: visibleSellers.length,
         brand_result_count: brandResults.length,
         category_result_count: categoryResults.length,
       },
     });
   }, [viewerId, query, canLookUpSellers, inputIsAhead, sellerLoading, sellerUnavailable, catalogPending, blockedListingsPending,
-    productResults.length, visibleSellers.length, brandResults.length, categoryResults.length]);
+    productResultCount, visibleSellers.length, brandResults.length, categoryResults.length]);
   const counts: Record<ResultFilter, number> = {
-    all: productResults.length + visibleSellers.length + brandResults.length + categoryResults.length,
+    all: productResultCount + visibleSellers.length + brandResults.length + categoryResults.length,
     categories: categoryResults.length,
     brands: brandResults.length,
     sellers: visibleSellers.length,
-    products: productResults.length,
+    products: productResultCount,
   };
   const shows = (type: Exclude<ResultFilter, "all">) => resultFilter === "all" || resultFilter === type;
   const waitingForResults = (shows("sellers") && sellerLoading) ||
@@ -469,19 +501,19 @@ function SearchContent() {
                 <View style={styles.sectionHeader}>
                   <Text {...searchHeading(2)} style={styles.historyLabel}>RECENT SEARCHES</Text>
                   <Pressable accessibilityRole="button" accessibilityLabel="Clear all recent searches" style={styles.clearAll}
-                    onPress={async () => { setRecentSearches(await recentSearchesStore.clear(viewerId)); }}>
+                    onPress={(event) => void removeRecentSearch(event)}>
                     <Text style={styles.clearText}>Clear All</Text>
                   </Pressable>
                 </View>
                 {recentSearches.map((recent) => (
                   <View style={styles.recentRow} key={recent}>
                     <Pressable accessibilityRole="button" accessibilityLabel={`Use recent search: ${recent}`}
-                      style={styles.recentValue} onPress={() => selectRecentSearch(recent)}>
+                      style={styles.recentValue} onPress={(event) => selectRecentSearch(recent, event)}>
                       <Ionicons name="time-outline" size={16} color="#999" accessible={false} />
                       <Text style={styles.recentText} numberOfLines={2}>{recent}</Text>
                     </Pressable>
                     <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${recent}`} style={styles.clearInput}
-                      onPress={async () => setRecentSearches(await recentSearchesStore.remove(viewerId, recent))}>
+                      onPress={(event) => void removeRecentSearch(event, recent)}>
                       <Ionicons name="close" size={16} color="#666" accessible={false} />
                     </Pressable>
                   </View>
@@ -540,10 +572,17 @@ function SearchContent() {
               {canSortProducts && (
                 <ListingPriceSort label="Sort product results" defaultLabel="Relevance" order={productOrder} onChange={setProductOrder} />
               )}
-              <ProductGrid products={orderedProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus} onImpression={(product) => {
-              if (viewerId) void trackEvent({ eventType: "product_impression", expectedViewerId: viewerId,
-                productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search" } });
-            }} emptyTitle="No products" emptyDescription="" /></View>}
+              <ProductGrid products={orderedProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
+                onImpression={trackSearchImpression} emptyTitle="No products" emptyDescription="" />
+            </View>}
+            {shows("products") && partialMatches.length > 0 && (
+              <View style={styles.section}>
+                <Text {...searchHeading(2)} style={styles.sectionLabel}>PARTIAL MATCHES</Text>
+                <Text style={styles.emptyText}>These match only part of your search and are shown by relevance.</Text>
+                <ProductGrid products={partialMatches} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
+                  onImpression={trackSearchImpression} emptyTitle="No products" emptyDescription="" />
+              </View>
+            )}
             {resultFilter === "sellers" && !canLookUpSellers && (
               <View style={styles.empty}>
                 <Text accessibilityLiveRegion="polite" style={styles.emptyTitle}>Type at least two characters to find sellers</Text>

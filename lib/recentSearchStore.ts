@@ -1,3 +1,5 @@
+import { normalizeSearchQuery } from "./searchRanking.ts";
+
 type Storage = {
   getItem: (key: string) => Promise<string | null>;
   setItem: (key: string, value: string) => Promise<void>;
@@ -51,8 +53,9 @@ export function createRecentSearchStore(storage: Storage) {
     },
     save(accountId: string | undefined, query: string) {
       const term = tidy(query);
-      return update(accountId, (current) => term
-        ? [term, ...current.filter((item) => item.toLowerCase() !== term.toLowerCase())].slice(0, MAX)
+      const identity = normalizeSearchQuery(term);
+      return update(accountId, (current) => identity
+        ? [term, ...current.filter((item) => normalizeSearchQuery(item) !== identity)].slice(0, MAX)
         : current);
     },
     remove(accountId: string | undefined, query: string) {

@@ -89,20 +89,31 @@ function prepareProduct(product: Product): PreparedProduct {
 // The caller passes an immutable, visibility-filtered snapshot and rebuilds
 // this function when that snapshot changes. The first nonempty search prepares
 // its rows; the next keystrokes reuse them without changing ranking behavior.
-export function prepareProductSearch(products: Product[]): (query: string) => Product[] {
+type ProductSearchGroups = {
+  ranked: Product[];
+  matches: Product[];
+  partialMatches: Product[];
+};
+
+export function prepareProductSearchGroups(products: Product[]): (query: string) => ProductSearchGroups {
   let rows: PreparedProduct[] | undefined;
   return (query) => {
     const tokens = uniqueWords(query);
-    if (!tokens.length) return [];
+    if (!tokens.length) return { ranked: [], matches: [], partialMatches: [] };
     return rankPreparedProducts(rows ??= products.map(prepareProduct), tokens);
   };
+}
+
+export function prepareProductSearch(products: Product[]): (query: string) => Product[] {
+  const groups = prepareProductSearchGroups(products);
+  return (query) => groups(query).ranked;
 }
 
 export function rankSearchProducts(products: Product[], query: string): Product[] {
   return prepareProductSearch(products)(query);
 }
 
-function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[]): Product[] {
+function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[]): ProductSearchGroups {
   const normalizedQuery = queryTokens.join(" ");
   const candidates = rows.map((row, index) => {
     const { product, title, brand, combinedTokens } = row;
@@ -129,18 +140,27 @@ function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[]): P
   });
 
   const literal = candidates.filter(({ score }) => score > 0).sort((a, b) => b.score - a.score);
-  if (queryTokens.length > 8 || literal.some(({ missing }) => missing.length === 0)) {
-    return literal.map(({ product }) => product);
+  const ranked = literal.map(({ product }) => product);
+  const complete = literal.filter(({ missing }) => !missing.length);
+  if (complete.length) {
+    return {
+      ranked,
+      matches: complete.map(({ product }) => product),
+      partialMatches: literal.filter(({ missing }) => missing.length).map(({ product }) => product),
+    };
   }
+  if (queryTokens.length > 8) return { ranked, matches: ranked, partialMatches: [] };
 
   // Only recover a typo if no listing covers every query word literally.
   // Multi-word searches still require every other word to match unchanged.
   const recovered = candidates.filter(({ missing, combinedTokens }) => missing.length === 1 &&
     combinedTokens.some((token) => oneTypo(missing[0], token, queryTokens.length > 1))
   ).sort((a, b) => b.score - a.score);
-  const recoveredProducts = new Set(recovered.map(({ product }) => product));
-  return [...recovered, ...literal.filter(({ product }) => !recoveredProducts.has(product))]
-    .map(({ product }) => product);
+  if (!recovered.length) return { ranked, matches: ranked, partialMatches: [] };
+  const matches = recovered.map(({ product }) => product);
+  const recoveredProducts = new Set(matches);
+  const partialMatches = ranked.filter((product) => !recoveredProducts.has(product));
+  return { ranked: [...matches, ...partialMatches], matches, partialMatches };
 }
 
 export function rankSearchSellers(sellers: SellerProfile[], query: string): SellerProfile[] {

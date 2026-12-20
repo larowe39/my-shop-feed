@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { checkNativePilot, offlineNativeEnvironment } from "./check-native-pilot.mjs";
+
+const sourcePath = "src/listing.ts";
+const source = "export const fixture = true;\n";
+const fixtureRoot = async (context) => {
+  const root = await mkdtemp(join(tmpdir(), "penchant-native-check-test-"));
+  context.after(() => rm(root, { force: true, recursive: true }));
+  await mkdir(join(root, "src"));
+  await writeFile(join(root, sourcePath), source);
+  return root;
+};
+
+const fixtureMaps = async (output, stalePlatform) => {
+  for (const platform of ["ios", "android"]) {
+    const dir = join(output, "_expo", "static", "js", platform);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "entry.hbc"), "synthetic");
+    await writeFile(join(dir, "entry.hbc.map"), JSON.stringify({
+      sources: [sourcePath], sourcesContent: [platform === stalePlatform ? "previous checkout" : source],
+    }));
+  }
+};
+
+test("native pilot exports both platforms using independent temporary caches and cleans up", async (context) => {
+  const root = await fixtureRoot(context);
+  const work = [];
+  const options = { root, baseEnv: { PATH: "/fixture", EXPO_PUBLIC_SUPABASE_URL: "https://example.invalid" },
+    run: async (node, args, opts) => {
+      assert.equal(node, process.execPath);
+      assert.equal(opts.cwd, root);
+      assert.ok(args.includes("--clear"));
+      assert.deepEqual(args.filter((_, i) => args[i - 1] === "--platform"), ["ios", "android"]);
+      const output = args[args.indexOf("--output-dir") + 1];
+      work.push(dirname(output));
+      assert.equal(opts.env.TMPDIR, join(dirname(output), "temp"));
+      assert.equal(opts.env.TMPDIR, opts.env.TMP);
+      assert.equal(opts.env.TMPDIR, opts.env.TEMP);
+      assert.equal(opts.env.EXPO_PUBLIC_SUPABASE_URL, "http://127.0.0.1:54321");
+      await fixtureMaps(output);
+      return { status: 0 };
+    } };
+  assert.deepEqual(await checkNativePilot([sourcePath], options), [sourcePath]);
+  assert.deepEqual(await checkNativePilot([sourcePath], options), [sourcePath]);
+  assert.notEqual(work[0], work[1]);
+  for (const dir of work) await assert.rejects(stat(dir), { code: "ENOENT" });
+});
+
+test("native pilot refuses stale sources or an interrupted export and cleans up either way", async (context) => {
+  const root = await fixtureRoot(context);
+  let workspace;
+  await assert.rejects(checkNativePilot([sourcePath], { root, run: async (_, args) => {
+    const output = args[args.indexOf("--output-dir") + 1];
+    workspace = dirname(output);
+    await fixtureMaps(output, "android");
+    return { status: 0 };
+  } }), /android: stale or mismatched source/);
+  await assert.rejects(stat(workspace), { code: "ENOENT" });
+
+  await assert.rejects(checkNativePilot([sourcePath], { root, run: (_, args) => {
+    workspace = dirname(args[args.indexOf("--output-dir") + 1]);
+    return { status: null, signal: "SIGTERM" };
+  } }), /interrupted: SIGTERM/);
+  await assert.rejects(stat(workspace), { code: "ENOENT" });
+});
+
+test("invalid cross-directory paths and unwanted inherited environment do not reach Expo", async (context) => {
+  const root = await fixtureRoot(context);
+  await assert.rejects(checkNativePilot(["../outside"], { root, run: () => assert.fail("must not run") }), /repository-relative/);
+  await assert.rejects(checkNativePilot(["src/missing.ts"], { root, run: () => assert.fail("must not run") }), /not found/);
+  const env = offlineNativeEnvironment({
+    Expo_Public_Example: "unsafe", SUPABASE_TOKEN: "unsafe", PENCHANT_SMOKE_HOSTED: "1",
+    Tmp: "old", TAP: "keep",
+  }, "/temp-new");
+  assert.equal(env.Expo_Public_Example, undefined);
+  assert.equal(env.SUPABASE_TOKEN, undefined);
+  assert.equal(env.PENCHANT_SMOKE_HOSTED, undefined);
+  assert.equal(env.Tmp, undefined);
+  assert.equal(env.TAP, "keep");
+  assert.equal(env.EXPO_NO_DOTENV, "1");
+});

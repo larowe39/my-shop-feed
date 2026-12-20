@@ -2591,6 +2591,25 @@ test(discoveryRankingSmoke
       await relevance.waitFor();
       assert.equal(await relevance.getAttribute("aria-pressed"), "true");
       assert.deepEqual(await labels(), ranked);
+
+      // Full phrase: a cheaper partial match should not outrank either exact
+      // result when the shopper asks for price order.
+      await input.fill("Fixture Trail");
+      await low.waitFor();
+      await low.click();
+      assert.deepEqual(await labels(), [
+        `Open ${otherFixtureTitle}`, `Open ${fixtureTitle}`, "Open Fixture Pocket Pack", "Open Fixture Unknown Price",
+      ], "price order must not put partial matches ahead of products matching the full query");
+      await page.getByRole("heading", { name: "PARTIAL MATCHES", exact: true }).waitFor();
+      await listing.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(origin + "/search");
+      await low.waitFor();
+      assert.equal(await low.getAttribute("aria-pressed"), "true");
+      assert.equal(await input.inputValue(), "Fixture Trail");
+      await page.waitForFunction((id) => document.activeElement?.id === id, await listing.getAttribute("id"));
+      assert.equal(await listing.evaluate((node) => node === document.activeElement), true);
       assert.equal(state.saveWrites, 0);
       assert.equal(state.followWrites, 0);
       assert.deepEqual(failures, []);
@@ -2728,8 +2747,9 @@ test(discoveryRankingSmoke
       await signInFromProfile();
       await openSearch();
       const termInput = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
-      await termInput.fill("Private sample search");
+      await termInput.fill("Café-Décor");
       await termInput.press("Enter");
+      assert.equal(await termInput.inputValue(), "Café-Décor", "submit must not flatten the spelling in the field");
       const clear = page.getByRole("button", { name: "Clear search", exact: true });
       const hitArea = await clear.boundingBox();
       assert.ok(hitArea && hitArea.width >= 44 && hitArea.height >= 44, "Clear requires a full-size tap target");
@@ -2743,17 +2763,27 @@ test(discoveryRankingSmoke
         assert.ok(box && box.width >= 44 && box.height >= 44, `${label} needs a 44 px target`);
         assert.ok(box.x >= 0 && box.x + box.width <= 320, `${label} must fit the viewport`);
       };
-      const recent = page.getByRole("button", { name: "Use recent search: private sample search", exact: true });
-      const removeRecent = page.getByRole("button", { name: "Remove private sample search", exact: true });
+      const recent = page.getByRole("button", { name: "Use recent search: Café-Décor", exact: true });
+      const removeRecent = page.getByRole("button", { name: "Remove Café-Décor", exact: true });
       await narrowTarget(recent, "Use recent search");
       await narrowTarget(removeRecent, "Remove recent search");
       await narrowTarget(page.getByRole("button", { name: "Clear all recent searches", exact: true }), "Clear all searches");
       await recent.focus();
       await recent.press("Enter");
-      assert.equal(await termInput.inputValue(), "private sample search");
+      assert.equal(await termInput.inputValue(), "Café-Décor");
+      assert.equal(await termInput.evaluate((input) => input === document.activeElement), true, "keyboard focus after reusing a recent search returns to the search field");
       await clear.click();
       const homeCategory = page.getByRole("button", { name: "Browse category: Home", exact: true });
       await narrowTarget(homeCategory, "Discover category");
+      await termInput.fill("cafe decor");
+      await termInput.press("Enter");
+      await clear.click();
+      await page.getByRole("button", { name: "Use recent search: cafe decor", exact: true }).waitFor();
+      assert.equal(await recent.count(), 0, "equivalent terms do not make duplicate history entries");
+      await termInput.fill("Café-Décor");
+      await termInput.press("Enter");
+      await clear.click();
+      await recent.waitFor();
       await termInput.fill("fashion");
       await termInput.press("Enter");
       const categories = page.getByRole("button", { name: "Filter results to categories", exact: true });
@@ -2781,18 +2811,20 @@ test(discoveryRankingSmoke
       await removeFashion.waitFor({ state: "detached" });
       await recent.waitFor();
       assert.equal(await termInput.inputValue(), "", "removal must not run the search");
+      assert.equal(await termInput.evaluate((input) => input === document.activeElement), true, "keyboard focus after removing a recent search returns to the search field");
 
       const clearHistory = page.getByRole("button", { name: "Clear all recent searches", exact: true });
       await clearHistory.focus();
       await clearHistory.press("Enter");
       await recent.waitFor({ state: "detached" });
       await visibleText("RECENT SEARCHES").waitFor({ state: "detached" });
+      assert.equal(await termInput.evaluate((input) => input === document.activeElement), true, "keyboard focus after clearing recent searches returns to the search field");
       await homeCategory.waitFor();
       await page.reload();
       await homeCategory.waitFor();
       assert.equal(await recent.count(), 0, "cleared terms must not return after reloading");
 
-      await termInput.fill("Private sample search");
+      await termInput.fill("Café-Décor");
       await termInput.press("Enter");
       await clear.click();
       await recent.waitFor();
@@ -2802,7 +2834,7 @@ test(discoveryRankingSmoke
       await openSearch();
       assert.equal(await termInput.inputValue(), "");
       assert.equal(await visibleText("RECENT SEARCHES").count(), 0);
-      assert.equal(await visibleText("private sample search").count(), 0);
+      assert.equal(await visibleText("Café-Décor").count(), 0);
       assert.deepEqual(failures, []);
       return;
     }

@@ -59,7 +59,9 @@ any newer candidate require separate device verification.
   dollar price should match in all three places without a repeated symbol.
 - [ ] If the approved fixture catalog has at least two listings with
   different prices, search for them and choose Products. Check Relevance
-  first, then both price orders. Open a listing and go Back; the search and
+  first, then both price orders. With a multi-word term, confirm cheaper
+  partial matches are separate and never displace a full match. Open a
+  listing and go Back; the search and
   selected order should remain. On a matching category or brand page,
   verify both orders there too. Unknown prices stay last; no purchase is
   needed to verify sorting. If the category has more than one approved test
@@ -73,8 +75,11 @@ any newer candidate require separate device verification.
   order should apply to the full brand again.
 - [ ] In Search, use VoiceOver to check that the selected result type is
   announced and a category can be opened. Try using and removing one recent
-  search, then clearing the rest. Check that recent searches disappear on
-  sign-out. Use sample search terms only.
+  search, then clearing the rest. Submit a sample term like Café Décor and
+  verify its spelling survives submit and reuse. Search for its accent-free
+  equivalent and verify there is one entry, not two. On web, using or
+  deleting a focused history button should return focus to the search field.
+  Check that recent searches disappear on sign-out.
 - [ ] Open a seller from Search and check Back returns to Search. If testing
   the seller sign-in path, confirm it returns to the seller without following
   automatically.
