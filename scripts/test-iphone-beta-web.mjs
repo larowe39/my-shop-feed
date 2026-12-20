@@ -55,7 +55,9 @@ const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOK
 const sharedPostRevokedDuringSignIn = sharedPostGuestSave && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED === "1";
 const sharedPostFindAnother = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE === "1";
 const studioPrivateFeedback = process.env.PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK === "1";
+const sharedPostEmptyDiscovery = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
+const ledgerSessionBoundary = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
 const creatorPublishRefreshSmoke = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH === "1";
@@ -231,6 +233,8 @@ test(discoveryRankingSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : skipTasteSetupSmoke
   ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
+  : sharedPostEmptyDiscovery
+  ? "a cold invite leads to honest empty discovery, then an independently saved replacement"
   : sharedPostFindAnother
   ? "an invitee can find and save a different photo when the original is no longer visible"
   : shareNewCreatorPhoto
@@ -243,6 +247,8 @@ test(discoveryRankingSmoke
   ? "a guest-verified PENCHANT post link is distinct from the store, and denied photos are not shared"
   : studioPrivateFeedback
   ? "private Studio feedback recovers a lost receipt without exposing or publishing the photo draft"
+  : ledgerSessionBoundary
+  ? "a late Ledger receipt cannot restore the previous signed-in session’s feedback draft"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : communitySafetyPilot && creatorPublishReturnSmoke
@@ -799,6 +805,7 @@ test(discoveryRankingSmoke
       assert.equal(state.shopClicks, 0);
       assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
       let guestPhotoHidden = false;
+      let guestCatalogEmpty = false;
       const guestContext = await browser.newContext({ serviceWorkers: "block", viewport: { width: 320, height: 640 } });
       await guestContext.route((url) => url.origin !== origin, (route) => {
         failures.push(`Unexpected invite origin: ${new URL(route.request().url()).origin}`);
@@ -815,6 +822,7 @@ test(discoveryRankingSmoke
         if (sharePublicCaptionSmoke) {
           await guest.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
           await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+            if (guestCatalogEmpty) return route.fulfill({ status: 200, json: [] });
             const original = await route.fetch();
             const catalog = await original.json();
             return route.fulfill({ response: original, json: catalog.map((row) => row.id === productId ? {
@@ -835,6 +843,7 @@ test(discoveryRankingSmoke
           await guest.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("listing") === productId);
           assert.equal(state.commerceBuyerSaveAttempts, 0, "a guest never writes a Save");
           guestPhotoHidden = sharedPostRevokedDuringSignIn;
+          guestCatalogEmpty = sharedPostEmptyDiscovery;
           await guest.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
           await guest.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
           await guest.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -853,6 +862,26 @@ test(discoveryRankingSmoke
             assert.equal(state.commerceBuyerSaveAttempts, 0);
             if (sharedPostFindAnother) {
               await searchField.fill("Fixture Trail");
+              if (sharedPostEmptyDiscovery) {
+                await guest.getByRole("button", { name: "Filter results to products", exact: true }).press("Enter");
+                try {
+                  await guest.getByText("No photos are available to you right now.", { exact: true }).waitFor();
+                } catch (error) {
+                  testContext.diagnostic(`Guest Search fixture: ${(await guest.locator("body").innerText()).slice(0, 1700)}`);
+                  throw error;
+                }
+                assert.equal(await guest.getByRole("button", { name: /^Open external product page/ }).count(), 0);
+                assert.equal(await guest.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).count(), 0);
+                assert.equal(await inviteCaption.count(), 0);
+                assert.equal(state.commerceBuyerSaved, false);
+                assert.equal(state.commerceBuyerSaveAttempts, 0);
+                await searchField.fill("An entirely different search");
+                await guest.getByText("No photos are available to you right now.", { exact: true }).waitFor();
+                guestCatalogEmpty = false;
+                await guest.reload();
+                await searchField.waitFor();
+                await searchField.fill("Fixture Trail");
+              }
               const alternative = guest.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
               await alternative.waitFor();
               assert.equal(await guest.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).count(), 0);
@@ -968,6 +997,71 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (ledgerSessionBoundary) {
+      await signInFromProfile();
+      await page.goto(origin + "/upload");
+      const ledger = page.getByRole("button", { name: "Ledger", exact: true });
+      const heading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+      const feedback = page.getByRole("textbox", { name: "Your feedback", exact: true });
+      const priorReceipt = page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true });
+      const formText = "I could not choose a photo in my previous session.";
+      const receiptId = "f0f0f0f0-0000-4000-8000-000000000071";
+      let releaseReply;
+      const pendingReply = new Promise((resolve) => { releaseReply = resolve; });
+      const requests = [];
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/new_ledger_request_id",
+        (route) => route.fulfill({ status: 200, json: receiptId }));
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/accept_ledger_feedback", async (route) => {
+        assert.equal(route.request().method(), "POST");
+        requests.push(route.request().postDataJSON());
+        await pendingReply;
+        await route.fulfill({ status: 200, json: true });
+      });
+      const account = await context.newPage();
+      try {
+        await ledger.press("Enter");
+        await heading.waitFor();
+        await visibleText("Feedback about: Posting and editing").waitFor();
+        await page.getByRole("button", { name: "I got stuck", exact: true }).press("Enter");
+        await feedback.fill(formText);
+        await page.getByRole("button", { name: "Send privately", exact: true }).press("Enter");
+        await page.getByRole("button", { name: "Sending…", exact: true }).waitFor();
+        await account.goto(origin + "/profile");
+        await account.getByText(testerEmail, { exact: true }).waitFor();
+        await account.getByText("Sign Out", { exact: true }).click();
+        await heading.waitFor({ state: "hidden" });
+        await visibleText("Sign in to share something you own.").waitFor();
+        await ledger.press("Enter");
+        await heading.waitFor();
+        assert.equal(await feedback.count(), 0);
+        await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+        await heading.waitFor({ state: "hidden" });
+        await account.getByText("Sign In", { exact: true }).click();
+        await account.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await account.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await account.getByRole("button", { name: "Sign in", exact: true }).click();
+        await account.waitForURL(origin + "/profile");
+        const reply = page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/rpc/accept_ledger_feedback" &&
+          response.request().method() === "POST");
+        releaseReply();
+        assert.equal((await reply).status(), 200);
+        await ledger.press("Enter");
+        await heading.waitFor();
+        await feedback.waitFor();
+        assert.equal(await feedback.inputValue(), "");
+        assert.equal(await priorReceipt.count(), 0);
+        assert.equal(await visibleText(formText).count(), 0);
+        assert.deepEqual(requests, [{ p_request_id: receiptId, p_surface: "post", p_kind: "blocked", p_body: formText }]);
+        assert.equal(state.signIns, 2);
+        assert.equal(state.saveWrites, 0);
+        assert.equal(state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        releaseReply();
+        await account.close();
+      }
+      return;
+    }
     if (ledgerSmoke) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/");
@@ -1018,7 +1112,7 @@ test(discoveryRankingSmoke
       await send.click();
       await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
       assert.equal(await feedback.inputValue(), "Couldn’t find the photos I saved.");
-      await send.click();
+      await page.getByRole("button", { name: "Retry sending privately", exact: true }).click();
       await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
       assert.equal(minted.length, 1, "retry must not start a new request");
       assert.deepEqual(requests, Array.from({ length: 2 }, () => ({
@@ -1185,7 +1279,7 @@ test(discoveryRankingSmoke
           await send.click();
           await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
           assert.equal(await feedback.inputValue(), feedbackText);
-          await send.click();
+          await page.getByRole("button", { name: "Retry sending privately", exact: true }).click();
           await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
           await page.getByRole("button", { name: "Close", exact: true }).click();
           await ledgerHeading.waitFor({ state: "hidden" });
@@ -1644,7 +1738,7 @@ test(discoveryRankingSmoke
           await send.press("Enter");
           await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
           assert.equal(await feedback.inputValue(), comment);
-          await send.press("Enter");
+          await page.getByRole("button", { name: "Retry sending privately", exact: true }).press("Enter");
           await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
           await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
           await heading.waitFor({ state: "hidden" });

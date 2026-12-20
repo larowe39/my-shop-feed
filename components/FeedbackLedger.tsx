@@ -27,6 +27,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [retryNeeded, setRetryNeeded] = useState(false);
   const lock = useRef(false);
   const live = useRef(false);
   const pendingRequest = useRef<{ id: string; draftKey: string } | null>(null);
@@ -42,6 +43,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
     setText("");
     setError("");
     setSent(false);
+    setRetryNeeded(false);
   };
   const close = () => {
     if (lock.current) return;
@@ -49,6 +51,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
     setOrigin(null);
     setText("");
     setError("");
+    setRetryNeeded(false);
   };
   const submit = async () => {
     if (lock.current || !origin || sent || !canSubmit) return;
@@ -60,6 +63,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
     lock.current = true;
     setSending(true);
     setError("");
+    setRetryNeeded(false);
     try {
       const draftKey = JSON.stringify(draft.entry);
       let requestId = pendingRequest.current?.draftKey === draftKey ? pendingRequest.current.id : null;
@@ -79,13 +83,17 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
       if (submitError) throw new Error("Unconfirmed feedback");
       if (data !== true) {
         setError("Ledger is busy right now. Try again later. Your text is still here.");
+        setRetryNeeded(true);
         return;
       }
       pendingRequest.current = null;
       setSent(true);
       setText("");
     } catch {
-      if (live.current) setError("Couldn’t confirm that your feedback was sent. Your text is still here.");
+      if (live.current) {
+        setError("Couldn’t confirm that your feedback was sent. Your text is still here.");
+        setRetryNeeded(true);
+      }
     } finally {
       lock.current = false;
       if (live.current) setSending(false);
@@ -126,13 +134,13 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
                     {options.map(({ value, text: label }) => (
                       <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: kind === value }}
                         aria-pressed={kind === value} disabled={sending} style={[styles.choice, kind === value && styles.selected]}
-                        onPress={() => { setKind(value); setError(""); }}>
+                        onPress={() => { setKind(value); setError(""); setRetryNeeded(false); }}>
                         <Text style={styles.openText}>{label}</Text>
                       </Pressable>
                     ))}
                   </View>
                   <TextInput accessibilityLabel="Your feedback" placeholder="What happened?" multiline value={text}
-                    editable={!sending} onChangeText={(value) => { setText(value); setError(""); }}
+                    editable={!sending} onChangeText={(value) => { setText(value); setError(""); setRetryNeeded(false); }}
                     onKeyPress={Platform.OS === "web" ? (event) => {
                       if (event.nativeEvent.key !== "Escape") return;
                       event.preventDefault();
@@ -143,7 +151,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
                   {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{error}</Text> : null}
                   <Pressable accessibilityRole="button" accessibilityState={{ disabled: sending, busy: sending }}
                     disabled={sending} onPress={() => void submit()} style={styles.submit}>
-                    <Text style={styles.submitText}>{sending ? "Sending…" : "Send privately"}</Text>
+                    <Text style={styles.submitText}>{sending ? "Sending…" : retryNeeded ? "Retry sending privately" : "Send privately"}</Text>
                   </Pressable>
                 </>
               )}

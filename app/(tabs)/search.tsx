@@ -377,6 +377,7 @@ function SearchContent() {
   const waitingForResults = (shows("sellers") && sellerLoading) ||
     ((shows("products") || shows("brands")) && productsLoading);
   const catalogRelevant = !query || shows("products") || shows("brands");
+  const noVisiblePhotos = shows("products") && !catalogPending && !blockedListingsPending && products.length === 0;
   const retryingSellers = !!query && sellerRetryQuery === query && sellerLoading;
   const retryScope = JSON.stringify([input, query, resultFilter]);
 
@@ -612,13 +613,15 @@ function SearchContent() {
               !(catalogRelevant && catalogUnavailable) && !(shows("sellers") && sellerUnavailable) && (
               <View style={styles.empty}>
                 <Ionicons name="search-outline" size={34} color="#999" />
-                <Text style={styles.emptyTitle}>
-                  {resultFilter === "all" ? `No results for “${query}”` : `No ${resultFilter} match “${query}”`}
+                <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptyTitle}>
+                  {noVisiblePhotos ? "No photos are available to you right now."
+                    : resultFilter === "all" ? `No results for “${query}”` : `No ${resultFilter} match “${query}”`}
                 </Text>
                 <Text style={styles.emptyText}>
-                  {resultFilter === "all"
-                    ? "Try a broader term, or explore categories and popular products."
-                    : "Check other result types or try a broader search."}
+                  {noVisiblePhotos ? "See what’s in other sections or check back for new posts."
+                    : resultFilter === "all"
+                      ? "Try a broader term, or explore categories and photos."
+                      : "Check other result types or try a broader search."}
                 </Text>
                 <Pressable accessibilityRole="button" style={styles.emptyButton}
                   onPress={resultFilter === "all" ? clearSearch : showAllResults}>

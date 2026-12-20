@@ -64,3 +64,14 @@ The form shows its fixed section name, such as **Posting and editing** or
 **Photo**. The same label appears in the owner-readable brief. Neither the
 form's automatic context nor the summary includes an item ID, seller ID,
 typed query or route. People should still avoid pasting private material.
+
+If a send is unconfirmed or busy, **Retry sending privately** makes the
+next action explicit. An unchanged draft retries the same request rather
+than opening a new receipt; changing the message or kind returns to the
+ordinary Send action. A Retry label does not imply delivery happened.
+
+The isolated session test holds a reply while the visitor signs out in
+another tab and signs in again. The old reply must not reopen Ledger, show
+a new-session success message, or restore the prior draft. It is still
+possible that the separately authorized old request reached the operator;
+the new session must not replay it.
