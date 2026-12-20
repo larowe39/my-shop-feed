@@ -63,3 +63,18 @@ creator reviews that result, the old Publish action stays unavailable.
 Confirming an earlier post does not upload the photo or write the post
 again. This check is separate from the photo-transfer error and the
 physical iPhone retest.
+
+When an edit write is held or a gateway reply fails, do not tell the
+creator to submit it again before checking the latest saved version.
+After the deadline the editor verifies the existing post and keeps
+all edits in the local draft. If the server already saved the changes,
+the creator can finish reviewing without another write. If not, they
+can review and explicitly choose to save again. The browser cases use
+synthetic lost replies and do not contact Staging.
+
+The combined local rehearsal keeps one synthetic photo and post ID
+through a stalled publish confirmation and a lost edit confirmation.
+After synthetic moderation approval, a signed-out viewer finds that
+same photo by its updated caption. The viewer does not see a store
+link or owner controls, and the author does not upload the photo or
+repeat either write. This does not simulate or certify live moderation.

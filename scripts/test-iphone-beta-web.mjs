@@ -4521,7 +4521,7 @@ test(pendingAuthProbe
 
     if (process.env.PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE === "1") {
       await signInFromProfile();
-      await exerciseStudioPublishReceiptDeadline(page, origin);
+      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1" });
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites + state.followWrites + state.shopClicks, 0);
       assert.deepEqual(failures, []);
