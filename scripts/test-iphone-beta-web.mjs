@@ -13,10 +13,11 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
+import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
   commerceBuyerEmail, commerceBuyerId, commerceCreatorId,
-  fixtureReportDetails,
+  fixtureReportDetails, returnOtherCreatorEmail,
   fixtureAvatarPng,
   fixtureTitle,
   literalBrandFixtures,
@@ -50,7 +51,8 @@ const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
-const creatorReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_RETURN === "1";
+const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
+const creatorReturnSmoke = creatorPublishReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_RETURN === "1";
 const creatorSearchCommunityPilot = creatorReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
 const socialCommunityPilot = creatorSearchCommunityPilot || communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
 const coldStartPilot = socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
@@ -144,6 +146,8 @@ const repo = fileURLToPath(new URL("..", import.meta.url));
 const missingSellerId = "00000000-0000-4000-8000-000000000099";
 const returnNextPhotoId = "00000000-0000-4000-8000-000000000098";
 const returnOtherPhotoId = "00000000-0000-4000-8000-000000000099";
+const returnNextPhotoCaption = "The clamps finally have their own spot.";
+const returnOtherPhotoCaption = "My new worktable fits beside the window.";
 const returnNextPhotoTitle = "Fixture Workshop Clamp Rack";
 const returnOtherPhotoTitle = "Fixture Another Creator’s Worktable";
 const routes = new Set(["/" + returnNextPhotoId, "/" + returnOtherPhotoId, `/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/seller-followers", "/seller-following", "/shoe-brands", "/category/shoes", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
@@ -222,6 +226,8 @@ test(discoveryRankingSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : communitySafetyPilot
   ? "the first community viewer can report or block a creator without losing Saved or private feedback"
+  : creatorPublishReturnSmoke
+  ? "two creator sessions publish different photos and only the followed creator appears on the viewer’s return"
   : creatorReturnSmoke
   ? "a returning viewer sees the followed creator’s new photo without following another creator"
   : creatorSearchCommunityPilot
@@ -458,7 +464,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -1159,15 +1165,55 @@ test(discoveryRankingSmoke
           const otherPhoto = page.getByTestId(`feed-listing-${returnOtherPhotoId}`);
           if (creatorReturnSmoke) {
             assert.equal(await nextPhoto.count(), 0, "the next photo is not available on the first visit");
-            const shared = { image_url: imageUrl, brand: "", price: null, url: null, category: "home",
-              caption: null, product_moderation: { status: "approved", is_hidden: false, is_blurred: false },
-              catalog_product_id: null, catalog_variant_id: null };
-            secondVisitPhotos = [
-              { ...shared, id: returnOtherPhotoId, title: returnOtherPhotoTitle, user_id: sellerId,
-                created_at: "2026-12-20T05:45:00.000Z" },
-              { ...shared, id: returnNextPhotoId, title: returnNextPhotoTitle, user_id: commerceCreatorId,
-                created_at: "2026-12-20T05:40:00.000Z" },
-            ];
+            if (creatorPublishReturnSmoke) {
+              const images = [...commercePhotos.values()];
+              assert.equal(images.length >= 3, true, "use distinct fixture images");
+              const publishFromIndependentSession = async (spec) => {
+                const authorContext = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+                await authorContext.route((url) => url.origin !== origin, (route) => {
+                  failures.push(`Unexpected author origin: ${new URL(route.request().url()).origin}`);
+                  return route.abort();
+                });
+                await authorContext.routeWebSocket(/.*/, (socket) => {
+                  failures.push(`Unexpected author WebSocket: ${new URL(socket.url()).origin}`);
+                  socket.close();
+                });
+                try {
+                  const authorPage = await authorContext.newPage();
+                  authorPage.setDefaultTimeout(12_000);
+                  authorPage.on("pageerror", (error) => failures.push(error.message));
+                  return await publishReturningCreatorPhoto(authorPage, { origin, password: testerPassword, ...spec });
+                } catch (error) {
+                  const authorPage = authorContext.pages()[0];
+                  const body = await authorPage?.locator("body").innerText({ timeout: 1500 }).catch(() => "");
+                  throw new Error(`Synthetic author did not publish at ${new URL(authorPage.url()).pathname}: ${body?.slice(0, 1200)}`, { cause: error });
+                } finally {
+                  await authorContext.close();
+                }
+              };
+              const next = await publishFromIndependentSession({ authorId: commerceCreatorId,
+                email: testerEmail, postId: returnNextPhotoId, title: returnNextPhotoTitle, caption: returnNextPhotoCaption,
+                bytes: images[1], createdAt: "2026-12-20T05:40:00.000Z", retryImage: true });
+              const other = await publishFromIndependentSession({ authorId: sellerId,
+                email: returnOtherCreatorEmail, postId: returnOtherPhotoId, title: returnOtherPhotoTitle, caption: returnOtherPhotoCaption,
+                bytes: images[2], createdAt: "2026-12-20T05:45:00.000Z" });
+              assert.notEqual(next.image_url, other.image_url);
+              // Let the original viewer serve only the exact photos just published in those author sessions.
+              for (const [row, bytes] of [[next, images[1]], [other, images[2]]]) {
+                await page.route(row.image_url, (route) => route.fulfill({ status: 200, contentType: "image/png", body: bytes }));
+              }
+              secondVisitPhotos = [other, next];
+            } else {
+              const shared = { image_url: imageUrl, brand: "", price: null, url: null, category: "home",
+                caption: null, product_moderation: { status: "approved", is_hidden: false, is_blurred: false },
+                catalog_product_id: null, catalog_variant_id: null };
+              secondVisitPhotos = [
+                { ...shared, id: returnOtherPhotoId, title: returnOtherPhotoTitle, user_id: sellerId,
+                  created_at: "2026-12-20T05:45:00.000Z" },
+                { ...shared, id: returnNextPhotoId, title: returnNextPhotoTitle, user_id: commerceCreatorId,
+                  created_at: "2026-12-20T05:40:00.000Z" },
+              ];
+            }
           }
           await page.reload();
           await loadFollowing.press("Enter");
@@ -1183,11 +1229,21 @@ test(discoveryRankingSmoke
             await nextPhoto.getByRole("button", { name: `View ${returnNextPhotoTitle}`, exact: true }).press("Enter");
             await page.waitForURL(origin + "/" + returnNextPhotoId);
             await page.getByRole("heading", { name: returnNextPhotoTitle, exact: true }).waitFor();
+            if (creatorPublishReturnSmoke) {
+              await visibleText(returnNextPhotoCaption).waitFor();
+              await page.waitForFunction((src) => [...document.images].some((image) =>
+                image.src === src && image.complete && image.naturalWidth > 1), secondVisitPhotos[1].image_url);
+            }
             assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
             // Independently verify the other creator's photo is available and
             // not an absent/hidden fixture mistaken for a Following exclusion.
             await page.goto(origin + "/" + returnOtherPhotoId);
             await page.getByRole("heading", { name: returnOtherPhotoTitle, exact: true }).waitFor();
+            if (creatorPublishReturnSmoke) {
+              await visibleText(returnOtherPhotoCaption).waitFor();
+              await page.waitForFunction((src) => [...document.images].some((image) =>
+                image.src === src && image.complete && image.naturalWidth > 1), secondVisitPhotos[0].image_url);
+            }
             await page.goto(origin);
             await loadFollowing.press("Enter");
             await nextPhoto.waitFor();
@@ -1292,7 +1348,7 @@ test(discoveryRankingSmoke
           ...(captionPilot ? { firstCaption: "This light keeps shadows off the vise.", revisedCaption: "Mounted it behind the bench so I can see both jaws." } : {}),
         } : {}),
       });
-      assert.equal(state.signIns, 1);
+      assert.equal(state.signIns, creatorPublishReturnSmoke ? 2 : 1);
       assert.deepEqual(failures, []);
       return;
     }
