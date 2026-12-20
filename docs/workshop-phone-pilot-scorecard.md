@@ -510,3 +510,16 @@ The owner edits only the title. The photo path, caption, pending state and
 absence of a retailer link stay unchanged. This author is not on the
 separate replacement fixture allowlist, so even the synthetic replacement
 switch exposes no controls. No hosted preview, account or deployment is used.
+
+On the later optional-source candidate, **Check link** refreshes the open
+photo without opening a site or changing a Save. Opening and sharing the
+previous link are unavailable while that check is pending. If the creator
+removed the destination, the same photo, caption, and Save remain; the
+source controls disappear after the refresh. This does not continuously
+validate off-site links or measure retailer visits.
+
+On the combined creator and returning-viewer candidate, a failed photo
+refresh hides the cached destination and never claims the creator removed
+it. A deliberate retry restores the last successfully fetched photo,
+source and existing Save. Only the later successful read of a removed
+source can say the link is gone. The browser verifies no outbound attempts.

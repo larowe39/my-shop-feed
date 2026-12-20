@@ -178,6 +178,7 @@ const sparseBrandJourney = process.env.PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY === "
 const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand");
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const clearOptionalDetailsSmoke = process.env.PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS === "1";
+const sourceRecheckSmoke = clearOptionalDetailsSmoke && process.env.PENCHANT_SMOKE_SOURCE_RECHECK === "1";
 const savedCaptionWorkshop = process.env.PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP === "1";
 const creatorPhotoFeedback = process.env.PENCHANT_SMOKE_CREATOR_PHOTO_FEEDBACK === "1";
 const creatorPhotoPath = creatorPhotoFeedback || process.env.PENCHANT_SMOKE_CREATOR_PHOTO_PATH === "1";
@@ -295,7 +296,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(clearOptionalDetailsSmoke
+test(sourceRecheckSmoke
+  ? "a viewer can check a cleared optional source on the open photo without a reload or an accidental link attempt"
+  : clearOptionalDetailsSmoke
   ? "the author can clear optional commerce details while another viewer keeps the same photo in Saved"
   : stageSetupPhotoLedger
   ? "an authenticated viewer can report a setup blocker privately before finishing, and later saves only by choice"
@@ -1051,7 +1054,7 @@ test(clearOptionalDetailsSmoke
     }
     if (clearOptionalDetailsSmoke) {
       await exerciseClearOptionalDetails({ author: page, authorContext: context, browser, origin, photoId: publishedSellerListingId,
-        photoPaths: [...commercePhotos.keys()], state, failures });
+        photoPaths: [...commercePhotos.keys()], state, failures, recheckOpenSource: sourceRecheckSmoke });
       return;
     }
     if (workshopCategoryHandoff) {
