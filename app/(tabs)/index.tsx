@@ -199,6 +199,7 @@ export default function FeedScreen() {
           key={`${userId ?? "guest"}:${item.id}`}
           product={item}
           sellerProfile={sellerProfile}
+          viewerId={userId}
           isLiked={isLiked}
           isSaved={isSaved}
           isLikePending={likePending}

@@ -82,7 +82,8 @@ const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === 
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
-const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
+const outboundIntentSmoke = process.env.PENCHANT_SMOKE_OUTBOUND_INTENT === "1";
+const storeRetrySmoke = outboundIntentSmoke || process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const reactionReadGuardSmoke = process.env.PENCHANT_SMOKE_REACTION_READ_GUARD === "1";
 const savedReadRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_READ_RETRY === "1";
@@ -290,6 +291,8 @@ test(discoveryRankingSmoke
   ? "Search removes individual and all recent terms without leaking them after sign-out"
   : storeShareSmoke
   ? "a buyer can share or copy only the validated external store link"
+  : outboundIntentSmoke
+  ? "the external link counts signed-in attempts without treating failed launches as visits"
   : storeRetrySmoke
   ? "a failed store link can be retried on Feed and listing details"
   : reactionReadGuardSmoke
@@ -3475,23 +3478,36 @@ test(discoveryRankingSmoke
         };
       }, { path: storePath.split("?")[0] });
       const failure = page.getByRole("alert").filter({ hasText: "Couldn’t open the store link. Try again." });
+      const clickAttempt = () => page.waitForResponse((res) => res.url() === origin + "/rest/v1/user_events" &&
+        res.request().method() === "POST" && res.request().postDataJSON()?.event_type === "shop_click");
       const tryAgain = async (button) => {
-        await button.click();
+        const before = state.shopClicks;
+        if (outboundIntentSmoke) {
+          const [attempt] = await Promise.all([clickAttempt(), button.click()]);
+          assert.equal(attempt.status(), 201);
+        } else await button.click();
         await failure.waitFor();
-        const [popup] = await Promise.all([context.waitForEvent("page"), button.dblclick()]);
+        const pendingClick = outboundIntentSmoke ? clickAttempt() : Promise.resolve(null);
+        const [popup, successfulIntent] = await Promise.all([context.waitForEvent("page"), pendingClick, button.dblclick()]);
+        if (successfulIntent) assert.equal(successfulIntent.status(), 201);
         await popup.getByRole("heading", { name: "Fixture Store", exact: true }).waitFor();
         assert.equal(popup.url(), origin + storePath);
         await popup.close();
         await failure.waitFor({ state: "hidden" });
         assert.equal(await page.evaluate(() => window.fixtureStoreOpenAttempts), 2,
           "a failed attempt can retry immediately, but a double click only opens one store tab");
+        if (outboundIntentSmoke) assert.equal(state.shopClicks - before, 2,
+          "one failed handoff and one successful handoff are two attempts, not two visits");
       };
+      if (outboundIntentSmoke) await signInFromProfile();
       await page.goto(origin);
       const card = page.getByTestId(`feed-listing-${productId}`);
       const expectedHost = new URL(origin).host;
-      const feedStore = card.getByRole("button", { name: `Shop on ${expectedHost}`, exact: true });
+      const feedStore = card.getByRole("button", { name: `Open external product page on ${expectedHost}`, exact: true });
       await feedStore.getByText(expectedHost, { exact: true }).waitFor();
-      assert.equal(await card.getByRole("button", { name: /^(Shop on|Open product website)/ }).count(), 1);
+      await feedStore.getByText("View product", { exact: true }).waitFor();
+      assert.equal(await card.getByText("Shop now", { exact: true }).count(), 0);
+      assert.equal(await card.getByRole("button", { name: /^Open external product page on / }).count(), 1);
       assert.equal(await card.getByRole("link", { name: /^View on / }).count(), 0);
       await tryAgain(feedStore);
       const listingUrl = origin + "/" + productId;
@@ -3505,6 +3521,7 @@ test(discoveryRankingSmoke
           document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent), destination);
       }
       await tryAgain(store);
+      assert.equal(state.shopClicks, outboundIntentSmoke ? 4 : 0);
       state.firstListingUrl = "mailto:fixture@example.invalid";
       await page.reload();
       const disabled = page.getByRole("button", { name: "No Link", exact: true });
@@ -4544,10 +4561,10 @@ test(discoveryRankingSmoke
       const feedActions = [
         ["Feed Like", page.getByRole("button", { name: "Like product", exact: true }).first()],
         ["Feed Save", page.getByRole("button", { name: /^(Save product|Remove from saved)$/ }).first()],
-        ["Shop now", page.getByRole("button", { name: /^Shop on / }).first()],
+        ["View product", page.getByRole("button", { name: /^Open external product page on / }).first()],
         ["Listing options", page.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true })],
       ];
-      await feedActions[2][1].getByText("Shop now", { exact: true }).evaluate((label) => { label.style.fontSize = "24px"; });
+      await feedActions[2][1].getByText("View product", { exact: true }).evaluate((label) => { label.style.fontSize = "24px"; });
       for (const [label, button] of feedActions) {
         await button.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
         const box = await button.boundingBox();
@@ -4597,7 +4614,7 @@ test(discoveryRankingSmoke
       await catalogBrand.waitFor();
       assert.equal(await catalogBrand.evaluate((label) => label.closest('[role="button"], button, a')), null,
         "a catalog-only seller label is not an unavailable button");
-      await catalogCard.getByRole("button", { name: /^Shop on / }).waitFor();
+      await catalogCard.getByRole("button", { name: /^Open external product page on / }).waitFor();
       // Repeat in a new tab so no previously loaded route can supply back history.
       const coldPage = await context.newPage();
       coldPage.on("pageerror", (error) => failures.push(error.message));

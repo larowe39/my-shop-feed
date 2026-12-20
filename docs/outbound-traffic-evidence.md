@@ -11,8 +11,12 @@ outbound attempt**. The button validates the destination, records intent,
 then calls the OS/browser to open the link. A failed open can be retried;
 a short same-link guard avoids an immediate accidental double-open. An
 accepted device launch still does not prove that the retailer page loaded.
-Signed-out traffic is not included in this event. Missing analytics events
-never block navigation.
+Signed-out traffic is not included in this event and can still open links.
+A sign-in change between the press and analytics write must not attribute
+an older attempt to the new account. Missing analytics events never block
+navigation. The isolated outbound-intent check distinguishes one failed
+open and a successful retry (two signed-in attempts, only one external page
+opened); a duplicate activation does not inflate that check.
 
 The current offline cross-account regression checks that a viewer opens the
 same exact destination the creator posted (including its query string), with

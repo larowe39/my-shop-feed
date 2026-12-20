@@ -273,7 +273,7 @@ test("fresh seller workflow has an isolated sign-up and first-listing fixture", 
 
 test("commerce pilot certifies a full synthetic cross-account shopping journey alongside adjacent regressions", () => {
   assert.deepEqual(selectChecks(["--group", "commercePilot"]).names, [
-    "commerceJourney", "sellerFirstListing", "savedActions", "storeDestination",
+    "commerceJourney", "sellerFirstListing", "savedActions", "storeDestination", "outboundIntent",
   ]);
   const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "https://example.invalid",
     SUPABASE_SERVICE_ROLE_KEY: "never-inherit", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" }, "commerceJourney");

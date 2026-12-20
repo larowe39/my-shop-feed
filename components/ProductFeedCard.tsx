@@ -24,6 +24,7 @@ type OptionKeyEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressab
 export type ProductFeedCardProps = {
   product: Product;
   sellerProfile?: SellerProfile;
+  viewerId?: string | null;
   isLiked: boolean;
   isSaved: boolean;
   isLikePending: boolean;
@@ -51,6 +52,7 @@ export function safeImageUri(uri?: string | null): string | null {
 export function ProductFeedCard({
   product,
   sellerProfile,
+  viewerId,
   isLiked,
   isSaved,
   isLikePending,
@@ -152,8 +154,10 @@ export function ProductFeedCard({
   const canOpenSeller = Boolean(product.user_id && onSellerPress);
 
   const { openStore, storeLaunchFailed } = useListingStoreLaunch(product.id, storeLink, () => {
+    if (!viewerId) return; // Guests keep the external link, without attribution.
     void trackEvent({
       eventType: "shop_click",
+      expectedViewerId: viewerId,
       productId: product.id,
       sellerId: product.user_id ?? null,
       category: product.category ?? null,
@@ -307,13 +311,13 @@ export function ProductFeedCard({
             style={styles.shopPill}
             onPress={openStore}
             accessibilityRole="button"
-            accessibilityLabel={`Shop on ${domainLabel}`}
+            accessibilityLabel={`Open external product page on ${domainLabel}`}
           >
             <View style={styles.shopCopy}>
-              <Text style={styles.shopPillText}>Shop now</Text>
+              <Text style={styles.shopPillText}>View product</Text>
               <Text style={styles.shopDestination} numberOfLines={1}>{domainLabel}</Text>
             </View>
-            <Ionicons name="arrow-forward" size={12} color="#111111" />
+            <Ionicons name="open-outline" size={12} color="#111111" />
           </Pressable>
         )}
       </View>

@@ -89,9 +89,10 @@ export default function ProductDetailsScreen() {
 
   const storeLink = resolveStoreLink(product?.url);
   const { openStore, storeLaunchFailed } = useListingStoreLaunch(product?.id, storeLink, () => {
-    if (!product) return;
+    if (!product || !user?.id) return; // Track only the viewer who initiated the handoff.
     void trackEvent({
       eventType: "shop_click",
+      expectedViewerId: user.id,
       productId: product.id,
       sellerId: product.user_id ?? null,
       category: product.category ?? null,
