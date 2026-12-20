@@ -27,7 +27,7 @@ import { searchSignInHref, sellerSignInHref } from "../../lib/authReturn";
 import { trackEvent } from "../../lib/analytics";
 import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 import { recentSearchesStore } from "../../lib/recentSearches";
-import { normalizeSearchQuery, prepareProductSearchGroups, rankSearchSellers } from "../../lib/searchRanking";
+import { normalizeSearchQuery, prepareProductSearchGroups, rankSearchSellers, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
 import { rankDiscoveryFeed } from "../../lib/discoveryFeed";
 import { suggestUnfollowedSellers, visibleBrandNames } from "../../lib/searchSuggestions";
 import { sellerSearchRpc } from "../../lib/sellerSearchMode";
@@ -139,6 +139,8 @@ function SearchContent() {
   }), [products]);
   const { matches: productResults, partialMatches } = useMemo(() => indexedSearch(catalogPending ? "" : query),
     [catalogPending, indexedSearch, query]);
+  const captionExcerpt = PHOTO_POST_CAPTION_ENABLED
+    ? (product: Product) => searchPhotoCaptionExcerpt(product, query) : undefined;
   const productResultCount = productResults.length + partialMatches.length;
   const canSortProducts = resultFilter === "products" && hasSortableListingPrices(productResults);
   const orderedProducts = useMemo(() => canSortProducts && productOrder !== "default"
@@ -573,20 +575,27 @@ function SearchContent() {
                 );
               })}
             </View>
+            {shows("products") && productResultCount > 0 && !catalogPending && !retryingCatalog &&
+              !blockedListingsPending && !stagingSignInRequired && (
+                <Pressable accessibilityRole="button" style={styles.emptySecondaryButton}
+                  onPress={(event) => void retryCatalogSearch(event)}>
+                  <Text style={styles.emptySecondaryText}>Refresh photo results</Text>
+                </Pressable>
+              )}
             {waitingForResults && <ActivityIndicator color="#111" style={styles.loader} />}
             {shows("products") && !!productResults.length && <View style={styles.section}>
               <Text {...searchHeading(2)} style={styles.sectionLabel}>PHOTOS</Text>
               {canSortProducts && (
                 <ListingPriceSort label="Sort photo results" defaultLabel="Relevance" order={productOrder} onChange={setProductOrder} />
               )}
-              <ProductGrid photoFirst={!canSortProducts || productOrder === "default"} products={orderedProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
+              <ProductGrid photoFirst={!canSortProducts || productOrder === "default"} products={orderedProducts} photoCaptionExcerpt={captionExcerpt} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
                 onImpression={trackSearchImpression} emptyTitle="No photos" emptyDescription="" />
             </View>}
             {shows("products") && partialMatches.length > 0 && (
               <View style={styles.section}>
                 <Text {...searchHeading(2)} style={styles.sectionLabel}>PARTIAL MATCHES</Text>
                 <Text style={styles.emptyText}>These match only part of your search and are shown by relevance.</Text>
-                <ProductGrid photoFirst products={partialMatches} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
+                <ProductGrid photoFirst products={partialMatches} photoCaptionExcerpt={captionExcerpt} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
                   onImpression={trackSearchImpression} emptyTitle="No photos" emptyDescription="" />
               </View>
             )}

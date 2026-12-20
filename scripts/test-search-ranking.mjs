@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STAGING_LISTING_PHOTO_ORIGIN } from "../lib/stagingListingPhotos.ts";
-import { normalizeSearchQuery, prepareProductSearch, prepareProductSearchGroups, rankSearchProducts, rankSearchSellers } from "../lib/searchRanking.ts";
+import { normalizeSearchQuery, prepareProductSearch, prepareProductSearchGroups, rankSearchProducts, rankSearchSellers, searchPhotoCaptionExcerpt } from "../lib/searchRanking.ts";
 
 const products = [
   { title: "Trail Hat", brand: "Peak," },
@@ -97,4 +97,23 @@ test("opt-in photo search uses only whole words from approved visible photo capt
   assert.deepEqual(search("workbench").matches, [exact, photo]);
   assert.deepEqual(search("vies").ranked, [], "caption-only words do not contribute fuzzy matching");
   assert.deepEqual(search("vis").ranked, [], "caption words are not arbitrary fragments");
+});
+
+test("a caption-only match has a bounded, accent-aware public excerpt that contains the matching word", () => {
+  const photo = { title: "Task light", brand: "", image_url: "https://photo.example.invalid/workbench.png",
+    caption: ("Light over the table, a close view of the work. ").repeat(3) + "The établi is steadier now. " + "Old tools. ".repeat(8),
+    moderation: { status: "approved" } };
+  const excerpt = searchPhotoCaptionExcerpt(photo, "ETABLI");
+  assert.match(excerpt, /^….*établi/);
+  assert.ok(excerpt.length <= 112);
+  assert.equal(searchPhotoCaptionExcerpt(photo, "eta"), null);
+  assert.equal(searchPhotoCaptionExcerpt(photo, "task"), null);
+  assert.equal(searchPhotoCaptionExcerpt({ ...photo, moderation: { status: "approved", is_hidden: true } }, "etabli"), null);
+  assert.equal(searchPhotoCaptionExcerpt({ ...photo, moderation: { status: "pending" } }, "etabli"), null);
+  assert.equal(searchPhotoCaptionExcerpt({ ...photo, image_url: null }, "etabli"), null);
+  assert.equal(searchPhotoCaptionExcerpt({ ...photo, caption: "An établi.\nBy the window." }, "etabli"), "An établi. By the window.");
+  const longWord = "workholding".repeat(5);
+  assert.match(searchPhotoCaptionExcerpt({ ...photo, caption: "A fixture with a preview: " + longWord + " ended early." }, longWord),
+    /workholdingworkholdingworkholdingworkholdingworkholding/);
+
 });

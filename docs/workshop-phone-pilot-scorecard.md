@@ -223,3 +223,20 @@ If every available Saved photo is unpriced, Saved stays in most-recent order
 and does not offer a price sort. Search and category filters still operate on
 the same collection. A catalog interruption is not an empty collection, and
 a temporarily invisible photo is not removed from Saved.
+
+### One caption edit without losing the Saved photo
+
+Have a creator publish an approved, visible photo with a distinctive word
+in the caption but not in the title. A different viewer can find that
+word in Search and Save the photo. If the caption changes while the
+viewer keeps Search open, **Refresh photo results** checks for the update.
+The old word can stop matching without removing the saved photo. A failed
+refresh is not a confirmed no-match; **Retry photo search** keeps the query
+and the result filter. Search can show a short excerpt of an eligible public
+caption only when its wording explains the result.
+
+The isolated `photoCaptionContinuity` group uses synthetic accounts,
+real fixture photo uploads and a deliberate edit. It separately checks a
+late refresh across an ordinary account switch. It does not enable captions,
+change moderation, check hosted permissions, or substitute for the
+authorized phone pilot.

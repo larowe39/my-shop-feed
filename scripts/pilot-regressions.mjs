@@ -66,6 +66,7 @@ const suites = Object.freeze({
   creatorReturnSafety: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1", PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT: "1" },
   creatorPublishAndRefresh: { PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN: "1", PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH: "1" },
   coldStartPilot: { PENCHANT_SMOKE_COLD_START_PILOT: "1" },
+  captionEditDiscoveryContinuity: { PENCHANT_SMOKE_CAPTION_EDIT_CONTINUITY: "1" },
   approvedPhotoCaptionSearch: { PENCHANT_SMOKE_SEARCH_PHOTO_CAPTION: "1" },
   photoCaptionFallback: { PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK: "1" },
   feedPhotoCaption: { PENCHANT_SMOKE_FEED_PHOTO_CAPTION: "1" },
@@ -105,6 +106,7 @@ const suites = Object.freeze({
   feedOptions: { PENCHANT_SMOKE_FEED_OPTIONS: "1" },
   feedImpressions: { PENCHANT_SMOKE_FEED_IMPRESSIONS: "1" },
   gridImpressions: { PENCHANT_SMOKE_GRID_IMPRESSIONS: "1" },
+  searchFreshAccountBoundary: { PENCHANT_SMOKE_SEARCH_FRESH_ACCOUNT_BOUNDARY: "1" },
   searchFreshPhotos: { PENCHANT_SMOKE_SEARCH_FRESH_PHOTOS: "1" },
   searchRecovery: { PENCHANT_SMOKE_SEARCH_RECOVERY: "1" },
   searchControls: { PENCHANT_SMOKE_SEARCH_PRIVACY: "1" },
@@ -178,6 +180,10 @@ const groups = Object.freeze({
     "viewingHistoryUnavailable", "viewingHistoryAccountSwitch",
   ],
 
+  photoCaptionContinuity: [
+    "captionEditDiscoveryContinuity", "approvedPhotoCaptionSearch", "creatorLibraryFreshSearch", "searchFreshAccountBoundary",
+    "searchFreshPhotos", "searchMetadata", "searchPriceOrder",
+  ],
   photoFirstDiscovery: [
     "approvedPhotoCaptionSearch", "creatorLibraryFreshSearch", "searchMetadata", "searchBrowseReturn",
     "sellerSearchRetry", "searchFreshPhotos", "searchPriceOrder",

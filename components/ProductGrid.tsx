@@ -11,6 +11,7 @@ type ProductGridProps = {
   products: Product[];
   // In photo-led views, omitted optional metadata is normal rather than an error.
   photoFirst?: boolean;
+  photoCaptionExcerpt?: (product: Product) => string | null;
   onPressProduct: (product: Product) => void;
   // A screen-owned ID stays stable if its grid disappears during a reload.
   focusIdPrefix?: string;
@@ -95,6 +96,7 @@ function ProductGridCell({ id, onSeen, children }: { id: string; onSeen?: () => 
 export function ProductGrid({
   products,
   photoFirst = false,
+  photoCaptionExcerpt,
   onPressProduct,
   focusIdPrefix,
   onOpenFocus,
@@ -155,10 +157,14 @@ export function ProductGrid({
         const brandLabel = item.brand?.trim() || (photoFirst ? null : "PENCHANT");
         const listingControlId = `${focusIdPrefix ?? gridId}-open-${item.id}`;
         const priceId = `${gridId}-price-${item.id}`;
+        const excerptId = `${gridId}-story-${item.id}`;
+        const excerpt = photoCaptionExcerpt?.(item);
         const openLabel = `Open ${item.title}`;
-        const describedPrice = Platform.OS === "web" && priceDescription ? { "aria-describedby": priceId } : {};
-        const openWithPrice = Platform.OS === "web" || !priceDescription ? openLabel :
-          `${openLabel}, ${priceLabel ? `price ${priceLabel}` : priceDescription}`;
+        const descriptions = [excerpt && excerptId, priceDescription && priceId].filter(Boolean).join(" ");
+        const describedDetails = Platform.OS === "web" && descriptions ? { "aria-describedby": descriptions } : {};
+        const openWithDetails = Platform.OS === "web" ? openLabel : [
+          openLabel, excerpt && `Caption: ${excerpt}`, priceLabel ? `price ${priceLabel}` : priceDescription,
+        ].filter(Boolean).join(", ");
         const coveredPhoto = !!imageUri && listingMediaPolicy(item.moderation) === "covered";
         const photo = imageUri ? (
           <ModeratedProductImage
@@ -185,8 +191,8 @@ export function ProductGrid({
             {coveredPhoto && photo}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={openWithPrice}
-              {...describedPrice}
+              accessibilityLabel={openWithDetails}
+              {...describedDetails}
               nativeID={onOpenFocus ? listingControlId : undefined}
               onPress={(event) => {
                 onOpenFocus?.(event.target, listingControlId);
@@ -199,6 +205,7 @@ export function ProductGrid({
                 <Text style={styles.title} numberOfLines={2}>
                   {item.title}
                 </Text>
+                {excerpt && <Text nativeID={excerptId} style={styles.captionExcerpt} numberOfLines={2}>{excerpt}</Text>}
                 {priceDescription && <Text nativeID={priceId} style={[styles.price, !priceLabel && styles.missingPrice]}>
                   {priceDescription}
                 </Text>}
@@ -254,6 +261,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     minHeight: 32,
   },
+  captionExcerpt: { color: "#515151", fontSize: 12, lineHeight: 16, marginTop: 4 },
   price: {
     fontSize: 13,
     color: "#111",

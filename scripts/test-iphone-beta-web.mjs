@@ -68,7 +68,8 @@ const creatorReturnFeedCaption = creatorPublishReturnSmoke && process.env.PENCHA
 const creatorReturnSmoke = creatorPublishReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_RETURN === "1";
 const creatorSearchCommunityPilot = creatorReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
 const socialCommunityPilot = studioPrivateFeedback || shareNewCreatorPhoto || creatorSearchCommunityPilot || communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
-const coldStartPilot = socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
+const captionEditContinuity = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONTINUITY === "1";
+const coldStartPilot = captionEditContinuity || socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
 const captionSearchSmoke = process.env.PENCHANT_SMOKE_SEARCH_PHOTO_CAPTION === "1";
 const feedCaptionSmoke = captionSearchSmoke || process.env.PENCHANT_SMOKE_FEED_PHOTO_CAPTION === "1";
 const captionFallbackSmoke = process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
@@ -90,6 +91,7 @@ const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
 const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
+const searchFreshAccountBoundary = process.env.PENCHANT_SMOKE_SEARCH_FRESH_ACCOUNT_BOUNDARY === "1";
 const searchFreshPhotosSmoke = process.env.PENCHANT_SMOKE_SEARCH_FRESH_PHOTOS === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
@@ -280,6 +282,8 @@ test(discoveryRankingSmoke
   ? "creator discovery returns to Search and accepts private feedback without source identifiers"
   : socialCommunityPilot
   ? "the first creator earns a returning follower without requiring a retailer click"
+  : captionEditContinuity
+  ? "a viewer refreshes an actual edited caption and keeps the same photo in Saved"
   : coldStartPilot
   ? "an empty community can admit its first creator and turn the first photo into private viewer feedback"
   : captionSearchSmoke
@@ -356,6 +360,8 @@ test(discoveryRankingSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke && !stagingGuestSearchSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
+  : searchFreshAccountBoundary
+  ? "a late photo refresh leaves another account’s Search choices alone"
   : searchFreshPhotosSmoke
   ? "an empty Search can explicitly check for a fresh photo without losing its query, filter or focus"
   : searchRecoverySmoke
@@ -542,7 +548,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -1007,12 +1013,19 @@ test(discoveryRankingSmoke
           await page.goto(origin + "/search");
           await search.fill("workbench");
           if (expected) {
-            await paper.waitFor();
+            await paper.getByText(story, { exact: true }).waitFor();
+            assert.equal(await paper.evaluate((button) => button.getAttribute("aria-describedby")
+              ?.split(" ").some((id) => document.getElementById(id)?.textContent === "My workbench has better light now.")), true);
           } else {
             await visibleText("No results for “workbench”").waitFor();
             assert.equal(await paper.count(), 0);
           }
         };
+        await findStory(true);
+        await search.fill("Trail Pack");
+        await paper.getByText(story, { exact: true }).waitFor({ state: "hidden" });
+        await paper.waitFor();
+        assert.equal(await paper.getByText(story, { exact: true }).count(), 0, "title-only searches do not show irrelevant captions");
         await findStory(true);
         await paper.press("Enter");
         await page.waitForURL(origin + "/" + productId);
@@ -1668,12 +1681,14 @@ test(discoveryRankingSmoke
                 await discovery.and(page.locator(":focus")).waitFor();
               }
               await discovered.waitFor();
-              const assertPhotoCard = async (card) => {
+              const assertPhotoCard = async (card, caption = null) => {
                 assert.equal(await card.getByText("Price not listed", { exact: true }).count(), 0);
                 assert.equal(await card.getByText("PENCHANT", { exact: true }).count(), 0);
-                assert.equal(await card.getAttribute("aria-describedby"), null);
+                const descriptions = await card.evaluate((node) => (node.getAttribute("aria-describedby") ?? "")
+                  .split(" ").filter(Boolean).map((id) => document.getElementById(id)?.textContent));
+                assert.deepEqual(descriptions, caption ? [caption] : []);
               };
-              await assertPhotoCard(discovered);
+              await assertPhotoCard(discovered, returnOtherPhotoCaption);
               await discovered.press("Enter");
               await page.waitForURL(origin + "/" + returnOtherPhotoId);
               await page.getByRole("heading", { name: returnOtherPhotoTitle, exact: true }).waitFor();
@@ -2022,12 +2037,119 @@ test(discoveryRankingSmoke
           await studioDb.close();
         }
       } : null;
-      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, keepUnlinked: socialCommunityPilot, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer, exercisePublishedShare, exerciseStudioLedger,
+      let captionViewer;
+      let reviewSnapshot;
+      let failCaptionRefresh = false;
+      const oldCaptionWord = "workholding";
+      const newCaptionWord = "crosscut";
+      const beforeEditing = captionEditContinuity ? async ({ post, photoBytes }) => {
+        const viewerContext = await browser.newContext({ viewport: { width: 375, height: 680 }, serviceWorkers: "block" });
+        testContext.after(() => viewerContext.close());
+        await viewerContext.route((url) => url.origin !== origin, (route) => {
+          if (new URL(route.request().url()).origin === "https://images.unsplash.com" &&
+              route.request().resourceType() === "image") {
+            return route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng });
+          }
+          failures.push("Unexpected external request in caption viewer");
+          return route.abort();
+        });
+        captionViewer = await viewerContext.newPage();
+        reviewSnapshot = { ...post, product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
+        await captionViewer.route(post.image_url, (route) =>
+          route.fulfill({ status: 200, contentType: "image/png", body: photoBytes }));
+        await captionViewer.route((url) => url.origin === origin && url.pathname === "/rest/v1/products",
+          (route) => {
+            assert.equal(route.request().method(), "GET");
+            if (failCaptionRefresh) return route.fulfill({ status: 503, json: { message: "Synthetic caption refresh interrupted" } });
+            return route.fulfill({ status: 200, json: [reviewSnapshot] });
+          });
+        await captionViewer.goto(origin + "/sign-in");
+        await captionViewer.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+        await captionViewer.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await captionViewer.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+        await captionViewer.waitForURL(origin + "/");
+        await captionViewer.getByRole("tab", { name: /Search$/ }).press("Enter");
+        await captionViewer.waitForURL(origin + "/search");
+        const search = captionViewer.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+        await search.fill(oldCaptionWord);
+        await captionViewer.getByRole("button", { name: "Filter results to photos", exact: true }).press("Enter");
+        await captionViewer.getByRole("button", { name: `Open ${post.title}`, exact: true }).press("Enter");
+        await captionViewer.waitForURL(origin + "/" + post.id);
+        await captionViewer.getByText(post.caption, { exact: true }).filter({ visible: true }).waitFor();
+        await captionViewer.waitForFunction((src) => [...document.images].some((image) =>
+          image.src === src && image.complete && image.naturalWidth === 320), post.image_url);
+        const action = captionViewer.getByRole("button", { name: "Save product", exact: true });
+        const savedResponse = () => captionViewer.waitForResponse((reply) =>
+          new URL(reply.url()).pathname === "/rest/v1/product_saves" && reply.request().method() === "POST");
+        const [failed] = await Promise.all([savedResponse(), action.press("Enter")]);
+        assert.equal(failed.status(), 503);
+        await captionViewer.getByRole("alert").filter({ hasText: "Couldn’t update your save" }).waitFor();
+        const [saved] = await Promise.all([savedResponse(), action.press("Enter")]);
+        assert.equal(saved.status(), 201);
+        await captionViewer.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+        await captionViewer.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+        await captionViewer.waitForURL(origin + "/search");
+        assert.equal(await search.inputValue(), oldCaptionWord);
+      } : null;
+      const afterEditing = captionEditContinuity ? async ({ post }) => {
+        const previous = reviewSnapshot;
+        assert.equal(post.id, previous.id);
+        assert.equal(post.image_url, previous.image_url);
+        assert.equal(post.title, previous.title, "only the story changes");
+        assert.equal(post.url, null);
+        assert.equal(post.price, null);
+        assert.equal(post.brand, "");
+        reviewSnapshot = { ...post, product_moderation: previous.product_moderation };
+        const tile = captionViewer.getByRole("button", { name: `Open ${post.title}`, exact: true });
+        await tile.waitFor();
+        const search = captionViewer.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+        const photoFilter = captionViewer.getByRole("button", { name: "Filter results to photos", exact: true });
+        const before = await captionViewer.evaluate(() => performance.timeOrigin);
+        const noMatch = captionViewer.getByText(`No photos match “${oldCaptionWord}”`, { exact: true });
+        failCaptionRefresh = true;
+        await captionViewer.getByRole("button", { name: "Refresh photo results", exact: true }).press("Enter");
+        await captionViewer.getByRole("alert").filter({ hasText: "Couldn’t load photos and brands right now." }).waitFor();
+        const retry = captionViewer.getByRole("button", { name: "Retry photo search", exact: true });
+        await retry.and(captionViewer.locator(":focus")).waitFor();
+        assert.equal(await noMatch.count(), 0, "a failed refresh is not proof the old caption disappeared");
+        assert.equal(await search.inputValue(), oldCaptionWord);
+        assert.equal(await photoFilter.getAttribute("aria-pressed"), "true");
+        failCaptionRefresh = false;
+        await retry.press("Enter");
+        await noMatch.waitFor();
+        assert.equal(await tile.count(), 0);
+        assert.equal(await search.inputValue(), oldCaptionWord);
+        await search.and(captionViewer.locator(":focus")).waitFor();
+        assert.equal(await photoFilter.getAttribute("aria-pressed"), "true");
+        assert.equal(await captionViewer.evaluate(() => performance.timeOrigin), before);
+        await search.fill(newCaptionWord);
+        await tile.press("Enter");
+        await captionViewer.waitForURL(origin + "/" + post.id);
+        await captionViewer.getByText(post.caption, { exact: true }).filter({ visible: true }).waitFor();
+        assert.equal(await captionViewer.getByText(previous.caption, { exact: true }).filter({ visible: true }).count(), 0);
+        await captionViewer.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+        assert.equal(await captionViewer.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+        await captionViewer.goto(origin + "/profile");
+        await tile.waitFor();
+        await captionViewer.reload();
+        await tile.waitFor();
+        assert.equal(state.commerceBuyerSignIns, 1);
+        assert.equal(state.commerceBuyerSaveAttempts, 2);
+        assert.equal(state.commerceBuyerSaves, 1);
+        assert.equal(state.commerceBuyerShopClicks, 0);
+      } : null;
+      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true,
+        keepUnlinked: socialCommunityPilot || captionEditContinuity, omitBrand: commerceJourney,
+        checkGuestListing: !captionEditContinuity, exerciseBuyer: captionEditContinuity ? null : exerciseBuyer,
+        exercisePublishedShare, exerciseStudioLedger, beforeEditing, afterEditing,
         extraPublishedPhotos: creatorReturnSmoke ? () => secondVisitPhotos.filter((post) =>
           showOtherCreatorInCatalog || post.id !== returnOtherPhotoId) : undefined,
         ...(photoLedPilot ? { omitPrice: true, category: "home", photoBytes: [...commercePhotos.values()][0],
-          postTitle: "Workshop Task Light", revisedTitle: "Workshop Task Light Above the Bench",
-          ...(captionPilot ? { firstCaption: "This light keeps shadows off the vise.", revisedCaption: "Mounted it behind the bench so I can see both jaws." } : {}),
+          postTitle: "Workshop Task Light", revisedTitle: captionEditContinuity ? "Workshop Task Light" : "Workshop Task Light Above the Bench",
+          ...(captionPilot ? {
+            firstCaption: captionEditContinuity ? `Good light on the ${oldCaptionWord} fixture.` : "This light keeps shadows off the vise.",
+            revisedCaption: captionEditContinuity ? `Moved beside the ${newCaptionWord} station.` : "Mounted it behind the bench so I can see both jaws.",
+          } : {}),
         } : {}),
       });
       assert.equal(state.signIns, creatorPublishReturnSmoke ? 2 : 1);
@@ -2573,6 +2695,78 @@ test(discoveryRankingSmoke
       await roundTrip({ filter: "creators", text: "Fixture", label: `Open creator ${sellerName}`, type: "seller" });
       assert.equal(state.followWrites, 0);
       assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (searchFreshAccountBoundary) {
+      await signInFromProfile();
+      await page.goto(origin + "/search");
+      const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+      const original = "Unindexed Chalkline";
+      await search.fill(original);
+      await search.press("Enter");
+      await visibleText(`No results for “${original.toLowerCase()}”`).waitFor();
+      const authTab = await context.newPage();
+      const catalog = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+      let release;
+      let observed;
+      let holdNext = false;
+      const gate = new Promise((resolve) => { release = resolve; });
+      const started = new Promise((resolve) => { observed = resolve; });
+      const holdOriginalReply = async (route) => {
+        if (!holdNext || route.request().method() !== "GET") return route.fallback();
+        holdNext = false;
+        const response = await route.fetch({ maxRedirects: 0 });
+        assert.equal(response.status(), 200);
+        const photos = await response.json();
+        assert.match(route.request().headers().authorization ?? "", /local-fixture-not-a-signature$/);
+        observed(route.request());
+        await gate;
+        return route.fulfill({ response, json: photos.filter((photo) => photo.id === productId) });
+      };
+      await page.route(catalog, holdOriginalReply);
+      try {
+        await authTab.goto(origin + "/profile");
+        await authTab.getByText(testerEmail, { exact: true }).waitFor();
+        holdNext = true;
+        await page.getByRole("button", { name: "Check for new photos", exact: true }).press("Enter");
+        const stale = await started;
+        const received = page.waitForResponse((response) => response.request() === stale);
+        await visibleText("Checking photo results…").waitFor();
+        await authTab.getByRole("button", { name: "Sign Out", exact: true }).click();
+        await authTab.getByText("You’re not signed in.", { exact: true }).waitFor();
+        await page.waitForFunction(() => document.querySelector('[placeholder="Photos, creators, categories, brands"]')?.value === "");
+        assert.equal(await page.getByRole("button", { name: `Use recent search: ${original}`, exact: true }).count(), 0);
+        await authTab.getByText("Sign In", { exact: true }).click();
+        await authTab.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+        await authTab.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await authTab.getByRole("button", { name: "Sign in", exact: true }).click();
+        await authTab.getByText(commerceBuyerEmail, { exact: true }).waitFor();
+        await search.fill(otherFixtureTitle);
+        const photos = page.getByRole("button", { name: "Filter results to photos", exact: true });
+        await photos.press("Enter");
+        const tile = page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
+        await tile.and(page.locator(":visible")).waitFor();
+        await photos.focus();
+        release();
+        const response = await received;
+        assert.equal(response.status(), 200);
+        assert.deepEqual((await response.json()).map((row) => row.id), [productId]);
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await tile.waitFor();
+        assert.equal(await photos.getAttribute("aria-pressed"), "true");
+        assert.equal(await photos.evaluate((button) => button === document.activeElement), true);
+        assert.equal(await search.inputValue(), otherFixtureTitle);
+        assert.equal(await visibleText(original).count(), 0);
+        assert.equal(state.signIns, 1);
+        assert.equal(state.commerceBuyerSignIns, 1);
+        assert.equal(state.saveWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await page.unroute(catalog, holdOriginalReply);
+        await authTab.close();
+      }
       return;
     }
 

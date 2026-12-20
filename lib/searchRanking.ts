@@ -20,6 +20,24 @@ function uniqueWords(value: string): string[] {
   return Array.from(new Set(words(value)));
 }
 
+/** Return a short plain-text excerpt only when an approved public caption explains the match. */
+export function searchPhotoCaptionExcerpt(product: Product, query: string): string | null {
+  const caption = publicPhotoPostCaption(product)?.slice(0, PHOTO_POST_CAPTION_MAX_LENGTH).replace(/\s+/g, " ");
+  const wanted = new Set(uniqueWords(query).filter((token) => token.length >= 3));
+  if (!caption || !wanted.size) return null;
+  const match = [...caption.matchAll(/[\p{L}\p{M}\p{N}]+/gu)].find((word) =>
+    wanted.has(normalizeSearchQuery(word[0])));
+  if (!match || match.index === undefined) return null;
+  const before = Math.max(0, match.index - 22);
+  const after = Math.min(caption.length, Math.max(before + 104, match.index + match[0].length));
+  const boundary = before > 0 ? caption.indexOf(" ", before - 1) : -1;
+  const start = before === 0 ? 0 : boundary >= 0 && boundary < match.index ? boundary + 1 : match.index;
+  const splitAfter = after < caption.length ? caption.lastIndexOf(" ", after) : -1;
+  const end = splitAfter >= match.index + match[0].length ? splitAfter : after;
+  const excerpt = caption.slice(start, end).trim();
+  return excerpt ? `${start ? "…" : ""}${excerpt}${end < caption.length ? "…" : ""}` : null;
+}
+
 function fieldRelevance(field: string, queryTokens: string[]): number {
   return wordRelevance(uniqueWords(field), queryTokens);
 }

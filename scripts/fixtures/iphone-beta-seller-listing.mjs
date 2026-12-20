@@ -11,7 +11,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, verifyEarlierReceipt = false, switchRecoveryAccount = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, beforeEditing = null, afterEditing = null, verifyEarlierReceipt = false, switchRecoveryAccount = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
   const title = postTitle;
   const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
@@ -128,7 +128,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       assert.equal(query.get("user_id"), `eq.${sellerId}`);
       if (revisedCaption) assert.equal(query.get("caption"), `eq.${firstCaption}`);
       assert.deepEqual(request.postDataJSON(), {
-        title: editedTitle, ...(revisedCaption ? { caption: revisedCaption } : {}), ...(editedPrice === null ? {} : { price: editedPrice }), ...(omitInitialStoreLink && !keepUnlinked ? { url: storeUrl } : {}),
+        ...(editedTitle !== title ? { title: editedTitle } : {}), ...(revisedCaption ? { caption: revisedCaption } : {}), ...(editedPrice === null ? {} : { price: editedPrice }), ...(omitInitialStoreLink && !keepUnlinked ? { url: storeUrl } : {}),
       });
       publishedListing = { ...publishedListing, ...request.postDataJSON() };
       editWrites++;
@@ -369,6 +369,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       assert.equal(publishedListing.brand, "");
       assert.equal(await page.getByRole("button", { name: /^Browse brand:/ }).count(), 0);
     }
+    if (beforeEditing) await beforeEditing({ post: { ...publishedListing }, photoBytes });
     await visibleText("Edit Post").click();
     await page.waitForURL(editUrl);
     const existingTitle = page.getByPlaceholder("Title", { exact: true });
@@ -600,6 +601,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(publishedListing.image_url, publishedPhoto);
     assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
 
+    if (afterEditing) await afterEditing({ post: { ...publishedListing }, photoBytes });
     if (exercisePublishedShare) await exercisePublishedShare({ post: { ...publishedListing }, photoBytes });
 
     if (checkGuestListing) {
