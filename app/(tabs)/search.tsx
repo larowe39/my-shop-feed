@@ -447,12 +447,19 @@ function SearchContent() {
     setResultFilter("all");
   };
 
-  const creatorSuggestions = !catalogPending && (suggestedSellers.length > 0 || (sellerSuggestionsPending && products.some((product) => product.user_id))) &&
+  const showCreatorShelf = !catalogPending && (
+    prioritizeCreators || suggestedSellers.length > 0 || (sellerSuggestionsPending && products.some((product) => product.user_id))
+  );
+  const creatorSuggestions = showCreatorShelf && (
     <View style={styles.section}>
       <Text {...searchHeading(2)} style={styles.sectionLabel}>CREATORS TO FOLLOW</Text>
       <FollowStatusNotice />
       {suggestedSellers.map((seller) => renderSeller(seller, true))}
-    </View>;
+      {prioritizeCreators && !blockedListingsPending && !sellerSuggestionsPending && suggestedSellers.length === 0 && (
+        <Text style={styles.emptyText}>No suggested creators yet. Try searching for a creator by name or browse posts below.</Text>
+      )}
+    </View>
+  );
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
