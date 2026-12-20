@@ -16,7 +16,7 @@ import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
-import { approvedCollectionCaptionText, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
+import { approvedCollectionCaptionWords, collectionCaptionContainsWords, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
 import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 
 export default function BrandProductsScreen() {
@@ -72,13 +72,13 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
   [products, brandName]);
   const indexedPosts = useMemo(() => brandProducts.map((product) => ({
     product, title: normalizeSearchQuery(product.title),
-    caption: approvedCollectionCaptionText(product, PHOTO_POST_CAPTION_ENABLED),
+    caption: approvedCollectionCaptionWords(product, PHOTO_POST_CAPTION_ENABLED),
   })), [brandProducts]);
   const matches = useMemo(() => {
     if (!query) return brandProducts;
     const words = query.split(" ");
     return indexedPosts.filter(({ title, caption }) => words.every((word) => title.includes(word)) ||
-      (query.length >= 3 && words.every((word) => caption.includes(word))))
+      collectionCaptionContainsWords(caption, words))
       .map(({ product }) => product);
   }, [brandProducts, indexedPosts, query]);
 

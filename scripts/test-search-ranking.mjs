@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { STAGING_LISTING_PHOTO_ORIGIN } from "../lib/stagingListingPhotos.ts";
-import { approvedCollectionCaptionText, normalizeSearchQuery, prepareProductSearch, prepareProductSearchGroups, rankSearchProducts, rankSearchSellers, searchPhotoCaptionExcerpt } from "../lib/searchRanking.ts";
+import { approvedCollectionCaptionText, approvedCollectionCaptionWords, collectionCaptionContainsWords, normalizeSearchQuery, prepareProductSearch, prepareProductSearchGroups, rankSearchProducts, rankSearchSellers, searchPhotoCaptionExcerpt } from "../lib/searchRanking.ts";
 
 const products = [
   { title: "Trail Hat", brand: "Peak," },
@@ -141,4 +141,22 @@ test("collection captions are normalized only when the feature and public photo 
     { ...visible, image_url: null },
     { ...visible, image_url: STAGING_LISTING_PHOTO_ORIGIN + "/storage/v1/object/public/product-images/example/photo.jpg" },
   ]) assert.equal(approvedCollectionCaptionText(product, true), "");
+});
+
+test("collection captions match the same whole words that can explain the result", () => {
+  const photo = { image_url: "https://photos.example.invalid/linen.png",
+    caption: "A linen wall near the café table, by a small workbench.", moderation: { status: "approved" } };
+  const index = approvedCollectionCaptionWords(photo, true);
+  for (const query of ["café TABLE", "cafe linen", "workbench", "a linen"]) {
+    const normalized = normalizeSearchQuery(query);
+    assert.equal(collectionCaptionContainsWords(index, normalized.split(" ")), true, query);
+    assert.ok(searchPhotoCaptionExcerpt(photo, normalized), query);
+  }
+  for (const query of ["lin", "bench", "caf", "cafe misspelled", "cf", "a"]) {
+    assert.equal(collectionCaptionContainsWords(index, query.split(" ")), false, query);
+  }
+  assert.equal(collectionCaptionContainsWords(approvedCollectionCaptionWords(photo, false), ["linen"]), false);
+  assert.equal(collectionCaptionContainsWords(approvedCollectionCaptionWords({
+    ...photo, moderation: { status: "approved", is_blurred: true },
+  }, true), ["linen"]), false);
 });

@@ -515,3 +515,40 @@ test("Staging entry recovery rehearses independent actor, auth, and catalog stat
     assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
   }
 });
+
+test("creator photo review integrates read, retry, and private feedback without hosted flags", () => {
+  const run = selectChecks(["--group", "creatorPhotoPilotReview", "--plan"]);
+  assert.deepEqual(run.names, [
+    "creatorPhotoCredit", "creatorCaptionBrowse", "creatorCaptionReturn",
+    "creatorPhotoRefresh", "collectionCaptionSearch", "creatorPrivatePhotoFeedback",
+  ]);
+  const fake = {
+    EXPO_PUBLIC_SUPABASE_URL: "unapproved-example",
+    EXPO_PUBLIC_ENABLE_LEDGER: "host-value-not-for-tests",
+    SUPABASE_ACCESS_TOKEN: "not-for-tests",
+  };
+  for (const name of run.names) {
+    const env = environmentForCheck(fake, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_LEDGER, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.PENCHANT_SMOKE_CREATOR_PHOTO_FEEDBACK, name === "creatorPrivatePhotoFeedback" ? "1" : undefined);
+  }
+});
+
+test("the linked rehearsal does not combine hosted configuration with a fixture", () => {
+  const { names, plan } = selectChecks(["--group", "linkedPhotoPilotRehearsal", "--plan"]);
+  assert.equal(plan, true);
+  assert.deepEqual(names, ["stagingPhotoReviewRace", "stagingGuestCreator",
+    "stagingSetupBlockedLedger", "creatorPrivatePhotoFeedback"]);
+  const fake = { EXPO_PUBLIC_SUPABASE_URL: "not-for-tests", EXPO_PUBLIC_ENABLE_LEDGER: "not-for-tests",
+    EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "not-for-tests" };
+  for (const name of names) {
+    const env = environmentForCheck(fake, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_LEDGER, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+  }
+});

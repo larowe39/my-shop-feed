@@ -425,3 +425,28 @@ A rejected setup minimum rechecks the catalog without replaying setup,
 and two signed-in fixture accounts on one browser keep different
 choices. Run the group with `--plan` to see the cases. These are offline
 checks and leave private photos and hosting unchanged.
+
+## Creator photo review (later candidate, offline)
+
+Run `node scripts/pilot-regressions.mjs --group creatorPhotoPilotReview --plan`
+to list the isolated checks. Remove `--plan` to run them. They check the
+creator’s public name separately from the product brand, exact approved
+caption words on scoped photo collections, keyboard Back when a match
+changes or disappears, and a creator refresh that keeps the search but
+does not show an unverifiable result. A separate creator posts a fabricated
+workshop photo using the app. The viewer can send private Ledger feedback
+about its creator page without publishing what they searched for or saving
+the photo automatically. The fixture loses the first feedback response and
+requires a retry; the isolated database still records only one receipt.
+
+This later candidate is not the pinned phone preview. An Expo export
+compares source files inside the two native bundles offline; it does not
+prove that a physical phone opened the right build or that Staging has
+eligible photos. The offline feedback receipt is not a real submission.
+
+`node scripts/pilot-regressions.mjs --group linkedPhotoPilotRehearsal --plan`
+shows the combined later candidate. It keeps startup recovery, creator
+discovery, and voluntary private feedback in one source revision. The
+first-time viewer rehearsal uses staged address routing with an isolated
+server; the separate authored-photo rehearsal uses a fully local
+creator and viewer. The two are not a production or physical-device test.
