@@ -93,6 +93,7 @@ const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
 const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
+const replacedGridPhotoRace = process.env.PENCHANT_SMOKE_REPLACED_GRID_PHOTO_RACE === "1";
 const searchFreshAccountBoundary = process.env.PENCHANT_SMOKE_SEARCH_FRESH_ACCOUNT_BOUNDARY === "1";
 const searchFreshPhotosSmoke = process.env.PENCHANT_SMOKE_SEARCH_FRESH_PHOTOS === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
@@ -369,6 +370,8 @@ test(discoveryRankingSmoke
   ? "new buyer completes required onboarding and returns to the same listing"
   : guestListingReturnSmoke && !stagingGuestSearchSmoke
   ? "guest signing in from Save returns to one listing without automatically saving"
+  : replacedGridPhotoRace
+  ? "a refreshed grid shows a replacement image while the old photo’s retry settles"
   : searchFreshAccountBoundary
   ? "a late photo refresh leaves another account’s Search choices alone"
   : searchFreshPhotosSmoke
@@ -2740,6 +2743,77 @@ test(discoveryRankingSmoke
       await roundTrip({ filter: "creators", text: "Fixture", label: `Open creator ${sellerName}`, type: "seller" });
       assert.equal(state.followWrites, 0);
       assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (replacedGridPhotoRace) {
+      const previousImage = origin + "/fixture-grid-old.png";
+      const replacementImage = origin + "/fixture-grid-current.png";
+      let replaced = false;
+      let holdOldRetry = false;
+      let observeRetry;
+      let releaseRetry;
+      let settleRetry;
+      const retryObserved = new Promise((resolve) => { observeRetry = resolve; });
+      const retryGate = new Promise((resolve) => { releaseRetry = resolve; });
+      const oldSettled = new Promise((resolve) => { settleRetry = resolve; });
+      await page.route(previousImage, async (route) => {
+        const retrying = holdOldRetry;
+        if (retrying) {
+          observeRetry();
+          await retryGate;
+        }
+        try {
+          await route.fulfill({ status: 503, headers: { "Cache-Control": "no-store" }, body: "Synthetic old image unavailable" });
+          if (retrying) settleRetry("returned");
+        } catch (error) {
+          if (!retrying || !replaced) throw error;
+          settleRetry("superseded");
+        }
+      });
+      await page.route(replacementImage, (route) =>
+        route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+        const response = await route.fetch({ maxRedirects: 0 });
+        const rows = await response.json();
+        return route.fulfill({ response, json: rows.map((row) => row.id === productId ? {
+          ...row, image_url: replaced ? replacementImage : previousImage,
+          product_moderation: { status: "approved", is_blurred: false, is_hidden: false },
+        } : row) });
+      });
+      try {
+        await page.goto(origin + "/search");
+        const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+        await search.fill(fixtureTitle);
+        const photos = page.getByRole("button", { name: "Filter results to photos", exact: true });
+        await photos.press("Enter");
+        const card = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+        const retry = page.getByRole("button", { name: `Retry photo for ${fixtureTitle}`, exact: true });
+        await card.getByText("Couldn’t load this photo.", { exact: true }).waitFor();
+        holdOldRetry = true;
+        await retry.press("Enter");
+        await retryObserved;
+        await retry.waitFor();
+        replaced = true;
+        await page.getByRole("button", { name: "Refresh photo results", exact: true }).press("Enter");
+        const replacement = card.locator('img[src$="/fixture-grid-current.png"]');
+        await replacement.evaluate((image) => image.decode());
+        await search.and(page.locator(":focus")).waitFor();
+        releaseRetry();
+        assert.ok(["returned", "superseded"].includes(await oldSettled));
+        await replacement.evaluate((image) => image.decode());
+        assert.equal(await retry.count(), 0);
+        assert.equal(await card.getByText("Couldn’t load this photo.", { exact: true }).count(), 0);
+        assert.equal(await search.inputValue(), fixtureTitle);
+        assert.equal(await photos.getAttribute("aria-pressed"), "true");
+        assert.equal(await search.evaluate((field) => field === document.activeElement), true);
+        assert.equal(page.url(), origin + "/search");
+        assert.equal(state.saveWrites, 0);
+        assert.equal(state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        releaseRetry();
+      }
       return;
     }
 
