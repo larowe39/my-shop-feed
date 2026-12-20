@@ -1,5 +1,6 @@
 import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+import { optionalCatalogRead } from "../lib/optionalCatalogRead";
 import React, {
   createContext,
   ReactNode,
@@ -251,22 +252,22 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
     // Optional search metadata comes from two independent sources. Keep the
     // verified listings and any terms that arrived when just one read fails.
-    const [productTerms, aliasTerms] = await Promise.allSettled([
-      supabase
+    const [productTerms, aliasTerms] = await Promise.all([
+      optionalCatalogRead((signal) => supabase
         .from("catalog_products")
         .select("id, name, model_number")
-        .in("id", catalogProductIds),
-      supabase
+        .in("id", catalogProductIds)
+        .abortSignal(signal)),
+      optionalCatalogRead((signal) => supabase
         .from("catalog_aliases")
         .select("entity_id, alias")
         .eq("entity_type", "product")
-        .in("entity_id", catalogProductIds),
+        .in("entity_id", catalogProductIds)
+        .abortSignal(signal)),
     ]);
 
-    const catalogProducts = productTerms.status === "fulfilled" && !productTerms.value.error
-      ? productTerms.value.data : null;
-    const catalogAliases = aliasTerms.status === "fulfilled" && !aliasTerms.value.error
-      ? aliasTerms.value.data : null;
+    const catalogProducts = productTerms && !productTerms.error ? productTerms.data : null;
+    const catalogAliases = aliasTerms && !aliasTerms.error ? aliasTerms.data : null;
     if (catalogProducts === null && catalogAliases === null) return rows;
 
     const termsByProduct = new Map<string, string[]>();

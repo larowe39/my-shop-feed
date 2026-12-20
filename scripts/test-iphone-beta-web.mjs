@@ -145,6 +145,7 @@ const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
 const searchMetadataSmoke = process.env.PENCHANT_SMOKE_SEARCH_METADATA === "1";
+const searchMetadataStall = searchMetadataSmoke && process.env.PENCHANT_SMOKE_SEARCH_METADATA_STALL === "1";
 const searchPriceOrderSmoke = process.env.PENCHANT_SMOKE_SEARCH_PRICE_ORDER === "1";
 const departmentReturnSmoke = process.env.PENCHANT_SMOKE_DEPARTMENT_RETURN === "1";
 const browsePriceOrderSmoke = process.env.PENCHANT_SMOKE_BROWSE_PRICE_ORDER === "1";
@@ -7303,26 +7304,40 @@ test(sourceRecheckSmoke
         return route.fulfill({ response, json: rows.map((row) =>
           row.id === productId ? { ...row, catalog_product_id: canonicalId } : row) });
       });
-      await page.route(endpoint("/rest/v1/catalog_products"), (route) =>
-        failedSource === "model"
-          ? route.fulfill({ status: 503, json: { message: "Synthetic model outage" } })
-          : route.fulfill({ status: 200, json: [{ id: canonicalId, name: "Catalog record", model_number: "Moonbeam 475" }] }));
-      await page.route(endpoint("/rest/v1/catalog_aliases"), (route) =>
-        failedSource === "alias"
-          ? route.fulfill({ status: 503, json: { message: "Synthetic alias outage" } })
-          : route.fulfill({ status: 200, json: [{ entity_id: canonicalId, alias: "Riverstone Carrier" }] }));
+      let holdFailedSource;
+      const serveTerms = async (route, source, data) => {
+        if (failedSource !== source) return route.fulfill({ status: 200, json: data });
+        if (!searchMetadataStall) return route.fulfill({ status: 503, json: { message: "Synthetic term outage" } });
+        await holdFailedSource;
+        // A successful reply from the old timed-out request would be too late.
+        await route.fulfill({ status: 200, json: data }).catch(() => {});
+      };
+      await page.route(endpoint("/rest/v1/catalog_products"), (route) => serveTerms(route, "model",
+        [{ id: canonicalId, name: "Catalog record", model_number: "Moonbeam 475" }]));
+      await page.route(endpoint("/rest/v1/catalog_aliases"), (route) => serveTerms(route, "alias",
+        [{ entity_id: canonicalId, alias: "Riverstone Carrier" }]));
 
       for (const [failed, availableTerm, missingTerm] of [
         ["alias", "Moonbeam 475", "Riverstone Carrier"],
         ["model", "Riverstone Carrier", "Moonbeam 475"],
       ]) {
         failedSource = failed;
-        await page.goto(origin + "/search");
-        await search.fill(availableTerm);
-        await productResult.waitFor();
-        await search.fill(missingTerm);
-        await visibleText(`No results for “${missingTerm.toLowerCase()}”`).waitFor();
-        assert.equal(await productResult.count(), 0, "do not display terms from a failed or previously loaded source");
+        let release;
+        holdFailedSource = searchMetadataStall ? new Promise((resolve) => { release = resolve; }) : null;
+        try {
+          await page.goto(origin + "/search");
+          await search.fill(availableTerm);
+          await productResult.waitFor();
+          await search.fill(missingTerm);
+          await visibleText(`No results for “${missingTerm.toLowerCase()}”`).waitFor();
+          assert.equal(await productResult.count(), 0, "do not display terms from a failed or previously loaded source");
+        } finally {
+          release?.();
+        }
+        if (searchMetadataStall) {
+          await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+          assert.equal(await productResult.count(), 0, "a late term must not overwrite the already displayed results");
+        }
         await search.fill(fixtureTitle);
         await productResult.waitFor();
         assert.equal(await page.getByRole("alert").filter({ hasText: "Couldn’t load photos and brands right now." }).count(), 0);

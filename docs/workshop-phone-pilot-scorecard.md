@@ -618,3 +618,8 @@ backfill the earlier view or bookmark, and records the actual reopened
 photo once it loads. When that approved photo is temporarily unavailable,
 both views hide it. A later read restores its appearance in both without
 creating a Save or an external-link attempt.
+
+Optional product model and alias terms have independent short deadlines.
+If either term source stalls, the genuine catalog photos and the terms
+from the other source still appear. A stale late term does not change the
+current search results; a later deliberate refresh may obtain it.

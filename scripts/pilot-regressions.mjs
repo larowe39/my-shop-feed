@@ -170,6 +170,7 @@ const suites = Object.freeze({
   searchRecovery: { PENCHANT_SMOKE_SEARCH_RECOVERY: "1" },
   searchControls: { PENCHANT_SMOKE_SEARCH_PRIVACY: "1" },
   searchMetadata: { PENCHANT_SMOKE_SEARCH_METADATA: "1" },
+  searchMetadataStall: { PENCHANT_SMOKE_SEARCH_METADATA: "1", PENCHANT_SMOKE_SEARCH_METADATA_STALL: "1" },
   sellerMissingAction: { PENCHANT_SMOKE_SELLER_MISSING_ACTION: "1" },
   searchMissingAction: { PENCHANT_SMOKE_SEARCH_MISSING_ACTION: "1" },
   searchMissingReturn: { PENCHANT_SMOKE_SEARCH_MISSING_RETURN: "1" },
