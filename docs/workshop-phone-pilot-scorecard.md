@@ -177,6 +177,12 @@ An unavailable, unmatched or ambiguous read does not establish a result. A
 matching post can be opened while the local draft is kept until deliberately
 discarded. This confirms an earlier record, not another viewer's access.
 
+The later write-screen indicator also marks **Post a Photo** and an owned
+**Edit post** as a **Staging test build** when the exact Staging endpoint is
+configured. Confirm the notice is shown on those screens before using test
+accounts. The indicator does not confer edit access, verify a real device, or
+authorize any hosted write.
+
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional
 details. That selection stays with the current draft and resets when the

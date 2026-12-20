@@ -1,3 +1,4 @@
+import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH, PHOTO_POST_CAPTION_VISIBILITY } from "../../lib/photoPostCaption";
 // app/(tabs)/upload.tsx
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -61,6 +62,7 @@ export default function UploadScreen() {
           <View style={styles.header}>
             <Text style={styles.eyebrow}>PENCHANT STUDIO</Text>
             <Text accessibilityRole="header" style={styles.title}>Post a Photo</Text>
+            <StagingEnvironmentNotice />
             <Text style={styles.subtitle}>
               {loading ? "Checking your sign-in…" : "Sign in to share something you own."}
             </Text>
@@ -92,7 +94,7 @@ function SignedInUpload() {
   const submitLock = useRef(false);
   const uncertainOwnerRef = useRef<string | null>(null);
   const ownerId = session?.user.id;
-  const [uncertainOwner, setUncertainOwner] = useState<string | null>(null);
+  const [publishReview, setPublishReview] = useState<{ ownerId: string; canFind: boolean } | null>(null);
   const uncertainPhoto = useRef<{ ownerId: string; url: string } | null>(null);
   const activeReceiptRead = useRef<symbol | null>(null);
   const openingRecoveredPost = useRef(false);
@@ -103,11 +105,11 @@ function SignedInUpload() {
     uncertainOwnerRef.current = null;
     uncertainPhoto.current = null;
     activeReceiptRead.current = null;
-    setUncertainOwner(null);
+    setPublishReview(null);
     setReceiptReview(null);
   };
   const [confirmDraftDiscard, setConfirmDraftDiscard] = useState(false);
-  const needsPublishReview = Boolean(ownerId && uncertainOwner === ownerId);
+  const needsPublishReview = Boolean(ownerId && publishReview?.ownerId === ownerId);
   const currentOwnerId = useRef(ownerId);
   useLayoutEffect(() => {
     currentOwnerId.current = ownerId;
@@ -560,7 +562,7 @@ function SignedInUpload() {
         uncertainOwnerRef.current = session.user.id;
         uncertainPhoto.current = attemptImageUrl ? { ownerId: session.user.id, url: attemptImageUrl } : null;
         setReceiptReview(null);
-        setUncertainOwner(session.user.id);
+        setPublishReview({ ownerId: session.user.id, canFind: !!attemptImageUrl });
         setSubmitError("Couldn’t confirm whether your post was published. Check your profile before posting again.");
       } else if (step === "insert") {
         setSubmitError("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
@@ -597,6 +599,7 @@ function SignedInUpload() {
           <View style={styles.header}>
             <Text style={styles.eyebrow}>PENCHANT STUDIO</Text>
             <Text accessibilityRole="header" style={styles.title}>Post a Photo</Text>
+            <StagingEnvironmentNotice />
             <Text style={styles.subtitle}>
               Show something you own. Add an optional link so others can find it.
             </Text>
@@ -1053,7 +1056,7 @@ function SignedInUpload() {
                     <Text style={styles.reviewHint}>
                       If the post is there, don’t publish it again. If it’s missing, the first attempt still might go through.
                     </Text>
-                    {uncertainPhoto.current && (
+                    {publishReview?.canFind && (
                       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Find this post"
                         accessibilityState={{ busy: receiptReview?.state === "checking", disabled: receiptReview?.state === "checking" }}
                         style={styles.reviewButton} onPress={() => void checkEarlierPost()}>

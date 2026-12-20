@@ -165,7 +165,9 @@ const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "
 const stagingGuestSearchSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
 const stagingGuestFeedSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_FEED === "1";
 const stagingGuestListingSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_LISTING === "1";
-const mockStagingHost = stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
+const writeIndicatorsSmoke = process.env.PENCHANT_SMOKE_WRITE_INDICATORS === "1";
+const stageWriteIndicatorsSmoke = writeIndicatorsSmoke && process.env.PENCHANT_SMOKE_STAGE_WRITE_INDICATORS === "1";
+const mockStagingHost = stageWriteIndicatorsSmoke || stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke || stagingGuestFeedSmoke || stagingGuestListingSmoke || stagingIndicatorSmoke || privatePhotoSmoke || sellerAccentSmoke || photoReplacementSmoke;
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
@@ -242,7 +244,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(discoveryRankingSmoke
+test(writeIndicatorsSmoke
+  ? "photo posting and owner edit use a Staging notice only on the exact Staging endpoint"
+  : discoveryRankingSmoke
   ? "Home and Search share personalized discovery and reset to guest ranking on sign-out"
   : followingRefreshSmoke
   ? "Following reloads new posts and recovers inline without reloading the entire app or changing a follow"
@@ -560,6 +564,8 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
+  } : writeIndicatorsSmoke ? {
+    privatePhoto: { owner: commerceCreatorId, otherOwner: sellerId },
   } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
@@ -723,6 +729,36 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/profile");
     };
+    if (writeIndicatorsSmoke) {
+      const title = (name) => page.getByRole("heading", { name, exact: true });
+      const noticeIn = async (name) => {
+        const anchor = title(name);
+        await anchor.waitFor();
+        const notice = anchor.locator("..").getByText("Staging test build", { exact: true });
+        if (stageWriteIndicatorsSmoke) await notice.waitFor();
+        else assert.equal(await notice.count(), 0);
+      };
+      await page.goto(origin + "/upload");
+      await noticeIn("Post a Photo");
+      await page.getByRole("button", { name: "Sign In", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/sign-in?upload=1");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/upload");
+      await page.getByPlaceholder("e.g. The lamp over my workbench", { exact: true }).waitFor();
+      await noticeIn("Post a Photo");
+      await page.goto(origin + "/edit/" + productId);
+      await page.getByLabel("Title", { exact: true }).waitFor();
+      await noticeIn("Edit post");
+      await page.goto(origin + "/edit/" + otherProductId);
+      await visibleText("Not allowed").waitFor();
+      assert.equal(await page.getByLabel("Title", { exact: true }).count(), 0, "an indicator cannot unlock someone else’s edit");
+      assert.equal(state.shopClicks, 0);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (discoveryRankingSmoke) {
       const rankedTitles = page.getByText(/^Fixture Trail (?:Pack|Hat)$/).filter({ visible: true });
       const expectFirst = async (title) => {

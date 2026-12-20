@@ -1,3 +1,4 @@
+import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH, PHOTO_POST_CAPTION_VISIBILITY } from "../../lib/photoPostCaption";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
@@ -318,6 +319,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text accessibilityRole="header" style={styles.title}>Edit post</Text>
+          <StagingEnvironmentNotice />
           {listingCheck === "error" && (
             <Text accessibilityRole="alert" style={styles.error}>Couldn’t refresh this post. Your unsaved changes are still here.</Text>
           )}
