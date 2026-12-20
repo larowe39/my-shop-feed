@@ -26,7 +26,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const barcodeLookup = mode === "barcode-lookup";
-  const accentBrand = mode === "accented-brand";
+  const accentProduct = mode === "accented-product";
+  const accentBrand = mode === "accented-brand" || accentProduct;
   const changeBrand = mode === "brand-change";
   const slowCatalog = mode === "slow-catalog";
   const manualCategory = mode === "manual-category";
@@ -48,6 +49,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const nikeHeld = new Promise((resolve) => { releaseNike = resolve; });
   const productReads = [];
   const slugReads = [];
+  const productSlugReads = [];
   const postBodies = [];
   const barcodeReads = [];
   const photoPaths = [];
@@ -107,10 +109,22 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     assert.equal(fallback, false, "a custom brand cannot search unrelated products");
     productReads.push(id);
+    const slugQuery = query.get("slug") ?? "";
     if (accentBrand) {
       assert.equal(id, "eq." + accented.id);
+      if (accentProduct && slugQuery.startsWith("like.")) {
+        productSlugReads.push(slugQuery);
+        assert.equal(query.get("limit"), "8");
+        return route.fulfill({ status: 200, json: [
+          { ...accentedProduct, slug: "fixture-elan-speakers" },
+          { ...motoProduct, slug: "fixture-elan-cross-brand" },
+          { ...accentedProduct, id: makeId("8232"), name: "Unrelated fixture model", slug: "fixture-unrelated-model" },
+        ] });
+      }
+      if (accentProduct && (query.has("name") || query.has("model_number"))) return route.fulfill({ status: 200, json: [] });
       return route.fulfill({ status: 200, json: [accentedProduct, motoProduct] });
     }
+    if (slugQuery.startsWith("like.")) return route.fulfill({ status: 200, json: [] });
     if (slowCatalog && id === "eq." + nike.id) {
       nikeRequested();
       await nikeHeld;
@@ -279,6 +293,14 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.ok(slugReads.includes("like.cafe-el%"));
     assert.equal(await button("Brand suggestion: " + moto.name).count(), 0);
     const knownProduct = button("Product suggestion: " + accentedProduct.name);
+    if (accentProduct) {
+      const typedProduct = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
+      await typedProduct.fill("fixture elan sp");
+      await page.waitForFunction(() => [...document.querySelectorAll('[role="button"]')].some((node) =>
+        node.getAttribute("aria-label") === "Product suggestion: Fixture Élan Speakers"));
+      assert.ok(productSlugReads.includes("like.fixture-elan-sp%"));
+      assert.equal(await button("Product suggestion: Unrelated fixture model").count(), 0);
+    }
     await knownProduct.waitFor();
     assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
     await knownProduct.press("Enter");

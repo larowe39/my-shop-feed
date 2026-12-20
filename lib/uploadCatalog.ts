@@ -16,6 +16,11 @@ function lookupPattern(term: string) {
   return trimmed ? "%" + trimmed.replace(/[\\%_]/g, "\\$&") + "%" : null;
 }
 
+function slugPrefixFor(normalized: string): string | null {
+  const slug = normalized.replace(/ /g, "-");
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : null;
+}
+
 function compactToken(text: string | null | undefined) {
   return normalizeCatalogText(text).replace(/ /g, "");
 }
@@ -92,14 +97,13 @@ export async function findUploadBrands(term: string, signal: AbortSignal): Promi
   const normalizedTerm = normalizeCatalogText(term.slice(0, 80));
   if (!pattern || normalizedTerm.length < 2) return [];
   // An indexed slug can match a name typed without accents or with hyphens.
-  const slugPrefix = normalizedTerm.replace(/ /g, "-");
-  const searchSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slugPrefix);
+  const slugPrefix = slugPrefixFor(normalizedTerm);
   const [names, aliases, slugs] = await Promise.all([
     boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name").ilike("name", pattern)
       .order("name").order("id").limit(16).abortSignal(abort)),
     boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select("entity_id").eq("entity_type", "brand")
       .eq("normalized_alias", normalizedTerm).limit(8).abortSignal(abort), 1_000),
-    searchSlug ? boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
+    slugPrefix ? boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
       .like("slug", slugPrefix + "%").order("slug").limit(8).abortSignal(abort), 1_100) : Promise.resolve(null),
   ]);
   if (signal.aborted) return [];
@@ -108,7 +112,7 @@ export async function findUploadBrands(term: string, signal: AbortSignal): Promi
     const brand = readBrand(row);
     return brand ? [brand] : [];
   });
-  if (slugs && !slugs.error) for (const row of slugs.data ?? []) {
+  if (slugPrefix && slugs && !slugs.error) for (const row of slugs.data ?? []) {
     const brand = readBrand(row);
     if (brand?.slug.startsWith(slugPrefix)) brands.push(brand);
   }
@@ -150,8 +154,9 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
   }
   if (!id || !uuid.test(id) || signal.aborted) return [];
   const activeBrand = id;
+  const productFields = "id, brand_id, name, model_number, catalog_subcategories(catalog_categories(slug, name)), catalog_product_families(catalog_subcategories(catalog_categories(slug, name)))";
   const query = (abort: AbortSignal) => supabase.from("catalog_products")
-    .select("id, brand_id, name, model_number, catalog_subcategories(catalog_categories(slug, name)), catalog_product_families(catalog_subcategories(catalog_categories(slug, name)))")
+    .select(productFields)
     .eq("brand_id", activeBrand).order("name").order("id").limit(20).abortSignal(abort);
   const pattern = lookupPattern(term);
   const exactAlias = normalizeCatalogText(term.slice(0, 80));
@@ -167,6 +172,15 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
     return ids.length ? boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
   })() : Promise.resolve(null);
   const tradeCodes = catalogTradeItemForms(term);
+  // A slug read is optional: older/partial catalogs still use names,
+  // models and aliases. The request is always restricted to the chosen brand.
+  const productSlug = exactAlias.length >= 4 && !tradeCodes.length ? slugPrefixFor(exactAlias) : null;
+  const slugs = productSlug ? boundedCatalogRead(signal, (abort) =>
+    supabase.from("catalog_products").select(`slug, ${productFields}` as const).eq("brand_id", activeBrand)
+      .like("slug", productSlug + "%").order("slug").limit(8).abortSignal(abort), 1_100).then((result) =>
+        result && !result.error ? { ...result, data: (result.data ?? []).filter((row) =>
+          row.brand_id === activeBrand && typeof row.slug === "string" && row.slug.startsWith(productSlug)) } : result)
+    : Promise.resolve(null);
   const skuFields = ["gtin", "upc"] as const;
   const exactProducts = tradeCodes.length ? skuFields.map((field) => boundedCatalogRead(signal, (abort) =>
     query(abort).in(field, tradeCodes))) : [];
@@ -180,7 +194,7 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
     return ids.length ? boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
   })() : Promise.resolve(null);
   const barcode = Promise.all([...exactProducts, exactVariantProducts]);
-  const [ordinaryReads, codeReads] = await Promise.all([Promise.all([names, models, aliases]), barcode]);
+  const [ordinaryReads, codeReads] = await Promise.all([Promise.all([names, models, aliases, slugs]), barcode]);
   const usableRows = (result: (typeof ordinaryReads)[number]) =>
     result && !result.error && Array.isArray(result.data) ? result.data : null;
   const exactIds = new Set(codeReads.flatMap((result) => (usableRows(result) ?? []).flatMap((row) =>
