@@ -419,7 +419,9 @@ function SignedInUpload() {
 
     const { errors, listing } = prepareListingDraft({
       hasPhoto: !!photo, title, brand,
-      selectedCategory: selectedCategory || (TAGGED_PHOTO_COMPOSER ? "uncategorized" : ""),
+      selectedCategory: TAGGED_PHOTO_COMPOSER
+        ? (taggedProduct?.category || selectedCategory || "uncategorized")
+        : selectedCategory,
       customCategory, price: TAGGED_PHOTO_COMPOSER ? "" : price, url,
       // In the tagged composer the single displayed caption uses the existing
       // primary post-text column. Do not duplicate it in the optional story.
@@ -907,17 +909,16 @@ function SignedInUpload() {
                     setBrand(value);
                     setTaggedBrand(null);
                     setTaggedProduct(null);
-                    if (taggedProduct) setSelectedCategory(DEFAULT_CATEGORY);
                   }}
                   onBrand={(choice) => {
                     setBrand(choice.name);
                     setTaggedBrand(choice);
                     setTaggedProduct(null);
-                    if (taggedProduct) setSelectedCategory(DEFAULT_CATEGORY);
                   }}
                   onProduct={(choice) => {
+                    // A catalog department controls the linked product, but
+                    // does not overwrite the creator's manual fallback choice.
                     setTaggedProduct(choice);
-                    setSelectedCategory(choice?.category ?? DEFAULT_CATEGORY);
                     clearError("category");
                   }} />
               </>
