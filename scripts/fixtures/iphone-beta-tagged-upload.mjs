@@ -29,7 +29,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
   const codeDiscovery = mode === "photo-barcode-viewer";
-  const photoBrand = mode === "photo-barcode-brand" || codeDiscovery;
+  const photoScanBoundary = mode === "photo-scan-boundary";
+  const photoBrand = mode === "photo-barcode-brand" || codeDiscovery || photoScanBoundary;
   const barcodeLookup = mode === "barcode-lookup" || photoBarcode;
   const accentProduct = mode === "accented-product";
   const accentBrand = mode === "accented-brand" || accentProduct;
@@ -58,7 +59,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const postBodies = [];
   const barcodeReads = [];
   const unscopedReads = [];
-  let photoCatalogPhase = "partial", releaseIndex, indexEntered;
+  let photoCatalogPhase = photoScanBoundary ? "matches" : "partial", releaseIndex, indexEntered;
   const indexHeld = new Promise((resolve) => { releaseIndex = resolve; });
   const indexStarted = new Promise((resolve) => { indexEntered = resolve; });
   let barcodeCatalog = "matches";
@@ -396,6 +397,67 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await picker.setFiles({ name: "fixture-picked.png", mimeType: "image/png", buffer: fixtureAvatarPng });
     await scan.waitFor();
     await page.clock.install();
+    if (photoScanBoundary) {
+      const chosen = button(`Use suggested product: ${audio.name}, ${codeProduct.name}`);
+      const photoReady = page.getByText("Photo Ready", { exact: true });
+      const scanStatus = page.getByText("Checking barcode…", { exact: true });
+      await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 1000));
+      await scan.press("Enter");
+      await scanStatus.waitFor();
+      await page.getByRole("tab", { name: /Feed$/ }).press("Enter");
+      await page.waitForURL(origin + "/");
+      await page.clock.runFor(900);
+      assert.deepEqual(unscopedReads, [], "leaving Upload cancels recognition before any index query");
+      await page.getByRole("tab", { name: /Upload$/ }).press("Enter");
+      await page.waitForURL(origin + "/upload");
+      await scan.waitFor();
+      assert.equal(await chosen.count(), 0);
+      assert.equal(await scan.isEnabled(), true);
+      await photoReady.waitFor();
+      assert.equal(await caption.inputValue(), postText);
+
+      try {
+        // Hold the index responses after the image is recognized, then sign
+        // out and return as a different fixture user. The results are still
+        // private to the old compose session and cannot reopen.
+        const signOut = button("Sign Out");
+        photoCatalogPhase = "hold";
+        const starts = page.waitForRequest((request) => {
+          const url = new URL(request.url());
+          return url.pathname === "/rest/v1/catalog_products" && url.searchParams.has("gtin");
+        }, { timeout: 8_000 });
+        await scan.press("Enter");
+        await page.clock.runFor(800);
+        await starts;
+        await page.getByRole("tab", { name: /Profile$/ }).press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await page.clock.resume();
+        await signOut.press("Enter");
+        await page.getByText("You’re not signed in.", { exact: true }).locator("..")
+          .getByRole("button", { name: "Sign In", exact: true }).press("Enter");
+        await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await button("Sign in").press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await page.getByRole("tab", { name: /Upload$/ }).press("Enter");
+        await page.waitForURL(origin + "/upload");
+        await caption.waitFor();
+        assert.equal(await caption.inputValue(), "");
+        await caption.fill("Second fixture creator keeps this caption");
+        releaseIndex();
+        await page.clock.runFor(900);
+        assert.equal(await chosen.count(), 0);
+        assert.equal(await photoReady.count(), 0);
+        assert.equal(await scan.count(), 0);
+        assert.equal(await brand.inputValue(), "");
+        assert.equal(await caption.inputValue(), "Second fixture creator keeps this caption");
+        assert.equal(uploads, 0);
+        assert.deepEqual(postBodies, []);
+      } finally {
+        releaseIndex();
+      }
+      return;
+    }
     const tryScan = async () => {
       await scan.press("Enter");
       await page.clock.runFor(850);

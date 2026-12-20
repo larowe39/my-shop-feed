@@ -23,6 +23,7 @@ const suites = Object.freeze({
   taggedComposerCaptionBackup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-backup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerSlowCatalog: { PENCHANT_SMOKE_TAGGED_COMPOSER: "slow-catalog", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerManualCategory: { PENCHANT_SMOKE_TAGGED_COMPOSER: "manual-category", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  pickedPhotoNavigationBoundary: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-scan-boundary", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedPhotoViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedPhotoSuggestBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-brand", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedPhotoBarcodeSuggestion: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -277,6 +278,10 @@ const suites = Object.freeze({
 
 const groups = Object.freeze({
   quick: ["core"],
+  photoSuggestionPilot: [
+    "taggedComposerCatalog", "pickedPhotoBarcodeSuggestion", "pickedPhotoSuggestBrand",
+    "pickedPhotoNavigationBoundary", "pickedPhotoViewerLoop", "taggedComposerRejectionPrivateLedger",
+  ],
   recovery: ["studio", "onboardingResume", "setupRetry", "onboardingRetry", "catalogRace", "emptyFeed", "savedRetry", "sellerEdit", "signOutRetry", "viewingHistory", "profileRetry"],
   media: ["coveredPhoto", "photoRetry", "mockPrivatePhoto"],
   discovery: ["emptyFeed", "catalogRace", "feedImpressions"],

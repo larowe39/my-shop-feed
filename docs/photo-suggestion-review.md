@@ -232,3 +232,14 @@ has a statement timeout. A positive count does not certify a particular
 label, an iPhone run, or successful photo publishing. This query has only
 been tested against a disposable local database; no hosted results are
 implied.
+
+### Run the combined local rehearsal
+
+`node scripts/pilot-regressions.mjs --group photoSuggestionPilot --keep-going`
+covers ordinary manual posting with the scanner absent, optional barcode
+results and recovery, choosing a brand/product with no brand preselected,
+abandoning a scan across screen and account changes, the separate viewer's
+search and Save, and private feedback after a rejected photo upload.
+The group does not contact Staging or certify a device. For a source-bound
+receipt, use the existing `--evidence` and `--evidence-for` arguments with a
+new output path outside the clean candidate checkout.
