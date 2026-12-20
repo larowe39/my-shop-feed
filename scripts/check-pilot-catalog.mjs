@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { readFile, lstat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -27,33 +28,58 @@ async function readRows(path) {
   return parsed.listings;
 }
 
-/** This checks only the PNG format produced by our local fixture generator. */
-export function fixturePngIsReady(data) {
-  if (!Buffer.isBuffer(data) || data.length > MAX_BYTES || !data.subarray(0, 8).equals(PNG)) return false;
+// Compare the picture, not PNG compression bytes or choice of row filter.
+function paeth(left, above, corner) {
+  const predicted = left + above - corner;
+  const ld = Math.abs(predicted - left), ad = Math.abs(predicted - above), cd = Math.abs(predicted - corner);
+  return ld <= ad && ld <= cd ? left : ad <= cd ? above : corner;
+}
+
+/** Reads only the RGB PNG shape produced by our local fixture generator. */
+function fixturePngPixels(data) {
+  if (!Buffer.isBuffer(data) || data.length > MAX_BYTES || !data.subarray(0, 8).equals(PNG)) return null;
   let head = false, end = false, offset = 8;
   const pixels = [];
   while (offset + 12 <= data.length) {
     const length = data.readUInt32BE(offset);
     const finish = offset + length + 12;
-    if (finish > data.length) return false;
+    if (finish > data.length) return null;
     const name = data.toString("ascii", offset + 4, offset + 8);
     const body = data.subarray(offset + 8, finish - 4);
-    if (crc32(data.subarray(offset + 4, finish - 4)) !== data.readUInt32BE(finish - 4)) return false;
+    if (crc32(data.subarray(offset + 4, finish - 4)) !== data.readUInt32BE(finish - 4)) return null;
     if (name === "IHDR" && !head && offset === 8 && length === 13 &&
         body.readUInt32BE(0) === 320 && body.readUInt32BE(4) === 400 &&
         body.subarray(8).equals(Buffer.from([8, 2, 0, 0, 0]))) head = true;
     else if (head && name === "IDAT" && length > 0) pixels.push(body);
     else if (head && name === "IEND" && length === 0 && finish === data.length) end = true;
-    else return false;
+    else return null;
     offset = finish;
   }
-  if (!head || !end || !pixels.length) return false;
+  if (!head || !end || !pixels.length) return null;
   try {
-    const stride = 320 * 3 + 1;
-    const expected = stride * 400;
+    const width = 320 * 3, height = 400, stride = width + 1;
+    const expected = stride * height;
     const image = inflateSync(Buffer.concat(pixels), { maxOutputLength: expected });
-    return image.length === expected && image.every((value, i) => i % stride !== 0 || value <= 4);
-  } catch { return false; }
+    if (image.length !== expected) return null;
+    const result = Buffer.alloc(width * height);
+    for (let y = 0; y < height; y++) {
+      const input = y * stride, row = y * width, filter = image[input];
+      if (filter > 4) return null;
+      for (let x = 0; x < width; x++) {
+        const left = x >= 3 ? result[row + x - 3] : 0;
+        const above = y > 0 ? result[row + x - width] : 0;
+        const corner = y > 0 && x >= 3 ? result[row + x - width - 3] : 0;
+        const predictor = filter === 0 ? 0 : filter === 1 ? left : filter === 2 ? above :
+          filter === 3 ? Math.floor((left + above) / 2) : paeth(left, above, corner);
+        result[row + x] = (image[input + x + 1] + predictor) & 255;
+      }
+    }
+    return result;
+  } catch { return null; }
+}
+
+export function fixturePngIsReady(data) {
+  return fixturePngPixels(data) !== null;
 }
 
 function summarize(mode, rows) {
@@ -85,8 +111,8 @@ export async function auditPack(directory) {
     if (typeof r?.image !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}\.png$/.test(r.image)) issues.push("invalid-image-filename");
     else {
       try {
-        const picture = await readRegular(join(directory, r.image));
-        if (!fixturePngIsReady(picture)) issues.push("wrong-or-unreadable-fixture-image");
+        const picture = fixturePngPixels(await readRegular(join(directory, r.image)));
+        if (!picture) issues.push("wrong-or-unreadable-fixture-image");
         else pictures.push({ index, picture });
       } catch { issues.push("missing-or-unreadable-image"); }
     }
@@ -115,7 +141,7 @@ export async function auditObservations(path) {
     const issues = [];
     if (!key(r?.fixtureLabel)) issues.push("missing-fixture-label");
     if ((ids.get(key(r?.fixtureLabel)) ?? 0) > 1) issues.push("duplicate-fixture-label");
-    if (r?.approvedSynthetic !== true) issues.push("approval-not-confirmed");
+    if (r?.approvedSynthetic !== true || r?.moderation?.status !== "approved") issues.push("approval-not-confirmed");
     if (r?.visible !== true || listingMediaPolicy(r?.moderation) !== "visible") issues.push("not-confirmed-fully-visible");
     if (r?.photoOpened !== true) issues.push("photo-not-confirmed");
     const eligible = issues.length === 0;

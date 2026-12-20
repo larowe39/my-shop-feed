@@ -34,7 +34,7 @@ node scripts/check-pilot-catalog.mjs --pack "$HOME\penchant-pilot-fixtures"
 ```
 
 The check validates the actual local photo bytes (dimensions, decoding, and
-duplicates) and any example links without following them. A single usable
+duplicate pixels even with different PNG encodings) and any example links without following them. A single usable
 photo supports the returning-viewer Save and reopen walkthrough even
 without a brand or link. First-account setup needs five distinct eligible
 photos. Use `--require external` only for the separate optional link
@@ -53,6 +53,7 @@ never IDs, credentials, photos or destination URLs. Keep this file local.
     {
       "fixtureLabel": "sample-01",
       "approvedSynthetic": true,
+      "moderation": { "status": "approved" },
       "visible": true,
       "photoOpened": true,
       "storeOpenedAsExpected": true
@@ -67,8 +68,8 @@ one suitable fixture as sufficient for the returning-viewer path, or
 `--require onboarding` for five eligible photos. The default checks both
 photo gates, not the optional link. Use `--json` for structured
 output (labels are not echoed). A URL written in the input is not evidence
-that its destination opened. A covered or hidden post is not a usable photo
-fixture. Exit code 1 means the selected gate is short; 2 means malformed
+that its destination opened. Count only photos whose approved review was
+observed. Missing, pending, covered, or hidden review evidence is not enough. Exit code 1 means the selected gate is short; 2 means malformed
 input. Nothing is uploaded, no retailer is contacted, and the report cannot
 declare a physical pass.
 

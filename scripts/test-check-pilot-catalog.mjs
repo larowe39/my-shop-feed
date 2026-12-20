@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import { copyFile, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { crc32, deflateSync, inflateSync } from "node:zlib";
 import { auditObservations, auditPack, fixturePngIsReady, runCatalogAudit } from "./check-pilot-catalog.mjs";
 
 const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
@@ -21,7 +23,8 @@ async function lab(t, createPack = true) {
 const readPack = async (pack) => JSON.parse(await readFile(join(pack, "listings.json"), "utf8"));
 const writeRows = (p, rows) => writeFile(p, JSON.stringify({ listings: rows }));
 const record = (fixtureLabel, rest = {}) => ({
-  fixtureLabel, approvedSynthetic: true, visible: true, photoOpened: true, storeOpenedAsExpected: false, ...rest,
+  fixtureLabel, approvedSynthetic: true, moderation: { status: "approved" },
+  visible: true, photoOpened: true, storeOpenedAsExpected: false, ...rest,
 });
 
 test("the exact generator pack clears both local fixture counts without changing it", async t => {
@@ -127,4 +130,61 @@ test("unbranded photos with no product links still satisfy both photo-first cata
   assert.deepEqual(observation.ready, { returning: true, onboarding: false, external: false });
   assert.ok(!JSON.stringify(observation).includes("local placeholder"));
   assert.equal(observation.rows[0].externalIssue, null);
+});
+
+test("the same RGB pixels re-encoded with another row filter do not fill the fifth photo slot", async t => {
+  const { pack } = await lab(t);
+  const { listings } = await readPack(pack);
+  const original = await readFile(join(pack, listings[0].image));
+  const dataParts = [];
+  for (let offset = 8; offset + 12 <= original.length;) {
+    const length = original.readUInt32BE(offset);
+    if (original.toString("ascii", offset + 4, offset + 8) === "IDAT") {
+      dataParts.push(original.subarray(offset + 8, offset + 8 + length));
+    }
+    offset += length + 12;
+  }
+  const bytes = inflateSync(Buffer.concat(dataParts));
+  const transformed = Buffer.from(bytes);
+  for (let y = 0; y < 400; y++) {
+    const row = 961 * y;
+    assert.equal(bytes[row], 0);
+    transformed[row] = 1;
+    for (let x = 4; x <= 960; x++) transformed[row + x] = (bytes[row + x] - bytes[row + x - 3]) & 255;
+  }
+  const encode = (name, data) => {
+    const body = Buffer.concat([Buffer.from(name), data]);
+    const part = Buffer.alloc(data.length + 12);
+    part.writeUInt32BE(data.length);
+    body.copy(part, 4);
+    part.writeUInt32BE(crc32(body), 8 + data.length);
+    return part;
+  };
+  const clone = Buffer.concat([original.subarray(0, 33), encode("IDAT", deflateSync(transformed, { level: 1 })),
+    encode("IEND", Buffer.alloc(0))]);
+  assert.equal(fixturePngIsReady(clone), true);
+  assert.equal(original.equals(clone), false);
+  await writeFile(join(pack, listings[4].image), clone);
+  const report = await auditPack(pack);
+  assert.equal(report.ready.returning, true);
+  assert.equal(report.ready.onboarding, false);
+  assert.deepEqual(report.rows.map((it) => it.issues), [["duplicate-image"], [], [], [], ["duplicate-image"]]);
+});
+
+test("opening a photo and approving its synthetic origin do not establish its moderation review", async t => {
+  const { root } = await lab(t, false);
+  const path = join(root, "observations.json");
+  await writeRows(path, [
+    record("unknown synthetic", { moderation: undefined }), record("pending synthetic", { moderation: { status: "pending" } }),
+    record("observed"), record("concealed", { moderation: { status: "approved", is_hidden: true } }),
+    record("covered", { moderation: { status: "approved", is_blurred: true } }),
+  ]);
+  const report = await auditObservations(path);
+  assert.equal(report.counts.eligible, 1);
+  assert.equal(report.ready.onboarding, false);
+  assert.deepEqual(report.rows.map((it) => it.issues), [
+    ["approval-not-confirmed"], ["approval-not-confirmed"], [],
+    ["not-confirmed-fully-visible"], ["not-confirmed-fully-visible"],
+  ]);
+  assert.ok(!JSON.stringify(report).includes("pending synthetic"));
 });
