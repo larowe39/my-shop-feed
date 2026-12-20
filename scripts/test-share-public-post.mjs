@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { photoCanBeShared, publicPostShareHref, verifyGuestPostShare } from "../lib/sharePublicPost.ts";
+import { photoCanBeShared, publicPostShareHref, startGuestPostShareCheck, verifyGuestPostShare } from "../lib/sharePublicPost.ts";
 
 const id = "aaaaaaaa-0000-4000-8000-000000000001";
 const owner = "aaaaaaaa-0000-4000-8000-000000000002";
@@ -49,4 +49,45 @@ test("a fresh public-catalog proof does not use the viewer session and fails clo
   }
   assert.equal(await verifyGuestPostShare(backend, "public-fixture-key", id,
     async () => Response.json({ error: "Denied" }, { status: 403 })), false);
+});
+
+test("checking a public link times out even if a fetch ignores abort; late success cannot supply a link", async () => {
+  let finishFetch, requestSignal;
+  const pending = startGuestPostShareCheck(backend, "public-fixture-key", id, {
+    timeoutMs: 5, fetcher: async (_url, init) => {
+      requestSignal = init.signal;
+      return new Promise((resolve) => { finishFetch = resolve; });
+    },
+  });
+  assert.equal(await pending.result, "timed_out");
+  assert.equal(requestSignal.aborted, true);
+  finishFetch(Response.json([{ id, user_id: owner, image_url: publicImage, product_moderation: [approved] }]));
+  assert.equal(await pending.result, "timed_out");
+});
+
+test("leaving a public photo clears an unfinished check without disclosing its link", async () => {
+  let signal;
+  const pending = startGuestPostShareCheck(backend, "public-fixture-key", id, { fetcher: async (_url, opts) => {
+    signal = opts.signal;
+    return new Promise(() => {});
+  } });
+  pending.cancel();
+  assert.equal(await pending.result, "cancelled");
+  assert.equal(signal.aborted, true);
+  const noAccess = startGuestPostShareCheck(backend, "public-fixture-key", id, { fetcher: async () => Response.json([]) });
+  assert.equal(await noAccess.result, "not_public");
+});
+
+test("a response with a stalled body cannot override a different successful recheck", async () => {
+  let finishBody;
+  const guestRow = { id, user_id: owner, image_url: publicImage, product_moderation: [approved] };
+  const stalled = startGuestPostShareCheck(backend, "public-fixture-key", id, {
+    timeoutMs: 5, fetcher: async () => ({ ok: true, json: () => new Promise((resolve) => { finishBody = resolve; }) }),
+  });
+  assert.equal(await stalled.result, "timed_out");
+  const fresh = startGuestPostShareCheck(backend, "public-fixture-key", id,
+    { fetcher: async () => Response.json([guestRow]) });
+  assert.equal(await fresh.result, "ready");
+  finishBody([guestRow]);
+  assert.equal(await stalled.result, "timed_out");
 });

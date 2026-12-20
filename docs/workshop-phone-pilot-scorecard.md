@@ -618,3 +618,13 @@ backfill the earlier view or bookmark, and records the actual reopened
 photo once it loads. When that approved photo is temporarily unavailable,
 both views hide it. A later read restores its appearance in both without
 creating a Save or an external-link attempt.
+
+An optional PENCHANT share-link check that stalls now releases the
+checking state after eight seconds. It tells the viewer to try again
+without ever displaying a link based on the timed-out read. The viewer
+still needs two deliberate actions: a successfully verified public read,
+then copy or open share options. This does not check merchant traffic.
+
+A deliberate recheck immediately disables the previous copy action,
+even before the next on-screen update. The older result cannot be used
+while a fresh guest availability decision is still pending.

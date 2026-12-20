@@ -70,3 +70,35 @@ export async function verifyGuestPostShare(
     return false;
   }
 }
+
+type GuestShareResult = "ready" | "not_public" | "timed_out" | "cancelled";
+
+/** An unfinished read cannot reveal a guest link or trap the viewer in checking. */
+export function startGuestPostShareCheck(
+  backend: string, publicKey: string, id: string,
+  { fetcher = fetch, timeoutMs = 8000 }: { fetcher?: typeof fetch; timeoutMs?: number } = {},
+) {
+  const controller = new AbortController();
+  let complete: (result: GuestShareResult) => void = () => {};
+  const result = new Promise<GuestShareResult>((resolve) => { complete = resolve; });
+  let settled = false;
+  const finish = (verdict: GuestShareResult) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    complete(verdict);
+  };
+  const timer = setTimeout(() => {
+    finish("timed_out");
+    controller.abort();
+  }, timeoutMs);
+  void verifyGuestPostShare(backend, publicKey, id, fetcher, controller.signal)
+    .then((verified) => finish(verified ? "ready" : "not_public"));
+  return {
+    result,
+    cancel: () => {
+      finish("cancelled");
+      controller.abort();
+    },
+  };
+}

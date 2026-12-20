@@ -57,6 +57,7 @@ const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHE
 const savedCollectionSmoke = savedCaptionSchemaFallback || savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
+const sharePublicPostDeadline = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
 const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
 const sharedPostRevokedDuringSignIn = sharedPostGuestSave && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED === "1";
@@ -2134,6 +2135,9 @@ test(sourceRecheckSmoke
       let approvedNow = true;
       let guestChecks = 0;
       let allowGuest = false;
+      let holdRecheck;
+      let releaseGuestCheck;
+      const lateResponse = sharePublicPostDeadline ? new Promise((resolve) => { releaseGuestCheck = resolve; }) : null;
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
         const url = new URL(route.request().url());
         if (url.searchParams.get("id") === "eq." + productId &&
@@ -2142,6 +2146,16 @@ test(sourceRecheckSmoke
           const headers = route.request().headers();
           assert.equal(headers.authorization, "Bearer offline-test-only", "never authorize a share using the viewer session");
           assert.equal(headers.apikey, "offline-test-only");
+          if (lateResponse && guestChecks === 1) {
+            await lateResponse;
+            // This formerly successful response is deliberately too late.
+            await route.fulfill({ status: 200, json: [{ id: productId, user_id: sellerId,
+              image_url: publicImage, product_moderation: [moderation] }] }).catch(() => {});
+            return;
+          }
+          const held = holdRecheck;
+          holdRecheck = undefined;
+          if (held) await held;
           return route.fulfill({ status: 200, json: allowGuest ? [{ id: productId, user_id: sellerId,
             image_url: publicImage, product_moderation: [moderation] }] : [] });
         }
@@ -2155,16 +2169,55 @@ test(sourceRecheckSmoke
       await page.goto(origin + listingPath);
       const postShare = page.getByRole("button", { name: "Share post", exact: true });
       const copyPost = page.getByRole("button", { name: "Copy or share post link", exact: true });
+      if (sharePublicPostDeadline) {
+        try {
+          await postShare.press("Enter");
+          const checking = page.getByRole("button", { name: "Checking post…", exact: true });
+          await checking.waitFor();
+          assert.equal(await checking.isDisabled(), true);
+          assert.equal(await checking.getAttribute("aria-busy"), "true");
+          assert.equal(await copyPost.count(), 0);
+          await page.getByRole("alert").filter({ hasText: "Checking this photo took too long." }).waitFor();
+          assert.equal(await postShare.isEnabled(), true);
+          await postShare.and(page.locator(":focus")).waitFor();
+          assert.equal(await copyPost.count(), 0, "timing out cannot offer a link");
+          assert.equal(await page.evaluate(() => window.fixtureCopiedPublicPost), undefined);
+        } finally {
+          releaseGuestCheck?.();
+        }
+      }
       await postShare.click();
       await page.getByRole("alert").filter({ hasText: "without an account" }).waitFor();
       assert.equal(await copyPost.count(), 0);
       allowGuest = true;
       await postShare.click();
+      if (sharePublicPostDeadline) {
+        await copyPost.waitFor();
+        let release;
+        holdRecheck = new Promise((resolve) => { release = resolve; });
+        try {
+          allowGuest = false;
+          const previous = await copyPost.elementHandle();
+          await postShare.evaluate((trigger, staleCopy) => {
+            trigger.click();
+            staleCopy?.click();
+          }, previous);
+          await page.getByRole("button", { name: "Checking post…", exact: true }).waitFor();
+          assert.equal(await page.evaluate(() => window.fixtureCopiedPublicPost), undefined,
+            "a copy gesture in the same turn cannot reuse the old result while availability is being checked");
+          assert.equal(await copyPost.count(), 0);
+        } finally {
+          release?.();
+        }
+        await page.getByRole("alert").filter({ hasText: "without an account" }).waitFor();
+        allowGuest = true;
+        await postShare.click();
+      }
       await copyPost.click();
       await visibleText("PENCHANT post link copied.").waitFor();
       const copied = await page.evaluate(() => window.fixtureCopiedPublicPost);
       assert.equal(copied, "https://penchant-share-test.example.invalid" + listingPath);
-      assert.equal(guestChecks, 2);
+      assert.equal(guestChecks, sharePublicPostDeadline ? 5 : 2);
       assert.equal(state.shopClicks, 0);
       assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
       let guestPhotoHidden = false;

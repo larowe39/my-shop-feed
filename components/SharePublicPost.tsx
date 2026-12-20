@@ -1,35 +1,53 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
-import { photoCanBeShared, publicPostShareHref, verifyGuestPostShare, type PublicPostShareRow } from "../lib/sharePublicPost";
+import { photoCanBeShared, publicPostShareHref, startGuestPostShareCheck, type PublicPostShareRow } from "../lib/sharePublicPost";
 
 const publicOrigin = process.env.EXPO_PUBLIC_POST_SHARE_ORIGIN;
 const backend = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 const publicKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
-type ShareState = "checking" | "ready" | "not_public" | "copied" | "manual";
+type ShareState = "checking" | "ready" | "not_public" | "timed_out" | "copied" | "manual";
 
 export function SharePublicPost({ post }: { post: PublicPostShareRow & { title: string } }) {
   const href = publicPostShareHref(publicOrigin, post.id);
   const [state, setState] = useState<ShareState | null>(null);
-  const request = useRef<AbortController | null>(null);
+  const request = useRef<ReturnType<typeof startGuestPostShareCheck> | null>(null);
   const sharing = useRef(false);
-  useEffect(() => () => request.current?.abort(), []);
+  const checkButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const restoreCheckFocus = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || state === "checking" || !restoreCheckFocus.current) return;
+    const origin = restoreCheckFocus.current;
+    restoreCheckFocus.current = null;
+    if (origin.isConnected && !origin.closest('[aria-hidden="true"], [inert]') &&
+        (document.activeElement === origin || document.activeElement === document.body)) {
+      origin.focus({ preventScroll: true });
+    }
+  }, [state]);
+  useEffect(() => () => {
+    request.current?.cancel();
+    request.current = null;
+  }, []);
   if (!href || !photoCanBeShared(post, backend)) return null;
 
   const check = async () => {
-    if (request.current) return;
-    const controller = new AbortController();
-    request.current = controller;
-    setState("checking");
-    try {
-      const verified = await verifyGuestPostShare(backend, publicKey, post.id, fetch, controller.signal);
-      if (!controller.signal.aborted) setState(verified ? "ready" : "not_public");
-    } finally {
-      if (request.current === controller) request.current = null;
+    if (request.current || sharing.current) return;
+    const origin: unknown = checkButton.current;
+    if (Platform.OS === "web" && origin instanceof HTMLElement && document.activeElement === origin) {
+      restoreCheckFocus.current = origin;
+    } else {
+      restoreCheckFocus.current = null;
     }
+    const pending = startGuestPostShareCheck(backend, publicKey, post.id);
+    request.current = pending;
+    setState("checking");
+    const verdict = await pending.result;
+    if (request.current !== pending) return;
+    request.current = null;
+    if (verdict !== "cancelled") setState(verdict);
   };
   const share = async () => {
-    if (sharing.current) return;
+    if (sharing.current || request.current) return;
     sharing.current = true;
     try {
       if (Platform.OS === "web") {
@@ -52,10 +70,14 @@ export function SharePublicPost({ post }: { post: PublicPostShareRow & { title: 
 
   return (
     <View style={styles.actions}>
-      <Pressable style={styles.button} accessibilityRole="button" onPress={() => void check()}
-        disabled={state === "checking"} accessibilityState={{ disabled: state === "checking", busy: state === "checking" }}>
+      <Pressable ref={checkButton} style={styles.button} accessibilityRole="button" onPress={() => void check()}
+        disabled={state === "checking"} aria-busy={state === "checking"}
+        accessibilityState={{ disabled: state === "checking", busy: state === "checking" }}>
         <Text style={styles.buttonText}>{state === "checking" ? "Checking post…" : "Share post"}</Text>
       </Pressable>
+      {state === "timed_out" && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.copy}>
+        Checking this photo took too long. Try Share post again.
+      </Text>}
       {state === "not_public" && <Text accessibilityRole="alert" style={styles.copy}>
         We couldn’t confirm that someone without an account can open this post.
       </Text>}
