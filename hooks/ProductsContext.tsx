@@ -1,5 +1,6 @@
 import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+import { confirmListingEditWrite } from "../lib/listingEditWrite";
 import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
 import { optionalCatalogRead } from "../lib/optionalCatalogRead";
 import React, {
@@ -841,24 +842,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       const previous = expected[field];
       update = previous == null ? update.is(field, null) : update.eq(field, previous);
     }
-    const { data, error: updateError, status } = await update.select().maybeSingle();
-
+    const confirmed = await confirmListingEditWrite((signal) => update.abortSignal(signal).select().maybeSingle(), id, owner);
     if (!sameActor()) throw new Error("Listing edit session changed");
+    if (confirmed.outcome !== "saved") return confirmed.outcome;
 
-    if (updateError) {
-      // PostgREST reports a fetch failure with status zero. The server
-      // may have accepted the write before the response was lost.
-      if (status === 0) return "unconfirmed";
-      throw updateError;
-    }
-
-    if (!data) return "changed";
-    if (data.id !== id || data.user_id !== owner) {
-      throw new Error("Could not confirm the updated listing");
-    }
     setProducts((prev) =>
       !sameActor() ? prev : prev.map((product) =>
-        product.id === id ? ({ ...product, ...(data as Product) } as Product) : product
+        product.id === id ? ({ ...product, ...(confirmed.row as Product) } as Product) : product
       )
     );
     return "saved";

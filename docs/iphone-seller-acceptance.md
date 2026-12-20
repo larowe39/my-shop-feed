@@ -55,3 +55,11 @@ outage after confirmation. A guest then finds the edited listing and opens
 its exact synthetic store destination. The `sellerStudio` group also covers validation,
 publish recovery, editing, and sign-out. These tests do not contact Staging,
 send verification mail, or establish a physical iPhone pass.
+
+When an edit write is held or a gateway reply fails, do not tell the
+creator to submit it again before checking the latest saved version.
+After the deadline the editor verifies the existing post and keeps
+all edits in the local draft. If the server already saved the changes,
+the creator can finish reviewing without another write. If not, they
+can review and explicitly choose to save again. The browser cases use
+synthetic lost replies and do not contact Staging.
