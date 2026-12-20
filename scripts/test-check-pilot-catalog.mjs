@@ -28,14 +28,14 @@ test("the exact generator pack clears both local fixture counts without changing
   const { pack } = await lab(t);
   const before = await readPack(pack);
   const report = await auditPack(pack);
-  assert.deepEqual(report.counts, { provided: 5, eligible: 5, returningBuyer: 5 });
-  assert.deepEqual(report.ready, { returning: true, onboarding: true });
+  assert.deepEqual(report.counts, { provided: 5, eligible: 5, returningBuyer: 5, returningViewer: 5, optionalExternal: 5 });
+  assert.deepEqual(report.ready, { returning: true, onboarding: true, external: true });
   assert.match(report.scope, /not Staging/);
   assert.ok(report.rows.every((r) => !r.issues.length));
   assert.deepEqual(await readPack(pack), before);
 });
 
-test("one ready fixture can support returning buyer while four are still needed for onboarding", async t => {
+test("one ready fixture can support returning viewer while four are still needed for onboarding", async t => {
   const { pack } = await lab(t);
   const { listings } = await readPack(pack);
   await writeRows(join(pack, "listings.json"), listings.slice(0, 1));
@@ -58,11 +58,15 @@ test("missing image, corrupted image, duplicate photos and unsafe store link are
   listings[4].storeUrl = "mailto:fixture@example.invalid";
   await writeRows(join(pack, "listings.json"), listings);
   const report = await auditPack(pack);
-  assert.deepEqual(report.counts, { provided: 5, eligible: 1, returningBuyer: 0 });
+  assert.deepEqual(report.counts, { provided: 5, eligible: 1, returningBuyer: 0, returningViewer: 1, optionalExternal: 0 });
   assert.deepEqual(report.rows.map((x) => x.issues), [
     ["duplicate-image"], ["duplicate-image"], ["missing-or-unreadable-image"],
-    ["wrong-or-unreadable-fixture-image"], ["missing-safe-example-store-target"],
+    ["wrong-or-unreadable-fixture-image"], [],
   ]);
+  assert.equal(report.rows[4].externalIssue, "invalid-optional-example-target");
+  assert.equal(report.rows[4].eligible, true);
+  assert.equal(report.ready.returning, true);
+  assert.equal(report.ready.external, false);
 });
 
 test("duplicate labels, covered photos, and unverified observations do not count", async t => {
@@ -76,7 +80,7 @@ test("duplicate labels, covered photos, and unverified observations do not count
     record("fixture-five", { approvedSynthetic: false }),
   ]);
   const partial = await auditObservations(path);
-  assert.deepEqual(partial.counts, { provided: 6, eligible: 1, returningBuyer: 1 });
+  assert.deepEqual(partial.counts, { provided: 6, eligible: 1, returningBuyer: 1, returningViewer: 1, optionalExternal: 1 });
   assert.ok(partial.rows[1].issues.includes("photo-not-confirmed"));
   assert.ok(partial.rows[2].issues.includes("not-confirmed-fully-visible"));
   assert.ok(partial.rows[3].issues.includes("duplicate-fixture-label"));
@@ -84,7 +88,7 @@ test("duplicate labels, covered photos, and unverified observations do not count
   assert.ok(!JSON.stringify(partial).includes("fixture-one"));
   await writeRows(path, [1, 2, 3, 4, 5].map(n => record(`synthetic-${n}`, { storeOpenedAsExpected: n === 1 })));
   const complete = await auditObservations(path);
-  assert.deepEqual(complete.ready, { returning: true, onboarding: true });
+  assert.deepEqual(complete.ready, { returning: true, onboarding: true, external: true });
   assert.match(complete.scope, /no live checks/);
 });
 
@@ -103,4 +107,24 @@ test("malformed input and symlinked photos are not treated as evidence", async t
   await writeFile(bad, "not JSON");
   assert.equal(await runCatalogAudit(["--observations", bad, "--json"], print, print), 2);
   assert.match(lines[0], /Nothing was uploaded or changed/);
+});
+
+test("unbranded photos with no product links still satisfy both photo-first catalog gates", async (t) => {
+  const { root, pack } = await lab(t);
+  const { listings } = await readPack(pack);
+  await writeRows(join(pack, "listings.json"), listings.map(({ brand, storeUrl, ...photo }) => photo));
+  const lines = [];
+  const print = (line) => lines.push(line);
+  const report = await auditPack(pack);
+  assert.deepEqual(report.ready, { returning: true, onboarding: true, external: false });
+  assert.ok(report.rows.every((row) => row.eligible && !row.issues.length && row.externalIssue === null));
+  assert.equal(await runCatalogAudit(["--pack", pack], print, print), 0);
+  assert.equal(await runCatalogAudit(["--pack", pack, "--require", "external"], print, print), 1);
+  assert.match(lines.join("\n"), /Optional external-link check: 0 usable/);
+  const observed = join(root, "operator.json");
+  await writeRows(observed, [record("local placeholder", { storeOpenedAsExpected: undefined })]);
+  const observation = await auditObservations(observed);
+  assert.deepEqual(observation.ready, { returning: true, onboarding: false, external: false });
+  assert.ok(!JSON.stringify(observation).includes("local placeholder"));
+  assert.equal(observation.rows[0].externalIssue, null);
 });
