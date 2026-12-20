@@ -345,7 +345,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await page.getByRole("button", { name: "Back from listing", exact: true }).click();
     await page.waitForURL(`${origin}/seller/${sellerId}`);
     await visibleText(editedTitle).waitFor();
-    await page.getByRole("button", { name: "Back from seller", exact: true }).click();
+    await page.getByRole("button", { name: "Back from creator", exact: true }).click();
     await page.waitForURL(`${origin}/upload`);
     await visibleText("Listing saved.").waitFor();
     assert.equal(await visibleText(storeReminder).count(), 0, "returning from an edit must not prompt for commerce metadata");
@@ -387,7 +387,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await publishControl.evaluate((button) => button.click());
     await checkListings.press("Enter");
     await page.waitForURL(`${origin}/seller/${sellerId}`);
-    await page.getByRole("button", { name: "Back from seller", exact: true }).click();
+    await page.getByRole("button", { name: "Back from creator", exact: true }).click();
     await page.waitForURL(`${origin}/upload`);
     assert.equal(await publishControl.isDisabled(), true);
     await assertDraft();
@@ -433,12 +433,12 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await uploadTab.evaluate((node) => node === document.activeElement), true);
     await checkListings.press("Enter");
     await page.waitForURL(`${origin}/seller/${sellerId}`);
-    await page.getByRole("heading", { name: "Your listings", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Your posts", exact: true }).waitFor();
     const recovered = page.getByRole("button", { name: `Open ${title}`, exact: true });
     await recovered.waitFor();
     assert.equal(await recovered.count(), 1, "a committed listing can be found without posting again");
     assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
-    await page.getByRole("button", { name: "Back from seller", exact: true }).click();
+    await page.getByRole("button", { name: "Back from creator", exact: true }).click();
     await page.waitForURL(`${origin}/upload`);
     assert.equal(await publishControl.isDisabled(), true);
     await askDiscard.press("Enter");

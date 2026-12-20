@@ -343,6 +343,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
             { ...products[0], id: "00000000-0000-4000-8000-000000000091", title: "Fixture Pocket Pack", price: "12.50" },
             { ...products[0], id: "00000000-0000-4000-8000-000000000092", title: "Fixture Unknown Price", price: null },
           );
+          if (state.creatorPostsNoPrices) for (const post of products) post.price = null;
         }
         if (state.literalAllBrand) {
           products[1].brand = "All";
