@@ -19,6 +19,7 @@ import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
+import { exerciseTaggedComposer } from "./fixtures/iphone-beta-tagged-upload.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
   commerceBuyerEmail, commerceBuyerId, commerceCreatorId,
@@ -111,6 +112,7 @@ const studioPublishProgress = process.env.PENCHANT_SMOKE_STUDIO_PUBLISH_PROGRESS
 const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLISH === "1";
 const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
+const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
 const uploadValidationSmoke = process.env.PENCHANT_SMOKE_UPLOAD_VALIDATION === "1";
 const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
 const sellerReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_RETURN === "1";
@@ -315,6 +317,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+      ...(taggedComposer ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
@@ -4442,6 +4445,14 @@ test(pendingAuthProbe
         } : {}),
       });
       assert.equal(state.signIns, creatorPublishReturnSmoke ? 2 : 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (taggedComposer) {
+      await signInFromProfile();
+      await exerciseTaggedComposer({ page, origin, mode: taggedComposer });
+      assert.equal(state.signIns, 1);
       assert.deepEqual(failures, []);
       return;
     }

@@ -9,7 +9,7 @@ import { verifyNativeExportSources } from "./verify-native-export-sources.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 
-export function offlineNativeEnvironment(base, temp, { captionFixture = false } = {}) {
+export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false } = {}) {
   const filtered = offlineFixtureParentEnvironment(base, { isolateTemp: true });
   return {
     ...filtered,
@@ -18,6 +18,7 @@ export function offlineNativeEnvironment(base, temp, { captionFixture = false } 
     EXPO_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
     EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
     ...(captionFixture ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+    ...(taggedComposerFixture ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
   };
 }
 
@@ -25,9 +26,10 @@ export async function checkNativePilot(paths, {
   root = repo,
   baseEnv = process.env,
   captionFixture = false,
+  taggedComposerFixture = false,
   run = spawnSync,
 } = {}) {
-  if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs [--caption-fixture] SOURCE_PATH [SOURCE_PATH...]");
+  if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs [--caption-fixture] [--tagged-composer-fixture] SOURCE_PATH [SOURCE_PATH...]");
   for (const path of paths) {
     if (path.includes("\\") || path.includes(":") ||
         path.split("/").some((part) => !part || part === "." || part === "..")) {
@@ -48,7 +50,7 @@ export async function checkNativePilot(paths, {
       join(root, "node_modules", "expo", "bin", "cli"),
       "export", "--clear", "--dump-sourcemap", "--platform", "ios", "--platform", "android",
       "--output-dir", output, "--max-workers", baseEnv.PENCHANT_METRO_WORKERS === "1" ? "1" : "2",
-    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture }), stdio: "inherit" });
+    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture }), stdio: "inherit" });
     if (result.error) throw result.error;
     if (result.status !== 0) {
       throw new Error(result.signal ? `Expo export interrupted: ${result.signal}` : `Expo export failed: ${result.status}`);
@@ -61,19 +63,21 @@ export async function checkNativePilot(paths, {
 
 export function parseNativePilotArgs(args) {
   let captionFixture = false;
+  let taggedComposerFixture = false;
   const paths = [];
   for (const arg of args) {
     if (arg === "--caption-fixture" && !captionFixture) captionFixture = true;
+    else if (arg === "--tagged-composer-fixture" && !taggedComposerFixture) taggedComposerFixture = true;
     else if (arg.startsWith("-")) throw new Error("Unknown or repeated offline native check option.");
     else paths.push(arg);
   }
-  return { paths, captionFixture };
+  return { paths, captionFixture, ...(taggedComposerFixture ? { taggedComposerFixture } : {}) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   Promise.resolve().then(async () => {
-    const { paths, captionFixture } = parseNativePilotArgs(process.argv.slice(2));
-    const verified = await checkNativePilot(paths, { captionFixture });
+    const { paths, captionFixture, taggedComposerFixture } = parseNativePilotArgs(process.argv.slice(2));
+    const verified = await checkNativePilot(paths, { captionFixture, taggedComposerFixture });
     console.log(`Both offline native bundles match ${verified.length} requested source file(s).`);
     if (captionFixture) console.log("Caption fixture enabled for loopback export only. No hosted flag changed.");
     console.log("No device test was run.");

@@ -22,6 +22,8 @@ import {
   type GestureResponderEvent,
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
+import { TaggedUploadFields } from "../../components/TaggedUploadFields";
+import { TAGGED_PHOTO_COMPOSER, type UploadBrand, type UploadProduct } from "../../lib/uploadCatalog";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
 import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
@@ -128,6 +130,8 @@ function SignedInUpload() {
   const [title, setTitle] = useState("");
   const [caption, setCaption] = useState("");
   const [brand, setBrand] = useState("");
+  const [taggedBrand, setTaggedBrand] = useState<UploadBrand | null>(null);
+  const [taggedProduct, setTaggedProduct] = useState<UploadProduct | null>(null);
   const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
   const [customCategory, setCustomCategory] = useState("");
   const [price, setPrice] = useState("");
@@ -338,6 +342,8 @@ function SignedInUpload() {
     setTitle("");
     setCaption("");
     setBrand("");
+    setTaggedBrand(null);
+    setTaggedProduct(null);
     setSelectedCategory(DEFAULT_CATEGORY);
     setCustomCategory("");
     setPrice("");
@@ -396,9 +402,16 @@ function SignedInUpload() {
     }
 
     const { errors, listing } = prepareListingDraft({
-      hasPhoto: !!photo, title, brand, selectedCategory, customCategory, price, url,
-      ...(PHOTO_POST_CAPTION_ENABLED ? { caption } : {}),
+      hasPhoto: !!photo, title, brand,
+      selectedCategory: selectedCategory || (TAGGED_PHOTO_COMPOSER ? "uncategorized" : ""),
+      customCategory, price: TAGGED_PHOTO_COMPOSER ? "" : price, url,
+      // In the tagged composer the single displayed caption uses the existing
+      // primary post-text column. Do not duplicate it in the optional story.
+      ...(PHOTO_POST_CAPTION_ENABLED && !TAGGED_PHOTO_COMPOSER ? { caption } : {}),
     });
+    if (TAGGED_PHOTO_COMPOSER && errors.title) {
+      errors.title = title.trim() ? "Use at least 2 characters for your caption." : "Add a caption for your photo.";
+    }
     setFormErrors(errors);
     setSubmitError(null);
     setSubmitSuccess(null);
@@ -430,11 +443,11 @@ function SignedInUpload() {
       setSubmitStatus("Preparing your post…");
 
       const matchInput = { title: listing.title, brand: listing.brand, category: listing.category };
-      let catalogProductId: string | null = null;
+      let catalogProductId: string | null = TAGGED_PHOTO_COMPOSER ? taggedProduct?.id ?? null : null;
       let catalogVariantId: string | null = null;
       // A personal photo does not need a catalog search. Run the existing
       // matcher only when the creator deliberately requests help identifying it.
-      if (requestCatalogMatch) {
+      if (!TAGGED_PHOTO_COMPOSER && requestCatalogMatch) {
         let catalogMatch: ResolvedCatalogMatch | null = null;
 
         trackEvent({
@@ -574,10 +587,10 @@ function SignedInUpload() {
       let savedMessage = "Post saved.";
       if (catalogProductId) {
         savedMessage = product.catalog_product_id !== catalogProductId
-          ? "Post saved without the catalog match."
+          ? TAGGED_PHOTO_COMPOSER ? "Photo posted without the product tag." : "Post saved without the catalog match."
           : catalogVariantId && product.catalog_variant_id !== catalogVariantId
             ? "Post saved with the catalog product, but the variant wasn’t matched."
-            : "Post saved with the catalog match.";
+            : TAGGED_PHOTO_COMPOSER ? "Photo posted with the product tag." : "Post saved with the catalog match.";
       }
       resetListingDraft();
       setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId });
@@ -798,12 +811,14 @@ function SignedInUpload() {
             {/* Title */}
             <View style={styles.fieldGroup}>
               <View style={styles.labelRow}>
-                <Text style={styles.fieldLabel}>TITLE</Text>
+                <Text style={styles.fieldLabel}>{TAGGED_PHOTO_COMPOSER ? "CAPTION" : "TITLE"}</Text>
                 <Text style={styles.requiredTag}>*</Text>
               </View>
               <TextInput
-                {...fields.input("title", "Post title", true)}
+                {...fields.input("title", TAGGED_PHOTO_COMPOSER ? "Caption" : "Post title", true,
+                  TAGGED_PHOTO_COMPOSER ? PHOTO_POST_CAPTION_VISIBILITY : undefined)}
                 value={title}
+                {...(TAGGED_PHOTO_COMPOSER ? { multiline: true, maxLength: PHOTO_POST_CAPTION_MAX_LENGTH } : {})}
                 onChangeText={(text) => {
                   setTitle(text);
                   clearError("title");
@@ -812,6 +827,7 @@ function SignedInUpload() {
                 placeholderTextColor="#999"
                 style={[
                   styles.input,
+                  TAGGED_PHOTO_COMPOSER && styles.captionInput,
                   !!formErrors.title && styles.inputError,
                 ]}
                 editable={!submitting}
@@ -819,9 +835,12 @@ function SignedInUpload() {
               {!!formErrors.title && (
                 <Text nativeID={fields.errorId("title")} style={styles.errorText}>{formErrors.title}</Text>
               )}
+              {TAGGED_PHOTO_COMPOSER && (
+                <Text nativeID={fields.hintId("title")} style={styles.captionHint}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>
+              )}
             </View>
 
-            {PHOTO_POST_CAPTION_ENABLED && (
+            {PHOTO_POST_CAPTION_ENABLED && !TAGGED_PHOTO_COMPOSER && (
               <View style={styles.fieldGroup}>
                 <View style={styles.labelRow}>
                   <Text style={styles.fieldLabel}>ABOUT THIS PHOTO</Text>
@@ -836,11 +855,42 @@ function SignedInUpload() {
                 {formErrors.caption ? <Text nativeID={fields.errorId("caption")} style={styles.errorText}>{formErrors.caption}</Text> : null}
               </View>
             )}
-            {/* Category Selector */}
-            <View style={styles.fieldGroup}>
+            {TAGGED_PHOTO_COMPOSER && (
+              <>
+                <Text style={styles.postDivider}>Your post is the photo and caption above.</Text>
+                <TaggedUploadFields brand={brand} selectedBrand={taggedBrand} selectedProduct={taggedProduct}
+                  disabled={submitting}
+                  onBrandText={(value) => {
+                    setBrand(value);
+                    setTaggedBrand(null);
+                    setTaggedProduct(null);
+                    if (taggedProduct) setSelectedCategory(DEFAULT_CATEGORY);
+                  }}
+                  onBrand={(choice) => {
+                    setBrand(choice.name);
+                    setTaggedBrand(choice);
+                    setTaggedProduct(null);
+                    if (taggedProduct) setSelectedCategory(DEFAULT_CATEGORY);
+                  }}
+                  onProduct={(choice) => {
+                    setTaggedProduct(choice);
+                    setSelectedCategory(choice?.category ?? DEFAULT_CATEGORY);
+                    clearError("category");
+                  }} />
+              </>
+            )}
+            {/* Category */}
+            {TAGGED_PHOTO_COMPOSER && taggedProduct?.category ? (
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>CATEGORY</Text>
+                <Text accessibilityLiveRegion="polite" style={styles.captionHint}>
+                  {CATEGORIES.find((item) => item.id === taggedProduct.category)?.name} · Filled from the product
+                </Text>
+              </View>
+            ) : <View style={styles.fieldGroup}>
               <View style={styles.labelRow}>
                 <Text style={styles.fieldLabel}>CATEGORY</Text>
-                <Text style={styles.requiredTag}>* Required</Text>
+                {TAGGED_PHOTO_COMPOSER ? <Text style={styles.optionalTag}>Optional</Text> : <Text style={styles.requiredTag}>* Required</Text>}
               </View>
               <Text style={styles.captionHint}>Choose where this photo fits so others can find it.</Text>
 
@@ -933,8 +983,19 @@ function SignedInUpload() {
               {!!formErrors.category && (
                 <Text nativeID={fields.errorId("category")} style={styles.errorText}>{formErrors.category}</Text>
               )}
-            </View>
+            </View>}
 
+            {TAGGED_PHOTO_COMPOSER ? (
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>OPTIONAL SOURCE LINK</Text>
+                <TextInput {...fields.input("url", "Where to find it (optional link)")} value={url}
+                  placeholder="https://example.com/item" placeholderTextColor="#666"
+                  onChangeText={(value) => { setUrl(value); clearError("url"); }}
+                  autoCapitalize="none" autoCorrect={false} keyboardType="url" editable={!submitting}
+                  style={[styles.input, !!formErrors.url && styles.inputError]} />
+                {!!formErrors.url && <Text nativeID={fields.errorId("url")} style={styles.errorText}>{formErrors.url}</Text>}
+              </View>
+            ) : <>
             <View style={styles.fieldGroup}>
               <TouchableOpacity
                 accessibilityRole="button"
@@ -1103,6 +1164,7 @@ function SignedInUpload() {
                 </View>
               </>}
             </View>
+            </>}
           </View>
 
           {submitError ? (
@@ -1302,6 +1364,15 @@ function SignedInUpload() {
 }
 
 const styles = StyleSheet.create({
+  postDivider: {
+    borderTopWidth: 1,
+    borderTopColor: "#939F95",
+    paddingTop: 12,
+    marginBottom: 16,
+    color: "#394B3D",
+    fontSize: 14,
+    fontWeight: "600",
+  },
   captionHint: { fontSize: 13, lineHeight: 19, color: "#52525b" },
   captionInput: { minHeight: 88, textAlignVertical: "top" },
   reviewBox: { borderRadius: 8, padding: 12, gap: 10, backgroundColor: "#f7f7f7" },

@@ -44,7 +44,17 @@ npm.cmd run pilot:iphone
    key, or buyer sign-in. The launcher ignores repo dotenv files and leaves
    preview, replacement, and deletion off.
 
-5. Scan the QR code with the iPhone and open it in Expo Go. Leave PowerShell
+5. Scan the QR code with the iPhone and open it in Expo Go. On this candidate
+   the launcher enables the new tagged Upload preview for that Expo session
+   only. Check that photo and Caption are above the divider, there is no
+   price field, and choosing a suggested brand limits Product to that brand.
+   Choosing a product fills a known category. Brand, product, category, and
+   the safe external link are optional; missing catalog records cannot stop
+   a post. The bundled starter list is generated from the repository catalog
+   by `node scripts/sync-upload-catalog-starter.mjs`. It is not a worldwide
+   catalog. A starter suggestion can fill the category even when the live
+   record is unavailable, but only a live match links a product ID.
+   Leave PowerShell
    running. If the QR code opens but the bundle never loads, check that both
    devices are on the same Wi-Fi and that the network permits devices to
    reach one another. Do not disable the firewall or expose the pilot on a

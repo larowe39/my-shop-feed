@@ -1,0 +1,131 @@
+import assert from "node:assert/strict";
+import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
+
+const makeId = (suffix) => "00000000-0000-4000-8000-" + suffix.padStart(12, "0");
+const moto = { id: makeId("8101"), slug: "fixture-moto", name: "Fixture Moto" };
+const audio = { id: makeId("8102"), slug: "fixture-audio", name: "Fixture Audio" };
+const item = (brand, suffix, name, slug, category) => ({
+  id: makeId(suffix), brand_id: brand.id, name, model_number: null,
+  catalog_subcategories: { catalog_categories: { slug, name: category } },
+});
+const motoProduct = item(moto, "8200", "Fixture Trail Bike", "automotive", "Automotive");
+const audioProduct = item(audio, "8201", "Fixture Desk Speakers", "electronics", "Electronics");
+
+export async function exerciseTaggedComposer({ page, origin, mode }) {
+  await page.setViewportSize({ width: 390, height: 670 });
+  const starter = mode === "starter";
+  const fallback = mode !== "catalog";
+  const at = (pathname) => (url) => url.origin === origin && url.pathname === pathname;
+  let motoRequested, releaseMoto;
+  const motoEntered = new Promise((resolve) => { motoRequested = resolve; });
+  const motoHeld = new Promise((resolve) => { releaseMoto = resolve; });
+  const productReads = [];
+  const postBodies = [];
+  let uploads = 0;
+  await page.route(at("/rest/v1/catalog_brands"), (route) => {
+    const { searchParams } = new URL(route.request().url());
+    if (starter && searchParams.has("slug")) {
+      assert.equal(searchParams.get("slug"), "eq.nike");
+    } else {
+      assert.match(searchParams.get("name") ?? "", /^ilike\./);
+    }
+    if (fallback) return route.fulfill({ status: 503, json: { message: "Fixture brands unavailable" } });
+    const term = searchParams.get("name")?.toLowerCase() ?? "";
+    return route.fulfill({ status: 200, json: [moto, audio].filter((brand) =>
+      term.includes(brand.name.toLowerCase())) });
+  });
+  await page.route(at("/rest/v1/catalog_aliases"), (route) => route.fulfill({
+    status: fallback ? 503 : 200, json: fallback ? { message: "Fixture aliases unavailable" } : [],
+  }));
+  await page.route(at("/rest/v1/catalog_products"), async (route) => {
+    assert.equal(fallback, false, "a custom brand cannot search unrelated products");
+    const id = new URL(route.request().url()).searchParams.get("brand_id");
+    productReads.push(id);
+    if (id === "eq." + moto.id) {
+      motoRequested();
+      await motoHeld;
+      return route.fulfill({ status: 200, json: [motoProduct] }).catch(() => {});
+    }
+    assert.equal(id, "eq." + audio.id);
+    // The extra response row cannot override the selected brand.
+    return route.fulfill({ status: 200, json: [audioProduct, motoProduct] });
+  });
+  await page.route((url) => url.origin === origin && url.pathname.startsWith("/storage/v1/object/product-images/"), (route) => {
+    uploads++;
+    assert.equal(route.request().method(), "POST");
+    return route.fulfill({ status: 200, json: { Key: "product-images/fixture-upload.png" } });
+  });
+  await page.route(at("/rest/v1/products"), (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    const body = route.request().postDataJSON();
+    postBodies.push(body);
+    return route.fulfill({ status: 201, json: {
+      id: productId, catalog_product_id: body.catalog_product_id, catalog_variant_id: null,
+    } });
+  });
+  await page.route(at("/rest/v1/product_moderation"), (route) => route.fulfill({ status: 201, json: [] }));
+  await page.route(at("/functions/v1/moderate-product-image"), (route) =>
+    route.fulfill({ status: 200, json: { status: "approved" } }));
+  await page.goto(origin + "/upload");
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const caption = page.getByRole("textbox", { name: "Caption", exact: true });
+  const brand = page.getByRole("textbox", { name: "Brand", exact: true });
+  const postText = "The speaker I keep on my workbench.";
+  await caption.fill(postText);
+  assert.equal(await page.getByRole("textbox", { name: "Post title", exact: true }).count(), 0);
+  assert.equal(await page.getByRole("textbox", { name: "Price (USD)", exact: true }).count(), 0);
+  await page.getByText("Your post is the photo and caption above.", { exact: true }).waitFor();
+  const sameOrder = await page.evaluate(() => {
+    const first = document.querySelector('[aria-label="Caption"]');
+    const next = document.querySelector('[aria-label="Brand"]');
+    return Boolean(first && next && (first.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING));
+  });
+  assert.equal(sameOrder, true);
+  const expectedBrand = starter ? "Nike" : fallback ? "An Unlisted Fixture Brand" : audio.name;
+  if (starter) {
+    await brand.fill(expectedBrand);
+    await button("Retry brand suggestions").waitFor();
+    await button("Brand suggestion: Nike").press("Enter");
+    await button("Retry product suggestions").waitFor();
+    await button("Product suggestion: Air Max 1").press("Enter");
+    await page.getByText("Shoes · Filled from the product", { exact: true }).waitFor();
+    await page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true }).waitFor();
+  } else if (fallback) {
+    await brand.fill(expectedBrand);
+    await button("Retry brand suggestions").waitFor();
+    assert.equal(await page.getByRole("textbox", { name: "Search products for selected brand" }).count(), 0);
+  } else {
+    try {
+      await brand.fill(moto.name);
+      await button("Brand suggestion: " + moto.name).press("Enter");
+      await motoEntered;
+      await brand.fill(audio.name);
+      await button("Brand suggestion: " + audio.name).press("Enter");
+      const product = button("Product suggestion: " + audioProduct.name);
+      await product.waitFor();
+      releaseMoto();
+      assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
+      await product.press("Enter");
+      await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+      assert.equal(await brand.inputValue(), audio.name);
+      assert.deepEqual(productReads, ["eq." + moto.id, "eq." + audio.id]);
+    } finally {
+      releaseMoto();
+    }
+  }
+  assert.equal(await caption.inputValue(), postText);
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+  await chooser.setFiles({ name: "photo.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+  await page.getByText("Photo Ready", { exact: true }).waitFor();
+  await button("Publish to Feed").press("Enter");
+  await page.getByText(fallback ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
+  assert.equal(uploads, 1);
+  assert.equal(postBodies.length, 1);
+  assert.equal(postBodies[0].title, postText);
+  assert.equal(postBodies[0].brand, expectedBrand);
+  assert.equal(postBodies[0].price, null);
+  assert.equal(postBodies[0].category, starter ? "shoes" : fallback ? "uncategorized" : "electronics");
+  assert.equal(postBodies[0].catalog_product_id, fallback ? null : audioProduct.id);
+  assert.equal(postBodies[0].user_id, commerceCreatorId);
+  assert.equal(await brand.inputValue(), "", "a confirmed publish resets the catalog draft");
+}

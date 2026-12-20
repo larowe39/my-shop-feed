@@ -83,6 +83,7 @@ export function pilotEnvironment(env) {
     EXPO_NO_DOTENV: "1",
     EXPO_PUBLIC_SUPABASE_URL: stagingUrl,
     EXPO_PUBLIC_SUPABASE_ANON_KEY: key,
+    EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
   };
 }
 

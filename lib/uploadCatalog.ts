@@ -1,0 +1,121 @@
+import { resolveListingDepartment } from "../constants/categories";
+import { normalizeCatalogText } from "./catalogMatching";
+import { supabase } from "./supabase";
+import seeds from "./uploadCatalogBrands.json";
+import starterProducts from "./uploadCatalogProducts.json";
+
+export const TAGGED_PHOTO_COMPOSER = process.env.EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER === "1";
+export type UploadBrand = { id: string | null; slug: string; name: string };
+export type UploadProduct = { id: string | null; key: string; name: string; model: string | null; category: string | null };
+
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const maxOptions = 12;
+function lookupPattern(term: string) {
+  const trimmed = term.trim().slice(0, 80).replace(/[\u0000-\u001f*]/g, " ").trim();
+  return trimmed ? "%" + trimmed.replace(/[\\%_]/g, "\\$&") + "%" : null;
+}
+
+function readBrand(row: unknown): UploadBrand | null {
+  if (!row || typeof row !== "object") return null;
+  const value = row as Record<string, unknown>;
+  return typeof value.id === "string" && uuid.test(value.id) && typeof value.slug === "string" &&
+    typeof value.name === "string" && value.name.trim() ? { id: value.id, slug: value.slug, name: value.name } : null;
+}
+
+export function combineUploadBrands(term: string, live: readonly UploadBrand[] = []): UploadBrand[] {
+  const search = normalizeCatalogText(term);
+  if (!search) return [];
+  const unique = new Map<string, UploadBrand>();
+  for (const row of live) {
+    const key = normalizeCatalogText(row.name);
+    if (key && !unique.has(key)) unique.set(key, row);
+  }
+  for (const row of seeds) {
+    const key = normalizeCatalogText(row.name);
+    if (key.includes(search) && !unique.has(key)) unique.set(key, { ...row, id: null });
+  }
+  const rank = (label: string) => {
+    const key = normalizeCatalogText(label);
+    return key === search ? 0 : key.startsWith(search) ? 1 : key.includes(search) ? 2 : 3;
+  };
+  return [...unique.values()].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name)).slice(0, maxOptions);
+}
+
+export function combineUploadProducts(brand: UploadBrand, term: string, live: readonly UploadProduct[]) {
+  const search = normalizeCatalogText(term);
+  const results = [...live];
+  const known = new Set(results.map(({ name }) => normalizeCatalogText(name)));
+  for (const item of starterProducts) {
+    const name = normalizeCatalogText(item.name);
+    if (item.brand !== brand.slug || (search && !name.includes(search)) || known.has(name)) continue;
+    known.add(name);
+    results.push({ id: null, key: item.slug, name: item.name, model: item.model,
+      category: resolveListingDepartment(item.category)?.id ?? null });
+  }
+  return results.slice(0, 20);
+}
+
+export async function findUploadBrands(term: string, signal: AbortSignal): Promise<UploadBrand[]> {
+  const pattern = lookupPattern(term);
+  const normalizedTerm = normalizeCatalogText(term.slice(0, 80));
+  if (!pattern || normalizedTerm.length < 2) return [];
+  const [names, aliases] = await Promise.all([
+    supabase.from("catalog_brands").select("id, slug, name").ilike("name", pattern)
+      .order("name").order("id").limit(16).abortSignal(signal),
+    supabase.from("catalog_aliases").select("entity_id").eq("entity_type", "brand")
+      .eq("normalized_alias", normalizedTerm).limit(8).abortSignal(signal),
+  ]);
+  if (names.error && aliases.error) throw names.error;
+  const brands = names.error ? [] : (names.data ?? []).flatMap((row) => {
+    const brand = readBrand(row);
+    return brand ? [brand] : [];
+  });
+  const aliasIds = aliases.error ? [] : [...new Set((aliases.data ?? []).flatMap(({ entity_id }) =>
+    typeof entity_id === "string" && uuid.test(entity_id) ? [entity_id] : []))];
+  if (aliasIds.length && !signal.aborted) {
+    const { data, error } = await supabase.from("catalog_brands").select("id, slug, name")
+      .in("id", aliasIds).limit(8).abortSignal(signal);
+    if (!error) for (const row of data ?? []) {
+      const brand = readBrand(row);
+      if (brand && aliasIds.includes(brand.id ?? "")) brands.push(brand);
+    }
+  }
+  return brands;
+}
+
+function relation(row: unknown): Record<string, unknown> | undefined {
+  const value = Array.isArray(row) ? row.length === 1 ? row[0] : undefined : row;
+  return value && typeof value === "object" ? value as Record<string, unknown> : undefined;
+}
+
+function department(row: unknown): string | null {
+  const category = relation(relation(row)?.catalog_categories);
+  if (!category) return null;
+  const categoryLabel = typeof category.slug === "string" ? category.slug : typeof category.name === "string" ? category.name : "";
+  return resolveListingDepartment(categoryLabel)?.id ?? null;
+}
+
+export async function findUploadProducts(brand: UploadBrand, term: string, signal: AbortSignal): Promise<UploadProduct[]> {
+  let id = brand.id;
+  if (!id) {
+    const { data, error } = await supabase.from("catalog_brands").select("id, slug, name")
+      .eq("slug", brand.slug).limit(1).abortSignal(signal);
+    if (error) throw error;
+    const candidate = readBrand(data?.[0]);
+    if (candidate?.slug === brand.slug) id = candidate.id;
+  }
+  if (!id || !uuid.test(id) || signal.aborted) return [];
+  const request = supabase.from("catalog_products")
+    .select("id, brand_id, name, model_number, catalog_subcategories(catalog_categories(slug, name)), catalog_product_families(catalog_subcategories(catalog_categories(slug, name)))")
+    .eq("brand_id", id).order("name").order("id").limit(20).abortSignal(signal);
+  const pattern = lookupPattern(term);
+  const { data, error } = await (pattern ? request.ilike("name", pattern) : request);
+  if (error) throw error;
+  return (data ?? []).flatMap((row) => {
+    if (row.brand_id !== id || typeof row.id !== "string" || !uuid.test(row.id) ||
+      typeof row.name !== "string" || !row.name.trim()) return [];
+    const family = relation(row.catalog_product_families);
+    return [{ id: row.id, key: row.id, name: row.name, model: row.model_number ?? null,
+      category: department(row.catalog_subcategories) ?? department(family?.catalog_subcategories) }];
+  });
+}
