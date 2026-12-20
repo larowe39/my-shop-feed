@@ -108,6 +108,7 @@ const stagingCurrentPicksSmoke = process.env.PENCHANT_SMOKE_STAGE_CURRENT_PICKS 
 const stagingSetupAccountBoundary = process.env.PENCHANT_SMOKE_STAGE_SETUP_ACCOUNT_BOUNDARY === "1";
 const stageCollectionSignIn = process.env.PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN === "1";
 const stageCancelSignIn = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CANCEL_SIGNIN === "1";
+const stageCategorySessionGate = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_CATEGORY_SESSION_GATE === "1";
 const stageCollectionOnboarding = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_COLLECTION_ONBOARDING === "1";
 const stageSetupPhotoLedger = stageCollectionOnboarding && process.env.PENCHANT_SMOKE_STAGE_SETUP_PHOTO_LEDGER === "1";
 const stageCategoryPhotoLedger = stageSetupPhotoLedger ||
@@ -291,6 +292,8 @@ test(clearOptionalDetailsSmoke
   ? "a first-time category viewer intentionally saves a photo and can opt into one private feedback receipt"
   : stageBrandSetupBack
   ? "one Back from a brand after first-time Staging setup returns to discovery instead of a duplicate brand"
+  : stageCategorySessionGate
+  ? "a signed-out return to the same category does not flash the previous session’s photos or filter"
   : stageCancelSignIn
   ? "a viewer can leave a gated sign-in and use an internal Back path without signing in or saving"
   : stageCollectionSignIn
@@ -836,7 +839,7 @@ test(clearOptionalDetailsSmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((stageCategorySessionGate || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -1502,6 +1505,55 @@ test(clearOptionalDetailsSmoke
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites, 0);
       assert.equal(state.shopClicks, 0);
+      if (stageCategorySessionGate) {
+        const button = (name) => page.getByRole("button", { name, exact: true });
+        const photo = button(`Open ${fixtureTitle}`);
+        const filter = page.getByPlaceholder("Search in Accessories...", { exact: true });
+        await filter.fill(fixtureTitle);
+        await photo.waitFor();
+        await button("Back from category").press("Enter");
+        await page.getByRole("tab", { name: /Profile$/ }).press("Enter");
+        await button("Sign Out").press("Enter");
+        await button("Sign In").waitFor();
+        await page.getByRole("tab", { name: /Categories$/ }).press("Enter");
+        const entry = button("Browse Accessories category");
+        await entry.waitFor();
+        await page.evaluate((label) => {
+          const observed = { exposed: false };
+          const check = () => {
+            if (!location.pathname.startsWith("/category/")) return;
+            const current = [...document.querySelectorAll('[role="button"]')].some((node) =>
+              node.getAttribute("aria-label") === label && node.getClientRects().length &&
+              !node.closest('[aria-hidden="true"], [inert]'));
+            if (current) observed.exposed = true;
+          };
+          const observer = new MutationObserver(check);
+          observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+          window.fixtureStageGateExposure = () => {
+            check();
+            observer.disconnect();
+            delete window.fixtureStageGateExposure;
+            return observed.exposed;
+          };
+        }, `Open ${fixtureTitle}`);
+        await entry.press("Enter");
+        await page.waitForURL(start);
+        await signInRequired.waitFor();
+        assert.equal(await page.evaluate(() => window.fixtureStageGateExposure()), false,
+          "the category never rendered an old signed-in photo during the signed-out transition");
+        assert.equal(await photo.count(), 0);
+        assert.equal(await filter.inputValue(), "");
+        await button("Sign in").press("Enter");
+        await page.waitForURL(returns("/sign-in"));
+        await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await button("Sign in").press("Enter");
+        await page.waitForURL(start);
+        await photo.waitFor();
+        assert.equal(await filter.inputValue(), "");
+        assert.equal(state.signIns, 2);
+        assert.equal(state.saveWrites + state.followWrites + state.shopClicks, 0);
+      }
       if (stageBrandSetupBack) {
         await page.getByRole("button", { name: "Back from brand", exact: true }).press("Enter");
         await page.getByRole("tab", { name: /Profile$/ }).waitFor();
