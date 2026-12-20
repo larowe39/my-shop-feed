@@ -80,6 +80,7 @@ const suites = Object.freeze({
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },
   historyRecovery: { PENCHANT_SMOKE_HISTORY_RECOVERY: "1" },
+  viewingHistoryUnavailable: { PENCHANT_SMOKE_HISTORY_UNAVAILABLE: "1" },
   viewingHistory: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1" },
   viewingHistoryOnboarding: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   foregroundDwell: { PENCHANT_SMOKE_DWELL_VIEWER: "1" },

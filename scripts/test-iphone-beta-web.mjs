@@ -86,7 +86,8 @@ const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke 
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
-const recentlyViewedSmoke = historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
+const historyUnavailableSmoke = process.env.PENCHANT_SMOKE_HISTORY_UNAVAILABLE === "1";
+const recentlyViewedSmoke = historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
@@ -316,6 +317,8 @@ test(discoveryRankingSmoke
   ? "setup status can recover from both eligibility and progress read errors"
   : onboardingResumeSmoke
   ? "required onboarding restores saved choices after reopening and returns to Upload"
+  : historyUnavailableSmoke
+  ? "local opt-in history still lets the viewer clear it when every viewed photo becomes unavailable"
   : historyRecoverySmoke
   ? "local history cleanup can retry after failing partway without showing stale entries"
   : recentlyViewedSmoke
@@ -2494,6 +2497,33 @@ test(discoveryRankingSmoke
       await page.reload();
       await row(otherFixtureTitle).waitFor();
       assert.equal(await row(fixtureTitle).count(), 0, "blocked seller must not show in local history");
+      if (historyUnavailableSmoke) {
+        const partial = visibleText("Some viewed photos aren’t available.");
+        const all = visibleText("Your viewed photos aren’t available");
+        const genuinelyEmpty = visibleText("Nothing to show yet");
+        await partial.waitFor();
+        state.hiddenCatalog = true;
+        await page.reload();
+        await all.waitFor();
+        assert.equal(await partial.count(), 0);
+        assert.equal(await row(fixtureTitle).count(), 0);
+        assert.equal(await row(otherFixtureTitle).count(), 0);
+        assert.equal(await genuinelyEmpty.count(), 0);
+        await page.getByRole("button", { name: "Clear history", exact: true }).press("Enter");
+        await page.getByRole("button", { name: "Confirm clear history", exact: true }).press("Enter");
+        await genuinelyEmpty.waitFor();
+        assert.equal(await all.count(), 0, "clearing history changes this to a genuinely empty state");
+        state.hiddenCatalog = false;
+        state.blocked = false;
+        await page.reload();
+        await genuinelyEmpty.waitFor();
+        assert.equal(await row(fixtureTitle).count(), 0);
+        assert.equal(await row(otherFixtureTitle).count(), 0, "restored visibility does not restore cleared history");
+        assert.equal(state.saveWrites, 0);
+        assert.equal(state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       state.failCatalog = true;
       await page.reload();
       const retry = page.getByRole("button", { name: "Retry products", exact: true });

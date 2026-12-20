@@ -143,3 +143,5 @@ to list it, or remove `--plan` to run the isolated browser scenarios.
 It covers first posting, return discovery, outside-free photo sharing,
 unavailable invitations, private feedback, and recovering the Feed.
 It does not perform a phone or hosted check.
+
+Recently Viewed distinguishes unavailable photos from an empty local history. The account can still clear its history while no photo is visible. Later visibility does not restore cleared entries, and ordinary catalog outages still show retry.
