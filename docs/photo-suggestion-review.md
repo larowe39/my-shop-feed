@@ -195,3 +195,19 @@ move focus or start automatic scans. Browser updates still use their
 existing live text. The automated check covers the fixed announcement
 states and the native export; hearing VoiceOver on a physical iPhone is
 a separate acceptance step.
+
+### Check whether catalog labels are ready before a demo
+
+Run `node scripts/audit-photo-barcode-coverage.mjs` to count support in
+this checkout’s public `catalog-data` only. It distinguishes direct indexed
+product numbers, variant-only entries, missing readable codes, and
+collisions. It doesn't import rows, read an environment file, contact a
+shop, or check a hosted project. A product name in the starter suggestions
+is not evidence that it has a usable barcode.
+
+For the checked-in catalog audited December 20, all 1,096 products across
+172 brands lacked a UPC/GTIN usable by this pilot. That's a limitation of
+these files, not a measurement of Staging. Use a known synthetic match for
+an offline demonstration. Don't promise a real-device match until a code
+is confirmed in the authorized test catalog, and do not invent codes for
+named products.
