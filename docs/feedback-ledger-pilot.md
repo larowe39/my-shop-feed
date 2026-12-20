@@ -75,3 +75,10 @@ another tab and signs in again. The old reply must not reopen Ledger, show
 a new-session success message, or restore the prior draft. It is still
 possible that the separately authorized old request reached the operator;
 the new session must not replay it.
+
+The verified count-only brief pairs fixed topics with the section where
+someone opened Ledger. It lists up to five blocker/dislike matches to
+investigate first, before the site-wide topic totals. In comparisons, a
+topic that only appeared in the prior window is not presented as a current
+priority. A mention is not proof of a defect, and two topics can be counted
+for the same receipt. No raw comment or receipt ID is in this brief.
