@@ -633,3 +633,11 @@ Optional product model and alias terms have independent short deadlines.
 If either term source stalls, the genuine catalog photos and the terms
 from the other source still appear. A stale late term does not change the
 current search results; a later deliberate refresh may obtain it.
+
+In the independent invite recovery rehearsal, the original photo is
+withdrawn while a guest signs in. A separate author publishes an actual
+fixture image with a caption and no store URL. The now-signed-in visitor
+retries a failed Search read with the same query and Photos filter, then
+finds that new post by its caption. Only a deliberate retry of Save
+sticks after reloading; neither the withdrawn caption nor an external
+purchase action appears. The rehearsal uses an isolated catalog.
