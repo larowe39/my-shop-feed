@@ -29,6 +29,7 @@ export default function SignInScreen() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
   const submitInFlight = useRef(false);
+  const passwordInput = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [authError, setAuthError] = useState<string | null>(null);
 
   useFocusEffect(useCallback(() => () => setShowPassword(false), []));
@@ -116,11 +117,15 @@ export default function SignInScreen() {
           autoComplete="email"
           autoCapitalize="none"
           keyboardType="email-address"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordInput.current?.focus()}
           value={email}
           onChangeText={setEmail}
         />
         <View style={styles.passwordRow}>
           <TextInput
+            ref={passwordInput}
             style={styles.passwordInput}
             placeholder="Password"
             accessibilityLabel="Password"
@@ -128,6 +133,8 @@ export default function SignInScreen() {
             autoCorrect={false}
             autoComplete={mode === "signin" ? "current-password" : "new-password"}
             secureTextEntry={!showPassword}
+            returnKeyType="go"
+            onSubmitEditing={onSubmit}
             value={password}
             onChangeText={setPassword}
           />
@@ -156,7 +163,11 @@ export default function SignInScreen() {
         </TouchableOpacity>
 
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityState={{ disabled: busy }}
+          disabled={busy}
           onPress={() => {
+            if (submitInFlight.current) return;
             setAuthError(null);
             setShowPassword(false);
             setPassword("");
