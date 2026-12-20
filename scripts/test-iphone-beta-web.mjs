@@ -44,6 +44,7 @@ const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN 
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const commerceJourney = process.env.PENCHANT_SMOKE_COMMERCE_JOURNEY === "1";
 const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
@@ -166,6 +167,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+      ...(sharePublicPostSmoke ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(ledgerSmoke ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -194,6 +196,8 @@ test(discoveryRankingSmoke
   ? "Following can recover its read outage or switch to For You without changing follows"
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
   ? "Following stays selected through sign-in and required onboarding"
+  : sharePublicPostSmoke
+  ? "a guest-verified PENCHANT post link is distinct from the store, and denied photos are not shared"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : commerceJourney
@@ -587,6 +591,74 @@ test(discoveryRankingSmoke
       await openSearch();
       await expectFirst(fixtureTitle);
       assert.equal(state.signIns, 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (sharePublicPostSmoke) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+          async writeText(text) { window.fixtureCopiedPublicPost = text; },
+        } });
+      });
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      const listingPath = "/" + productId;
+      const publicImage = origin + "/storage/v1/object/public/product-images/" + sellerId + "/guest-pilot.png";
+      await page.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+      const moderation = { status: "approved", is_hidden: false, is_blurred: false };
+      let approvedNow = true;
+      let guestChecks = 0;
+      let allowGuest = false;
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+        const url = new URL(route.request().url());
+        if (url.searchParams.get("id") === "eq." + productId &&
+            url.searchParams.get("select")?.startsWith("id,user_id,image_url")) {
+          guestChecks++;
+          const headers = route.request().headers();
+          assert.equal(headers.authorization, "Bearer offline-test-only", "never authorize a share using the viewer session");
+          assert.equal(headers.apikey, "offline-test-only");
+          return route.fulfill({ status: 200, json: allowGuest ? [{ id: productId, user_id: sellerId,
+            image_url: publicImage, product_moderation: [moderation] }] : [] });
+        }
+        const original = await route.fetch();
+        const catalog = await original.json();
+        return route.fulfill({ response: original, json: catalog.map((row) => row.id === productId ? {
+          ...row, image_url: publicImage, product_moderation: { ...moderation, status: approvedNow ? "approved" : "pending" },
+        } : row) });
+      });
+      await page.goto(origin + listingPath);
+      const postShare = page.getByRole("button", { name: "Share post", exact: true });
+      const copyPost = page.getByRole("button", { name: "Copy or share post link", exact: true });
+      await postShare.click();
+      await page.getByRole("alert").filter({ hasText: "without an account" }).waitFor();
+      assert.equal(await copyPost.count(), 0);
+      allowGuest = true;
+      await postShare.click();
+      await copyPost.click();
+      await visibleText("PENCHANT post link copied.").waitFor();
+      const copied = await page.evaluate(() => window.fixtureCopiedPublicPost);
+      assert.equal(copied, "https://penchant-share-test.example.invalid" + listingPath);
+      assert.equal(guestChecks, 2);
+      assert.equal(state.shopClicks, 0);
+      assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
+      const guestContext = await browser.newContext();
+      try {
+        const guest = await guestContext.newPage();
+        // Validate the resolved route in the fixture without contacting the configured example domain.
+        await guest.goto(origin + new URL(copied).pathname);
+        await guest.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      } finally {
+        await guestContext.close();
+      }
+      approvedNow = false;
+      await page.reload();
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.equal(await postShare.count(), 0, "pending moderation must not offer public sharing");
       assert.deepEqual(failures, []);
       return;
     }
