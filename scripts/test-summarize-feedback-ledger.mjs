@@ -451,3 +451,30 @@ test("operator triage distinguishes confirmation of a post edit from publishing,
     assert.ok(!out.stdout.includes(row.id));
   }
 });
+
+test("operator triage distinguishes an uncertain viewer bookmark from a post edit or a missing photo", () => {
+  const samples = [
+    ["photo", "My bookmark change is still waiting for confirmation."],
+    ["photo", "I can’t see that original photo any more."],
+    ["post", "My bookmark change is waiting for confirmation."],
+    ["post", "Saving my post changes is still waiting for confirmation."],
+    ["feed", "My bookmark change is not confirmed."],
+  ];
+  const receipts = samples.map(([surface, body], n) => ({
+    id: "78787878-0000-4000-8000-" + String(n + 1).padStart(12, "0"),
+    surface, kind: "blocked", body, created_at: "2026-10-02T12:00:00Z",
+  }));
+  const report = summarizeLedger(receipts, { expected: receipts.length });
+  const uncertain = report.sectionTopicMentions.filter(({ topic }) => topic === "bookmark-confirmation-unavailable");
+  assert.deepEqual(uncertain.map(({ surface, count }) => [surface, count]).sort(), [["feed", 1], ["photo", 1]]);
+  assert.equal(report.sectionTopicMentions.some(({ topic, surface }) => topic === "post-edit-save-unconfirmed" && surface === "post"), true);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const brief = spawnSync(process.execPath, [cli.pathname, "--expected", String(receipts.length), "--format", "markdown"],
+    { input: JSON.stringify(receipts), encoding: "utf8" });
+  assert.equal(brief.status, 0, brief.stderr);
+  assert.match(brief.stdout, /Saved change awaiting confirmation: With a disposable viewer, recheck the confirmed Saved state/);
+  for (const row of receipts) {
+    assert.ok(!brief.stdout.includes(row.body));
+    assert.ok(!brief.stdout.includes(row.id));
+  }
+});

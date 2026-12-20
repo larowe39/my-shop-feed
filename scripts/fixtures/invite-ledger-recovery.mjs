@@ -51,6 +51,15 @@ export function reportPostEditConfirmationProblem(page, context) {
   });
 }
 
+export function reportBookmarkConfirmationProblem(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "photo", section: "Photo", text: "My bookmark change is still waiting for confirmation.",
+    family: "bookmark-", topic: "bookmark-confirmation-unavailable",
+    nextCheck: /Photo \/ Saved change awaiting confirmation: With a disposable viewer, recheck the confirmed Saved state/,
+    excluded: /Post edit awaiting confirmation|Profile save awaiting confirmation/i,
+  });
+}
+
 async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded,
 }) {

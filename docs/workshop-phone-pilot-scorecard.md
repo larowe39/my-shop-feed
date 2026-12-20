@@ -761,3 +761,9 @@ not-applied changes have different outcomes. An unavailable read leaves
 an explicit retry for reading Saved, not for writing again. Check both
 Save and Remove, including a removal initiated in Saved, and verify
 Likes and external links remain independent.
+
+During two pending bookmarks, open the first photo from Feed. If its
+write reply is lost, the confirming Saved read must not acknowledge or
+clear the other photo’s pending control. Confirm the second only when
+its own response arrives. Reopen Saved and verify both intentional
+bookmarks persist, with no automatic Like or external visit.

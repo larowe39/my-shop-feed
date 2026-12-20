@@ -201,3 +201,9 @@ The signed-in creator can report an unconfirmed edit privately without
 replaying the edit. The operator checks the original write and the latest
 approved caption before suggesting action. The report never includes the
 caption draft, the feedback text, or receipt IDs.
+
+An uncertain bookmark result on a viewer’s photo, Feed or Profile is
+different from an author’s post edit or an unavailable image. The private
+operator brief suggests checking the confirmed Saved state first. A
+signed-in viewer can report that delay and retry only the Saved read.
+Feedback and its receipt do not replay the original bookmark write.

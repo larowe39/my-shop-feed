@@ -17,7 +17,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
-import { reportFollowingReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
+import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
@@ -184,7 +184,9 @@ const creatorPhotoRefresh = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_C
 const creatorIdentitySeparation = process.env.PENCHANT_SMOKE_CREATOR_IDENTITY_SEPARATION === "1";
 const creatorPhotoCredit = creatorIdentitySeparation && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_CREDIT === "1";
 const pendingBookmarkProbe = process.env.PENCHANT_SMOKE_BOOKMARK_PENDING_PROBE;
+const bookmarkNavigation = process.env.PENCHANT_SMOKE_BOOKMARK_NAVIGATION === "1";
 const bookmarkLostReceipt = process.env.PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT;
+const bookmarkReceiptPrivateLedger = bookmarkLostReceipt === "ledger";
 const postEditLostReceipt = process.env.PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT;
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const pendingPostEdit = captionEditConflict && process.env.PENCHANT_SMOKE_PENDING_POST_EDIT;
@@ -314,7 +316,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -524,6 +526,10 @@ test(pendingAuthProbe
   ? "an uncertain caption save stays pending until one reply and cannot overwrite a newer caption"
   : pendingBookmarkProbe
   ? "bookmark controls announce an in-flight Save and Remove without blocking Likes or inventing a receipt"
+  : bookmarkNavigation
+  ? "a Save crosses Feed and detail while a different pending bookmark keeps its own confirmation"
+  : bookmarkNavigation
+  ? "Feed-to-photo bookmark navigation preserves each pending action and both confirmed bookmarks"
   : bookmarkLostReceipt
   ? "an uncertain bookmark reply checks the original operation by reading without sending it again"
   : postEditLostReceipt
@@ -7156,12 +7162,93 @@ test(pendingAuthProbe
       return;
     }
 
+    if (bookmarkNavigation) {
+      await page.setViewportSize({ width: 320, height: 580 });
+      await signInFromProfile();
+      await page.goto(origin + "/");
+      const justSaves = (url) => url.origin === origin && url.pathname === "/rest/v1/product_saves";
+      const statuses = (target) => target.getByRole("status").filter({ hasText: "Updating Saved" });
+      const card = (id) => page.getByTestId(`feed-listing-${id}`);
+      const button = (target, name) => target.getByRole("button", { name, exact: true });
+      const committed = new Set();
+      const attempts = [];
+      const pending = new Map([productId, otherProductId].map((id) => {
+        let entered, release;
+        const seen = new Promise((resolve) => { entered = resolve; });
+        const held = new Promise((resolve) => { release = resolve; });
+        return [id, { entered, release, held, seen }];
+      }));
+      let readsAfterFirstCommit = 0;
+      const backend = async (route) => {
+        const request = route.request();
+        assert.match(request.headers().authorization ?? "", /^Bearer /);
+        if (request.method() === "GET") {
+          if (committed.has(productId)) readsAfterFirstCommit++;
+          return route.fulfill({ json: [...committed].reverse().map((product_id) => ({ product_id })) });
+        }
+        assert.equal(request.method(), "POST");
+        const { product_id: id, user_id: viewer } = request.postDataJSON();
+        assert.equal(viewer, commerceCreatorId);
+        const gate = pending.get(id);
+        assert.ok(gate && !attempts.includes(id), "confirmation does not issue another mutation");
+        attempts.push(id);
+        gate.entered();
+        await gate.held;
+        committed.add(id);
+        if (id === productId) return route.abort("failed");
+        return route.fulfill({ status: 201, body: "" });
+      };
+      await page.route(justSaves, backend);
+      try {
+        for (const id of [productId, otherProductId]) {
+          await button(card(id), "Save product").press("Enter");
+          await pending.get(id).seen;
+          await statuses(card(id)).waitFor();
+        }
+        assert.deepEqual(attempts, [productId, otherProductId]);
+        assert.equal(committed.size, 0);
+        await button(card(productId), "View " + fixtureTitle).press("Enter");
+        await page.waitForURL(origin + "/" + productId);
+        await statuses(page).waitFor();
+        assert.equal(await button(page, "Updating Saved").isDisabled(), true);
+        assert.equal(await button(page, "Like product").isEnabled(), true);
+        pending.get(productId).release();
+        await button(page, "Remove saved product").waitFor();
+        assert.ok(readsAfterFirstCommit > 0);
+        assert.equal(committed.has(otherProductId), false, "one confirming read cannot ack a different write");
+        assert.equal(attempts.length, 2);
+        await button(page, "Back from listing").press("Enter");
+        await page.waitForURL(origin + "/");
+        await button(card(productId), "Remove from saved").waitFor();
+        await statuses(card(otherProductId)).waitFor();
+        assert.equal(await button(card(otherProductId), "Updating Saved").isDisabled(), true);
+        const otherReply = page.waitForResponse((r) => justSaves(new URL(r.url())) && r.request().method() === "POST");
+        pending.get(otherProductId).release();
+        assert.equal((await otherReply).status(), 201);
+        await button(card(otherProductId), "Remove from saved").waitFor();
+        await page.getByRole("tab", { name: /Profile$/ }).press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await button(page, "Open " + fixtureTitle).waitFor();
+        await button(page, "Open " + otherFixtureTitle).waitFor();
+        await page.reload();
+        await button(page, "Open " + fixtureTitle).waitFor();
+        await button(page, "Open " + otherFixtureTitle).waitFor();
+        assert.deepEqual(attempts, [productId, otherProductId]);
+        assert.equal(state.shopClicks + state.likeWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        for (const gate of pending.values()) gate.release();
+        await page.unroute(justSaves, backend);
+      }
+      return;
+    }
+
     if (bookmarkLostReceipt) {
       await page.setViewportSize({ width: 320, height: 560 });
       const profileRemove = bookmarkLostReceipt === "profile-remove";
       const removing = bookmarkLostReceipt === "removed" || profileRemove;
       const outcomeApplied = bookmarkLostReceipt !== "not-applied";
-      const willFailRead = bookmarkLostReceipt === "read-retry" || profileRemove;
+      const willFailRead = bookmarkLostReceipt === "read-retry" || profileRemove || bookmarkReceiptPrivateLedger;
       state.saved = removing;
       await signInFromProfile();
       await page.goto(profileRemove ? origin + "/profile" : origin + "/" + productId);
@@ -7214,8 +7301,17 @@ test(pendingAuthProbe
             assert.equal(await button("Save status unavailable").isDisabled(), true);
           }
           assert.equal(attempts, 1);
+          if (bookmarkReceiptPrivateLedger) {
+            await reportBookmarkConfirmationProblem(page, { origin, viewerId: commerceCreatorId, touch: true });
+            assert.equal(attempts, 1);
+            assert.equal(await button("Save status unavailable").isDisabled(), true);
+            await button("Ledger").and(page.locator(":focus")).waitFor();
+          }
           allowRead = true;
-          await button(profileRemove ? "Retry Saved" : "Retry saves").press("Enter");
+          const readyRead = page.waitForResponse((reply) => saves(new URL(reply.url())) &&
+            reply.request().method() === "GET" && reply.ok());
+          await button(profileRemove ? "Retry Saved" : "Retry saves").tap();
+          await readyRead;
           if (profileRemove) {
             await page.getByText("No saved photos yet", { exact: true }).waitFor();
             assert.equal(await button("Undo").count(), 0);
