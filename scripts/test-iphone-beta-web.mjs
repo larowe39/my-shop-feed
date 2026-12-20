@@ -186,6 +186,7 @@ const creatorPhotoCredit = creatorIdentitySeparation && process.env.PENCHANT_SMO
 const pendingBookmarkProbe = process.env.PENCHANT_SMOKE_BOOKMARK_PENDING_PROBE;
 const bookmarkNavigation = process.env.PENCHANT_SMOKE_BOOKMARK_NAVIGATION === "1";
 const bookmarkLostReceipt = process.env.PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT;
+const bookmarkHistory = process.env.PENCHANT_SMOKE_BOOKMARK_HISTORY;
 const bookmarkReceiptPrivateLedger = bookmarkLostReceipt === "ledger";
 const postEditLostReceipt = process.env.PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT;
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
@@ -7240,6 +7241,63 @@ test(pendingAuthProbe
         for (const gate of pending.values()) gate.release();
         await page.unroute(justSaves, backend);
       }
+      return;
+    }
+
+    if (bookmarkHistory) {
+      await page.setViewportSize({ width: 320, height: 580 });
+      const saves = (url) => url.origin === origin && url.pathname === "/rest/v1/product_saves";
+      const rows = [{ product_id: otherProductId }, ...Array.from({ length: 127 }, (_, idx) => ({
+        product_id: `19000000-0000-4000-8000-${String(idx).padStart(12, "0")}`,
+      })), { product_id: productId }];
+      let failNextPage = bookmarkHistory === "recovery";
+      const serverLimit = bookmarkHistory === "recovery" ? 64 : 128;
+      let laterReads = 0;
+      const handler = async (route) => {
+        const request = route.request();
+        assert.equal(request.method(), "GET", "reading older bookmarks never writes them");
+        const { searchParams } = new URL(request.url());
+        assert.equal(searchParams.get("user_id"), "eq." + commerceCreatorId);
+        assert.match(request.headers().authorization ?? "", /^Bearer /);
+        const offset = Number(searchParams.get("offset") ?? "0");
+        const size = Math.min(serverLimit, Number(searchParams.get("limit") ?? "128"));
+        assert.equal(searchParams.get("order"), "created_at.desc,product_id.asc");
+        if (offset > 0) {
+          laterReads++;
+          assert.ok(offset === serverLimit || offset === 2 * serverLimit);
+          if (failNextPage) return route.fulfill({ status: 503, json: { message: "Later page temporarily unavailable" } });
+        }
+        const pageRows = rows.slice(offset, offset + size);
+        return route.fulfill({ status: 200, json: pageRows, headers: {
+          "Content-Range": `${offset}-${offset + pageRows.length - 1}/${rows.length}`,
+        } });
+      };
+      await page.route(saves, handler);
+      await signInFromProfile();
+      await page.goto(origin + "/profile");
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      const newer = button(`Open ${otherFixtureTitle}`);
+      const older = button(`Open ${fixtureTitle}`);
+      if (bookmarkHistory === "recovery") {
+        await page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." }).waitFor();
+        assert.equal(await newer.count(), 0, "do not present a partial collection as complete");
+        assert.equal(await page.getByText("No saved photos yet", { exact: true }).count(), 0);
+        failNextPage = false;
+        await button("Retry Saved").press("Enter");
+      }
+      await newer.waitFor();
+      await older.waitFor();
+      const readsBeforeReload = laterReads;
+      await older.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await button("Remove saved product").waitFor();
+      await page.reload();
+      await button("Remove saved product").waitFor();
+      await button("Like product").waitFor();
+      assert.equal(await button("Like product").isEnabled(), true);
+      assert.ok(laterReads > readsBeforeReload, "later membership was fetched after a real browser reload");
+      assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0);
+      assert.deepEqual(failures, []);
       return;
     }
 

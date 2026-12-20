@@ -774,3 +774,11 @@ within the same signed-in account and read deadline. If that check
 fails, an explicit Retry saves checks the same target again without
 sending another bookmark change. This is a receipt check, not full
 Saved pagination.
+
+On the follow-up candidate, Saved reads the signed-in account's ordered
+bookmark rows in bounded pages under a shared deadline. If a later page
+fails, the app offers Retry Saved instead of calling a partial collection
+complete. The browser fixture puts one visible bookmark beyond the first
+page, checks an outage and a smaller response cap, then reloads the photo
+and confirms it is still Saved. This is not a live scale benchmark or a
+transactional snapshot across devices.
