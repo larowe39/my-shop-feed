@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 const suites = Object.freeze({
   core: {},
   studio: { PENCHANT_SMOKE_LISTING_OWNERSHIP: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
+  skipTasteSetup: { PENCHANT_SMOKE_SKIP_TASTE_SETUP: "1" },
   sparseOnboarding: { PENCHANT_SMOKE_SPARSE_ONBOARDING: "1" },
   listingSignInOnboarding: { PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   buyerKeyboardSignIn: { PENCHANT_SMOKE_SIGN_IN_REQUIRED: "1" },

@@ -55,8 +55,9 @@ const onboardingRecoverySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RECOVERY =
 const stagingSetupDiagnosticSmoke = process.env.PENCHANT_SMOKE_STAGING_SETUP_DIAGNOSTIC === "1";
 const onboardingStateRetrySmoke = stagingSetupDiagnosticSmoke || process.env.PENCHANT_SMOKE_ONBOARDING_STATE_RETRY === "1";
 const onboardingResumeSmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RESUME === "1";
+const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
-const guestOnboardingReturnSmoke = sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
+const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
@@ -166,6 +167,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+      ...(skipTasteSetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(ledgerSmoke ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -194,6 +196,8 @@ test(discoveryRankingSmoke
   ? "Following can recover its read outage or switch to For You without changing follows"
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
   ? "Following stays selected through sign-in and required onboarding"
+  : skipTasteSetupSmoke
+  ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : commerceJourney
@@ -587,6 +591,64 @@ test(discoveryRankingSmoke
       await openSearch();
       await expectFirst(fixtureTitle);
       assert.equal(state.signIns, 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (skipTasteSetupSmoke) {
+      state.singleListingOnboarding = true;
+      state.strictOnboardingProductMinimum = true;
+      await page.setViewportSize({ width: 320, height: 600 });
+      const listingUrl = origin + "/" + productId;
+      await page.goto(listingUrl);
+      await page.getByRole("button", { name: "Save product", exact: true }).click();
+      const returnToListing = (url) => url.searchParams.get("listing") === productId;
+      await page.waitForURL((url) => url.pathname === "/sign-in" && returnToListing(url));
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL((url) => url.pathname === "/onboarding" && returnToListing(url));
+      await visibleText("What are you into?").waitFor();
+      const skip = page.getByRole("button", { name: "Skip taste setup", exact: true });
+      await skip.waitFor();
+      for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+      await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+      await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      await page.getByRole("alert").filter({ hasText: "Setup needs 5 available products" }).waitFor();
+      assert.equal(state.onboardingCompletions, 0);
+      const selected = page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true });
+      await selected.waitFor();
+      let attempts = 0;
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/skip_taste_setup", (route) => {
+        assert.equal(route.request().method(), "POST");
+        assert.deepEqual(route.request().postDataJSON(), {});
+        if (++attempts === 1) return route.fulfill({ status: 503, json: { message: "Fixture retry" } });
+        state.onboardingProgress = { ...state.onboardingProgress, status: "completed",
+          completed_at: "2026-12-20T04:00:00Z", selected_categories: [], selected_product_ids: [] };
+        return route.fulfill({ status: 200, json: true });
+      });
+      await skip.click();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t skip setup" }).waitFor();
+      await selected.waitFor();
+      await skip.click();
+      await page.waitForURL(listingUrl);
+      const save = page.getByRole("button", { name: "Save product", exact: true });
+      await save.waitFor();
+      assert.equal(attempts, 2);
+      assert.equal(state.saveWrites, 0, "skip should not silently perform the original Save");
+      assert.deepEqual(state.onboardingProgress.selected_product_ids, []);
+      await page.reload();
+      await save.waitFor();
+      assert.equal(page.url(), listingUrl);
+      const [saveReply] = await Promise.all([
+        page.waitForResponse((response) => response.url() === origin + "/rest/v1/product_saves" &&
+          response.request().method() === "POST"),
+        save.click(),
+      ]);
+      assert.equal(saveReply.status(), 201);
+      await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+      assert.equal(state.saveWrites, 1);
       assert.deepEqual(failures, []);
       return;
     }

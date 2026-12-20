@@ -57,6 +57,7 @@ type TasteOnboardingContextType = {
   // Persist in-progress selections to the state row (no taste events).
   saveProgress: (categories: string[], productIds: string[]) => Promise<ProgressResult>;
   // Atomically validate + persist completion via the RPC (state + events).
+  skipOnboarding: () => Promise<CompleteResult>;
   completeOnboarding: (args: {
     categories: string[];
     productIds: string[];
@@ -230,6 +231,19 @@ export function TasteOnboardingProvider({ children }: { children: React.ReactNod
     [viewerId, load]
   );
 
+  const skipOnboarding = useCallback(async (): Promise<CompleteResult> => {
+    if (!viewerId || viewerRef.current !== viewerId || status !== "required") {
+      return { ok: false, error: "Onboarding session changed." };
+    }
+    const epoch = epochRef.current;
+    const sameSession = () => viewerRef.current === viewerId && epochRef.current === epoch;
+    const { data, error } = await supabase.rpc("skip_taste_setup");
+    if (!sameSession()) return { ok: false, error: "Sign-in changed." };
+    if (error || data !== true) return { ok: false, error: "Couldn’t confirm the setup was skipped." };
+    await load();
+    return sameSession() ? { ok: true } : { ok: false, error: "Sign-in changed." };
+  }, [viewerId, status, load]);
+
   const value = useMemo(
     () => ({
       status,
@@ -237,9 +251,10 @@ export function TasteOnboardingProvider({ children }: { children: React.ReactNod
       loadUnavailable,
       refresh: load,
       saveProgress,
+      skipOnboarding,
       completeOnboarding,
     }),
-    [status, state, loadUnavailable, load, saveProgress, completeOnboarding]
+    [status, state, loadUnavailable, load, saveProgress, skipOnboarding, completeOnboarding]
   );
 
   return (

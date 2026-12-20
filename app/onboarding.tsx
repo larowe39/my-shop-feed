@@ -73,7 +73,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   const { requestSignOut, signingOut, signOutError } = useSignOutFeedback();
   const { products, loading: catalogLoading, error: catalogError, refresh } = useProducts();
   const { status: blocksStatus } = useSellerBlocks();
-  const { saveProgress, completeOnboarding } = useTasteOnboarding();
+  const { saveProgress, completeOnboarding, skipOnboarding } = useTasteOnboarding();
 
   const [savedCategories] = useState(() => normalizeOnboardingCategoryIds(initialState?.selected_categories));
   const [stage, setStage] = useState(savedCategories.length >= ONBOARDING_MIN_CATEGORY_SELECTIONS ? 1 : 0);
@@ -95,6 +95,8 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   );
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>(savedProductIds);
   const [submitting, setSubmitting] = useState(false);
+  const [skipError, setSkipError] = useState(false);
+  const [skipping, setSkipping] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
   const [serverNeedsFullProductMinimum, setServerNeedsFullProductMinimum] = useState(false);
   const finishLock = useRef(false);
@@ -139,14 +141,14 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   }, [selectedProductList]);
 
   const toggleCategory = (id: string) => {
-    if (advanceLock.current) return;
+    if (advanceLock.current || finishLock.current) return;
     setSelectedCategories((prev) =>
       prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
     );
   };
 
   const toggleProduct = (id: string) => {
-    if (advanceLock.current) return;
+    if (advanceLock.current || finishLock.current) return;
     setSelectedProductIds((prev) =>
       prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
     );
@@ -203,6 +205,22 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
     } finally {
       finishLock.current = false;
       setSubmitting(false);
+    }
+  };
+
+  const onSkip = async () => {
+    if (finishLock.current || advanceLock.current || signingOut) return;
+    finishLock.current = true;
+    setSkipError(false);
+    setSkipping(true);
+    try {
+      const result = await skipOnboarding();
+      if (!result.ok) setSkipError(true);
+    } catch {
+      setSkipError(true);
+    } finally {
+      setSkipping(false);
+      finishLock.current = false;
     }
   };
 
@@ -474,12 +492,24 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
             </View>
           </>
         )}
+        {process.env.EXPO_PUBLIC_OPTIONAL_TASTE_SETUP === "1" && (
+          <View style={styles.skipArea}>
+            {skipError && <Text accessibilityRole="alert" style={styles.recoveryError}>Couldn’t skip setup. Your picks are still here. Try again.</Text>}
+            <Pressable accessibilityRole="button" accessibilityHint="Use default discovery without submitting your current picks"
+              accessibilityState={{ busy: skipping, disabled: skipping || submitting || advancing || signingOut }}
+              disabled={skipping || submitting || advancing || signingOut} style={styles.skipAction} onPress={() => void onSkip()}>
+              <Text style={styles.backText}>{skipping ? "Skipping setup…" : "Skip taste setup"}</Text>
+            </Pressable>
+          </View>
+        )}
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  skipArea: { alignItems: "center", paddingTop: 4 },
+  skipAction: { minHeight: 44, minWidth: 44, paddingHorizontal: 10, justifyContent: "center" },
   safe: { flex: 1, backgroundColor: "#fff" },
   frame: {
     flex: 1,
