@@ -3270,6 +3270,16 @@ test(discoveryRankingSmoke
       if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
       assert.deepEqual(writes, [], "returning to Upload must only navigate");
       await title.fill("Private seller draft fixture");
+      const more = page.getByRole("button", { name: "More details (optional)", exact: true });
+      const privateBrand = page.getByRole("textbox", { name: "Brand", exact: true });
+      const privatePrice = page.getByRole("textbox", { name: "Price (USD)", exact: true });
+      const privateLink = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
+      await more.press("Enter");
+      await privateBrand.fill("Private maker draft");
+      await privatePrice.fill("44");
+      await privateLink.fill("https://fixture-private.example.invalid/object");
+      await more.press("Enter");
+      await visibleText("Optional details are kept in your draft.").waitFor();
       const [chooser] = await Promise.all([
         page.waitForEvent("filechooser"), visibleText("Photo Library").click(),
       ]);
@@ -3288,6 +3298,10 @@ test(discoveryRankingSmoke
         await title.waitFor();
         assert.equal(await title.inputValue(), "");
         await visibleText("Choose a Photo").waitFor();
+        assert.equal(await more.getAttribute("aria-expanded"), "false");
+        assert.equal(await visibleText("Optional details are kept in your draft.").count(), 0);
+        await more.press("Enter");
+        for (const field of [privateBrand, privatePrice, privateLink]) assert.equal(await field.inputValue(), "");
         assert.deepEqual(writes, []);
         assert.equal(state.signIns, 2);
         assert.deepEqual(failures, []);
