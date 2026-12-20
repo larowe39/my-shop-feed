@@ -5,12 +5,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { auditPack } from "./check-pilot-catalog.mjs";
 
 const root = await mkdtemp(join(tmpdir(), "penchant-pilot-fixtures-"));
 try {
   const target = join(root, "five-products");
   const script = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
-  const run = (out) => spawnSync(process.execPath, [script, "--out", out], { encoding: "utf8" });
+  const run = (out, ...args) => spawnSync(process.execPath, [script, "--out", out, ...args], { encoding: "utf8" });
   const result = run(target);
   assert.equal(result.status, 0, result.stderr);
   const { listings, purpose } = JSON.parse(await readFile(join(target, "listings.json"), "utf8"));
@@ -35,7 +36,21 @@ try {
   }
   assert.notEqual(run(target).status, 0, "rerunning must not overwrite existing images or listing data");
   assert.match(await readFile(join(target, "listings.json"), "utf8"), /Teal Table Lamp/);
-  console.log("Five distinct 4:5 PNGs, expected metadata and no-overwrite behavior verified.");
+  const photos = join(root, "photo-only");
+  const photoResult = run(photos, "--photo-only");
+  assert.equal(photoResult.status, 0, photoResult.stderr);
+  const photoManifest = JSON.parse(await readFile(join(photos, "listings.json"), "utf8"));
+  assert.match(photoManifest.purpose, /synthetic image-only.*separate approval/);
+  assert.equal(photoManifest.listings.length, 5);
+  for (const listing of photoManifest.listings) {
+    assert.deepEqual(Object.keys(listing).sort(), ["category", "image", "title"]);
+    assert.deepEqual(await readFile(join(photos, listing.image)), await readFile(join(target, listing.image)));
+  }
+  const audit = await auditPack(photos);
+  assert.deepEqual(audit.ready, { returning: true, onboarding: true, external: false });
+  assert.notEqual(run(photos, "--photo-only").status, 0);
+  assert.notEqual(run(join(root, "unknown"), "--some-other-option").status, 0);
+  console.log("Five distinct 4:5 PNGs, compatible defaults, lean photo-only metadata and no-overwrite behavior verified.");
 } finally {
   await rm(root, { recursive: true, force: true });
 }

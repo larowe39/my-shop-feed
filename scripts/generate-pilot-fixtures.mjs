@@ -107,8 +107,9 @@ function imageFor({ slug, palette }) {
 }
 
 const args = process.argv.slice(2);
-if (args.length !== 2 || args[0] !== "--out" || args[1].startsWith("-")) {
-  console.error("Usage: node scripts/generate-pilot-fixtures.mjs --out NEW_DIRECTORY");
+const photoOnly = args[2] === "--photo-only";
+if (!(args.length === 2 || (args.length === 3 && photoOnly)) || args[0] !== "--out" || args[1].startsWith("-")) {
+  console.error("Usage: node scripts/generate-pilot-fixtures.mjs --out NEW_DIRECTORY [--photo-only]");
   process.exitCode = 2;
 } else {
   const out = resolve(args[1]);
@@ -117,15 +118,18 @@ if (args.length !== 2 || args[0] !== "--out" || args[1].startsWith("-")) {
     // writes to Staging. Refuse an existing output directory.
     await mkdir(out);
     const listings = fixtures.map(({ slug, title, category, price }) => ({
-      title, brand: "PENCHANT Pilot Fixtures", category, price,
-      storeUrl: "https://example.com/?penchant-pilot=" + slug,
-      image: slug + ".png",
+      title, category, image: slug + ".png",
+      ...(photoOnly ? {} : {
+        brand: "PENCHANT Pilot Fixtures", price, storeUrl: "https://example.com/?penchant-pilot=" + slug,
+      }),
     }));
     for (const fixture of fixtures) {
       await writeFile(join(out, fixture.slug + ".png"), imageFor(fixture), { flag: "wx" });
     }
     await writeFile(join(out, "listings.json"), JSON.stringify({
-      purpose: "local synthetic PENCHANT pilot fixtures; staging upload requires separate approval",
+      purpose: photoOnly
+        ? "local synthetic image-only PENCHANT fixtures; staging upload requires separate approval"
+        : "local synthetic PENCHANT pilot fixtures; staging upload requires separate approval",
       listings,
     }, null, 2) + "\n", { flag: "wx" });
     console.log("Created five synthetic PNGs and listings.json locally. Nothing was uploaded.");

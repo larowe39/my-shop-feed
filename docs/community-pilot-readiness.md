@@ -21,6 +21,14 @@ pinned phone demo.
 - Only log a device check once it happened on the exact version being reported.
   Use `null` when unverified, not `false` or guessed results.
 
+For a local rehearsal needing images but no brands, prices, or product URLs,
+`node scripts/generate-pilot-fixtures.mjs --out NEW_DIRECTORY --photo-only`
+writes five clearly synthetic 4:5 illustrations. Check the files using
+`node scripts/check-pilot-catalog.mjs --pack NEW_DIRECTORY --require onboarding`.
+A passing file check says only that the local illustrations are usable;
+it does not make them live Staging posts or establish media approval.
+Only authorized operators can decide what to publish to Staging.
+
 ## Later community candidate
 
 Use `dot/community-pilot-ready-for-review` at
