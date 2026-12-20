@@ -859,7 +859,7 @@ test(discoveryRankingSmoke
               if (sharedPostEmptyDiscovery) {
                 await guest.getByRole("button", { name: "Filter results to products", exact: true }).press("Enter");
                 try {
-                  await guest.getByText(/^No products match “fixture trail”$/i).waitFor();
+                  await guest.getByText("No photos are available to you right now.", { exact: true }).waitFor();
                 } catch (error) {
                   testContext.diagnostic(`Guest Search fixture: ${(await guest.locator("body").innerText()).slice(0, 1700)}`);
                   throw error;
@@ -869,6 +869,8 @@ test(discoveryRankingSmoke
                 assert.equal(await inviteCaption.count(), 0);
                 assert.equal(state.commerceBuyerSaved, false);
                 assert.equal(state.commerceBuyerSaveAttempts, 0);
+                await searchField.fill("An entirely different search");
+                await guest.getByText("No photos are available to you right now.", { exact: true }).waitFor();
                 guestCatalogEmpty = false;
                 await guest.reload();
                 await searchField.waitFor();

@@ -111,7 +111,7 @@ caption without signing in, opening a retailer, or accessing author controls.
 This test never opens a public host.
 
 The separate `inviteGuestEmptyDiscovery` fixture also removes all currently
-visible photos while an invited visitor signs in. Search shows no matches
-instead of an old caption or stale destination. When the synthetic catalog
+visible photos while an invited visitor signs in. Search says no photos are available to that viewer, not that they chose the
+wrong words; it does not show an old caption or stale destination. When the synthetic catalog
 has another photo later, the visitor still chooses that photo and saves it
 explicitly. No availability, real invitation or retailer visit is inferred.
