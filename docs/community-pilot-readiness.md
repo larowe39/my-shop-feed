@@ -174,3 +174,10 @@ from same-session audited photos. It does not ask someone to repeat a
 completed setup. A blocked step gets an explicit follow-up once the
 returning-viewer demo is verified; until then missing phone prerequisites
 stay first. Optional destinations never gate the core photo demo.
+
+An otherwise approved, visible photo with a failed image load is not the
+same as a row with no successful image check. The private handoff reports
+these separately from usable photos and suggests retrying missing images
+before treating the count as a shortage. Repeated attempts at the same
+operator-identified photo count once; an earlier failure for a photo
+that subsequently opened is not reported as a current blocker.

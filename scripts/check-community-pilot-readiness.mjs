@@ -85,7 +85,24 @@ function auditSessionCatalog(evidence, intake) {
   if (CATALOG.some((name) => evidence.catalog[name] !== null && evidence.catalog[name] !== counts[name])) {
     throw Error("Summary catalog counts disagree with audited observations.");
   }
-  return { ...counts, photoIdentity: audited.photoIdentity };
+  // Count only rows otherwise ready for setup, and only once per local
+  // observation identity. A failed read of a photo that later loaded is
+  // not a current blocker. Never retain labels or groups in the report.
+  const shareIdentity = (index) => audited.photoIdentity === "operator-grouped"
+    ? intake.listings[index].photoGroup : intake.listings[index].fixtureLabel.trim().normalize("NFKC").toLowerCase().replace(/\s+/g, " ");
+  const loadedKeys = new Set(audited.rows.filter((row) => row.eligible).map((row) => shareIdentity(row.row - 1)));
+  const unconfirmed = new Map();
+  for (const row of audited.rows) {
+    if (row.issues.length !== 1 || row.issues[0] !== "photo-not-confirmed") continue;
+    const idx = row.row - 1;
+    const key = shareIdentity(idx);
+    if (loadedKeys.has(key)) continue;
+    const failure = intake.listings[idx].photoOpened === false;
+    unconfirmed.set(key, failure || unconfirmed.get(key) === true);
+  }
+  const failedLoads = [...unconfirmed.values()].filter(Boolean).length;
+  return { ...counts, photoIdentity: audited.photoIdentity,
+    ...(unconfirmed.size ? { unconfirmedImages: { failedLoads, noLoadResult: unconfirmed.size - failedLoads } } : {}) };
 }
 
 export function assessCommunityPilot(evidence, { now = Date.now(), catalogObservations } = {}) {
@@ -222,6 +239,7 @@ export function formatDeviceBrief(report) {
         : qualifiedCount ? "Same-session audit counted fewer than five approved observations."
           : "Operator reported fewer than five approved photos."
       : "The required five approved photos have not been verified.";
+  const diagnostic = stagingObservation ? report.catalogEvidence?.unconfirmedImages : undefined;
   const next = !stagingObservation
     ? ["Use fresh, authorized Staging observations from the pinned preview. Until then use the offline walkthrough."]
     : device.blockers.map(({ check }) => CHECK_LABEL[check]).filter(Boolean).slice(0, 3);
@@ -231,7 +249,9 @@ export function formatDeviceBrief(report) {
     } else if (!firstCompleted) {
       next.push(enoughPhotos
         ? "Test setup with a separate new Staging account; don’t reuse the returning viewer."
-        : "Confirm five distinct approved photos before attempting new-account setup.");
+        : diagnostic?.failedLoads
+          ? "Retry the approved images that did not load, then count the distinct photos that are actually usable."
+          : "Confirm five distinct approved photos before attempting new-account setup.");
     }
     const workshop = device.workshopLoop.status;
     if (workshop === "blocked") {
@@ -249,6 +269,8 @@ export function formatDeviceBrief(report) {
     `Returning viewer: ${device.returningViewerWalkthrough === "operator-observed"
       ? "Opened and saved a photo, then found it after restarting." : "The full photo-and-save path is not yet verified."}`,
     `First-time viewer: ${outcomeLabel[device.firstView.status]}. ${catalog}`,
+    ...(diagnostic?.failedLoads ? [`Otherwise eligible photo observations that did not load: ${diagnostic.failedLoads}.`] : []),
+    ...(diagnostic?.noLoadResult ? [`Otherwise eligible photo observations with no load result: ${diagnostic.noLoadResult}.`] : []),
     `Creator-to-viewer walkthrough: ${outcomeLabel[device.workshopLoop.status]}.`,
     `External link (optional): ${link === "operator-observed"
       ? "The expected page opened; no attribution or sale was verified."

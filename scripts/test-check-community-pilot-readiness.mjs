@@ -415,3 +415,29 @@ test("when duplicate used photos are marked, five observations are not enough fo
   assert.equal(report.device.firstView.status, "operator-observed-unassisted");
   assert.doesNotMatch(JSON.stringify(report), /photo-5|PRIVATE-FIXTURE/);
 });
+
+test("the private phone brief distinguishes an approved image failure from missing load evidence", () => {
+  const data = evidence();
+  data.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
+  data.device.externalDestinationOpened = null;
+  const input = catalogReceipt(data, 7);
+  input.listings.forEach((row, index) => { row.photoGroup = "photo-" + (index + 1); });
+  input.listings[4].photoOpened = false;
+  input.listings[5].photoOpened = null;
+  input.listings[6].photoGroup = input.listings[3].photoGroup;
+  input.listings[6].photoOpened = false; // another observation of a photo that did load
+  const report = assessCommunityPilot(data, { now, catalogObservations: input });
+  assert.equal(report.catalogEvidence.visibleApprovedPhotos, 4);
+  assert.deepEqual(report.catalogEvidence.unconfirmedImages, { failedLoads: 1, noLoadResult: 1 });
+  assert.equal(report.device.newAccountFivePhotoGate, "not-ready");
+  assert.equal(report.device.returningViewerWalkthrough, "operator-observed");
+  const brief = formatDeviceBrief(report);
+  assert.match(brief, /did not load: 1/);
+  assert.match(brief, /no load result: 1/);
+  assert.match(brief, /Retry the approved images that did not load/);
+  assert.doesNotMatch(brief + JSON.stringify(report), /PRIVATE-FIXTURE|photo-6/);
+
+  const synthetic = { ...data, basis: "synthetic-fixture" };
+  assert.doesNotMatch(formatDeviceBrief(assessCommunityPilot(synthetic, { now,
+    catalogObservations: { ...input, basis: "synthetic-fixture" } })), /Otherwise eligible photo observations/);
+});
