@@ -51,6 +51,7 @@ export default function ProductDetailsScreen() {
   const { status: blocksStatus, canShowSeller } = useSellerBlocks();
   const {
     products,
+    moderationHiddenProductIds,
     sellerProfiles,
     likedIds,
     savedIds,
@@ -66,7 +67,8 @@ export default function ProductDetailsScreen() {
     refresh,
   } = useProducts();
   const catalogProduct = useMemo(() => products.find((photo) => photo.id === String(id)), [products, id]);
-  const directPhoto = useOlderPublicPhoto(id, !catalogProduct && !productsLoading && !catalogError &&
+  const directPhoto = useOlderPublicPhoto(id, !catalogProduct && !moderationHiddenProductIds.has(String(id)) &&
+    !productsLoading && !catalogError &&
     (blocksStatus === "ready" || blocksStatus === "signed_out"), user?.id);
   const product = catalogProduct ?? (directPhoto.status === "ready" && canShowSeller(directPhoto.product.user_id)
     ? directPhoto.product : undefined);

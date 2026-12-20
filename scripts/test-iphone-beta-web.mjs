@@ -2292,6 +2292,7 @@ test(pendingAuthProbe
       let exactReads = 0;
       let imageReads = 0;
       let failExactRead = olderDirectPhoto === "retry";
+      let knownHiddenInCatalog = false;
       let holdProfileRead = false;
       let markHeld;
       let releaseHeld;
@@ -2330,7 +2331,11 @@ test(pendingAuthProbe
         const original = await route.fetch();
         const catalog = await original.json();
         if (!url.searchParams.has("id")) {
-          return route.fulfill({ response: original, json: catalog.filter((row) => row.id !== productId) });
+          const rows = knownHiddenInCatalog ? catalog.map((row) => row.id === productId ? {
+            ...row, image_url: publicImage,
+            product_moderation: [{ status: "hidden", is_hidden: true, is_blurred: false }],
+          } : row) : catalog.filter((row) => row.id !== productId);
+          return route.fulfill({ response: original, json: rows });
         }
         assert.equal(route.request().method(), "GET");
         assert.equal(route.request().headers().authorization, "Bearer offline-test-only");
@@ -2390,9 +2395,11 @@ test(pendingAuthProbe
         await page.reload();
         await button("Remove saved product").waitFor();
         failExactRead = olderDirectPhoto === "saved-retry";
+        knownHiddenInCatalog = olderDirectPhoto === "saved-known-hidden";
         holdProfileRead = olderDirectPhoto === "saved-signout";
         if (olderDirectPhoto === "saved-blocked") state.blocked = true;
         const beforeProfileImages = imageReads;
+        const beforeProfileExactReads = exactReads;
         await page.goto(origin + "/profile");
         if (olderDirectPhoto === "saved-signout") {
           try {
@@ -2411,10 +2418,12 @@ test(pendingAuthProbe
           await page.getByText("No saved photos yet", { exact: true }).waitFor();
           assert.equal(await button("Open " + title).count(), 0);
           assert.equal(exactReads, readsBeforeNextLogin);
-        } else if (olderDirectPhoto === "saved-blocked") {
+        } else if (olderDirectPhoto === "saved-blocked" || olderDirectPhoto === "saved-known-hidden") {
           await page.getByText("Your saved photos aren’t available", { exact: true }).waitFor();
           assert.equal(await button("Open " + title).count(), 0);
-          assert.equal(imageReads, beforeProfileImages, "do not fetch a blocked creator's image in Saved");
+          assert.equal(imageReads, beforeProfileImages, "do not fetch a blocked or known-hidden photo in Saved");
+          if (knownHiddenInCatalog) assert.equal(exactReads, beforeProfileExactReads,
+            "the Saved fallback does not look up a photo the current catalog explicitly hides");
         } else {
           if (olderDirectPhoto === "saved-retry") {
             await page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." }).waitFor();
@@ -2573,6 +2582,7 @@ test(pendingAuthProbe
       let authoredAlternative;
       let failGuestCatalog = false;
       let requestedFailedCatalog = 0;
+      let invitedExactReads = 0;
       let releaseHeldSearch;
       let settledHeldSearch;
       const heldCoreSearch = sharedPostHeldCoreCatalog ? new Promise((resolve) => { releaseHeldSearch = resolve; }) : null;
@@ -2610,6 +2620,7 @@ test(pendingAuthProbe
             route.fulfill({ status: 200, contentType: "image/png", body: alternateBytes }));
           await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
             const listingId = new URL(route.request().url()).searchParams.get("id");
+            if (listingId) invitedExactReads++;
             if (failGuestCatalog && !listingId) {
               requestedFailedCatalog++;
               if (heldCoreSearch) {
@@ -2627,7 +2638,8 @@ test(pendingAuthProbe
             const catalog = await original.json();
             const available = sharedPostAuthoredAlternative && !authoredAlternative
               ? catalog.filter((row) => row.id !== otherProductId) : catalog;
-            return route.fulfill({ response: original, json: available.map((row) => row.id === productId ? {
+            const requested = listingId ? available.filter((row) => listingId === "eq." + row.id) : available;
+            return route.fulfill({ response: original, json: requested.map((row) => row.id === productId ? {
               ...row, image_url: publicImage, caption: publicStory,
               ...(sharedPostGuestWithoutTerms ? { catalog_product_id: guestCatalogId, brand: null, price: null, url: null } : {}),
               product_moderation: guestPhotoHidden
@@ -2702,6 +2714,9 @@ test(pendingAuthProbe
           if (sharedPostRevokedDuringSignIn) {
             const unavailable = guest.getByText("Photo unavailable", { exact: true }).filter({ visible: true }).first();
             await unavailable.waitFor();
+            if (!sharedPostEmptyDiscovery) {
+              assert.equal(invitedExactReads, 0, "explicitly hidden catalog rows are not retried by the older-photo lookup");
+            }
             assert.equal(await guest.getByText(publicStory, { exact: true }).filter({ visible: true }).count(), 0);
             assert.equal(await save.count(), 0);
             assert.equal(await guest.getByRole("button", { name: "Share post", exact: true }).count(), 0);

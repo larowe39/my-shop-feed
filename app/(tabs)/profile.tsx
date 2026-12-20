@@ -37,7 +37,7 @@ type UserProfile = {
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const { products, sellerProfiles, savedIds, savedReadStatus, refreshReactions, setProductSaved, loading: productsLoading, error, refresh } = useProducts();
+  const { products, moderationHiddenProductIds, sellerProfiles, savedIds, savedReadStatus, refreshReactions, setProductSaved, loading: productsLoading, error, refresh } = useProducts();
   const { blockedSellerIds, status: blocksStatus, canShowSeller } = useSellerBlocks();
   const [profileResult, setProfileResult] = useState<{
     userId: string;
@@ -106,8 +106,8 @@ export default function ProfileScreen() {
 
   const missingSavedIds = useMemo(() => {
     const visibleIds = new Set(products.map((photo) => photo.id));
-    return savedIds.filter((id) => !visibleIds.has(id));
-  }, [products, savedIds]);
+    return savedIds.filter((id) => !visibleIds.has(id) && !moderationHiddenProductIds.has(id));
+  }, [moderationHiddenProductIds, products, savedIds]);
   const olderSaved = useOlderSavedPublicPhotos(missingSavedIds,
     !loading && !productsLoading && !error && blocksStatus === "ready" && savedReadStatus === "ready", viewerId);
   const savedProducts = useMemo(() => orderSavedProducts(

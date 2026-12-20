@@ -62,6 +62,7 @@ const EMPTY_IDS: string[] = [];
 
 type ProductsContextType = {
   products: Product[];
+  moderationHiddenProductIds: ReadonlySet<string>;
   sellerProfiles: Record<string, SellerProfile>;
   likedIds: string[];
   savedIds: string[];
@@ -149,6 +150,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const viewerSessionRef = useRef(0);
   const { canShowSeller } = useSellerBlocks();
   const [products, setProducts] = useState<Product[]>([]);
+  const [moderationHiddenProductIds, setModerationHiddenProductIds] = useState<ReadonlySet<string>>(() => new Set());
   const [sellerProfiles, setSellerProfiles] = useState<Record<string, SellerProfile>>({});
   const [likedIds, setLikedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
@@ -221,7 +223,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     };
   }, [viewerId]);
 
-  const loadProducts = useCallback(async (): Promise<Product[]> => {
+  const loadProducts = useCallback(async (): Promise<{ rows: Product[]; hiddenIds: ReadonlySet<string> }> => {
     type CatalogProductRow = Product & { product_moderation?: ProductModeration | ProductModeration[] | null };
     const columns = "id, title, brand, price, url, category, image_url, user_id, created_at, catalog_product_id, catalog_variant_id, product_moderation(product_id, status, is_blurred, is_hidden)";
     const result = await catalogReadWithDeadline(async (signal) => {
@@ -245,18 +247,19 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       throw productsError;
     }
 
-    const rows = (data ?? [])
-      .map(({ product_moderation, ...product }) => ({
+    const mapped = (data ?? []).map(({ product_moderation, ...product }) => ({
         ...product,
         catalog_product_id: product.catalog_product_id ?? null,
         catalog_variant_id: product.catalog_variant_id ?? null,
         moderation: Array.isArray(product_moderation) ? product_moderation[0] ?? null : product_moderation ?? null,
-      }))
-      .filter((product) => listingMediaPolicy(product.moderation) !== "hidden");
+    }));
+    const hiddenIds = new Set(mapped.filter((product) => listingMediaPolicy(product.moderation) === "hidden")
+      .map((product) => product.id));
+    const rows = mapped.filter((product) => !hiddenIds.has(product.id));
     const catalogProductIds = Array.from(
       new Set(rows.map((product) => product.catalog_product_id).filter(Boolean))
     ) as string[];
-    if (!catalogProductIds.length) return rows;
+    if (!catalogProductIds.length) return { rows, hiddenIds };
 
     // Optional search metadata comes from two independent sources. Keep the
     // verified listings and any terms that arrived when just one read fails.
@@ -276,7 +279,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
     const catalogProducts = productTerms && !productTerms.error ? productTerms.data : null;
     const catalogAliases = aliasTerms && !aliasTerms.error ? aliasTerms.data : null;
-    if (catalogProducts === null && catalogAliases === null) return rows;
+    if (catalogProducts === null && catalogAliases === null) return { rows, hiddenIds };
 
     const termsByProduct = new Map<string, string[]>();
     for (const product of (catalogProducts as { id: string; name: string; model_number: string | null }[] | null) ?? []) {
@@ -289,12 +292,12 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       ]);
     }
 
-    return rows.map((product) => ({
+    return { hiddenIds, rows: rows.map((product) => ({
       ...product,
       catalog_search_terms: product.catalog_product_id
         ? termsByProduct.get(product.catalog_product_id) ?? []
         : [],
-    }));
+    })) };
   }, []);
 
   const loadUserReactions = useCallback(async (userId: string, only?: ProductReaction, checkProductId?: string) => {
@@ -520,9 +523,10 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const rows = await loadProducts();
+      const { rows, hiddenIds } = await loadProducts();
       if (!isCurrent()) return;
       setProducts(rows);
+      setModerationHiddenProductIds(hiddenIds);
       // The cards can already display their listing brand. Seller name and
       // avatar arrive independently and must not hold the Feed in loading.
       void loadSellerProfiles(rows).then((profiles) => {
@@ -540,6 +544,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       // A failed request is not an empty, healthy catalog. A demo card here
       // would hide the Feed's recovery state and look like a real listing.
       setProducts([]);
+      setModerationHiddenProductIds(new Set());
       setSellerProfiles({});
     } finally {
       if (isCurrent()) setLoading(false);
@@ -870,6 +875,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ProductsContextType>(
     () => ({
       products: visibleProducts,
+      moderationHiddenProductIds,
       sellerProfiles,
       likedIds: viewerId && reactionOwner === viewerId ? likedIds : EMPTY_IDS,
       savedIds: viewerId && reactionOwner === viewerId ? savedIds : EMPTY_IDS,
@@ -898,6 +904,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     }),
     [
       visibleProducts,
+      moderationHiddenProductIds,
       sellerProfiles,
       likedIds,
       savedIds,

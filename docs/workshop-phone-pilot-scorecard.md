@@ -797,3 +797,10 @@ the discovery snapshot. The viewer's Saved read and bounded anonymous
 photo read are separate. A late summary after sign-out cannot populate
 the next session's collection. None of these checks distributes the app
 or makes a production or hosted Staging change.
+
+A photo explicitly marked hidden by the current catalog is not treated
+as merely outside its page. Detail and Saved do not use the public
+recovery read for those known hidden IDs; only a later catalog refresh
+can change that observation. The isolated invite check covers a post
+withdrawn while the viewer signs in, alongside the separate test for
+a visible approved photo that genuinely falls outside the feed.
