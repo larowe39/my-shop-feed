@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import { AppState, Platform, Pressable, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from "react-native";
+import { AccessibilityInfo, AppState, Platform, Pressable, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from "react-native";
+import { photoSuggestionAnnouncement } from "../lib/photoSuggestionAnnouncement";
 import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
 import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, type PhotoCatalogPick, type UploadBrand, type UploadProduct } from "../lib/uploadCatalog";
 
@@ -160,6 +161,26 @@ export function TaggedUploadFields({
   const productChoices = useMemo(() => selectedBrand && productRead.state !== "idle"
     ? combineUploadProducts(selectedBrand, productSearch, productRead.rows) : [],
   [productRead.rows, productRead.state, productSearch, selectedBrand]);
+
+  // React Native's live-region prop does not announce these iOS status
+  // changes. Say only the current, finished result; never the extracted
+  // barcode, caption, or photo path, and never move VoiceOver focus.
+  const lastAnnouncement = useRef<string | null>(null);
+  useEffect(() => {
+    if (Platform.OS !== "ios") return;
+    const catalog = indexedPhotoPick?.state ?? (barcodeDecoded
+      ? productRead.state === "error" ? "unavailable"
+        : productRead.state === "ready" ? productChoices.length ? "match" : "missing" : undefined
+      : undefined);
+    const message = photoSuggestionAnnouncement({
+      phase: currentBarcode?.outcome, catalog, current: focused && !disabled,
+      foreground: AppState.currentState === "active",
+    });
+    if (message && message !== lastAnnouncement.current) {
+      AccessibilityInfo.announceForAccessibilityWithOptions(message, { queue: false });
+    }
+    lastAnnouncement.current = message;
+  }, [barcodeDecoded, currentBarcode?.outcome, disabled, focused, indexedPhotoPick?.state, productChoices.length, productRead.state]);
 
   const chooseBrand = (item: UploadBrand, moveFocus: boolean) => {
     if (disabled) return;

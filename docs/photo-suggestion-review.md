@@ -187,3 +187,11 @@ suggestion without clearing the caption. A readable label may still return
 no catalog match. Don't move the pinned upload-retake checkout for this
 experiment unless the operator chooses the new candidate. Until verified on
 device, these are offline checks, not a staging or phone pass.
+
+An active iPhone composer can announce the completed barcode outcome to
+VoiceOver. Announcements are short, fixed messages. They never read the
+barcode, caption, product search text, or file location, and they do not
+move focus or start automatic scans. Browser updates still use their
+existing live text. The automated check covers the fixed announcement
+states and the native export; hearing VoiceOver on a physical iPhone is
+a separate acceptance step.
