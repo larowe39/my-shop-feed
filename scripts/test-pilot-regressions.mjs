@@ -157,6 +157,18 @@ test("the photo rejection feedback rehearsal uses an isolated Ledger fixture", (
   assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
 });
 
+test("creator controls verify optional tags and private upload feedback without hosted settings", () => {
+  const plan = selectChecks(["--group", "creatorControlsContinuity"]);
+  assert.deepEqual(plan.names, ["taggedComposerKeyboard", "taggedComposerAccentedBrand", "taggedComposerManualCategory",
+    "taggedComposerFallback", "taggedComposerRejectionPrivateLedger", "ledgerSessionBoundary"]);
+  for (const name of plan.names) {
+    const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "hosted", EXPO_PUBLIC_ENABLE_LEDGER: "1" }, name);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_LEDGER, undefined);
+    assert.equal(env.EXPO_OFFLINE, "1");
+  }
+});
+
 test("Profile sign-in contexts include browsing and session fixture checks without hosted configuration", () => {
   const args = ["--group", "profileSignInContexts", "--suite", "studio", "--plan"];
   const plan = selectChecks(args);

@@ -8,7 +8,14 @@ In Upload, you can search within the selected brand by product name, model,
 or the printed UPC/EAN/GTIN digits. A barcode match is a candidate to review,
 not an automatic tag. It can only find records already in PENCHANT's catalog.
 Equivalent leading-zero formats follow the [GS1 GTIN guidance](https://support.gs1.org/support/solutions/articles/43000734355-what-is-the-required-format-of-gtin-in-gs1-edi-standards-).
-This search does not scan or transmit a photo.
+This search does not scan or transmit a photo. Indexed brand suggestions can
+match a name typed without its accents while keeping the canonical spelling.
+On the web, arrows move through suggestions, Enter picks the highlighted
+option, and Escape closes the suggestions without changing what you typed.
+If enabled in the pilot, **Report upload problem privately** opens a separate
+blank Ledger form after an upload error. It does not share the post draft.
+The combined offline check is `node scripts/pilot-regressions.mjs
+--group creatorControlsContinuity --keep-going`.
 
 Local creator follow-through:
 `node scripts/pilot-regressions.mjs --group creatorCatalogContinuity --keep-going`.

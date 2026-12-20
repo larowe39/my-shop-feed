@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from "react-native";
 import { combineUploadBrands, combineUploadProducts, findUploadBrands, findUploadProducts, type UploadBrand, type UploadProduct } from "../lib/uploadCatalog";
 
 type Result<T> = { scope: string; rows: readonly T[]; state: "ready" | "error" };
@@ -42,6 +42,43 @@ function useOptions<T>(key: string, fetchRows: (signal: AbortSignal) => Promise<
   };
 }
 
+type InputKey = Parameters<NonNullable<React.ComponentProps<typeof TextInput>["onKeyPress"]>>[0];
+
+function useSuggestionKeys<T>(scope: string, rows: readonly T[], select: (row: T) => void) {
+  const [cursor, setCursor] = useState<{ scope: string; index: number; row: T }>();
+  const [closedScope, setClosedScope] = useState<string>();
+  const active = cursor?.scope === scope && rows[cursor.index] === cursor.row && closedScope !== scope
+    ? cursor.index : -1;
+  const reset = () => { setCursor(undefined); setClosedScope(undefined); };
+  const onKeyPress = (event: InputKey) => {
+    if (Platform.OS !== "web" || !rows.length ||
+        ("isComposing" in event.nativeEvent && event.nativeEvent.isComposing === true)) return;
+    const key = event.nativeEvent.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      setCursor(undefined);
+      setClosedScope(scope);
+    } else if (key === "ArrowDown" || key === "ArrowUp") {
+      event.preventDefault();
+      const index = active < 0 ? key === "ArrowDown" ? 0 : rows.length - 1
+        : (active + (key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length;
+      setClosedScope(undefined);
+      setCursor({ scope, index, row: rows[index] });
+    } else if (key === "Enter" && active >= 0) {
+      event.preventDefault();
+      select(rows[active]);
+      reset();
+    }
+  };
+  return { active, closed: closedScope === scope, reset, onKeyPress };
+}
+
+function ownsWebFocus(event: GestureResponderEvent) {
+  if (Platform.OS !== "web") return false;
+  const target = event.target;
+  return target instanceof HTMLElement && target.closest('[role="button"]') === document.activeElement;
+}
+
 type Props = {
   brand: string;
   selectedBrand: UploadBrand | null;
@@ -61,6 +98,20 @@ export function TaggedUploadFields({
     return () => setFocused(false);
   }, []));
   const [productSearch, setProductSearch] = useState("");
+  const productInput = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const changeProduct = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const focusAfterChoice = useRef<"product-input" | "change-product" | null>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || !focused || disabled) return;
+    const target = focusAfterChoice.current === "product-input" && selectedBrand && !selectedProduct
+      ? productInput.current : focusAfterChoice.current === "change-product" && selectedProduct
+        ? changeProduct.current : null;
+    if (target instanceof HTMLElement && target.getClientRects().length &&
+        !target.closest('[aria-hidden="true"], [inert]')) {
+      focusAfterChoice.current = null;
+      target.focus();
+    }
+  }, [disabled, focused, selectedBrand, selectedProduct]);
   const brandTerm = brand.trim();
   const searchBrands = useCallback((signal: AbortSignal) => findUploadBrands(brandTerm, signal), [brandTerm]);
   const brandRead = useOptions(focused && !disabled && !selectedBrand && brandTerm.length >= 2 ? brandTerm : "", searchBrands);
@@ -74,6 +125,22 @@ export function TaggedUploadFields({
     ? combineUploadProducts(selectedBrand, productSearch, productRead.rows) : [],
   [productRead.rows, productRead.state, productSearch, selectedBrand]);
 
+  const chooseBrand = (item: UploadBrand, moveFocus: boolean) => {
+    if (disabled) return;
+    if (moveFocus) focusAfterChoice.current = "product-input";
+    setProductSearch("");
+    onBrand(item);
+  };
+  const chooseProduct = (item: UploadProduct, moveFocus: boolean) => {
+    if (disabled) return;
+    if (moveFocus) focusAfterChoice.current = "change-product";
+    onProduct(item);
+  };
+  const brandKeys = useSuggestionKeys(brandTerm, !selectedBrand && !disabled ? brandChoices : [],
+    (entry) => chooseBrand(entry, true));
+  const productKeys = useSuggestionKeys(JSON.stringify([selectedBrand?.id, selectedBrand?.slug, productSearch]),
+    !selectedProduct && !disabled ? productChoices : [], (entry) => chooseProduct(entry, true));
+
   return (
     <View style={styles.group}>
       <Text accessibilityRole="header" style={styles.heading}>Product details</Text>
@@ -81,20 +148,28 @@ export function TaggedUploadFields({
       <Text style={styles.label}>Brand</Text>
       <TextInput accessibilityLabel="Brand" value={brand} editable={!disabled} maxLength={80} autoCorrect={false}
         placeholder="Start typing a brand" placeholderTextColor="#666" style={styles.input}
+        onKeyPress={brandKeys.onKeyPress}
         onChangeText={(value) => {
+          brandKeys.reset();
+          productKeys.reset();
+          focusAfterChoice.current = null;
           setProductSearch("");
           onBrandText(value);
         }} />
-      {!selectedBrand && brandChoices.length > 0 && (
+      {!selectedBrand && !brandKeys.closed && brandChoices.length > 0 && (
         <View style={styles.options} accessibilityLabel="Brand suggestions">
-          {brandChoices.map((entry) => (
+          {brandChoices.map((entry, index) => (
             <Pressable key={entry.id ?? entry.slug} accessibilityRole="button" accessibilityLabel={`Brand suggestion: ${entry.name}`}
-              style={styles.option} disabled={disabled} onPress={() => { setProductSearch(""); onBrand(entry); }}>
+              style={[styles.option, brandKeys.active === index && styles.activeOption]} disabled={disabled}
+              onPress={(event) => chooseBrand(entry, ownsWebFocus(event))}>
               <Text style={styles.optionText}>{entry.name}</Text>
             </Pressable>
           ))}
         </View>
       )}
+      {brandKeys.active >= 0 && <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.srOnly}>
+        {`Brand suggestion ${brandKeys.active + 1} of ${brandChoices.length}: ${brandChoices[brandKeys.active].name}`}
+      </Text>}
       {brandRead.state === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Checking more brands…</Text>}
       {brandRead.state === "error" && (
         <Pressable accessibilityRole="button" accessibilityLabel="Retry brand suggestions" style={styles.option} onPress={brandRead.retry}>
@@ -108,8 +183,13 @@ export function TaggedUploadFields({
           <Text style={styles.label}>Product</Text>
           {selectedProduct ? (
             <>
-              <Pressable accessibilityRole="button" accessibilityLabel="Change selected product" disabled={disabled}
-                style={styles.option} onPress={() => { setProductSearch(""); onProduct(null); }}>
+              <Pressable ref={changeProduct} accessibilityRole="button" accessibilityLabel="Change selected product" disabled={disabled}
+                style={styles.option} onPress={(event) => {
+                  if (ownsWebFocus(event)) focusAfterChoice.current = "product-input";
+                  productKeys.reset();
+                  setProductSearch("");
+                  onProduct(null);
+                }}>
                 <Text style={styles.optionText}>{selectedProduct.name} · Change</Text>
               </Pressable>
               {!selectedProduct.id && (
@@ -118,9 +198,12 @@ export function TaggedUploadFields({
             </>
           ) : (
             <>
-              <TextInput accessibilityLabel="Search products for selected brand" value={productSearch} editable={!disabled}
+              <TextInput ref={productInput} accessibilityLabel="Search products for selected brand" value={productSearch} editable={!disabled}
                 placeholder="Search by name, model, or barcode" placeholderTextColor="#666" maxLength={80}
-                style={styles.input} onChangeText={setProductSearch} />
+                style={styles.input} onKeyPress={productKeys.onKeyPress} onChangeText={(value) => {
+                  productKeys.reset();
+                  setProductSearch(value);
+                }} />
               {productRead.state === "loading" && (
                 <Text accessibilityLiveRegion="polite" style={styles.hint}>
                   {productChoices.length ? "Showing starter products while checking the catalog…" : "Finding products…"}
@@ -133,15 +216,19 @@ export function TaggedUploadFields({
                   <Text style={styles.optionText}>More products are unavailable. Retry</Text>
                 </Pressable>
               )}
-              <View style={styles.options} accessibilityLabel={`Products from ${selectedBrand.name}`}>
-                {productChoices.map((entry) => (
+              {productKeys.active >= 0 && <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.srOnly}>
+                {`Product suggestion ${productKeys.active + 1} of ${productChoices.length}: ${productChoices[productKeys.active].name}`}
+              </Text>}
+              {!productKeys.closed && <View style={styles.options} accessibilityLabel={`Products from ${selectedBrand.name}`}>
+                {productChoices.map((entry, index) => (
                   <Pressable key={entry.key} accessibilityRole="button"
                     accessibilityLabel={`Product suggestion: ${entry.name}${entry.model ? `, ${entry.model}` : ""}`}
-                    style={styles.option} disabled={disabled} onPress={() => onProduct(entry)}>
+                    style={[styles.option, productKeys.active === index && styles.activeOption]}
+                    disabled={disabled} onPress={(event) => chooseProduct(entry, ownsWebFocus(event))}>
                     <Text style={styles.optionText}>{entry.name}{entry.model ? ` · ${entry.model}` : ""}</Text>
                   </Pressable>
                 ))}
-              </View>
+              </View>}
             </>
           )}
         </>
@@ -158,5 +245,7 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderColor: "#8C988E", borderRadius: 8, paddingHorizontal: 12, minHeight: 46, color: "#19221C", fontSize: 16 },
   options: { gap: 4 },
   option: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, paddingVertical: 7, borderRadius: 7, backgroundColor: "#E9EFE8" },
+  activeOption: { borderWidth: 2, borderColor: "#294435" },
+  srOnly: { position: "absolute", width: 1, height: 1, overflow: "hidden" },
   optionText: { fontSize: 15, fontWeight: "600", color: "#1C3221" },
 });

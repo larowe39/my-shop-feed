@@ -3,6 +3,7 @@ import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-ba
 
 const makeId = (suffix) => "00000000-0000-4000-8000-" + suffix.padStart(12, "0");
 const moto = { id: makeId("8101"), slug: "fixture-moto", name: "Fixture Moto" };
+const accented = { id: makeId("8109"), slug: "cafe-elan", name: "Café Élan" };
 const audio = { id: makeId("8102"), slug: "fixture-audio", name: "Fixture Audio" };
 const nike = { id: makeId("8103"), slug: "nike", name: "Nike" };
 const item = (brand, suffix, name, slug, category) => ({
@@ -10,6 +11,7 @@ const item = (brand, suffix, name, slug, category) => ({
   catalog_subcategories: { catalog_categories: { slug, name: category } },
 });
 const motoProduct = item(moto, "8200", "Fixture Trail Bike", "automotive", "Automotive");
+const accentedProduct = item(accented, "8209", "Fixture Élan Speakers", "electronics", "Electronics");
 const audioProduct = item(audio, "8201", "Fixture Desk Speakers", "electronics", "Electronics");
 const unclassifiedProduct = { ...item(audio, "8203", "Fixture Turntable", "electronics", "Electronics"),
   catalog_subcategories: null };
@@ -24,10 +26,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const barcodeLookup = mode === "barcode-lookup";
+  const accentBrand = mode === "accented-brand";
   const changeBrand = mode === "brand-change";
   const slowCatalog = mode === "slow-catalog";
   const manualCategory = mode === "manual-category";
-  const storageRejectsFirst = mode === "discovery-retry";
+  const reportRejectedPhoto = mode === "discovery-retry-ledger";
+  const storageRejectsFirst = mode === "discovery-retry" || reportRejectedPhoto;
   const discovery = mode === "discovery" || storageRejectsFirst;
   const taggedPostId = discovery ? makeId("8301") : productId;
   const approvedPhoto = origin + "/fixture-tagged-catalog-photo.png";
@@ -43,6 +47,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const nikeEntered = new Promise((resolve) => { nikeRequested = resolve; });
   const nikeHeld = new Promise((resolve) => { releaseNike = resolve; });
   const productReads = [];
+  const slugReads = [];
   const postBodies = [];
   const barcodeReads = [];
   const photoPaths = [];
@@ -50,6 +55,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let uploads = 0;
   await page.route(at("/rest/v1/catalog_brands"), (route) => {
     const { searchParams } = new URL(route.request().url());
+    const slugQuery = searchParams.get("slug") ?? "";
+    if (slugQuery.startsWith("like.")) {
+      slugReads.push(slugQuery);
+      assert.equal(searchParams.get("limit"), "8");
+      if (fallback) return route.fulfill({ status: 503, json: { message: "Fixture slug index unavailable" } });
+      return route.fulfill({ status: 200, json: accentBrand ? [accented, moto] : [] });
+    }
     if (slowCatalog && searchParams.get("slug") === "eq.nike") {
       return route.fulfill({ status: 200, json: [nike] });
     }
@@ -95,6 +107,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     assert.equal(fallback, false, "a custom brand cannot search unrelated products");
     productReads.push(id);
+    if (accentBrand) {
+      assert.equal(id, "eq." + accented.id);
+      return route.fulfill({ status: 200, json: [accentedProduct, motoProduct] });
+    }
     if (slowCatalog && id === "eq." + nike.id) {
       nikeRequested();
       await nikeHeld;
@@ -223,8 +239,51 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     return Boolean(first && next && (first.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING));
   });
   assert.equal(sameOrder, true);
-  const expectedBrand = starter || slowCatalog ? starterBrand : fallback || changeBrand ? "An Unlisted Fixture Brand" : audio.name;
-  if (manualCategory) {
+  const expectedBrand = accentBrand ? accented.name
+    : starter || slowCatalog ? starterBrand : fallback || changeBrand ? "An Unlisted Fixture Brand" : audio.name;
+  if (mode === "keyboard") {
+    const product = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
+    const brandChoice = button("Brand suggestion: " + audio.name);
+    await brand.fill(audio.name);
+    await brandChoice.waitFor();
+    await brand.press("Enter");
+    assert.equal(await product.count(), 0, "Enter with no highlighted choice never tags a brand");
+    await brand.press("ArrowDown");
+    await page.getByText(`Brand suggestion 1 of 1: ${audio.name}`, { exact: true }).waitFor();
+    await brand.press("Escape");
+    await brandChoice.waitFor({ state: "hidden" });
+    assert.equal(await brand.inputValue(), audio.name);
+    await brand.press("ArrowDown");
+    await brandChoice.waitFor();
+    await brand.press("Enter");
+    await product.and(page.locator(":focus")).waitFor();
+    const selectWithKeyboard = async () => {
+      await product.fill(audioProduct.name);
+      await button("Product suggestion: " + audioProduct.name).waitFor();
+      await product.press("ArrowDown");
+      await page.getByText(`Product suggestion 1 of 1: ${audioProduct.name}`, { exact: true }).waitFor();
+      await product.press("Enter");
+      await button("Change selected product").and(page.locator(":focus")).waitFor();
+    };
+    await selectWithKeyboard();
+    await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+    await button("Change selected product").press("Enter");
+    await product.and(page.locator(":focus")).waitFor();
+    await selectWithKeyboard();
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(uploads, 0);
+    assert.deepEqual(postBodies, []);
+  } else if (accentBrand) {
+    await brand.fill("cafe el");
+    await button("Brand suggestion: " + accented.name).press("Enter");
+    assert.ok(slugReads.includes("like.cafe-el%"));
+    assert.equal(await button("Brand suggestion: " + moto.name).count(), 0);
+    const knownProduct = button("Product suggestion: " + accentedProduct.name);
+    await knownProduct.waitFor();
+    assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
+    await knownProduct.press("Enter");
+    await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+  } else if (manualCategory) {
     const home = button("Category: Home");
     await home.press("Enter");
     await brand.fill(audio.name);
@@ -336,6 +395,48 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await brand.inputValue(), expectedBrand);
     await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
     await page.getByText("Photo Ready", { exact: true }).waitFor();
+    if (reportRejectedPhoto) {
+      const prompt = button("Report upload problem privately");
+      const editor = page.getByRole("textbox", { name: "Your feedback", exact: true });
+      const heading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+      const requestId = makeId("8601");
+      const typedFeedback = "I got stuck after the photo was rejected.";
+      let started = 0;
+      let sent = 0;
+      await page.route(at("/rest/v1/rpc/new_ledger_request_id"), (route) => {
+        assert.match(route.request().headers().authorization ?? "", /local-fixture-not-a-signature/);
+        started++;
+        return route.fulfill({ status: 200, json: requestId });
+      });
+      await page.route(at("/rest/v1/rpc/accept_ledger_feedback"), (route) => {
+        assert.deepEqual(route.request().postDataJSON(), {
+          p_request_id: requestId, p_surface: "post", p_kind: "blocked", p_body: typedFeedback,
+        });
+        sent++;
+        return route.fulfill({ status: 200, json: true });
+      });
+      await prompt.press("Enter");
+      await heading.waitFor();
+      assert.equal(await editor.inputValue(), "");
+      assert.equal(sent + started, 0);
+      await button("I got stuck").press("Enter");
+      await editor.fill(typedFeedback);
+      await button("Send privately").press("Enter");
+      await page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
+      await button("Close").press("Enter");
+      await heading.waitFor({ state: "hidden" });
+      await prompt.and(page.locator(":focus")).waitFor();
+      assert.equal(started, 1);
+      assert.equal(sent, 1);
+      assert.equal(uploads, 1);
+      assert.equal(postBodies.length, 0);
+      assert.equal(await caption.inputValue(), postText);
+      assert.equal(await brand.inputValue(), expectedBrand);
+      await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+      await page.getByText("Photo Ready", { exact: true }).waitFor();
+    } else {
+      assert.equal(await button("Report upload problem privately").count(), 0, "the shortcut stays off without Ledger");
+    }
     await button("Publish to Feed").press("Enter");
   }
   await page.getByText(fallback || changeBrand || slowCatalog ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
@@ -350,7 +451,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(postBodies[0].price, null);
   assert.equal(postBodies[0].category, manualCategory ? "home" : starter || slowCatalog ? "shoes" : fallback || changeBrand ? "uncategorized" : "electronics");
   assert.equal(postBodies[0].catalog_product_id, fallback || changeBrand || slowCatalog
-    ? null : manualCategory ? unclassifiedProduct.id : barcodeLookup ? variantCodeProduct.id : audioProduct.id);
+    ? null : manualCategory ? unclassifiedProduct.id : barcodeLookup ? variantCodeProduct.id
+    : accentBrand ? accentedProduct.id : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
   assert.equal(await brand.inputValue(), "", "a confirmed publish resets the catalog draft");
   if (discovery) {

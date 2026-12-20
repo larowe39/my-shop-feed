@@ -91,18 +91,27 @@ export async function findUploadBrands(term: string, signal: AbortSignal): Promi
   const pattern = lookupPattern(term);
   const normalizedTerm = normalizeCatalogText(term.slice(0, 80));
   if (!pattern || normalizedTerm.length < 2) return [];
-  const [names, aliases] = await Promise.all([
+  // An indexed slug can match a name typed without accents or with hyphens.
+  const slugPrefix = normalizedTerm.replace(/ /g, "-");
+  const searchSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slugPrefix);
+  const [names, aliases, slugs] = await Promise.all([
     boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name").ilike("name", pattern)
       .order("name").order("id").limit(16).abortSignal(abort)),
     boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select("entity_id").eq("entity_type", "brand")
       .eq("normalized_alias", normalizedTerm).limit(8).abortSignal(abort), 1_000),
+    searchSlug ? boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
+      .like("slug", slugPrefix + "%").order("slug").limit(8).abortSignal(abort), 1_100) : Promise.resolve(null),
   ]);
   if (signal.aborted) return [];
-  if ((!names || names.error) && (!aliases || aliases.error)) throw new Error("Catalog brand search is unavailable.");
+  if ((!names || names.error) && (!aliases || aliases.error) && (!slugs || slugs.error)) throw new Error("Catalog brand search is unavailable.");
   const brands = !names || names.error ? [] : (names.data ?? []).flatMap((row) => {
     const brand = readBrand(row);
     return brand ? [brand] : [];
   });
+  if (slugs && !slugs.error) for (const row of slugs.data ?? []) {
+    const brand = readBrand(row);
+    if (brand?.slug.startsWith(slugPrefix)) brands.push(brand);
+  }
   const aliasIds = !aliases || aliases.error ? [] : [...new Set((aliases.data ?? []).flatMap(({ entity_id }) =>
     typeof entity_id === "string" && uuid.test(entity_id) ? [entity_id] : []))];
   if (aliasIds.length && !signal.aborted) {

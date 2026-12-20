@@ -7,6 +7,8 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 
 const suites = Object.freeze({
   core: {},
+  taggedComposerKeyboard: { PENCHANT_SMOKE_TAGGED_COMPOSER: "keyboard", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedComposerAccentedBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "accented-brand", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerCatalog: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerFallback: { PENCHANT_SMOKE_TAGGED_COMPOSER: "fallback", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -14,6 +16,7 @@ const suites = Object.freeze({
   taggedComposerModelAndAlias: { PENCHANT_SMOKE_TAGGED_COMPOSER: "lookup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerChangeBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "brand-change", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedComposerRejectionPrivateLedger: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery-retry-ledger", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerRecoveredProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedCaptionEdit: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-edit", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerCaptionBackup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-backup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -380,6 +383,8 @@ const groups = Object.freeze({
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"],
   mobileCreatorRelease: ["stagingIndicator", "taggedComposerCaptionBackup", "stageBrowserHeicDraftRecovery",
     "studioPublishProgress", "taggedComposerRecoveredProductDiscovery", "sellerReceiptAccountSwitch", "mockPrivatePhoto"],
+  creatorControlsContinuity: ["taggedComposerKeyboard", "taggedComposerAccentedBrand", "taggedComposerManualCategory",
+    "taggedComposerFallback", "taggedComposerRejectionPrivateLedger", "ledgerSessionBoundary"],
   creatorReplacementContinuity: ["mockReplacementLostReceipt", "mockPrivatePhoto", "stageAuthorPendingText", "viewingHistory"],
   photoLedPilotRehearsal: ["stageBrowserHeicDraftRecovery", "taggedComposerRecoveredProductDiscovery",
     "taggedCaptionEdit", "mockTaggedReplacementLostReceipt", "inviteGuestSave", "stagingCategoryPhotoSaveLedger"],
