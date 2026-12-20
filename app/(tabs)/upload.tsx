@@ -93,6 +93,19 @@ function SignedInUpload() {
   const uncertainOwnerRef = useRef<string | null>(null);
   const ownerId = session?.user.id;
   const [uncertainOwner, setUncertainOwner] = useState<string | null>(null);
+  const uncertainPhoto = useRef<{ ownerId: string; url: string } | null>(null);
+  const activeReceiptRead = useRef<symbol | null>(null);
+  const openingRecoveredPost = useRef(false);
+  const [receiptReview, setReceiptReview] = useState<
+    { state: "checking" | "missing" | "failed" } | { state: "found"; id: string } | null
+  >(null);
+  const clearPublishReview = () => {
+    uncertainOwnerRef.current = null;
+    uncertainPhoto.current = null;
+    activeReceiptRead.current = null;
+    setUncertainOwner(null);
+    setReceiptReview(null);
+  };
   const [confirmDraftDiscard, setConfirmDraftDiscard] = useState(false);
   const needsPublishReview = Boolean(ownerId && uncertainOwner === ownerId);
   const currentOwnerId = useRef(ownerId);
@@ -291,6 +304,38 @@ function SignedInUpload() {
     setFormErrors({});
   };
 
+  const checkEarlierPost = async () => {
+    const attempt = uncertainPhoto.current;
+    if (!ownerId || !attempt || attempt.ownerId !== ownerId || activeReceiptRead.current) return;
+    const request = Symbol();
+    activeReceiptRead.current = request;
+    const current = () => activeReceiptRead.current === request && currentOwnerId.current === attempt.ownerId &&
+      uncertainPhoto.current === attempt;
+    setReceiptReview({ state: "checking" });
+    try {
+      const { data, error } = await supabase.from("products").select("id,user_id,image_url")
+        .eq("user_id", attempt.ownerId).eq("image_url", attempt.url).limit(2);
+      if (!current()) return;
+      if (error || !Array.isArray(data)) throw error ?? new Error("Photo confirmation unavailable");
+      if (data.length === 0) {
+        setReceiptReview({ state: "missing" });
+        return;
+      }
+      const item = data[0];
+      if (data.length !== 1 || item.user_id !== attempt.ownerId || item.image_url !== attempt.url ||
+          typeof item.id !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(item.id)) {
+        setReceiptReview({ state: "failed" });
+        return;
+      }
+      setReceiptReview({ state: "found", id: item.id });
+      setSubmitError(null);
+    } catch {
+      if (current()) setReceiptReview({ state: "failed" });
+    } finally {
+      if (activeReceiptRead.current === request) activeReceiptRead.current = null;
+    }
+  };
+
   const onSubmit = async (event: GestureResponderEvent) => {
     if (submitLock.current || (ownerId && uncertainOwnerRef.current === ownerId)) return;
     if (!session) {
@@ -334,6 +379,7 @@ function SignedInUpload() {
     submitLock.current = true;
     let step: "prepare" | "photo" | "insert" | "saved" = "prepare";
     let confirmedListingId: string | null = null;
+    let attemptImageUrl: string | null = null;
     try {
       setSubmitting(true);
 
@@ -448,6 +494,7 @@ function SignedInUpload() {
       step = "photo";
       setSubmitStatus("Uploading image to storage...");
       const publicUrl = await uploadToSupabaseStorage(photo, session.user.id);
+      attemptImageUrl = publicUrl;
 
       if (currentOwnerId.current !== session.user.id) {
         setSubmitError("Your sign-in changed. Sign in again before publishing this draft.");
@@ -505,6 +552,8 @@ function SignedInUpload() {
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
         if (currentOwnerId.current !== session.user.id) return;
         uncertainOwnerRef.current = session.user.id;
+        uncertainPhoto.current = attemptImageUrl ? { ownerId: session.user.id, url: attemptImageUrl } : null;
+        setReceiptReview(null);
         setUncertainOwner(session.user.id);
         setSubmitError("Couldn’t confirm whether your post was published. Check your profile before posting again.");
       } else if (step === "insert") {
@@ -982,17 +1031,60 @@ function SignedInUpload() {
                 }}>
                   <Text style={styles.reviewLink}>Check my posts</Text>
                 </TouchableOpacity>
-                <Text style={styles.reviewHint}>
-                  If the post is there, don’t publish it again. If it’s missing, the first attempt still might go through.
-                </Text>
-                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
-                  uncertainOwnerRef.current = null;
-                  setUncertainOwner(null);
-                  setSubmitError(null);
-                  setConfirmDraftDiscard(false);
-                }}>
-                  <Text style={styles.reviewLink}>Allow another publish attempt</Text>
-                </TouchableOpacity>
+                {receiptReview?.state !== "found" && (
+                  <>
+                    <Text style={styles.reviewHint}>
+                      If the post is there, don’t publish it again. If it’s missing, the first attempt still might go through.
+                    </Text>
+                    {uncertainPhoto.current && (
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Find this post"
+                        accessibilityState={{ busy: receiptReview?.state === "checking", disabled: receiptReview?.state === "checking" }}
+                        style={styles.reviewButton} onPress={() => void checkEarlierPost()}>
+                        <Text style={styles.reviewLink}>
+                          {receiptReview?.state === "checking" ? "Checking…" : "Find this post"}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                    {receiptReview?.state === "missing" && (
+                      <Text accessibilityLiveRegion="polite" style={styles.reviewHint}>
+                        Still unconfirmed. Not finding it does not mean it wasn’t published.
+                      </Text>
+                    )}
+                    {receiptReview?.state === "failed" && (
+                      <Text accessibilityRole="alert" style={styles.reviewHint}>Couldn’t check this post. Your draft is still here.</Text>
+                    )}
+                    <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                      disabled={receiptReview?.state === "checking"} onPress={() => {
+                        clearPublishReview();
+                        setSubmitError(null);
+                        setConfirmDraftDiscard(false);
+                      }}>
+                      <Text style={styles.reviewLink}>Allow another publish attempt</Text>
+                    </TouchableOpacity>
+                  </>
+                )}
+                {receiptReview?.state === "found" && (
+                  <>
+                    <Text accessibilityLiveRegion="polite" style={styles.reviewHint}>
+                      Found your earlier post. Nothing was posted again.
+                    </Text>
+                    <Text style={styles.reviewHint}>This doesn’t confirm who can see the photo.</Text>
+                    <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={async () => {
+                      const attempt = uncertainPhoto.current;
+                      if (!attempt || openingRecoveredPost.current) return;
+                      openingRecoveredPost.current = true;
+                      try {
+                        await refresh().catch(() => {});
+                        if (uncertainPhoto.current === attempt && currentOwnerId.current === attempt.ownerId &&
+                            uploadFocused.current) router.push(`/${encodeURIComponent(receiptReview.id)}`);
+                      } finally {
+                        openingRecoveredPost.current = false;
+                      }
+                    }}>
+                      <Text style={styles.reviewLink}>View earlier post</Text>
+                    </TouchableOpacity>
+                  </>
+                )}
               </>)}
               {confirmDraftDiscard ? (
                 <View style={needsPublishReview ? styles.discardReview : styles.discardConfirmation}>
@@ -1009,8 +1101,7 @@ function SignedInUpload() {
                     <Text style={styles.reviewLink}>Keep this draft</Text>
                   </TouchableOpacity>
                   <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
-                    uncertainOwnerRef.current = null;
-                    setUncertainOwner(null);
+                    clearPublishReview();
                     setSubmitError(null);
                     nextDraftFocus.current = "photo";
                     resetListingDraft();

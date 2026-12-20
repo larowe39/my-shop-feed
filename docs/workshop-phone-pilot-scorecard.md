@@ -143,3 +143,9 @@ to list it, or remove `--plan` to run the isolated browser scenarios.
 It covers first posting, return discovery, outside-free photo sharing,
 unavailable invitations, private feedback, and recovering the Feed.
 It does not perform a phone or hosted check.
+
+After an unconfirmed publish, **Find this post** checks for the exact uploaded
+photo under the current creator's account, without submitting the draft again.
+An unavailable, unmatched or ambiguous read does not establish a result. A
+matching post can be opened while the local draft is kept until deliberately
+discarded. This confirms an earlier record, not another viewer's access.

@@ -72,6 +72,7 @@ const captionPilot = coldStartPilot || process.env.PENCHANT_SMOKE_PHOTO_CAPTION_
 const photoLedPilot = captionPilot || process.env.PENCHANT_SMOKE_PHOTO_LED_PILOT === "1";
 const commerceJourney = photoLedPilot || process.env.PENCHANT_SMOKE_COMMERCE_JOURNEY === "1";
 const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
+const sellerReceiptRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_RECOVERY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const uploadValidationSmoke = process.env.PENCHANT_SMOKE_UPLOAD_VALIDATION === "1";
 const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
@@ -278,6 +279,8 @@ test(discoveryRankingSmoke
   ? "a viewer finds, saves and reopens an unbranded post, then optionally opens its external link"
   : sellerFirstListing
   ? "a new seller confirms sign-up, finishes setup, and opens their first confirmed listing"
+  : sellerReceiptRecoverySmoke
+  ? "the creator can find an already-published photo after losing its reply without retrying the publish"
   : sellerPublishSmoke
   ? "Upload preserves draft recovery and never retries or discards without the seller’s choice"
   : uploadValidationSmoke
@@ -1830,7 +1833,7 @@ test(discoveryRankingSmoke
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
-      await exerciseSellerListing({ page, origin, moderationUnavailable: true, omitBrand: true });
+      await exerciseSellerListing({ page, origin, moderationUnavailable: true, omitBrand: true, verifyEarlierReceipt: sellerReceiptRecoverySmoke });
       await exerciseCatalogReview({ page, origin });
       assert.deepEqual(failures, []);
       return;
