@@ -53,7 +53,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const productSlugReads = [];
   const postBodies = [];
   const barcodeReads = [];
-  let barcodeCatalog = 'matches';
+  let barcodeCatalog = "matches";
+  let releaseRescan;
+  const rescanHeld = new Promise((resolve) => { releaseRescan = resolve; });
   const photoPaths = [];
   let savedPost;
   let uploads = 0;
@@ -91,11 +93,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       json: fallback ? { message: "Fixture aliases unavailable" }
         : alias ? [{ entity_id: audioProduct.id }, { entity_id: motoProduct.id }] : [] });
   });
-  if (barcodeLookup) await page.route(at("/rest/v1/catalog_product_variants"), (route) => {
+  if (barcodeLookup) await page.route(at("/rest/v1/catalog_product_variants"), async (route) => {
     const query = new URL(route.request().url()).searchParams;
     assert.equal(query.get("catalog_products.brand_id"), "eq." + audio.id);
     const code = query.get("gtin") ?? query.get("upc");
     assert.match(code ?? "", /00012345678905/);
+    if (barcodeCatalog === "held") await rescanHeld;
     barcodeReads.push("variant");
     if (barcodeCatalog === "partial") return route.fulfill({ status: 503, json: { message: "Fixture variant catalog unavailable" } });
     if (barcodeCatalog === "empty") return route.fulfill({ status: 200, json: [] });
@@ -144,7 +147,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         [query.get("name"), query.get("model_number")].some((value) => value?.includes("012345678905"))) {
       assert.fail("photo-derived barcode should never be sent as a fuzzy name/model query");
     }
+    if (photoBarcode && [query.get("name"), query.get("model_number")].some((value) =>
+        value?.includes("Deferred typing"))) {
+      await rescanHeld;
+      return route.fulfill({ status: 200, json: [] }).catch(() => {});
+    }
     if (barcodeLookup && (query.has("gtin") || query.has("upc"))) {
+      if (barcodeCatalog === "held") await rescanHeld;
       assert.match(query.get("gtin") ?? query.get("upc") ?? "", /00012345678905/);
       barcodeReads.push("product");
       if (barcodeCatalog !== "matches") return route.fulfill({ status: 200, json: [] });
@@ -403,6 +412,23 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await filter.inputValue(), "012345678905");
       assert.equal(uploads, 0, "checking the selected photo must not upload it");
       assert.deepEqual(postBodies, []);
+
+      // Leave the same search, then scan the same code while both newer
+      // requests are still outstanding. A prior match must not be clickable.
+      await button("Product suggestion: " + codeProduct.name).waitFor();
+      barcodeCatalog = "held";
+      try {
+        await filter.fill("Deferred typing");
+        await scan.press("Enter");
+        await page.clock.runFor(850);
+        assert.equal(await filter.inputValue(), "012345678905");
+        assert.equal(await button("Product suggestion: " + codeProduct.name).count(), 0,
+          "a revisited code must not expose the previous lookup while its new request is pending");
+        await page.getByText("Barcode read. Checking this brand’s catalog…", { exact: true }).waitFor();
+      } finally {
+        barcodeCatalog = "matches";
+        releaseRescan();
+      }
     } else await filter.fill("0 12345-67890 5");
     await button("Product suggestion: " + codeProduct.name).waitFor();
     const derivative = button("Product suggestion: " + variantCodeProduct.name);

@@ -123,7 +123,9 @@ uses exact product and variant code fields for the chosen brand, never a
 fuzzy name search. The app separates an unreadable barcode, an incomplete
 catalog lookup, and an exact lookup with no match. Retry keeps the code;
 **Browse products without barcode** clears only the search and leaves the
-photo, caption and brand intact. The photo is not sent by checking it.
+photo, caption and brand intact. Revisiting the same code after editing
+does not expose suggestions from the old lookup while a new read is
+pending. The photo is not sent by checking it.
 
 The new option is off by default. Only the iOS export includes the photo
 decoder; Android and the web retain the manual search without that decoder. `pickedPhotoBarcodeSuggestion` uses a

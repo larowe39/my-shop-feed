@@ -4,12 +4,14 @@ import { AppState, Platform, Pressable, StyleSheet, Text, TextInput, View, type 
 import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
 import { combineUploadBrands, combineUploadProducts, findUploadBrands, findUploadProducts, type UploadBrand, type UploadProduct } from "../lib/uploadCatalog";
 
-type Result<T> = { scope: string; rows: readonly T[]; state: "ready" | "error" };
+type Result<T> = { scope: object; rows: readonly T[]; state: "ready" | "error" };
 const noResults: readonly never[] = [];
 
 function useOptions<T>(key: string, fetchRows: (signal: AbortSignal) => Promise<T[]>) {
   const [attempt, setAttempt] = useState(0);
-  const scope = JSON.stringify([key, attempt]);
+  // Each visit to a query gets a separate identity. A → B → A must not
+  // flash a completed lookup from the first A while the new read is pending.
+  const scope = useMemo(() => ({ key, attempt, fetchRows }), [attempt, fetchRows, key]);
   const [result, setResult] = useState<Result<T>>();
   useEffect(() => {
     if (!key) return;
