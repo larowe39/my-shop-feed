@@ -86,7 +86,12 @@ any newer candidate require separate device verification.
   and hide the blocked listing. From Profile, open Manage block and return
   once with the block still present; focus should return to that row.
   Reopen, unblock, and return again; focus should move to Recently Viewed.
-  Confirm Search restores the product and its selected price order.
+  Confirm Search restores the product and its selected price order. Repeat
+  with Search products instead of the unavailable listing’s Back button;
+  it should reuse the same Search rather than opening a fresh one. If a seller
+  from Search is no longer available, Go to Search should keep the Sellers
+  filter and search text. For a direct unavailable link with no prior Search,
+  either shortcut should still open Search.
 - [ ] Open a seller from Search and check Back returns to Search. If testing
   the seller sign-in path, confirm it returns to the seller without following
   automatically.

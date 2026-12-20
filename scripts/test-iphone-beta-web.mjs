@@ -35,7 +35,9 @@ const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/$
 const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
 const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
-const searchMissingReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_MISSING_RETURN === "1";
+const sellerMissingActionSmoke = process.env.PENCHANT_SMOKE_SELLER_MISSING_ACTION === "1";
+const searchMissingActionSmoke = process.env.PENCHANT_SMOKE_SEARCH_MISSING_ACTION === "1";
+const searchMissingReturnSmoke = searchMissingActionSmoke || process.env.PENCHANT_SMOKE_SEARCH_MISSING_RETURN === "1";
 const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
@@ -266,6 +268,10 @@ test(discoveryRankingSmoke
   ? "seller search can retry without discarding its query or available product results"
   : browsePriceOrderSmoke
   ? "category and brand grids sort prices without losing filters or treating an outage as a sort result"
+  : sellerMissingActionSmoke
+  ? "the unavailable seller shortcut keeps the original seller search"
+  : searchMissingActionSmoke
+  ? "the unavailable listing shortcut resumes an existing Search instead of resetting it"
   : searchMissingReturnSmoke
   ? "Search returns to its keyboard field when a blocked listing disappears and preserves the query"
   : searchPriceOrderSmoke
@@ -355,7 +361,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -890,12 +896,16 @@ test(discoveryRankingSmoke
       assert.equal(await page.getByRole("button", { name: "Open store link", exact: true }).count(), 0);
       const unavailableBack = page.getByRole("button", { name: "Back from listing", exact: true });
       await page.waitForFunction((id) => document.activeElement?.id === id, await unavailableBack.getAttribute("id"));
-      await unavailableBack.press("Enter");
+      if (searchMissingActionSmoke) {
+        await page.getByRole("button", { name: "Search products", exact: true }).press("Enter");
+      } else {
+        await unavailableBack.press("Enter");
+      }
       await page.waitForURL(origin + "/search");
       await remaining.waitFor();
       assert.equal(await listing.count(), 0);
+      assert.equal(await search.inputValue(), "Fixture Trail", "returning must preserve the original search text");
       assert.equal(await products.getAttribute("aria-pressed"), "true");
-      assert.equal(await search.inputValue(), "Fixture Trail");
       await page.waitForFunction(() => document.activeElement?.tagName === "INPUT", undefined, { timeout: 4000 });
       assert.equal(await search.evaluate((field) => field === document.activeElement), true,
         "keyboard Back must land on the search field if the original result disappeared");
@@ -937,6 +947,56 @@ test(discoveryRankingSmoke
       assert.equal(state.unblockWrites, 1);
       assert.equal(state.saveWrites, 0);
       assert.equal(state.followWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (sellerMissingActionSmoke) {
+      await page.setViewportSize({ width: 320, height: 580 });
+      await page.goto(origin + "/search");
+      const search = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+      const sellers = page.getByRole("button", { name: "Filter results to sellers", exact: true });
+      const row = page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true });
+      const another = page.getByRole("button", { name: "Open seller Fixture Supply", exact: true });
+      await search.fill("Fixture");
+      await sellers.press("Enter");
+      await row.waitFor();
+      await another.waitFor();
+
+      // Model a stale result: the seller has gone by the time the profile loads.
+      await page.route((url) => url.origin === origin &&
+        ["/rest/v1/user_profiles", "/rest/v1/products"].includes(url.pathname) &&
+        url.searchParams.get("user_id") === `eq.${sellerId}`, (route) => route.fulfill({ json: [] }));
+      const sourceId = await row.getAttribute("id");
+      await row.press("Enter");
+      await page.waitForURL(origin + "/seller/" + sellerId);
+      await page.getByRole("alert").filter({ hasText: "Seller not found" }).waitFor();
+      await page.getByRole("button", { name: "Go to Search", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/search");
+      await search.waitFor();
+      assert.equal(await search.inputValue(), "Fixture", "the seller shortcut should preserve the original query");
+      assert.equal(await sellers.getAttribute("aria-pressed"), "true");
+      await another.waitFor();
+      await page.waitForFunction((id) => document.activeElement?.id === id, sourceId);
+      const cold = await context.newPage();
+      try {
+        await cold.setViewportSize({ width: 320, height: 580 });
+        cold.on("pageerror", (error) => failures.push(error.message));
+        await cold.goto(origin + "/seller/" + missingSellerId);
+        await cold.getByRole("alert").filter({ hasText: "Seller not found" }).waitFor();
+        await cold.getByRole("button", { name: "Go to Search", exact: true }).press("Enter");
+        await cold.waitForURL(origin + "/search");
+        const coldSearch = cold.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+        await coldSearch.waitFor();
+        assert.equal(await coldSearch.inputValue(), "");
+        await cold.getByText("EXPLORE", { exact: true }).waitFor();
+        await coldSearch.fill(fixtureTitle);
+        await cold.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      } finally {
+        await cold.close();
+      }
+      assert.equal(state.followWrites, 0);
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

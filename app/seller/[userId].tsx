@@ -353,7 +353,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
               <Text style={styles.backText}>Retry seller</Text>
             </Pressable>
           ) : (
-            <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => router.replace("/search")}>
+            <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => router.dismissTo("/search")}>
               <Text style={styles.backText}>Go to Search</Text>
             </Pressable>
           )}

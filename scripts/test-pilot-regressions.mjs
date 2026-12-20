@@ -193,7 +193,7 @@ test("discovery navigation groups keyboard return and browse outages without hos
   const plan = selectChecks(["--group", "discoveryNavigation", "--suite", "browseRecovery", "--plan"]);
   assert.equal(plan.plan, true);
   assert.deepEqual(plan.names, [
-    "searchControls", "searchBrowseReturn", "searchMissingReturn", "searchPriceOrder", "sellerSearchRetry", "searchRecovery",
+    "searchControls", "searchBrowseReturn", "searchMissingReturn", "searchMissingAction", "sellerMissingAction", "searchPriceOrder", "sellerSearchRetry", "searchRecovery",
     "departmentReturn", "browseRecovery", "browsePriceOrder", "brandLink", "sparseBrandJourney", "searchFilterEscape",
   ]);
   for (const name of plan.names) {
