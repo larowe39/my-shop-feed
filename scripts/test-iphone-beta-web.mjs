@@ -109,6 +109,7 @@ const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
+const followingRefreshSmoke = process.env.PENCHANT_SMOKE_FOLLOWING_REFRESH === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
 const followingDiscoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_DISCOVERY === "1";
 const catalogRaceSmoke = process.env.PENCHANT_SMOKE_CATALOG_RACE === "1";
@@ -210,6 +211,8 @@ function exportWeb(dir, origin, tempRoot) {
 
 test(discoveryRankingSmoke
   ? "Home and Search share personalized discovery and reset to guest ranking on sign-out"
+  : followingRefreshSmoke
+  ? "Following reloads new posts and recovers inline without reloading the entire app or changing a follow"
   : followingRecoverySmoke
   ? "Following can recover its read outage or switch to For You without changing follows"
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
@@ -4477,6 +4480,75 @@ test(discoveryRankingSmoke
       };
       await recover("/category/accessories", true);
       await recover("/brand/" + encodeURIComponent(sellerName), false);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (followingRefreshSmoke) {
+      state.followingSeller = true;
+      await page.goto(origin);
+      const following = page.getByRole("tab", { name: "Following feed", exact: true });
+      const reload = page.getByRole("button", { name: "Refresh Following posts", exact: true });
+      const card = page.getByTestId(`feed-listing-${productId}`);
+      const other = page.getByTestId(`feed-listing-${otherProductId}`);
+      const newestId = "00000000-0000-4000-8000-000000000097";
+      const newCard = page.getByTestId(`feed-listing-${newestId}`);
+      await following.press("Enter");
+      assert.equal(await reload.count(), 0, "guest Following does not surface a signed-in action");
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      await card.waitFor();
+      assert.equal(await reload.count(), 0, "refresh action is only on Following");
+      await following.press("Enter");
+      await card.waitFor();
+      await reload.waitFor();
+      const box = await reload.boundingBox();
+      assert.ok(box && box.width >= 44 && box.height >= 44);
+      assert.equal(await newCard.count(), 0);
+      const catalog = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+      let next = "fail";
+      let release;
+      const gate = new Promise((resolve) => { release = resolve; });
+      let cardCatalogReads = 0;
+      await page.route(catalog, async (route) => {
+        if (route.request().method() !== "GET" || !new URL(route.request().url()).searchParams.get("order")?.startsWith("created_at")) return route.fallback();
+        cardCatalogReads++;
+        if (next === "fail") {
+          await gate;
+          return route.fulfill({ status: 503, json: { code: "fixture_unavailable", message: "Synthetic catalog interruption" } });
+        }
+        const base = await route.fetch({ maxRedirects: 0 });
+        const rows = await base.json();
+        const prior = rows.find(({ id }) => id === productId);
+        assert.ok(prior);
+        return route.fulfill({ response: base, json: [{ ...prior, id: newestId,
+          title: "Fixture Workshop Shelf", created_at: "2026-12-20T05:50:00.000Z", url: null, price: null }, ...rows] });
+      });
+      await reload.focus();
+      try {
+        await reload.evaluate((button) => { button.click(); button.click(); });
+        await page.waitForFunction(() => document.activeElement?.getAttribute("aria-busy") === "true");
+      } finally {
+        release();
+      }
+      await page.getByRole("alert").filter({ hasText: "Unable to load feed" }).waitFor();
+      assert.equal(await card.count(), 0, "catalog failure must not masquerade as current results");
+      assert.equal(cardCatalogReads, 1, "double activation must share one in-flight read");
+      assert.equal(await reload.evaluate((control) => control === document.activeElement), true);
+      next = "recover";
+      await reload.press("Enter");
+      await newCard.waitFor();
+      await card.waitFor();
+      assert.ok((await newCard.boundingBox()).y < (await card.boundingBox()).y);
+      assert.equal(await other.count(), 0);
+      assert.equal(await reload.evaluate((control) => control === document.activeElement), true);
+      assert.equal(await following.getAttribute("aria-selected"), "true");
+      assert.equal(cardCatalogReads, 2);
+      assert.equal(state.followWrites, 0);
+      assert.equal(state.unfollowWrites, 0);
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

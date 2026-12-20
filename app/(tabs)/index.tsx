@@ -105,6 +105,7 @@ export default function FeedScreen() {
     "aria-labelledby": feedTabId(activeFeedMode),
   } : {};
   const [refreshing, setRefreshing] = useState(false);
+  const refreshInFlight = useRef(false);
   const impressionTrackerRef = useRef(createImpressionTracker());
   const feedFocused = useRef(false);
   useFocusEffect(useCallback(() => {
@@ -132,10 +133,13 @@ export default function FeedScreen() {
   });
 
   const onRefresh = useCallback(async () => {
+    if (refreshInFlight.current) return;
+    refreshInFlight.current = true;
     setRefreshing(true);
     try {
       await refresh();
     } finally {
+      refreshInFlight.current = false;
       setRefreshing(false);
     }
   }, [refresh]);
@@ -416,14 +420,30 @@ export default function FeedScreen() {
           <Text style={styles.brandSubtitle}>CURATED FEED</Text>
           <StagingEnvironmentNotice />
         </View>
-        <Pressable
-          style={styles.headerIconButton}
-          onPress={() => router.push("/categories")}
-          accessibilityRole="button"
-          accessibilityLabel="Explore categories"
-        >
-          <Ionicons name="grid-outline" size={20} color="#18181b" />
-        </Pressable>
+        <View style={styles.headerActions}>
+          {userId && activeFeedMode === "following" && (
+            <Pressable
+              style={styles.headerIconButton}
+              accessibilityRole="button"
+              accessibilityLabel="Refresh Following posts"
+              accessibilityState={{ busy: refreshing, disabled: refreshing }}
+              aria-busy={refreshing}
+              disabled={Platform.OS !== "web" && refreshing}
+              onPress={() => void onRefresh()}
+            >
+              {refreshing ? <ActivityIndicator size="small" color="#18181b" />
+                : <Ionicons name="refresh-outline" size={20} color="#18181b" />}
+            </Pressable>
+          )}
+          <Pressable
+            style={styles.headerIconButton}
+            onPress={() => router.push("/categories")}
+            accessibilityRole="button"
+            accessibilityLabel="Explore categories"
+          >
+            <Ionicons name="grid-outline" size={20} color="#18181b" />
+          </Pressable>
+        </View>
       </View>
 
       {/* Segmented Feed Mode Control */}
@@ -480,14 +500,14 @@ export default function FeedScreen() {
     </View>
   );
 
-  if (loading && !refreshing && products.length === 0) {
+  if (loading && products.length === 0) {
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />
         {renderHeader()}
         <View nativeID={feedPanelId} {...feedPanel} style={styles.center}>
           <ActivityIndicator size="small" color="#18181b" />
-          <Text style={styles.loadingText}>Loading feed…</Text>
+          <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.loadingText}>Loading feed…</Text>
         </View>
       </SafeAreaView>
     );
@@ -584,6 +604,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   headerHeading: { flexShrink: 1, minWidth: 0 },
+  headerActions: { flexDirection: "row", flexShrink: 0, alignItems: "center", gap: 4 },
   panel: { flex: 1 },
   headerIconButton: {
     minWidth: 44,

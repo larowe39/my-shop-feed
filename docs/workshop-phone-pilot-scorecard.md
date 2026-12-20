@@ -41,3 +41,9 @@ unless the viewer followed that person. Confirm the earlier Save still exists.
 In the synthetic `creatorSecondVisit` check the new posts are fixture data and
 reloading the browser is only a second app visit. It is not a real measurement
 of repeat use or an estimate of frequency.
+
+When a newer candidate displays **Refresh Following posts**, try it without
+closing the app. Check that focus stays with the control, the feed remains on
+Following, and a temporary read interruption does not show an empty success
+or change who is followed. An offline keyboard check does not establish
+VoiceOver or touch behavior on the phone.
