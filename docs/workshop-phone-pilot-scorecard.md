@@ -143,3 +143,11 @@ to list it, or remove `--plan` to run the isolated browser scenarios.
 It covers first posting, return discovery, outside-free photo sharing,
 unavailable invitations, private feedback, and recovering the Feed.
 It does not perform a phone or hosted check.
+
+An empty, readable For You feed lets a visitor choose **Check for new
+photos** alongside **Post a photo**. A read interruption is still a Retry,
+not a blank catalog. On the author’s own photo page, **Check photo review**
+reads the current result; it does not trigger another review or publish.
+If a photo becomes hidden, the ordinary unavailable screen takes its
+place. These optional refreshes do not add tracking. Use local plan
+`node scripts/pilot-regressions.mjs --group photoReadRefresh --plan`.

@@ -33,6 +33,7 @@ import { ModeratedProductImage } from "../components/ModeratedProductImage";
 import { ReportProductModal } from "../components/ReportProductModal";
 import { SharePublicPost } from "../components/SharePublicPost";
 import { SellerListingStatus } from "../components/SellerListingStatus";
+import { useBrowseCatalogRetry } from "../hooks/use-browse-catalog-retry";
 import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 
@@ -61,6 +62,13 @@ export default function ProductDetailsScreen() {
   const retryInFlight = React.useRef<symbol | null>(null);
   const [retryingListing, setRetryingListing] = React.useState<{ key: string; token: symbol } | null>(null);
   const recoveryKey = JSON.stringify([user?.id, id]);
+  const detailBackButton = React.useRef<React.ComponentRef<typeof Pressable>>(null);
+  const detailRetryButton = React.useRef<React.ComponentRef<typeof Pressable>>(null);
+  const reviewCheckButton = React.useRef<React.ComponentRef<typeof Pressable>>(null);
+  const reviewRefresh = useBrowseCatalogRetry({
+    loading: productsLoading, failed: Boolean(catalogError), refresh, scope: recoveryKey,
+    primary: reviewCheckButton, fallback: detailBackButton, failureFallback: detailRetryButton,
+  });
   const manuallyRetrying = retryingListing?.key === recoveryKey;
 
   const retryListing = async () => {
@@ -168,7 +176,7 @@ export default function ProductDetailsScreen() {
                 {stagingSignInRequired ? "Sign in to view this Staging listing" : "Couldn’t load this listing right now."}
               </Text>
               {stagingSignInRequired && <Text style={styles.meta}>Use a staging test account to continue.</Text>}
-              <Pressable accessibilityRole="button" style={styles.retryBtn}
+              <Pressable ref={detailRetryButton} accessibilityRole="button" style={styles.retryBtn}
                 onPress={stagingSignInRequired ? () => router.navigate(listingSignInHref(id)) : () => void retryListing()}>
                 <Text style={styles.btnText}>{stagingSignInRequired ? "Sign in" : "Retry listing"}</Text>
               </Pressable>
@@ -184,7 +192,7 @@ export default function ProductDetailsScreen() {
               </Pressable>
             </View>
           )}
-        <Pressable nativeID={backFocusId} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from listing" onPress={leaveListing}>
+        <Pressable ref={detailBackButton} nativeID={backFocusId} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from listing" onPress={leaveListing}>
           <Text style={styles.backText}>Go back</Text>
         </Pressable>
       </SafeAreaView>
@@ -244,7 +252,7 @@ export default function ProductDetailsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Pressable nativeID={backFocusId} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from listing" onPress={leaveListing}>
+      <Pressable ref={detailBackButton} nativeID={backFocusId} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from listing" onPress={leaveListing}>
         <Text style={styles.backText}>← Back</Text>
       </Pressable>
 
@@ -315,7 +323,18 @@ export default function ProductDetailsScreen() {
           <ReactionReadNotice />
 
           {reviewNotice ? (
-            <Text accessibilityLiveRegion="polite" style={styles.moderationNotice}>{reviewNotice}</Text>
+            <View>
+              <Text accessibilityLiveRegion="polite" style={styles.moderationNotice}>
+                {reviewRefresh.retrying ? "Checking photo review…" : reviewNotice}
+              </Text>
+              <Pressable ref={reviewCheckButton} accessibilityRole="button" accessibilityLabel="Check photo review"
+                accessibilityState={{ busy: reviewRefresh.retrying, disabled: reviewRefresh.retrying || productsLoading }}
+                aria-busy={reviewRefresh.retrying}
+                disabled={Platform.OS !== "web" && (reviewRefresh.retrying || productsLoading)}
+                onPress={(event) => void reviewRefresh.retry(event)} style={styles.retryBtn}>
+                <Text style={styles.btnText}>{reviewRefresh.retrying ? "Checking…" : "Check photo review"}</Text>
+              </Pressable>
+            </View>
           ) : null}
 
           {isOwner ? (
