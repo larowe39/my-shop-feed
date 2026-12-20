@@ -1,7 +1,7 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRoute, useRouter } from "expo-router";
-import React, { useMemo, useRef, useState } from "react";
+import React, { useId, useMemo, useRef, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { BrowseCatalogStatus } from "../../components/BrowseCatalogStatus";
 import { CategorySearchBar } from "../../components/CategorySearchBar";
@@ -42,7 +42,12 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
     if (Platform.OS === "web") brandSearch.current?.focus();
     setSearch("");
   };
+  const emptyBrowseId = useId();
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([user?.id, brandName, query, listingOrder]));
+  const browseAllFromEmpty: NonNullable<React.ComponentProps<typeof Pressable>["onPress"]> = (event) => {
+    rememberListingFocus(event.target, emptyBrowseId);
+    router.push({ pathname: "/category/[category]", params: { category: "all" } });
+  };
   const brandProducts = useMemo(() =>
     products.filter((product) => product.brand.trim().toLowerCase() === brandName.toLowerCase()),
   [products, brandName]);
@@ -57,6 +62,7 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
   }, [brandProducts, indexedTitles, query]);
 
   const catalogReady = !loading && !error;
+  const canBrowseElsewhere = products.length > 0 && brandProducts.length === 0;
   const showSearch = catalogReady && (brandProducts.length > 1 || (brandProducts.length > 0 && !!search));
   const canSort = catalogReady && hasSortableListingPrices(brandProducts);
   const orderedProducts = useMemo(() => canSort && listingOrder !== "default"
@@ -88,9 +94,11 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
           )}
           {loading || error || catalogRetry.retrying ? <BrowseCatalogStatus loading={loading} retrying={catalogRetry.retrying} onRetry={catalogRetry.retry} /> : (
             <ProductGrid products={orderedProducts} onOpenFocus={rememberListingFocus} onPressProduct={(product: Product) => { trackEvent({ eventType: "product_open", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } }); router.push(`/${encodeURIComponent(product.id)}`); }} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "brand" } })} emptyTitle={query && brandProducts.length ? "No matches in this brand" : "No products from this brand"}
-              emptyDescription={query && brandProducts.length ? "Try a different product name." : "Explore another brand or browse the full catalog."}
-              emptyActionLabel={query && brandProducts.length ? "Clear brand search" : undefined}
-              onEmptyAction={clearBrandSearch} />
+              emptyDescription={brandProducts.length > 0 ? "Try a different product name." :
+                canBrowseElsewhere ? "Find listings from other brands in the full catalog." : "Check back as sellers add products."}
+              emptyActionLabel={brandProducts.length > 0 ? "Clear brand search" : canBrowseElsewhere ? "Browse all products" : undefined}
+              emptyActionNativeID={canBrowseElsewhere ? emptyBrowseId : undefined}
+              onEmptyAction={brandProducts.length > 0 ? clearBrandSearch : canBrowseElsewhere ? browseAllFromEmpty : undefined} />
           )}
         </View>
       </ScrollView>

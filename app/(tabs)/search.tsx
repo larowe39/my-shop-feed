@@ -90,6 +90,7 @@ function SearchContent() {
   const sellerQueryLength = Array.from(query).length;
   const canLookUpSellers = sellerQueryLength >= 2;
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
+  const allResultTypes = useRef<React.ComponentRef<typeof Pressable>>(null);
   const [productOrder, setProductOrder] = useState<ListingSortOrder>("default");
   const browseFocusPrefix = useId();
   const rememberListingFocus = useListingReturnFocus(JSON.stringify([viewerId, resultFilter, query, productOrder]));
@@ -403,6 +404,12 @@ function SearchContent() {
     updateInput("");
   };
 
+  const showAllResults = () => {
+    const all = allResultTypes.current;
+    if (Platform.OS === "web" && all instanceof HTMLElement) all.focus();
+    setResultFilter("all");
+  };
+
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -502,7 +509,8 @@ function SearchContent() {
               {RESULT_FILTERS.map(({ id, label }) => {
                 const checked = resultFilter === id;
                 return (
-                  <Pressable key={id} accessibilityRole="button" accessibilityLabel={id === "all" ? "All result types" : `Filter results to ${label.toLowerCase()}`}
+                  <Pressable key={id} ref={id === "all" ? allResultTypes : undefined}
+                    accessibilityRole="button" accessibilityLabel={id === "all" ? "All result types" : `Filter results to ${label.toLowerCase()}`}
                     accessibilityState={{ selected: checked }} aria-pressed={checked} onPress={() => setResultFilter(id)}
                     style={[styles.resultFilter, checked && styles.resultFilterActive]}>
                     <Text style={[styles.chipText, checked && styles.resultFilterTextActive]}>{label}</Text>
@@ -540,7 +548,7 @@ function SearchContent() {
               <View style={styles.empty}>
                 <Text accessibilityLiveRegion="polite" style={styles.emptyTitle}>Type at least two characters to find sellers</Text>
                 <Text style={styles.emptyText}>You can still search products, brands, and categories with a shorter term.</Text>
-                <Pressable accessibilityRole="button" style={styles.emptyButton} onPress={() => setResultFilter("all")}>
+                <Pressable accessibilityRole="button" style={styles.emptyButton} onPress={showAllResults}>
                   <Text style={styles.emptyButtonText}>Show all results</Text>
                 </Pressable>
               </View>
@@ -559,7 +567,7 @@ function SearchContent() {
                     : "Check other result types or try a broader search."}
                 </Text>
                 <Pressable accessibilityRole="button" style={styles.emptyButton}
-                  onPress={() => resultFilter === "all" ? clearSearch() : setResultFilter("all")}>
+                  onPress={resultFilter === "all" ? clearSearch : showAllResults}>
                   <Text style={styles.emptyButtonText}>{resultFilter === "all" ? "Explore" : "Show all results"}</Text>
                 </Pressable>
               </View>

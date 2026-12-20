@@ -3,7 +3,6 @@ import { StagingEnvironmentNotice } from "../components/StagingEnvironmentNotice
 import { SafeAreaView } from "react-native-safe-area-context";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  Alert,
   AppState,
   KeyboardAvoidingView,
   Platform,
@@ -34,6 +33,7 @@ export default function SignInScreen() {
   const submitInFlight = useRef(false);
   const passwordInput = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [showEmailConfirmation, setShowEmailConfirmation] = useState(false);
 
   useFocusEffect(useCallback(() => () => setShowPassword(false), []));
   useEffect(() => {
@@ -76,10 +76,8 @@ export default function SignInScreen() {
       // If email confirmation is ON, Supabase will often return NO session here.
       const { data } = await supabase.auth.getSession();
       if (!data.session) {
-        Alert.alert(
-          "Check your email",
-          "Your account was created. Please confirm your email, then return and sign in."
-        );
+        setPassword("");
+        setShowEmailConfirmation(true);
         setMode("signin");
         return;
       }
@@ -113,6 +111,13 @@ export default function SignInScreen() {
                 : target.kind === "following" ? "After signing in, you’ll return to Following."
                 : "After signing in, you’ll return to this seller."}
             </Text>}
+            {showEmailConfirmation && (
+              <View accessibilityLiveRegion="polite" role={Platform.OS === "web" ? "status" : undefined}
+                style={styles.confirmation}>
+                <Text style={styles.confirmationTitle}>Check your email</Text>
+                <Text style={styles.confirmationText}>If a confirmation link arrives, open it before signing in here.</Text>
+              </View>
+            )}
             {authError && <Text accessibilityRole="alert" style={styles.error}>{authError}</Text>}
 
             <TextInput
@@ -174,6 +179,7 @@ export default function SignInScreen() {
               onPress={() => {
                 if (submitInFlight.current) return;
                 setAuthError(null);
+                setShowEmailConfirmation(false);
                 setShowPassword(false);
                 setPassword("");
                 setMode((m) => (m === "signin" ? "signup" : "signin"));
@@ -199,6 +205,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, fontWeight: "800", marginBottom: 14 },
   hint: { color: "#444", marginBottom: 12 },
   error: { color: "#a61b1b", marginBottom: 12 },
+  confirmation: { backgroundColor: "#edf5fb", borderRadius: 8, padding: 10, marginBottom: 12 },
+  confirmationTitle: { color: "#173e59", fontWeight: "700", marginBottom: 3 },
+  confirmationText: { color: "#173e59" },
   input: {
     borderWidth: 1,
     borderColor: "#ddd",

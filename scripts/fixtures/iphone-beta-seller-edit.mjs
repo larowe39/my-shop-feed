@@ -162,6 +162,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await browserBack();
     await confirm.waitFor();
     await keepEditing.click();
+    await confirm.waitFor({ state: "hidden" });
     await page.waitForURL(editUrl);
     assert.equal(await fields.title.inputValue(), "Unsaved change for the Back check");
     assert.equal(await refreshWouldWarn(), true);

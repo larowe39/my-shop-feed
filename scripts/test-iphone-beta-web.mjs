@@ -79,6 +79,9 @@ const storeRetrySmoke = process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
 const savedRecoverySmoke = process.env.PENCHANT_SMOKE_SAVED_RECOVERY === "1";
 const reactionReadGuardSmoke = process.env.PENCHANT_SMOKE_REACTION_READ_GUARD === "1";
 const savedReadRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_READ_RETRY === "1";
+const searchFilterEscape = process.env.PENCHANT_SMOKE_SEARCH_FILTER_ESCAPE === "1";
+const sparseBrandJourney = process.env.PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY === "1";
+const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand");
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
@@ -110,12 +113,13 @@ const mockStagingHost = stagingGuestSearchSmoke || stagingSetupDiagnosticSmoke |
 const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
+const signupConfirmationSmoke = process.env.PENCHANT_SMOKE_SIGNUP_CONFIRMATION === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
 const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const missingSellerId = "00000000-0000-4000-8000-000000000099";
-const routes = new Set(["/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+const routes = new Set([retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
 if (brandEncodingSmoke) {
   for (const b of literalBrandFixtures) {
     const encoded = encodeURIComponent(b.brand);
@@ -241,6 +245,8 @@ test(discoveryRankingSmoke
   ? "a rejected sign-out shows explicit retry feedback while the account stays signed in"
   : authShortViewportSmoke
   ? "short sign-in view can scroll from its heading to both form actions"
+  : signupConfirmationSmoke
+  ? "email confirmation guidance survives mode change and returns to the intended listing"
   : signInRequiredSmoke
   ? "keyboard sign-in advances, validates and holds its mode during submission"
   : passwordSmoke
@@ -275,6 +281,10 @@ test(discoveryRankingSmoke
   ? "Saved retries its own read without treating a separate likes outage as empty"
   : savedRecoverySmoke
   ? "Saved does not show a false empty collection after a catalog outage"
+  : searchFilterEscape
+  ? "a sparse Search widens to all result types without losing keyboard focus"
+  : sparseBrandJourney
+  ? "a retired brand link recovers through the remaining catalog and a durable Saved listing"
   : browseRecoverySmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
   : emptyFeedSmoke
@@ -342,7 +352,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -475,7 +485,7 @@ test(discoveryRankingSmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -1366,6 +1376,85 @@ test(discoveryRankingSmoke
       await reachable(button, "submit");
       await reachable(switchMode, "mode switch after validation");
       assert.equal(state.signIns, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (signupConfirmationSmoke) {
+      state.singleListingOnboarding = true;
+      state.strictOnboardingProductMinimum = true;
+      let signupRequests = 0;
+      await page.route((url) => url.origin === origin && url.pathname === "/auth/v1/signup", async (route) => {
+        const body = route.request().postDataJSON();
+        assert.equal(route.request().method(), "POST");
+        assert.equal(body.email, testerEmail);
+        assert.equal(body.password, testerPassword);
+        signupRequests++;
+        if (signupRequests === 1) {
+          await route.fulfill({ status: 503, json: { error_code: "unexpected_failure", msg: "Synthetic signup interruption" } });
+        } else {
+          await route.fulfill({ status: 200, json: {
+            id: sellerId, email: testerEmail, aud: "authenticated",
+            app_metadata: { provider: "email" }, user_metadata: {}, identities: [],
+          } });
+        }
+      });
+      await page.goto(origin + "/sign-in?listing=" + productId);
+      await visibleText("Need an account? Sign up").click();
+      const email = page.getByPlaceholder("Email", { exact: true });
+      const password = page.getByPlaceholder("Password", { exact: true });
+      const signup = page.getByRole("button", { name: "Sign up", exact: true });
+      const notice = page.getByRole("status").filter({ hasText: "Check your email" });
+      await email.fill(testerEmail);
+      await password.fill(testerPassword);
+      await signup.click();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t create your account." }).waitFor();
+      assert.equal(await email.inputValue(), testerEmail);
+      assert.equal(await notice.count(), 0);
+      await signup.click();
+      await notice.waitFor({ timeout: 5000 });
+      await page.getByRole("button", { name: "Sign in", exact: true }).waitFor();
+      assert.equal(await email.inputValue(), testerEmail);
+      assert.equal(await password.inputValue(), "");
+      assert.equal(new URL(page.url()).searchParams.get("listing"), productId);
+      assert.equal(signupRequests, 2);
+      assert.equal(state.signIns, 0, "a confirmation-required signup is not authenticated");
+      await password.fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      const firstSetup = (url) =>
+        url.pathname === "/onboarding" && url.searchParams.get("listing") === productId;
+      await page.waitForURL(firstSetup);
+      await page.reload();
+      await page.waitForURL(firstSetup);
+      await visibleText("What are you into?").waitFor();
+      assert.equal(state.saveWrites, 0);
+      for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+      await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+      await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+      assert.equal(await page.getByRole("button", { name: `Select ${otherFixtureTitle}`, exact: true }).count(), 0);
+      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      await page.getByRole("alert").filter({ hasText: "Setup needs 5 available products." }).waitFor({ timeout: 5000 });
+      const retained = page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true });
+      await retained.waitFor();
+      assert.equal(state.onboardingCompletions, 0);
+      assert.equal(state.onboardingCompletionAttempts, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.ok(firstSetup(new URL(page.url())));
+      state.singleListingOnboarding = false;
+      await page.getByRole("button", { name: "Check for products", exact: true }).click();
+      const remaining = page.getByRole("button", { name: /^Select Fixture / });
+      await remaining.nth(3).waitFor();
+      await retained.waitFor();
+      for (let i = 0; i < 4; i++) await remaining.first().click();
+      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.equal(state.onboardingCompletions, 1);
+      assert.equal(state.onboardingCompletionAttempts, 2);
+      assert.equal(state.signIns, 1);
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }
@@ -3249,6 +3338,91 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (searchFilterEscape) {
+      state.singleListingDiscovery = true;
+      await page.goto(origin + "/search");
+      const input = page.getByPlaceholder("Products, brands, sellers, categories", { exact: true });
+      await input.fill(fixtureTitle);
+      const onlyBrands = page.getByRole("button", { name: "Filter results to brands", exact: true });
+      const allTypes = page.getByRole("button", { name: "All result types", exact: true });
+      await onlyBrands.press("Enter");
+      await visibleText(`No brands match “${fixtureTitle.toLowerCase()}”`).waitFor();
+      const open = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await open.waitFor({ state: "hidden" });
+      await page.getByRole("button", { name: "Show all results", exact: true }).press("Enter");
+      await open.waitFor();
+      assert.equal(await input.inputValue(), fixtureTitle);
+      assert.equal(await allTypes.getAttribute("aria-pressed"), "true");
+      assert.equal(await allTypes.evaluate((node) => document.activeElement === node), true,
+        "widening an empty filter must not drop focus onto the page body");
+
+      await open.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).click();
+      await page.waitForURL(origin + "/search");
+      await open.waitFor();
+      assert.equal(await input.inputValue(), fixtureTitle);
+      await page.waitForFunction((id) => document.activeElement?.id === id, await open.getAttribute("id"));
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (sparseBrandJourney) {
+      state.singleListingDiscovery = true;
+      state.firstListingPrice = " ";
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+
+      const browse = page.getByRole("button", { name: "Browse all products", exact: true });
+      state.emptyCatalog = true;
+      await page.goto(origin + retiredBrandPath);
+      await visibleText("No products from this brand").waitFor();
+      assert.equal(await browse.count(), 0, "an entirely empty catalog should not send shoppers to a second empty page");
+      await visibleText("Check back as sellers add products.").waitFor();
+
+      // A stale link must not look empty until the catalog has actually loaded.
+      state.emptyCatalog = false;
+      state.failCatalog = true;
+      await page.reload();
+      const retry = page.getByRole("button", { name: "Retry products", exact: true });
+      await retry.waitFor();
+      assert.equal(await browse.count(), 0);
+      assert.equal(await visibleText("No products from this brand").count(), 0);
+      state.failCatalog = false;
+      await retry.press("Enter");
+      await visibleText("No products from this brand").waitFor();
+      await browse.waitFor({ timeout: 5000 });
+      const bounds = await browse.boundingBox();
+      assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44);
+      await browse.press("Enter");
+      await page.waitForURL(origin + "/category/all");
+      const row = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await row.waitFor();
+      assert.equal(await page.getByRole("button", { name: /^Open Fixture/ }).count(), 1);
+      assert.equal(await page.getByRole("button", { name: /Sort category listings/ }).count(), 0);
+      await row.getByText("Price not listed", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Back from category", exact: true }).click();
+      await page.waitForURL(origin + retiredBrandPath);
+      await page.waitForFunction((id) => document.activeElement?.id === id, await browse.getAttribute("id"));
+      await browse.press("Enter");
+      await page.waitForURL(origin + "/category/all");
+      await row.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByTestId("listing-main-price").filter({ hasText: "Price not listed" }).waitFor();
+      assert.equal(state.saveWrites, 0, "navigation alone must not save");
+      await page.getByRole("button", { name: "Save product", exact: true }).click();
+      await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+      await page.goto(origin + "/profile");
+      await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+      assert.equal(state.saveWrites, 1);
+      assert.equal(state.signIns, 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (browseRecoverySmoke) {
       state.failCatalog = true;
       await page.goto(origin + "/categories");

@@ -46,6 +46,11 @@ const accessToken = ["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", Buffer.from(
 ).toString("base64url"), "local-fixture-not-a-signature"].join(".");
 const tokenForSignIn = (count) => count === 1 ? accessToken : `${accessToken}-reauth-${count}`;
 
+const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
+  id: "00000000-0000-4000-8000-" + String(number).padStart(12, "0"),
+  title: `Fixture Onboarding Extra ${index + 1}`,
+}));
+
 export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const userId = fixtureUser.id;
@@ -278,7 +283,10 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
               title: "New Setup Fixture " + n, category: "hoodies", created_at: "2026-02-01T00:00:00.000Z" });
           }
         }
-        if (state.singleListingOnboarding) products.splice(1);
+        if (state.strictOnboardingProductMinimum && !state.singleListingOnboarding) {
+          for (const extra of strictOnboardingExtras) products.push({ ...products[0], ...extra });
+        }
+        if (state.singleListingOnboarding || state.singleListingDiscovery) products.splice(1);
         const sellerFilter = url.searchParams.get("user_id");
         sendJson(response, 200, sellerFilter
           ? products.filter((product) => sellerFilter === `eq.${product.user_id}`)
@@ -583,8 +591,16 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         assert.equal(args.p_user_id, userId);
         assert.equal(args.p_categories.length, 3);
         const expectedPicks = state.singleListingOnboarding ? [productId] : [productId, otherProductId];
+        if (state.strictOnboardingProductMinimum && !state.singleListingOnboarding) {
+          expectedPicks.push(...strictOnboardingExtras.map(({ id }) => id));
+        }
         assert.deepEqual(new Set(args.p_product_ids), new Set(expectedPicks));
         state.onboardingCompletionAttempts++;
+        // Match the checked-in completion migration for this contract test.
+        if (state.strictOnboardingProductMinimum && new Set(args.p_product_ids).size < 5) {
+          sendJson(response, 400, { message: "complete_taste_onboarding: at least 5 products are required" });
+          return true;
+        }
         if (state.failOnboardingCompletion) {
           state.failOnboardingCompletion = false;
           sendJson(response, 503, { message: "Synthetic onboarding failure" });

@@ -34,8 +34,11 @@ row via `hooks/TasteOnboardingContext.tsx`.
 - **Stage 2 — products.** A deterministic image-forward grid of **real**
   `public.products` candidates (see below), moderation-aware imagery
   (`ModeratedProductImage`), at least **5** selections
-  (`ONBOARDING_MIN_PRODUCT_SELECTIONS`; relaxed to "everything available"
-  when the catalog genuinely offers fewer — `requiredProductMinimum()`).
+  (`ONBOARDING_MIN_PRODUCT_SELECTIONS`). The client may initially allow
+  picking every eligible item in a sparse catalog, but the checked-in
+  completion routine still requires five distinct product IDs. If that
+  routine rejects a shortfall, the client preserves the picks, returns to
+  this stage, and offers a catalog refresh. It does not bypass completion.
 - **Stage 3 — completion.** Selected category names, a few selected brands,
   product count, and the **Enter PENCHANT** CTA which atomically completes
   onboarding (see below).

@@ -37,6 +37,7 @@ import { listingSignInReturnId } from "../lib/listingSignInReturn";
 import {
   getOnboardingCategories,
   ONBOARDING_MIN_CATEGORY_SELECTIONS,
+  ONBOARDING_MIN_PRODUCT_SELECTIONS,
   ONBOARDING_PRODUCT_CANDIDATE_COUNT,
   normalizeOnboardingCategoryIds,
   requiredProductMinimum,
@@ -95,6 +96,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
   const [selectedProductIds, setSelectedProductIds] = useState<string[]>(savedProductIds);
   const [submitting, setSubmitting] = useState(false);
   const [finishError, setFinishError] = useState<string | null>(null);
+  const [serverNeedsFullProductMinimum, setServerNeedsFullProductMinimum] = useState(false);
   const finishLock = useRef(false);
   const advanceLock = useRef(false);
   const [advancing, setAdvancing] = useState(false);
@@ -113,7 +115,8 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
     [products, savedProductIds, selectedCategories]
   );
 
-  const productMinimum = requiredProductMinimum(candidates.length);
+  const productMinimum = serverNeedsFullProductMinimum
+    ? ONBOARDING_MIN_PRODUCT_SELECTIONS : requiredProductMinimum(candidates.length);
   const canContinueCategories =
     selectedCategories.length >= ONBOARDING_MIN_CATEGORY_SELECTIONS;
   const selectedProductList = useMemo(
@@ -182,7 +185,18 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
         productIds: eligibleIds,
         availableProductCount: candidates.length,
       });
-      if (!result.ok) throw new Error("Onboarding not confirmed");
+      if (!result.ok) {
+        // Honor the service minimum if it rejects the sparse selection.
+        // Keep the buyer's picks and offer a catalog refresh before a retry.
+        const minimumError = "complete_taste_onboarding: at least " +
+          ONBOARDING_MIN_PRODUCT_SELECTIONS + " products are required";
+        if (result.error?.trim() === minimumError) {
+          setServerNeedsFullProductMinimum(true);
+          setStage(1);
+          return;
+        }
+        throw new Error("Onboarding not confirmed");
+      }
       // Status is now "completed": the centralized gate routes into the app.
     } catch {
       setFinishError("Couldn’t finish setup. Your picks are still here. Try again.");
@@ -301,6 +315,15 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                 <Text accessibilityRole="alert" style={styles.recoveryError}>Couldn’t load product picks.</Text>
                 <Pressable accessibilityRole="button" onPress={() => void refresh()}>
                   <Text style={styles.backText}>Retry product picks</Text>
+                </Pressable>
+              </View>
+            ) : productStepReady && serverNeedsFullProductMinimum && candidates.length < productMinimum ? (
+              <View style={styles.recovery}>
+                <Text accessibilityRole="alert" style={styles.recoveryError}>
+                  Setup needs {productMinimum} available products. Your picks are still here.
+                </Text>
+                <Pressable accessibilityRole="button" onPress={() => void refresh()}>
+                  <Text style={styles.backText}>Check for products</Text>
                 </Pressable>
               </View>
             ) : productStepReady && candidates.length === 0 ? (

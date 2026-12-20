@@ -17,6 +17,16 @@ Mark each check **Pass**, **Fail**, or **Not run**, and record the first
 unexpected visible result. Do not include passwords, tokens, or account
 identifiers.
 
+## New-account fixture prerequisite
+
+Before testing a buyer who must complete first-time setup, confirm the
+approved Staging catalog offers at least **five distinct, visible synthetic
+listings with usable product photos**. The checked-in completion routine
+requires five selected products. A browser fixture that accepts a sparse
+set is not evidence that the hosted routine does. If approved fixtures are
+insufficient, record that prerequisite rather than widening permissions or
+treating a single-listing sign-in as a new-account device pass.
+
 ## First signed-in device run
 
 On December 18, 2026, the SDK 58 candidate
