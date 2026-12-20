@@ -1,4 +1,5 @@
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
 import { displayListingPrice, missingListingPriceLabel } from "../lib/listingPrice";
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
@@ -6,6 +7,7 @@ import { isAppForeground, subscribeAppForeground } from "../hooks/foregroundVisi
 import { FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Product } from "../hooks/ProductsContext";
 import { ModeratedProductImage } from "./ModeratedProductImage";
+import { PhotoRetryNotice } from "./PhotoRetryNotice";
 
 type ProductGridProps = {
   products: Product[];
@@ -93,6 +95,66 @@ function ProductGridCell({ id, onSeen, children }: { id: string; onSeen?: () => 
   return <View ref={target} style={styles.card}>{children}</View>;
 }
 
+type PhotoAttempt = { attempt: number; phase: "initial" | "loading" | "failed" | "loaded" };
+type PhotoControls = PhotoAttempt & {
+  openRef: React.RefObject<React.ComponentRef<typeof Pressable> | null>;
+  onError: () => void;
+  onLoad: () => void;
+};
+
+function GridPhotoAttempt({ enabled, title, children }: {
+  enabled: boolean; title: string; children: (state: PhotoControls) => React.ReactNode;
+}) {
+  const [photo, setPhoto] = useState<PhotoAttempt>({ attempt: 0, phase: "initial" });
+  const openRef = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const retryRef = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const attemptRef = useRef(0);
+  const pending = useRef(false);
+  const transferFrom = useRef<HTMLElement | null>(null);
+  const canRetry = photo.attempt < 2;
+  const showRetry = enabled && (photo.phase === "loading" || (photo.phase === "failed" && canRetry));
+  useLayoutEffect(() => {
+    if (showRetry || !transferFrom.current) return;
+    const origin = transferFrom.current;
+    transferFrom.current = null;
+    if (Platform.OS !== "web") return;
+    const next: unknown = openRef.current;
+    if ((document.activeElement === origin || document.activeElement === document.body) &&
+      next instanceof HTMLElement && next.getClientRects().length &&
+      !next.closest('[aria-hidden="true"],[inert]')) next.focus({ preventScroll: true });
+  }, [showRetry]);
+
+  const settle = (phase: "failed" | "loaded") => {
+    if (!enabled || attemptRef.current !== photo.attempt) return;
+    pending.current = false;
+    setPhoto((current) => current.attempt === photo.attempt && current.phase !== phase ? { ...current, phase } : current);
+  };
+  const retry = () => {
+    if (!enabled || photo.phase !== "failed" || !canRetry || pending.current) return;
+    const button: unknown = retryRef.current;
+    transferFrom.current = Platform.OS === "web" && button instanceof HTMLElement && button === document.activeElement
+      ? button : null;
+    pending.current = true;
+    const attempt = ++attemptRef.current;
+    setPhoto({ attempt, phase: "loading" });
+  };
+  return (
+    <>
+      {children({ ...photo, openRef, onError: () => settle("failed"), onLoad: () => settle("loaded") })}
+      {enabled && <PhotoRetryNotice retrying={photo.phase === "loading"} />}
+      {showRetry && (
+        <Pressable ref={retryRef} style={styles.gridPhotoRetry} accessibilityRole="button"
+          accessibilityLabel={`Retry photo for ${title}`}
+          accessibilityState={{ disabled: photo.phase === "loading", busy: photo.phase === "loading" }}
+          aria-busy={photo.phase === "loading"} disabled={Platform.OS !== "web" && photo.phase === "loading"}
+          onPress={retry}>
+          <Text style={styles.gridPhotoRetryText}>{photo.phase === "loading" ? "Retrying photo…" : "Retry photo"}</Text>
+        </Pressable>
+      )}
+    </>
+  );
+}
+
 export function ProductGrid({
   products,
   photoFirst = false,
@@ -165,10 +227,16 @@ export function ProductGrid({
         const openWithDetails = Platform.OS === "web" ? openLabel : [
           openLabel, excerpt && `Caption: ${excerpt}`, priceLabel ? `price ${priceLabel}` : priceDescription,
         ].filter(Boolean).join(", ");
-        const coveredPhoto = !!imageUri && listingMediaPolicy(item.moderation) === "covered";
-        const photo = imageUri ? (
+        const policy = listingMediaPolicy(item.moderation);
+        const coveredPhoto = !!imageUri && policy === "covered";
+        const retryPublic = !!imageUri && policy === "visible" && !isPrivateStagingListingPhoto(imageUri);
+        const buildPhoto = (media: PhotoControls) => imageUri && !(retryPublic && media.phase === "failed") ? (
           <ModeratedProductImage
+            key={media.attempt}
             uri={imageUri}
+            publicCachePolicy={media.attempt ? "reload" : undefined}
+            onError={retryPublic ? media.onError : undefined}
+            onLoad={retryPublic ? media.onLoad : undefined}
             style={styles.image}
             moderation={item.moderation}
             productId={item.id}
@@ -176,7 +244,9 @@ export function ProductGrid({
           />
         ) : (
           <View style={[styles.image, styles.imagePlaceholder]}>
-            <Text style={styles.imagePlaceholderText}>No Image</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.imagePlaceholderText}>
+              {!imageUri ? "No Image" : media.attempt >= 2 ? "This photo is unavailable." : "Couldn’t load this photo."}
+            </Text>
           </View>
         );
 
@@ -188,29 +258,37 @@ export function ProductGrid({
 
         return (
           <ProductGridCell id={item.id} onSeen={handleSeen}>
-            {coveredPhoto && photo}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={openWithDetails}
-              {...describedDetails}
-              nativeID={onOpenFocus ? listingControlId : undefined}
-              onPress={(event) => {
-                onOpenFocus?.(event.target, listingControlId);
-                onPressProduct(item);
+            <GridPhotoAttempt key={JSON.stringify([item.id, imageUri, policy])} enabled={retryPublic} title={item.title}>
+              {(media) => {
+                const photo = buildPhoto(media);
+                return <>
+                  {coveredPhoto && photo}
+                  <Pressable
+                    ref={media.openRef}
+                    accessibilityRole="button"
+                    accessibilityLabel={openWithDetails}
+                    {...describedDetails}
+                    nativeID={onOpenFocus ? listingControlId : undefined}
+                    onPress={(event) => {
+                      onOpenFocus?.(event.target, listingControlId);
+                      onPressProduct(item);
+                    }}
+                  >
+                    {!coveredPhoto && photo}
+                    <View style={styles.meta}>
+                      {brandLabel && <Text style={styles.brand} numberOfLines={1}>{brandLabel}</Text>}
+                      <Text style={styles.title} numberOfLines={2}>
+                        {item.title}
+                      </Text>
+                      {excerpt && <Text nativeID={excerptId} style={styles.captionExcerpt} numberOfLines={2}>{excerpt}</Text>}
+                      {priceDescription && <Text nativeID={priceId} style={[styles.price, !priceLabel && styles.missingPrice]}>
+                        {priceDescription}
+                      </Text>}
+                    </View>
+                  </Pressable>
+                </>;
               }}
-            >
-              {!coveredPhoto && photo}
-              <View style={styles.meta}>
-                {brandLabel && <Text style={styles.brand} numberOfLines={1}>{brandLabel}</Text>}
-                <Text style={styles.title} numberOfLines={2}>
-                  {item.title}
-                </Text>
-                {excerpt && <Text nativeID={excerptId} style={styles.captionExcerpt} numberOfLines={2}>{excerpt}</Text>}
-                {priceDescription && <Text nativeID={priceId} style={[styles.price, !priceLabel && styles.missingPrice]}>
-                  {priceDescription}
-                </Text>}
-              </View>
-            </Pressable>
+            </GridPhotoAttempt>
             {renderItemAction?.(item)}
           </ProductGridCell>
         );
@@ -245,6 +323,8 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
+  gridPhotoRetry: { minHeight: 44, justifyContent: "center", alignItems: "center", paddingHorizontal: 10 },
+  gridPhotoRetryText: { color: "#07599b", fontWeight: "700", fontSize: 12 },
   meta: {
     padding: 10,
     gap: 4,

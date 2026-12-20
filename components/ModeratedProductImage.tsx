@@ -16,6 +16,7 @@ type Props = {
   allowReveal?: boolean;
   allowPrivateRetry?: boolean;
   allowPublicRetry?: boolean;
+  publicCachePolicy?: "reload";
   resizeMode?: "cover" | "contain" | "stretch" | "repeat" | "center";
   onError?: () => void;
   onLoad?: () => void;
@@ -39,6 +40,7 @@ function ListingImageSurface({
   allowReveal = true,
   allowPrivateRetry = false,
   allowPublicRetry = false,
+  publicCachePolicy,
   resizeMode = "cover",
   onError,
   onLoad,
@@ -75,7 +77,7 @@ function ListingImageSurface({
     return <StagingListingPhoto uri={uri} sellerId={sellerId} style={style} resizeMode={resizeMode} allowRetry={allowPrivateRetry} />;
   }
   if (allowPublicRetry) return <RetryablePublicListingImage uri={uri} style={style} resizeMode={resizeMode} />;
-  return <Image source={{ uri }} style={style} resizeMode={resizeMode} onError={onError} onLoad={onLoad} />;
+  return <Image source={{ uri, cache: publicCachePolicy }} style={style} resizeMode={resizeMode} onError={onError} onLoad={onLoad} />;
 }
 
 function RetryablePublicListingImage({ uri, style, resizeMode }: Pick<Props, "style" | "resizeMode"> & { uri: string }) {

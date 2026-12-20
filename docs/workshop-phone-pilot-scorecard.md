@@ -240,3 +240,16 @@ real fixture photo uploads and a deliberate edit. It separately checks a
 late refresh across an ordinary account switch. It does not enable captions,
 change moderation, check hosted permissions, or substitute for the
 authorized phone pilot.
+
+To build the caption code path itself into both offline native bundles, run
+`node scripts/check-native-pilot.mjs --caption-fixture 'app/(tabs)/search.tsx' components/ProductGrid.tsx`.
+The explicit flag only affects
+the throwaway loopback export. It does not enable private photos or captions
+on the hosted project, start Expo Go, or count as a test on a device.
+
+If a public photo already in Saved cannot load, its card keeps the bookmark
+and offers a separate **Retry photo** action. It does not open or save the
+post again. If repeated attempts fail, the card says the photo is
+unavailable and leaves the rest of the collection alone. A post with no
+photo attached has nothing to retry, and a covered or owner-only photo
+retains its existing visibility rules.

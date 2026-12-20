@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { checkNativePilot, offlineNativeEnvironment } from "./check-native-pilot.mjs";
+import { checkNativePilot, offlineNativeEnvironment, parseNativePilotArgs } from "./check-native-pilot.mjs";
 
 const sourcePath = "src/listing.ts";
 const source = "export const fixture = true;\n";
@@ -100,4 +100,32 @@ test("native pilot can lower worker memory without weakening exact source or off
       return { status: 0 };
     },
   }), [sourcePath]);
+});
+
+test("the explicit caption fixture only enables local caption compilation", async (context) => {
+  const root = await fixtureRoot(context);
+  const launch = parseNativePilotArgs(["--caption-fixture", sourcePath]);
+  assert.deepEqual(launch, { paths: [sourcePath], captionFixture: true });
+  assert.deepEqual(parseNativePilotArgs([sourcePath]), { paths: [sourcePath], captionFixture: false });
+  assert.throws(() => parseNativePilotArgs(["--caption-fixture", "--caption-fixture"]), /repeated/);
+  assert.throws(() => parseNativePilotArgs(["--staging", sourcePath]), /Unknown/);
+  const inherited = {
+    EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "9", EXPO_PUBLIC_ENABLE_LEDGER: "1",
+    EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1", EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1",
+    EXPO_PUBLIC_SUPABASE_URL: "https://never-contact.example.invalid", EXPO_TOKEN: "never-inherit",
+  };
+  assert.equal(offlineNativeEnvironment(inherited, "/var/test").EXPO_PUBLIC_PHOTO_POST_CAPTIONS, undefined);
+  await checkNativePilot(launch.paths, {
+    root, captionFixture: launch.captionFixture, baseEnv: inherited,
+    run: async (_, args, { env }) => {
+      assert.equal(env.EXPO_PUBLIC_PHOTO_POST_CAPTIONS, "1");
+      assert.equal(env.EXPO_PUBLIC_ENABLE_LEDGER, undefined);
+      assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+      assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT, undefined);
+      assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, "http://127.0.0.1:54321");
+      assert.equal(env.EXPO_TOKEN, undefined);
+      await fixtureMaps(args[args.indexOf("--output-dir") + 1]);
+      return { status: 0 };
+    },
+  });
 });

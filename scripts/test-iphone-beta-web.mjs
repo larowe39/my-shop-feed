@@ -48,7 +48,8 @@ const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN 
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
-const savedCollectionSmoke = savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
+const savedCollectionSmoke = savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
@@ -318,6 +319,8 @@ test(discoveryRankingSmoke
   ? "Saved displays products in bookmark order rather than listing order"
   : savedUnavailableSmoke
   ? "prior Saves are not called empty when photos are hidden, and do not expose unavailable content"
+  : savedPhotoRetrySmoke
+  ? "Saved retries a failed public photo without changing the existing bookmark"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
   : sellerFollowSessionSmoke
@@ -7147,6 +7150,76 @@ test(discoveryRankingSmoke
       assert.equal(await someUnavailable.count(), 0);
       assert.equal(state.saveWrites, 0);
       assert.equal(state.blockWrites, 0, "this is a read-only fixture change");
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (savedPhotoRetrySmoke) {
+      state.retryPhotoEnabled = true;
+      state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
+      await page.goto(origin + "/profile");
+      const card = page.getByRole("button", { name: "Open Café Trail Pack", exact: true });
+      const retry = page.getByRole("button", { name: "Retry photo for Café Trail Pack", exact: true });
+      await card.getByText("Couldn’t load this photo.", { exact: true }).waitFor();
+      await retry.waitFor();
+      assert.equal(await card.getByRole("button", { name: "Retry photo for Café Trail Pack", exact: true }).count(), 0,
+        "Retry is not nested inside, or an alias for, opening the photo");
+      const bounds = await retry.boundingBox();
+      assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44);
+      const other = page.getByRole("button", { name: "Open Fixture Reading Lamp", exact: true });
+      await other.waitFor();
+      assert.equal(await page.getByRole("button", { name: "Retry photo for Fixture Reading Lamp", exact: true }).count(), 0,
+        "there is nothing to retry on a post without an attached photo");
+      const failedRetry = page.waitForResponse((response) =>
+        new URL(response.url()).pathname === "/fixture-image-retry.png" && response.status() >= 400);
+      await retry.press("Enter");
+      await failedRetry;
+      await card.getByText("Couldn’t load this photo.", { exact: true }).waitFor();
+      await retry.and(page.locator(":focus")).waitFor();
+      assert.equal(page.url(), origin + "/profile");
+      assert.equal(state.saveWrites, 0);
+      state.retryPhotoFailures = state.retryPhotoReads;
+      await retry.press("Enter");
+      await card.locator('img[src$="/fixture-image-retry.png"]').evaluate((image) => image.decode());
+      await retry.waitFor({ state: "hidden" });
+      await card.and(page.locator(":focus")).waitFor();
+      assert.equal(page.url(), origin + "/profile");
+      await page.reload();
+      await card.locator('img[src$="/fixture-image-retry.png"]').evaluate((image) => image.decode());
+      assert.equal(await retry.count(), 0);
+      await other.waitFor();
+
+      // A prolonged unavailable source cannot start an unbounded retry loop.
+      const localPhoto = (url) => url.origin === origin && url.pathname === "/fixture-image-retry.png";
+      const unavailable = (route) => route.fulfill({
+        status: 503, headers: { "Cache-Control": "no-store" }, body: "synthetic photo unavailable",
+      });
+      await page.route(localPhoto, unavailable);
+      try {
+        await page.reload();
+        await retry.waitFor();
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          const failed = page.waitForResponse((response) => localPhoto(new URL(response.url())) && response.status() === 503);
+          await retry.press("Enter");
+          await failed;
+          const notice = attempt === 2 ? "This photo is unavailable." : "Couldn’t load this photo.";
+          await card.getByText(notice, { exact: true }).waitFor();
+        }
+        await retry.waitFor({ state: "hidden" });
+        await card.and(page.locator(":focus")).waitFor();
+        assert.equal(page.url(), origin + "/profile");
+        await other.waitFor();
+      } finally {
+        await page.unroute(localPhoto, unavailable);
+      }
+
+      state.moderationPhotoVersion = 1;
+      await page.reload();
+      await page.getByRole("button", { name: "View anyway", exact: true }).waitFor();
+      await card.waitFor();
+      assert.equal(state.moderationPhotoReads.length, 0, "retry must not reveal or request covered media");
+      assert.equal(await retry.count(), 0);
+      assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

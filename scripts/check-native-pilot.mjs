@@ -9,7 +9,7 @@ import { verifyNativeExportSources } from "./verify-native-export-sources.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 
-export function offlineNativeEnvironment(base, temp) {
+export function offlineNativeEnvironment(base, temp, { captionFixture = false } = {}) {
   const filtered = offlineFixtureParentEnvironment(base, { isolateTemp: true });
   return {
     ...filtered,
@@ -17,15 +17,17 @@ export function offlineNativeEnvironment(base, temp) {
     CI: "1", EXPO_OFFLINE: "1", EXPO_NO_DOTENV: "1", EXPO_NO_TELEMETRY: "1",
     EXPO_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
     EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+    ...(captionFixture ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
   };
 }
 
 export async function checkNativePilot(paths, {
   root = repo,
   baseEnv = process.env,
+  captionFixture = false,
   run = spawnSync,
 } = {}) {
-  if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs SOURCE_PATH [SOURCE_PATH...]");
+  if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs [--caption-fixture] SOURCE_PATH [SOURCE_PATH...]");
   for (const path of paths) {
     if (path.includes("\\") || path.includes(":") ||
         path.split("/").some((part) => !part || part === "." || part === "..")) {
@@ -46,7 +48,7 @@ export async function checkNativePilot(paths, {
       join(root, "node_modules", "expo", "bin", "cli"),
       "export", "--clear", "--dump-sourcemap", "--platform", "ios", "--platform", "android",
       "--output-dir", output, "--max-workers", baseEnv.PENCHANT_METRO_WORKERS === "1" ? "1" : "2",
-    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp), stdio: "inherit" });
+    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture }), stdio: "inherit" });
     if (result.error) throw result.error;
     if (result.status !== 0) {
       throw new Error(result.signal ? `Expo export interrupted: ${result.signal}` : `Expo export failed: ${result.status}`);
@@ -57,8 +59,23 @@ export async function checkNativePilot(paths, {
   }
 }
 
+export function parseNativePilotArgs(args) {
+  let captionFixture = false;
+  const paths = [];
+  for (const arg of args) {
+    if (arg === "--caption-fixture" && !captionFixture) captionFixture = true;
+    else if (arg.startsWith("-")) throw new Error("Unknown or repeated offline native check option.");
+    else paths.push(arg);
+  }
+  return { paths, captionFixture };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  checkNativePilot(process.argv.slice(2))
-    .then((verified) => console.log(`Both offline native bundles match ${verified.length} requested source file(s). No device test was run.`))
-    .catch((error) => { console.error(error.message); process.exitCode = 1; });
+  Promise.resolve().then(async () => {
+    const { paths, captionFixture } = parseNativePilotArgs(process.argv.slice(2));
+    const verified = await checkNativePilot(paths, { captionFixture });
+    console.log(`Both offline native bundles match ${verified.length} requested source file(s).`);
+    if (captionFixture) console.log("Caption fixture enabled for loopback export only. No hosted flag changed.");
+    console.log("No device test was run.");
+  }).catch((error) => { console.error(error.message); process.exitCode = 1; });
 }
