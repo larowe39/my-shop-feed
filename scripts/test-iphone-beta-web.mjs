@@ -4487,15 +4487,21 @@ test(discoveryRankingSmoke
         const id = await control.getAttribute("id");
         assert.ok(id);
         await control.press("Enter");
-        await page.waitForURL(origin + path);
+        await page.waitForURL((url) => url.pathname === path &&
+          (path !== "/search" || url.searchParams.get("discovery") === "creators"));
         await page.evaluate(() => window.history.back());
         await page.waitForURL(origin + "/");
         await page.waitForFunction((target) => document.activeElement?.id === target, id);
         assert.equal(await following.getAttribute("aria-selected"), "true");
       }
       await findSellers.press("Enter");
-      await page.waitForURL(origin + "/search");
-      await visibleText("CREATORS TO FOLLOW").waitFor();
+      await page.waitForURL((url) => url.pathname === "/search" && url.searchParams.get("discovery") === "creators");
+      const creatorHeading = page.getByRole("heading", { name: "CREATORS TO FOLLOW", exact: true });
+      await creatorHeading.waitFor();
+      const exploreHeading = page.getByRole("heading", { name: "EXPLORE", exact: true });
+      await exploreHeading.waitFor();
+      assert.ok((await creatorHeading.boundingBox()).y < (await exploreHeading.boundingBox()).y,
+        "Find creators puts people before object browsing");
       await page.getByRole("button", { name: `Open seller ${sellerName}`, exact: true }).click();
       await page.waitForURL(origin + "/seller/" + sellerId);
       await page.getByRole("button", { name: "Follow seller", exact: true }).waitFor();
