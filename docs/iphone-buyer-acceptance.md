@@ -176,3 +176,22 @@ does not let the app show other creators while their visibility is still
 unknown. After the block check recovers, a permitted post opens normally;
 the blocked post stays hidden. The rehearsal does not create any Save,
 Follow, block change, or outbound click, and it uses synthetic data only.
+
+If a Block or Unblock reply times out, do not resend the change
+automatically. Retry the block check to see the current state. Even if
+the first check is too early to see a new Block, that creator's posts
+stay hidden in the current viewing session until the change is confirmed.
+A definite rejection is shown separately from an unknown outcome.
+
+If a guest in the deliberate Staging pilot selects Following before
+signing in, the feed's sign-in prompt returns them to Following. The
+default For You route is unchanged. Returning or reloading does not
+automatically follow a creator, save a photo, or open a store.
+
+Run the combined isolated buyer safety rehearsal with
+`node scripts/pilot-regressions.mjs --group buyerRecoverySafety --keep-going`.
+It covers the private feed-outage report, a stalled block list, an
+uncertain block change, guest sign-in paths and the core viewer flow with
+synthetic fixtures. It is not permission to run against a hosted project
+or to delete an account; all write assertions are against disposable
+fixture data.

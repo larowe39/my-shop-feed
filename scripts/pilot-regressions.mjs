@@ -76,6 +76,7 @@ const suites = Object.freeze({
   catalogDeadline: { PENCHANT_SMOKE_CATALOG_READ_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   buyerFeedSafeRecovery: { PENCHANT_SMOKE_BUYER_FEED_SAFE_RECOVERY: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   feedRecoveryPrivateLedger: { PENCHANT_SMOKE_FEED_RECOVERY: "1", PENCHANT_SMOKE_FEED_RECOVERY_PRIVATE_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  sellerBlockWriteReceipt: { PENCHANT_SMOKE_SELLER_BLOCK_WRITE_RECEIPT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   sellerBlockReadDeadline: { PENCHANT_SMOKE_SELLER_BLOCK_READ_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   feedRecovery: { PENCHANT_SMOKE_FEED_RECOVERY: "1" },
   catalogRace: { PENCHANT_SMOKE_CATALOG_RACE: "1" },
@@ -119,6 +120,7 @@ const suites = Object.freeze({
   stagingLedgerGuestFirstSetup: { PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER: "1", PENCHANT_SMOKE_STAGE_PHOTO_ONLY_SETUP: "1", PENCHANT_SMOKE_LEDGER_GUEST_FIRST_SETUP: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingLedgerGuestNarrowSetup: { PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER: "1", PENCHANT_SMOKE_STAGE_PHOTO_ONLY_SETUP: "1", PENCHANT_SMOKE_LEDGER_GUEST_FIRST_SETUP: "1", PENCHANT_SMOKE_LEDGER_GUEST_NARROW_SETUP: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingSparePhotoHeld: { PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER: "1", PENCHANT_SMOKE_STAGE_PHOTO_ONLY_SETUP: "1", PENCHANT_SMOKE_STAGE_SPARE_PHOTO_HELD: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  stagingGuestFollowingReturn: { PENCHANT_SMOKE_STAGING_GUEST_FEED: "1", PENCHANT_SMOKE_STAGING_GUEST_FOLLOWING_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stagingGuestFeed: { PENCHANT_SMOKE_STAGING_GUEST_FEED: "1" },
   stagingIndicator: { PENCHANT_SMOKE_STAGING_INDICATOR: "1" },
   storeShare: { PENCHANT_SMOKE_STORE_SHARE: "1" },
@@ -281,6 +283,8 @@ const suites = Object.freeze({
 
 const groups = Object.freeze({
   quick: ["core"],
+  buyerRecoverySafety: ["buyerFeedSafeRecovery", "sellerBlockReadDeadline", "sellerBlockWriteReceipt",
+    "stagingGuestFollowingReturn", "stagingGuestFeed", "core"],
   photoSuggestionPilot: [
     "taggedComposerCatalog", "pickedPhotoBarcodeSuggestion", "pickedPhotoSuggestBrand",
     "pickedPhotoNavigationBoundary", "pickedPhotoViewerLoop", "taggedComposerRejectionPrivateLedger",
