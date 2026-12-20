@@ -47,7 +47,17 @@ with objects as (
       select 1 from pg_catalog.pg_constraint k
       where k.conrelid = o.products and k.conname = 'products_caption_length'
         and k.contype = 'c' and k.convalidated
-    ) as photo_caption_schema
+    ) as photo_caption_schema,
+    coalesce((
+      select pg_catalog.has_column_privilege('anon', o.products, a.attnum, 'SELECT')
+      from pg_catalog.pg_attribute a
+      where a.attrelid = o.products and a.attname = 'caption' and a.attnum > 0 and not a.attisdropped
+    ), false) as photo_caption_direct_anon,
+    coalesce((
+      select pg_catalog.has_column_privilege('authenticated', o.products, a.attnum, 'SELECT')
+      from pg_catalog.pg_attribute a
+      where a.attrelid = o.products and a.attname = 'caption' and a.attnum > 0 and not a.attisdropped
+    ), false) as photo_caption_direct_authenticated
   from objects o
 )
 select jsonb_build_object(
@@ -56,7 +66,9 @@ select jsonb_build_object(
   'ledgerPrivateTable', ledger_private_table,
   'ledgerSignedInIntake', ledger_signed_in_intake,
   'optionalTasteSchema', optional_taste_schema,
-  'photoCaptionSchema', photo_caption_schema
+  'photoCaptionSchema', photo_caption_schema,
+  'photoCaptionDirectAnon', photo_caption_direct_anon,
+  'photoCaptionDirectAuthenticated', photo_caption_direct_authenticated
 ) as community_schema
 from checks;
 rollback;

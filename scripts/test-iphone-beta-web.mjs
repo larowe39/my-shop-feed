@@ -15,7 +15,7 @@ import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from ".
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
-import { exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
+import { exerciseCaptionEditConflict, exerciseSellerEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
   commerceBuyerEmail, commerceBuyerId, commerceCreatorId,
   fixtureReportDetails, returnOtherCreatorEmail,
@@ -56,6 +56,7 @@ const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOK
 const sharedPostRevokedDuringSignIn = sharedPostGuestSave && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED === "1";
 const sharedPostFindAnother = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE === "1";
 const studioPrivateFeedback = process.env.PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK === "1";
+const sharedPostCaptionAlternative = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_CAPTION_ALTERNATE === "1";
 const sharedPostEmptyDiscovery = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const ledgerSessionBoundary = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY === "1";
@@ -118,6 +119,7 @@ const sellerScrollReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_SCROLL_RETURN 
 const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY === "1";
 const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
 const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === "1";
+const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
 const discoveryPresentation = process.env.PENCHANT_SMOKE_DISCOVERY_PRESENTATION === "1";
@@ -214,7 +216,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
-      ...(captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+      ...(captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
@@ -248,6 +250,8 @@ test(discoveryRankingSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : skipTasteSetupSmoke
   ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
+  : sharedPostCaptionAlternative
+  ? "an invited viewer can recover from an unavailable photo by finding another by its public caption"
   : sharedPostEmptyDiscovery
   ? "a cold invite leads to honest empty discovery, then an independently saved replacement"
   : sharedPostFindAnother
@@ -330,6 +334,8 @@ test(discoveryRankingSmoke
   ? "seller listing impressions count once on return, and again on a fresh visit"
   : sellerPriceOrderSmoke
   ? "seller profiles sort by price without changing search or listing visibility"
+  : captionEditConflict
+  ? "the author can resolve a concurrent caption change without losing an independent edit"
   : sellerEditSessionSmoke
   ? "seller edit restores the listing after an outage and ignores replies from an old session"
   : listingOwnershipSmoke
@@ -859,6 +865,9 @@ test(discoveryRankingSmoke
       assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
       let guestPhotoHidden = false;
       let guestCatalogEmpty = false;
+      const alternateWord = "routerlift";
+      const alternateStory = `The ${alternateWord} tucks under this bench.`;
+      const alternateImage = origin + "/fixture-alternate-invited-photo.png";
       const guestContext = await browser.newContext({ serviceWorkers: "block", viewport: { width: 320, height: 640 } });
       await guestContext.route((url) => url.origin !== origin, (route) => {
         failures.push(`Unexpected invite origin: ${new URL(route.request().url()).origin}`);
@@ -874,6 +883,8 @@ test(discoveryRankingSmoke
         guest.on("pageerror", (error) => failures.push(error.message));
         if (sharePublicCaptionSmoke) {
           await guest.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+          if (sharedPostCaptionAlternative) await guest.route(alternateImage, (route) =>
+            route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
           await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
             if (guestCatalogEmpty) return route.fulfill({ status: 200, json: [] });
             const original = await route.fetch();
@@ -881,6 +892,9 @@ test(discoveryRankingSmoke
             return route.fulfill({ response: original, json: catalog.map((row) => row.id === productId ? {
               ...row, image_url: publicImage, caption: publicStory, product_moderation: guestPhotoHidden
                 ? { ...moderation, status: "hidden", is_hidden: true } : moderation,
+            } : sharedPostCaptionAlternative && row.id === otherProductId ? {
+              ...row, image_url: alternateImage, caption: alternateStory,
+              product_moderation: moderation, price: null, url: null, brand: "",
             } : row) });
           });
         }
@@ -914,7 +928,10 @@ test(discoveryRankingSmoke
             await searchField.waitFor();
             assert.equal(state.commerceBuyerSaveAttempts, 0);
             if (sharedPostFindAnother) {
-              await searchField.fill("Fixture Trail");
+              await searchField.fill(sharedPostCaptionAlternative ? alternateWord : "Fixture Trail");
+              if (sharedPostCaptionAlternative) {
+                await guest.getByRole("button", { name: "Filter results to photos", exact: true }).press("Enter");
+              }
               if (sharedPostEmptyDiscovery) {
                 await guest.getByRole("button", { name: "Filter results to photos", exact: true }).press("Enter");
                 try {
@@ -937,10 +954,22 @@ test(discoveryRankingSmoke
               }
               const alternative = guest.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true });
               await alternative.waitFor();
+              if (sharedPostCaptionAlternative) {
+                assert.doesNotMatch(otherFixtureTitle.toLowerCase(), /routerlift/);
+                await alternative.getByText(alternateStory, { exact: true }).waitFor();
+                assert.equal(await alternative.getByText("Price not listed", { exact: true }).count(), 0);
+                assert.equal(state.commerceBuyerSaved, false, "a caption result is not a Save");
+              }
               assert.equal(await guest.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).count(), 0);
               await alternative.press("Enter");
               await guest.waitForURL(origin + "/" + otherProductId);
               await guest.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+              if (sharedPostCaptionAlternative) {
+                await guest.getByText(alternateStory, { exact: true }).filter({ visible: true }).waitFor();
+                await guest.waitForFunction((src) => [...document.images].some((image) =>
+                  image.src === src && image.complete && image.naturalWidth > 0), alternateImage);
+                assert.equal(await guest.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+              }
             } else {
               // A subsequent authorized visibility change does not replay the guest action.
               guestPhotoHidden = false;
@@ -1302,6 +1331,19 @@ test(discoveryRankingSmoke
       }
       await assert.rejects(asLedgerViewer(db, commerceCreatorId, "select count(*) from public.feedback_ledger"), { code: "42501" });
       await assert.rejects(asLedgerViewer(db, null, "select count(*) from public.feedback_ledger"), { code: "42501" });
+      const reportScript = fileURLToPath(new URL("./summarize-feedback-ledger.mjs", import.meta.url));
+      const brief = spawnSync(process.execPath, [reportScript, "--expected", "5", "--format", "markdown"], {
+        input: JSON.stringify(rows), encoding: "utf8",
+      });
+      assert.equal(brief.status, 0, brief.stderr);
+      assert.match(brief.stdout, /Verified feedback receipts: 5\./);
+      const next = brief.stdout.split("## Suggested first checks")[1];
+      assert.match(next, /Search \/ Saved photos: Save one photo/);
+      assert.match(next, /Profile \/ Accessibility and layout: Try the affected screen/);
+      assert.equal(next.match(/^-/gm)?.length, 2, "suggestions do not masquerade as causes to fix");
+      for (const row of rows) {
+        assert.ok(!brief.stdout.includes(row.body) && !brief.stdout.includes(row.id));
+      }
       await ledger.press("Enter");
       await heading.waitFor();
       await feedback.fill("Unsent draft for the keyboard dismissal check.");
@@ -4029,6 +4071,16 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (captionEditConflict) {
+      await signInFromProfile();
+      await exerciseCaptionEditConflict({ page, origin, photoBytes: fixtureAvatarPng });
+      assert.equal(state.signIns, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.shopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (sellerEditSessionSmoke) {
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);

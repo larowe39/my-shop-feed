@@ -186,3 +186,29 @@ test("equal-window comparison accepts padded exact milliseconds and rejects sub-
     assert.throws(() => compareLedgerWindows(rows, { ...options, [field]: options[field].replace(/0Z$/, "1Z") }), /align/);
   }
 });
+
+test("the private brief suggests at most three distinct checks from current blockers and dislikes", () => {
+  const fixtures = [
+    { ...entry(51, "blocked", 1, "photo"), body: "the camera prior only qxy" },
+    { ...entry(52, "blocked", 2, "search"), body: "saving is broken current qxy" },
+    { ...entry(53, "blocked", 2, "photo"), body: "I cannot save current qxy" },
+    { ...entry(54, "blocked", 2, "profile"), body: "sign in current qxy" },
+    { ...entry(55, "disliked", 2, "search"), body: "layout with keyboard current qxy" },
+    { ...entry(56, "suggestion", 2, "photo"), body: "following idea qxy" },
+  ];
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const args = [script.pathname, "--format", "markdown", "--from", "2026-10-02T00:00:00Z",
+    "--until", "2026-10-03T00:00:00Z", "--expected", "5"];
+  for (const extra of [[], ["--expected-previous", "1"]]) {
+    const result = spawnSync(process.execPath, [...args, ...extra],
+      { input: JSON.stringify(fixtures), encoding: "utf8" });
+    assert.equal(result.status, 0);
+    const checks = result.stdout.split("## Suggested first checks")[1].split("Counts are feedback receipts")[0];
+    assert.equal(checks.match(/^-/gm)?.length, 3);
+    assert.equal(checks.match(/Save one photo/g)?.length, 1);
+    assert.match(checks, /disposable account/);
+    assert.match(checks, /keyboard and screen-reader navigation/);
+    assert.doesNotMatch(checks, /Posting and editing|Following/);
+    assert.doesNotMatch(result.stdout, /qxy|f0f0f0f0/);
+  }
+});

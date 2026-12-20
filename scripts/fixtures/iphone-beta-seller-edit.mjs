@@ -375,3 +375,113 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await page.unroute(isProducts, handleProducts);
   }
 }
+
+export async function exerciseCaptionEditConflict({ page, origin, photoBytes }) {
+  const id = ownedEditListingId;
+  const detailUrl = origin + "/" + id;
+  const editUrl = origin + "/edit/" + id;
+  const imageUrl = origin + "/synthetic-caption-conflict.png";
+  const originalTitle = "Unlinked desk light";
+  const intendedTitle = "Brass desk light";
+  const otherCaption = "The light now sits over the vise.";
+  const competingCaption = "My draft from the other tab.";
+  let current = {
+    id, user_id: userId, title: originalTitle, caption: null, brand: "", price: null,
+    url: null, category: "home", image_url: imageUrl, catalog_product_id: null, catalog_variant_id: null,
+    created_at: "2026-01-01T00:00:00Z", product_moderation: { status: "approved", is_hidden: false, is_blurred: false },
+  };
+  const attempted = [];
+  const applied = [];
+  const context = page.context();
+  const products = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
+  const picture = (url) => url.href === imageUrl;
+  const servePicture = (route) => route.fulfill({ status: 200, contentType: "image/png", body: photoBytes });
+  const respond = (route, json) => route.fulfill({ status: 200, json });
+  const servePosts = async (route) => {
+    const request = route.request();
+    const params = new URL(request.url()).searchParams;
+    if (request.method() === "GET") {
+      if (params.has("id") && params.get("id") !== "eq." + id) return respond(route, []);
+      return respond(route, [current]);
+    }
+    assert.equal(request.method(), "PATCH");
+    assert.equal(params.get("user_id"), "eq." + userId);
+    assert.equal(params.get("id"), "eq." + id);
+    assert.match(request.headers().authorization ?? "", /local-fixture-not-a-signature$/);
+    const patch = request.postDataJSON();
+    const keys = Object.keys(patch).sort();
+    assert.ok(keys.length && keys.every((key) => key === "title" || key === "caption"));
+    attempted.push({ patch, priorCaption: params.get("caption"), priorTitle: params.get("title") });
+    for (const key of keys) {
+      const previous = current[key] === null ? "is.null" : "eq." + current[key];
+      if (params.get(key) !== previous) return respond(route, null);
+    }
+    current = { ...current, ...patch };
+    applied.push(patch);
+    return respond(route, current);
+  };
+  const caption = (tab) => tab.getByPlaceholder("Photo caption (optional)", { exact: true });
+  const title = (tab) => tab.getByPlaceholder("Title", { exact: true });
+  const save = (tab) => tab.getByRole("button", { name: "Save changes", exact: true });
+  const story = (tab, value) => tab.getByText(value, { exact: true }).filter({ visible: true });
+  const secondTab = await context.newPage();
+  await context.route(products, servePosts);
+  await context.route(picture, servePicture);
+  try {
+    await page.goto(detailUrl);
+    await page.getByRole("button", { name: "Edit Post", exact: true }).press("Enter");
+    await page.waitForURL(editUrl);
+    await caption(page).waitFor();
+    assert.equal(await caption(page).inputValue(), "");
+    await caption(page).fill(competingCaption);
+    await title(page).fill(intendedTitle);
+
+    await secondTab.goto(detailUrl);
+    await secondTab.getByRole("button", { name: "Edit Post", exact: true }).press("Enter");
+    assert.equal(await caption(secondTab).inputValue(), "");
+    await caption(secondTab).fill(otherCaption);
+    await save(secondTab).press("Enter");
+    await secondTab.waitForURL(detailUrl);
+    await story(secondTab, otherCaption).waitFor();
+    assert.deepEqual(attempted[0], { patch: { caption: otherCaption }, priorCaption: "is.null", priorTitle: null });
+
+    await save(page).press("Enter");
+    await story(page, "This post changed before your save. Your edits are still here.").waitFor();
+    await story(page, "Latest Photo caption (optional): " + otherCaption).waitFor();
+    await story(page, "Your Photo caption (optional): " + competingCaption).waitFor();
+    assert.equal(await caption(page).inputValue(), competingCaption);
+    assert.equal(await title(page).inputValue(), intendedTitle);
+    assert.equal(await save(page).isDisabled(), true);
+    assert.equal(applied.length, 1, "the conflicting draft must not overwrite the newly saved caption");
+    assert.equal(attempted[1].priorCaption, "is.null");
+
+    await page.getByRole("button", { name: "Use latest values", exact: true }).press("Enter");
+    await story(page, "Latest values applied. Other edits were kept.").waitFor();
+    await caption(page).and(page.locator(":focus")).waitFor();
+    assert.equal(await caption(page).inputValue(), otherCaption);
+    assert.equal(await title(page).inputValue(), intendedTitle);
+    assert.equal(attempted.length, 2, "reviewing the conflict is not a write");
+    await save(page).press("Enter");
+    await page.waitForURL(detailUrl);
+    await story(page, otherCaption).waitFor();
+    assert.deepEqual(attempted[2], { patch: { title: intendedTitle }, priorCaption: null, priorTitle: "eq." + originalTitle });
+    assert.equal(current.title, intendedTitle);
+    assert.equal(current.caption, otherCaption);
+
+    await page.getByRole("button", { name: "Edit Post", exact: true }).press("Enter");
+    await caption(page).fill("");
+    await save(page).press("Enter");
+    await page.waitForURL(detailUrl);
+    await page.getByRole("heading", { name: intendedTitle, exact: true }).waitFor();
+    assert.equal(await story(page, otherCaption).count(), 0);
+    assert.deepEqual(attempted[3], { patch: { caption: null }, priorCaption: "eq." + otherCaption, priorTitle: null });
+    assert.deepEqual(applied, [{ caption: otherCaption }, { title: intendedTitle }, { caption: null }]);
+    assert.equal(current.price, null);
+    assert.equal(current.url, null);
+    assert.equal(current.image_url, imageUrl);
+  } finally {
+    await secondTab.close();
+    await context.unroute(products, servePosts);
+    await context.unroute(picture, servePicture);
+  }
+}

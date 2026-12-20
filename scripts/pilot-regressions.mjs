@@ -75,6 +75,7 @@ const suites = Object.freeze({
   sharePublicPost: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1" },
   inviteGuestEmptyDiscovery: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE: "1", PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY: "1" },
   inviteGuestFindAnotherPhoto: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE: "1" },
+  inviteGuestFindByCaption: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE: "1", PENCHANT_SMOKE_GUEST_CAPTION_ALTERNATE: "1" },
   inviteGuestHiddenDuringSignIn: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED: "1" },
   inviteGuestSave: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE: "1" },
   shareNewCreatorPhoto: { PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO: "1" },
@@ -85,6 +86,7 @@ const suites = Object.freeze({
   commerceJourney: { PENCHANT_SMOKE_COMMERCE_JOURNEY: "1" },
   sellerFirstListing: { PENCHANT_SMOKE_SELLER_FIRST_LISTING: "1" },
   uploadValidation: { PENCHANT_SMOKE_UPLOAD_VALIDATION: "1" },
+  captionEditConflict: { PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT: "1" },
   sellerEdit: { PENCHANT_SMOKE_SELLER_EDIT_SESSION: "1" },
   signOutRetry: { PENCHANT_SMOKE_SIGN_OUT_RETRY: "1" },
   historyRecovery: { PENCHANT_SMOKE_HISTORY_RECOVERY: "1" },
@@ -180,6 +182,7 @@ const groups = Object.freeze({
     "viewingHistoryUnavailable", "viewingHistoryAccountSwitch",
   ],
 
+  workshopCaptionOperatorReview: ["inviteGuestFindByCaption", "feedbackLedger", "coldStartPilot"],
   photoCaptionContinuity: [
     "captionEditDiscoveryContinuity", "approvedPhotoCaptionSearch", "creatorLibraryFreshSearch", "searchFreshAccountBoundary",
     "searchFreshPhotos", "searchMetadata", "searchPriceOrder",

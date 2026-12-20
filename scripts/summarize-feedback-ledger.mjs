@@ -174,6 +174,18 @@ const TOPIC_LABELS = Object.freeze({
   "accessibility-and-layout": "Accessibility and layout",
 });
 
+const TOPIC_NEXT_CHECKS = Object.freeze({
+  "sign-in": "Try signing in with a disposable account, then check whether it returns to the intended screen.",
+  "post-and-edit": "Post a photo without a retailer link, then edit its story and confirm the original photo stays attached.",
+  "find-and-browse": "Try the same search from the start, then refresh results without clearing the query or filter.",
+  "saved-posts": "Save one photo, reopen the app, and check that it is still in Saved.",
+  following: "Follow one creator and confirm their next approved photo appears on Following.",
+  "links-and-sharing": "Check that the photo and its optional external link open the destinations the app describes.",
+  "feedback-and-safety": "With a disposable account, confirm feedback stays private and only the operator can review it.",
+  "availability-and-speed": "Separate a loading delay or read failure from a confirmed empty result before changing anything.",
+  "accessibility-and-layout": "Try the affected screen at a narrow width with keyboard and screen-reader navigation.",
+});
+
 function markdownLedgerBrief(report) {
   const compared = report.exportCountsVerified === true;
   if (!compared && !report.exportCountVerified) throw new Error("A readable brief needs a verified receipt count.");
@@ -181,6 +193,17 @@ function markdownLedgerBrief(report) {
   const topicLines = [];
   const triageLines = [];
   const manualReviewLines = [];
+  const nextChecks = [];
+  const checkedTopics = new Set();
+  const priorities = compared
+    ? report.currentSectionTopics.filter((row) => row.blockers.current || row.dislikes.current)
+    : report.sectionTopicMentions.filter((row) => row.blocked || row.disliked);
+  for (const { topic, surface } of priorities) {
+    if (checkedTopics.has(topic) || !TOPIC_NEXT_CHECKS[topic]) continue;
+    checkedTopics.add(topic);
+    nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${TOPIC_NEXT_CHECKS[topic]}`);
+    if (nextChecks.length === 3) break;
+  }
   const formatWindow = ({ from, until }) => `${from ?? "All earlier receipts"} → ${until ?? "latest receipt"}`;
   const movement = (row) => `${row.current} now, ${row.previous} prior (${row.change > 0 ? "+" : ""}${row.change})`;
   if (compared) {
@@ -237,6 +260,12 @@ function markdownLedgerBrief(report) {
     "",
     ...(topicLines.length ? topicLines : ["No fixed-topic mentions in these receipts."]),
     `- Unclassified: ${compared ? movement(report.unclassified) : report.unclassified}`,
+    "",
+    "## Suggested first checks",
+    "",
+    "These are ways to investigate reported topics, not confirmed causes or fixes.",
+    "",
+    ...(nextChecks.length ? nextChecks : ["No category-based checks in this window. Review unmatched complaints privately if present."]),
     "",
     "Counts are feedback receipts, not distinct people. Topic mentions can overlap; changes do not establish that a problem was fixed.",
     "",

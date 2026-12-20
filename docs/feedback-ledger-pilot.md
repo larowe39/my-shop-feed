@@ -102,3 +102,10 @@ Single-window summaries preserve timestamp precision through six decimal places,
 including time-zone offsets. A receipt exactly at the start is included; a
 receipt exactly at the end belongs only to the next window. Equal-window
 comparisons still require millisecond-aligned boundaries.
+
+The count-only Markdown brief also includes up to three distinct **Suggested
+first checks** based on current matched blockers and dislikes. They are
+fixed investigation prompts, not automated diagnoses or claims about a
+specific person. Prior-only issues, suggestions, and unmatched receipts do
+not create a topic action. Keep using the private operator review to read a
+specific unmatched complaint.

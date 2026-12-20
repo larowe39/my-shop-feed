@@ -126,3 +126,23 @@ test("one returning viewer pass is not proof of an unassisted creator-to-viewer 
   data.workshopLoop.realName = "do not retain";
   assert.throws(() => assessCommunityPilot(data, { now }), /Invalid readiness evidence/);
 });
+
+test("caption schema and owner-edit checks alone cannot establish a public read boundary", () => {
+  const data = evidence("operator-staging", candidate);
+  const read = () => assessCommunityPilot(data, { now }).optionalCandidate;
+  assert.equal(read().photoCaption, "unverified", "older worksheets remain readable but do not assert privacy");
+  data.optional.captionReadBoundaryVerified = true;
+  assert.equal(read().photoCaption, "unverified", "collect grant metadata separately");
+  data.schema.photoCaptionDirectAnon = true;
+  data.schema.photoCaptionDirectAuthenticated = false;
+  data.optional.captionReadBoundaryVerified = null;
+  assert.equal(read().photoCaption, "unverified");
+  data.optional.captionReadBoundaryVerified = false;
+  assert.equal(read().photoCaption, "unverified");
+  data.optional.captionReadBoundaryVerified = true;
+  assert.equal(read().photoCaption, "operator-evidence-present");
+  assert.equal(read().launchApproved, false);
+  assert.equal(assessCommunityPilot({ ...data, basis: "synthetic-fixture" }, { now }).optionalCandidate.photoCaption, "unverified");
+  data.optional.captionReadBoundaryVerified = "verified";
+  assert.throws(read, /Invalid readiness evidence/);
+});

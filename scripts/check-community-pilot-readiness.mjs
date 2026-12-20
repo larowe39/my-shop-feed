@@ -16,11 +16,13 @@ const PHOTO_LOOP = ["trustedNetwork", "matchingExpoGo", "realQr", "signedInStagi
 const DEVICE = [...PHOTO_LOOP, "externalDestinationOpened"];
 const CATALOG = ["visibleApprovedPhotos", "exactOutboundDestinations"];
 const SCHEMA = ["ledgerRls", "ledgerPrivateTable", "ledgerSignedInIntake", "optionalTasteSchema", "photoCaptionSchema"];
+const CAPTION_GRANTS = ["photoCaptionDirectAnon", "photoCaptionDirectAuthenticated"];
 const WORKSHOP = ["separateCreatorAndViewer", "creatorPostedWithoutProductLink", "viewerFoundThatExactPhoto",
   "viewerSavedAndReopenedThatPhoto"];
 const WORKSHOP_OUTCOMES = ["unassisted", "coached", "blocked", null];
 const EVIDENCE_FIELDS = ["version", "basis", "projectRef", "sourceSha", "observedAt", "device", "catalog", "schema", "optional"];
 const OPTIONAL = ["ledgerAuthRolesVerified", "tasteSkipAuthRolesVerified", "captionPermissionsVerified", "approvedGuestShareHostVerified"];
+const OPTIONAL_WITH_CAPTION_READ = [...OPTIONAL, "captionReadBoundaryVerified"];
 const boolean = (value) => typeof value === "boolean";
 const optionalBool = (value) => value === null || boolean(value);
 const shortCount = (value) => value === null || (Number.isInteger(value) && value >= 0 && value <= 10000);
@@ -39,11 +41,15 @@ function validate(evidence) {
       !Number.isFinite(Date.parse(evidence.observedAt)) ||
       !exactKeys(evidence.device, DEVICE) || !DEVICE.every((name) => optionalBool(evidence.device[name])) ||
       !exactKeys(evidence.catalog, CATALOG) || !CATALOG.every((name) => shortCount(evidence.catalog[name])) ||
-      !exactKeys(evidence.optional, OPTIONAL) || !OPTIONAL.every((name) => optionalBool(evidence.optional[name])) ||
+      !(exactKeys(evidence.optional, OPTIONAL) || exactKeys(evidence.optional, OPTIONAL_WITH_CAPTION_READ)) ||
+      !OPTIONAL.every((name) => optionalBool(evidence.optional[name])) ||
+      (Object.hasOwn(evidence.optional, "captionReadBoundaryVerified") && !optionalBool(evidence.optional.captionReadBoundaryVerified)) ||
       (Object.hasOwn(evidence, "workshopLoop") && (!exactKeys(evidence.workshopLoop, WORKSHOP) ||
         !WORKSHOP.every((name) => WORKSHOP_OUTCOMES.includes(evidence.workshopLoop[name])))) ||
-      !(evidence.schema === null || (exactKeys(evidence.schema, ["version", ...SCHEMA]) && evidence.schema.version === VERSION &&
-        SCHEMA.every((name) => boolean(evidence.schema[name]))))) {
+      !(evidence.schema === null || ((exactKeys(evidence.schema, ["version", ...SCHEMA]) ||
+          exactKeys(evidence.schema, ["version", ...SCHEMA, ...CAPTION_GRANTS])) && evidence.schema.version === VERSION &&
+        SCHEMA.every((name) => boolean(evidence.schema[name])) &&
+        CAPTION_GRANTS.every((name) => !Object.hasOwn(evidence.schema, name) || boolean(evidence.schema[name]))))) {
     throw Error("Invalid readiness evidence. Use only the documented fields and the pinned Staging project/revisions.");
   }
   const { visibleApprovedPhotos, exactOutboundDestinations } = evidence.catalog;
@@ -63,6 +69,11 @@ export function assessCommunityPilot(evidence, { now = Date.now() } = {}) {
   const catalog = evidence.catalog;
   const schema = evidence.schema;
   const note = [];
+  const captionGrantMetadata = CAPTION_GRANTS.every((name) => boolean(schema?.[name]));
+  if (captionGrantMetadata && CAPTION_GRANTS.some((name) => schema[name])) {
+    note.push("Direct caption-column grants are present. They do not establish which rows the read policies permit.");
+  }
+  const captionReadEvidence = evidence.optional.captionReadBoundaryVerified;
   if (!liveBasis) note.push("Synthetic observations never establish a real device pass.");
   if (!fresh) note.push("Evidence is older than six hours or has a future timestamp; check again.");
   if (!pinnedMode) note.push("Later candidate evidence does not replace the pinned 11 AM demo.");
@@ -114,7 +125,9 @@ export function assessCommunityPilot(evidence, { now = Date.now() } = {}) {
       tasteSkip: !pinnedMode && liveBasis && fresh && schema?.optionalTasteSchema &&
         evidence.optional.tasteSkipAuthRolesVerified === true ? "operator-evidence-present" : "unverified",
       photoCaption: !pinnedMode && liveBasis && fresh && schema?.photoCaptionSchema &&
-        evidence.optional.captionPermissionsVerified === true ? "operator-evidence-present" : "unverified",
+        captionGrantMetadata && evidence.optional.captionPermissionsVerified === true && captionReadEvidence === true
+        ? "operator-evidence-present" : "unverified",
+      captionReadCheck: { grantMetadataObserved: captionGrantMetadata, boundaryReported: captionReadEvidence ?? null },
       sharePost: !pinnedMode && liveBasis && fresh && evidence.optional.approvedGuestShareHostVerified === true
         ? "operator-evidence-present" : "unverified",
       launchApproved: false,

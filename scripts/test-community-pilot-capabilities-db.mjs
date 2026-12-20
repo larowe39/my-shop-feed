@@ -24,14 +24,16 @@ test("schema-only readiness distinguishes older projects, pilot migrations and p
       return results.flatMap((result) => result.rows)[0].community_schema;
     };
     assert.deepEqual(await inspect(), { version: 1, ledgerRls: false, ledgerPrivateTable: false,
-      ledgerSignedInIntake: false, optionalTasteSchema: false, photoCaptionSchema: false });
+      ledgerSignedInIntake: false, optionalTasteSchema: false, photoCaptionSchema: false,
+      photoCaptionDirectAnon: false, photoCaptionDirectAuthenticated: false });
     for (const name of [
       "20261220000100_add_private_feedback_ledger.sql",
       "20261220000200_allow_optional_taste_setup.sql",
       "20261220000300_add_photo_post_caption.sql",
     ]) await db.exec(migration(name));
     const good = { version: 1, ledgerRls: true, ledgerPrivateTable: true, ledgerSignedInIntake: true,
-      optionalTasteSchema: true, photoCaptionSchema: true };
+      optionalTasteSchema: true, photoCaptionSchema: true, photoCaptionDirectAnon: false,
+      photoCaptionDirectAuthenticated: false };
     assert.deepEqual(await inspect(), good);
     await db.exec("grant select (body) on public.feedback_ledger to authenticated");
     assert.deepEqual(await inspect(), { ...good, ledgerPrivateTable: false });
@@ -39,6 +41,10 @@ test("schema-only readiness distinguishes older projects, pilot migrations and p
     await db.exec("grant execute on function public.accept_ledger_feedback(uuid,text,text,text) to anon");
     assert.deepEqual(await inspect(), { ...good, ledgerSignedInIntake: false });
     await db.exec("revoke execute on function public.accept_ledger_feedback(uuid,text,text,text) from anon");
+    await db.exec("grant select on public.products to anon; grant select (caption) on public.products to authenticated");
+    assert.deepEqual(await inspect(), { ...good, photoCaptionDirectAnon: true, photoCaptionDirectAuthenticated: true });
+    await db.exec("revoke select on public.products from anon; revoke select (caption) on public.products from authenticated");
+    assert.deepEqual(await inspect(), good);
     await db.exec("alter table public.products drop constraint products_caption_length");
     assert.deepEqual(await inspect(), { ...good, photoCaptionSchema: false });
     assert.equal((await db.query("select count(*)::int as n from public.feedback_ledger")).rows[0].n, 0);
