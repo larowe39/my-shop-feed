@@ -97,3 +97,8 @@ where feedback was opened. This surfaces unusual complaints for operator review
 instead of burying them in the unclassified total. Suggestions remain in the
 overall counts, and prior-only complaints do not appear on this list. Open the
 operator export privately if you need to read a comment; the brief never repeats it.
+
+Single-window summaries preserve timestamp precision through six decimal places,
+including time-zone offsets. A receipt exactly at the start is included; a
+receipt exactly at the end belongs only to the next window. Equal-window
+comparisons still require millisecond-aligned boundaries.

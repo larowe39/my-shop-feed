@@ -159,3 +159,30 @@ test("flags unmatched current blockers and dislikes for private review even when
     assert.doesNotMatch(result.stdout, /unique phrase|redacted prior note|f0f0f0f0/);
   }
 });
+
+test("single-window reports preserve timestamp precision at both cutoffs and in private review order", () => {
+  const at = (n, when) => ({ ...entry(n, "blocked", 2, "photo"), created_at: when });
+  const samples = [
+    at(42, "2026-10-02T00:00:00.000002Z"),
+    at(43, "2026-10-01T19:00:00.000003-05:00"),
+    at(41, "2026-10-02T00:00:00.000001Z"),
+    at(44, "2026-10-02T00:00:00.000004Z"),
+  ];
+  const options = { from: "2026-10-02T00:00:00.000002Z", until: "2026-10-02T00:00:00.000004Z", expected: 2 };
+  const checked = summarizeLedger(samples, options);
+  assert.equal(checked.total, 2);
+  const review = summarizeLedger(samples, { ...options, includeText: true });
+  assert.deepEqual(review.groups[0].entries.map((row) => row.text), ["private fixture 43", "private fixture 42"]);
+  assert.throws(() => summarizeLedger(samples, { ...options, from: "2026-02-29T00:00:00Z" }), /real calendar date/);
+  assert.throws(() => summarizeLedger(samples, { ...options, from: "2026-10-02T24:00:00Z" }), /ISO timestamp/);
+  assert.throws(() => summarizeLedger(samples, { ...options, until: options.from }), /end must be after/);
+});
+
+test("equal-window comparison accepts padded exact milliseconds and rejects sub-millisecond boundaries", () => {
+  const options = { from: "2026-10-02T00:00:00.000000Z", until: "2026-10-03T00:00:00.0000Z",
+    expected: 2, expectedPrevious: 1 };
+  assert.deepEqual(compareLedgerWindows(rows, options).receipts, { current: 2, previous: 1, change: 1 });
+  for (const field of ["from", "until"]) {
+    assert.throws(() => compareLedgerWindows(rows, { ...options, [field]: options[field].replace(/0Z$/, "1Z") }), /align/);
+  }
+});
