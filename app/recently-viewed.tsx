@@ -13,7 +13,7 @@ import { useProducts } from "../hooks/ProductsContext";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 import { recentlyViewed } from "../lib/recentlyViewed";
 import { historySignInHref } from "../lib/authReturn";
-import type { RecentlyViewed } from "../lib/recentlyViewedStore";
+import { recentlyViewedStorageChange, type RecentlyViewed } from "../lib/recentlyViewedStore";
 
 type HistoryAction = "enable" | "disable" | "clear" | "retry";
 const actionErrors = {
@@ -39,11 +39,13 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
   const [confirmation, setConfirmation] = useState<string>();
   const [confirmClear, setConfirmClear] = useState(false);
   const mutation = useRef(false);
+  const readVersion = useRef(0);
   const current = snapshot?.viewerId === viewerId ? snapshot : undefined;
   const history = current?.history;
   const backButton = useRef<ComponentRef<typeof Pressable>>(null);
   const clearButton = useRef<ComponentRef<typeof Pressable>>(null);
   const keepButton = useRef<ComponentRef<typeof Pressable>>(null);
+  const confirmButton = useRef<ComponentRef<typeof Pressable>>(null);
   const nextConfirmationFocus = useRef<"keep" | "clear" | "back" | null>(null);
   useLayoutEffect(() => {
     const target = nextConfirmationFocus.current;
@@ -61,12 +63,42 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
 
   useFocusEffect(useCallback(() => {
     if (!viewerId) return;
-    let live = true;
-    void recentlyViewed.read(viewerId).then(
-      (value) => { if (live) setSnapshot({ viewerId, history: value }); },
-      () => { if (live) setSnapshot({ viewerId, error: true }); },
-    );
-    return () => { live = false; };
+    let active = true;
+    const readCurrent = () => {
+      const version = ++readVersion.current;
+      void recentlyViewed.read(viewerId).then(
+        (value) => {
+          if (active && readVersion.current === version) setSnapshot({ viewerId, history: value });
+        },
+        () => {
+          if (active && readVersion.current === version) setSnapshot({ viewerId, error: true });
+        },
+      );
+    };
+    const onStorage = (event: StorageEvent) => {
+      // AsyncStorage on web uses this site's localStorage. These changes are
+      // from another tab, not a hosted sync or a different person's history.
+      if (event.storageArea !== window.localStorage) return;
+      const change = recentlyViewedStorageChange(viewerId, event.key);
+      if (!change) return;
+      if (change === "reset") {
+        const focused: unknown = document.activeElement;
+        const back: unknown = backButton.current;
+        if ((focused === keepButton.current || focused === confirmButton.current) && back instanceof HTMLElement &&
+            back.getClientRects().length && !back.closest('[aria-hidden="true"], [inert]')) back.focus();
+        setSnapshot(undefined);
+        setConfirmation(undefined);
+        setFailedAction(undefined);
+        setConfirmClear(false);
+      }
+      readCurrent();
+    };
+    readCurrent();
+    if (Platform.OS === "web") window.addEventListener("storage", onStorage);
+    return () => {
+      active = false;
+      if (Platform.OS === "web") window.removeEventListener("storage", onStorage);
+    };
   }, [viewerId]));
 
   const entries = useMemo(() => {
@@ -87,6 +119,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
   const changeHistory = async (action: HistoryAction) => {
     if (!viewerId || mutation.current) return;
     mutation.current = true;
+    const version = ++readVersion.current;
     setBusy(true);
     setConfirmation(undefined);
     // A read retry does not resolve a previously failed cleanup.
@@ -95,18 +128,20 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
       const value = action === "retry" ? await recentlyViewed.read(viewerId)
         : action === "clear" ? await recentlyViewed.clear(viewerId)
         : await recentlyViewed.setEnabled(viewerId, action === "enable");
+      if (readVersion.current !== version) return;
       setSnapshot({ viewerId, history: value });
       if (action === "clear") setConfirmation("History cleared on this device.");
       if (action === "disable") setConfirmation("History turned off and cleared on this device.");
     } catch {
       // A multi-step local change can fail after removing permission or
       // invalidating entries. Do not display the previous snapshot as truth.
+      if (readVersion.current !== version) return;
       setSnapshot({ viewerId, error: true });
       if (action !== "retry") {
         setFailedAction(action);
         try {
           const actual = await recentlyViewed.read(viewerId);
-          setSnapshot({ viewerId, history: actual });
+          if (readVersion.current === version) setSnapshot({ viewerId, history: actual });
         } catch {
           // Keep the history hidden until the current device state is readable.
         }
@@ -159,7 +194,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
             </>
           ) : !history?.enabled ? (
             <>
-              <Text style={styles.hint}>History is off. Turn it on to keep the last 12 listings you open.</Text>
+              <Text style={styles.hint}>History is off. Turn it on to keep the last 12 photos you open.</Text>
               <Pressable accessibilityRole="button" disabled={busy} onPress={() => void changeHistory("enable")} style={styles.button}>
                 <Text style={styles.action}>Turn on history</Text>
               </Pressable>
@@ -170,7 +205,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
                 <View style={styles.confirmBox}>
                   <Text accessibilityRole="header" style={styles.confirmTitle}>Clear Recently Viewed?</Text>
                   <Text accessibilityLiveRegion="polite" style={styles.hint}>
-                    This removes your viewed listings on this device. New views will still be recorded.
+                    This removes your viewed photos on this device. New views will still be recorded.
                   </Text>
                   <View style={styles.actions}>
                     <Pressable ref={keepButton} accessibilityRole="button" style={styles.button} onPress={() => {
@@ -179,7 +214,7 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
                     }}>
                       <Text style={styles.action}>Keep history</Text>
                     </Pressable>
-                    <Pressable accessibilityRole="button" disabled={busy} style={styles.button} onPress={() => {
+                    <Pressable ref={confirmButton} accessibilityRole="button" disabled={busy} style={styles.button} onPress={() => {
                       nextConfirmationFocus.current = "back";
                       setConfirmClear(false);
                       void changeHistory("clear");

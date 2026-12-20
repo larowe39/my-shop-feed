@@ -92,6 +92,7 @@ const suites = Object.freeze({
   historyRecovery: { PENCHANT_SMOKE_HISTORY_RECOVERY: "1" },
   viewingHistoryAccountSwitch: { PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH: "1" },
   viewingHistoryUnavailable: { PENCHANT_SMOKE_HISTORY_UNAVAILABLE: "1" },
+  viewingHistoryTabClear: { PENCHANT_SMOKE_HISTORY_TAB_CLEAR: "1" },
   viewingHistory: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1" },
   viewingHistoryOnboarding: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   foregroundDwell: { PENCHANT_SMOKE_DWELL_VIEWER: "1" },

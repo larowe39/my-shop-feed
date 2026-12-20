@@ -157,6 +157,15 @@ does not see the first person’s viewed photos, and clearing the second
 person’s history does not clear the first person’s. Merely opening a photo
 with history off is not recorded later. Nothing is enabled on a real device.
 
+On web, use two open tabs signed in to the same synthetic account.
+Clear **Recently Viewed** in one tab and confirm that the other tab
+drops the cleared entries without reloading. Repeat with **Turn off and
+clear**; the other tab should return to **Turn on history**. A photo
+viewed while off must not appear after opting in again. This synchronizes
+only local browser controls, not accounts across devices. Run
+`node scripts/pilot-regressions.mjs --suite viewingHistoryTabClear`
+to exercise the case with no live accounts or hosted writes.
+
 A saved or previously viewed photo can become unavailable. A verified
 catalog with hidden photos is not the same as an empty history or a
 failed request. The local joined case also hides an actually created,

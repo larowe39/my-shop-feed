@@ -100,7 +100,8 @@ const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
 const historyAccountSwitchSmoke = process.env.PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH === "1";
 const historyUnavailableSmoke = process.env.PENCHANT_SMOKE_HISTORY_UNAVAILABLE === "1";
-const recentlyViewedSmoke = historyAccountSwitchSmoke || historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
+const historyTabClearSmoke = process.env.PENCHANT_SMOKE_HISTORY_TAB_CLEAR === "1";
+const recentlyViewedSmoke = historyTabClearSmoke || historyAccountSwitchSmoke || historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
@@ -356,6 +357,8 @@ test(discoveryRankingSmoke
   ? "required onboarding restores saved choices after reopening and returns to Upload"
   : historyAccountSwitchSmoke
   ? "separate people sharing a browser see only their own separately enabled local history"
+  : historyTabClearSmoke
+  ? "clearing or disabling local history in another open tab updates the current history without a reload"
   : historyUnavailableSmoke
   ? "local opt-in history still lets the viewer clear it when every viewed photo becomes unavailable"
   : historyRecoverySmoke
@@ -3159,6 +3162,50 @@ test(discoveryRankingSmoke
         assert.equal(await row(fixtureTitle).count(), 0);
         assert.equal(state.saveWrites, 0);
         assert.deepEqual(failures, []);
+        return;
+      }
+
+      if (historyTabClearSmoke) {
+        const otherTab = await context.newPage();
+        try {
+          const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+          const firstRow = row(fixtureTitle);
+          const secondRow = row(otherFixtureTitle);
+          await otherTab.goto(origin + "/recently-viewed");
+          await otherTab.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+          await page.getByRole("button", { name: "Clear history", exact: true }).press("Enter");
+          const firstConfirm = page.getByRole("button", { name: "Confirm clear history", exact: true });
+          await firstConfirm.waitFor();
+          await page.getByRole("button", { name: "Keep history", exact: true }).and(page.locator(":focus")).waitFor();
+          await otherTab.getByRole("button", { name: "Clear history", exact: true }).press("Enter");
+          await otherTab.getByRole("button", { name: "Confirm clear history", exact: true }).press("Enter");
+          await otherTab.getByText("History cleared on this device.", { exact: true }).waitFor();
+          await visibleText("Nothing to show yet").waitFor();
+          assert.equal(await firstRow.count(), 0);
+          assert.equal(await secondRow.count(), 0);
+          assert.equal(await firstConfirm.count(), 0, "an old confirmation cannot clear newer viewing history");
+          await page.getByRole("button", { name: "Back from Recently Viewed", exact: true }).and(page.locator(":focus")).waitFor();
+
+          await otherTab.goto(origin + "/" + productId);
+          await otherTab.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+          await firstRow.waitFor();
+          await otherTab.goto(origin + "/recently-viewed");
+          await otherTab.getByRole("button", { name: "Turn off and clear", exact: true }).press("Enter");
+          const optIn = page.getByRole("button", { name: "Turn on history", exact: true });
+          await optIn.waitFor();
+          await otherTab.goto(origin + "/" + otherProductId);
+          await otherTab.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+          await optIn.press("Enter");
+          await visibleText("Nothing to show yet").waitFor();
+          assert.equal(await firstRow.count(), 0);
+          assert.equal(await secondRow.count(), 0);
+          assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin);
+          assert.equal(state.saveWrites, 0);
+          assert.equal(state.shopClicks, 0);
+          assert.deepEqual(failures, []);
+        } finally {
+          await otherTab.close();
+        }
         return;
       }
 
