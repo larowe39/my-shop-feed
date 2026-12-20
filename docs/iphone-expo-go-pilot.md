@@ -4,6 +4,12 @@ This is an Expo Go device test, not TestFlight or a public launch. The iOS
 JavaScript export does not produce an installable binary and does not prove
 native behavior. Keep the production project and live app unchanged.
 
+The Staging badge on Feed, Sign In, and Upload can show the first 12
+characters of the checkout printed in PowerShell when Expo was started.
+If those characters differ from the test candidate, rescan the QR from
+the correct Expo server. A badge marked “with local edits” is not an exact
+candidate. Restart Expo after changing source before comparing again.
+
 ## Start the pilot on Windows
 
 1. Use the candidate branch, Node.js 24 LTS (24.3 or newer on that release

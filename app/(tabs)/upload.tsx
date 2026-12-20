@@ -23,6 +23,7 @@ import {
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
 import { TaggedUploadFields } from "../../components/TaggedUploadFields";
+import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { TAGGED_PHOTO_COMPOSER, type UploadBrand, type UploadProduct } from "../../lib/uploadCatalog";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
@@ -65,6 +66,7 @@ export default function UploadScreen() {
           <View style={styles.header}>
             <Text style={styles.eyebrow}>PENCHANT STUDIO</Text>
             <Text accessibilityRole="header" style={styles.title}>Post a Photo</Text>
+            <StagingEnvironmentNotice />
             <Text style={styles.subtitle}>
               {loading ? "Checking your sign-in…" : "Sign in to share something you own."}
             </Text>
@@ -667,6 +669,7 @@ function SignedInUpload() {
           <View style={styles.header}>
             <Text style={styles.eyebrow}>PENCHANT STUDIO</Text>
             <Text accessibilityRole="header" style={styles.title}>Post a Photo</Text>
+            <StagingEnvironmentNotice />
             <Text style={styles.subtitle}>
               Show something you own. Add an optional link so others can find it.
             </Text>

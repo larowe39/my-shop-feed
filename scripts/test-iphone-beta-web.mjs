@@ -318,6 +318,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(taggedComposer ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
+      ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
@@ -5271,9 +5272,14 @@ test(pendingAuthProbe
     if (stagingIndicatorSmoke) {
       await page.goto(origin);
       await visibleText("Staging test build").waitFor();
+      await visibleText("Started from 0123456789ab").waitFor();
       await page.goto(origin + "/sign-in");
       await visibleText("Staging test build").waitFor();
+      await visibleText("Started from 0123456789ab").waitFor();
       await page.getByPlaceholder("Email", { exact: true }).waitFor();
+      await page.goto(origin + "/upload");
+      await visibleText("Staging test build").waitFor();
+      await visibleText("Started from 0123456789ab").waitFor();
       assert.deepEqual(failures, []);
       return;
     }

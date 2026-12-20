@@ -3,7 +3,7 @@ import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { formatPilotSourceReceipt, pilotEnvironment, readPilotSource, stagingUrl } from "./start-ios-staging-pilot.mjs";
+import { formatPilotSourceReceipt, pilotEnvironment, pilotLaunchSourceMarker, readPilotSource, stagingUrl } from "./start-ios-staging-pilot.mjs";
 
 const publicFixtureKey = "sb_publishable_fixture_only_not_a_real_key";
 
@@ -14,6 +14,7 @@ test("pilot uses staging and ignores dotenv and inherited feature toggles", () =
     EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1",
     EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1",
     EXPO_PUBLIC_ENABLE_ACCOUNT_DELETION: "1",
+    EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:spoofed-source",
     EXPO_PUBLIC_SUPABASE_ANON_KEY: "wrong-key",
     EAS_BUILD_PROFILE: "ios-testflight",
     PENCHANT_IOS_BETA_MODE: "testflight",
@@ -25,6 +26,14 @@ test("pilot uses staging and ignores dotenv and inherited feature toggles", () =
     EXPO_PUBLIC_SUPABASE_ANON_KEY: publicFixtureKey,
     EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
   });
+});
+
+test("a browser-visible source marker is just a checked short digest and a launch state", () => {
+  const revision = "0123456789abcdef0123456789abcdef01234567";
+  assert.equal(pilotLaunchSourceMarker({ revision, state: "clean" }), "clean:0123456789ab");
+  assert.equal(pilotLaunchSourceMarker({ revision, state: "local-changes" }), "edited:0123456789ab");
+  assert.equal(pilotLaunchSourceMarker({ revision, state: "unverified" }), undefined);
+  assert.equal(pilotLaunchSourceMarker({ revision: "file:///private-folder", state: "clean" }), undefined);
 });
 
 test("pilot rejects other projects and server-only keys", () => {
