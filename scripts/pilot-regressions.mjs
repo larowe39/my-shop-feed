@@ -8,6 +8,7 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 const suites = Object.freeze({
   core: {},
   discoveryPhotoRecovery: { PENCHANT_SMOKE_DISCOVERY_PHOTO_RECOVERY: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  creatorDisplayNameChoice: { PENCHANT_SMOKE_CREATOR_DISPLAY_NAME_CHOICE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   phoneTabSymbols: { PENCHANT_SMOKE_PHONE_TAB_SYMBOLS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   categoryCoverFallback: { PENCHANT_SMOKE_CATEGORY_COVER_FALLBACK: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerKeyboard: { PENCHANT_SMOKE_TAGGED_COMPOSER: "keyboard", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -296,6 +297,7 @@ const suites = Object.freeze({
 
 const groups = Object.freeze({
   quick: ["core"],
+  discoveryIdentityGate: ["discoveryPhotoRecovery", "creatorDisplayNameChoice", "core"],
   deviceRehearsalGate: ["phoneTabSymbols", "studioPublishEditViewerReceipts", "core"],
   photoOperatorRecoveryGate: [
     "creatorPrivateReadFeedback", "ledgerSessionBoundary", "mockTaggedReplacementHeldReceipt",

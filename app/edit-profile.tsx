@@ -101,7 +101,6 @@ function OwnedProfileEditor({ user }: { user: User }) {
   const router = useRouter();
   const { refresh } = useProducts();
   const userId = user.id;
-  const fallbackName = user.user_metadata?.full_name ?? user.email?.split("@")[0] ?? "Seller";
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -142,7 +141,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
         if (error) throw error;
         if (controller.signal.aborted) return;
         const initial = {
-          name: data ? data.display_name ?? "" : fallbackName,
+          name: data?.display_name ?? "",
           bio: data?.bio ?? "",
           avatar: data?.avatar_url ?? "",
         };
@@ -162,7 +161,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
       finishRead();
       controller.abort();
     };
-  }, [userId, fallbackName, loadAttempt]);
+  }, [userId, loadAttempt]);
 
   useEffect(() => {
     if (!saving) return;
@@ -438,10 +437,11 @@ function OwnedProfileEditor({ user }: { user: User }) {
               value={displayName}
               editable={!saving}
               onChangeText={(value) => { setDisplayName(value); setSaveFeedback(null); }}
-              placeholder="e.g. Vintage Vault"
+              placeholder="e.g. Bench Notes"
               placeholderTextColor="#999"
               autoCapitalize="words"
             />
+            <Text style={styles.previewHint}>This name appears publicly. You can use a nickname.</Text>
           </View>
 
           <View style={styles.formGroup}>
@@ -452,7 +452,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
               value={bio}
               editable={!saving}
               onChangeText={(value) => { setBio(value); setSaveFeedback(null); }}
-              placeholder="Tell shoppers about your store, drops, and curation style…"
+              placeholder="Share what you collect, make, or like to photograph…"
               placeholderTextColor="#999"
               multiline
               numberOfLines={3}
