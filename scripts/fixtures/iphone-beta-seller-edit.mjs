@@ -562,10 +562,14 @@ export async function exerciseTaggedCaptionEdit({ page, origin }) {
     if (writes === 0) {
       assert.equal(params.get("title"), "eq." + oldCaption);
       assert.deepEqual(patch, { title: caption }, "only the published caption's existing field changes");
-    } else {
-      assert.equal(writes, 1, "clearing visible details saves only once");
+    } else if (writes === 1) {
       assert.equal(params.get("title"), null);
       assert.deepEqual(patch, { brand: "", url: null }, "only visible optional details are cleared");
+    } else {
+      assert.equal(writes, 2, "only three deliberate saves are sent");
+      assert.equal(params.get("title"), null);
+      assert.equal(params.get("category"), "eq.home");
+      assert.deepEqual(patch, { category: "uncategorized" }, "clearing a category does not retag the product");
     }
     writes++;
     current = { ...current, ...patch };
@@ -620,6 +624,27 @@ export async function exerciseTaggedCaptionEdit({ page, origin }) {
     assert.equal(current.brand, "");
     assert.equal(current.url, null);
     assert.equal(writes, 2);
+    await page.goto(editUrl);
+    const category = page.getByRole("textbox", { name: "Category (optional)", exact: true });
+    await category.waitFor();
+    assert.equal(await category.inputValue(), "home");
+    await category.fill("");
+    const clearedCategory = page.waitForResponse((response) => products(new URL(response.url())) &&
+      response.request().method() === "PATCH");
+    await save.press("Enter");
+    assert.equal((await clearedCategory).status(), 200);
+    await page.waitForURL((url) => url.origin === origin && url.href !== editUrl);
+    await page.goto(editUrl);
+    await category.waitFor();
+    assert.equal(await category.inputValue(), "");
+    await save.press("Enter");
+    await page.getByText("No changes to save.", { exact: true }).waitFor();
+    assert.equal(writes, 3);
+    assert.equal(current.title, caption);
+    assert.equal(current.caption, story);
+    assert.equal(current.price, original.price);
+    assert.equal(current.url, null);
+    assert.equal(current.category, "uncategorized");
   } finally {
     await page.unroute(products, handle);
   }

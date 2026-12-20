@@ -160,3 +160,16 @@ test("photo-led Edit validates its primary caption without touching a separate s
   assert.deepEqual(prepareListingEdit({ ...original, title: "x".repeat(281) },
     { ...original, title: "x".repeat(281), brand: "Another studio" }, photoLed).patch, { brand: "Another studio" });
 });
+
+test("the photo editor lets a creator remove a category without rewriting unrelated values", () => {
+  const current = { title: "My walnut stand", brand: "", category: "home", price: "Not listed", url: "" };
+  const mode = { photoCaptionPrimary: true, photoCategoryOptional: true };
+  assert.deepEqual(prepareListingEdit(current, { ...current, category: " " }, mode),
+    { errors: {}, patch: { category: "uncategorized" } });
+  assert.deepEqual(prepareListingEdit({ ...current, category: "" }, { ...current, category: "uncategorized" }, mode),
+    { errors: {}, patch: {} });
+  assert.deepEqual(prepareListingEdit({ ...current, category: "" }, { ...current, category: "", title: "New caption" }, mode),
+    { errors: {}, patch: { title: "New caption" } });
+  assert.equal(prepareListingEdit(current, { ...current, category: "" }).errors.category,
+    "Please choose or specify a category.");
+});
