@@ -188,6 +188,8 @@ const TOPIC_LABELS = Object.freeze({
   "post-edit-save-unconfirmed": "Post edit awaiting confirmation",
   "post-photo-transfer-rejected": "Photo upload rejected",
   "post-photo-size-limit": "Post photo size limit",
+  "post-optional-details-unclear": "Optional product details unclear",
+  "post-optional-details-block": "Optional details reported as required",
   "post-barcode-size-limit": "Barcode photo size limit",
   "post-publish-unconfirmed": "Publication awaiting confirmation",
   "post-barcode-unreadable": "No readable barcode",
@@ -231,6 +233,8 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
 });
 
 const STUDIO_FIRST_CHECKS = Object.freeze({
+  "post:post-optional-details-unclear": "Check whether Studio explains that a photo and caption are enough. Keep the catalog fields clearly optional; uncertainty is not a failed publish.",
+  "post:post-optional-details-block": "With a disposable creator, try publishing a photo and caption without any product details. Check the composer’s message before treating a catalog omission as the cause.",
   "post:post-photo-size-limit": "Check the selected post photo against the upload limit. Try a smaller copy while keeping the caption; changing a barcode reference will not resize the post photo.",
   "post:post-barcode-size-limit": "Try a smaller separate close-up of the barcode or leave the product blank. Check that the post photo and caption stay intact. This is not a post upload failure.",
   "post:post-photo-transfer-rejected": "With a disposable creator, check the upload response, verify no post was saved, then retry a supported copy without clearing the caption.",

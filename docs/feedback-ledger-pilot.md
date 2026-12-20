@@ -232,3 +232,12 @@ the operator to check the actual post photo. Ambiguous size comments
 don't imply either cause. The synthetic rehearsal sends one deliberate
 Ledger entry and verifies that no original message, image, barcode, or
 receipt ID appears in the count-only report. Hosted collection stays off.
+
+Studio explains that a photo and caption are enough to publish. The
+private brief separates feedback that the optional fields were confusing
+from a report that one blocked publishing. The former suggests checking
+the instructions; the latter suggests trying a disposable photo-only post.
+Unlisted brands alone don't imply a posting problem. The synthetic
+author/viewer rehearsal verifies a deliberate private entry can be sent
+without adding product details or publishing the draft, and then the
+author can publish separately. No live feedback is collected.

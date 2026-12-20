@@ -555,3 +555,31 @@ test("tells the operator which photo hit its size limit without revealing feedba
   assert.match(checks, /Post photo size limit: Check the selected post photo against the upload limit/);
   assert.doesNotMatch(out.stdout, /Test-only|31313131/);
 });
+
+test("operator distinguishes uncertain copy from a reported optional-details block", () => {
+  const examples = [
+    ["post", "disliked", "I wasn’t sure I could publish without a product tag. Example-only identifier."],
+    ["post", "blocked", "I couldn't publish without a brand. Example-only identifier."],
+    ["post", "suggestion", "The brand was not listed, but I posted anyway."],
+    ["search", "blocked", "I couldn't publish without a brand."],
+  ];
+  const receipts = examples.map(([surface, kind, body], n) => ({
+    id: "45454545-0000-4000-8000-" + String(n + 1).padStart(12, "0"),
+    surface, kind, body, created_at: "2026-12-20T20:00:00Z",
+  }));
+  const report = summarizeLedger(receipts, { expected: receipts.length });
+  const relevant = report.sectionTopicMentions.filter(({ topic }) => topic.startsWith("post-optional-details-"));
+  assert.deepEqual(relevant.map(({ topic, surface, count, blocked, disliked }) =>
+    [topic, surface, count, blocked, disliked]), [
+    ["post-optional-details-block", "post", 1, 1, 0],
+    ["post-optional-details-unclear", "post", 1, 0, 1],
+  ]);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const out = spawnSync(process.execPath, [cli.pathname, "--expected", String(receipts.length), "--format", "markdown"],
+    { input: JSON.stringify(receipts), encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr);
+  const checks = out.stdout.split("## Suggested first checks")[1].split("\n## ")[0];
+  assert.match(checks, /Optional details reported as required: With a disposable creator/);
+  assert.match(checks, /Optional product details unclear: Check whether Studio explains/);
+  assert.doesNotMatch(out.stdout, /Example-only|45454545/);
+});

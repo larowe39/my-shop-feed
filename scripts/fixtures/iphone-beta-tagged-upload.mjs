@@ -37,7 +37,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
-  const photoOnly = mode === "unlisted-photo-only-viewer";
+  const reportOptionalDetails = mode === "unlisted-photo-ledger";
+  const photoOnly = mode === "unlisted-photo-only-viewer" || reportOptionalDetails;
   const viewerDiscovery = codeDiscovery || photoOnly;
   const photoScanBoundary = mode === "photo-scan-boundary";
   const labelRetry = mode === "photo-barcode-label-retry" || recoveredViewer;
@@ -300,6 +301,30 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const caption = page.getByRole("textbox", { name: "Caption", exact: true });
   const brand = page.getByRole("textbox", { name: "Brand", exact: true });
+  async function sendStudioFixtureFeedback({ requestId, typed, kind }) {
+    const editor = page.getByRole("textbox", { name: "Your feedback", exact: true });
+    const ledger = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+    const receipts = [];
+    await page.route(at("/rest/v1/rpc/new_ledger_request_id"), (route) =>
+      route.fulfill({ status: 200, json: requestId }));
+    await page.route(at("/rest/v1/rpc/accept_ledger_feedback"), (route) => {
+      const payload = route.request().postDataJSON();
+      assert.deepEqual(payload, { p_request_id: requestId, p_surface: "post", p_kind: kind, p_body: typed });
+      receipts.push({ id: requestId, surface: "post", kind, body: typed, created_at: "2026-12-20T20:00:00Z" });
+      return route.fulfill({ status: 200, json: true });
+    });
+    assert.equal(receipts.length, 0);
+    await button("Ledger").press("Enter");
+    await ledger.waitFor();
+    assert.equal(await editor.inputValue(), "", "feedback contains no automatic photo or error detail");
+    await button(kind === "blocked" ? "I got stuck" : "I didn’t like something").press("Enter");
+    await editor.fill(typed);
+    await button("Send privately").press("Enter");
+    await page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
+    await button("Close").press("Enter");
+    await ledger.waitFor({ state: "hidden" });
+    return summarizeLedger(receipts, { expected: 1 });
+  }
   const postText = photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
   if (mode === "caption-backup") {
     const save = button("Save caption on this phone");
@@ -461,30 +486,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         "a label outside the local size limit never reaches the catalog");
       assert.equal(await caption.inputValue(), postText);
       if (reportLabelSize) {
-        const requestId = makeId("8602");
-        const typed = "This photo is too large to check for a barcode. Test-only label serial.";
-        const editor = page.getByRole("textbox", { name: "Your feedback", exact: true });
-        const ledger = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
-        const receipts = [];
-        await page.route(at("/rest/v1/rpc/new_ledger_request_id"), (route) =>
-          route.fulfill({ status: 200, json: requestId }));
-        await page.route(at("/rest/v1/rpc/accept_ledger_feedback"), (route) => {
-          const payload = route.request().postDataJSON();
-          assert.deepEqual(payload, { p_request_id: requestId, p_surface: "post", p_kind: "blocked", p_body: typed });
-          receipts.push({ id: requestId, surface: "post", kind: "blocked", body: typed, created_at: "2026-12-20T20:00:00Z" });
-          return route.fulfill({ status: 200, json: true });
+        const report = await sendStudioFixtureFeedback({
+          requestId: makeId("8602"), kind: "blocked",
+          typed: "This photo is too large to check for a barcode. Test-only label serial.",
         });
-        assert.equal(receipts.length, 0);
-        await button("Ledger").press("Enter");
-        await ledger.waitFor();
-        assert.equal(await editor.inputValue(), "", "feedback contains no automatic photo or error detail");
-        await button("I got stuck").press("Enter");
-        await editor.fill(typed);
-        await button("Send privately").press("Enter");
-        await page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
-        await button("Close").press("Enter");
-        await ledger.waitFor({ state: "hidden" });
-        const report = summarizeLedger(receipts, { expected: 1 });
         assert.ok(report.sectionTopicMentions.some((row) => row.topic === "post-barcode-size-limit" && row.blocked === 1));
         assert.equal(report.sectionTopicMentions.some((row) => row.topic === "post-photo-size-limit" || row.topic === "post-photo-transfer-rejected"), false);
         assert.doesNotMatch(JSON.stringify(report), /Test-only|8602/);
@@ -814,6 +819,19 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   if (!photoBarcode && !photoBrand) {
     assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
     assert.equal(await button("Suggest brand and product from photo").count(), 0, "default pilot has no photo suggestions");
+  }
+  if (reportOptionalDetails) {
+    await page.getByText("Optional. A photo and caption are enough to publish.", { exact: true }).waitFor();
+    const report = await sendStudioFixtureFeedback({
+      requestId: makeId("8603"), kind: "disliked",
+      typed: "I wasn’t sure I could publish without a product tag. Example-only receipt.",
+    });
+    assert.ok(report.sectionTopicMentions.some((row) => row.topic === "post-optional-details-unclear" && row.disliked === 1));
+    assert.equal(report.sectionTopicMentions.some((row) => row.topic === "post-optional-details-block"), false);
+    assert.doesNotMatch(JSON.stringify(report), /Example-only|8603/);
+    assert.deepEqual([uploads, postBodies.length, optionalCatalogReads], [0, 0, 0]);
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(await brand.inputValue(), "");
   }
   if (linkedRecovery) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
   await button("Publish to Feed").press("Enter");
