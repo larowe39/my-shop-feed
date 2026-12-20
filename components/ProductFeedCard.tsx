@@ -143,7 +143,8 @@ export function ProductFeedCard({
       </Text>
     </View>
   );
-  const sellerName = sellerProfile?.display_name?.trim() || product.brand?.trim() || (product.user_id ? "Seller" : "Catalog listing");
+  const creatorDisplayName = sellerProfile?.display_name?.trim();
+  const sellerName = creatorDisplayName || (product.user_id ? "Creator" : "Catalog listing");
   const sellerAvatarUri = avatarImageUrl(sellerProfile?.avatar_url);
   const storeLink = resolveStoreLink(product.url);
   const priceLabel = displayListingPrice(product.price);
@@ -203,7 +204,8 @@ export function ProductFeedCard({
       <View style={styles.header}>
         {canOpenSeller ? (
           <Pressable style={styles.sellerRow} accessibilityRole="button"
-            accessibilityLabel={`View ${sellerName}'s profile`} onPress={onSellerPress}>
+            accessibilityLabel={creatorDisplayName ? `View ${creatorDisplayName}'s profile` : "View creator profile"}
+            onPress={onSellerPress}>
             {sellerIdentity}
           </Pressable>
         ) : (

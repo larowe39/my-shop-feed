@@ -139,6 +139,7 @@ const sellerPriceOrderSmoke = process.env.PENCHANT_SMOKE_SELLER_PRICE_ORDER === 
 const creatorCaptionBrowse = process.env.PENCHANT_SMOKE_CREATOR_CAPTION_BROWSE === "1";
 const creatorCaptionReturn = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_CREATOR_CAPTION_RETURN === "1";
 const creatorPhotoRefresh = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_REFRESH === "1";
+const creatorIdentitySeparation = process.env.PENCHANT_SMOKE_CREATOR_IDENTITY_SEPARATION === "1";
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
@@ -382,6 +383,8 @@ test(clearOptionalDetailsSmoke
   ? "seller Back stays available while loading, and a failed seller can be retried"
   : sellerImpressionSmoke
   ? "seller listing impressions count once on return, and again on a fresh visit"
+  : creatorIdentitySeparation
+  ? "a brand stays separate from creator identity when the profile is missing or unnamed"
   : creatorPhotoRefresh
   ? "creator refresh preserves a caption search, drops unverifiable results, and provides keyboard recovery"
   : creatorCaptionReturn
@@ -5059,6 +5062,53 @@ test(clearOptionalDetailsSmoke
       return;
     }
 
+    if (creatorIdentitySeparation) {
+      const name = "Fixture Maker Source";
+      const sellerUrl = origin + "/seller/" + sellerId;
+      const button = (label) => page.getByRole("button", { name: label, exact: true });
+      const card = page.getByTestId(`feed-listing-${productId}`);
+      const generic = card.getByRole("button", { name: "View creator profile", exact: true });
+      let mode = "absent";
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+        const response = await route.fetch({ maxRedirects: 0 });
+        return route.fulfill({ response, json: (await response.json()).map((row) =>
+          row.id === productId ? { ...row, brand: name } : row) });
+      });
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/user_profiles", async (route) => {
+        const response = await route.fetch({ maxRedirects: 0 });
+        const rows = await response.json();
+        return route.fulfill({ response, json: mode === "absent" ? rows.filter((row) => row.user_id !== sellerId) :
+          rows.map((row) => row.user_id === sellerId ? { ...row, display_name: mode === "blank" ? "  " : "Fixture Independent Maker" } : row) });
+      });
+      await page.goto(origin + "/");
+      await generic.waitFor();
+      assert.equal(await generic.textContent().then((value) => value?.includes(name)), false);
+      await generic.press("Enter");
+      await page.waitForURL(sellerUrl);
+      await button(`Open ${fixtureTitle}`).waitFor();
+      await page.getByRole("heading", { name: "Creator", exact: true }).waitFor();
+      const postTile = button(`Open ${fixtureTitle}`);
+      const brandTag = postTile.getByText(new RegExp(`^${name}$`, "i"));
+      await brandTag.waitFor();
+      assert.equal(await page.getByRole("heading", { name, exact: true }).count(), 0,
+        "brand stays in the photo card, not the creator name");
+      mode = "blank";
+      await page.reload();
+      await button(`Open ${fixtureTitle}`).waitFor();
+      await page.getByRole("heading", { name: "Creator", exact: true }).waitFor();
+      await button(`Open ${fixtureTitle}`).press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await button(`Browse brand: ${name}`).waitFor();
+      await button("View creator profile").waitFor();
+      mode = "named";
+      await page.goto(origin + "/");
+      await card.getByRole("button", { name: "View Fixture Independent Maker's profile", exact: true }).waitFor();
+      assert.equal(await generic.count(), 0);
+      assert.equal(state.saveWrites + state.followWrites + state.shopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (creatorCaptionBrowse) {
       const photo = origin + "/fixture-creator-caption.png";
       const caption = "Restored the café table under studio lights.";
@@ -7754,7 +7804,7 @@ test(clearOptionalDetailsSmoke
         const card = page.getByTestId(`feed-listing-${productId}`);
         await card.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
         assert.equal(released, false, "Feed is usable without waiting for seller profile metadata");
-        await card.getByRole("button", { name: `View ${sellerName}'s profile`, exact: true }).waitFor();
+        await card.getByRole("button", { name: "View creator profile", exact: true }).waitFor();
         await error.waitFor({ state: "hidden" });
         await page.getByRole("tab", { name: /Search$/ }).click();
         await page.getByRole("heading", { name: "EXPLORE", exact: true }).waitFor();

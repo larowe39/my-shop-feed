@@ -38,7 +38,7 @@ import { supabase } from "../../lib/supabase";
 
 type SellerProfile = {
   user_id: string;
-  display_name: string;
+  display_name: string | null;
   avatar_url: string | null;
   bio: string | null;
 };
@@ -206,13 +206,12 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           setError("missing");
           return;
         }
-        const fallbackName = typedProducts[0]?.brand?.trim() || "Seller";
         setProfile(
           profileData
             ? (profileData as SellerProfile)
             : {
                 user_id: sellerId,
-                display_name: fallbackName,
+                display_name: null,
                 avatar_url: null,
                 bio: null,
               }
@@ -344,6 +343,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   };
 
   const avatarUri = avatarImageUrl(profile?.avatar_url);
+  const creatorName = profile?.display_name?.trim() || "Creator";
   const leaveSeller = () => {
     if (router.canGoBack()) router.back();
     else router.replace("/search");
@@ -358,7 +358,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           <Text style={styles.backText}>Back</Text>
         </Pressable>
         <Text style={styles.navTitle} numberOfLines={1}>
-          {loading || error ? "Creator Profile" : profile?.display_name ?? "Creator Profile"}
+          {loading || error ? "Creator Profile" : creatorName}
         </Text>
         <View style={{ width: 60 }} />
       </View>
@@ -412,14 +412,14 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
             ) : (
               <View style={styles.avatarPlaceholder}>
                 <Text style={styles.avatarPlaceholderText}>
-                  {(profile?.display_name ?? "C").charAt(0).toUpperCase()}
+                  {creatorName.charAt(0).toUpperCase()}
                 </Text>
               </View>
             )}
           </View>
 
           <View style={styles.profileDetails}>
-            <Text style={styles.name}>{profile?.display_name ?? "Creator"}</Text>
+            <Text accessibilityRole="header" style={styles.name}>{creatorName}</Text>
             {!!profile?.bio && <Text style={styles.bio}>{profile.bio}</Text>}
           </View>
         </View>

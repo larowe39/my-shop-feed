@@ -280,7 +280,7 @@ function SearchContent() {
   const renderSeller = (seller: SellerProfile, fromSuggestions = false) => {
     const avatar = avatarImageUrl(seller.avatar_url);
     const sellerId = seller.user_id;
-    const name = seller.display_name || "Seller";
+    const name = seller.display_name?.trim() || "Creator";
     const pending = isFollowPending(sellerId);
     const following = followingIds.includes(sellerId) && !(fromSuggestions && pending);
     const canChangeFollow = followsStatus === "ready" || followsStatus === "signed_out";
