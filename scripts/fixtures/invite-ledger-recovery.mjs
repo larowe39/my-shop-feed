@@ -42,6 +42,15 @@ export function reportProfileSaveConfirmationProblem(page, context) {
   });
 }
 
+export function reportPostEditConfirmationProblem(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "post", section: "Posting and editing", text: "Saving my post changes is still waiting for confirmation.",
+    family: "post-edit-", topic: "post-edit-save-unconfirmed",
+    nextCheck: /Posting and editing \/ Post edit awaiting confirmation: With a disposable creator, check whether the original post edit completed/,
+    excluded: /Profile save awaiting confirmation|a failed photo upload/i,
+  });
+}
+
 async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded,
 }) {

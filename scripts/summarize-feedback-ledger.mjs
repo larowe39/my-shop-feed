@@ -184,6 +184,7 @@ const TOPIC_LABELS = Object.freeze({
   "following-feed-stalled": "Following feed not loading",
   "account-profile-editor-stalled": "Edit Profile not loading",
   "account-profile-save-unconfirmed": "Profile save awaiting confirmation",
+  "post-edit-save-unconfirmed": "Post edit awaiting confirmation",
   "setup-photos": "Setup photo choices",
   "setup-photo-load": "Setup photos not loading",
   "saved-posts": "Saved photos", "saved-availability": "Availability of saved photos",
@@ -218,6 +219,8 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
 });
 
 const SECTION_NEXT_CHECKS = Object.freeze({
+  "post:post-edit-save-unconfirmed": "With a disposable creator, check whether the original post edit completed before retrying. Compare the latest approved caption and keep the unsent draft separate.",
+
   "account:account-profile-save-unconfirmed": "With a disposable viewer, check whether the original profile save completed before suggesting another submission. Keep feedback and profile edits separate.",
 
   "account:account-profile-editor-stalled": "With a disposable viewer, use Back or retry the profile read before editing. Confirm no draft or photo upload starts by itself.",

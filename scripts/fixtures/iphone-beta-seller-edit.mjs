@@ -1,3 +1,4 @@
+import { reportPostEditConfirmationProblem } from "./invite-ledger-recovery.mjs";
 import assert from "node:assert/strict";
 import { fixtureTitle, testerEmail, testerPassword, productId as otherListingId } from "./iphone-beta-backend.mjs";
 
@@ -449,6 +450,11 @@ export async function exerciseCaptionEditConflict({ page, origin, photoBytes, pe
       } else {
         await page.getByRole("status").filter({ hasText: "Saving your post changes…" }).waitFor();
         await waiting.waitFor({ timeout: 9_000 });
+      }
+      if (pendingSave === "ledger" && startAttempts === 1) {
+        await reportPostEditConfirmationProblem(page, { origin, viewerId: userId });
+        assert.equal(await waiting.isVisible(), true);
+        assert.equal(await caption(page).inputValue(), competingCaption);
       }
       assert.equal(page.url(), editUrl);
       assert.equal(attempted.length, startAttempts + 1);

@@ -194,3 +194,10 @@ signed-in test viewer can privately report the delay without submitting
 the profile twice. The operator brief suggests checking whether the
 original profile write completed before recommending another submit.
 It does not print draft text, feedback text, or receipt identifiers.
+
+A post edit waiting for confirmation is separate from publishing a new
+photo, waiting for its review, or saving an item to a viewer's library.
+The signed-in creator can report an unconfirmed edit privately without
+replaying the edit. The operator checks the original write and the latest
+approved caption before suggesting action. The report never includes the
+caption draft, the feedback text, or receipt IDs.

@@ -427,3 +427,27 @@ test("private Account triage separates an unconfirmed write from an unreadable e
     assert.ok(!brief.stdout.includes(row.id));
   }
 });
+
+test("operator triage distinguishes confirmation of a post edit from publishing, profile or an unrelated read", () => {
+  const receipts = [
+    ["post", "Saving my post changes is still waiting for confirmation."],
+    ["post", "The posting screen shows my image is pending review."],
+    ["post", "My post edit save did not get stuck; the feed did."],
+    ["account", "The post edit save never confirmed."],
+  ].map(([surface, body], i) => ({
+    id: "77777777-0000-4000-8000-" + String(i + 1).padStart(12, "0"),
+    surface, body, kind: "blocked", created_at: "2026-10-04T12:00:00Z",
+  }));
+  const report = summarizeLedger(receipts, { expected: receipts.length });
+  assert.deepEqual(report.sectionTopicMentions.filter(({ topic }) => topic === "post-edit-save-unconfirmed"),
+    [{ topic: "post-edit-save-unconfirmed", surface: "post", count: 1, blocked: 1, disliked: 0, suggestion: 0 }]);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const out = spawnSync(process.execPath, [cli.pathname, "--expected", String(receipts.length), "--format", "markdown"],
+    { input: JSON.stringify(receipts), encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(out.stdout, /Posting and editing \/ Post edit awaiting confirmation: With a disposable creator, check whether the original post edit completed/);
+  for (const row of receipts) {
+    assert.ok(!out.stdout.includes(row.body));
+    assert.ok(!out.stdout.includes(row.id));
+  }
+});
