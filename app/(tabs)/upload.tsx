@@ -23,6 +23,9 @@ import {
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
 import { TaggedUploadFields } from "../../components/TaggedUploadFields";
+import { DeviceCaptionBackup } from "../../components/DeviceCaptionBackup";
+import { captionBackupFixture, nativeCaptionDraft } from "../../lib/nativeCaptionDraft";
+import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { TAGGED_PHOTO_COMPOSER, type UploadBrand, type UploadProduct } from "../../lib/uploadCatalog";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
@@ -43,6 +46,11 @@ import { uploadSignInHref } from "../../lib/authReturn";
 const DEFAULT_CATEGORY = "";
 type CatalogReviewChoice = "accept" | "skip" | "edit";
 const supportedPhotoMessage = "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo.";
+const CAPTION_BACKUP_STORE = !TAGGED_PHOTO_COMPOSER ? null : Platform.OS === "ios" || Platform.OS === "android"
+  ? nativeCaptionDraft
+  : Platform.OS === "web" && process.env.EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE === "1" &&
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY === "offline-test-only" &&
+    /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.EXPO_PUBLIC_SUPABASE_URL ?? "") ? captionBackupFixture : null;
 
 const POPULAR_BRANDS = [
   "Nike",
@@ -65,6 +73,7 @@ export default function UploadScreen() {
           <View style={styles.header}>
             <Text style={styles.eyebrow}>PENCHANT STUDIO</Text>
             <Text accessibilityRole="header" style={styles.title}>Post a Photo</Text>
+            <StagingEnvironmentNotice />
             <Text style={styles.subtitle}>
               {loading ? "Checking your sign-in…" : "Sign in to share something you own."}
             </Text>
@@ -330,7 +339,12 @@ function SignedInUpload() {
     const prior = uploadedPhoto.current;
     if (prior?.photo === selected && prior.ownerId === ownerId) return prior.url;
 
-    const stored = await storeListingPhoto(selected, ownerId, () => currentOwnerId.current === ownerId);
+    const stored = await storeListingPhoto(selected, ownerId, () => currentOwnerId.current === ownerId, undefined,
+      (phase) => {
+        if (currentOwnerId.current === ownerId) {
+          setSubmitStatus(phase === "preparing" ? "Preparing your photo…" : "Uploading your photo…");
+        }
+      });
     uploadedPhoto.current = { photo: selected, ownerId, url: stored.locator };
     return stored.locator;
   };
@@ -594,6 +608,11 @@ function SignedInUpload() {
             ? "Post saved with the catalog product, but the variant wasn’t matched."
             : TAGGED_PHOTO_COMPOSER ? "Photo posted with the product tag." : "Post saved with the catalog match.";
       }
+      if (CAPTION_BACKUP_STORE) {
+        void CAPTION_BACKUP_STORE.clearIfPublished(session.user.id, title).catch(() => {
+          if (__DEV__) console.warn("Could not clear device caption backup after confirmed publish");
+        });
+      }
       resetListingDraft();
       setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId });
 
@@ -667,6 +686,7 @@ function SignedInUpload() {
           <View style={styles.header}>
             <Text style={styles.eyebrow}>PENCHANT STUDIO</Text>
             <Text accessibilityRole="header" style={styles.title}>Post a Photo</Text>
+            <StagingEnvironmentNotice />
             <Text style={styles.subtitle}>
               Show something you own. Add an optional link so others can find it.
             </Text>
@@ -850,6 +870,16 @@ function SignedInUpload() {
               )}
               {TAGGED_PHOTO_COMPOSER && (
                 <Text nativeID={fields.hintId("title")} style={styles.captionHint}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>
+              )}
+              {CAPTION_BACKUP_STORE && ownerId && (
+                <DeviceCaptionBackup owner={ownerId} caption={title} publishedId={publishedListingId} store={CAPTION_BACKUP_STORE}
+                  disabled={submitting || needsPublishReview}
+                  onRestore={(restored) => {
+                    if (currentOwnerId.current === ownerId && !submitLock.current && !uncertainOwnerRef.current) {
+                      setTitle((current) => current.trim() ? current : restored);
+                      clearError("title");
+                    }
+                  }} />
               )}
             </View>
 

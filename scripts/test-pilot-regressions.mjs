@@ -82,6 +82,18 @@ test("seller Studio covers draft validation, publish, edits, and sign-in recover
   }
 });
 
+test("mobile creator release rehearses setup, caption backup, photo recovery and account isolation", () => {
+  const { names } = selectChecks(["--group", "mobileCreatorRelease", "--keep-going"]);
+  assert.deepEqual(names, ["stagingIndicator", "taggedComposerCaptionBackup", "stageBrowserHeicDraftRecovery",
+    "studioPublishProgress", "taggedComposerRecoveredProductDiscovery", "sellerReceiptAccountSwitch", "mockPrivatePhoto"]);
+  for (const name of names) {
+    const env = environmentForCheck({ PENCHANT_STAGING_PUBLIC_KEY: "do-not-use", EXPO_PUBLIC_SUPABASE_URL: "hosted" }, name);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.PENCHANT_STAGING_PUBLIC_KEY, undefined);
+    assert.equal(env.EXPO_OFFLINE, "1");
+  }
+});
+
 test("Profile sign-in contexts include browsing and session fixture checks without hosted configuration", () => {
   const args = ["--group", "profileSignInContexts", "--suite", "studio", "--plan"];
   const plan = selectChecks(args);

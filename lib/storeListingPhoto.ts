@@ -13,7 +13,8 @@ export type PickedListingPhoto = {
 };
 
 export async function storeListingPhoto(
-  selected: PickedListingPhoto, ownerId: string, isCurrentOwner: () => boolean, cacheControl = "3600",
+  selected: PickedListingPhoto, ownerId: string, isCurrentOwner: () => boolean,
+  cacheControl = "3600", onProgress?: (phase: "preparing" | "uploading") => void,
 ): Promise<{ path: string; locator: string }> {
   if (!isCurrentOwner()) throw new Error("Photo owner changed before upload");
   const privateStage = isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL);
@@ -46,6 +47,8 @@ export async function storeListingPhoto(
   }
   const prepared = privateStage
     ? await prepareStagingListingPhoto(selected, raw, Platform.OS, async (uri) => {
+        if (!isCurrentOwner()) throw new Error("Photo owner changed before conversion");
+        onProgress?.("preparing");
         const { convertIphoneListingPhotoToJpeg } = await import("./iphoneHeicConverter");
         return convertIphoneListingPhotoToJpeg(uri);
       })
@@ -57,6 +60,7 @@ export async function storeListingPhoto(
 
   const path = `${ownerId}/${Date.now()}-${Math.random().toString(16).slice(2)}.${format.extension}`;
   const bucket = supabase.storage.from(PRODUCT_BUCKET);
+  onProgress?.("uploading");
   const { error } = await bucket.upload(path, photoUploadBody(fileData), {
     contentType: format.contentType,
     cacheControl,

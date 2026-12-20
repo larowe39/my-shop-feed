@@ -4,6 +4,21 @@ This is an Expo Go device test, not TestFlight or a public launch. The iOS
 JavaScript export does not produce an installable binary and does not prove
 native behavior. Keep the production project and live app unchanged.
 
+Offline creator rehearsal: `node scripts/pilot-regressions.mjs --group mobileCreatorRelease --keep-going`.
+That checks the combined upload and recovery screens with synthetic browser data.
+It is not a substitute for retrying the same photo on an actual phone.
+
+The Staging badge on Feed, Sign In, and Upload can show the first 12
+characters of the checkout printed in PowerShell when Expo was started.
+If those characters differ from the test candidate, rescan the QR from
+the correct Expo server. A badge marked “with local edits” is not an exact
+candidate. Restart Expo after changing source before comparing again.
+
+If a JPEG is larger than the Staging photo limit, the iPhone app can
+try making a smaller copy on the device before uploading. The original
+photo is not replaced. If conversion cannot produce a compatible copy,
+the caption stays in the composer and you can choose another photo.
+
 ## Start the pilot on Windows
 
 1. Use the candidate branch, Node.js 24 LTS (24.3 or newer on that release
@@ -105,3 +120,18 @@ References: [Expo Go setup](https://docs.expo.dev/get-started/set-up-your-enviro
   client session-cleanup behavior is separate from moving the app's Expo SDK.
 - The candidate does not enable account deletion or private listing photos on
   the server. Browser checks for protective behavior use fixtures only.
+## Optional local caption backup
+
+In a tagged iPhone or Android composer, **Save caption on this phone**
+backs up only the text for the signed-in account. Reopen Upload on the
+same phone and use **Restore saved caption** while the field is empty.
+Select the photo again. The backup does not store the picture, a file path,
+a product selection, or a source link, and nothing is sent to Staging by
+saving or restoring it. Other accounts on the phone have separate backups.
+
+Backups expire after 24 hours and are removed when next read. A confirmed
+publish clears a matching backup; an interrupted publish leaves it alone.
+**Remove saved caption** deletes it without clearing the current composer.
+This is optional and does not back up or publish the entire post. The local
+browser rehearsal uses only a fake same-tab store and synthetic data. It does
+not verify real device keychain behavior.

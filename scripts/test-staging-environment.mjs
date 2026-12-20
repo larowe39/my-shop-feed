@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { describeSetupRead, isStagingEnvironment, stagingCatalogRequiresSignIn } from "../lib/stagingEnvironment.ts";
+import { describeSetupRead, isStagingEnvironment, stagingCatalogRequiresSignIn, stagingLaunchLabel } from "../lib/stagingEnvironment.ts";
 import { STAGING_LISTING_PHOTO_ORIGIN } from "../lib/stagingListingPhotos.ts";
 
 test("the staging signal accepts only the designated endpoint", () => {
@@ -10,6 +10,15 @@ test("the staging signal accepts only the designated endpoint", () => {
   assert.equal(isStagingEnvironment("https://example.com"), false);
   assert.equal(isStagingEnvironment("http://127.0.0.1:54321"), false);
   assert.equal(isStagingEnvironment(""), false);
+});
+
+test("launch source labels require Staging and a valid short digest, and identify edits", () => {
+  const source = "0123456789ab";
+  assert.equal(stagingLaunchLabel("clean:" + source, STAGING_LISTING_PHOTO_ORIGIN), "Started from " + source);
+  assert.equal(stagingLaunchLabel("edited:" + source, STAGING_LISTING_PHOTO_ORIGIN), "Started from " + source + " with local edits");
+  assert.equal(stagingLaunchLabel("clean:" + source, "https://example.invalid"), null);
+  assert.equal(stagingLaunchLabel("clean:" + source + "\n", STAGING_LISTING_PHOTO_ORIGIN), null);
+  assert.equal(stagingLaunchLabel("edited:file:///secret.txt", STAGING_LISTING_PHOTO_ORIGIN), null);
 });
 
 test("setup logging returns fixed categories and never includes an API message", () => {

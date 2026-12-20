@@ -52,6 +52,12 @@ export function formatPilotSourceReceipt({ revision, state }) {
   return `PENCHANT pilot source: ${revision ?? "unknown"} (${labels[state]}) | Staging | Expo Go LAN`;
 }
 
+export function pilotLaunchSourceMarker({ revision, state }) {
+  if (typeof revision !== "string" || revision.length !== 40 || !/^[0-9a-f]{40}$/.test(revision)) return undefined;
+  if (state !== "clean" && state !== "local-changes") return undefined;
+  return (state === "clean" ? "clean:" : "edited:") + revision.slice(0, 12);
+}
+
 function isStagingClientKey(key) {
   if (typeof key !== "string") return false;
   if (/^sb_publishable_[A-Za-z0-9_-]{20,}$/.test(key)) return true;
@@ -102,11 +108,14 @@ async function start(args, env) {
   const cwd = fileURLToPath(new URL("../", import.meta.url));
   // This identifies the local source only, not a launched server, phone,
   // resolved network address, or completed test.
-  console.log(formatPilotSourceReceipt(readPilotSource(cwd, env)));
+  const source = readPilotSource(cwd, env);
+  console.log(formatPilotSourceReceipt(source));
   if (args[0] === "--check") {
     console.log("Local config checks passed. Photo preview, photo replacement, and deletion flags are off. No server started. Expo sign-in, network reachability, and staging credentials were not verified.");
     return 0;
   }
+  const launchMarker = pilotLaunchSourceMarker(source);
+  if (launchMarker) childEnv.EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE = launchMarker;
   return await new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [fileURLToPath(new URL("bin/cli", expoDirectory)), "start", "--go", "--lan"], {
       cwd, env: childEnv, stdio: "inherit",
