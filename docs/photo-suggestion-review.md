@@ -211,3 +211,13 @@ these files, not a measurement of Staging. Use a known synthetic match for
 an offline demonstration. Don't promise a real-device match until a code
 is confirmed in the authorized test catalog, and do not invent codes for
 named products.
+
+For a later hands-on pass, create the five known JPG specimens locally with
+`node scripts/generate-photo-barcode-specimens.mjs --out ./new-barcode-test-photos`.
+This requires a new directory and does not touch originals. The generated
+notes explain what should happen for a normal label, a vertical label, an
+ambiguous photo, no code, and the same label repeated. Bring those copies
+into the Expo pilot's photo library only after deliberately choosing the
+opt-in candidate. Do not publish the files; a real match still needs an
+authorized test catalog row. No phone result is implied by decoding these
+files in the offline tests.
