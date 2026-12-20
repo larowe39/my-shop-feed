@@ -102,3 +102,13 @@ The operator report counts creator and photo feedback separately without
 including the creator link, raw route, search terms or comment text. Only the
 synthetic test activates feedback; this does not enable it on hosted Staging
 or change the morning preview.
+
+### Local verification evidence
+
+Add `--evidence pilot-run.ndjson` to write an explicitly requested new file
+with actual start/end timestamps and outcomes for the local browser checks.
+The file never includes fixture records, browser output, credentials, or
+checks that did not run. It will not overwrite an existing file. A start
+without a finish is not a pass, and a dry plan creates no evidence file.
+This records browser checks only, not total build time, a real device test,
+or whether a merchant saw a visit.

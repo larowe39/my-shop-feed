@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { environmentForCheck, runPilotChecks, selectChecks } from "./pilot-regressions.mjs";
 
 test("picks an explicit deduplicated group in a stable order", () => {
@@ -281,4 +284,33 @@ test("commerce pilot certifies a full synthetic cross-account shopping journey a
   assert.equal(env.SUPABASE_SERVICE_ROLE_KEY, undefined);
   assert.equal(env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT, undefined);
   assert.equal(env.PENCHANT_SMOKE_COMMERCE_JOURNEY, "1");
+});
+
+test("evidence records real starts and outcomes, and never lists checks that did not run", () => {
+  const dir = mkdtempSync(join(tmpdir(), "penchant-evidence-"));
+  const evidence = join(dir, "pilot.ndjson");
+  const reporter = { log() {}, error() {} };
+  try {
+    const args = ["--suite", "core", "--suite", "photoCaptionPilot", "--suite", "ledgerSmoke", "--evidence", evidence];
+    const selected = ["--suite", "core", "--suite", "photoCaptionPilot", "--suite", "feedbackLedger", "--evidence", evidence];
+    assert.throws(() => selectChecks(args), /Unknown suite/);
+    assert.equal(runPilotChecks([...selected, "--plan"], () => assert.fail("plan cannot start a check"), reporter), 0);
+    assert.equal(existsSync(evidence), false);
+    let calls = 0;
+    assert.equal(runPilotChecks(selected, () => ++calls === 1
+      ? { status: 0 } : { status: null, signal: "SIGTERM", secret: "do not record runner output" }, reporter), 1);
+    const raw = readFileSync(evidence, "utf8");
+    const rows = raw.trim().split("\n").map(JSON.parse);
+    assert.deepEqual(rows.map(({ suite, event, status }) => [suite, event, status]), [
+      ["core", "started", undefined], ["core", "finished", "passed"],
+      ["photoCaptionPilot", "started", undefined], ["photoCaptionPilot", "finished", "interrupted"],
+    ]);
+    assert.ok(rows.filter((row) => row.event === "finished").every((row) => Number.isInteger(row.durationMs) && row.durationMs >= 0));
+    assert.ok(rows.every((row) => /Z$/.test(row.at)));
+    assert.doesNotMatch(raw, /do not record runner output|SUPABASE|feedbackLedger/);
+    assert.equal(runPilotChecks(selected, () => assert.fail("existing evidence must not be overwritten"), reporter), 2);
+    assert.equal(readFileSync(evidence, "utf8"), raw);
+  } finally {
+    rmSync(dir, { force: true, recursive: true });
+  }
 });
