@@ -183,6 +183,7 @@ const creatorPhotoRefresh = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_C
 const creatorIdentitySeparation = process.env.PENCHANT_SMOKE_CREATOR_IDENTITY_SEPARATION === "1";
 const creatorPhotoCredit = creatorIdentitySeparation && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_CREDIT === "1";
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
+const pendingPostEdit = captionEditConflict && process.env.PENCHANT_SMOKE_PENDING_POST_EDIT;
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
 const discoveryPresentation = process.env.PENCHANT_SMOKE_DISCOVERY_PRESENTATION === "1";
@@ -515,6 +516,8 @@ test(pendingAuthProbe
   ? "creator profile search finds only its own approved public photo captions and restores focus"
   : sellerPriceOrderSmoke
   ? "seller profiles sort by price without changing search or listing visibility"
+  : pendingPostEdit
+  ? "an uncertain caption save stays pending until one reply and cannot overwrite a newer caption"
   : captionEditConflict
   ? "the author can resolve a concurrent caption change without losing an independent edit"
   : sellerEditSessionSmoke
@@ -7052,7 +7055,7 @@ test(pendingAuthProbe
     }
     if (captionEditConflict) {
       await signInFromProfile();
-      await exerciseCaptionEditConflict({ page, origin, photoBytes: fixtureAvatarPng });
+      await exerciseCaptionEditConflict({ page, origin, photoBytes: fixtureAvatarPng, pendingSave: pendingPostEdit });
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites, 0);
       assert.equal(state.shopClicks, 0);

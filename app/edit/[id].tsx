@@ -1,7 +1,7 @@
 import { PHOTO_POST_CAPTION_ENABLED, PHOTO_POST_CAPTION_MAX_LENGTH, PHOTO_POST_CAPTION_VISIBILITY } from "../../lib/photoPostCaption";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useLocalSearchParams, useNavigation, usePreventRemove, useRouter } from "expo-router";
-import React, { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
@@ -80,6 +80,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [conflictSnapshot, setConflictSnapshot] = useState<EditValues | null>(null);
   const [saving, setSaving] = useState(false);
+  const [awaitingWrite, setAwaitingWrite] = useState(false);
+  const [slowWrite, setSlowWrite] = useState(false);
   const [photoSaving, setPhotoSaving] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [approvedWebExit, setApprovedWebExit] = useState(false);
@@ -100,6 +102,12 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     return () => { mounted.current = false; };
   }, []);
 
+  useEffect(() => {
+    if (!awaitingWrite) return;
+    const timer = setTimeout(() => setSlowWrite(true), 6_000);
+    return () => clearTimeout(timer);
+  }, [awaitingWrite]);
+
   const handleSave = async () => {
     if (savingRef.current || refreshingRef.current || photoSaving || conflictSnapshot || listingCheck !== "verified") return;
     const checked = checkedDraft ?? { errors: {}, patch: {} };
@@ -118,6 +126,8 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     }
 
     savingRef.current = true;
+    setSlowWrite(false);
+    setAwaitingWrite(true);
     setSaving(true);
     try {
       const result = await updateProduct(product.id, checked.patch, {
@@ -128,6 +138,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         price: product.price,
         url: product.url,
       });
+      if (mounted.current) setAwaitingWrite(false);
       if (result === "changed") {
         if (mounted.current) {
           if (Object.keys(checked.patch).some((key) => optionalFields.has(key))) setDetailsExpanded(true);
@@ -141,7 +152,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
       return;
     } finally {
       savingRef.current = false;
-      if (mounted.current) setSaving(false);
+      if (mounted.current) {
+        setAwaitingWrite(false);
+        setSaving(false);
+      }
     }
     if (mounted.current) leaveAfterApproval();
   };
@@ -410,6 +424,11 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
           {saveError ? <Text accessibilityRole="alert" style={styles.error}>{saveError}</Text> : null}
           {saveNotice && <Text accessibilityLiveRegion="polite" {...(Platform.OS === "web" ? { "aria-live": "polite" as const } : {})}
             style={styles.refreshText}>{saveNotice}</Text>}
+          {awaitingWrite && (
+            <Text accessibilityRole="status" accessibilityLiveRegion="polite" style={styles.note}>
+              {slowWrite ? "Still waiting for post save confirmation. No need to tap again." : "Saving your post changes…"}
+            </Text>
+          )}
           <StagingListingPhotoReplacement product={product} disabled={saving || listingCheck !== "verified"} onBusy={setPhotoSaving} />
 
           <Pressable

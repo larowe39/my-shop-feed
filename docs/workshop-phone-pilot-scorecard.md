@@ -728,3 +728,11 @@ without a Save or external click. If the photo is withdrawn while sign-in
 is pending, do not reveal its caption or bookmark it. Offer another photo,
 allow a signed-in private report about the blocked Search, and expect a
 Save only after the viewer explicitly chooses one.
+
+For a slow post edit, the status explains that the existing write is
+waiting for a reply. It does not submit again or confirm a draft that
+hasn't been saved. When the server detects an overlapping edit, the
+waiting message gives way to review of the latest caption. In the
+fixture, the newer caption wins while an independent title draft can
+still be saved deliberately. The approved photo and absent retailer
+link are unchanged.

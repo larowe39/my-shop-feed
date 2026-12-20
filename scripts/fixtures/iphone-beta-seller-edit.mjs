@@ -376,7 +376,7 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
   }
 }
 
-export async function exerciseCaptionEditConflict({ page, origin, photoBytes }) {
+export async function exerciseCaptionEditConflict({ page, origin, photoBytes, pendingSave }) {
   const id = ownedEditListingId;
   const detailUrl = origin + "/" + id;
   const editUrl = origin + "/edit/" + id;
@@ -392,6 +392,7 @@ export async function exerciseCaptionEditConflict({ page, origin, photoBytes }) 
   };
   const attempted = [];
   const applied = [];
+  let heldSave = null;
   const context = page.context();
   const products = (url) => url.origin === origin && url.pathname === "/rest/v1/products";
   const picture = (url) => url.href === imageUrl;
@@ -412,6 +413,11 @@ export async function exerciseCaptionEditConflict({ page, origin, photoBytes }) 
     const keys = Object.keys(patch).sort();
     assert.ok(keys.length && keys.every((key) => key === "title" || key === "caption"));
     attempted.push({ patch, priorCaption: params.get("caption"), priorTitle: params.get("title") });
+    const held = heldSave;
+    if (held) {
+      held.started();
+      await held.wait;
+    }
     for (const key of keys) {
       const previous = current[key] === null ? "is.null" : "eq." + current[key];
       if (params.get(key) !== previous) return respond(route, null);
@@ -424,6 +430,35 @@ export async function exerciseCaptionEditConflict({ page, origin, photoBytes }) 
   const title = (tab) => tab.getByPlaceholder("Title", { exact: true });
   const save = (tab) => tab.getByRole("button", { name: "Save changes", exact: true });
   const story = (tab, value) => tab.getByText(value, { exact: true }).filter({ visible: true });
+  const submitWithPendingReceipt = async (writesAlreadyApplied) => {
+    if (!pendingSave) return save(page).press("Enter");
+    let started, release;
+    const waitForWrite = new Promise((resolve) => { started = resolve; });
+    const wait = new Promise((resolve) => { release = resolve; });
+    heldSave = { started, wait };
+    const startAttempts = attempted.length;
+    const waiting = page.getByRole("status").filter({ hasText: "Still waiting for post save confirmation. No need to tap again." });
+    try {
+      await save(page).press("Enter");
+      await waitForWrite;
+      assert.equal(await save(page).isDisabled(), true);
+      assert.equal(await page.getByRole("button", { name: "← Back", exact: true }).isDisabled(), true);
+      if (pendingSave === "baseline") {
+        await new Promise((resolve) => setTimeout(resolve, 7_000));
+        assert.equal(await waiting.count(), 0);
+      } else {
+        await page.getByRole("status").filter({ hasText: "Saving your post changes…" }).waitFor();
+        await waiting.waitFor({ timeout: 9_000 });
+      }
+      assert.equal(page.url(), editUrl);
+      assert.equal(attempted.length, startAttempts + 1);
+      assert.equal(applied.length, writesAlreadyApplied);
+      assert.equal(await title(page).inputValue(), intendedTitle);
+    } finally {
+      heldSave = null;
+      release();
+    }
+  };
   const secondTab = await context.newPage();
   await context.route(products, servePosts);
   await context.route(picture, servePicture);
@@ -445,8 +480,9 @@ export async function exerciseCaptionEditConflict({ page, origin, photoBytes }) 
     await story(secondTab, otherCaption).waitFor();
     assert.deepEqual(attempted[0], { patch: { caption: otherCaption }, priorCaption: "is.null", priorTitle: null });
 
-    await save(page).press("Enter");
+    await submitWithPendingReceipt(1);
     await story(page, "This post changed before your save. Your edits are still here.").waitFor();
+    assert.equal(await page.getByRole("status").filter({ hasText: "Still waiting for post save" }).count(), 0);
     await story(page, "Latest Photo caption (optional): " + otherCaption).waitFor();
     await story(page, "Your Photo caption (optional): " + competingCaption).waitFor();
     assert.equal(await caption(page).inputValue(), competingCaption);
@@ -461,7 +497,7 @@ export async function exerciseCaptionEditConflict({ page, origin, photoBytes }) 
     assert.equal(await caption(page).inputValue(), otherCaption);
     assert.equal(await title(page).inputValue(), intendedTitle);
     assert.equal(attempted.length, 2, "reviewing the conflict is not a write");
-    await save(page).press("Enter");
+    await submitWithPendingReceipt(1);
     await page.waitForURL(detailUrl);
     await story(page, otherCaption).waitFor();
     assert.deepEqual(attempted[2], { patch: { title: intendedTitle }, priorCaption: null, priorTitle: "eq." + originalTitle });
