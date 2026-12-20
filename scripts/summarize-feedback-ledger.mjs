@@ -152,6 +152,15 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
       blockers: totals(blocked, before?.blocked ?? 0), dislikes: totals(disliked, before?.disliked ?? 0),
       suggestions: totals(suggestion, before?.suggestion ?? 0) };
   });
+  // A category may still draw suggestions while its earlier blocker no
+  // longer appears. Compare negative types separately at the same surface.
+  const currentSectionIndex = new Map(current.sectionTopicMentions.map((row) => [row.surface + ":" + row.topic, row]));
+  const priorIssueTypesNotRepeated = prior.sectionTopicMentions.flatMap(({ surface, topic, blocked, disliked }) => {
+    const now = currentSectionIndex.get(surface + ":" + topic);
+    return [["blocked", blocked], ["disliked", disliked]].flatMap(([kind, count]) =>
+      count > 0 && !now?.[kind] ? [{ surface, topic, kind, previous: count, current: 0 }] : []);
+  }).sort((a, b) => priority[a.kind] - priority[b.kind] || b.previous - a.previous ||
+    a.surface.localeCompare(b.surface) || a.topic.localeCompare(b.topic));
   return {
     basis: "submitted-feedback-counts",
     window: { from, until },
@@ -164,6 +173,7 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
     bySection,
     topicMentions: topics,
     currentSectionTopics,
+    priorIssueTypesNotRepeated,
   };
 }
 
@@ -268,6 +278,20 @@ function markdownLedgerBrief(report) {
       triageLines.push(`- ${ledgerSectionLabel(row.surface)} / ${TOPIC_LABELS[row.topic]}: blockers ${row.blocked}, dislikes ${row.disliked}.`);
     }
   }
+  const unreported = compared ? report.priorIssueTypesNotRepeated : [];
+  const unreportedLines = unreported.slice(0, 5).map(({ surface, topic, kind, previous }) =>
+    `- ${KIND_LABELS[kind]} · ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: 0 current receipts; ${previous} prior.`);
+  const followUpLines = compared && unreported.length ? [
+    "## Earlier feedback not repeated in this window",
+    "",
+    report.receipts.current === 0
+      ? "No feedback was submitted in the current window. Check the earlier items before closing them."
+      : "These specific reports weren’t repeated in the current receipts. Other feedback about the same screen can still be present.",
+    "",
+    ...unreportedLines,
+    ...(unreported.length > 5 ? [`- ${unreported.length - 5} more group(s) in the counts-only comparison.`] : []),
+    "",
+  ] : [];
   return [
     "# Private PENCHANT feedback",
     "",
@@ -291,6 +315,7 @@ function markdownLedgerBrief(report) {
     "",
     ...(manualReviewLines.length ? manualReviewLines : ["None in the current window."]),
     "",
+    ...followUpLines,
     "## Topics to review",
     "",
     ...(topicLines.length ? topicLines : ["No fixed-topic mentions in these receipts."]),

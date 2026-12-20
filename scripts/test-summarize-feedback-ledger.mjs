@@ -280,3 +280,42 @@ test("account setup photo shortages and sign-in friction lead to different priva
   assert.match(checks, /Account setup \/ Sign-in: Try signing in with a disposable account/);
   assert.doesNotMatch(run.stdout, /TRIAGE-FIXTURE|131|four selectable/);
 });
+
+test("earlier blocker and dislike types remain visible without claiming that the underlying problems are fixed", () => {
+  const fixture = (id, day, surface, kind, body) => ({ ...entry(id, kind, day, surface), body: body + " private example name" });
+  const rows = [
+    fixture(40, 1, "search", "blocked", "can’t sign in"),
+    fixture(41, 1, "post", "disliked", "layout"),
+    fixture(42, 1, "photo", "blocked", "saving"),
+    fixture(43, 1, "post", "suggestion", "camera"),
+    fixture(44, 2, "search", "suggestion", "sign in"),
+    fixture(45, 2, "post", "blocked", "layout"),
+    fixture(46, 2, "photo", "blocked", "saving"),
+    fixture(47, 2, "photo", "blocked", "sign in"),
+  ];
+  const options = { from: "2026-10-02T00:00:00Z", until: "2026-10-03T00:00:00Z", expected: 4, expectedPrevious: 4 };
+  const report = compareLedgerWindows(rows, options);
+  assert.deepEqual(report.priorIssueTypesNotRepeated, [
+    { surface: "search", topic: "sign-in", kind: "blocked", previous: 1, current: 0 },
+    { surface: "post", topic: "accessibility-and-layout", kind: "disliked", previous: 1, current: 0 },
+  ]);
+  assert.doesNotMatch(JSON.stringify(report), /private example name|f0f0f0f0/);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const output = (n, values) => spawnSync(process.execPath,
+    [cli.pathname, "--format", "markdown", "--from", options.from, "--until", options.until,
+      "--expected", String(n), "--expected-previous", "4"], { input: JSON.stringify(values), encoding: "utf8" });
+  const regular = output(4, rows);
+  assert.equal(regular.status, 0);
+  assert.match(regular.stdout, /Earlier feedback not repeated in this window/);
+  assert.match(regular.stdout, /Search \/ Sign-in: 0 current receipts; 1 prior/);
+  assert.match(regular.stdout, /Other feedback about the same screen can still be present/);
+  assert.match(regular.stdout, /changes do not establish that a problem was fixed/);
+  assert.doesNotMatch(regular.stdout, /private example name|f0f0f0f0/);
+  const empty = output(0, rows.slice(0, 4));
+  assert.equal(empty.status, 0);
+  assert.match(empty.stdout, /No feedback was submitted in the current window. Check the earlier items/);
+  const mismatch = output(3, rows);
+  assert.equal(mismatch.status, 1);
+  assert.equal(mismatch.stdout, "");
+  assert.doesNotMatch(mismatch.stderr, /private example name|f0f0f0f0/);
+});

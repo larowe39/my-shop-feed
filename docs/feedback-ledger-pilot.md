@@ -141,3 +141,11 @@ is a separate fixed topic from sign-in. The private brief suggests checking
 the same screen with a disposable account and counting distinct, approved
 public photos. The count of feedback receipts is not proof of the number
 of photos that were available at the time.
+
+A verified two-window comparison also preserves earlier topic-matched
+blockers or dislikes that did not recur in the same section and complaint
+type. The markdown brief shows up to five of these and the counts-only
+JSON keeps the complete group list. A suggestion about the same topic, a
+report from a different section, and no submitted feedback are distinct
+cases. Zero repeats means zero matching receipts, not that the issue was
+resolved; a separate product check is still required before closing it.
