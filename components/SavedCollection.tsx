@@ -7,8 +7,9 @@ import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, T
 import type { Product, SavedReadStatus } from "../hooks/ProductsContext";
 import type { SellerBlockStatus } from "../lib/sellerListingVisibility";
 import { hasSortableListingPrices } from "../lib/listingPrice";
-import { normalizeSearchQuery } from "../lib/searchRanking";
-import { ALL_SAVED_CATEGORIES, filterSavedCollection, savedCollectionCategories, sortSavedMatches, type SavedSort } from "../lib/savedCollection";
+import { normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../lib/searchRanking";
+import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
+import { ALL_SAVED_CATEGORIES, prepareSavedCollectionFilter, savedCollectionCategories, sortSavedMatches, type SavedSort } from "../lib/savedCollection";
 import { ListingPriceSort } from "./ListingPriceSort";
 import { ProductGrid } from "./ProductGrid";
 
@@ -92,8 +93,10 @@ export function SavedCollection({
   // should not silently display another category, and Undo should stay here.
   const categories = useMemo(() => savedCollectionCategories(products, selectedCategory), [products, selectedCategory]);
   const category = selectedCategory;
-  const matches = useMemo(() => sortSavedMatches(filterSavedCollection(products, query, category), sort),
-    [products, query, category, sort]);
+  const filter = useMemo(() => prepareSavedCollectionFilter(products, category, {
+    includeApprovedCaptions: PHOTO_POST_CAPTION_ENABLED,
+  }), [products, category]);
+  const matches = useMemo(() => sortSavedMatches(filter(query), sort), [filter, query, sort]);
   const savedUnavailable = savedReadStatus === "error";
   const readsPending = loading || listingStatus === "loading" || (!catalogError && savedReadStatus === "loading");
   const savedRetry = useBrowseCatalogRetry({
@@ -243,6 +246,8 @@ export function SavedCollection({
         <ProductGrid
           photoFirst={sort === "recent"}
           products={showControls ? matches : products}
+          photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && showControls && hasSearch
+            ? (item) => searchPhotoCaptionExcerpt(item, query) : undefined}
           onPressProduct={onOpen}
           onOpenFocus={rememberListingFocus}
           onImpression={onImpression}

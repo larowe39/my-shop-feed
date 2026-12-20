@@ -293,6 +293,11 @@ with generated images. It is not proof of adoption or a phone run.
 Use `node scripts/pilot-regressions.mjs --group workshopPhotoDiscovery`
 for the local author-to-viewer, collection refresh, and detail checks, or
 add `--plan` to see their order without running them.
+When approved captions are enabled, a signed-in viewer can also find the
+exact post by its public caption under **Profile → Saved**. A covered photo
+can remain bookmarked, but its caption is not a search result. Remove and
+Undo still affect only the chosen bookmark. The local `savedCaptionWorkshop`
+suite rehearses that boundary across two synthetic accounts.
 
 The normal photo-post path does not request catalog matching. An author
 can deliberately choose “Look for a catalog match” under the optional

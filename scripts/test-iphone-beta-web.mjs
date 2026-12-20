@@ -147,7 +147,8 @@ const sparseBrandJourney = process.env.PENCHANT_SMOKE_SPARSE_BRAND_JOURNEY === "
 const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand");
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const clearOptionalDetailsSmoke = process.env.PENCHANT_SMOKE_CLEAR_OPTIONAL_DETAILS === "1";
-const workshopCategoryHandoff = process.env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF === "1";
+const savedCaptionWorkshop = process.env.PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP === "1";
+const workshopCategoryHandoff = savedCaptionWorkshop || process.env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF === "1";
 const collectionCaptionSearch = process.env.PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH === "1";
 const populatedCollectionRefresh = collectionCaptionSearch && process.env.PENCHANT_SMOKE_POPULATED_COLLECTION_REFRESH === "1";
 const sparseRelatedEscape = process.env.PENCHANT_SMOKE_SPARSE_RELATED_ESCAPE === "1";
@@ -472,6 +473,8 @@ test(clearOptionalDetailsSmoke
   ? "a sparse Search widens to all result types without losing keyboard focus"
   : sparseBrandJourney
   ? "a retired brand link recovers through the remaining catalog and a durable Saved listing"
+  : savedCaptionWorkshop
+  ? "Saved finds a newly authored public caption without exposing a covered photo or changing another bookmark"
   : workshopCategoryHandoff
   ? "author posts a photo; an independent viewer refreshes Home, saves by caption, and returns"
   : populatedCollectionRefresh
@@ -612,7 +615,7 @@ test(clearOptionalDetailsSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoOnlySetup: stagePhotoOnlySetup, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || authorReviewAccountBoundary || searchFreshAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: stagingFirstViewSmoke, photoOnlySetup: stagePhotoOnlySetup, photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -994,6 +997,81 @@ test(clearOptionalDetailsSmoke
       assert.equal(idsSeen.filter((id) => id === postId).length, 1);
       assert.equal(state.commerceBuyerShopClicks, 0);
       assert.equal(state.shopClicks, 0);
+
+      if (savedCaptionWorkshop) {
+        // Save the second photo deliberately, so losing a caption or a failed
+        // mutation cannot be mistaken for an empty or replaced collection.
+        const seedCard = button(`Open ${seedTitle}`);
+        await page.goto(origin + path);
+        await seedCard.press("Enter");
+        await page.waitForURL(origin + "/" + seed.id);
+        const [seedSaved] = await Promise.all([waitForSave(), button("Save product").press("Enter")]);
+        assert.equal(seedSaved.status(), 201);
+        await button("Remove saved product").waitFor();
+        await page.goto(origin + "/profile");
+        await seedCard.waitFor();
+        const savedSearch = page.getByRole("textbox", { name: "Search saved photos", exact: true });
+        const term = "stÉady";
+        const applyCaptionSearch = async () => {
+          await savedSearch.fill(term);
+          await newCard.getByText(/fixture steady/).waitFor();
+          assert.equal(await seedCard.count(), 0, "a caption query narrows Saved, not the rest of the gallery");
+          const descriptions = await newCard.evaluate((node) =>
+            (node.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean)
+              .map((id) => document.getElementById(id)?.textContent));
+          assert.equal(descriptions.length, 1);
+          assert.match(descriptions[0] ?? "", /fixture steady/);
+        };
+        await applyCaptionSearch();
+        const returnId = await newCard.getAttribute("id");
+        assert.ok(returnId);
+        await newCard.press("Enter");
+        await page.waitForURL(origin + "/" + postId);
+        await visibleText(newCaption).waitFor();
+        await button("Back from listing").press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await page.waitForFunction((id) => document.activeElement?.id === id, returnId);
+        assert.equal(await savedSearch.inputValue(), term);
+
+        const unchangedReview = post.product_moderation;
+        state.collectionAdditions = [seed, { ...post, product_moderation: { ...unchangedReview, is_blurred: true } }];
+        await page.reload();
+        await newCard.waitFor();
+        await savedSearch.fill(term);
+        await visibleText("No matches in Saved").waitFor();
+        assert.equal(await page.getByText(/fixture steady/).count(), 0);
+        assert.equal(await newCard.count(), 0);
+        assert.equal(state.commerceBuyerSaved, true, "covering a photo does not mutate its Save");
+        assert.equal(state.additionalBuyerSaved, true);
+        state.collectionAdditions = [seed, post];
+        await page.reload();
+        await applyCaptionSearch();
+
+        const remove = button(`Remove ${newTitle} from Saved`);
+        const deletes = () => page.waitForResponse((reply) => new URL(reply.url()).pathname === "/rest/v1/product_saves" &&
+          reply.request().method() === "DELETE");
+        const [failedRemoval] = await Promise.all([deletes(), remove.press("Enter")]);
+        assert.equal(failedRemoval.status(), 503);
+        await visibleText("Couldn’t remove that item from Saved. Try again.").waitFor();
+        await newCard.getByText(/fixture steady/).waitFor();
+        const [removed] = await Promise.all([deletes(), remove.press("Enter")]);
+        assert.equal(removed.status(), 204);
+        assert.equal(state.commerceBuyerSaved, false);
+        assert.equal(state.additionalBuyerSaved, true, "removing one post leaves the other bookmark untouched");
+        const undo = button("Undo");
+        await undo.and(page.locator(":focus")).waitFor();
+        const [restored] = await Promise.all([waitForSave(), undo.press("Enter")]);
+        assert.equal(restored.status(), 201);
+        await newCard.getByText(/fixture steady/).waitFor();
+        assert.equal(await savedSearch.inputValue(), term);
+        assert.equal(state.commerceBuyerRemoves, 1);
+        assert.equal(state.commerceBuyerUndos, 1);
+        assert.equal(state.additionalBuyerSaveWrites, 1);
+        await savedSearch.fill("");
+        await seedCard.waitFor();
+        await newCard.waitFor();
+        assert.equal(state.commerceBuyerShopClicks, 0);
+      }
       assert.deepEqual(failures, []);
       return;
     }

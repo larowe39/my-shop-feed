@@ -1,7 +1,7 @@
 import { sortListingsByPrice, type ListingPriceOrder } from "./listingPrice.ts";
 import { CATEGORIES, matchProductCategory } from "../constants/categories.ts";
 import type { Product } from "../hooks/ProductsContext";
-import { normalizeSearchQuery, rankSearchProducts } from "./searchRanking.ts";
+import { normalizeSearchQuery, prepareProductSearchGroups } from "./searchRanking.ts";
 
 export const ALL_SAVED_CATEGORIES = "all";
 
@@ -13,12 +13,18 @@ export function savedCollectionCategories(saved: Product[], selected = ALL_SAVED
 
 // Call with already-visible saved listings, not the full catalog. Filtering
 // neither widens visibility nor changes which products are saved.
-export function filterSavedCollection(saved: Product[], query: string, category: string) {
+export function prepareSavedCollectionFilter(saved: Product[], category: string,
+  { includeApprovedCaptions = false } = {}) {
   const scoped = category === ALL_SAVED_CATEGORIES
     ? saved
     : saved.filter((product) => matchProductCategory(product.category, category));
-  const normalized = normalizeSearchQuery(query);
-  return normalized ? rankSearchProducts(scoped, normalized) : scoped;
+  const rank = prepareProductSearchGroups(scoped, { includeApprovedCaptions });
+  return (query: string) => normalizeSearchQuery(query) ? rank(query).ranked : scoped;
+}
+
+export function filterSavedCollection(saved: Product[], query: string, category: string,
+  options?: { includeApprovedCaptions?: boolean }) {
+  return prepareSavedCollectionFilter(saved, category, options)(query);
 }
 
 /** The bookmark order, not the catalog listing order, drives Saved. */
