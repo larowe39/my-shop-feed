@@ -102,3 +102,9 @@ The operator report counts creator and photo feedback separately without
 including the creator link, raw route, search terms or comment text. Only the
 synthetic test activates feedback; this does not enable it on hosted Staging
 or change the morning preview.
+
+The later Feed candidate puts **Where to find it** under a card's More
+options. A person can still open the exact optional external link directly
+or from the photo detail, but no retailer action sits on the default photo
+card. Opening the menu is not a referral event. Only deliberate link attempts
+use the existing local event path; that does not prove a retailer visit.
