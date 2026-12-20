@@ -160,3 +160,11 @@ A coached step on its own does not mean the walkthrough finished. Say
 actual Save survived reopening. Incomplete evidence remains **not yet
 proven**. Impossible calendar times, synthetic observations, and a
 different revision cannot establish a current physical preflight pass.
+
+Use `--format brief` for a compact, counts-only operator handoff. The
+ordinary invocation still prints JSON. The brief gives separate lines for
+phone preflight, returning viewer, new viewer, creator-to-viewer pass and
+optional source; an unobserved or out-of-date step is not a pass. It can be
+combined with `--catalog-observations` and does not print input rows,
+project/commit identifiers, private fixture labels or credentials. Keep
+the resulting brief private with the operator.

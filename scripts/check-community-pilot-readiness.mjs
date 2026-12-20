@@ -186,20 +186,83 @@ export function assessCommunityPilot(evidence, { now = Date.now(), catalogObserv
   };
 }
 
+const CHECK_LABEL = Object.freeze({
+  freshObservation: "Repeat the on-phone observation with the pinned preview.",
+  trustedNetwork: "Put the PC and iPhone on the same trusted Wi-Fi.",
+  matchingExpoGo: "Confirm the installed Expo Go matches the pinned project.",
+  realQr: "Start Expo on the approved PC and scan its actual QR.",
+  signedInStagingViewer: "Sign in with an authorized returning Staging account.",
+  photoOpened: "Open an approved photo on the iPhone.",
+  explicitSave: "Tap Save explicitly on that photo.",
+  savePersistedAfterRestart: "Restart and find that photo in Saved.",
+  atLeastOneApprovedPhoto: "Confirm one approved, visible demo photo.",
+});
+const outcomeLabel = Object.freeze({
+  "operator-observed-unassisted": "Completed without coaching",
+  "coached": "Completed with coaching",
+  "blocked": "Blocked during the observed attempt",
+  "not-yet-proven": "Not yet verified",
+});
+
+export function formatDeviceBrief(report) {
+  const device = report.device;
+  const stagingObservation = report.mode === "pinned-demo" && report.basis === "operator-staging" && report.fresh;
+  const link = device.optionalExternalDestination.status;
+  const catalog = device.newAccountFivePhotoGate === "catalog-observed" ? "Five approved photos observed; setup still has to finish."
+    : device.newAccountFivePhotoGate === "not-ready" ? "Fewer than five approved photos observed."
+      : "The required five approved photos have not been verified.";
+  const next = !stagingObservation
+    ? ["Use fresh, authorized Staging observations from the pinned preview. Until then use the offline walkthrough."]
+    : device.blockers.map(({ check }) => CHECK_LABEL[check]).filter(Boolean).slice(0, 3);
+  if (!next.length && device.firstView.status === "not-yet-proven") {
+    next.push(device.newAccountFivePhotoGate === "catalog-observed"
+      ? "Test setup with a separate new Staging account; don’t reuse the returning viewer."
+      : "Confirm five distinct approved photos before attempting new-account setup.");
+  }
+  return [
+    "PENCHANT phone pilot",
+    "",
+    report.mode === "pinned-demo" ? "Scope: pinned iPhone preview." : "Scope: separate candidate; this cannot replace the pinned preview.",
+    `Phone preflight: ${device.phonePreflight.status === "operator-observed"
+      ? "Observed on the phone." : "Not yet verified."}`,
+    `Returning viewer: ${device.returningViewerWalkthrough === "operator-observed"
+      ? "Opened and saved a photo, then found it after restarting." : "The full photo-and-save path is not yet verified."}`,
+    `First-time viewer: ${outcomeLabel[device.firstView.status]}. ${catalog}`,
+    `Creator-to-viewer walkthrough: ${outcomeLabel[device.workshopLoop.status]}.`,
+    `External link (optional): ${link === "operator-observed"
+      ? "The expected page opened; no attribution or sale was verified."
+      : link === "not-present" ? "No eligible destination was observed." : "Not yet verified."}`,
+    ...(next.length ? ["", "Next checks:", ...next.map((step) => "- " + step)] : []),
+    "",
+    "This brief interprets supplied observations. The checker itself did not sign in, scan a QR, or contact Staging.",
+    "",
+  ].join("\n");
+}
+
 async function readPrivateEvidence(path, limit) {
   const info = await lstat(path);
   if (!info.isFile() || info.size > limit) throw Error("Expected a small regular observations file.");
   return JSON.parse(await readFile(path, "utf8"));
 }
 
-async function main(args) {
-  if (args.length !== 1 && !(args.length === 3 && args[1] === "--catalog-observations")) {
-    throw Error("Usage: node scripts/check-community-pilot-readiness.mjs <private-observations.json> [--catalog-observations <catalog.json>]");
+async function main([path, ...args]) {
+  if (!path || path.startsWith("--")) throw Error("An observations file is required.");
+  let catalogPath;
+  let format = "json";
+  const seen = new Set();
+  for (let i = 0; i < args.length; i += 2) {
+    const flag = args[i], value = args[i + 1];
+    if (!value || value.startsWith("--") || seen.has(flag)) throw Error("Invalid readiness arguments.");
+    seen.add(flag);
+    if (flag === "--catalog-observations") catalogPath = value;
+    else if (flag === "--format" && ["json", "brief"].includes(value)) format = value;
+    else throw Error("Invalid readiness arguments.");
   }
-  const evidence = await readPrivateEvidence(args[0], 16 * 1024);
-  const catalogObservations = args.length === 3 ? await readPrivateEvidence(args[2], 64 * 1024) : undefined;
+  const evidence = await readPrivateEvidence(path, 16 * 1024);
+  const catalogObservations = catalogPath === undefined ? undefined : await readPrivateEvidence(catalogPath, 64 * 1024);
   const report = assessCommunityPilot(evidence, { catalogObservations });
-  console.log(JSON.stringify(report, null, 2));
+  if (format === "brief") process.stdout.write(formatDeviceBrief(report));
+  else console.log(JSON.stringify(report, null, 2));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

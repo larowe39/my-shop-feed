@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { assessCommunityPilot } from "./check-community-pilot-readiness.mjs";
+import { assessCommunityPilot, formatDeviceBrief } from "./check-community-pilot-readiness.mjs";
 
 const projectRef = "vmyxehlsuxkgfebbbzmv";
 const pinned = "c357c12a83f8b5cfe74bf35ebf41577035de3847";
@@ -310,4 +310,59 @@ test("evidence cannot become fresh by normalizing an impossible observation time
   const valid = "2028-02-29T14:30:00.123456Z";
   assert.equal(assessCommunityPilot({ ...evidence(), observedAt: valid },
     { now: Date.parse("2028-02-29T15:00:00Z") }).device.phonePreflight.status, "operator-observed");
+});
+
+test("the brief keeps missing QR, first-time photo supply, and a completed returning visit separate", () => {
+  const data = evidence();
+  const completed = formatDeviceBrief(assessCommunityPilot(data, { now }));
+  assert.match(completed, /Phone preflight: Observed on the phone/);
+  assert.match(completed, /Returning viewer: Opened and saved a photo, then found it after restarting/);
+  assert.match(completed, /External link \(optional\): The expected page opened; no attribution or sale was verified/);
+  assert.doesNotMatch(completed, new RegExp(projectRef + "|" + pinned));
+
+  data.catalog.visibleApprovedPhotos = 5;
+  data.device.realQr = null;
+  data.workshopLoop = { separateCreatorAndViewer: "unassisted", creatorPostedWithoutProductLink: "coached",
+    viewerFoundThatExactPhoto: "unassisted", viewerSavedAndReopenedThatPhoto: null };
+  const partial = formatDeviceBrief(assessCommunityPilot(data, { now }));
+  assert.match(partial, /Phone preflight: Not yet verified/);
+  assert.match(partial, /First-time viewer: Not yet verified. Five approved photos observed; setup still has to finish/);
+  assert.match(partial, /Creator-to-viewer walkthrough: Not yet verified/);
+  assert.match(partial, /Start Expo on the approved PC and scan its actual QR/);
+  assert.doesNotMatch(partial, /Completed with coaching|Observed on the phone/);
+});
+
+test("synthetic and later-candidate observations cannot turn into a physical brief claim", () => {
+  const synthetic = evidence("synthetic-fixture");
+  synthetic.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
+  const report = assessCommunityPilot(synthetic, { now, catalogObservations: catalogReceipt(synthetic) });
+  const show = formatDeviceBrief(report);
+  assert.match(show, /Use fresh, authorized Staging observations from the pinned preview/);
+  assert.match(show, /five approved photos have not been verified/);
+  assert.doesNotMatch(show, /PRIVATE-FIXTURE|Observed on the phone|Five approved photos observed/);
+  const optional = formatDeviceBrief(assessCommunityPilot(evidence("operator-staging", candidate), { now }));
+  assert.match(optional, /separate candidate; this cannot replace the pinned preview/);
+  assert.doesNotMatch(optional, new RegExp(candidate));
+});
+
+test("the CLI accepts brief and same-session catalog together without printing either raw input", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "penchant-device-brief-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const worksheet = join(root, "device.json"), catalog = join(root, "catalog.json");
+  const sample = evidence("synthetic-fixture");
+  sample.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
+  writeFileSync(worksheet, JSON.stringify(sample));
+  writeFileSync(catalog, JSON.stringify(catalogReceipt(sample)));
+  const cli = new URL("./check-community-pilot-readiness.mjs", import.meta.url);
+  for (const flags of [["--format", "brief", "--catalog-observations", catalog],
+    ["--catalog-observations", catalog, "--format", "brief"]]) {
+    const run = spawnSync(process.execPath, [cli.pathname, worksheet, ...flags], { encoding: "utf8" });
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /^PENCHANT phone pilot\n/);
+    assert.match(run.stdout, /Phone preflight: Not yet verified/);
+    assert.doesNotMatch(run.stdout + run.stderr, new RegExp("PRIVATE-FIXTURE|" + projectRef + "|" + pinned));
+  }
+  const dup = spawnSync(process.execPath, [cli.pathname, worksheet, "--format", "brief", "--format", "json"], { encoding: "utf8" });
+  assert.equal(dup.status, 1);
+  assert.equal(dup.stdout, "");
 });
