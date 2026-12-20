@@ -1503,12 +1503,18 @@ test(discoveryRankingSmoke
       const title = page.getByRole("textbox", { name: "Post title", exact: true });
       const price = page.getByRole("textbox", { name: "Price (USD)", exact: true });
       const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
+      const optional = page.getByRole("button", { name: "More details (optional)", exact: true });
       const photo = page.getByRole("button", { name: "Photo Library", exact: true });
       const publish = page.getByRole("button", { name: "Publish to Feed", exact: true });
       const fashion = page.getByRole("button", { name: "Category: Fashion", exact: true });
       const description = (control) => control.evaluate((node) =>
         document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent);
       assert.equal(await title.getAttribute("aria-required"), "true");
+      assert.equal(await optional.getAttribute("aria-expanded"), "false");
+      assert.equal(await price.count(), 0);
+      assert.equal(await link.count(), 0);
+      const target = await optional.getAttribute("aria-controls");
+      assert.ok(target && await page.evaluate((id) => !!document.getElementById(id), target));
       const blocksUnload = () => page.evaluate(() =>
         !window.dispatchEvent(new Event("beforeunload", { cancelable: true })));
       assert.equal(await blocksUnload(), false, "untouched upload does not warn");
@@ -1526,9 +1532,15 @@ test(discoveryRankingSmoke
       assert.equal(await blocksUnload(), false, "clearing the draft removes the warning");
       await fashion.click();
       assert.equal(await blocksUnload(), true, "an explicit category is part of the draft");
+      await optional.press("Enter");
       await price.fill("not a price");
       await link.fill("mailto:fixture@example.invalid");
+      await optional.press("Enter");
+      await visibleText("Optional details are kept in your draft.").waitFor();
+      assert.equal(await price.count(), 0);
       await publish.press("Enter");
+      await price.waitFor();
+      assert.equal(await optional.getAttribute("aria-expanded"), "true", "a validation error opens the hidden fields");
       await page.getByRole("alert").filter({ hasText: "Check the highlighted fields before publishing." }).waitFor();
       assert.equal(await photo.evaluate((node) => node === document.activeElement), true);
       assert.equal(await description(title), "Post title is required.");
@@ -1628,10 +1640,13 @@ test(discoveryRankingSmoke
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       assert.equal(await visibleText("Photo Ready").count(), 0);
       assert.equal(await title.inputValue(), "");
+      assert.equal(await optional.getAttribute("aria-expanded"), "false");
+      assert.equal(await photo.evaluate((node) => node === document.activeElement), true);
+      await optional.press("Enter");
       assert.equal(await price.inputValue(), "");
       assert.equal(await link.inputValue(), "");
       assert.equal(await page.getByRole("textbox", { name: "Brand", exact: true }).inputValue(), "");
-      assert.equal(await photo.evaluate((node) => node === document.activeElement), true);
+      await optional.press("Enter");
       assert.equal(await blocksUnload(), false);
       assert.deepEqual(writes, []);
       assert.deepEqual(failures, []);
@@ -6105,6 +6120,7 @@ test(discoveryRankingSmoke
       const draftTitle = page.getByPlaceholder("e.g. The lamp over my workbench");
       await draftTitle.fill("Private HEIC upload fixture");
       await page.getByRole("button", { name: "Category: Home", exact: true }).click();
+      await page.getByRole("button", { name: "More details (optional)", exact: true }).press("Enter");
       await page.getByPlaceholder("https://example.com/item").fill("https://fixture-store.example.invalid/item");
       const [chooser] = await Promise.all([page.waitForEvent("filechooser"), visibleText("Photo Library").click()]);
       await chooser.setFiles({

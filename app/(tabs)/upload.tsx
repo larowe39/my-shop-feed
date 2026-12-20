@@ -108,6 +108,9 @@ function SignedInUpload() {
   const [customCategory, setCustomCategory] = useState("");
   const [price, setPrice] = useState("");
   const [url, setUrl] = useState("");
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
+  const detailsId = useId();
+  const hasOptionalDetails = Boolean(brand.trim() || price.trim() || url.trim());
 
   const [submitting, setSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<string | null>(null);
@@ -284,6 +287,7 @@ function SignedInUpload() {
     setCustomCategory("");
     setPrice("");
     setUrl("");
+    setDetailsExpanded(false);
     setFormErrors({});
   };
 
@@ -309,6 +313,7 @@ function SignedInUpload() {
     setSubmitError(null);
     setSubmitSuccess(null);
     if (!listing || !photo) {
+      if (errors.brand || errors.price || errors.url) setDetailsExpanded(true);
       fields.requestErrorFocus();
       setSubmitError("Check the highlighted fields before publishing.");
       return;
@@ -708,69 +713,6 @@ function SignedInUpload() {
                 {formErrors.caption ? <Text nativeID={fields.errorId("caption")} style={styles.errorText}>{formErrors.caption}</Text> : null}
               </View>
             )}
-            {/* Brand */}
-            <View style={styles.fieldGroup}>
-              <View style={styles.labelRow}>
-                <Text style={styles.fieldLabel}>BRAND</Text>
-                <Text style={styles.optionalTag}>Optional</Text>
-              </View>
-              <TextInput
-                {...fields.input("brand", "Brand")}
-                value={brand}
-                onChangeText={(text) => {
-                  setBrand(text);
-                  clearError("brand");
-                }}
-                placeholder="Add a brand if you know it"
-                placeholderTextColor="#999"
-                style={[
-                  styles.input,
-                  !!formErrors.brand && styles.inputError,
-                ]}
-                editable={!submitting}
-              />
-              {/* Brand Suggestion Chips */}
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={styles.suggestionChips}
-              >
-                {POPULAR_BRANDS.map((item) => (
-                  <TouchableOpacity
-                    key={item}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Brand suggestion: ${item}`}
-                    accessibilityState={{ selected: brand.trim().toLowerCase() === item.toLowerCase(), disabled: submitting }}
-                    aria-pressed={brand.trim().toLowerCase() === item.toLowerCase()}
-                    style={[
-                      styles.suggestionChip,
-                      brand.trim().toLowerCase() === item.toLowerCase() &&
-                        styles.suggestionChipActive,
-                    ]}
-                    onPress={() => {
-                      setBrand(item);
-                      clearError("brand");
-                    }}
-                    disabled={submitting}
-                  >
-                    <Text
-                      style={[
-                        styles.suggestionChipText,
-                        brand.trim().toLowerCase() === item.toLowerCase() &&
-                          styles.suggestionChipTextActive,
-                      ]}
-                    >
-                      {item}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-              {!!formErrors.brand && (
-                <Text nativeID={fields.errorId("brand")} style={styles.errorText}>{formErrors.brand}</Text>
-              )}
-            </View>
-
             {/* Category Selector */}
             <View style={styles.fieldGroup}>
               <View style={styles.labelRow}>
@@ -870,75 +812,162 @@ function SignedInUpload() {
               )}
             </View>
 
-            {/* Price & Product URL Row */}
             <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>PRICE (USD)</Text>
-              <View
-                style={[
-                  styles.priceInputWrapper,
-                  !!formErrors.price && styles.inputError,
-                ]}
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="More details (optional)"
+                accessibilityState={{ expanded: detailsExpanded, disabled: submitting }}
+                {...(Platform.OS === "web" ? { "aria-controls": detailsId, "aria-expanded": detailsExpanded } : {})}
+                style={styles.detailsToggle}
+                onPress={() => setDetailsExpanded((expanded) => !expanded)}
+                disabled={submitting}
               >
-                <View style={styles.pricePrefix}>
-                  <Text style={styles.pricePrefixText}>$</Text>
-                </View>
-                <TextInput
-                  {...fields.input("price", "Price (USD)")}
-                  value={price}
-                  onChangeText={(text) => {
-                    setPrice(text);
-                    clearError("price");
-                  }}
-                  placeholder="98"
-                  placeholderTextColor="#999"
-                  keyboardType="numeric"
-                  style={styles.priceInput}
-                  editable={!submitting}
-                />
-              </View>
-              {!!formErrors.price && (
-                <Text nativeID={fields.errorId("price")} style={styles.errorText}>{formErrors.price}</Text>
+                <Text style={styles.fieldLabel}>More details (optional)</Text>
+                <Ionicons name={detailsExpanded ? "chevron-up" : "chevron-down"} size={16} color="#555" />
+              </TouchableOpacity>
+              {!detailsExpanded && (
+                <Text style={styles.captionHint}>
+                  {hasOptionalDetails ? "Optional details are kept in your draft." : "Add a brand, price, or link only if useful."}
+                </Text>
               )}
             </View>
 
-            {/* URL */}
-            <View style={styles.fieldGroup}>
-              <View style={styles.labelRow}>
-                <Text style={styles.fieldLabel}>WHERE TO FIND IT</Text>
-                <Text style={styles.optionalTag}>Optional</Text>
-              </View>
-              <Text style={styles.captionHint}>Only add a link if it helps someone find the same thing.</Text>
-              <View
-                style={[
-                  styles.urlInputWrapper,
-                  !!formErrors.url && styles.inputError,
-                ]}
-              >
-                <Ionicons
-                  name="link-outline"
-                  size={18}
-                  color="#888"
-                  style={{ marginLeft: 12 }}
-                />
-                <TextInput
-                  {...fields.input("url", "Where to find it (optional link)")}
-                  value={url}
-                  onChangeText={(text) => {
-                    setUrl(text);
-                    clearError("url");
-                  }}
-                  placeholder="https://example.com/item"
-                  placeholderTextColor="#999"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  keyboardType="url"
-                  style={styles.urlInput}
-                  editable={!submitting}
-                />
-              </View>
-              {!!formErrors.url && (
-                <Text nativeID={fields.errorId("url")} style={styles.errorText}>{formErrors.url}</Text>
-              )}
+            <View nativeID={detailsId}>
+              {detailsExpanded && <>
+                {/* Brand */}
+                <View style={styles.fieldGroup}>
+                  <View style={styles.labelRow}>
+                    <Text style={styles.fieldLabel}>BRAND</Text>
+                    <Text style={styles.optionalTag}>Optional</Text>
+                  </View>
+                  <TextInput
+                    {...fields.input("brand", "Brand")}
+                    value={brand}
+                    onChangeText={(text) => {
+                      setBrand(text);
+                      clearError("brand");
+                    }}
+                    placeholder="Add a brand if you know it"
+                    placeholderTextColor="#999"
+                    style={[
+                      styles.input,
+                      !!formErrors.brand && styles.inputError,
+                    ]}
+                    editable={!submitting}
+                  />
+                  {/* Brand Suggestion Chips */}
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                    contentContainerStyle={styles.suggestionChips}
+                  >
+                    {POPULAR_BRANDS.map((item) => (
+                      <TouchableOpacity
+                        key={item}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Brand suggestion: ${item}`}
+                        accessibilityState={{ selected: brand.trim().toLowerCase() === item.toLowerCase(), disabled: submitting }}
+                        aria-pressed={brand.trim().toLowerCase() === item.toLowerCase()}
+                        style={[
+                          styles.suggestionChip,
+                          brand.trim().toLowerCase() === item.toLowerCase() &&
+                            styles.suggestionChipActive,
+                        ]}
+                        onPress={() => {
+                          setBrand(item);
+                          clearError("brand");
+                        }}
+                        disabled={submitting}
+                      >
+                        <Text
+                          style={[
+                            styles.suggestionChipText,
+                            brand.trim().toLowerCase() === item.toLowerCase() &&
+                              styles.suggestionChipTextActive,
+                          ]}
+                        >
+                          {item}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                  {!!formErrors.brand && (
+                    <Text nativeID={fields.errorId("brand")} style={styles.errorText}>{formErrors.brand}</Text>
+                  )}
+                </View>
+
+                {/* Price & Product URL Row */}
+                <View style={styles.fieldGroup}>
+                  <Text style={styles.fieldLabel}>PRICE (USD)</Text>
+                  <View
+                    style={[
+                      styles.priceInputWrapper,
+                      !!formErrors.price && styles.inputError,
+                    ]}
+                  >
+                    <View style={styles.pricePrefix}>
+                      <Text style={styles.pricePrefixText}>$</Text>
+                    </View>
+                    <TextInput
+                      {...fields.input("price", "Price (USD)")}
+                      value={price}
+                      onChangeText={(text) => {
+                        setPrice(text);
+                        clearError("price");
+                      }}
+                      placeholder="98"
+                      placeholderTextColor="#999"
+                      keyboardType="numeric"
+                      style={styles.priceInput}
+                      editable={!submitting}
+                    />
+                  </View>
+                  {!!formErrors.price && (
+                    <Text nativeID={fields.errorId("price")} style={styles.errorText}>{formErrors.price}</Text>
+                  )}
+                </View>
+
+                {/* URL */}
+                <View style={styles.fieldGroup}>
+                  <View style={styles.labelRow}>
+                    <Text style={styles.fieldLabel}>WHERE TO FIND IT</Text>
+                    <Text style={styles.optionalTag}>Optional</Text>
+                  </View>
+                  <Text style={styles.captionHint}>Only add a link if it helps someone find the same thing.</Text>
+                  <View
+                    style={[
+                      styles.urlInputWrapper,
+                      !!formErrors.url && styles.inputError,
+                    ]}
+                  >
+                    <Ionicons
+                      name="link-outline"
+                      size={18}
+                      color="#888"
+                      style={{ marginLeft: 12 }}
+                    />
+                    <TextInput
+                      {...fields.input("url", "Where to find it (optional link)")}
+                      value={url}
+                      onChangeText={(text) => {
+                        setUrl(text);
+                        clearError("url");
+                      }}
+                      placeholder="https://example.com/item"
+                      placeholderTextColor="#999"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      keyboardType="url"
+                      style={styles.urlInput}
+                      editable={!submitting}
+                    />
+                  </View>
+                  {!!formErrors.url && (
+                    <Text nativeID={fields.errorId("url")} style={styles.errorText}>{formErrors.url}</Text>
+                  )}
+                </View>
+              </>}
             </View>
           </View>
 
@@ -1317,6 +1346,16 @@ const styles = StyleSheet.create({
   containerError: {
     borderColor: "#ef4444",
     backgroundColor: "#fef2f2",
+  },
+  detailsToggle: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#e4e4e7",
   },
   fieldGroup: {
     gap: 6,

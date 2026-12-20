@@ -172,6 +172,11 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   const priceInput = page.getByPlaceholder("98", { exact: true });
   const storeLink = page.getByPlaceholder("https://example.com/item");
   const publish = visibleText("Publish to Feed");
+  const moreDetails = page.getByRole("button", { name: "More details (optional)", exact: true });
+  const openDetails = async () => {
+    if (await moreDetails.getAttribute("aria-expanded") !== "true") await moreDetails.press("Enter");
+    await brandInput.waitFor();
+  };
   const waitPost = (path) => page.waitForResponse((res) =>
     new URL(res.url()).origin === origin && path(new URL(res.url()).pathname) &&
     res.request().method() === "POST");
@@ -191,6 +196,9 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   try {
     await page.goto(origin + "/upload");
     await visibleText("Post a Photo").waitFor();
+    assert.equal(await moreDetails.getAttribute("aria-expanded"), "false");
+    assert.equal(await brandInput.count(), 0);
+    await openDetails();
     await visibleText("Only add a link if it helps someone find the same thing.").waitFor();
     assert.notEqual(await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true })
       .getAttribute("aria-required"), "true", "an outbound source remains an optional convenience");
@@ -267,7 +275,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await visibleText(storeReminder).count(), 0, "a post without a store link is complete");
     assert.equal(await blocksUnload(), false, "successful publish removes the warning");
     assert.equal(await titleInput.inputValue(), "");
-    assert.equal(await brandInput.inputValue(), "");
+    assert.equal(await moreDetails.getAttribute("aria-expanded"), "false", "a fresh draft starts with optional details collapsed");
+    assert.equal(await brandInput.count(), 0);
     await visibleText("Choose a Photo").waitFor();
     const viewPublished = page.getByRole("button", { name: "View your post", exact: true });
     await viewPublished.waitFor({ timeout: 5000 });
@@ -379,6 +388,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     // A transport error could mean a committed write. Neither an impatient
     // tap nor looking at the seller page may automatically submit this draft.
     simulateUnconfirmed = true;
+    await openDetails();
+    assert.equal(await brandInput.inputValue(), "");
     await titleInput.fill("  " + title + "  ");
     await chooseCategory.click();
     if (firstCaption) await captionInput.fill(firstCaption);
@@ -467,7 +478,8 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await picker.evaluate((node) => node === document.activeElement), true);
     assert.equal(await titleInput.inputValue(), "");
     assert.equal(await blocksUnload(), false, "confirmed discard removes the warning");
-    assert.equal(await brandInput.inputValue(), "");
+    assert.equal(await moreDetails.getAttribute("aria-expanded"), "false", "a fresh draft starts with optional details collapsed");
+    assert.equal(await brandInput.count(), 0);
     assert.equal(await publishControl.isDisabled(), false);
     await visibleText("Choose a Photo").waitFor();
     assert.ok(stored.has(unconfirmedFile), "discard must not delete the committed listing photo");
@@ -576,6 +588,8 @@ export async function exerciseCatalogReview({ page, origin }) {
   const publish = page.getByRole("button", { name: "Publish to Feed", exact: true });
   const fillDraft = async () => {
     await titleInput.fill(draftName);
+    const more = page.getByRole("button", { name: "More details (optional)", exact: true });
+    if (await more.getAttribute("aria-expanded") !== "true") await more.press("Enter");
     await brandInput.fill(brand);
     await page.getByRole("button", { name: "Category: Fashion", exact: true }).click();
     const [chooser] = await Promise.all([

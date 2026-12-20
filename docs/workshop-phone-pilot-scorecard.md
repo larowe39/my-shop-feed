@@ -89,3 +89,9 @@ The offline `inviteGuestFindAnotherPhoto` path also tests what happens next:
 the visitor uses Search, opens a different approved photo, and deliberately
 saves only that replacement. The old invitation stays unavailable, and the
 replacement survives reopen in Saved. Nothing is bought or shared externally.
+
+In the photo-first Studio candidate, the opening form shows the essentials:
+photo, title, optional caption and category. Brand, price and source link sit
+under **More details (optional)**. Closing that section keeps entered values;
+publishing reopens it if a value needs attention. Saving or discarding ends
+that draft and resets the section. A normal personal photo does not need it.
