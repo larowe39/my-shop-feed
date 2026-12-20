@@ -118,6 +118,13 @@ off viewing history should not affect intentional bookmarks. Labels and
 suggestions are fixed work prompts: they contain no comment, search query,
 image ID, account ID, or assertion of a confirmed defect.
 
+
+Run `node scripts/pilot-regressions.mjs --suite ledgerLibraryReview` to
+rehearse the two sections in an isolated browser and disposable database.
+The receipts contain a fixed section and the submitted text, not a Saved
+filter or the route. The operator brief uses aggregate counts and keeps the
+original comments private. This check does not activate the hosted Ledger.
+
 ## Use an operator CSV without converting it first
 
 The same offline brief accepts an authorized CSV export via `--input-format csv`.
@@ -129,3 +136,14 @@ redirect `< private-export.csv`. Quoted punctuation, line breaks and PostgreSQL
 time-zone offsets are preserved, and malformed rows or extra columns stop the
 whole report. CSV input never prints comments, even with an explicit text flag.
 This writes no feedback, logs into nothing and changes no permissions.
+
+On Windows PowerShell, run the operator-only command from the repository
+directory using Command Prompt for byte-preserving input redirection. Replace
+the dates and count with the verified closed window:
+
+```powershell
+cmd.exe /d /c "node scripts\summarize-feedback-ledger.mjs --input-format csv --format markdown --from 2026-10-01T00:00:00Z --until 2026-10-08T00:00:00Z --expected 12 < private-export.csv"
+```
+
+The summary is still private. Do not upload the export or raw feedback to a
+public destination.

@@ -99,6 +99,7 @@ const suites = Object.freeze({
   studioPrivateFeedback: { PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK: "1" },
   ledgerSessionBoundary: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY: "1" },
   feedbackLedger: { PENCHANT_SMOKE_LEDGER: "1" },
+  ledgerLibraryReview: { PENCHANT_SMOKE_LEDGER_LIBRARY_REVIEW: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   commerceJourney: { PENCHANT_SMOKE_COMMERCE_JOURNEY: "1" },
   sellerFirstListing: { PENCHANT_SMOKE_SELLER_FIRST_LISTING: "1" },
   uploadValidation: { PENCHANT_SMOKE_UPLOAD_VALIDATION: "1" },

@@ -52,7 +52,8 @@ const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
 const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
-const savedCollectionSmoke = savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const ledgerLibraryReview = process.env.PENCHANT_SMOKE_LEDGER_LIBRARY_REVIEW === "1";
+const savedCollectionSmoke = ledgerLibraryReview || savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
@@ -62,7 +63,7 @@ const sharedPostFindAnother = sharedPostRevokedDuringSignIn && process.env.PENCH
 const studioPrivateFeedback = process.env.PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK === "1";
 const sharedPostCaptionAlternative = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_CAPTION_ALTERNATE === "1";
 const sharedPostEmptyDiscovery = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY === "1";
-const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
+const ledgerSmoke = ledgerLibraryReview || process.env.PENCHANT_SMOKE_LEDGER === "1";
 const ledgerSessionBoundary = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_SESSION_BOUNDARY === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
@@ -299,6 +300,10 @@ test(clearOptionalDetailsSmoke
   ? "private Studio feedback recovers a lost receipt without exposing or publishing the photo draft"
   : ledgerSessionBoundary
   ? "a late Ledger receipt cannot restore the previous signed-in session’s feedback draft"
+  : ledgerLibraryReview
+  ? "the operator can distinguish Saved feedback from local viewing history without reading queries or publishing comments"
+  : ledgerLibraryReview
+  ? "private Ledger distinguishes Saved and Recently Viewed without attaching the viewer’s query or route"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
   : creatorViewingHistory
@@ -1836,7 +1841,7 @@ test(clearOptionalDetailsSmoke
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL(origin + "/");
-      await page.goto(origin + "/search");
+      await page.goto(origin + (ledgerLibraryReview ? "/profile" : "/search"));
       const requests = [];
       const db = await openFeedbackLedgerFixture();
       testContext.after(() => db.close());
@@ -1859,10 +1864,74 @@ test(clearOptionalDetailsSmoke
           "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",
           [body.p_request_id, body.p_surface, body.p_kind, body.p_body]);
         assert.equal(rows[0].accepted, true);
-        return route.fulfill(requests.length === 1
+        return route.fulfill(!ledgerLibraryReview && requests.length === 1
           ? { status: 503, json: { message: "Fixture write committed; response lost" } }
           : { status: 200, json: true });
       });
+      if (ledgerLibraryReview) {
+        const button = (name) => page.getByRole("button", { name, exact: true });
+        const localQuery = "test-query-should-not-be-sent";
+        const routeContext = "test-route-should-not-be-sent";
+        const savedSearch = page.getByRole("textbox", { name: "Search saved photos", exact: true });
+        await savedSearch.fill(localQuery);
+        await visibleText("No matches in Saved").waitFor();
+        const complaints = [
+          { surface: "profile", section: "Profile", kind: "blocked", control: "I got stuck",
+            body: "I couldn't find a Saved photo by its caption. synthetic-raw-profile" },
+          { surface: "saved_history", section: "Recently viewed", kind: "disliked", control: "I didn’t like something",
+            body: "Recently viewed caption search was confusing. synthetic-raw-history" },
+        ];
+        for (const complaint of complaints) {
+          if (complaint.surface === "saved_history") {
+            await page.goto(origin + "/recently-viewed?privateContext=" + routeContext);
+            await page.getByRole("heading", { name: "Recently Viewed", exact: true }).waitFor();
+            await button("Turn on history").waitFor();
+          }
+          await ledger.press("Enter");
+          await heading.waitFor();
+          await visibleText(`Feedback about: ${complaint.section}`).waitFor();
+          assert.equal(await feedback.inputValue(), "", "a previous section's feedback is not brought into a new report");
+          await button(complaint.control).press("Enter");
+          await feedback.fill(complaint.body);
+          await button("Send privately").press("Enter");
+          await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+          assert.deepEqual(requests.at(-1), {
+            p_request_id: minted.at(-1), p_surface: complaint.surface, p_kind: complaint.kind, p_body: complaint.body,
+          }, "only the fixed section, chosen reason and submitted text leave the form");
+          await button("Close").press("Enter");
+          await heading.waitFor({ state: "hidden" });
+          assert.equal(await visibleText(complaint.body).count(), 0);
+          if (complaint.surface === "profile") assert.equal(await savedSearch.inputValue(), localQuery);
+        }
+        assert.equal(requests.length, 2);
+        assert.doesNotMatch(JSON.stringify(requests), new RegExp(localQuery + "|" + routeContext));
+        const rows = (await readOperatorLedger(db)).map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
+        assert.deepEqual(summarizeLedger(rows, { expected: 2 }).groups, [
+          { surface: "profile", kind: "blocked", count: 1 },
+          { surface: "saved_history", kind: "disliked", count: 1 },
+        ]);
+        await assert.rejects(asLedgerViewer(db, commerceCreatorId, "select count(*) from public.feedback_ledger"), { code: "42501" });
+        await assert.rejects(asLedgerViewer(db, null, "select count(*) from public.feedback_ledger"), { code: "42501" });
+        const script = fileURLToPath(new URL("./summarize-feedback-ledger.mjs", import.meta.url));
+        const brief = spawnSync(process.execPath, [script, "--expected", "2", "--format", "markdown"],
+          { input: JSON.stringify(rows), encoding: "utf8" });
+        assert.equal(brief.status, 0);
+        const columns = ["id", "surface", "kind", "body", "created_at"];
+        const cell = (value) => '"' + String(value).replaceAll('"', '""') + '"';
+        const csv = [columns.join(","), ...rows.map((row) => columns.map((key) => cell(row[key])).join(","))].join("\r\n");
+        const fromExport = spawnSync(process.execPath, [script, "--input-format", "csv", "--expected", "2",
+          "--format", "markdown"], { input: csv, encoding: "utf8" });
+        assert.equal(fromExport.status, 0);
+        assert.equal(fromExport.stdout, brief.stdout, "the private export produces the same complete count-only brief");
+        const checks = brief.stdout.split("## Suggested first checks")[1];
+        assert.match(checks, /Profile \/ Finding photos by caption: In Profile → Saved/);
+        assert.match(checks, /Recently viewed \/ Finding photos by caption: In Recently Viewed on the same device/);
+        assert.doesNotMatch(brief.stdout, /synthetic-raw-|test-route-|test-query-/);
+        assert.equal(state.saveWrites, 0);
+        assert.equal(state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       await ledger.click();
       await heading.waitFor();
       await visibleText("Feedback about: Search").waitFor();
