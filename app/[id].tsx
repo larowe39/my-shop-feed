@@ -46,6 +46,7 @@ export default function ProductDetailsScreen() {
   const { status: blocksStatus } = useSellerBlocks();
   const {
     products,
+    sellerProfiles,
     likedIds,
     savedIds,
     isLikePending,
@@ -249,6 +250,8 @@ export default function ProductDetailsScreen() {
   };
 
   const brandName = product.brand?.trim();
+  const creatorCredit = product.user_id ? sellerProfiles[product.user_id]?.display_name?.trim() : null;
+  const creditId = `${detailFocusPrefix}-creator-credit`;
 
   const requireAuth = () => {
     if (user) return true;
@@ -282,6 +285,20 @@ export default function ProductDetailsScreen() {
         </View>
 
         <View style={styles.content}>
+          {!!product.user_id && (
+            <Pressable nativeID={sellerFocusId} style={styles.backBtn} accessibilityRole="button"
+              accessibilityLabel="View creator profile"
+              accessibilityHint={Platform.OS !== "web" && creatorCredit ? `Posted by ${creatorCredit}` : undefined}
+              aria-describedby={Platform.OS === "web" && creatorCredit ? creditId : undefined}
+              onPress={(event) => {
+                rememberDetailFocus(event.target, sellerFocusId);
+                router.push(`/seller/${encodeURIComponent(String(product.user_id))}`);
+              }}>
+              <Text nativeID={creatorCredit ? creditId : undefined} style={styles.backText}>
+                {creatorCredit ? `Posted by ${creatorCredit}` : "View creator profile"}
+              </Text>
+            </Pressable>
+          )}
           {!!brandName && (
             <Pressable nativeID={brandFocusId} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brandName}`}
               style={styles.brandLink} onPress={(event) => {
@@ -290,16 +307,6 @@ export default function ProductDetailsScreen() {
               }}>
               <Text style={styles.brand}>{brandName}</Text>
               <Text accessible={false} style={styles.brandChevron}>›</Text>
-            </Pressable>
-          )}
-          {!!product.user_id && (
-            <Pressable nativeID={sellerFocusId} style={styles.backBtn} accessibilityRole="button"
-              onPress={(event) => {
-                rememberDetailFocus(event.target, sellerFocusId);
-                router.push(`/seller/${encodeURIComponent(String(product.user_id))}`);
-              }}>
-
-              <Text style={styles.backText}>View creator profile</Text>
             </Pressable>
           )}
           <Text accessibilityRole="header" style={styles.title}>{product.title}</Text>

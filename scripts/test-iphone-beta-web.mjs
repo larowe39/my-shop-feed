@@ -140,6 +140,7 @@ const creatorCaptionBrowse = process.env.PENCHANT_SMOKE_CREATOR_CAPTION_BROWSE =
 const creatorCaptionReturn = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_CREATOR_CAPTION_RETURN === "1";
 const creatorPhotoRefresh = creatorCaptionBrowse && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_REFRESH === "1";
 const creatorIdentitySeparation = process.env.PENCHANT_SMOKE_CREATOR_IDENTITY_SEPARATION === "1";
+const creatorPhotoCredit = creatorIdentitySeparation && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_CREDIT === "1";
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
@@ -383,6 +384,8 @@ test(clearOptionalDetailsSmoke
   ? "seller Back stays available while loading, and a failed seller can be retried"
   : sellerImpressionSmoke
   ? "seller listing impressions count once on return, and again on a fresh visit"
+  : creatorPhotoCredit
+  ? "photo detail credits the actual creator above the separate brand without waiting for a profile"
   : creatorIdentitySeparation
   ? "a brand stays separate from creator identity when the profile is missing or unnamed"
   : creatorPhotoRefresh
@@ -5104,6 +5107,26 @@ test(clearOptionalDetailsSmoke
       await page.goto(origin + "/");
       await card.getByRole("button", { name: "View Fixture Independent Maker's profile", exact: true }).waitFor();
       assert.equal(await generic.count(), 0);
+      if (creatorPhotoCredit) {
+        await card.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).press("Enter");
+        await page.waitForURL(origin + "/" + productId);
+        const credit = button("View creator profile");
+        const brand = button(`Browse brand: ${name}`);
+        await credit.getByText("Posted by Fixture Independent Maker", { exact: true }).waitFor();
+        assert.equal(await credit.evaluate((node) => document.getElementById(node.getAttribute("aria-describedby") ?? "")?.textContent),
+          "Posted by Fixture Independent Maker");
+        await brand.waitFor();
+        assert.equal(await credit.evaluate((node, label) => {
+          const brandControl = [...document.querySelectorAll('[role="button"]')].find((item) => item.getAttribute("aria-label") === label);
+          return !!brandControl && !!(node.compareDocumentPosition(brandControl) & Node.DOCUMENT_POSITION_FOLLOWING);
+        }, `Browse brand: ${name}`), true);
+        await credit.press("Enter");
+        await page.waitForURL(sellerUrl);
+        await visibleText("Fixture Independent Maker").first().waitFor();
+        await button("Back from creator").press("Enter");
+        await page.waitForURL(origin + "/" + productId);
+        await credit.and(page.locator(":focus")).waitFor();
+      }
       assert.equal(state.saveWrites + state.followWrites + state.shopClicks, 0);
       assert.deepEqual(failures, []);
       return;
