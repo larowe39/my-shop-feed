@@ -141,6 +141,7 @@ const stageCategoryReturn = stageReturningPhotoHistory || (stageCollectionOnboar
 const stagingFirstViewSmoke = process.env.PENCHANT_SMOKE_STAGE_FIRST_PHOTO_VIEWER === "1";
 const stagePhotoOnlySetup = stagingFirstViewSmoke && process.env.PENCHANT_SMOKE_STAGE_PHOTO_ONLY_SETUP === "1";
 const stagingLedgerGuestSetup = stagePhotoOnlySetup && process.env.PENCHANT_SMOKE_LEDGER_GUEST_FIRST_SETUP === "1";
+const stagingLedgerNarrowSetup = stagingLedgerGuestSetup && process.env.PENCHANT_SMOKE_LEDGER_GUEST_NARROW_SETUP === "1";
 const guestOnboardingReturnSmoke = stageCollectionOnboarding || stagingFirstViewSmoke || skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const replacedGridPhotoRace = process.env.PENCHANT_SMOKE_REPLACED_GRID_PHOTO_RACE === "1";
@@ -321,7 +322,9 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(stagingLedgerGuestSetup
+test(stagingLedgerNarrowSetup
+  ? "a narrow phone-shaped guest Ledger entry can complete photo-only setup without clipped primary controls"
+  : stagingLedgerGuestSetup
   ? "a guest Ledger sign-in completes photo-only setup, returns to Search, and never sends feedback for the viewer"
   : sourceRecheckSmoke
   ? "a viewer can check a cleared optional source on the open photo without a reload or an accidental link attempt"
@@ -4628,6 +4631,7 @@ test(stagingLedgerGuestSetup
       return;
     }
     if (stagingGuestSearchSmoke) {
+      if (stagingLedgerNarrowSetup) await page.setViewportSize({ width: 320, height: 530 });
       const setupLedgerWrites = [];
       const ledgerHeading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
       const ledgerInput = page.getByRole("textbox", { name: "Your feedback", exact: true });
@@ -4662,7 +4666,14 @@ test(stagingLedgerGuestSetup
         await page.getByRole("button", { name: "Ledger", exact: true }).press("Enter");
         await ledgerHeading.waitFor();
         assert.equal(await ledgerInput.count(), 0);
-        await page.getByRole("button", { name: "Sign in to send feedback", exact: true }).press("Enter");
+        const guestSignIn = page.getByRole("button", { name: "Sign in to send feedback", exact: true });
+        if (stagingLedgerNarrowSetup) {
+          await guestSignIn.scrollIntoViewIfNeeded();
+          const tap = await guestSignIn.boundingBox();
+          assert.ok(tap && tap.width >= 44 && tap.height >= 44 && tap.x >= 0 && tap.x + tap.width <= 320,
+            "the guest sign-in control is reachable and fits the narrow viewport");
+          await guestSignIn.tap();
+        } else await guestSignIn.press("Enter");
       } else await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
       await page.waitForURL(origin + "/sign-in?search=1");
       await visibleText("After signing in, you’ll return to Search.").waitFor();
@@ -4807,7 +4818,31 @@ test(stagingLedgerGuestSetup
         await page.getByRole("button", { name: "Ledger", exact: true }).press("Enter");
         await visibleText("Feedback about: Search").waitFor();
         assert.equal(await ledgerInput.inputValue(), "");
-        await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+        const close = page.getByRole("button", { name: "Close", exact: true });
+        if (stagingLedgerNarrowSetup) {
+          const send = page.getByRole("button", { name: "Send privately", exact: true });
+          for (const control of [send, close]) {
+            await control.scrollIntoViewIfNeeded();
+            const tap = await control.boundingBox();
+            assert.ok(tap && tap.width >= 44 && tap.height >= 44 && tap.x >= 0 && tap.x + tap.width <= 320);
+          }
+          const draft = ("The fixture loading control was hard to find. ").repeat(15).trim();
+          await ledgerInput.fill(draft);
+          await page.setViewportSize({ width: 320, height: 310 });
+          await close.scrollIntoViewIfNeeded();
+          await close.tap();
+          const keep = page.getByRole("button", { name: "Keep editing", exact: true });
+          await keep.scrollIntoViewIfNeeded();
+          const keepBounds = await keep.boundingBox();
+          assert.ok(keepBounds && keepBounds.width >= 44 && keepBounds.height >= 44 &&
+            keepBounds.x >= 0 && keepBounds.x + keepBounds.width <= 320);
+          await keep.tap();
+          assert.equal(await ledgerInput.inputValue(), draft);
+          await close.scrollIntoViewIfNeeded();
+          await close.tap();
+          await page.getByRole("button", { name: "Discard draft", exact: true }).tap();
+          await page.setViewportSize({ width: 320, height: 530 });
+        } else await close.press("Enter");
         await ledgerHeading.waitFor({ state: "hidden" });
         assert.deepEqual(setupLedgerWrites, []);
       }

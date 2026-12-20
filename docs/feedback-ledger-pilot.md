@@ -161,3 +161,10 @@ and deliberate picks are needed; neither setup nor returning to Search
 sends feedback. The previous guest query does not return. An explicit
 new Ledger open shows a blank private form, and later Save still takes
 a deliberate action. This is a disposable, loopback-only rehearsal.
+
+The narrow touch rehearsal covers Search, sign-in, photo-only setup
+and a new private Ledger form at 320 × 530 CSS pixels. At a reduced
+320 × 310 viewport, a multiline unsent draft can still be kept or
+discarded without a write, then the viewer deliberately saves a photo.
+These are simulated browser viewport checks, not a physical iPhone
+or native software keyboard verification.
