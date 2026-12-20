@@ -7547,7 +7547,21 @@ test(sourceRecheckSmoke
       const [recorded] = await Promise.all([attempt(), store.press("Enter")]);
       assert.equal(recorded.status(), 201);
       await failure.waitFor();
-      await page.evaluate(() => { window.fixturePhotoDocument = true; });
+      await page.evaluate(() => {
+        window.fixturePhotoDocument = true;
+        window.fixtureCopyCalls = [];
+        Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+        Object.defineProperty(navigator, "clipboard", { value: { writeText: (value) => {
+          window.fixtureCopyCalls.push(value);
+          if (window.fixtureCopyCalls.length > 1) return Promise.resolve();
+          return new Promise((_, reject) => {
+            window.fixtureFailOldCopy = () => reject(new Error("Synthetic old clipboard outcome"));
+          });
+        } }, configurable: true });
+      });
+      const shareSource = page.getByRole("button", { name: "Share store link", exact: true });
+      await shareSource.press("Enter");
+      await visibleText("Sharing…").waitFor();
 
       // Change auth from a second app tab, keeping the listing component and
       // optional external destination in the first tab intact.
@@ -7561,6 +7575,7 @@ test(sourceRecheckSmoke
         assert.equal(await failure.count(), 0, "the guest must not inherit the prior viewer’s error");
         await check.and(page.locator(':not([aria-disabled="true"])')).waitFor();
         assert.equal(await cue.count(), 0, "a guest does not inherit the old viewer’s check result");
+        assert.equal(await shareSource.isEnabled(), true, "a prior session’s copy may not disable guest controls");
         await page.evaluate(() => { window.fixtureFailSource = false; });
         const [guestPopup] = await Promise.all([opened(), store.press("Enter")]);
         try {
@@ -7581,6 +7596,16 @@ test(sourceRecheckSmoke
         assert.equal(await failure.count(), 0, "the prior session's error must not come back after signing in");
         await check.and(page.locator(':not([aria-disabled="true"])')).waitFor();
         assert.equal(await cue.count(), 0, "the same account signing in again does not restore an old check result");
+        await shareSource.press("Enter");
+        const copied = visibleText("Store link copied.");
+        await copied.waitFor();
+        await page.evaluate(async () => {
+          window.fixtureFailOldCopy();
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
+        assert.equal(await copied.count(), 1, "an old failed copy must not replace this viewer’s successful result");
+        assert.equal(await page.getByRole("textbox", { name: "Store link to copy", exact: true }).count(), 0);
+        assert.deepEqual(await page.evaluate(() => window.fixtureCopyCalls), [origin + storePath, origin + storePath]);
         assert.equal(page.url(), listing);
         assert.equal(await page.evaluate(() => window.fixturePhotoDocument), true);
         const [freshPopup, freshAttempt] = await Promise.all([opened(), attempt(), store.press("Enter")]);

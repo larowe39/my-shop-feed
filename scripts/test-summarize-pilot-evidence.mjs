@@ -57,3 +57,21 @@ test("malformed input never prints source text or partial totals", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("exact summaries reject unbound or mixed-revision evidence without partial results", () => {
+  const a = "a".repeat(40), b = "b".repeat(40);
+  const scope = (sourceSha) => ({ event: "source", sourceSha });
+  const one = rows(scope(a), start("first", 0), finish("first", 4, 4000));
+  const other = rows(scope(b), start("first", 0), finish("first", 4, 4000));
+  const legacy = rows(start("second", 4), finish("second", 8, 4000));
+  const result = summarizePilotEvidence([one, one], { requiredRevision: a });
+  assert.equal(result.sourceSha, a);
+  assert.equal(result.statuses.passed, 1);
+  assert.equal(result.coveredMs, 4000);
+  for (const mismatch of [other, legacy, "", rows(scope(a), scope(a))]) {
+    assert.throws(() => summarizePilotEvidence([one, mismatch], { requiredRevision: a }));
+  }
+  const mixed = summarizePilotEvidence([one, other, legacy]);
+  assert.equal(mixed.coveredMs, 8000);
+  assert.equal(mixed.sourceSha, undefined, "legacy or mixed timing does not claim a revision");
+});

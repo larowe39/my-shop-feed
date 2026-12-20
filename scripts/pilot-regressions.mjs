@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { closeSync, openSync, writeSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
 
 const suites = Object.freeze({
@@ -311,12 +311,26 @@ const groups = Object.freeze({
 const profileName = "scripts/test-iphone-beta-web.mjs";
 const workspace = fileURLToPath(new URL("..", import.meta.url));
 const isOwn = (object, key) => Object.hasOwn(object, key);
+const receiptRevision = /^[a-f0-9]{40}$/;
+
+export function cleanReceiptSource(directory = workspace, base = process.env) {
+  const env = Object.fromEntries(Object.entries(base).filter(([key]) => !/^git_/i.test(key)));
+  const git = (...args) => spawnSync("git", ["--no-pager", "-c", "core.fsmonitor=false", ...args], {
+    cwd: directory, env: { ...env, GIT_OPTIONAL_LOCKS: "0", GIT_NO_REPLACE_OBJECTS: "1" },
+    timeout: 10000, encoding: "utf8", windowsHide: true, maxBuffer: 1024 * 1024,
+  });
+  const head = git("rev-parse", "--verify", "HEAD");
+  const status = git("status", "--porcelain", "--untracked-files=normal");
+  return head.status === 0 && receiptRevision.test(head.stdout.trim()) &&
+    status.status === 0 && !status.stdout.trim() ? head.stdout.trim() : null;
+}
 
 export function selectChecks(args) {
   const requested = [];
   let plan = false;
   let list = false;
   let evidencePath;
+  let sourceSha;
   for (let index = 0; index < args.length; index++) {
     const flag = args[index];
     if (flag === "--plan") plan = true;
@@ -327,6 +341,10 @@ export function selectChecks(args) {
       if (!evidencePath || evidencePath.startsWith("-") || !evidencePath.endsWith(".ndjson") || /[\r\n]/.test(evidencePath)) {
         throw new Error("Provide an unused .ndjson evidence file.");
       }
+    } else if (flag === "--evidence-for") {
+      const value = args[++index];
+      if (sourceSha !== undefined || !receiptRevision.test(value ?? "")) throw new Error("Provide one exact Git revision.");
+      sourceSha = value;
     } else if (flag === "--suite" || flag === "--group") {
       const name = args[++index];
       const names = flag === "--suite" ? suites : groups;
@@ -336,8 +354,9 @@ export function selectChecks(args) {
       throw new Error(`Unknown argument: ${flag}`);
     }
   }
+  if (sourceSha !== undefined && (!evidencePath || list)) throw new Error("Revision-bound proof needs an evidence file.");
   return { names: [...new Set(requested.length ? requested : groups.quick)], plan, list,
-    ...(evidencePath === undefined ? {} : { evidencePath }),
+    ...(evidencePath === undefined ? {} : { evidencePath }), ...(sourceSha === undefined ? {} : { sourceSha }),
   };
 }
 
@@ -354,7 +373,7 @@ export function environmentForCheck(base, name) {
   };
 }
 
-export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, reporter = console) {
+export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, reporter = console, observeRevision = cleanReceiptSource) {
   let selection;
   try {
     selection = selectChecks(argv);
@@ -367,6 +386,17 @@ export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, re
     return 0;
   }
   let evidence;
+  if (!selection.plan && selection.sourceSha) {
+    const output = relative(workspace, resolve(selection.evidencePath));
+    if (!isAbsolute(output) && output !== ".." && !output.startsWith(".." + sep)) {
+      reporter.error("Write exact-revision receipts outside the worktree.");
+      return 2;
+    }
+    if (observeRevision() !== selection.sourceSha) {
+      reporter.error("The clean checkout does not match the requested revision.");
+      return 2;
+    }
+  }
   if (!selection.plan && selection.evidencePath) {
     try {
       evidence = openSync(selection.evidencePath, "wx", 0o600);
@@ -379,6 +409,7 @@ export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, re
     if (evidence !== undefined) writeSync(evidence, JSON.stringify(row) + "\n");
   };
   try {
+    if (selection.sourceSha) record({ event: "source", sourceSha: selection.sourceSha });
     for (const name of selection.names) {
       reporter.log(`${selection.plan ? "Would run" : "Running"} ${name} (isolated browser fixture)`);
       if (selection.plan) continue;
@@ -393,9 +424,16 @@ export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, re
       } catch {
         result = { error: true, status: null, signal: null };
       }
-      const status = result.error ? "failed" : result.signal || result.status == null ? "interrupted"
+      const elapsed = Math.round(performance.now() - started);
+      const finishedAt = new Date().toISOString();
+      const drifted = selection.sourceSha && observeRevision() !== selection.sourceSha;
+      const status = drifted ? "interrupted" : result.error ? "failed" : result.signal || result.status == null ? "interrupted"
         : result.status === 0 ? "passed" : "failed";
-      record({ suite: name, event: "finished", at: new Date().toISOString(), durationMs: Math.round(performance.now() - started), status });
+      record({ suite: name, event: "finished", at: finishedAt, durationMs: elapsed, status });
+      if (drifted) {
+        reporter.error("The checkout changed during the run; the check is not an exact-revision pass.");
+        return 1;
+      }
       if (status !== "passed") {
         reporter.error(`Pilot check failed: ${name}`);
         return result.status || 1;

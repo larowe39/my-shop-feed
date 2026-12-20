@@ -17,6 +17,7 @@ import {
   Text,
   TextInput,
   View,
+  type GestureResponderEvent,
 } from "react-native";
 import { useAuth } from "../hooks/AuthContext";
 import { useProducts } from "../hooks/ProductsContext";
@@ -88,10 +89,10 @@ export default function ProductDetailsScreen() {
   const [mutationMessage, setMutationMessage] = React.useState<{
     viewerId: string; listingId: string; message: string;
   } | null>(null);
-  const sharingRef = React.useRef(false);
-  const [sharingStore, setSharingStore] = React.useState(false);
+  const sharingRef = React.useRef<{ scope: symbol } | null>(null);
+  const [sharingRequest, setSharingRequest] = React.useState<{ scope: symbol } | null>(null);
   const [shareFeedback, setShareFeedback] = React.useState<{
-    listingId: string; href: string; kind: "copied" | "error";
+    scope: symbol; listingId: string; href: string; kind: "copied" | "error";
   } | null>(null);
 
   const product = useMemo(() => {
@@ -113,10 +114,11 @@ export default function ProductDetailsScreen() {
 
   // Reusing the same account ID after signing out is still a new viewing context.
   const sourceScope = useMemo(() => Symbol(recoveryKey), [recoveryKey]);
+  const sharingStore = sharingRequest?.scope === sourceScope;
   const sourceRead = React.useRef<{ scope: symbol; token: symbol } | null>(null);
   const sourceCheckControl = React.useRef<React.ComponentRef<typeof Pressable>>(null);
   const [checkedSource, setCheckedSource] = React.useState<{
-    scope: symbol; previousHref: string;
+    scope: symbol; previousHref: string | null;
   } | null>(null);
   const sourceCheck = useBrowseCatalogRetry({
     loading: productsLoading, failed: !!catalogError, refresh, scope: recoveryKey,
@@ -227,10 +229,23 @@ export default function ProductDetailsScreen() {
   }
 
   const sourceNotice = checkedSource?.scope === sourceScope && !sourceCheck.retrying && !productsLoading && !catalogError
-    ? !storeLink ? "This photo no longer has an external link."
-      : checkedSource.previousHref !== storeLink.href ? "The source link changed. Review it before opening."
-        : "Source link refreshed. The external site wasn’t opened."
+    ? !checkedSource.previousHref
+      ? storeLink ? "An optional source link was added." : "Photo details refreshed."
+      : !storeLink ? "This photo no longer has an external link."
+        : checkedSource.previousHref !== storeLink.href ? "The source link changed. Review it before opening."
+          : "Source link refreshed. The external site wasn’t opened."
     : null;
+  const checkPhotoDetails = async (event: GestureResponderEvent) => {
+    if (sourceCheck.retrying || productsLoading || sourceRead.current?.scope === sourceScope) return;
+    const token = Symbol();
+    sourceRead.current = { scope: sourceScope, token };
+    setCheckedSource({ scope: sourceScope, previousHref: storeLink?.href ?? null });
+    try {
+      await sourceCheck.retry(event);
+    } finally {
+      if (sourceRead.current?.token === token) sourceRead.current = null;
+    }
+  };
   const destinationHost = storeLink?.host;
   const storeDescription = Platform.OS === "web" && destinationHost ? { "aria-describedby": storeDestinationId } : {};
   const priceLabel = displayListingPrice(product.price);
@@ -248,9 +263,10 @@ export default function ProductDetailsScreen() {
   const canChangeSave = savedReadStatus === "ready" || savedReadStatus === "signed_out";
 
   const shareStore = async () => {
-    if (!storeLink || sharingRef.current) return;
-    sharingRef.current = true;
-    setSharingStore(true);
+    if (!storeLink || sharingRef.current?.scope === sourceScope) return;
+    const request = { scope: sourceScope };
+    sharingRef.current = request;
+    setSharingRequest(request);
     setShareFeedback(null);
     const href = storeLink.href;
     try {
@@ -259,7 +275,7 @@ export default function ProductDetailsScreen() {
         else {
           if (!navigator.clipboard?.writeText) throw new Error("Sharing unsupported");
           await navigator.clipboard.writeText(href);
-          setShareFeedback({ listingId: product.id, href, kind: "copied" });
+          if (sharingRef.current === request) setShareFeedback({ scope: sourceScope, listingId: product.id, href, kind: "copied" });
         }
       } else {
         // Android shares the message field. Users choose how to send it in the
@@ -268,10 +284,12 @@ export default function ProductDetailsScreen() {
       }
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
-      setShareFeedback({ listingId: product.id, href, kind: "error" });
+      if (sharingRef.current === request) setShareFeedback({ scope: sourceScope, listingId: product.id, href, kind: "error" });
     } finally {
-      sharingRef.current = false;
-      setSharingStore(false);
+      if (sharingRef.current === request) {
+        sharingRef.current = null;
+        setSharingRequest(null);
+      }
     }
   };
 
@@ -483,37 +501,14 @@ export default function ProductDetailsScreen() {
                 }}>
                 <Text style={styles.storeShareText}>{sharingStore ? "Sharing…" : "Share store link"}</Text>
               </Pressable>
-              <Pressable ref={sourceCheckControl} style={styles.sourceCheck} accessibilityRole="button"
-                accessibilityLabel="Check optional source link"
-                accessibilityState={{ busy: sourceCheck.retrying, disabled: productsLoading && !sourceCheck.retrying }}
-                aria-busy={sourceCheck.retrying}
-                accessibilityHint="Refreshes the post without opening the external site"
-                disabled={productsLoading && !sourceCheck.retrying} onPress={async (event) => {
-                  if (sourceCheck.retrying || productsLoading || sourceRead.current?.scope === sourceScope) return;
-                  const token = Symbol();
-                  sourceRead.current = { scope: sourceScope, token };
-                  setCheckedSource({ scope: sourceScope, previousHref: storeLink.href });
-                  try {
-                    await sourceCheck.retry(event);
-                  } finally {
-                    if (sourceRead.current?.token === token) sourceRead.current = null;
-                  }
-                }}>
-                <Text style={styles.sourceCheckText}>{sourceCheck.retrying ? "Checking link…" : "Check link"}</Text>
-              </Pressable>
             </View>
-          )}
-          {sourceNotice && (
-            <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.storeDestination}>
-              {sourceNotice}
-            </Text>
           )}
           {storeLink && !sourceCheck.retrying && storeLaunchFailed && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
               Couldn’t open the store link. Try again.
             </Text>
           )}
-          {!sourceCheck.retrying && shareFeedback && shareFeedback.listingId === product.id && shareFeedback.href === storeLink?.href && (
+          {!sourceCheck.retrying && shareFeedback?.scope === sourceScope && shareFeedback.listingId === product.id && shareFeedback.href === storeLink?.href && (
             <>
               <Text accessibilityLiveRegion="polite" accessibilityRole={shareFeedback.kind === "error" ? "alert" : undefined}
                 style={shareFeedback.kind === "error" ? styles.reactionError : styles.storeDestination}>
@@ -526,6 +521,23 @@ export default function ProductDetailsScreen() {
                   value={shareFeedback.href} readOnly selectTextOnFocus autoCorrect={false} autoCapitalize="none" />
               )}
             </>
+          )}
+          {(storeLink || eligibleHistoryPhoto) && (
+            <Pressable ref={sourceCheckControl} style={styles.sourceCheck} accessibilityRole="button"
+              accessibilityLabel={storeLink ? "Check optional source link" : "Refresh photo details"}
+              accessibilityState={{ busy: sourceCheck.retrying, disabled: productsLoading && !sourceCheck.retrying }}
+              aria-busy={sourceCheck.retrying}
+              accessibilityHint="Refreshes the photo details without opening an external site"
+              disabled={productsLoading && !sourceCheck.retrying} onPress={checkPhotoDetails}>
+              <Text style={styles.sourceCheckText}>{sourceCheck.retrying
+                ? storeLink ? "Checking link…" : "Refreshing photo…"
+                : storeLink ? "Check link" : "Refresh photo"}</Text>
+            </Pressable>
+          )}
+          {sourceNotice && (
+            <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.storeDestination}>
+              {sourceNotice}
+            </Text>
           )}
         </View>
       </ScrollView>

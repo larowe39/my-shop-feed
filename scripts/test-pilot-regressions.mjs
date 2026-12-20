@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
 import { offlineNativeEnvironment } from "./check-native-pilot.mjs";
-import { environmentForCheck, runPilotChecks, selectChecks } from "./pilot-regressions.mjs";
+import { cleanReceiptSource, environmentForCheck, runPilotChecks, selectChecks } from "./pilot-regressions.mjs";
 
 test("picks an explicit deduplicated group in a stable order", () => {
   assert.deepEqual(selectChecks([]), { names: ["core"], plan: false, list: false });
@@ -690,4 +691,58 @@ test("source recheck only brings up isolated author and viewer fixtures", () => 
   assert.equal(env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS, undefined);
   assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
   assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+});
+
+test("a revision-bound receipt refuses mismatched or changing source without recording a pass", () => {
+  const dir = mkdtempSync(join(tmpdir(), "penchant-bound-evidence-"));
+  try {
+    const evidence = join(dir, "scoped.ndjson");
+    const sha = "a".repeat(40);
+    const args = ["--suite", "core", "--suite", "feedbackLedger", "--evidence", evidence, "--evidence-for", sha];
+    const messages = [];
+    const reporter = { log: (message) => messages.push(message), error: (message) => messages.push(message) };
+    assert.equal(selectChecks(args).sourceSha, sha);
+    assert.throws(() => selectChecks(["--evidence-for", sha]));
+    assert.throws(() => selectChecks([...args, "--evidence-for", sha]));
+    assert.equal(runPilotChecks(args, () => assert.fail("must not run"), reporter, () => null), 2);
+    assert.equal(existsSync(evidence), false);
+    let observed = 0, launched = 0;
+    assert.equal(runPilotChecks(args, () => { launched++; return { status: 0 }; }, reporter,
+      () => ++observed === 1 ? sha : "b".repeat(40)), 1);
+    assert.equal(launched, 1);
+    const lines = readFileSync(evidence, "utf8").trim().split("\n").map(JSON.parse);
+    assert.deepEqual(lines[0], { event: "source", sourceSha: sha });
+    assert.equal(lines[1].event, "started");
+    assert.equal(lines[2].status, "interrupted");
+    assert.equal(lines.length, 3);
+    assert.match(messages.at(-1), /not an exact-revision pass/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("checkout observation uses the selected directory, ignores stray Git overrides, and refuses dirty source", () => {
+  const dir = mkdtempSync(join(tmpdir(), "penchant-receipt-checkout-"));
+  try {
+    const git = (...args) => {
+      const result = spawnSync("git", args, { cwd: dir, encoding: "utf8", env: {
+        ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^git_/i.test(key))),
+        GIT_AUTHOR_NAME: "Receipt fixture", GIT_AUTHOR_EMAIL: "offline@example.invalid",
+        GIT_COMMITTER_NAME: "Receipt fixture", GIT_COMMITTER_EMAIL: "offline@example.invalid",
+      } });
+      assert.equal(result.status, 0, result.stderr);
+      return result.stdout.trim();
+    };
+    git("init", "-q");
+    writeFileSync(join(dir, "fixture.txt"), "isolated test source\n");
+    git("add", "fixture.txt");
+    git("-c", "commit.gpgsign=false", "commit", "-qm", "Fixture");
+    const sha = git("rev-parse", "HEAD");
+    const inherited = { ...process.env, GIT_DIR: join(dir, "no-other-checkout") };
+    assert.equal(cleanReceiptSource(dir, inherited), sha);
+    writeFileSync(join(dir, "fixture.txt"), "uncommitted edit\n");
+    assert.equal(cleanReceiptSource(dir, inherited), null);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

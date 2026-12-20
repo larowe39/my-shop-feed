@@ -544,3 +544,26 @@ catalog, phone account, or hosted rule was modified.
 The same walkthrough also holds the confirmed write’s Ledger receipt,
 edits the local feedback draft, and restores it to confirm exactly one
 private report while the four photo choices remain unchanged.
+
+A public photo without a product link has a neutral **Refresh photo**
+action. It can reflect a later source addition on the same screen without
+changing a Save or sending someone to a store. There is still no empty
+source button while no link exists, and a destination appears only as an
+optional link after the author has supplied it.
+
+A pending source share or clipboard copy belongs to the viewer session
+that started it. An old failure cannot disable the next viewer’s Share
+control or overwrite that viewer’s successful copy message.
+
+The short-screen keyboard path is preserved: after a failed automatic
+copy, Tab from **Share store link** reaches the read-only fallback input
+before the optional refresh control.
+
+To keep different code revisions separate, a clean committed checkout
+can run an isolated browser suite with `--evidence /tmp/pilot.ndjson
+--evidence-for <exact Git revision>`. Place the new receipt outside the
+worktree. A changed checkout makes that result interrupted rather than
+an exact-revision pass. Use `summarize-pilot-evidence.mjs --require-revision
+<exact Git revision> <receipt files>` to refuse mixed or unbound evidence.
+Ordinary receipts still measure local timing. Neither mode verifies a
+device, installed dependencies, or the contents of a hosted project.

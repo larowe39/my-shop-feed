@@ -244,7 +244,7 @@ export async function exerciseClearOptionalDetails({ author, authorContext, brow
       releaseCatalog();
       holdViewerCatalog = undefined;
       await text(viewer, "This photo no longer has an external link.").waitFor();
-      await key(viewer, "Back from listing").and(viewer.locator(":focus")).waitFor();
+      await key(viewer, "Refresh photo details").and(viewer.locator(":focus")).waitFor();
       assert.equal(await viewer.evaluate(() => window.fixtureSourceDocument), true, "the viewer remains in the same document");
       assert.equal(viewer.url(), detail);
     } else {
@@ -257,6 +257,21 @@ export async function exerciseClearOptionalDetails({ author, authorContext, brow
     assert.equal(await key(viewer, "Open Link").count(), 0);
     assert.equal(await key(viewer, `Browse brand: ${originalBrand}`).count(), 0);
     assert.equal(await viewer.getByTestId("listing-main-price").count(), 0);
+    if (recheckOpenSource) {
+      const refreshPhoto = key(viewer, "Refresh photo details");
+      await refreshPhoto.press("Enter");
+      await text(viewer, "Photo details refreshed.").waitFor();
+      assert.equal(await key(viewer, "Open Link").count(), 0);
+      current = { ...current, url: "https://fixture-added-source.example.invalid/restored" };
+      await refreshPhoto.press("Enter");
+      await text(viewer, "An optional source link was added.").waitFor();
+      await text(viewer, "External site: fixture-added-source.example.invalid").waitFor();
+      await key(viewer, "Check optional source link").and(viewer.locator(":focus")).waitFor();
+      assert.equal(state.commerceBuyerShopClicks, 1, "appearance of a source is not another click");
+      await key(viewer, "Remove saved product").waitFor();
+      assert.equal(viewer.url(), detail);
+      await photoLoaded(viewer);
+    }
     await viewer.goto(toBrand);
     await text(viewer, "No posts from this brand").waitFor();
     assert.equal(await key(viewer, `Open ${updatedTitle}`).count(), 0);
