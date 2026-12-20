@@ -163,6 +163,14 @@ failed request. The local joined case also hides an actually created,
 saved fixture photo and later restores visibility: the unaffected Save
 stays visible, and the restored photo returns without another Save.
 
+The synthetic `creatorViewingHistory` case posts new photos using
+separate creator sessions, then uses Search and **Profile → Recently
+Viewed** from a returning viewer account. An intentional Save made
+before opting in remains a Save, not a retroactive view. Deliberately
+opening the photo after opt-in puts it in local history. Hiding the
+photo leaves unrelated history alone; clearing local history does not
+remove either Save, even when the hidden photo becomes visible again.
+
 The returning-photo review adds a Search refresh that keeps the typed
 query and selected result type. A separate author’s new photo first
 becomes visible through that deliberate refresh; it still does not

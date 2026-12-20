@@ -64,6 +64,7 @@ const ledgerSessionBoundary = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_S
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
 const creatorPublishRefreshSmoke = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH === "1";
+const creatorViewingHistory = process.env.PENCHANT_SMOKE_CREATOR_VIEWING_HISTORY === "1";
 const creatorFreshSearchSmoke = process.env.PENCHANT_SMOKE_CREATOR_FRESH_SEARCH === "1";
 const creatorSavedReturnSmoke = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_SAVED_RETURN === "1";
 const creatorReturnFeedCaption = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_RETURN_CAPTION === "1";
@@ -272,6 +273,8 @@ test(discoveryRankingSmoke
   ? "a late Ledger receipt cannot restore the previous signed-in session’s feedback draft"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
+  : creatorViewingHistory
+  ? "a new creator photo enters the viewer’s history only after consent; clearing history keeps deliberate Saves"
   : creatorFreshSearchSmoke
   ? "a returning viewer refreshes stale Search for a new published photo, then saves and revisits the same photo"
   : creatorSavedReturnSmoke
@@ -1749,6 +1752,99 @@ test(discoveryRankingSmoke
               assert.equal(savedNewReply.status(), 201);
               await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
               assert.equal(state.additionalBuyerSaveWrites, 1);
+              if (creatorViewingHistory) {
+                const openHistory = async () => {
+                  await page.getByRole("tab", { name: /Profile$/ }).click();
+                  await page.getByRole("button", { name: "Recently Viewed", exact: true }).click();
+                  await page.waitForURL(origin + "/recently-viewed");
+                };
+                const clearHistory = page.getByRole("button", { name: "Clear history", exact: true });
+                const keepHistory = page.getByRole("button", { name: "Keep history", exact: true });
+                const optIn = page.getByRole("button", { name: "Turn on history", exact: true });
+                const historyScreen = page.getByRole("heading", { name: "Recently Viewed", exact: true }).locator("..");
+                const newPhoto = historyScreen.getByRole("button", { name: `Open ${returnOtherPhotoTitle}`, exact: true });
+                const existingPhoto = historyScreen.getByRole("button", { name: `Open ${returnNextPhotoTitle}`, exact: true });
+                const empty = visibleText("Nothing to show yet");
+                const unavailable = visibleText("Some viewed photos aren’t available.");
+                const exactPost = secondVisitPhotos.find((post) => post.id === returnOtherPhotoId);
+                assert.ok(exactPost, "this is the post created through the ordinary Upload UI");
+                const originalModeration = exactPost.product_moderation;
+
+                await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+                await page.waitForURL(origin + "/search");
+                await openHistory();
+                await optIn.waitFor();
+                await optIn.press("Enter");
+                await empty.waitFor();
+                assert.equal(await newPhoto.count(), 0, "enabling history cannot import previously opened or Saved photos");
+
+                async function openThroughSearch(query, title, id) {
+                  await page.getByRole("button", { name: "Back from Recently Viewed", exact: true }).press("Enter");
+                  await page.getByRole("tab", { name: /Search$/ }).click();
+                  await page.waitForURL(origin + "/search");
+                  await discovery.fill(query);
+                  const photoFilter = page.getByRole("button", { name: "Filter results to photos", exact: true });
+                  if (await photoFilter.getAttribute("aria-pressed") !== "true") await photoFilter.press("Enter");
+                  const searchScreen = page.getByRole("heading", { name: "SEARCH & DISCOVER", exact: true }).locator("../..");
+                  await searchScreen.getByRole("button", { name: `Open ${title}`, exact: true }).press("Enter");
+                  await page.waitForURL(origin + "/" + id);
+                  await page.getByRole("heading", { name: title, exact: true }).waitFor();
+                  await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+                  await page.waitForURL(origin + "/search");
+                  await openHistory();
+                }
+
+                await openThroughSearch(returnNextPhotoTitle, returnNextPhotoTitle, returnNextPhotoId);
+                await existingPhoto.waitFor();
+                assert.equal(await newPhoto.count(), 0, "searching or listing a card does not add it to history");
+                await openThroughSearch("Worktable", returnOtherPhotoTitle, returnOtherPhotoId);
+                await newPhoto.waitFor();
+                await page.reload();
+                await newPhoto.waitFor();
+                await existingPhoto.waitFor();
+                const viewedRows = historyScreen.getByRole("button", { name: /^Open Fixture (Another Creator|Workshop Clamp)/ });
+                assert.equal(await viewedRows.first().getAttribute("aria-label"), `Open ${returnOtherPhotoTitle}`,
+                  "the most recently opened photo is first in history");
+                await newPhoto.press("Enter");
+                await page.waitForURL(origin + "/" + returnOtherPhotoId);
+                await visibleText(returnOtherPhotoCaption).waitFor();
+                await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+                await page.waitForURL(origin + "/recently-viewed");
+                await newPhoto.and(page.locator(":focus")).waitFor();
+
+                exactPost.product_moderation = { ...originalModeration, status: "hidden", is_hidden: true };
+                await page.reload();
+                await unavailable.waitFor();
+                await existingPhoto.waitFor();
+                assert.equal(await newPhoto.count(), 0);
+                assert.equal(await historyScreen.getByText(returnOtherPhotoCaption, { exact: true }).count(), 0);
+                assert.equal(state.additionalBuyerSaved, true);
+                await clearHistory.press("Enter");
+                await keepHistory.press("Enter");
+                await existingPhoto.waitFor();
+                await clearHistory.press("Enter");
+                await page.getByRole("button", { name: "Confirm clear history", exact: true }).press("Enter");
+                await visibleText("History cleared on this device.").waitFor();
+                await empty.waitFor();
+                exactPost.product_moderation = originalModeration;
+                await page.reload();
+                await empty.waitFor();
+                assert.equal(await newPhoto.count(), 0);
+                assert.equal(await existingPhoto.count(), 0);
+                await page.getByRole("button", { name: "Back from Recently Viewed", exact: true }).press("Enter");
+                await page.waitForURL(origin + "/profile");
+                await page.getByRole("button", { name: `Remove ${returnOtherPhotoTitle} from Saved`, exact: true }).waitFor();
+                await editedListing.waitFor();
+                assert.equal(await page.getByRole("button", { name: `Remove ${returnNextPhotoTitle} from Saved`, exact: true }).count(),
+                  0, "history does not save viewed photos");
+                assert.equal(state.commerceBuyerSaves, 1);
+                assert.equal(state.additionalBuyerSaved, true);
+                assert.equal(state.additionalBuyerSaveWrites, 1);
+                assert.equal(state.additionalBuyerRemoveWrites, 0);
+                assert.equal(state.commerceBuyerShopClicks, 0);
+                assert.deepEqual(failures, []);
+                return;
+              }
               const beforeSavedReads = state.commerceBuyerSavedReads;
               state.failBuyerSavedReads = true;
               await page.goto(origin + "/profile");
