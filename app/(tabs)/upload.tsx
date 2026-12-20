@@ -41,6 +41,7 @@ import { PhotoUploadTransferError } from "../../lib/photoUploadTransport";
 import { photoPublishDiagnostic } from "../../lib/photoPublishDiagnostic";
 import { AUTHOR_REVIEW_NOTICE_DEADLINE_MS, applyAuthorReviewOutcome, expireAuthorReviewNotice,
   runAuthorPhotoReview, type AuthorReviewOutcome } from "../../lib/authorReviewReceipt";
+import { boundedEarlierPostLookup } from "../../lib/earlierPostLookup";
 import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
@@ -390,8 +391,8 @@ function SignedInUpload() {
       uncertainPhoto.current === attempt;
     setReceiptReview({ state: "checking" });
     try {
-      const { data, error } = await supabase.from("products").select("id,user_id,image_url")
-        .eq("user_id", attempt.ownerId).eq("image_url", attempt.url).limit(2);
+      const { data, error } = await boundedEarlierPostLookup(async () => await supabase.from("products")
+        .select("id,user_id,image_url").eq("user_id", attempt.ownerId).eq("image_url", attempt.url).limit(2));
       if (!current()) return;
       if (error || !Array.isArray(data)) throw error ?? new Error("Photo confirmation unavailable");
       if (data.length === 0) {
