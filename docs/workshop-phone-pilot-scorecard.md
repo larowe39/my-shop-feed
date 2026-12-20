@@ -115,3 +115,10 @@ Studio does not publish or discard the author's photo, caption or optional
 details. A lost receipt is retried once and recorded as one private receipt.
 Closing returns keyboard focus to Ledger and leaves the original draft in
 Studio. Publishing still requires a deliberate action.
+
+If the Feed is genuinely unreachable, **Try again** stays usable after a
+failed retry. A successful retry shows the selected feed without restarting
+the app. The browser check distinguishes a healthy empty catalog from a
+failed read and confirms keyboard focus returns to the selected feed tab.
+Verify touch and VoiceOver separately on the authorized phone. A Staging
+account requirement is still shown as sign-in, not disguised as an outage.

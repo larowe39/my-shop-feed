@@ -5199,9 +5199,20 @@ test(discoveryRankingSmoke
       await visibleText("Unable to load feed").waitFor();
       assert.equal(await page.getByRole("button", { name: "Post a photo", exact: true }).count(), 0);
       assert.equal(await empty.count(), 0);
+      const retry = page.getByRole("button", { name: "Try again", exact: true });
+      const timeBeforeRetry = await page.evaluate(() => performance.timeOrigin);
+      const failedRetry = page.waitForResponse((response) =>
+        new URL(response.url()).pathname === "/rest/v1/products" && response.status() >= 400);
+      await retry.press("Enter");
+      await failedRetry;
+      await visibleText("Unable to load feed").waitFor();
+      await retry.and(page.locator(":focus")).waitFor();
+      assert.equal(await empty.count(), 0, "a failed retry is not an empty feed");
       state.failCatalog = false;
-      await page.goto(origin);
+      await retry.press("Enter");
       await page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true }).waitFor();
+      await page.getByRole("tab", { name: "For You feed", exact: true }).and(page.locator(":focus")).waitFor();
+      assert.equal(await page.evaluate(() => performance.timeOrigin), timeBeforeRetry, "recovery does not reload the app");
       assert.equal(await empty.count(), 0);
       assert.deepEqual(failures, []);
       return;
