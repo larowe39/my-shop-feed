@@ -225,7 +225,9 @@ const sparseRelatedEscape = process.env.PENCHANT_SMOKE_SPARSE_RELATED_ESCAPE ===
 const collectionFreshPhotos = process.env.PENCHANT_SMOKE_COLLECTION_FRESH_PHOTOS === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const catalogDeadlineSmoke = process.env.PENCHANT_SMOKE_CATALOG_READ_DEADLINE === "1";
+const sellerBlockReadDeadline = process.env.PENCHANT_SMOKE_SELLER_BLOCK_READ_DEADLINE === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
+const buyerFeedSafeRecovery = process.env.PENCHANT_SMOKE_BUYER_FEED_SAFE_RECOVERY === "1";
 const feedRecoveryPrivateLedger = feedRecoverySmoke && process.env.PENCHANT_SMOKE_FEED_RECOVERY_PRIVATE_LEDGER === "1";
 const emptyFeedFreshPhotosSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
@@ -330,7 +332,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -10732,6 +10734,106 @@ test(pendingAuthProbe
       return;
     }
 
+    if (buyerFeedSafeRecovery) {
+      await signInFromProfile();
+      await page.goto(origin);
+      const blocked = page.getByTestId(`feed-listing-${productId}`);
+      const allowed = page.getByTestId(`feed-listing-${otherProductId}`);
+      await blocked.waitFor();
+      state.blocked = true;
+      state.failCatalog = true;
+      state.failBlockReads = true;
+      await page.reload();
+      const error = page.getByRole("alert").filter({ hasText: "Unable to load feed" });
+      const report = page.getByRole("button", { name: "Report feed problem privately", exact: true });
+      await error.waitFor();
+      assert.equal(await blocked.count() + await allowed.count(), 0);
+      await reportForYouReadProblem(page, { origin, viewerId: commerceCreatorId });
+      assert.equal(await visibleText("No posts yet").count(), 0);
+
+      // Feed availability does not imply that creator visibility is ready.
+      let entered;
+      const atBlockRead = new Promise((resolve) => { entered = resolve; });
+      let release;
+      const blockHeld = new Promise((resolve) => { release = resolve; });
+      const path = (url) => url.origin === origin && url.pathname === "/rest/v1/seller_blocks";
+      await page.route(path, async (route) => {
+        entered();
+        await blockHeld;
+        return route.fulfill({ status: 200, json: [] }).catch(() => {});
+      });
+      try {
+        state.failCatalog = false;
+        await page.getByRole("button", { name: "Try again", exact: true }).press("Enter");
+        await error.waitFor({ state: "hidden" });
+        assert.equal(await report.count(), 0, "catalog recovery closes this report shortcut");
+        assert.equal(await blocked.count() + await allowed.count(), 0);
+        await page.getByRole("button", { name: "Retry block check", exact: true }).press("Enter");
+        await atBlockRead;
+        await visibleText("Checking who you’ve blocked…").waitFor();
+        assert.equal(await blocked.count() + await allowed.count(), 0);
+        await page.getByRole("button", { name: "Retry block check", exact: true }).waitFor({ timeout: 12_000 });
+        await page.unroute(path);
+        state.failBlockReads = false;
+        await page.getByRole("button", { name: "Retry block check", exact: true }).press("Enter");
+        await allowed.waitFor();
+        release();
+        assert.equal(await blocked.count(), 0);
+        await allowed.getByRole("button", { name: `View details for ${otherFixtureTitle}`, exact: true }).press("Enter");
+        await page.waitForURL(origin + "/" + otherProductId);
+        await page.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+        assert.equal(state.blockWrites + state.unblockWrites + state.saveWrites + state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+      }
+      return;
+    }
+    if (sellerBlockReadDeadline) {
+      await signInFromProfile();
+      await page.goto(origin);
+      await page.getByTestId(`feed-listing-${productId}`).waitFor();
+      state.blocked = true;
+      let release;
+      const held = new Promise((resolve) => { release = resolve; });
+      let calls = 0;
+      const blocks = (url) => url.origin === origin && url.pathname === "/rest/v1/seller_blocks";
+      await page.route(blocks, async (route) => {
+        if (++calls === 1) {
+          await held;
+          return route.fulfill({ status: 200, json: [] }).catch(() => {});
+        }
+        return route.fallback();
+      });
+      try {
+        await page.goto(origin);
+        const blocked = page.getByTestId(`feed-listing-${productId}`);
+        const allowed = page.getByTestId(`feed-listing-${otherProductId}`);
+        await visibleText("Checking who you’ve blocked…").waitFor();
+        assert.equal(await blocked.count(), 0);
+        assert.equal(await allowed.count(), 0);
+        assert.equal(await visibleText("No posts yet").count(), 0);
+        const retry = page.getByRole("button", { name: "Retry block check", exact: true });
+        await retry.waitFor({ timeout: 9_000 });
+        await visibleText("Couldn’t check who you’ve blocked. Other creators’ posts are paused.").waitFor();
+        assert.equal(await blocked.count(), 0);
+        assert.equal(await allowed.count(), 0);
+        assert.ok((await retry.boundingBox())?.height >= 44);
+        await retry.press("Enter");
+        await allowed.waitFor();
+        assert.equal(await blocked.count(), 0);
+        release();
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await blocked.count(), 0, "a late empty read never exposes the blocked creator");
+        assert.equal(await retry.count(), 0);
+        assert.equal(calls, 2);
+        assert.equal(state.blockWrites + state.unblockWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+      }
+      return;
+    }
     if (feedRecoverySmoke) {
       await page.setViewportSize({ width: 320, height: 600 });
       state.failCatalog = true;

@@ -161,3 +161,18 @@ browser Back check and does not require changing any hosted flags.
 If you test the signed-out Recently Viewed entry point, use the fixture
 account and confirm sign-in returns to Recently Viewed. History should be
 off until you intentionally turn it on.
+
+A slow blocked-creator check must fail closed. The app gives the complete
+check one five-second window. If any page stalls or contains invalid
+results, posts from other creators stay hidden and **Retry block check**
+appears. Retrying reads again without changing who is blocked. A late
+reply from the earlier request must not unhide a creator. The loopback
+browser fixture exercises the delayed reply and retry; it does not use an
+actual account or phone.
+
+One local buyer rehearsal combines an unavailable Feed, a private report,
+and a delayed blocked-creator list. Recovering the photo catalog alone
+does not let the app show other creators while their visibility is still
+unknown. After the block check recovers, a permitted post opens normally;
+the blocked post stays hidden. The rehearsal does not create any Save,
+Follow, block change, or outbound click, and it uses synthetic data only.
