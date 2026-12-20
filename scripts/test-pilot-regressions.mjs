@@ -365,3 +365,23 @@ test("evidence records real starts and outcomes, and never lists checks that did
     rmSync(dir, { force: true, recursive: true });
   }
 });
+
+test("the private feedback review group keeps the photo journey and outage checks local", () => {
+  const plan = selectChecks(["--group", "photoPilotWithPrivateFeedback", "--plan"]);
+  assert.deepEqual(plan.names, [
+    "authorPhotoReview", "coldStartPilot", "creatorReturnFeedCaption", "shareNewCreatorPhoto",
+    "inviteGuestEmptyDiscovery", "feedbackLedger", "emptyFeed",
+  ]);
+  assert.equal(plan.plan, true);
+  for (const name of plan.names) {
+    const env = environmentForCheck({
+      EXPO_PUBLIC_SUPABASE_URL: "fixture-not-for-tests",
+      SUPABASE_ACCESS_TOKEN: "fixture-not-for-tests",
+      EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1",
+    }, name);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+  }
+});

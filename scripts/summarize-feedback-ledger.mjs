@@ -26,6 +26,7 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
   const seen = new Set();
   const grouped = new Map();
   const topics = new Map();
+  const sectionTopics = new Map();
   let unclassified = 0;
   let total = 0;
   for (const row of rows) {
@@ -53,6 +54,13 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
       const bucket = topics.get(topic);
       bucket.count++;
       bucket[row.kind]++;
+      const sectionKey = row.surface + ":" + topic;
+      if (!sectionTopics.has(sectionKey)) {
+        sectionTopics.set(sectionKey, { surface: row.surface, topic, count: 0, blocked: 0, disliked: 0, suggestion: 0 });
+      }
+      const section = sectionTopics.get(sectionKey);
+      section.count++;
+      section[row.kind]++;
     }
     const key = row.surface + ":" + row.kind;
     if (!grouped.has(key)) grouped.set(key, { surface: row.surface, kind: row.kind, count: 0, entries: [] });
@@ -72,7 +80,10 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
   groups.sort((a, b) => priorities[a.kind] - priorities[b.kind] || b.count - a.count || a.surface.localeCompare(b.surface));
   const topicMentions = [...topics.values()].sort((a, b) =>
     b.blocked - a.blocked || b.count - a.count || a.topic.localeCompare(b.topic));
-  return { total, unclassified, topicMentions, rowsOutsideWindow: rows.length - total, window: { from: from ?? null, until: until ?? null },
+  const sectionTopicMentions = [...sectionTopics.values()].sort((a, b) =>
+    b.blocked - a.blocked || b.disliked - a.disliked || b.count - a.count ||
+    a.surface.localeCompare(b.surface) || a.topic.localeCompare(b.topic));
+  return { total, unclassified, topicMentions, sectionTopicMentions, rowsOutsideWindow: rows.length - total, window: { from: from ?? null, until: until ?? null },
     exportCountVerified: expected !== undefined, byKind, groups };
 }
 
@@ -112,6 +123,13 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
   const topics = deltaRows(current.topicMentions, prior.topicMentions, (row) => row.topic, ({ topic }) => ({ topic }));
   topics.sort((a, b) => b.current - a.current || b.change - a.change || a.topic.localeCompare(b.topic));
   const totals = (a, b) => ({ current: a, previous: b, change: a - b });
+  const priorSectionTopics = new Map(prior.sectionTopicMentions.map((row) => [row.surface + ":" + row.topic, row]));
+  const currentSectionTopics = current.sectionTopicMentions.map(({ surface, topic, count, blocked, disliked, suggestion }) => {
+    const before = priorSectionTopics.get(surface + ":" + topic);
+    return { surface, topic, mentions: totals(count, before?.count ?? 0),
+      blockers: totals(blocked, before?.blocked ?? 0), dislikes: totals(disliked, before?.disliked ?? 0),
+      suggestions: totals(suggestion, before?.suggestion ?? 0) };
+  });
   return {
     basis: "submitted-feedback-counts",
     window: { from, until },
@@ -122,6 +140,7 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
     byKind: Object.fromEntries(LEDGER_KINDS.map((kind) => [kind, totals(current.byKind[kind], prior.byKind[kind])])),
     bySection,
     topicMentions: topics,
+    currentSectionTopics,
   };
 }
 
@@ -138,6 +157,7 @@ function markdownLedgerBrief(report) {
   if (!compared && !report.exportCountVerified) throw new Error("A readable brief needs a verified receipt count.");
   const sectionLines = [];
   const topicLines = [];
+  const triageLines = [];
   const formatWindow = ({ from, until }) => `${from ?? "All earlier receipts"} → ${until ?? "latest receipt"}`;
   const movement = (row) => `${row.current} now, ${row.previous} prior (${row.change > 0 ? "+" : ""}${row.change})`;
   if (compared) {
@@ -147,12 +167,18 @@ function markdownLedgerBrief(report) {
     for (const row of report.topicMentions) {
       topicLines.push(`- ${TOPIC_LABELS[row.topic]}: ${movement(row)}`);
     }
+    for (const row of report.currentSectionTopics.filter((row) => row.blockers.current || row.dislikes.current).slice(0, 5)) {
+      triageLines.push(`- ${ledgerSectionLabel(row.surface)} / ${TOPIC_LABELS[row.topic]}: blockers ${movement(row.blockers)}; dislikes ${movement(row.dislikes)}.`);
+    }
   } else {
     for (const row of report.groups) {
       sectionLines.push(`- ${KIND_LABELS[row.kind]} · ${ledgerSectionLabel(row.surface)}: ${row.count}`);
     }
     for (const row of report.topicMentions) {
       topicLines.push(`- ${TOPIC_LABELS[row.topic]}: ${row.count} mention${row.count === 1 ? "" : "s"}`);
+    }
+    for (const row of report.sectionTopicMentions.filter((row) => row.blocked || row.disliked).slice(0, 5)) {
+      triageLines.push(`- ${ledgerSectionLabel(row.surface)} / ${TOPIC_LABELS[row.topic]}: blockers ${row.blocked}, dislikes ${row.disliked}.`);
     }
   }
   return [
@@ -165,6 +191,12 @@ function markdownLedgerBrief(report) {
     "## Where people got stuck or left feedback",
     "",
     ...(sectionLines.length ? sectionLines : ["No feedback receipts in the verified window."]),
+    "",
+    "## Where to investigate first",
+    "",
+    ...(triageLines.length ? triageLines : ["No topic-matched blockers or dislikes in the current receipts."]),
+    "",
+    "These are topic mentions, not confirmed causes; the section is where feedback was opened.",
     "",
     "## Topics to review",
     "",

@@ -2,7 +2,7 @@ import { PHOTO_POST_CAPTION_ENABLED, photoPostCaption } from "../lib/photoPostCa
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../components/ReactionReadNotice";
 import { displayListingPrice } from "../lib/listingPrice";
-import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+import { authorPhotoReviewNotice, listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { listingSignInHref } from "../lib/listingSignInReturn";
 import { stagingCatalogRequiresSignIn } from "../lib/stagingEnvironment";
 // app/[id].tsx
@@ -197,6 +197,8 @@ export default function ProductDetailsScreen() {
   const liked = likedIds.includes(product.id);
   const saved = savedIds.includes(product.id);
   const isOwner = ownsListing(product.user_id, user?.id);
+  const reviewNotice = isOwner && (product.image_url || listingMediaPolicy(product.moderation) !== "visible")
+    ? authorPhotoReviewNotice(product.moderation) : null;
   const caption = PHOTO_POST_CAPTION_ENABLED && listingMediaPolicy(product.moderation) === "visible" &&
     (isOwner || product.moderation?.status === "approved") ? photoPostCaption(product.caption) : null;
   const likePending = isLikePending(product.id);
@@ -312,10 +314,8 @@ export default function ProductDetailsScreen() {
 
           <ReactionReadNotice />
 
-          {isOwner && listingMediaPolicy(product.moderation) !== "visible" ? (
-            <Text style={styles.moderationNotice}>
-              This product is limited due to automated moderation.
-            </Text>
+          {reviewNotice ? (
+            <Text accessibilityLiveRegion="polite" style={styles.moderationNotice}>{reviewNotice}</Text>
           ) : null}
 
           {isOwner ? (

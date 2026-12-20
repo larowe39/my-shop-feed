@@ -122,3 +122,24 @@ available to that viewer, not that they chose the wrong words; it does not
 show an old caption or stale destination. When the synthetic catalog has
 another photo later, the visitor still chooses that photo and saves it
 explicitly. No availability, real invitation or retailer visit is inferred.
+
+If the Feed is genuinely unreachable, **Try again** stays usable after a
+failed retry. A successful retry shows the selected feed without restarting
+the app. The browser check distinguishes a healthy empty catalog from a
+failed read and confirms keyboard focus returns to the selected feed tab.
+Verify touch and VoiceOver separately on the authorized phone. A Staging
+account requirement is still shown as sign-in, not disguised as an outage.
+
+After a confirmed write, open **View your post** with the same creator to
+check its photo review. A pending or unavailable review is not a failed
+publish; do not post the same photo again. A covered photo stays covered for
+viewers. Another account still has to open it to verify actual visibility.
+The local author-review case checks these distinctions without changing the
+photo moderation policy or exposing a notice to non-owners.
+
+The later combined candidate has a local review plan. Run
+`node scripts/pilot-regressions.mjs --group photoPilotWithPrivateFeedback --plan`
+to list it, or remove `--plan` to run the isolated browser scenarios.
+It covers first posting, return discovery, outside-free photo sharing,
+unavailable invitations, private feedback, and recovering the Feed.
+It does not perform a phone or hosted check.

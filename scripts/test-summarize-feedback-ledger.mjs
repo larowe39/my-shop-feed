@@ -101,3 +101,31 @@ test("the readable brief has verified receipt counts, blocker-first groups and n
     assert.doesNotMatch(result.stderr, /private customer name|f0f0f0f0/i);
   }
 });
+
+test("ties recurring blockers and dislikes to sections without exposing raw feedback", () => {
+  const fixtures = [
+    { ...entry(11, "blocked", 1, "search"), body: "private bakery: saving and saving after I search" },
+    { ...entry(12, "blocked", 2, "search"), body: "the camera and saving: private bakery" },
+    { ...entry(13, "disliked", 2, "photo"), body: "layout on the photo: private bakery" },
+    { ...entry(14, "suggestion", 2, "photo"), body: "beside the camera: private bakery" },
+  ];
+  const options = { from: "2026-10-02T00:00:00Z", until: "2026-10-03T00:00:00Z", expected: 3, expectedPrevious: 1 };
+  const compare = compareLedgerWindows(fixtures, options);
+  assert.deepEqual(compare.currentSectionTopics.map((row) => [row.surface, row.topic, row.mentions.current]), [
+    ["search", "post-and-edit", 1], ["search", "saved-posts", 1],
+    ["photo", "accessibility-and-layout", 1], ["photo", "post-and-edit", 1],
+  ]);
+  const saved = compare.currentSectionTopics[1];
+  assert.deepEqual(saved.blockers, { current: 1, previous: 1, change: 0 });
+  assert.equal(compare.currentSectionTopics.find((row) => row.topic === "find-and-browse"), undefined);
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const result = spawnSync(process.execPath, [script.pathname, "--format", "markdown",
+    "--from", options.from, "--until", options.until, "--expected", "3", "--expected-previous", "1"],
+    { input: JSON.stringify(fixtures), encoding: "utf8" });
+  assert.equal(result.status, 0);
+  const triage = result.stdout.split("## Where to investigate first")[1].split("## Topics to review")[0];
+  assert.match(triage, /Search \/ Saved photos: blockers 1 now, 1 prior \(0\)/);
+  assert.match(triage, /Photo \/ Accessibility and layout: blockers 0 now.*; dislikes 1 now/);
+  assert.doesNotMatch(triage, /Photo \/ Posting and editing|Find and browse/);
+  assert.doesNotMatch(result.stdout, /private bakery|f0f0f0f0/);
+});
