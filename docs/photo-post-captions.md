@@ -13,7 +13,7 @@ nullable column without making any row public. A stale-schema read falls back
 only when the caption column itself is missing. A failing write must keep the
 creator's text rather than retrying silently without it.
 
-The composer explains who can read the caption. Don't enable captions on public
+Both the composer and edit form explain who can read the caption and ask authors to leave out personal details. The hint remains available to assistive technology when a field error appears. Don't enable captions on public
 traffic before reviewing the existing report flow and deciding how submitted
 text is moderated. Photo moderation is not text moderation. The viewer does not
 see captions on posts with unapproved or covered media.

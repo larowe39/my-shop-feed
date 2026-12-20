@@ -155,6 +155,14 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
 
   const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
   const captionInput = page.getByRole("textbox", { name: "Photo caption", exact: true });
+  const captionDisclosure = "Anyone who can see this post can read its caption. Leave out personal details.";
+  const assertCaptionDisclosure = async (input) => {
+    await visibleText(captionDisclosure).waitFor();
+    const description = await input.evaluate((field) =>
+      field.getAttribute("aria-describedby")?.split(/\s+/).map((id) => document.getElementById(id)?.textContent).join(" "));
+    assert.ok(description?.includes(captionDisclosure), "caption visibility is described to assistive technology");
+  };
+  if (firstCaption) await assertCaptionDisclosure(captionInput);
   const titleInput = page.getByPlaceholder("e.g. Heavyweight Boxy Fit Hoodie");
   const brandInput = page.getByPlaceholder("Add a brand if you know it");
   const priceInput = page.getByPlaceholder("98", { exact: true });
@@ -317,6 +325,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await existingTitle.fill(editedTitle);
     if (revisedCaption) {
       const existing = page.getByPlaceholder("Photo caption (optional)", { exact: true });
+      await assertCaptionDisclosure(existing);
       assert.equal(await existing.inputValue(), firstCaption);
       await existing.fill(revisedCaption);
     }

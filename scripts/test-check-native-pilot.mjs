@@ -34,6 +34,7 @@ test("native pilot exports both platforms using independent temporary caches and
       assert.equal(node, process.execPath);
       assert.equal(opts.cwd, root);
       assert.ok(args.includes("--clear"));
+      assert.equal(args[args.indexOf("--max-workers") + 1], "2");
       assert.deepEqual(args.filter((_, i) => args[i - 1] === "--platform"), ["ios", "android"]);
       const output = args[args.indexOf("--output-dir") + 1];
       work.push(dirname(output));
@@ -82,4 +83,21 @@ test("invalid cross-directory paths and unwanted inherited environment do not re
   assert.equal(env.Tmp, undefined);
   assert.equal(env.TAP, "keep");
   assert.equal(env.EXPO_NO_DOTENV, "1");
+});
+
+
+test("native pilot can lower worker memory without weakening exact source or offline checks", async (context) => {
+  const root = await fixtureRoot(context);
+  assert.deepEqual(await checkNativePilot([sourcePath], {
+    root,
+    baseEnv: { PENCHANT_METRO_WORKERS: "1", EXPO_PUBLIC_IGNORED: "demo" },
+    run: async (_, args, context) => {
+      assert.equal(args[args.indexOf("--max-workers") + 1], "1");
+      assert.deepEqual(args.filter((_, i) => args[i - 1] === "--platform"), ["ios", "android"]);
+      assert.equal(context.env.EXPO_OFFLINE, "1");
+      assert.equal(context.env.EXPO_PUBLIC_IGNORED, undefined);
+      await fixtureMaps(args[args.indexOf("--output-dir") + 1]);
+      return { status: 0 };
+    },
+  }), [sourcePath]);
 });

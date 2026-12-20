@@ -47,6 +47,7 @@ const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
+const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorSearchCommunityPilot = process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
@@ -178,7 +179,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
-      ...(captionPilot || captionFallbackSmoke ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+      ...(captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
@@ -722,6 +723,7 @@ test(discoveryRankingSmoke
       const publicImage = origin + "/storage/v1/object/public/product-images/" + sellerId + "/guest-pilot.png";
       await page.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
       const moderation = { status: "approved", is_hidden: false, is_blurred: false };
+      const publicStory = "I use this lamp to keep shadows off the bench.";
       let approvedNow = true;
       let guestChecks = 0;
       let allowGuest = false;
@@ -739,7 +741,8 @@ test(discoveryRankingSmoke
         const original = await route.fetch();
         const catalog = await original.json();
         return route.fulfill({ response: original, json: catalog.map((row) => row.id === productId ? {
-          ...row, image_url: publicImage, product_moderation: { ...moderation, status: approvedNow ? "approved" : "pending" },
+          ...row, image_url: publicImage, ...(sharePublicCaptionSmoke ? { caption: publicStory } : {}),
+          product_moderation: { ...moderation, status: approvedNow ? "approved" : "pending" },
         } : row) });
       });
       await page.goto(origin + listingPath);
@@ -760,9 +763,20 @@ test(discoveryRankingSmoke
       const guestContext = await browser.newContext();
       try {
         const guest = await guestContext.newPage();
+        if (sharePublicCaptionSmoke) {
+          await guest.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+          await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+            const original = await route.fetch();
+            const catalog = await original.json();
+            return route.fulfill({ response: original, json: catalog.map((row) => row.id === productId ? {
+              ...row, image_url: publicImage, caption: publicStory, product_moderation: moderation,
+            } : row) });
+          });
+        }
         // Validate the resolved route in the fixture without contacting the configured example domain.
         await guest.goto(origin + new URL(copied).pathname);
         await guest.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+        if (sharePublicCaptionSmoke) await guest.getByText(publicStory, { exact: true }).waitFor();
       } finally {
         await guestContext.close();
       }
@@ -770,6 +784,8 @@ test(discoveryRankingSmoke
       await page.reload();
       await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
       assert.equal(await postShare.count(), 0, "pending moderation must not offer public sharing");
+      if (sharePublicCaptionSmoke) assert.equal(await visibleText(publicStory).count(), 0,
+        "another viewer should not be shown the public caption while the photo is pending");
       assert.deepEqual(failures, []);
       return;
     }
@@ -1138,6 +1154,11 @@ test(discoveryRankingSmoke
           assert.equal(state.commerceBuyerSignIns, 1);
           await photo.getByRole("button", { name: `View ${editedTitle}`, exact: true }).press("Enter");
           await page.waitForURL(listingUrl);
+          if (creatorSearchCommunityPilot) {
+            await visibleText(caption).waitFor();
+            assert.equal(await visibleText(feedbackText).count(), 0, "private feedback never becomes a public caption");
+            assert.equal(await visibleText(creatorFeedbackText).count(), 0, "creator feedback is not displayed on the photo");
+          }
           if (communitySafetyPilot) {
             await page.getByRole("button", { name: "Report", exact: true }).press("Enter");
             await page.getByRole("heading", { name: "Report product", exact: true }).waitFor();

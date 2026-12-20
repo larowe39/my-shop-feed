@@ -24,3 +24,10 @@ a single retry succeeded. Keep reports aggregate and separate from raw Ledger
 comments. Fix a blocker before inviting more observers. A later return is only
 a return if someone actually revisits; enthusiasm at the first session does
 not count. Do not turn this small pilot into an estimate of revenue.
+
+## Offline prep on a small test machine
+
+If Metro runs out of memory when checks overlap, finish the synthetic browser
+run first. Set `PENCHANT_METRO_WORKERS=1` for the offline browser or native
+check to limit worker count. The native check still exports both platforms and
+compares exact sources. Neither export stands in for the authorized phone run.

@@ -22,22 +22,24 @@ export function useListingFieldErrors(errors: Readonly<Record<string, string>>) 
     if (Platform.OS === "web") pendingFocus.current = true;
   };
   const errorId = (field: string) => `${prefix}-listing-error-${field}`;
-  const describe = (field: string) => {
-    if (!errors[field]) return {};
+  const hintId = (field: string) => `${prefix}-listing-hint-${field}`;
+  const describe = (field: string, hint?: string) => {
+    const error = errors[field];
+    if (!error && !hint) return {};
     return Platform.OS === "web"
-      ? { "aria-describedby": errorId(field) }
-      : { accessibilityHint: errors[field] };
+      ? { "aria-describedby": [hint && hintId(field), error && errorId(field)].filter(Boolean).join(" ") }
+      : { accessibilityHint: [hint, error].filter(Boolean).join(" ") };
   };
 
-  const input = (field: string, label: string, required = false) => ({
+  const input = (field: string, label: string, required = false, hint?: string) => ({
     nativeID: controlId(field),
     accessibilityLabel: label,
-    ...describe(field),
+    ...describe(field, hint),
     ...(Platform.OS === "web" ? {
       "aria-invalid": !!errors[field],
       "aria-required": required || undefined,
     } : {}),
   });
 
-  return { controlId, describe, errorId, input, requestErrorFocus };
+  return { controlId, describe, errorId, hintId, input, requestErrorFocus };
 }

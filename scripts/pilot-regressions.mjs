@@ -55,6 +55,7 @@ const suites = Object.freeze({
   photoCaptionPilot: { PENCHANT_SMOKE_PHOTO_CAPTION_PILOT: "1" },
   photoLedPilot: { PENCHANT_SMOKE_PHOTO_LED_PILOT: "1" },
   sharePublicPost: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1" },
+  sharePublicCreatorPhoto: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1" },
   feedbackLedger: { PENCHANT_SMOKE_LEDGER: "1" },
   commerceJourney: { PENCHANT_SMOKE_COMMERCE_JOURNEY: "1" },
   sellerFirstListing: { PENCHANT_SMOKE_SELLER_FIRST_LISTING: "1" },

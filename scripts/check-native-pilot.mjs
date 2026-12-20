@@ -46,7 +46,7 @@ export async function checkNativePilot(paths, {
     const result = await run(process.execPath, [
       join(root, "node_modules", "expo", "bin", "cli"),
       "export", "--clear", "--dump-sourcemap", "--platform", "ios", "--platform", "android",
-      "--output-dir", output, "--max-workers", "2",
+      "--output-dir", output, "--max-workers", baseEnv.PENCHANT_METRO_WORKERS === "1" ? "1" : "2",
     ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp), stdio: "inherit" });
     if (result.error) throw result.error;
     if (result.status !== 0) {
