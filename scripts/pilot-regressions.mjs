@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 const suites = Object.freeze({
   core: {},
   studio: { PENCHANT_SMOKE_LISTING_OWNERSHIP: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
+  skipTasteSetup: { PENCHANT_SMOKE_SKIP_TASTE_SETUP: "1" },
   sparseOnboarding: { PENCHANT_SMOKE_SPARSE_ONBOARDING: "1" },
   listingSignInOnboarding: { PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   buyerKeyboardSignIn: { PENCHANT_SMOKE_SIGN_IN_REQUIRED: "1" },
@@ -46,7 +47,9 @@ const suites = Object.freeze({
   sellerImpressions: { PENCHANT_SMOKE_SELLER_IMPRESSIONS: "1" },
   sellerPriceOrder: { PENCHANT_SMOKE_SELLER_PRICE_ORDER: "1" },
   sellerPublish: { PENCHANT_SMOKE_SELLER_PUBLISH: "1" },
+  coldStartPilot: { PENCHANT_SMOKE_COLD_START_PILOT: "1" },
   photoLedPilot: { PENCHANT_SMOKE_PHOTO_LED_PILOT: "1" },
+  sharePublicPost: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1" },
   feedbackLedger: { PENCHANT_SMOKE_LEDGER: "1" },
   commerceJourney: { PENCHANT_SMOKE_COMMERCE_JOURNEY: "1" },
   sellerFirstListing: { PENCHANT_SMOKE_SELLER_FIRST_LISTING: "1" },
@@ -122,6 +125,7 @@ const groups = Object.freeze({
     "sellerLoadRecovery", "sellerPriceOrder", "sellerScrollReturn", "sellerImpressions",
     "sellerFollowersReturn", "sellerFollowRetryFocus", "sellerFollowSession",
   ],
+  communityPilot: ["coldStartPilot", "photoLedPilot", "skipTasteSetup", "feedbackLedger", "sharePublicPost"],
   commercePilot: ["commerceJourney", "sellerFirstListing", "savedActions", "storeDestination", "outboundIntent", "discoveryPresentation"],
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"],
   profileSignInContexts: [

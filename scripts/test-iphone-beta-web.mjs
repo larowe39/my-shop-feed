@@ -46,8 +46,10 @@ const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN 
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
-const photoLedPilot = process.env.PENCHANT_SMOKE_PHOTO_LED_PILOT === "1";
+const coldStartPilot = process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
+const photoLedPilot = coldStartPilot || process.env.PENCHANT_SMOKE_PHOTO_LED_PILOT === "1";
 const commerceJourney = photoLedPilot || process.env.PENCHANT_SMOKE_COMMERCE_JOURNEY === "1";
 const sellerFirstListing = commerceJourney || process.env.PENCHANT_SMOKE_SELLER_FIRST_LISTING === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
@@ -58,8 +60,9 @@ const onboardingRecoverySmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RECOVERY =
 const stagingSetupDiagnosticSmoke = process.env.PENCHANT_SMOKE_STAGING_SETUP_DIAGNOSTIC === "1";
 const onboardingStateRetrySmoke = stagingSetupDiagnosticSmoke || process.env.PENCHANT_SMOKE_ONBOARDING_STATE_RETRY === "1";
 const onboardingResumeSmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RESUME === "1";
+const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
-const guestOnboardingReturnSmoke = sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
+const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke || onboardingResumeSmoke || onboardingStateRetrySmoke || onboardingRecoverySmoke || process.env.PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN === "1";
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
@@ -169,7 +172,9 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+      ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(sharePublicPostSmoke ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
       ...(sellerAccentSmoke ? { EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1" } : {}),
@@ -197,8 +202,14 @@ test(discoveryRankingSmoke
   ? "Following can recover its read outage or switch to For You without changing follows"
   : followingDiscoverySmoke && guestOnboardingReturnSmoke
   ? "Following stays selected through sign-in and required onboarding"
+  : skipTasteSetupSmoke
+  ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
+  : sharePublicPostSmoke
+  ? "a guest-verified PENCHANT post link is distinct from the store, and denied photos are not shared"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
+  : coldStartPilot
+  ? "an empty community can admit its first creator and turn the first photo into private viewer feedback"
   : photoLedPilot
   ? "photo-led pilot: create, discover, recover a Save, and report a blocker privately"
   : commerceJourney
@@ -617,6 +628,132 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (skipTasteSetupSmoke) {
+      state.singleListingOnboarding = true;
+      state.strictOnboardingProductMinimum = true;
+      await page.setViewportSize({ width: 320, height: 600 });
+      const listingUrl = origin + "/" + productId;
+      await page.goto(listingUrl);
+      await page.getByRole("button", { name: "Save product", exact: true }).click();
+      const returnToListing = (url) => url.searchParams.get("listing") === productId;
+      await page.waitForURL((url) => url.pathname === "/sign-in" && returnToListing(url));
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL((url) => url.pathname === "/onboarding" && returnToListing(url));
+      await visibleText("What are you into?").waitFor();
+      const skip = page.getByRole("button", { name: "Skip taste setup", exact: true });
+      await skip.waitFor();
+      for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+      await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+      await page.getByRole("button", { name: `Select ${fixtureTitle}`, exact: true }).click();
+      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+      await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
+      await page.getByRole("alert").filter({ hasText: "Setup needs 5 available products" }).waitFor();
+      assert.equal(state.onboardingCompletions, 0);
+      const selected = page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true });
+      await selected.waitFor();
+      let attempts = 0;
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/skip_taste_setup", (route) => {
+        assert.equal(route.request().method(), "POST");
+        assert.deepEqual(route.request().postDataJSON(), {});
+        if (++attempts === 1) return route.fulfill({ status: 503, json: { message: "Fixture retry" } });
+        state.onboardingProgress = { ...state.onboardingProgress, status: "completed",
+          completed_at: "2026-12-20T04:00:00Z", selected_categories: [], selected_product_ids: [] };
+        return route.fulfill({ status: 200, json: true });
+      });
+      await skip.click();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t skip setup" }).waitFor();
+      await selected.waitFor();
+      await skip.click();
+      await page.waitForURL(listingUrl);
+      const save = page.getByRole("button", { name: "Save product", exact: true });
+      await save.waitFor();
+      assert.equal(attempts, 2);
+      assert.equal(state.saveWrites, 0, "skip should not silently perform the original Save");
+      assert.deepEqual(state.onboardingProgress.selected_product_ids, []);
+      await page.reload();
+      await save.waitFor();
+      assert.equal(page.url(), listingUrl);
+      const [saveReply] = await Promise.all([
+        page.waitForResponse((response) => response.url() === origin + "/rest/v1/product_saves" &&
+          response.request().method() === "POST"),
+        save.click(),
+      ]);
+      assert.equal(saveReply.status(), 201);
+      await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+      assert.equal(state.saveWrites, 1);
+      assert.deepEqual(failures, []);
+      return;
+    }
+    if (sharePublicPostSmoke) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+          async writeText(text) { window.fixtureCopiedPublicPost = text; },
+        } });
+      });
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).click();
+      await page.waitForURL(origin + "/");
+      const listingPath = "/" + productId;
+      const publicImage = origin + "/storage/v1/object/public/product-images/" + sellerId + "/guest-pilot.png";
+      await page.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+      const moderation = { status: "approved", is_hidden: false, is_blurred: false };
+      let approvedNow = true;
+      let guestChecks = 0;
+      let allowGuest = false;
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+        const url = new URL(route.request().url());
+        if (url.searchParams.get("id") === "eq." + productId &&
+            url.searchParams.get("select")?.startsWith("id,user_id,image_url")) {
+          guestChecks++;
+          const headers = route.request().headers();
+          assert.equal(headers.authorization, "Bearer offline-test-only", "never authorize a share using the viewer session");
+          assert.equal(headers.apikey, "offline-test-only");
+          return route.fulfill({ status: 200, json: allowGuest ? [{ id: productId, user_id: sellerId,
+            image_url: publicImage, product_moderation: [moderation] }] : [] });
+        }
+        const original = await route.fetch();
+        const catalog = await original.json();
+        return route.fulfill({ response: original, json: catalog.map((row) => row.id === productId ? {
+          ...row, image_url: publicImage, product_moderation: { ...moderation, status: approvedNow ? "approved" : "pending" },
+        } : row) });
+      });
+      await page.goto(origin + listingPath);
+      const postShare = page.getByRole("button", { name: "Share post", exact: true });
+      const copyPost = page.getByRole("button", { name: "Copy or share post link", exact: true });
+      await postShare.click();
+      await page.getByRole("alert").filter({ hasText: "without an account" }).waitFor();
+      assert.equal(await copyPost.count(), 0);
+      allowGuest = true;
+      await postShare.click();
+      await copyPost.click();
+      await visibleText("PENCHANT post link copied.").waitFor();
+      const copied = await page.evaluate(() => window.fixtureCopiedPublicPost);
+      assert.equal(copied, "https://penchant-share-test.example.invalid" + listingPath);
+      assert.equal(guestChecks, 2);
+      assert.equal(state.shopClicks, 0);
+      assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
+      const guestContext = await browser.newContext();
+      try {
+        const guest = await guestContext.newPage();
+        // Validate the resolved route in the fixture without contacting the configured example domain.
+        await guest.goto(origin + new URL(copied).pathname);
+        await guest.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      } finally {
+        await guestContext.close();
+      }
+      approvedNow = false;
+      await page.reload();
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.equal(await postShare.count(), 0, "pending moderation must not offer public sharing");
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (ledgerSmoke) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(origin + "/");
@@ -681,6 +818,20 @@ test(discoveryRankingSmoke
     }
     if (sellerFirstListing) {
       state.strictOnboardingProductMinimum = true;
+      state.emptyCatalog = coldStartPilot;
+      let skips = 0;
+      if (coldStartPilot) {
+        await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/skip_taste_setup", (route) => {
+          assert.equal(route.request().method(), "POST");
+          assert.deepEqual(route.request().postDataJSON(), {});
+          assert.equal(state.signIns, 1, "setup can be deferred only after sign-in");
+          skips++;
+          state.onboardingProgress = { user_id: "00000000-0000-4000-8000-000000000001", version: 1,
+            status: "completed", completed_at: "2026-12-20T04:00:00Z",
+            selected_categories: [], selected_product_ids: [] };
+          return route.fulfill({ status: 200, json: true });
+        });
+      }
       let signupReplies = 0;
       await page.route((url) => url.origin === origin && url.pathname === "/auth/v1/signup", async (route) => {
         const body = route.request().postDataJSON();
@@ -714,24 +865,34 @@ test(discoveryRankingSmoke
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await page.waitForURL((url) => url.pathname === "/onboarding" && url.searchParams.get("upload") === "1");
       await visibleText("What are you into?").waitFor();
-      for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
-      await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
-      const candidates = page.getByRole("button", { name: /^Select Fixture / });
-      await candidates.nth(4).waitFor();
-      if (commerceJourney) {
-        await page.waitForFunction(() => new Set([...document.images].filter((image) =>
-          image.src.includes("/fixture-commerce/") && image.complete &&
-          image.naturalWidth === 320 && image.naturalHeight === 400).map((image) => image.src)).size === 5);
+      if (coldStartPilot) {
+        for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+        await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+        await visibleText("No products are available to pick yet.").waitFor();
+        assert.equal(await page.getByRole("button", { name: /^Select Fixture / }).count(), 0);
+        await page.getByRole("button", { name: "Skip taste setup", exact: true }).click();
+      } else {
+        for (let i = 0; i < 3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+        await page.getByRole("button", { name: "Continue to product picks", exact: true }).click();
+        const candidates = page.getByRole("button", { name: /^Select Fixture / });
+        await candidates.nth(4).waitFor();
+        if (commerceJourney) {
+          await page.waitForFunction(() => new Set([...document.images].filter((image) =>
+            image.src.includes("/fixture-commerce/") && image.complete &&
+            image.naturalWidth === 320 && image.naturalHeight === 400).map((image) => image.src)).size === 5);
+        }
+        for (let i = 0; i < 5; i++) await candidates.first().click();
+        await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
+        await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
       }
-      for (let i = 0; i < 5; i++) await candidates.first().click();
-      await page.getByRole("button", { name: "Continue to summary", exact: true }).click();
-      await page.getByRole("button", { name: "Enter PENCHANT", exact: true }).click();
       await page.waitForURL(origin + "/upload");
       await title.waitFor();
       assert.equal(await title.inputValue(), "");
       await visibleText("Show something you own. Add an optional link so others can find it.").waitFor();
-      assert.equal(state.onboardingCompletions, 1);
-      assert.equal(state.onboardingCompletionAttempts, 1);
+      assert.equal(state.onboardingCompletions, coldStartPilot ? 0 : 1);
+      assert.equal(state.onboardingCompletionAttempts, coldStartPilot ? 0 : 1);
+      assert.equal(skips, coldStartPilot ? 1 : 0);
+      if (coldStartPilot) assert.deepEqual(state.onboardingProgress.selected_product_ids, []);
       assert.equal(state.saveWrites, 0);
       const exerciseBuyer = commerceJourney ? async ({ listingUrl, editedTitle, storeUrl, imageUrl }) => {
         const save = page.getByRole("button", { name: "Save product", exact: true });

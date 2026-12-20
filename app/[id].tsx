@@ -30,6 +30,7 @@ import { useListingStoreLaunch } from "../hooks/use-listing-store-launch";
 import { ownsListing } from "../lib/listingDraft";
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
 import { ReportProductModal } from "../components/ReportProductModal";
+import { SharePublicPost } from "../components/SharePublicPost";
 import { SellerListingStatus } from "../components/SellerListingStatus";
 import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
@@ -368,6 +369,8 @@ export default function ProductDetailsScreen() {
               </Text>
             </Pressable>
           </View>
+          <SharePublicPost key={JSON.stringify([viewerId, product.id, product.image_url, product.moderation?.status,
+            product.moderation?.is_hidden, product.moderation?.is_blurred])} post={product} />
           {storeLink && destinationHost && (
             <View style={styles.storeActions}>
               <Text nativeID={storeDestinationId} style={styles.storeDestination}>External site: {destinationHost}</Text>

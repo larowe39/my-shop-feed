@@ -308,3 +308,21 @@ git diff --check
 The migration is applied manually via the Supabase SQL editor, like every
 migration in this repo. No production migration, onboarding completion, or
 Taste Graph `--apply` rebuild was executed for this PR.
+
+### Optional setup pilot
+
+A separately controlled candidate offers **Skip taste setup** when
+`EXPO_PUBLIC_OPTIONAL_TASTE_SETUP=1`. This lets a signed-in, enrolled first-time
+user keep going even if there aren’t enough photos to complete the picker.
+The default flag is off. Do not enable it until the matching
+`20261220000200_allow_optional_taste_setup.sql` migration and permission checks
+have passed in an explicitly authorized environment.
+
+The new RPC derives the viewer from the signed-in session. It writes a completed
+version-one setup with no selections or fabricated signals. It can be retried
+and never replaces already-completed selections. Completing taste setup normally
+still uses the existing RPC and validation. Existing post and account return
+links are preserved, and a pending Save is never applied automatically.
+
+Run `node --test scripts/test-skip-taste-setup-db.mjs` on the disposable database
+and the offline `skipTasteSetup` browser regression before a device trial.
