@@ -117,6 +117,17 @@ test("replacement continuity keeps confirmation, private preview, pending review
   }
 });
 
+test("combined photo-first replacement relies only on its own fixture flags", () => {
+  const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "hosted", EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" },
+    "mockTaggedReplacementLostReceipt");
+  assert.equal(env.EXPO_OFFLINE, "1");
+  assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+  assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT, undefined);
+  assert.equal(env.PENCHANT_SMOKE_TAGGED_REPLACEMENT, "1");
+  assert.equal(env.PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK, "1");
+  assert.equal(environmentForCheck({ PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" }, "mockPrivatePhoto").PENCHANT_SMOKE_TAGGED_REPLACEMENT, undefined);
+});
+
 test("Profile sign-in contexts include browsing and session fixture checks without hosted configuration", () => {
   const args = ["--group", "profileSignInContexts", "--suite", "studio", "--plan"];
   const plan = selectChecks(args);

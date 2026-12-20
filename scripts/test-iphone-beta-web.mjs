@@ -263,6 +263,7 @@ const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
 const replacementLostAck = photoReplacementSmoke && process.env.PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK === "1";
+const taggedReplacement = photoReplacementSmoke && process.env.PENCHANT_SMOKE_TAGGED_REPLACEMENT === "1";
 const stagingIndicatorSmoke = process.env.PENCHANT_SMOKE_STAGING_INDICATOR === "1";
 const stagingGuestSearchSmoke = stagingFirstViewSmoke || process.env.PENCHANT_SMOKE_STAGING_GUEST_SEARCH === "1";
 const stagingGuestFeedSmoke = process.env.PENCHANT_SMOKE_STAGING_GUEST_FEED === "1";
@@ -319,7 +320,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
-      ...(taggedComposer ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
+      ...(taggedComposer || taggedReplacement ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
       ...(taggedComposer === "caption-backup" ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
@@ -11663,7 +11664,7 @@ test(pendingAuthProbe
       assert.equal(await page.getByRole("button", { name: "Choose replacement photo", exact: true }).count(), 0);
       await page.goto(`${origin}/edit/${productId}`);
       await visibleText("Replace listing photo").waitFor();
-      const titleField = page.getByLabel("Title", { exact: true });
+      const titleField = page.getByRole("textbox", { name: taggedReplacement ? "Caption" : "Title", exact: true });
       const choose = async (name) => {
         const [picker] = await Promise.all([
           page.waitForEvent("filechooser"), page.getByRole("button", { name, exact: true }).click(),
