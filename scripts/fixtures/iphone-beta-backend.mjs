@@ -55,7 +55,7 @@ const strictOnboardingExtras = [101, 102, 103].map((number, index) => ({
   title: `Fixture Onboarding Extra ${index + 1}`,
 }));
 
-export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], photoPilotLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false } = {}) {
+export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAccent = false, sellerIndexTrial = false, guestOnboarding = false, savedCollection = false, savedActions = false, brandEncoding = false, savedOrder = false, discoveryRanking = false, commerceListingId = null, commercePhotoPaths = [], photoPilotLedger = null, commerceSocialPilot = false, communitySafetyPilot = false, secondWorkshopCreator = false, additionalBuyerSaveId = null } = {}) {
   const fixtureUser = privatePhoto ? { ...user, id: privatePhoto.owner } : user;
   const fixtureUserId = fixtureUser.id;
   const fixtureEmail = sellerIndexTrial ? "penchant-staging-search-viewer@example.com" : testerEmail;
@@ -94,6 +94,7 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
     commerceBuyerSignIns: 0, commerceBuyerSaved: false, commerceBuyerSaveAttempts: 0,
     commerceBuyerSaves: 0, commerceBuyerSavedReads: 0, commerceBuyerShopClicks: 0,
     commerceBuyerRemoveAttempts: 0, commerceBuyerRemoves: 0, commerceBuyerUndos: 0,
+    additionalBuyerSaved: false, additionalBuyerSaveWrites: 0, additionalBuyerRemoveWrites: 0, failBuyerSavedReads: false,
   });
   if (commerceSocialPilot) Object.assign(state, {
     commerceCreatorFollowing: false, commerceCreatorFollowAttempts: 0, commerceCreatorFollowWrites: 0,
@@ -586,7 +587,14 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         state.savedReads++;
         if (buyerRequest) {
           state.commerceBuyerSavedReads++;
-          sendJson(response, 200, state.commerceBuyerSaved ? [{ product_id: commerceListingId }] : []);
+          if (state.failBuyerSavedReads) {
+            sendJson(response, 503, { message: "Synthetic returning viewer Saved interruption" });
+            return true;
+          }
+          sendJson(response, 200, [
+            ...(state.additionalBuyerSaved ? [{ product_id: additionalBuyerSaveId }] : []),
+            ...(state.commerceBuyerSaved ? [{ product_id: commerceListingId }] : []),
+          ]);
           return true;
         }
         if (state.failSavedReads) {
@@ -604,6 +612,14 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         expectSignedIn(request);
         const body = await readJson(request);
         if (buyerRequest) {
+          if (additionalBuyerSaveId && body.product_id === additionalBuyerSaveId) {
+            assert.deepEqual(body, { user_id: commerceBuyerId, product_id: additionalBuyerSaveId });
+            assert.equal(state.additionalBuyerSaved, false, "do not duplicate the new photo Save");
+            state.additionalBuyerSaved = true;
+            state.additionalBuyerSaveWrites++;
+            response.writeHead(201).end();
+            return true;
+          }
           assert.deepEqual(body, { user_id: commerceBuyerId, product_id: commerceListingId });
           if (++state.commerceBuyerSaveAttempts === 1) {
             sendJson(response, 503, { code: "fixture_save_unavailable" });
@@ -641,6 +657,14 @@ export function makeBetaBackend({ privatePhoto, searchBrowse = false, sellerAcce
         expectSignedIn(request);
         if (buyerRequest) {
           assert.equal(url.searchParams.get("user_id"), `eq.${commerceBuyerId}`);
+          if (additionalBuyerSaveId && url.searchParams.get("product_id") === `eq.${additionalBuyerSaveId}`) {
+            assert.equal(url.searchParams.size, 2);
+            assert.equal(state.additionalBuyerSaved, true);
+            state.additionalBuyerSaved = false;
+            state.additionalBuyerRemoveWrites++;
+            response.writeHead(204).end();
+            return true;
+          }
           assert.equal(url.searchParams.get("product_id"), `eq.${commerceListingId}`);
           assert.equal(url.searchParams.size, 2);
           assert.equal(state.commerceBuyerSaved, true);

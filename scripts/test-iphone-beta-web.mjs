@@ -47,7 +47,8 @@ const searchMissingReturnSmoke = searchMissingActionSmoke || process.env.PENCHAN
 const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
-const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
+const savedCollectionSmoke = savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
@@ -61,6 +62,7 @@ const ledgerSessionBoundary = ledgerSmoke && process.env.PENCHANT_SMOKE_LEDGER_S
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
 const creatorPublishRefreshSmoke = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_REFRESH === "1";
+const creatorSavedReturnSmoke = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_SAVED_RETURN === "1";
 const creatorReturnFeedCaption = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_RETURN_CAPTION === "1";
 const creatorReturnSmoke = creatorPublishReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_RETURN === "1";
 const creatorSearchCommunityPilot = creatorReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
@@ -86,7 +88,9 @@ const guestOnboardingReturnSmoke = skipTasteSetupSmoke || sparseOnboardingSmoke 
 const guestListingReturnSmoke = guestOnboardingReturnSmoke || process.env.PENCHANT_SMOKE_GUEST_LISTING_RETURN === "1";
 const searchRecoverySmoke = process.env.PENCHANT_SMOKE_SEARCH_RECOVERY === "1";
 const historyRecoverySmoke = process.env.PENCHANT_SMOKE_HISTORY_RECOVERY === "1";
-const recentlyViewedSmoke = historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
+const historyAccountSwitchSmoke = process.env.PENCHANT_SMOKE_HISTORY_ACCOUNT_SWITCH === "1";
+const historyUnavailableSmoke = process.env.PENCHANT_SMOKE_HISTORY_UNAVAILABLE === "1";
+const recentlyViewedSmoke = historyAccountSwitchSmoke || historyUnavailableSmoke || historyRecoverySmoke || process.env.PENCHANT_SMOKE_RECENTLY_VIEWED === "1";
 const savedEmptySmoke = process.env.PENCHANT_SMOKE_SAVED_EMPTY === "1";
 const searchPrivacySmoke = process.env.PENCHANT_SMOKE_SEARCH_PRIVACY === "1";
 const listingPriceSmoke = process.env.PENCHANT_SMOKE_LISTING_PRICE === "1";
@@ -252,6 +256,8 @@ test(discoveryRankingSmoke
   ? "a late Ledger receipt cannot restore the previous signed-in session’s feedback draft"
   : ledgerSmoke
   ? "Ledger accepts private feedback only from signed-in visitors and keeps failed drafts"
+  : creatorSavedReturnSmoke
+  ? "a returning viewer finds a genuinely new photo, keeps multiple Saves through a read interruption, and removes only the selected photo"
   : communitySafetyPilot && creatorPublishReturnSmoke
   ? "blocking hides all followed creator’s photos after refresh and reopening without losing earlier saves"
   : communitySafetyPilot
@@ -286,6 +292,8 @@ test(discoveryRankingSmoke
   ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
   : savedOrderSmoke
   ? "Saved displays products in bookmark order rather than listing order"
+  : savedUnavailableSmoke
+  ? "prior Saves are not called empty when photos are hidden, and do not expose unavailable content"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
   : sellerFollowSessionSmoke
@@ -316,6 +324,10 @@ test(discoveryRankingSmoke
   ? "setup status can recover from both eligibility and progress read errors"
   : onboardingResumeSmoke
   ? "required onboarding restores saved choices after reopening and returns to Upload"
+  : historyAccountSwitchSmoke
+  ? "separate people sharing a browser see only their own separately enabled local history"
+  : historyUnavailableSmoke
+  ? "local opt-in history still lets the viewer clear it when every viewed photo becomes unavailable"
   : historyRecoverySmoke
   ? "local history cleanup can retry after failing partway without showing stale entries"
   : recentlyViewedSmoke
@@ -498,7 +510,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : historyAccountSwitchSmoke ? otherProductId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, additionalBuyerSaveId: creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -1546,6 +1558,85 @@ test(discoveryRankingSmoke
                 image.src === src && image.complete && image.naturalWidth > 1), secondVisitPhotos[1].image_url);
             }
             assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+            if (creatorSavedReturnSmoke) {
+              // Discover the freshly published photo from the unfollowed creator
+              // through the actual Search tab rather than entering its URL.
+              assert.equal(state.additionalBuyerSaveWrites, 0);
+              await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+              await page.waitForURL(origin + "/");
+              await page.getByRole("tab", { name: /Search$/ }).click();
+              await page.waitForURL(origin + "/search");
+              const discovery = page.getByRole("textbox", { name: "Search products, brands, sellers, and categories", exact: true });
+              await discovery.fill("Worktable");
+              await page.getByRole("button", { name: "Filter results to products", exact: true }).press("Enter");
+              const discovered = page.getByRole("button", { name: `Open ${returnOtherPhotoTitle}`, exact: true });
+              await discovered.press("Enter");
+              await page.waitForURL(origin + "/" + returnOtherPhotoId);
+              await page.getByRole("heading", { name: returnOtherPhotoTitle, exact: true }).waitFor();
+              await visibleText(returnOtherPhotoCaption).waitFor();
+              await page.waitForFunction((src) => [...document.images].some((image) =>
+                image.src === src && image.complete && image.naturalWidth > 1), secondVisitPhotos[0].image_url);
+              assert.equal(state.additionalBuyerSaveWrites, 0);
+              assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+              await save.press("Enter");
+              await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+              assert.equal(state.additionalBuyerSaveWrites, 1);
+              const beforeSavedReads = state.commerceBuyerSavedReads;
+              state.failBuyerSavedReads = true;
+              await page.goto(origin + "/profile");
+              const unavailable = page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." });
+              await unavailable.waitFor();
+              assert.equal(await visibleText("No saved products yet").count(), 0);
+              assert.equal(await page.getByLabel("0 saved products", { exact: true }).count(), 0);
+              assert.ok(state.commerceBuyerSavedReads > beforeSavedReads);
+              const readsAtFailure = state.catalogReads;
+              state.failBuyerSavedReads = false;
+              await page.getByRole("button", { name: "Retry Saved", exact: true }).press("Enter");
+              const savedNew = page.getByRole("button", { name: `Open ${returnOtherPhotoTitle}`, exact: true });
+              const unsavedNew = page.getByRole("button", { name: `Open ${returnNextPhotoTitle}`, exact: true });
+              const filterSaved = page.getByPlaceholder("Search Saved", { exact: true });
+              await savedNew.waitFor();
+              await editedListing.waitFor();
+              assert.equal(await unsavedNew.count(), 0, "opening a photo in Following is not saving it");
+              assert.equal(await filterSaved.evaluate((field) => field === document.activeElement), true);
+              assert.equal(state.catalogReads, readsAtFailure, "retry only the Saved read");
+              await filterSaved.fill("Worktable");
+              await savedNew.waitFor();
+              assert.equal(await editedListing.count(), 0, "Saved search filters the collection, not the public catalog");
+              await page.getByRole("button", { name: `Remove ${returnOtherPhotoTitle} from Saved`, exact: true }).press("Enter");
+              await visibleText("No matches in Saved").waitFor();
+              assert.equal(await filterSaved.inputValue(), "Worktable");
+              assert.equal(state.commerceBuyerSaved, true);
+              assert.equal(state.additionalBuyerRemoveWrites, 1);
+              await page.getByRole("button", { name: "Undo", exact: true }).press("Enter");
+              await savedNew.waitFor();
+              await page.reload();
+              await savedNew.waitFor();
+              await editedListing.waitFor();
+              assert.equal(await unsavedNew.count(), 0);
+              if (process.env.PENCHANT_SMOKE_JOINED_CREATOR_LIBRARY === "1") {
+                const exactPost = secondVisitPhotos.find((post) => post.id === returnOtherPhotoId);
+                const beforeVisibility = exactPost.product_moderation;
+                exactPost.product_moderation = { ...beforeVisibility, status: "hidden", is_hidden: true };
+                await page.reload();
+                await visibleText("Some saved photos aren’t available.").waitFor();
+                await editedListing.waitFor();
+                assert.equal(await savedNew.count(), 0);
+                assert.equal(state.additionalBuyerSaved, true, "visibility changed, not the viewer’s bookmark");
+                exactPost.product_moderation = beforeVisibility;
+                await page.reload();
+                await savedNew.waitFor();
+                await editedListing.waitFor();
+                assert.equal(await visibleText("Some saved photos aren’t available.").count(), 0);
+              }
+              assert.equal(state.commerceBuyerSignIns, 1);
+              assert.equal(state.commerceBuyerSaves, 1);
+              assert.equal(state.additionalBuyerSaveWrites, 2, "Save and Undo each intentionally write once");
+              assert.equal(state.commerceBuyerShopClicks, 0);
+              assert.equal(state.commerceCreatorFollowWrites, 1);
+              assert.deepEqual(failures, []);
+              return;
+            }
             // Independently verify the other creator's photo is available and
             // not an absent/hidden fixture mistaken for a Following exclusion.
             await page.goto(origin + "/" + returnOtherPhotoId);
@@ -2370,6 +2461,72 @@ test(discoveryRankingSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (historyAccountSwitchSmoke) {
+      const historyUrl = origin + "/recently-viewed";
+      const optIn = page.getByRole("button", { name: "Turn on history", exact: true });
+      const historyRow = (title) => page.getByRole("button", { name: `Open ${title}`, exact: true });
+      const firstPhoto = historyRow(fixtureTitle);
+      const secondPhoto = historyRow(otherFixtureTitle);
+      const signedOut = visibleText("Sign in to use Recently Viewed.");
+      const signIn = async (email) => {
+        await page.getByRole("button", { name: "Sign In", exact: true }).press("Enter");
+        await page.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("history") === "1");
+        await page.getByPlaceholder("Email", { exact: true }).fill(email);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+        await page.waitForURL(historyUrl);
+      };
+      const signOut = async () => {
+        await page.goto(origin + "/profile");
+        await page.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
+        await visibleText("You’re not signed in.").waitFor();
+        await page.goto(historyUrl);
+        await signedOut.waitFor();
+        assert.equal(await firstPhoto.count(), 0);
+        assert.equal(await secondPhoto.count(), 0);
+      };
+      await page.goto(historyUrl);
+      await signedOut.waitFor();
+      await signIn(testerEmail);
+      await optIn.press("Enter");
+      await visibleText("Nothing to show yet").waitFor();
+      await page.goto(origin + "/" + productId);
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      await page.goto(historyUrl);
+      await firstPhoto.waitFor();
+      assert.equal(await secondPhoto.count(), 0);
+      await signOut();
+      await signIn(commerceBuyerEmail);
+      await optIn.waitFor();
+      assert.equal(await firstPhoto.count(), 0, "the first account's local history is not consumed by another account");
+      assert.equal(await secondPhoto.count(), 0);
+      await page.goto(origin + "/" + otherProductId);
+      await page.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+      await page.goto(historyUrl);
+      await optIn.press("Enter");
+      await visibleText("Nothing to show yet").waitFor();
+      assert.equal(await secondPhoto.count(), 0, "opt-in must not backfill photos opened while history was off");
+      await page.goto(origin + "/" + otherProductId);
+      await page.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+      await page.goto(historyUrl);
+      await secondPhoto.waitFor();
+      assert.equal(await firstPhoto.count(), 0);
+      await page.getByRole("button", { name: "Turn off and clear", exact: true }).press("Enter");
+      await optIn.waitFor();
+      assert.equal(await secondPhoto.count(), 0);
+      await signOut();
+      await signIn(testerEmail);
+      await firstPhoto.waitFor();
+      assert.equal(await secondPhoto.count(), 0, "clearing history as the second viewer must not affect the first");
+      assert.equal(state.signIns, 2);
+      assert.equal(state.commerceBuyerSignIns, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.commerceBuyerSaveAttempts, 0);
+      assert.equal(state.commerceBuyerShopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (recentlyViewedSmoke) {
       await page.goto(origin + "/recently-viewed");
       await visibleText("Sign in to use Recently Viewed.").waitFor();
@@ -2494,6 +2651,33 @@ test(discoveryRankingSmoke
       await page.reload();
       await row(otherFixtureTitle).waitFor();
       assert.equal(await row(fixtureTitle).count(), 0, "blocked seller must not show in local history");
+      if (historyUnavailableSmoke) {
+        const partial = visibleText("Some viewed photos aren’t available.");
+        const all = visibleText("Your viewed photos aren’t available");
+        const genuinelyEmpty = visibleText("Nothing to show yet");
+        await partial.waitFor();
+        state.hiddenCatalog = true;
+        await page.reload();
+        await all.waitFor();
+        assert.equal(await partial.count(), 0);
+        assert.equal(await row(fixtureTitle).count(), 0);
+        assert.equal(await row(otherFixtureTitle).count(), 0);
+        assert.equal(await genuinelyEmpty.count(), 0);
+        await page.getByRole("button", { name: "Clear history", exact: true }).press("Enter");
+        await page.getByRole("button", { name: "Confirm clear history", exact: true }).press("Enter");
+        await genuinelyEmpty.waitFor();
+        assert.equal(await all.count(), 0, "clearing history changes this to a genuinely empty state");
+        state.hiddenCatalog = false;
+        state.blocked = false;
+        await page.reload();
+        await genuinelyEmpty.waitFor();
+        assert.equal(await row(fixtureTitle).count(), 0);
+        assert.equal(await row(otherFixtureTitle).count(), 0, "restored visibility does not restore cleared history");
+        assert.equal(state.saveWrites, 0);
+        assert.equal(state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       state.failCatalog = true;
       await page.reload();
       const retry = page.getByRole("button", { name: "Retry products", exact: true });
@@ -6307,6 +6491,58 @@ test(discoveryRankingSmoke
     ]);
     assert.equal(signInResponse.status(), 200);
     await page.waitForURL(`${origin}/profile`);
+    if (savedUnavailableSmoke) {
+      const saved = page.getByRole("button", { name: `Open Café Trail Pack`, exact: true });
+      const other = page.getByRole("button", { name: `Open Fixture Reading Lamp`, exact: true });
+      const someUnavailable = visibleText("Some saved photos aren’t available.");
+      const allUnavailable = visibleText("Your saved photos aren’t available");
+      const trulyEmpty = visibleText("No saved products yet");
+      const profileUrl = origin + "/profile";
+      await page.goto(profileUrl);
+      await saved.waitFor();
+      await other.waitFor();
+      assert.equal(await someUnavailable.count(), 0);
+      state.blocked = true;
+      await page.reload();
+      await someUnavailable.waitFor();
+      await other.waitFor();
+      assert.equal(await saved.count(), 0);
+      assert.equal(await allUnavailable.count(), 0);
+      const filter = page.getByPlaceholder("Search Saved", { exact: true });
+      await filter.fill("Café");
+      await visibleText("No matches in Saved").waitFor();
+      await someUnavailable.waitFor();
+      assert.equal(await saved.count(), 0, "a filter must not reveal a blocked creator’s photo");
+      state.hiddenCatalog = true;
+      await page.reload();
+      await allUnavailable.waitFor();
+      assert.equal(await someUnavailable.count(), 0);
+      assert.equal(await trulyEmpty.count(), 0);
+      assert.equal(await saved.count(), 0);
+      assert.equal(await other.count(), 0);
+      assert.equal(await page.getByLabel("0 saved products", { exact: true }).count(), 0);
+      state.failCatalog = true;
+      await page.reload();
+      await page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." }).waitFor();
+      assert.equal(await allUnavailable.count(), 0, "an unreadable catalog does not confirm visibility");
+      state.failCatalog = false;
+      state.hiddenCatalog = false;
+      await page.getByRole("button", { name: "Retry Saved", exact: true }).press("Enter");
+      await other.waitFor();
+      await someUnavailable.waitFor();
+      assert.equal(await saved.count(), 0, "catalog retry respects the still-blocked creator");
+      state.blocked = false;
+      await page.reload();
+      await saved.waitFor();
+      await other.waitFor();
+      assert.equal(await allUnavailable.count(), 0);
+      assert.equal(await someUnavailable.count(), 0);
+      assert.equal(state.saveWrites, 0);
+      assert.equal(state.blockWrites, 0, "this is a read-only fixture change");
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (savedCollectionSmoke) {
       const search = page.getByRole("textbox", { name: "Search saved products", exact: true });
       const first = page.getByRole("button", { name: "Open Café Trail Pack", exact: true });

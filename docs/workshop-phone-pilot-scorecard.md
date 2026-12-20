@@ -143,3 +143,22 @@ to list it, or remove `--plan` to run the isolated browser scenarios.
 It covers first posting, return discovery, outside-free photo sharing,
 unavailable invitations, private feedback, and recovering the Feed.
 It does not perform a phone or hosted check.
+
+The synthetic `creatorSavedReturn` case checks a full return visit. A
+viewer can find a fresh photo from an unfollowed person in Search while
+Following keeps only the followed person’s posts. An earlier Save survives
+a new explicit Save, a failed Saved read, and a successful retry. Filtering
+Saved, removing one photo, undoing the removal, and reopening leave the
+intended collection intact. No real guest, retailer, or phone is involved.
+
+The synthetic `viewingHistoryAccountSwitch` case signs in two people on
+the same isolated browser. Each opts in separately. The second person
+does not see the first person’s viewed photos, and clearing the second
+person’s history does not clear the first person’s. Merely opening a photo
+with history off is not recorded later. Nothing is enabled on a real device.
+
+A saved or previously viewed photo can become unavailable. A verified
+catalog with hidden photos is not the same as an empty history or a
+failed request. The local joined case also hides an actually created,
+saved fixture photo and later restores visibility: the unaffected Save
+stays visible, and the restored photo returns without another Save.

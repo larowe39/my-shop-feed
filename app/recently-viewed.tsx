@@ -79,6 +79,10 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
     });
   }, [blocksStatus, catalogError, history, products]);
 
+  const historyUnavailable = Boolean(history?.enabled) && !productsLoading && !catalogError &&
+    !catalogRetry.retrying && blocksStatus === "ready" && (history?.ids.length ?? 0) > entries.length;
+  const allHistoryUnavailable = historyUnavailable && entries.length === 0;
+
   const leave = () => router.canGoBack() ? router.back() : router.replace("/profile");
   const changeHistory = async (action: HistoryAction) => {
     if (!viewerId || mutation.current) return;
@@ -198,12 +202,17 @@ function RecentlyViewedView({ viewerId, authLoading }: { viewerId?: string; auth
                 </View>
               )}
               <SellerListingStatus />
+              {historyUnavailable && !allHistoryUnavailable && (
+                <Text accessibilityLiveRegion="polite" style={styles.hint}>Some viewed photos aren’t available.</Text>
+              )}
               {productsLoading || catalogError || catalogRetry.retrying
                 ? <BrowseCatalogStatus loading={productsLoading} retrying={catalogRetry.retrying} onRetry={catalogRetry.retry} />
                 : blocksStatus !== "ready" ? null
                 : <ProductGrid products={entries}
-                    emptyTitle="Nothing to show yet"
-                    emptyDescription="Open a listing to see it here. Unavailable listings don’t appear."
+                    emptyTitle={allHistoryUnavailable ? "Your viewed photos aren’t available" : "Nothing to show yet"}
+                    emptyDescription={allHistoryUnavailable
+                      ? "You can still clear your history on this device."
+                      : "Open a photo to see it here. Unavailable photos don’t appear."}
                     emptyActionLabel="Browse Feed"
                     onEmptyAction={() => router.navigate("/")}
                     onOpenFocus={rememberListingFocus}
