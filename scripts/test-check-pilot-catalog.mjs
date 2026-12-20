@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { auditObservations, auditPack, fixturePngIsReady, runCatalogAudit } from "./check-pilot-catalog.mjs";
+import { crc32, deflateSync } from "node:zlib";
+import { auditObservations, auditPack, decodeFixturePixels, fixturePngIsReady, runCatalogAudit } from "./check-pilot-catalog.mjs";
 
 const generator = fileURLToPath(new URL("./generate-pilot-fixtures.mjs", import.meta.url));
 async function lab(t, createPack = true) {
@@ -127,4 +128,63 @@ test("unbranded photos with no product links still satisfy both photo-first cata
   assert.deepEqual(observation.ready, { returning: true, onboarding: false, external: false });
   assert.ok(!JSON.stringify(observation).includes("local placeholder"));
   assert.equal(observation.rows[0].externalIssue, null);
+});
+
+function encodeEquivalentFixture(rgb, filters = [0, 1, 2, 3, 4]) {
+  const rows = 400, rowBytes = 320 * 3;
+  const scan = Buffer.alloc(rows * (rowBytes + 1));
+  const get = (y, x) => y >= 0 && x >= 0 ? rgb[y * rowBytes + x] : 0;
+  for (let y = 0; y < rows; y++) {
+    const filter = filters[y % filters.length];
+    scan[y * (rowBytes + 1)] = filter;
+    for (let x = 0; x < rowBytes; x++) {
+      const a = get(y, x - 3), b = get(y - 1, x), c = get(y - 1, x - 3);
+      const guess = a + b - c;
+      const nearest = [a, b, c].sort((u, v) => Math.abs(u - guess) - Math.abs(v - guess))[0];
+      const predict = [0, a, b, Math.trunc((a + b) / 2), nearest][filter] ?? 0;
+      scan[y * (rowBytes + 1) + 1 + x] = (get(y, x) - predict) & 255;
+    }
+  }
+  const chunk = (name, body) => {
+    const type = Buffer.from(name);
+    const out = Buffer.alloc(12 + body.length);
+    out.writeUInt32BE(body.length);
+    type.copy(out, 4);
+    body.copy(out, 8);
+    out.writeUInt32BE(crc32(Buffer.concat([type, body])), body.length + 8);
+    return out;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(320);
+  header.writeUInt32BE(rows, 4);
+  header[8] = 8;
+  header[9] = 2;
+  const data = deflateSync(scan, { level: 1 });
+  const split = Math.floor(data.length / 2);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header),
+    chunk("IDAT", data.subarray(0, split)), chunk("IDAT", data.subarray(split)), chunk("IEND", Buffer.alloc(0))]);
+}
+
+test("identical rendered fixture pixels cannot fill two setup slots under different encodings", async (t) => {
+  const { pack } = await lab(t);
+  const { listings } = await readPack(pack);
+  const original = await readFile(join(pack, listings[0].image));
+  const pixels = decodeFixturePixels(original);
+  assert.ok(pixels);
+  const alternate = encodeEquivalentFixture(pixels);
+  assert.notDeepEqual(alternate, original, "different chunking and filters produce different bytes");
+  assert.deepEqual(decodeFixturePixels(alternate), pixels);
+  await writeFile(join(pack, listings[1].image), alternate);
+  const report = await auditPack(pack);
+  assert.deepEqual(report.rows[0].issues, ["duplicate-image"]);
+  assert.deepEqual(report.rows[1].issues, ["duplicate-image"]);
+  assert.equal(report.counts.eligible, 3);
+  assert.equal(report.ready.onboarding, false);
+  assert.equal(report.needs.onboarding, 2);
+
+  const changed = Buffer.from(pixels);
+  changed[changed.length - 1] ^= 1;
+  await writeFile(join(pack, listings[1].image), encodeEquivalentFixture(changed));
+  assert.equal((await auditPack(pack)).ready.onboarding, true, "exact pixel difference is not a duplicate");
+  assert.equal(fixturePngIsReady(encodeEquivalentFixture(pixels, [5])), false);
 });

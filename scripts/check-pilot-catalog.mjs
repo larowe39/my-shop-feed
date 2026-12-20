@@ -27,33 +27,61 @@ async function readRows(path) {
   return parsed.listings;
 }
 
-/** This checks only the PNG format produced by our local fixture generator. */
-export function fixturePngIsReady(data) {
-  if (!Buffer.isBuffer(data) || data.length > MAX_BYTES || !data.subarray(0, 8).equals(PNG)) return false;
+/** Decode only the bounded, non-interlaced RGB PNG used by the local fixture generator. */
+export function decodeFixturePixels(data) {
+  if (!Buffer.isBuffer(data) || data.length > MAX_BYTES || !data.subarray(0, 8).equals(PNG)) return null;
   let head = false, end = false, offset = 8;
   const pixels = [];
   while (offset + 12 <= data.length) {
     const length = data.readUInt32BE(offset);
     const finish = offset + length + 12;
-    if (finish > data.length) return false;
+    if (finish > data.length) return null;
     const name = data.toString("ascii", offset + 4, offset + 8);
     const body = data.subarray(offset + 8, finish - 4);
-    if (crc32(data.subarray(offset + 4, finish - 4)) !== data.readUInt32BE(finish - 4)) return false;
+    if (crc32(data.subarray(offset + 4, finish - 4)) !== data.readUInt32BE(finish - 4)) return null;
     if (name === "IHDR" && !head && offset === 8 && length === 13 &&
         body.readUInt32BE(0) === 320 && body.readUInt32BE(4) === 400 &&
         body.subarray(8).equals(Buffer.from([8, 2, 0, 0, 0]))) head = true;
     else if (head && name === "IDAT" && length > 0) pixels.push(body);
     else if (head && name === "IEND" && length === 0 && finish === data.length) end = true;
-    else return false;
+    else return null;
     offset = finish;
   }
-  if (!head || !end || !pixels.length) return false;
+  if (!head || !end || !pixels.length) return null;
   try {
-    const stride = 320 * 3 + 1;
-    const expected = stride * 400;
-    const image = inflateSync(Buffer.concat(pixels), { maxOutputLength: expected });
-    return image.length === expected && image.every((value, i) => i % stride !== 0 || value <= 4);
-  } catch { return false; }
+    const width = 320, height = 400, channels = 3;
+    const rowBytes = width * channels;
+    const stride = rowBytes + 1;
+    const expected = stride * height;
+    const scan = inflateSync(Buffer.concat(pixels), { maxOutputLength: expected });
+    if (scan.length !== expected) return null;
+    const rgb = Buffer.alloc(rowBytes * height);
+    for (let y = 0; y < height; y++) {
+      const filter = scan[y * stride];
+      if (filter > 4) return null;
+      for (let x = 0; x < rowBytes; x++) {
+        const output = y * rowBytes + x;
+        const left = x >= channels ? rgb[output - channels] : 0;
+        const up = y ? rgb[output - rowBytes] : 0;
+        const upLeft = y && x >= channels ? rgb[output - rowBytes - channels] : 0;
+        let predictor = 0;
+        if (filter === 1) predictor = left;
+        if (filter === 2) predictor = up;
+        if (filter === 3) predictor = Math.floor((left + up) / 2);
+        if (filter === 4) {
+          const estimate = left + up - upLeft;
+          const dl = Math.abs(estimate - left), du = Math.abs(estimate - up), dd = Math.abs(estimate - upLeft);
+          predictor = dl <= du && dl <= dd ? left : du <= dd ? up : upLeft;
+        }
+        rgb[output] = (scan[y * stride + 1 + x] + predictor) & 255;
+      }
+    }
+    return rgb;
+  } catch { return null; }
+}
+
+export function fixturePngIsReady(data) {
+  return decodeFixturePixels(data) !== null;
 }
 
 function summarize(mode, rows) {
@@ -85,8 +113,8 @@ export async function auditPack(directory) {
     if (typeof r?.image !== "string" || !/^[a-z0-9][a-z0-9-]{0,79}\.png$/.test(r.image)) issues.push("invalid-image-filename");
     else {
       try {
-        const picture = await readRegular(join(directory, r.image));
-        if (!fixturePngIsReady(picture)) issues.push("wrong-or-unreadable-fixture-image");
+        const picture = decodeFixturePixels(await readRegular(join(directory, r.image)));
+        if (!picture) issues.push("wrong-or-unreadable-fixture-image");
         else pictures.push({ index, picture });
       } catch { issues.push("missing-or-unreadable-image"); }
     }
@@ -98,8 +126,15 @@ export async function auditPack(directory) {
     report.push({ row: index + 1, eligible: false, shopReady: !!isExample,
       externalIssue: hasLink && !isExample ? "invalid-optional-example-target" : null, issues });
   }
-  for (const { index, picture } of pictures) {
-    if (pictures.some((item) => item.index !== index && item.picture.equals(picture))) report[index].issues.push("duplicate-image");
+  // Compression level, chunk layout and PNG scanline filtering are not
+  // photo variety. Keep counts independent of those encoding details.
+  pictures.sort((a, b) => Buffer.compare(a.picture, b.picture));
+  for (let i = 0; i < pictures.length; i++) {
+    const { index, picture } = pictures[i];
+    if ((i > 0 && picture.equals(pictures[i - 1].picture)) ||
+        (i + 1 < pictures.length && picture.equals(pictures[i + 1].picture))) {
+      report[index].issues.push("duplicate-image");
+    }
   }
   for (const row of report) {
     row.eligible = row.issues.length === 0;

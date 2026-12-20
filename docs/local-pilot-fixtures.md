@@ -75,3 +75,10 @@ declare a physical pass.
 PENCHANT itself is a photo-led social discovery app. Creators post objects
 they own; others find and save the photos, and an optional link leaves
 PENCHANT for the product's website. No checkout is part of these checks.
+
+The pack check compares exact rendered RGB pixels, not PNG file bytes:
+recompressing, splitting image chunks differently, or changing scanline
+filters does not make a second photo. A fixture with identical pixels
+under another filename therefore cannot help meet the five-photo setup
+minimum. This check is limited to generated fixture PNGs. It does not
+judge visual similarity, moderation, availability or readiness in Staging.
