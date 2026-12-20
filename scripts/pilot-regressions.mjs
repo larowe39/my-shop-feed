@@ -13,6 +13,7 @@ const suites = Object.freeze({
   taggedComposerNestedStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "nested-starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerModelAndAlias: { PENCHANT_SMOKE_TAGGED_COMPOSER: "lookup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerChangeBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "brand-change", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedComposerProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoReady: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "ready", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoRetry: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoHidden: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "hidden", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

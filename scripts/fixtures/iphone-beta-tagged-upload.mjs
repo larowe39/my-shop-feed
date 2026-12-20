@@ -18,6 +18,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const changeBrand = mode === "brand-change";
+  const discovery = mode === "discovery";
+  const taggedPostId = discovery ? makeId("8301") : productId;
+  const approvedPhoto = origin + "/fixture-tagged-catalog-photo.png";
   const fallback = mode === "fallback" || starter;
   const lookupProduct = { ...audioProduct, model_number: "DX-42" };
   const at = (pathname) => (url) => url.origin === origin && url.pathname === pathname;
@@ -26,6 +29,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const motoHeld = new Promise((resolve) => { releaseMoto = resolve; });
   const productReads = [];
   const postBodies = [];
+  let savedPost;
   let uploads = 0;
   await page.route(at("/rest/v1/catalog_brands"), (route) => {
     const { searchParams } = new URL(route.request().url());
@@ -47,9 +51,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         : alias ? [{ entity_id: audioProduct.id }, { entity_id: motoProduct.id }] : [] });
   });
   await page.route(at("/rest/v1/catalog_products"), async (route) => {
-    assert.equal(fallback, false, "a custom brand cannot search unrelated products");
     const query = new URL(route.request().url()).searchParams;
     const id = query.get("brand_id");
+    if (discovery && !id) {
+      assert.equal(query.get("id"), "in.(" + audioProduct.id + ")");
+      return route.fulfill({ status: 200, json: [{ id: audioProduct.id, name: audioProduct.name, model_number: null }] });
+    }
+    assert.equal(fallback, false, "a custom brand cannot search unrelated products");
     productReads.push(id);
     if (id === "eq." + moto.id) {
       motoRequested();
@@ -79,12 +87,22 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(route.request().method(), "POST");
     return route.fulfill({ status: 200, json: { Key: "product-images/fixture-upload.png" } });
   });
-  await page.route(at("/rest/v1/products"), (route) => {
-    if (route.request().method() !== "POST") return route.fallback();
+  if (discovery) await page.route(at("/fixture-tagged-catalog-photo.png"), (route) =>
+    route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+  await page.route(at("/rest/v1/products"), async (route) => {
+    if (route.request().method() !== "POST") {
+      if (!savedPost) return route.fallback();
+      const original = await route.fetch();
+      const rows = await original.json();
+      return route.fulfill({ response: original, json: [...rows, savedPost] });
+    }
     const body = route.request().postDataJSON();
     postBodies.push(body);
+    if (discovery) savedPost = { ...body, id: taggedPostId, image_url: approvedPhoto,
+      created_at: "2026-12-20T16:00:00.000Z",
+      product_moderation: [{ status: "approved", is_hidden: false, is_blurred: false }] };
     return route.fulfill({ status: 201, json: {
-      id: productId, catalog_product_id: body.catalog_product_id, catalog_variant_id: null,
+      id: taggedPostId, catalog_product_id: body.catalog_product_id, catalog_variant_id: null,
     } });
   });
   await page.route(at("/rest/v1/product_moderation"), (route) => route.fulfill({ status: 201, json: [] }));
@@ -94,7 +112,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const caption = page.getByRole("textbox", { name: "Caption", exact: true });
   const brand = page.getByRole("textbox", { name: "Brand", exact: true });
-  const postText = "The speaker I keep on my workbench.";
+  const postText = discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
   await caption.fill(postText);
   assert.equal(await page.getByRole("textbox", { name: "Post title", exact: true }).count(), 0);
   assert.equal(await page.getByRole("textbox", { name: "Price (USD)", exact: true }).count(), 0);
@@ -172,4 +190,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(postBodies[0].catalog_product_id, fallback || changeBrand ? null : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
   assert.equal(await brand.inputValue(), "", "a confirmed publish resets the catalog draft");
+  if (discovery) {
+    await page.goto(origin + "/profile");
+    await button("Sign Out").press("Enter");
+    await button("Sign In").waitFor();
+    await page.goto(origin + "/search");
+    const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+    await search.fill(audioProduct.name);
+    await button("Filter results to photos").press("Enter");
+    await button("Open " + postText).press("Enter");
+    await page.waitForURL(origin + "/" + taggedPostId);
+    await page.getByRole("heading", { name: postText, exact: true }).waitFor();
+    assert.equal(postBodies.length, 1, "opening a guest result never republishes the post");
+  }
 }
