@@ -155,6 +155,7 @@ const creatorIdentitySeparation = process.env.PENCHANT_SMOKE_CREATOR_IDENTITY_SE
 const creatorPhotoCredit = creatorIdentitySeparation && process.env.PENCHANT_SMOKE_CREATOR_PHOTO_CREDIT === "1";
 const captionEditConflict = process.env.PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT === "1";
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
+const creatorBlockRecovery = process.env.PENCHANT_SMOKE_CREATOR_BLOCK_RECOVERY === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
 const discoveryPresentation = process.env.PENCHANT_SMOKE_DISCOVERY_PRESENTATION === "1";
 const outboundIntentSmoke = process.env.PENCHANT_SMOKE_OUTBOUND_INTENT === "1";
@@ -509,6 +510,8 @@ test(clearOptionalDetailsSmoke
   ? "photo posts lead with context and social actions, and optional links never take over"
   : outboundIntentSmoke
   ? "the external link counts signed-in attempts without treating failed launches as visits"
+  : creatorBlockRecovery
+  ? "creator block and unblock recover from write errors without showing hidden posts or deleting Saves"
   : storeRetrySmoke
   ? "a failed store link can be retried on Feed and listing details"
   : reactionReadGuardSmoke
@@ -3020,7 +3023,7 @@ test(clearOptionalDetailsSmoke
               await page.getByRole("heading", { name: returnOtherPhotoTitle, exact: true }).waitFor();
             }
             await page.goto(origin + "/profile");
-            await visibleText("Blocked sellers").waitFor();
+            await visibleText("Blocked creators").waitFor();
             assert.equal(await newPost.count(), 0);
             await page.getByRole("button", { name: "Manage block for Fixture Workshop Creator", exact: true }).click();
             await page.getByRole("button", { name: "Unblock creator", exact: true }).click();
@@ -6991,6 +6994,87 @@ test(clearOptionalDetailsSmoke
       assert.deepEqual(failures, []);
       return;
     }
+    if (creatorBlockRecovery) {
+      await signInFromProfile();
+      await page.goto(origin + "/" + productId);
+      const write = page.waitForResponse((response) =>
+        new URL(response.url()).pathname === "/rest/v1/product_saves" && response.request().method() === "POST");
+      await page.getByRole("button", { name: "Save product", exact: true }).press("Enter");
+      assert.equal((await write).status(), 201);
+      await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
+      await page.getByRole("button", { name: "View creator profile", exact: true }).press("Enter");
+      const listing = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+      await listing.waitFor();
+      const block = page.getByRole("button", { name: "Block creator", exact: true });
+      state.failNextBlockChange = true;
+      await block.press("Enter");
+      const blockError = page.getByRole("alert").filter({ hasText: "Couldn’t block this creator. Try again." });
+      await blockError.waitFor();
+      await listing.waitFor();
+      assert.equal(state.blockWrites, 0, "a failed block must not hide posts or claim to succeed");
+      assert.equal(await visibleText("Creator blocked. Their posts are hidden for you.").count(), 0);
+      await block.press("Enter");
+      await blockError.waitFor({ state: "hidden" });
+
+      await visibleText("Creator blocked. Their posts are hidden for you.").waitFor();
+      await listing.waitFor({ state: "hidden" });
+      assert.equal(state.blockWrites, 1);
+
+      const readsBeforeBlockedReload = state.blockReads;
+      state.failBlockReads = true;
+      await page.goto(origin);
+      const paused = visibleText("Couldn’t check who you’ve blocked. Other creators’ posts are paused.");
+      await paused.waitFor();
+      await visibleText(fixtureTitle).waitFor({ state: "hidden" });
+      assert.equal(state.blocked, true);
+      state.failBlockReads = false;
+      await page.getByRole("button", { name: "Retry block check", exact: true }).click();
+      await visibleText(otherFixtureTitle).waitFor();
+      await paused.waitFor({ state: "hidden" });
+      await visibleText(fixtureTitle).waitFor({ state: "hidden" });
+      assert.ok(state.blockReads > readsBeforeBlockedReload, "block state must load again after reload");
+
+      await page.goto(`${origin}/search`);
+      const search = page.getByPlaceholder("Photos, creators, categories, brands");
+      await search.fill("fixture trail");
+      await search.press("Enter");
+      await page.getByText("PHOTOS", { exact: true }).waitFor();
+      await page.getByRole("button", { name: `Open ${otherFixtureTitle}`, exact: true }).waitFor();
+      await listing.waitFor({ state: "hidden" });
+
+      await page.goto(`${origin}/${otherProductId}`);
+      await visibleText(otherFixtureTitle).waitFor();
+      assert.equal(await page.getByRole("button", { name: `Open related listing: ${fixtureTitle}`, exact: true }).count(), 0,
+        "a blocked creator cannot reappear through a recommendation");
+      await page.goto(`${origin}/${productId}`);
+      await visibleText("Photo unavailable").waitFor();
+      await visibleText(fixtureTitle).waitFor({ state: "hidden" });
+      await page.goto(`${origin}/profile`);
+      await page.getByText("Blocked creators", { exact: true }).waitFor();
+      await listing.waitFor({ state: "hidden" });
+      await page.getByRole("button", { name: `Manage block for ${sellerName}`, exact: true }).click();
+      const unblock = page.getByRole("button", { name: "Unblock creator", exact: true });
+      state.failNextBlockChange = true;
+      await unblock.press("Enter");
+      const unblockError = page.getByRole("alert").filter({ hasText: "Couldn’t unblock this creator. Try again." });
+      await unblockError.waitFor();
+      assert.equal(state.unblockWrites, 0);
+      assert.equal(state.blocked, true, "an unsuccessful unblock must stay fail-closed");
+      assert.equal(await listing.count(), 0);
+      await visibleText("Creator blocked. Their posts are hidden for you.").waitFor();
+      await unblock.press("Enter");
+      await unblockError.waitFor({ state: "hidden" });
+      await listing.waitFor();
+      assert.equal(state.unblockWrites, 1);
+      await page.goto(`${origin}/profile`);
+      await listing.waitFor();
+      assert.equal(state.saveWrites, 1, "blocking and unblocking must not change saved records");
+
+      assert.equal(state.followWrites + state.shopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (storeRetrySmoke) {
       await page.addInitScript(({ path }) => {
         const nativeOpen = window.open;
@@ -9661,12 +9745,12 @@ test(clearOptionalDetailsSmoke
     const readsBeforeBlockedReload = state.blockReads;
     state.failBlockReads = true;
     await page.goto(origin);
-    const paused = visibleText("Couldn’t check blocked sellers. Other sellers’ listings are paused.");
+    const paused = visibleText("Couldn’t check who you’ve blocked. Other creators’ posts are paused.");
     await paused.waitFor();
     await visibleText(fixtureTitle).waitFor({ state: "hidden" });
     assert.equal(state.blocked, true);
     state.failBlockReads = false;
-    await page.getByRole("button", { name: "Retry blocked sellers", exact: true }).click();
+    await page.getByRole("button", { name: "Retry block check", exact: true }).click();
     await visibleText(otherFixtureTitle).waitFor();
     await paused.waitFor({ state: "hidden" });
     await visibleText(fixtureTitle).waitFor({ state: "hidden" });
@@ -9688,7 +9772,7 @@ test(clearOptionalDetailsSmoke
     await visibleText("Photo unavailable").waitFor();
     await visibleText(fixtureTitle).waitFor({ state: "hidden" });
     await page.goto(`${origin}/profile`);
-    await page.getByText("Blocked sellers", { exact: true }).waitFor();
+    await page.getByText("Blocked creators", { exact: true }).waitFor();
     await listing.waitFor({ state: "hidden" });
     await page.getByRole("button", { name: `Manage block for ${sellerName}`, exact: true }).click();
     await page.getByRole("button", { name: "Unblock creator", exact: true }).click();

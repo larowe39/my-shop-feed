@@ -9,12 +9,12 @@ export function SellerListingStatus() {
     <View style={styles.notice}>
       <Text accessibilityLiveRegion="polite">
         {status === "loading"
-          ? "Checking blocked sellers…"
-          : "Couldn’t check blocked sellers. Other sellers’ listings are paused."}
+          ? "Checking who you’ve blocked…"
+          : "Couldn’t check who you’ve blocked. Other creators’ posts are paused."}
       </Text>
       {status === "error" && (
         <Pressable accessibilityRole="button" onPress={retry}>
-          <Text style={styles.retry}>Retry blocked sellers</Text>
+          <Text style={styles.retry}>Retry block check</Text>
         </Pressable>
       )}
     </View>

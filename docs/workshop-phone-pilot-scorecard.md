@@ -450,3 +450,10 @@ discovery, and voluntary private feedback in one source revision. The
 first-time viewer rehearsal uses staged address routing with an isolated
 server; the separate authored-photo rehearsal uses a fully local
 creator and viewer. The two are not a production or physical-device test.
+
+The separate `creatorBlockRecovery` safety rehearsal uses the same language
+as the app: **Block creator**, **Blocked creators**, and **Retry block
+check**. If a write fails, the previous choice stays in effect. When
+block status cannot be loaded, other creators' posts remain paused until
+a successful read. Unblocking does not manufacture a new Save or follow
+and does not erase the earlier Save.
