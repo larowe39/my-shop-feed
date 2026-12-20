@@ -1,9 +1,56 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ref = "vmyxehlsuxkgfebbbzmv";
 export const stagingUrl = `https://${ref}.supabase.co`;
+
+const gitSystemVariables = /^(path|pathext|systemroot|systemdrive|windir|home|userprofile|tmp|temp|appdata|localappdata)$/i;
+
+export function readPilotSource(cwd, env, runGit = spawnSync) {
+  const options = {
+    cwd,
+    env: {
+      ...Object.fromEntries(Object.entries(env).filter(([name]) => gitSystemVariables.test(name))),
+      GIT_OPTIONAL_LOCKS: "0",
+      GIT_NO_REPLACE_OBJECTS: "1",
+      GIT_TERMINAL_PROMPT: "0",
+    },
+    encoding: "utf8",
+    windowsHide: true,
+    timeout: 1_200,
+    maxBuffer: 128 * 1024,
+  };
+  const git = (...args) => runGit("git", ["--no-pager", "-c", "core.fsmonitor=false", ...args], options);
+  try {
+    const head = git("rev-parse", "--show-prefix", "--verify", "HEAD");
+    // The prefix line is empty only at the checkout root. Do not use an
+    // unrelated parent repository's revision for a ZIP copied into it.
+    const revision = typeof head.stdout === "string"
+      ? /^\r?\n([0-9a-f]{40})\r?\n?$/.exec(head.stdout)?.[1] : null;
+    if (head.status !== 0 || head.error || !revision) {
+      return { revision: null, state: "unavailable" };
+    }
+    const state = git("status", "--porcelain=v1", "--untracked-files=normal");
+    if (state.status !== 0 || state.error || typeof state.stdout !== "string") {
+      return { revision, state: "unverified" };
+    }
+    return { revision, state: state.stdout.trim() ? "local-changes" : "clean" };
+  } catch {
+    return { revision: null, state: "unavailable" };
+  }
+}
+
+export function formatPilotSourceReceipt({ revision, state }) {
+  const labels = {
+    clean: "clean checkout",
+    "local-changes": "local changes; not an exact revision",
+    unverified: "checkout state not verified",
+    unavailable: "Git source unavailable",
+  };
+  return `PENCHANT pilot source: ${revision ?? "unknown"} (${labels[state]}) | Staging | Expo Go LAN`;
+}
 
 function isStagingClientKey(key) {
   if (typeof key !== "string") return false;
@@ -51,12 +98,15 @@ async function start(args, env) {
   if (!/^58\./.test(installed.version ?? "")) throw Error("This pilot requires the SDK 58 candidate and matching Expo Go.");
 
   const childEnv = pilotEnvironment(env);
+  const cwd = fileURLToPath(new URL("../", import.meta.url));
+  // This identifies the local source only, not a launched server, phone,
+  // resolved network address, or completed test.
+  console.log(formatPilotSourceReceipt(readPilotSource(cwd, env)));
   if (args[0] === "--check") {
     console.log("Local config checks passed. Photo preview, photo replacement, and deletion flags are off. No server started. Expo sign-in, network reachability, and staging credentials were not verified.");
     return 0;
   }
   return await new Promise((resolve, reject) => {
-    const cwd = fileURLToPath(new URL("../", import.meta.url));
     const child = spawn(process.execPath, [fileURLToPath(new URL("bin/cli", expoDirectory)), "start", "--go", "--lan"], {
       cwd, env: childEnv, stdio: "inherit",
     });

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { pilotEnvironment, stagingUrl } from "./start-ios-staging-pilot.mjs";
+import { formatPilotSourceReceipt, pilotEnvironment, readPilotSource, stagingUrl } from "./start-ios-staging-pilot.mjs";
 
 const publicFixtureKey = "sb_publishable_fixture_only_not_a_real_key";
 
@@ -47,10 +48,60 @@ test("command-line check validates local setup without claiming a successful dev
   assert.equal(accepted.status, 0, accepted.stderr);
   assert.match(accepted.stdout, /No server started/);
   assert.match(accepted.stdout, /Expo sign-in, network reachability, and staging credentials were not verified/);
+  assert.match(accepted.stdout, /PENCHANT pilot source: (?:[0-9a-f]{40}|unknown) \(.+\) \| Staging \| Expo Go LAN/);
   assert.ok(!accepted.stdout.includes(publicFixtureKey), "the key must not be printed");
 
   const rejected = run("not-a-publishable-key");
   assert.equal(rejected.status, 1);
   assert.match(rejected.stderr, /publishable key/);
   assert.equal(rejected.stdout, "");
+});
+
+test("source receipt identifies clean and locally changed checkouts without listing files or keys", () => {
+  const revision = "1".repeat(40);
+  const localPath = "fixture-phone-private-file.txt";
+  const env = {
+    PATH: "fixture-path",
+    SystemRoot: "fixture-windows",
+    GIT_DIR: "wrong-repo",
+    PENCHANT_STAGING_PUBLIC_KEY: publicFixtureKey,
+    SUPABASE_SERVICE_ROLE_KEY: "private-fixture",
+  };
+  for (const [statusText, state] of [["", "clean"], [`?? ${localPath}\n`, "local-changes"]]) {
+    const outputs = ["\r\n" + revision + "\r\n", statusText];
+    const commands = [];
+    const source = readPilotSource("fixture-checkout", env, (command, args, options) => {
+      commands.push(args);
+      assert.equal(command, "git");
+      assert.equal(options.cwd, "fixture-checkout");
+      assert.equal(options.env.PATH, "fixture-path");
+      assert.equal(options.env.SystemRoot, "fixture-windows");
+      assert.equal(options.env.GIT_DIR, undefined);
+      assert.equal(options.env.PENCHANT_STAGING_PUBLIC_KEY, undefined);
+      assert.equal(options.env.SUPABASE_SERVICE_ROLE_KEY, undefined);
+      return { status: 0, stdout: outputs.shift() };
+    });
+    assert.deepEqual(source, { revision, state });
+    assert.match(formatPilotSourceReceipt(source), new RegExp(revision));
+    assert.doesNotMatch(formatPilotSourceReceipt(source), /fixture-phone|fixture-checkout|private-fixture/);
+    assert.deepEqual(commands.map((command) => command[3]), ["rev-parse", "status"]);
+  }
+});
+
+test("missing Git evidence never looks like a clean or successful phone run", () => {
+  const revision = "2".repeat(40);
+  const fallback = readPilotSource("fixture", {}, () => ({ status: null, error: Error("fixture timeout") }));
+  assert.deepEqual(fallback, { revision: null, state: "unavailable" });
+  assert.match(formatPilotSourceReceipt(fallback), /unknown \(Git source unavailable\)/);
+  let calls = 0;
+  const partial = readPilotSource("fixture", {}, () => ++calls === 1
+    ? { status: 0, stdout: "\n" + revision + "\n" }
+    : { status: 1, stderr: "unshared path or diagnostic" });
+  assert.deepEqual(partial, { revision, state: "unverified" });
+  assert.match(formatPilotSourceReceipt(partial), /checkout state not verified/);
+  assert.doesNotMatch(formatPilotSourceReceipt(partial), /unshared path/);
+  const nested = readPilotSource("fixture", {}, () => ({
+    status: 0, stdout: "folder-inside-unrelated-checkout/\n" + revision + "\n",
+  }));
+  assert.deepEqual(nested, { revision: null, state: "unavailable" });
 });

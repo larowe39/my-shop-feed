@@ -9,7 +9,10 @@ public photo bucket to make a check pass.
 ## Record the run
 
 - Date, iPhone model, iOS version, Expo Go version:
-- Candidate commit (`git rev-parse --short HEAD`):
+- Candidate commit: use the launcher's `PENCHANT pilot source:` line, or
+  `git rev-parse --short HEAD` if using an older launcher. If the line says
+  local changes or unverified state, do not label the pass as an exact
+  revision. Paste this line only, not a QR address, setup key, or login.
 - Synthetic listing label or fixture ID (no credentials):
 - Account type: existing buyer / required-onboarding buyer
 
