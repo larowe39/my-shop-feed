@@ -185,6 +185,12 @@ const TOPIC_LABELS = Object.freeze({
   "account-profile-editor-stalled": "Edit Profile not loading",
   "account-profile-save-unconfirmed": "Profile save awaiting confirmation",
   "post-edit-save-unconfirmed": "Post edit awaiting confirmation",
+  "post-photo-transfer-rejected": "Photo upload rejected",
+  "post-publish-unconfirmed": "Publication awaiting confirmation",
+  "post-barcode-unreadable": "No readable barcode",
+  "post-barcode-no-match": "Barcode read but no catalog match",
+  "post-barcode-catalog-unavailable": "Barcode catalog check unavailable",
+  "post-barcode-ambiguous": "Multiple barcodes in one photo",
   "bookmark-confirmation-unavailable": "Saved change awaiting confirmation",
   "setup-photos": "Setup photo choices",
   "setup-photo-load": "Setup photos not loading",
@@ -220,7 +226,16 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
   "accessibility-and-layout": "Try the affected screen at a narrow width with keyboard and screen-reader navigation.",
 });
 
+const STUDIO_FIRST_CHECKS = Object.freeze({
+  "post:post-photo-transfer-rejected": "With a disposable creator, check the upload response, verify no post was saved, then retry a supported copy without clearing the caption.",
+  "post:post-publish-unconfirmed": "With a disposable creator, check the profile for the original post before retrying. An unclear response does not mean publishing failed.",
+  "post:post-barcode-unreadable": "Try a clearer photo with one visible barcode. Check that the caption and typed product search stay available if it cannot be read.",
+  "post:post-barcode-no-match": "Verify the number against the selected brand’s catalog. Try manual search rather than treating no match as a broken upload.",
+  "post:post-barcode-catalog-unavailable": "Verify the catalog lookup can be retried without replacing the photo or reopening the uploader. An unavailable catalog does not prove there is no match.",
+  "post:post-barcode-ambiguous": "Try a photo with only one visible code and verify a multi-code photo does not tag a product automatically.",
+});
 const SECTION_NEXT_CHECKS = Object.freeze({
+  ...STUDIO_FIRST_CHECKS,
   "post:post-edit-save-unconfirmed": "With a disposable creator, check whether the original post edit completed before retrying. Compare the latest approved caption and keep the unsent draft separate.",
 
   "account:account-profile-save-unconfirmed": "With a disposable viewer, check whether the original profile save completed before suggesting another submission. Keep feedback and profile edits separate.",
@@ -267,6 +282,7 @@ function markdownLedgerBrief(report) {
     surface === "feed" && topic === "following-feed-stalled");
   const editorHasSpecificCheck = priorities.some(({ surface, topic }) =>
     surface === "account" && ["account-profile-editor-stalled", "account-profile-save-unconfirmed"].includes(topic));
+  const studioHasSpecificCheck = priorities.some(({ surface, topic }) => Boolean(STUDIO_FIRST_CHECKS[surface + ":" + topic]));
   const count = (row, key) => compared ? row[key + "s"].current : row[key === "blocker" ? "blocked" : "disliked"];
   const hasScopedCheck = (row) => Number(Boolean(SECTION_NEXT_CHECKS[row.surface + ":" + row.topic]));
   const scopedPriorities = [...priorities].sort((a, b) => count(b, "blocker") - count(a, "blocker") ||
@@ -282,6 +298,7 @@ function markdownLedgerBrief(report) {
     if (surface === "search" && searchHasSpecificCheck && ["find-and-browse", "availability-and-speed"].includes(topic)) continue;
     if (surface === "feed" && followingHasSpecificCheck && ["following", "availability-and-speed"].includes(topic)) continue;
     if (surface === "account" && editorHasSpecificCheck && ["post-and-edit", "availability-and-speed"].includes(topic)) continue;
+    if (surface === "post" && studioHasSpecificCheck && ["post-and-edit", "find-and-browse", "availability-and-speed"].includes(topic)) continue;
     if (checkedTopics.has(checkKey) || !next) continue;
     checkedTopics.add(checkKey);
     nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${next}`);
@@ -299,7 +316,7 @@ function markdownLedgerBrief(report) {
     for (const row of report.unclassifiedBySection.filter((row) => row.current && row.kind !== "suggestion")) {
       manualReviewLines.push(`- ${KIND_LABELS[row.kind]} · ${ledgerSectionLabel(row.surface)}: ${movement(row)}.`);
     }
-    for (const row of report.currentSectionTopics.filter((row) => row.blockers.current || row.dislikes.current).slice(0, 5)) {
+    for (const row of scopedPriorities.slice(0, 5)) {
       triageLines.push(`- ${ledgerSectionLabel(row.surface)} / ${TOPIC_LABELS[row.topic]}: blockers ${movement(row.blockers)}; dislikes ${movement(row.dislikes)}.`);
     }
   } else {
@@ -312,7 +329,7 @@ function markdownLedgerBrief(report) {
     for (const row of report.unclassifiedBySection.filter((row) => row.kind !== "suggestion")) {
       manualReviewLines.push(`- ${KIND_LABELS[row.kind]} · ${ledgerSectionLabel(row.surface)}: ${row.count}.`);
     }
-    for (const row of report.sectionTopicMentions.filter((row) => row.blocked || row.disliked).slice(0, 5)) {
+    for (const row of scopedPriorities.slice(0, 5)) {
       triageLines.push(`- ${ledgerSectionLabel(row.surface)} / ${TOPIC_LABELS[row.topic]}: blockers ${row.blocked}, dislikes ${row.disliked}.`);
     }
   }

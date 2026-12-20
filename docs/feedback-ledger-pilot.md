@@ -207,3 +207,13 @@ different from an author’s post edit or an unavailable image. The private
 operator brief suggests checking the confirmed Saved state first. A
 signed-in viewer can report that delay and retry only the Saved read.
 Feedback and its receipt do not replay the original bookmark write.
+
+Studio reports now separate explicit photo-transfer problems, uncertain
+publish receipts, unreadable or ambiguous barcodes, and unavailable or
+empty catalog lookups. These are counts of what someone described, not a
+diagnosis. The operator brief suggests a different first check in each
+case. A missing confirmation should be checked before anyone tries to
+publish again; a barcode no-match is not an upload failure. The private
+upload-rejection rehearsal sends one synthetic entry and confirms it
+reaches the right aggregate without including the entry text, URL or ID.
+No hosted Ledger setting or export was accessed.

@@ -30,3 +30,27 @@ test("fixed aggregate topics never emit untrusted user text or equate overlappin
   assert.doesNotMatch(JSON.stringify(result), /DO NOT ECHO|private contact|filters felt strange/);
   assert.equal(summarizeLedger(entries, { from: "2026-12-20T00:00:00Z" }).topicMentions.length, 0);
 });
+
+test("Studio feedback distinguishes transfer, receipt, and product identification failures", () => {
+  const cases = [
+    ["post", "Photo storage rejected the upload (400). But the caption is still there.", ["post-photo-transfer-rejected"]],
+    ["post", "I got stuck after the photo was rejected.", ["post-photo-transfer-rejected"]],
+    ["post", "Couldn’t upload the photo. Separately, no readable product barcode found.", ["post-photo-transfer-rejected", "post-barcode-unreadable"]],
+    ["post", "Couldn’t confirm whether your post was published. Check your profile first.", ["post-publish-unconfirmed"]],
+    ["post", "Barcode read, but no match came back for the selected brand.", ["post-barcode-no-match"]],
+    ["post", "No exact product match came back.", ["post-barcode-no-match"]],
+    ["post", "Barcode read, but the catalog couldn’t be checked.", ["post-barcode-catalog-unavailable"]],
+    ["post", "More than one product barcode was found.", ["post-barcode-ambiguous"]],
+    ["post", "The photo uploaded fine. I can't find my preferred color.", []],
+    ["post", "I could scan the barcode. There were no search results for my caption.", []],
+    ["post", "The publish receipt was confirmed; review hasn’t finished.", []],
+    ["post", "Photo storage did not reject the upload.", []],
+    ["post", "The post edit save never confirmed.", ["post-edit-save-unconfirmed"]],
+    ["photo", "Photo storage rejected the upload.", []],
+    ["search", "No exact product match came back.", []],
+  ];
+  for (const [surface, body, expected] of cases) {
+    assert.deepEqual(ledgerTopicMentions(body, { surface }).filter((topic) => topic.startsWith("post-") && topic !== "post-and-edit"),
+      expected, body);
+  }
+});

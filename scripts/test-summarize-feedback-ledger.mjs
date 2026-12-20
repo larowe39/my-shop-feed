@@ -478,3 +478,30 @@ test("operator triage distinguishes an uncertain viewer bookmark from a post edi
     assert.ok(!brief.stdout.includes(row.id));
   }
 });
+
+test("Studio brief prioritizes the relevant investigation without showing raw receipts", () => {
+  const receipts = [
+    ["blocked", "Photo storage rejected the upload: https://private.example.invalid/example."],
+    ["blocked", "Couldn’t confirm whether your post was published. Only I should see this."],
+    ["disliked", "Barcode read, but no match came back for my bike."],
+    ["suggestion", "No readable product barcode found. Improve lighting."],
+  ].map(([kind, body], n) => ({
+    id: "79797979-0000-4000-8000-" + String(n + 1).padStart(12, "0"),
+    surface: "post", kind, body, created_at: "2026-12-20T20:00:00Z",
+  }));
+  const report = summarizeLedger(receipts, { expected: receipts.length });
+  for (const topic of ["post-photo-transfer-rejected", "post-publish-unconfirmed", "post-barcode-no-match", "post-barcode-unreadable"]) {
+    assert.equal(report.sectionTopicMentions.find((row) => row.topic === topic)?.count, 1);
+  }
+  assert.ok(report.topicMentions.some((row) => row.topic === "post-and-edit"), "broad totals are still reported");
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const out = spawnSync(process.execPath, [cli.pathname, "--expected", String(receipts.length), "--format", "markdown"],
+    { input: JSON.stringify(receipts), encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr);
+  const checks = out.stdout.split("## Suggested first checks")[1].split("\n## ")[0];
+  assert.match(checks, /Photo upload rejected: .*no post was saved/i);
+  assert.match(checks, /Publication awaiting confirmation: .*before retrying/i);
+  assert.match(checks, /Barcode read but no catalog match:/i);
+  assert.doesNotMatch(checks, /No readable barcode|Posting and editing: Post a photo/);
+  assert.doesNotMatch(out.stdout, /private\.example|Only I should see|my bike|Improve lighting|79797979/);
+});

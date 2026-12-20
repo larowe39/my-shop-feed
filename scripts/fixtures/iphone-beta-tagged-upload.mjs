@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
 import { commerceBuyerEmail, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
 
 const makeId = (suffix) => "00000000-0000-4000-8000-" + suffix.padStart(12, "0");
@@ -631,6 +632,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const typedFeedback = "I got stuck after the photo was rejected.";
       let started = 0;
       let sent = 0;
+      const privateReceipts = [];
       await page.route(at("/rest/v1/rpc/new_ledger_request_id"), (route) => {
         assert.match(route.request().headers().authorization ?? "", /local-fixture-not-a-signature/);
         started++;
@@ -640,6 +642,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         assert.deepEqual(route.request().postDataJSON(), {
           p_request_id: requestId, p_surface: "post", p_kind: "blocked", p_body: typedFeedback,
         });
+        const payload = route.request().postDataJSON();
+        privateReceipts.push({ id: payload.p_request_id, surface: payload.p_surface, kind: payload.p_kind,
+          body: payload.p_body, created_at: "2026-12-20T20:00:00Z" });
         sent++;
         return route.fulfill({ status: 200, json: true });
       });
@@ -656,6 +661,11 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await prompt.and(page.locator(":focus")).waitFor();
       assert.equal(started, 1);
       assert.equal(sent, 1);
+      const report = summarizeLedger(privateReceipts, { expected: 1 });
+      assert.ok(report.sectionTopicMentions.some((row) =>
+        row.surface === "post" && row.topic === "post-photo-transfer-rejected" && row.blocked === 1));
+      assert.ok(!JSON.stringify(report).includes(typedFeedback), "the report keeps the original feedback private");
+      assert.ok(!JSON.stringify(report).includes(requestId), "the report never exposes receipt IDs");
       assert.equal(uploads, 1);
       assert.equal(postBodies.length, 0);
       assert.equal(await caption.inputValue(), postText);
