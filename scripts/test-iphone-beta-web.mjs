@@ -11640,7 +11640,6 @@ test(pendingAuthProbe
       await page.goto(`${origin}/edit/${productId}`);
       await visibleText("Replace listing photo").waitFor();
       const titleField = page.getByLabel("Title", { exact: true });
-      await titleField.fill("Unsaved text edits");
       const choose = async (name) => {
         const [picker] = await Promise.all([
           page.waitForEvent("filechooser"), page.getByRole("button", { name, exact: true }).click(),
@@ -11651,6 +11650,39 @@ test(pendingAuthProbe
         await visibleText("Replacement selected, not yet saved.").waitFor();
       };
       await choose("Choose replacement photo");
+      const back = page.getByRole("button", { name: /Back$/ });
+      const discard = page.getByRole("heading", { name: "Discard unsaved changes?", exact: true });
+      await back.press("Enter");
+      await discard.waitFor();
+      await visibleText("Leaving now won’t change the post. The selected replacement photo and any unsaved text edits will be lost.").waitFor();
+      await page.getByRole("button", { name: "Keep editing", exact: true }).press("Enter");
+      await discard.waitFor({ state: "hidden" });
+      await visibleText("Replacement selected, not yet saved.").waitFor();
+      await page.getByRole("button", { name: "Clear replacement selection", exact: true }).press("Enter");
+      await visibleText("Replacement selection cleared. The current photo is unchanged.").waitFor();
+      assert.deepEqual(replacementCounts, { uploads: 0, requests: 0, commits: 0 });
+      assert.equal(photoFixture.ownerUrl, oldPhoto);
+
+      await choose("Choose replacement photo");
+      let textWrites = 0;
+      const postText = "Saved text; replacement still pending";
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", (route) => {
+        const request = route.request();
+        if (request.method() !== "PATCH") return route.fallback();
+        const q = new URL(request.url()).searchParams;
+        assert.equal(q.get("id"), "eq." + productId);
+        assert.equal(q.get("user_id"), "eq." + owner);
+        assert.deepEqual(request.postDataJSON(), { title: postText });
+        textWrites++;
+        return route.fulfill({ status: 200, json: { id: productId, user_id: owner, title: postText } });
+      });
+      await titleField.fill(postText);
+      await page.getByRole("button", { name: "Save changes", exact: true }).press("Enter");
+      await visibleText("Post text saved. Your replacement photo is still selected and hasn’t been saved.").waitFor();
+      assert.equal(page.url(), origin + "/edit/" + productId);
+      assert.equal(textWrites, 1);
+      assert.deepEqual(replacementCounts, { uploads: 0, requests: 0, commits: 0 });
+      await titleField.fill("Unsaved text edits");
       const savePhoto = page.getByRole("button", { name: "Save replacement photo", exact: true });
       await savePhoto.click();
       await visibleText("Couldn’t upload the replacement. The old photo is still in place. Try again.").waitFor();

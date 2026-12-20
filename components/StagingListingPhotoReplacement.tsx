@@ -12,8 +12,8 @@ import { supabase } from "../lib/supabase";
 type Draft = { photo: PickedListingPhoto; expectedPhoto: string | null };
 
 export function StagingListingPhotoReplacement({
-  product, disabled, onBusy,
-}: { product: Product; disabled: boolean; onBusy: (busy: boolean) => void }) {
+  product, disabled, onBusy, onDraft,
+}: { product: Product; disabled: boolean; onBusy: (busy: boolean) => void; onDraft: (hasDraft: boolean) => void }) {
   const { session } = useAuth();
   const { refresh } = useProducts();
   const viewerId = session?.user.id;
@@ -52,6 +52,9 @@ export function StagingListingPhotoReplacement({
   const [message, setMessage] = useState("");
   const [alert, setAlert] = useState("");
   const [reopen, setReopen] = useState(false);
+  useLayoutEffect(() => {
+    onDraft(eligible && !product.moderation && Boolean(draft));
+  }, [draft, eligible, product.moderation, onDraft]);
   useEffect(() => {
     mounted.current = true;
     return () => { mounted.current = false; };
@@ -64,6 +67,7 @@ export function StagingListingPhotoReplacement({
     }
     pendingPick.current = null;
     setChoosing(false);
+    onBusy(false);
     setAlert("");
     setMessage(draft ? "Kept the selected replacement." : "No replacement chosen. The current photo is unchanged.");
   };
@@ -74,6 +78,7 @@ export function StagingListingPhotoReplacement({
     pendingPick.current = attempt;
     nativePickerOpen.current = Platform.OS !== "web";
     setChoosing(true);
+    onBusy(true);
     setMessage("");
     setAlert("");
     const current = () => mounted.current && liveToken.current === token && pendingPick.current === attempt;
@@ -107,7 +112,10 @@ export function StagingListingPhotoReplacement({
       nativePickerOpen.current = false;
       if (pendingPick.current === attempt) {
         pendingPick.current = null;
-        if (mounted.current) setChoosing(false);
+        if (mounted.current) {
+          setChoosing(false);
+          onBusy(false);
+        }
       }
     }
   };
@@ -195,6 +203,18 @@ export function StagingListingPhotoReplacement({
         </View>
       )}
       {draft && <Text style={styles.hint}>Replacement selected, not yet saved.</Text>}
+      {draft && !reopen && (
+        <Pressable accessibilityRole="button" disabled={disabled || busy || choosing} style={styles.outline}
+          onPress={() => {
+            if (saving.current || pendingPick.current !== null) return;
+            uploaded.current = null;
+            setDraft(undefined);
+            setAlert("");
+            setMessage("Replacement selection cleared. The current photo is unchanged.");
+          }}>
+          <Text>Clear replacement selection</Text>
+        </Pressable>
+      )}
       {draft && !reopen && (
         <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: disabled || busy || choosing }}
           disabled={disabled || busy || choosing} onPress={save} style={styles.primary}>

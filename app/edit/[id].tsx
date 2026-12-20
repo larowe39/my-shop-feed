@@ -72,8 +72,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   // edits do not change the listing, but invalid edits are still drafts.
   const checkedDraft = fields.some(({ name }) => draft[name] !== current[name])
     ? prepareListingEdit(current, draft) : null;
-  const hasDraft = checkedDraft !== null &&
+  const hasTextDraft = checkedDraft !== null &&
     (checkedDraft.patch === null || Object.keys(checkedDraft.patch).length > 0);
+  const [photoDraft, setPhotoDraft] = useState(false);
+  const hasDraft = hasTextDraft || photoDraft;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const fieldErrors = useListingFieldErrors(errors);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -160,7 +162,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         setSaving(false);
       }
     }
-    if (mounted.current) leaveAfterApproval();
+    if (mounted.current) finishTextChanges();
   };
 
   const requestRefresh = async () => {
@@ -272,6 +274,17 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     onFinish();
   };
 
+  const finishTextChanges = () => {
+    if (!photoDraft) {
+      leaveAfterApproval();
+      return;
+    }
+    setEdits({});
+    setClearedDetails(null);
+    setSaveReview(null);
+    setSaveNotice("Post text saved. Your replacement photo is still selected and hasn’t been saved.");
+  };
+
   const optionalDraftBusy = saving || photoSaving || !!conflictSnapshot || listingCheck !== "verified";
   const changeOptionalDraft = () => {
     if (optionalDraftBusy || savingRef.current || refreshingRef.current) return;
@@ -345,7 +358,9 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         <View style={styles.leaveOverlay}>
           <View accessibilityViewIsModal style={styles.leaveCard}>
             <Text nativeID={discardHeadingId} accessibilityRole="header" style={styles.leaveTitle}>Discard unsaved changes?</Text>
-            <Text nativeID={discardBodyId} style={styles.leaveBody}>Leaving now won’t change the post. Your unsaved edits will be lost.</Text>
+            <Text nativeID={discardBodyId} style={styles.leaveBody}>{photoDraft
+              ? "Leaving now won’t change the post. The selected replacement photo and any unsaved text edits will be lost."
+              : "Leaving now won’t change the post. Your unsaved edits will be lost."}</Text>
             <View style={styles.leaveActions}>
               <Pressable ref={keepEditingControl} accessibilityRole="button" style={styles.keepEditing}
                 onPress={keepEditing}>
@@ -406,12 +421,12 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
                   ? "We couldn’t confirm the post save. Your edits are still here."
                   : "This post changed before your save. Your edits are still here."}
               </Text>
-              {listingCheck === "verified" && saveReview?.outcome === "unconfirmed" && !hasDraft && (
+              {listingCheck === "verified" && saveReview?.outcome === "unconfirmed" && !hasTextDraft && (
                 <>
                   <Text accessibilityRole="status" accessibilityLiveRegion="polite" style={styles.note}>
                     The latest post matches your edits. No need to submit again.
                   </Text>
-                  <Pressable accessibilityRole="button" style={styles.refreshAction} onPress={leaveAfterApproval}>
+                  <Pressable accessibilityRole="button" style={styles.refreshAction} onPress={finishTextChanges}>
                     <Text style={styles.refreshText}>Done reviewing</Text>
                   </Pressable>
                 </>
@@ -451,7 +466,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
               {slowWrite ? "Still waiting for post save confirmation. No need to tap again." : "Saving your post changes…"}
             </Text>
           )}
-          <StagingListingPhotoReplacement product={product} disabled={saving || listingCheck !== "verified"} onBusy={setPhotoSaving} />
+          <StagingListingPhotoReplacement product={product} disabled={saving || listingCheck !== "verified"} onBusy={setPhotoSaving} onDraft={setPhotoDraft} />
 
           <Pressable
             accessibilityRole="button"
