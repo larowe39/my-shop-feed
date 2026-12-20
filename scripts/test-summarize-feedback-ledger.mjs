@@ -77,3 +77,27 @@ test("CLI comparison accepts a confirmed empty prior window and never returns a 
   assert.doesNotMatch(denied.stderr, /private fixture|f0f0f0f0/);
   assert.throws(() => parseReportFlags(["--expected-previous", "-1"]));
 });
+
+test("the readable brief has verified receipt counts, blocker-first groups and no raw wording", () => {
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const args = ["--from", "2026-10-02T00:00:00Z", "--until", "2026-10-03T00:00:00Z", "--format", "markdown"];
+  const exportRows = rows.map((row) => ({ ...row, body: "private customer name and route: searching before saving" }));
+  const run = (...options) => spawnSync(process.execPath, [script.pathname, ...args, ...options],
+    { input: JSON.stringify(exportRows), encoding: "utf8" });
+  const single = run("--expected", "2");
+  assert.equal(single.status, 0);
+  assert.match(single.stdout, /Verified feedback receipts: 2\./);
+  assert.ok(single.stdout.indexOf("Blocker · Search: 1") < single.stdout.indexOf("Dislike · Photo: 1"));
+  assert.match(single.stdout, /Saved photos: 2 mentions/);
+  assert.doesNotMatch(single.stdout, /private customer name|f0f0f0f0|searching before saving/i);
+  const comparison = run("--expected", "2", "--expected-previous", "1");
+  assert.equal(comparison.status, 0);
+  assert.match(comparison.stdout, /Verified feedback receipts: 2 now, 1 prior \(\+1\)/);
+  assert.match(comparison.stdout, /not distinct people/);
+  assert.doesNotMatch(comparison.stdout, /private customer name|f0f0f0f0/i);
+  for (const result of [run(), run("--expected", "1"), run("--expected", "2", "--include-text")]) {
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.doesNotMatch(result.stderr, /private customer name|f0f0f0f0/i);
+  }
+});

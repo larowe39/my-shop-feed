@@ -103,3 +103,9 @@ invalid edit reopens the relevant section without discarding the draft.
 Where captions are authorized, the Feed can preview an approved, visible
 photo's story. A pending, covered or hidden post, or a post without a photo,
 must not reveal that preview. This is the public story and never the private Ledger response.
+
+The `shareNewCreatorPhoto` fixture copies a link for the same photo that an
+author just posted and edited, not a seeded replacement. Only the synthetic
+guest-readable photo is shared; a fresh browser opens the exact image and
+caption without signing in, opening a retailer, or accessing author controls.
+This test never opens a public host.

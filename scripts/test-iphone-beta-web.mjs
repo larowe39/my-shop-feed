@@ -47,6 +47,7 @@ const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN 
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
 const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
@@ -59,7 +60,7 @@ const creatorPublishRefreshSmoke = creatorPublishReturnSmoke && process.env.PENC
 const creatorReturnFeedCaption = creatorPublishReturnSmoke && process.env.PENCHANT_SMOKE_CREATOR_RETURN_CAPTION === "1";
 const creatorReturnSmoke = creatorPublishReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_RETURN === "1";
 const creatorSearchCommunityPilot = creatorReturnSmoke || process.env.PENCHANT_SMOKE_CREATOR_SEARCH_COMMUNITY === "1";
-const socialCommunityPilot = creatorSearchCommunityPilot || communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
+const socialCommunityPilot = shareNewCreatorPhoto || creatorSearchCommunityPilot || communitySafetyPilot || process.env.PENCHANT_SMOKE_SOCIAL_COMMUNITY_PILOT === "1";
 const coldStartPilot = socialCommunityPilot || process.env.PENCHANT_SMOKE_COLD_START_PILOT === "1";
 const feedCaptionSmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_CAPTION === "1";
 const captionFallbackSmoke = process.env.PENCHANT_SMOKE_PHOTO_CAPTION_FALLBACK === "1";
@@ -197,7 +198,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(ledgerSmoke || photoLedPilot ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
-      ...(sharePublicPostSmoke ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
+      ...(sharePublicPostSmoke || shareNewCreatorPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
       ...(sellerAccentSmoke ? { EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1" } : {}),
@@ -231,6 +232,8 @@ test(discoveryRankingSmoke
   ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
   : sharedPostFindAnother
   ? "an invitee can find and save a different photo when the original is no longer visible"
+  : shareNewCreatorPhoto
+  ? "an author can share the photo they actually published and a separate guest sees its exact story without a retailer"
   : sharedPostRevokedDuringSignIn
   ? "an invited photo hidden during sign-in has no accessible caption or Save until it is visible again"
   : sharedPostGuestSave
@@ -1519,7 +1522,75 @@ test(discoveryRankingSmoke
         assert.equal(state.commerceBuyerShopClicks, 1);
         assert.equal(state.saveWrites, 0, "seller's Saved collection must not be changed");
       } : null;
-      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, keepUnlinked: socialCommunityPilot, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer,
+      const exercisePublishedShare = shareNewCreatorPhoto ? async ({ post, photoBytes }) => {
+        assert.ok(post.caption);
+        assert.equal(post.url, null);
+        assert.equal(post.product_moderation.status, "approved");
+        await page.evaluate(() => {
+          Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+          Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+            async writeText(text) { window.fixtureCopiedNewPhoto = text; },
+          } });
+        });
+        const check = (url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
+          url.searchParams.get("id") === `eq.${post.id}` && url.searchParams.get("select")?.startsWith("id,user_id,image_url");
+        let checks = 0;
+        const handler = (route) => {
+          assert.equal(route.request().method(), "GET");
+          assert.equal(route.request().headers().authorization, "Bearer offline-test-only");
+          assert.equal(route.request().headers().apikey, "offline-test-only");
+          checks++;
+          return route.fallback();
+        };
+        await page.route(check, handler);
+        let copied;
+        try {
+          await page.getByRole("button", { name: "Share post", exact: true }).press("Enter");
+          await page.getByRole("button", { name: "Copy or share post link", exact: true }).press("Enter");
+          await visibleText("PENCHANT post link copied.").waitFor();
+          copied = await page.evaluate(() => window.fixtureCopiedNewPhoto);
+          assert.equal(copied, "https://penchant-share-test.example.invalid/" + post.id);
+          assert.equal(checks, 1);
+          assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 0);
+        } finally {
+          await page.unroute(check, handler);
+        }
+
+        const guest = await browser.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } });
+        await guest.route((url) => url.origin !== origin, (route) => {
+          failures.push(`Unexpected shared-photo origin: ${new URL(route.request().url()).origin}`);
+          return route.abort();
+        });
+        await guest.routeWebSocket(/.*/, (socket) => {
+          failures.push(`Unexpected shared-photo WebSocket: ${new URL(socket.url()).origin}`);
+          socket.close();
+        });
+        const guestPage = await guest.newPage();
+        guestPage.setDefaultTimeout(12_000);
+        guestPage.on("pageerror", (error) => failures.push(error.message));
+        try {
+          await guestPage.route(post.image_url, (route) => route.fulfill({ status: 200, contentType: "image/png", body: photoBytes }));
+          await guestPage.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", (route) => {
+            const query = new URL(route.request().url()).searchParams;
+            assert.equal(route.request().method(), "GET");
+            assert.equal(route.request().headers().authorization, "Bearer offline-test-only");
+            const requested = query.get("id");
+            return route.fulfill({ status: 200, json: !requested || requested === `eq.${post.id}` ? [post] : [] });
+          });
+          await guestPage.goto(origin + new URL(copied).pathname);
+          await guestPage.getByRole("heading", { name: post.title, exact: true }).waitFor();
+          await guestPage.getByText(post.caption, { exact: true }).waitFor();
+          await guestPage.waitForFunction((imageUrl) => [...document.images].some((image) =>
+            image.src === imageUrl && image.complete && image.naturalWidth === 320), post.image_url);
+          assert.equal(await guestPage.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+          assert.equal(await guestPage.getByRole("button", { name: "Edit Post", exact: true }).count(), 0);
+          assert.equal(state.shopClicks, 0);
+          assert.equal(state.saveWrites, 0);
+        } finally {
+          await guest.close();
+        }
+      } : null;
+      await exerciseSellerListing({ page, origin, holdReceiptCatalog: true, omitInitialStoreLink: true, keepUnlinked: socialCommunityPilot, omitBrand: commerceJourney, checkGuestListing: true, exerciseBuyer, exercisePublishedShare,
         extraPublishedPhotos: creatorReturnSmoke ? () => secondVisitPhotos : undefined,
         ...(photoLedPilot ? { omitPrice: true, category: "home", photoBytes: [...commercePhotos.values()][0],
           postTitle: "Workshop Task Light", revisedTitle: "Workshop Task Light Above the Bench",

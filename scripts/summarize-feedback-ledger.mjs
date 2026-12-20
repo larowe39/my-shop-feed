@@ -125,6 +125,61 @@ export function compareLedgerWindows(rows, { from, until, expected, expectedPrev
   };
 }
 
+const SECTION_LABELS = Object.freeze({
+  feed: "Feed", search: "Search", post: "Posting", photo: "Photo",
+  creator: "Creator", profile: "Profile", saved: "Saved", setup: "Setup", other: "Other",
+});
+const KIND_LABELS = Object.freeze({ blocked: "Blocker", disliked: "Dislike", suggestion: "Suggestion" });
+const TOPIC_LABELS = Object.freeze({
+  "sign-in": "Sign-in", "post-and-edit": "Posting and editing", "find-and-browse": "Find and browse",
+  "saved-posts": "Saved photos", following: "Following", "links-and-sharing": "Links and sharing",
+  "feedback-and-safety": "Feedback and safety", "availability-and-speed": "Availability and speed",
+  "accessibility-and-layout": "Accessibility and layout",
+});
+
+function markdownLedgerBrief(report) {
+  const compared = report.exportCountsVerified === true;
+  if (!compared && !report.exportCountVerified) throw new Error("A readable brief needs a verified receipt count.");
+  const sectionLines = [];
+  const topicLines = [];
+  const formatWindow = ({ from, until }) => `${from ?? "All earlier receipts"} → ${until ?? "latest receipt"}`;
+  const movement = (row) => `${row.current} now, ${row.previous} prior (${row.change > 0 ? "+" : ""}${row.change})`;
+  if (compared) {
+    for (const row of report.bySection) {
+      sectionLines.push(`- ${KIND_LABELS[row.kind]} · ${SECTION_LABELS[row.surface] ?? row.surface}: ${movement(row)}`);
+    }
+    for (const row of report.topicMentions) {
+      topicLines.push(`- ${TOPIC_LABELS[row.topic]}: ${movement(row)}`);
+    }
+  } else {
+    for (const row of report.groups) {
+      sectionLines.push(`- ${KIND_LABELS[row.kind]} · ${SECTION_LABELS[row.surface] ?? row.surface}: ${row.count}`);
+    }
+    for (const row of report.topicMentions) {
+      topicLines.push(`- ${TOPIC_LABELS[row.topic]}: ${row.count} mention${row.count === 1 ? "" : "s"}`);
+    }
+  }
+  return [
+    "# Private PENCHANT feedback",
+    "",
+    `Window: ${formatWindow(report.window)}.`,
+    ...(compared ? [`Prior window: ${formatWindow(report.previousWindow)}.`] : []),
+    `Verified feedback receipts: ${compared ? movement(report.receipts) : report.total}.`,
+    "",
+    "## Where people got stuck or left feedback",
+    "",
+    ...(sectionLines.length ? sectionLines : ["No feedback receipts in the verified window."]),
+    "",
+    "## Topics to review",
+    "",
+    ...(topicLines.length ? topicLines : ["No fixed-topic mentions in these receipts."]),
+    `- Unclassified: ${compared ? movement(report.unclassified) : report.unclassified}`,
+    "",
+    "Counts are feedback receipts, not distinct people. Topic mentions can overlap; changes do not establish that a problem was fixed.",
+    "",
+  ].join("\n");
+}
+
 export function parseReportFlags(argv) {
   const options = {};
   const seen = new Set();
@@ -136,9 +191,12 @@ export function parseReportFlags(argv) {
       options.includeText = true;
       continue;
     }
-    if (!["--from", "--until", "--expected", "--expected-previous"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
+    if (!["--from", "--until", "--expected", "--expected-previous", "--format"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
     const value = argv[++i];
-    if (flag === "--expected" || flag === "--expected-previous") {
+    if (flag === "--format") {
+      if (!["json", "markdown"].includes(value)) throw new Error("Report format must be json or markdown.");
+      options.format = value;
+    } else if (flag === "--expected" || flag === "--expected-previous") {
       if (!/^\d+$/.test(value)) throw new Error("Expected count must be a non-negative integer.");
       options[flag === "--expected" ? "expected" : "expectedPrevious"] = Number(value);
     } else {
@@ -152,8 +210,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   try {
     const options = parseReportFlags(process.argv.slice(2));
     const rows = JSON.parse(readFileSync(0, "utf8"));
+    if (options.format === "markdown" && (options.includeText || options.expected === undefined)) {
+      throw new Error("A readable brief requires a verified count and cannot include comments.");
+    }
     const report = options.expectedPrevious === undefined ? summarizeLedger(rows, options) : compareLedgerWindows(rows, options);
-    process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+    process.stdout.write(options.format === "markdown" ? markdownLedgerBrief(report) : JSON.stringify(report, null, 2) + "\n");
   } catch {
     // A JSON parser may incorporate raw message fragments into an error.
     process.stderr.write("Couldn’t summarize the Ledger export. Check the window, row count, IDs, and input format. No entries were printed.\n");
