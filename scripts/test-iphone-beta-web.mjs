@@ -108,9 +108,11 @@ const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
 const stagingSparseGateSmoke = process.env.PENCHANT_SMOKE_STAGE_SPARSE_RECOVERY === "1";
 const stagingReviewedGateSmoke = process.env.PENCHANT_SMOKE_STAGE_REVIEWED_RECOVERY === "1";
+const stagingSparePhotoHeld = process.env.PENCHANT_SMOKE_STAGE_SPARE_PHOTO_HELD === "1";
 const stagingPhotoReviewRace = process.env.PENCHANT_SMOKE_STAGE_PHOTO_REVIEW_RACE === "1";
 const stagingCurrentPicksSmoke = process.env.PENCHANT_SMOKE_STAGE_CURRENT_PICKS === "1";
 const stagingSetupAccountBoundary = process.env.PENCHANT_SMOKE_STAGE_SETUP_ACCOUNT_BOUNDARY === "1";
+const stagingSetupMediaAccountBoundary = stagingSetupAccountBoundary && process.env.PENCHANT_SMOKE_STAGE_SETUP_MEDIA_ACCOUNT === "1";
 const stageCollectionSignIn = process.env.PENCHANT_SMOKE_STAGE_COLLECTION_SIGNIN === "1";
 const stageReturningPhotoSource = stageCollectionSignIn && process.env.PENCHANT_SMOKE_STAGE_RETURNING_PHOTO_SOURCE === "1";
 const stageReturningPhotoHistory = stageReturningPhotoSource ||
@@ -184,6 +186,7 @@ const savedCaptionWorkshop = process.env.PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP =
 const creatorPhotoFeedback = process.env.PENCHANT_SMOKE_CREATOR_PHOTO_FEEDBACK === "1";
 const creatorPhotoPath = creatorPhotoFeedback || process.env.PENCHANT_SMOKE_CREATOR_PHOTO_PATH === "1";
 const workshopCategoryHandoff = creatorPhotoPath || savedCaptionWorkshop || process.env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF === "1";
+const workshopFirstCategoryPhoto = workshopCategoryHandoff && process.env.PENCHANT_SMOKE_WORKSHOP_EMPTY_CATEGORY === "1";
 const collectionCaptionSearch = process.env.PENCHANT_SMOKE_COLLECTION_CAPTION_SEARCH === "1";
 const populatedCollectionRefresh = collectionCaptionSearch && process.env.PENCHANT_SMOKE_POPULATED_COLLECTION_REFRESH === "1";
 const sparseRelatedEscape = process.env.PENCHANT_SMOKE_SPARSE_RELATED_ESCAPE === "1";
@@ -562,6 +565,8 @@ test(sourceRecheckSmoke
   ? "a separate viewer privately reports creator discovery friction without exposing the search, photo, or comment"
   : creatorPhotoPath
   ? "the viewer finds an actual new photo by caption through the creator profile and keeps only their deliberate Save"
+  : workshopFirstCategoryPhoto
+  ? "an empty category recovers a fresh creator’s photo after a read failure and keeps a deliberate Save"
   : workshopCategoryHandoff
   ? "author posts a photo; an independent viewer refreshes Home, saves by caption, and returns"
   : populatedCollectionRefresh
@@ -614,6 +619,10 @@ test(sourceRecheckSmoke
   ? "direct collection and seller links have a Back destination without losing in-app history"
   : stagingGuestListingSmoke
   ? "a guest can sign in from a gated Staging listing and return without saving it"
+  : stagingSetupMediaAccountBoundary
+  ? "a new viewer gets their own thumbnail retry budget after an earlier session’s request"
+  : stagingSparePhotoHeld
+  ? "first-time photo setup can finish with five loaded choices while an optional sixth thumbnail is still pending"
   : stagingSetupAccountBoundary
   ? "two real app sign-ins keep fresh setup choices separated even on one browser"
   : stagingCurrentPicksSmoke
@@ -812,7 +821,33 @@ test(sourceRecheckSmoke
         response.end(previewStatus === 200 ? (combinedPhotoSmoke ? replacementJpeg : png) : undefined);
         return;
       }
+      if (request.method === "GET" && stagingSparePhotoHeld && url.pathname === "/fixture-slow-spare-photo.png") {
+        state.sparePhotoReads = (state.sparePhotoReads ?? 0) + 1;
+        const released = await new Promise((resolve) => {
+          response.on("close", () => resolve(false));
+          void state.slowSpareReply.then(() => resolve(true));
+        });
+        if (released) state.sparePhotoReleased = true;
+        if (released && !response.destroyed) {
+          response.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store" });
+          response.end([...commercePhotos.values()][0]);
+        }
+        return;
+      }
       if (request.method === "GET" && commercePhotos.has(url.pathname)) {
+        if (stagingSetupMediaAccountBoundary && state.blockedSetupMediaPath === url.pathname) {
+          const hold = state.holdSetupMediaReply;
+          if (hold) {
+            delete state.holdSetupMediaReply;
+            await hold();
+            state.settledOldSetupMedia = true;
+          }
+          if (!response.destroyed) {
+            response.writeHead(503, { "Cache-Control": "no-store" });
+            response.end();
+          }
+          return;
+        }
         if (stageSetupPhotoLedger && state.rejectSetupPhoto === url.pathname) {
           response.writeHead(503, { "Cache-Control": "no-store" });
           response.end();
@@ -882,7 +917,7 @@ test(sourceRecheckSmoke
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
@@ -1077,7 +1112,7 @@ test(sourceRecheckSmoke
         image_url: knownPhotoUrl, user_id: sellerId,
         product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
       assert.ok(Buffer.isBuffer(bytes) && Buffer.isBuffer(knownBytes) && !bytes.equals(knownBytes));
-      state.collectionAdditions = [seed];
+      state.collectionAdditions = workshopFirstCategoryPhoto ? [] : [seed];
       state.onboardingProgress = { user_id: commerceCreatorId, version: 1, status: "completed" };
       const button = (name) => page.getByRole("button", { name, exact: true });
       await page.goto(origin + "/sign-in");
@@ -1094,13 +1129,20 @@ test(sourceRecheckSmoke
       page.on("request", (request) => {
         if (categoryImpression(request)) idsSeen.push(request.postDataJSON().product_id);
       });
-      const initialImpression = page.waitForResponse((response) => categoryImpression(response.request()) &&
-        response.request().postDataJSON().product_id === seed.id);
+      const initialImpression = workshopFirstCategoryPhoto ? null : page.waitForResponse((response) =>
+        categoryImpression(response.request()) && response.request().postDataJSON().product_id === seed.id);
       await page.goto(origin + path);
       const field = page.getByRole("textbox", { name: "Search in Home", exact: true });
-      await field.fill(topic);
-      await button(`Open ${seedTitle}`).scrollIntoViewIfNeeded();
-      assert.equal((await initialImpression).status(), 201);
+      if (workshopFirstCategoryPhoto) {
+        await visibleText("No Home posts yet").waitFor();
+        await field.fill(topic);
+        await visibleText("No posts match these filters").waitFor();
+        assert.deepEqual(idsSeen, []);
+      } else {
+        await field.fill(topic);
+        await button(`Open ${seedTitle}`).scrollIntoViewIfNeeded();
+        assert.equal((await initialImpression).status(), 201);
+      }
       const newCard = button(`Open ${newTitle}`);
       assert.equal(await newCard.count(), 0);
 
@@ -1126,16 +1168,31 @@ test(sourceRecheckSmoke
       assert.ok(post && post.user_id !== commerceBuyerId);
       await context.route((url) => url.href === post.image_url,
         (route) => route.fulfill({ status: 200, contentType: "image/png", body: bytes }));
-      state.collectionAdditions = [seed, post];
+      state.collectionAdditions = workshopFirstCategoryPhoto ? [post] : [seed, post];
       const refresh = button("Refresh photos");
       const before = await page.evaluate(() => performance.timeOrigin);
+      if (workshopFirstCategoryPhoto) {
+        // An unsuccessful read is not another empty result. Wait for a
+        // deliberate retry after the catalog is again available.
+        state.failCatalog = true;
+        const failed = page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/products" &&
+          response.request().method() === "GET");
+        await button("Check for category photos").press("Enter");
+        assert.equal((await failed).status(), 503);
+        await page.getByRole("alert").filter({ hasText: "Couldn’t load products right now." }).waitFor();
+        assert.equal(await visibleText("No posts match these filters").count(), 0);
+        assert.equal(await newCard.count(), 0);
+        assert.equal(state.commerceBuyerSaveAttempts, 0);
+        state.failCatalog = false;
+      }
       const newImpression = page.waitForResponse((response) => categoryImpression(response.request()) &&
         response.request().postDataJSON().product_id === postId);
-      await refresh.press("Enter");
+      if (workshopFirstCategoryPhoto) await button("Retry products").and(page.locator(":focus")).press("Enter");
+      else await refresh.press("Enter");
       await newCard.getByText(/vise keeps the glass fixture steady/).waitFor();
       await newCard.scrollIntoViewIfNeeded();
       assert.equal((await newImpression).status(), 201);
-      await refresh.and(page.locator(":focus")).waitFor();
+      await (workshopFirstCategoryPhoto ? field : refresh).and(page.locator(":focus")).waitFor();
       assert.equal(await field.inputValue(), topic);
       assert.equal(await page.evaluate(() => performance.timeOrigin), before);
       await newCard.press("Enter");
@@ -1199,7 +1256,7 @@ test(sourceRecheckSmoke
         assert.equal(await page.getByRole("button", { name: "Edit Product", exact: true }).count(), 0);
         await page.waitForFunction((src) => [...document.images].some((image) =>
           image.src === src && image.complete && image.naturalWidth === 320), post.image_url);
-      } else {
+      } else if (!workshopFirstCategoryPhoto) {
         const related = button(`Open related listing: ${seedTitle}`);
         await related.waitFor();
         await related.locator("img").waitFor();
@@ -1221,7 +1278,18 @@ test(sourceRecheckSmoke
       const [done] = await Promise.all([waitForSave(), save.press("Enter")]);
       assert.equal(done.status(), 201);
       await button("Remove saved product").waitFor();
-      await page.goto(origin + "/profile");
+      if (workshopFirstCategoryPhoto) {
+        await button("Back from listing").press("Enter");
+        await page.waitForURL(origin + path);
+        assert.equal(await field.inputValue(), topic);
+        await newCard.and(page.locator(":focus")).waitFor();
+        await button("Back from category").press("Enter");
+        const profile = page.getByRole("tab", { name: /Profile$/ });
+        await profile.press("Enter");
+        await page.waitForURL(origin + "/profile");
+      } else {
+        await page.goto(origin + "/profile");
+      }
       await newCard.waitFor();
       await page.reload();
       await newCard.waitFor();
@@ -1229,7 +1297,7 @@ test(sourceRecheckSmoke
       assert.equal(state.commerceBuyerSignIns, 1, "reopening Saved restores the synthetic viewer session");
       assert.equal(state.commerceBuyerSaves, 1);
       assert.equal(state.commerceBuyerSaveAttempts, 2);
-      assert.equal(idsSeen.filter((id) => id === seed.id).length, 1, "a refresh must not replay the same collection impression");
+      assert.equal(idsSeen.filter((id) => id === seed.id).length, workshopFirstCategoryPhoto ? 0 : 1, "a refresh must not invent or replay a collection impression");
       assert.equal(idsSeen.filter((id) => id === postId).length, 1);
       assert.equal(state.commerceBuyerShopClicks, 0);
       assert.equal(state.shopClicks, 0);
@@ -4041,6 +4109,10 @@ test(sourceRecheckSmoke
     if (stagingSetupAccountBoundary) {
       state.denyGuestCatalog = true;
       state.strictOnboardingProductMinimum = true;
+      if (stagingSetupMediaAccountBoundary) {
+        state.blockedSetupMediaPath = [...commercePhotos.keys()][4];
+        assert.ok(state.blockedSetupMediaPath);
+      }
       const button = (name) => page.getByRole("button", { name, exact: true });
       const form = () => page.getByRole("heading", { name: "What are you into?", exact: true });
       const next = button("Continue to product picks");
@@ -4067,17 +4139,67 @@ test(sourceRecheckSmoke
       const firstDraft = structuredClone(state.onboardingProgress);
       assert.equal(firstDraft.status, "in_progress");
       assert.deepEqual(firstDraft.selected_product_ids, []);
-      await button("Sign out").press("Enter");
-      await page.waitForURL(origin + "/");
-      await openSetup(returnOtherCreatorEmail);
-      await chooseCategories();
+      const docStart = await page.evaluate(() => performance.timeOrigin);
+      let releaseOldImage;
+      try {
+        if (stagingSetupMediaAccountBoundary) {
+          const unavailable = button("Photo unavailable: Fixture Onboarding Extra 3");
+          await unavailable.waitFor();
+          const released = new Promise((resolve) => { releaseOldImage = resolve; });
+          let began;
+          const requested = new Promise((resolve) => { began = resolve; });
+          state.holdSetupMediaReply = () => { began(); return released; };
+          await button("Retry unavailable photos").press("Enter");
+          await requested;
+          await visibleText("Retrying unavailable photos…").waitFor();
+        }
+        await button("Sign out").press("Enter");
+        await page.waitForURL(origin + "/");
+        if (stagingSetupMediaAccountBoundary) {
+          await visibleText("Sign in to browse Staging").waitFor();
+          await button("Sign in").press("Enter");
+          await page.waitForURL(origin + "/sign-in");
+          await page.getByPlaceholder("Email", { exact: true }).fill(returnOtherCreatorEmail);
+          await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+          await button("Sign in").press("Enter");
+          await page.waitForURL((url) => url.pathname === "/onboarding");
+        } else {
+          await openSetup(returnOtherCreatorEmail);
+        }
+        await chooseCategories();
+      } finally {
+        releaseOldImage?.();
+      }
+      if (stagingSetupMediaAccountBoundary) {
+        assert.equal(await page.evaluate(() => performance.timeOrigin), docStart, "account switch stays in the same app document");
+        const unavailable = button("Photo unavailable: Fixture Onboarding Extra 3");
+        await unavailable.waitFor();
+        assert.equal(await marked().count(), 0);
+        const retry = button("Retry unavailable photos");
+        const path = state.blockedSetupMediaPath;
+        const waitForImage = () => page.waitForResponse((reply) => new URL(reply.url()).pathname === path);
+        const firstRetry = waitForImage();
+        await retry.press("Enter");
+        assert.equal((await firstRetry).status(), 503);
+        await unavailable.waitFor();
+        await retry.waitFor();
+        assert.equal(await marked().count(), 0, "both attempts are local to the current viewer");
+        assert.equal(state.onboardingCompletionAttempts, 0);
+        state.blockedSetupMediaPath = null;
+        const secondRetry = waitForImage();
+        await retry.press("Enter");
+        assert.equal((await secondRetry).status(), 200);
+        await cards().nth(4).waitFor();
+        assert.equal(await retry.count(), 0, "an earlier viewer’s attempt does not exhaust the new viewer’s budget");
+      }
       assert.equal(await marked().count(), 0);
       assert.equal(state.secondSetupProgress.user_id, sellerId);
       assert.deepEqual(state.onboardingProgress, firstDraft);
       for (let i = 0; i < 5; i++) await cards().first().press("Enter");
       await button("Continue to summary").press("Enter");
       await button("Enter PENCHANT").press("Enter");
-      await page.waitForURL(origin + "/search");
+      await page.waitForURL(origin + (stagingSetupMediaAccountBoundary ? "/" : "/search"));
+      if (stagingSetupMediaAccountBoundary) assert.equal(state.settledOldSetupMedia, true);
       assert.equal(state.secondSetupProgress.status, "completed");
       assert.deepEqual(state.onboardingProgress, firstDraft);
       assert.equal(state.secondSetupSignIns, 1);
@@ -4095,6 +4217,16 @@ test(sourceRecheckSmoke
       return;
     }
     if (stagingGuestSearchSmoke) {
+      let releaseSpare;
+      const sparePhotoId = "00000000-0000-4000-8000-000000001503";
+      if (stagingSparePhotoHeld) {
+        state.slowSpareReply = new Promise((resolve) => { releaseSpare = resolve; });
+        state.collectionAdditions = [{
+          id: sparePhotoId, title: "Workshop spare picture", category: "home", brand: null, price: null,
+          url: null, image_url: origin + "/fixture-slow-spare-photo.png", user_id: sellerId,
+          product_moderation: { status: "approved", is_hidden: false, is_blurred: false },
+        }];
+      }
       state.denyGuestCatalog = true;
       if (guestOnboardingReturnSmoke) state.strictOnboardingProductMinimum = true;
       if (stagingSparseGateSmoke) state.sparseSetupPhotos = true;
@@ -4131,10 +4263,19 @@ test(sourceRecheckSmoke
           assert.equal(await summary.isDisabled(), true);
         } else if (stagingFirstViewSmoke) await photoCount(5);
         if (stagePhotoOnlySetup) {
+          // Decoded DOM images and React's load acknowledgement are distinct.
+          await candidates.nth(4).waitFor();
           assert.equal(await candidates.count(), 5);
           assert.equal(await candidates.getByText("PENCHANT", { exact: true }).count(), 0, "don’t invent a brand for an unbranded photo");
         } else if (stagingFirstViewSmoke) {
           await candidates.getByText("Fixture Outfitters", { exact: true }).first().waitFor();
+        }
+        if (stagingSparePhotoHeld) {
+          const waiting = page.getByRole("button", { name: "Loading photo: Workshop spare picture", exact: true });
+          await waiting.waitFor();
+          assert.equal(await waiting.isDisabled(), true);
+          assert.ok(state.sparePhotoReads > 0);
+          assert.equal(state.sparePhotoReleased, undefined);
         }
         const chosen = page.getByRole("button", { name: `Deselect ${fixtureTitle}`, exact: true });
         const allChosen = page.getByRole("button", { name: /^Deselect Fixture / });
@@ -4222,6 +4363,11 @@ test(sourceRecheckSmoke
       }
       await page.waitForURL(origin + "/search");
       if (guestOnboardingReturnSmoke) assert.equal(state.onboardingCompletions, 1);
+      if (stagingSparePhotoHeld) {
+        assert.equal(state.sparePhotoReleased, undefined, "five loaded selections do not wait for the extra thumbnail");
+        assert.equal(state.onboardingProgress.selected_product_ids.includes(sparePhotoId), false);
+        releaseSpare();
+      }
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
       await gate.waitFor({ state: "hidden" });
       assert.equal(await search.inputValue(), "");

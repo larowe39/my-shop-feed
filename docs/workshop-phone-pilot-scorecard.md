@@ -579,3 +579,25 @@ If both local retries fail, keyboard focus moves to the existing full
 catalog check. There is no third automatic attempt or blind setup
 completion. The active viewer can choose the full check after their
 connection or photo availability has changed.
+
+The cold-category rehearsal starts with no matching photos. A different
+creator publishes a real fixture image from **Post a Photo**, with no
+store link. The returning viewer’s first read fails and displays a retry,
+not another empty state. Retrying in the same category preserves search,
+shows the exact authored photo, and only a deliberate Save persists
+after restart. It records no external attempt and changes no live data.
+
+The walkthrough uses Back to restore the category search and focused
+post, then the actual Profile tab to show Saved before restarting.
+
+A held public thumbnail request can still fail for a new session if the
+browser joins the same read. The signed-out/signed-in setup exercise
+separates that real media error from local choices, receipt state and
+retry limits: the second account starts with no selection and gets its
+own retry attempts. Both exercise accounts are synthetic.
+
+The spare-photo rehearsal holds the sixth approved thumbnail open while
+the five actual photo choices load. The viewer can finish setup with the
+five they selected, without waiting for the spare or including it by
+accident. This is a local synthetic response, not a hosted performance
+measurement.
