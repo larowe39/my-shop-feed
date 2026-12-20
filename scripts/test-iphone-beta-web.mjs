@@ -50,6 +50,7 @@ const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAV
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
 const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
+const sharedPostRevokedDuringSignIn = sharedPostGuestSave && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
@@ -225,6 +226,8 @@ test(discoveryRankingSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : skipTasteSetupSmoke
   ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
+  : sharedPostRevokedDuringSignIn
+  ? "an invited photo hidden during sign-in has no accessible caption or Save until it is visible again"
   : sharedPostGuestSave
   ? "an invited guest sees the original photo, then signs in and chooses to save without any retailer visit"
   : sharePublicPostSmoke
@@ -782,6 +785,7 @@ test(discoveryRankingSmoke
       assert.equal(guestChecks, 2);
       assert.equal(state.shopClicks, 0);
       assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
+      let guestPhotoHidden = false;
       const guestContext = await browser.newContext({ serviceWorkers: "block", viewport: { width: 320, height: 640 } });
       await guestContext.route((url) => url.origin !== origin, (route) => {
         failures.push(`Unexpected invite origin: ${new URL(route.request().url()).origin}`);
@@ -801,7 +805,8 @@ test(discoveryRankingSmoke
             const original = await route.fetch();
             const catalog = await original.json();
             return route.fulfill({ response: original, json: catalog.map((row) => row.id === productId ? {
-              ...row, image_url: publicImage, caption: publicStory, product_moderation: moderation,
+              ...row, image_url: publicImage, caption: publicStory, product_moderation: guestPhotoHidden
+                ? { ...moderation, status: "hidden", is_hidden: true } : moderation,
             } : row) });
           });
         }
@@ -816,10 +821,22 @@ test(discoveryRankingSmoke
           await save.press("Enter");
           await guest.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("listing") === productId);
           assert.equal(state.commerceBuyerSaveAttempts, 0, "a guest never writes a Save");
+          guestPhotoHidden = sharedPostRevokedDuringSignIn;
           await guest.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
           await guest.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
           await guest.getByRole("button", { name: "Sign in", exact: true }).click();
           await guest.waitForURL(origin + listingPath);
+          if (sharedPostRevokedDuringSignIn) {
+            const unavailable = guest.getByText("Product unavailable", { exact: true }).filter({ visible: true }).first();
+            await unavailable.waitFor();
+            assert.equal(await guest.getByText(publicStory, { exact: true }).filter({ visible: true }).count(), 0);
+            assert.equal(await save.count(), 0);
+            assert.equal(await guest.getByRole("button", { name: "Share post", exact: true }).count(), 0);
+            assert.equal(state.commerceBuyerSaveAttempts, 0);
+            // A subsequent authorized visibility change does not replay the guest action.
+            guestPhotoHidden = false;
+            await guest.reload();
+          }
           await inviteCaption.waitFor();
           await save.waitFor();
           assert.equal(state.commerceBuyerSaveAttempts, 0, "authentication returns to the post without liking or saving");

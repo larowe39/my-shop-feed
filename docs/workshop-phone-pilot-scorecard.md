@@ -75,3 +75,8 @@ shared post to the local test app, with all contacts beyond the local origin
 blocked. Opening the photo is independent of sign-in; the invitee signs in
 only after choosing Save, returns to the same photo, and explicitly saves it.
 This is not an enabled public share domain, outside purchase, or real invite.
+
+The separate `inviteGuestHiddenDuringSignIn` check covers a previously shared
+photo that becomes hidden before the viewer finishes signing in. The app
+re-checks visibility: no caption or Save is available while hidden. Making the
+synthetic fixture visible again still needs an explicit Save from the viewer.
