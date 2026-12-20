@@ -39,7 +39,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
   const photoOnly = mode === "unlisted-photo-only-viewer";
   const viewerDiscovery = codeDiscovery || photoOnly;
-  const photoScanBoundary = mode === "photo-scan-boundary";
+  const separateLabelBoundary = mode === "separate-label-session-boundary";
+  const photoScanBoundary = mode === "photo-scan-boundary" || separateLabelBoundary;
   const labelRetry = mode === "photo-barcode-label-retry" || recoveredViewer;
   const photoLabel = mode === "photo-barcode-label" || labelRetry;
   // A distinct valid JPEG for the replacement; its comment is synthetic.
@@ -486,8 +487,15 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const use = button(`Use suggested product: ${audio.name}, ${codeProduct.name}`);
     assert.equal(await scan.count(), 0);
     const [picker] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
-    await picker.setFiles({ name: "fixture-picked.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+    await picker.setFiles({ name: separateLabelBoundary ? "fixture-no-code.png" : "fixture-picked.png",
+      mimeType: "image/png", buffer: fixtureAvatarPng });
     await scan.waitFor();
+    if (separateLabelBoundary) {
+      const [reference] = await Promise.all([page.waitForEvent("filechooser"), button("Choose a separate barcode photo").press("Enter")]);
+      await reference.setFiles({ name: "private-reference.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
+      await referenceNotice.waitFor();
+      assert.equal(uploads, 0);
+    }
     await page.clock.install();
     if (photoScanBoundary) {
       const chosen = button(`Use suggested product: ${audio.name}, ${codeProduct.name}`);
@@ -506,6 +514,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await chosen.count(), 0);
       assert.equal(await scan.isEnabled(), true);
       await photoReady.waitFor();
+      if (separateLabelBoundary) await referenceNotice.waitFor();
       assert.equal(await caption.inputValue(), postText);
 
       try {
@@ -543,6 +552,20 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         assert.equal(await scan.count(), 0);
         assert.equal(await brand.inputValue(), "");
         assert.equal(await caption.inputValue(), "Second fixture creator keeps this caption");
+        if (separateLabelBoundary) {
+          assert.equal(await referenceNotice.count(), 0);
+          assert.equal(await button("Change barcode photo").count(), 0);
+          const oldRequests = unscopedReads.length;
+          const [nextPhoto] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+          await nextPhoto.setFiles({ name: "fixture-no-code.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+          await button("Choose a separate barcode photo").waitFor();
+          assert.equal(await referenceNotice.count(), 0);
+          await scan.press("Enter");
+          await page.getByText("No readable product barcode found. You can enter the brand yourself or skip product details.", { exact: true }).waitFor();
+          assert.equal(await chosen.count(), 0);
+          assert.equal(unscopedReads.length, oldRequests, "the second owner must never look up the previous private label");
+          assert.equal(await caption.inputValue(), "Second fixture creator keeps this caption");
+        }
         assert.equal(uploads, 0);
         assert.deepEqual(postBodies, []);
       } finally {
