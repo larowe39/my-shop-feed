@@ -37,6 +37,7 @@ import { SellerListingStatus } from "../components/SellerListingStatus";
 import { useBrowseCatalogRetry } from "../hooks/use-browse-catalog-retry";
 import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
+import { requestSearchEntryFocus } from "../lib/searchEntryFocus";
 
 export default function ProductDetailsScreen() {
   const router = useRouter();
@@ -216,7 +217,20 @@ export default function ProductDetailsScreen() {
               <Text style={styles.meta}>This photo isn’t available to view. You can still explore other posts.</Text>
               {/* Resume an existing Search; cold listing links still open Search. */}
               <Pressable accessibilityRole="button" style={styles.retryBtn}
-                onPress={() => router.dismissTo("/search")}>
+                onPress={(event) => {
+                  if (Platform.OS === "web") {
+                    // Pressable on web receives a keyboard event or a zero-detail
+                    // accessibility activation; pointer gestures keep normal focus.
+                    const native = event.nativeEvent as unknown as { key?: string; detail?: number };
+                    const isKeyboard = native.key === "Enter" || native.key === " " ||
+                      native.key === "Spacebar" || native.detail === 0;
+                    const target = event.target;
+                    const source = isKeyboard && target instanceof HTMLElement
+                      ? target.closest<HTMLElement>('[role="button"]') : null;
+                    requestSearchEntryFocus(viewerId, source && document.activeElement === source ? source : null);
+                  }
+                  router.dismissTo("/search");
+                }}>
                 <Text style={styles.btnText}>Find another photo</Text>
               </Pressable>
             </View>

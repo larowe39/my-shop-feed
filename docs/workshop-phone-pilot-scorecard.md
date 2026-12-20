@@ -663,3 +663,11 @@ one Search blocker, while anonymous and signed-in visitors cannot read
 it. Closing Ledger keeps the query and Photos filter and returns focus
 to its opener. The visitor can then retry Search and explicitly save the
 new photo. This does not enable Ledger or collect hosted feedback.
+
+For a withdrawn invite opened directly, activating **Find another photo**
+with a keyboard hands focus to Search without carrying the withdrawn
+photo or another account’s query. Clicking the action with a pointer
+keeps normal focus behavior. The existing return to a surviving Search
+result still restores that result, and returning from a withdrawn result
+preserves the earlier query and filters. No native keyboard is opened by
+the web focus handoff.

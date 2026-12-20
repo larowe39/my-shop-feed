@@ -6,8 +6,8 @@ import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
 import { useAuth } from "../../hooks/AuthContext";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -35,6 +35,7 @@ import { supabase } from "../../lib/supabase";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
+import { takeSearchEntryFocus } from "../../lib/searchEntryFocus";
 
 const RESULT_FILTERS = [
   { id: "all", label: "All" },
@@ -100,6 +101,36 @@ function SearchContent() {
   const rememberListingFocus = useListingReturnFocus(
     JSON.stringify([viewerId, resultFilter, query, productOrder]), 0, searchFieldId,
   );
+  useFocusEffect(useCallback(() => {
+    if (Platform.OS !== "web") return;
+    const source = takeSearchEntryFocus(viewerId);
+    if (!source) return;
+
+    // Let the regular listing return restore any surviving result first.
+    let frame = 0;
+    let attempts = 0;
+    const cancel = () => cancelAnimationFrame(frame);
+    const restore = () => {
+      const active = document.activeElement;
+      const hidden = '[aria-hidden="true"], [inert]';
+      if (active && active !== document.body && active !== source && active.isConnected &&
+          active.getClientRects().length && !active.closest(hidden)) return;
+      const target: unknown = inputControl.current;
+      if (target instanceof HTMLElement && target.getClientRects().length && !target.closest(hidden)) {
+        target.focus({ preventScroll: true });
+      } else if (++attempts < 8) {
+        frame = requestAnimationFrame(restore);
+      }
+    };
+    frame = requestAnimationFrame(restore);
+    document.addEventListener("keydown", cancel, true);
+    document.addEventListener("pointerdown", cancel, true);
+    return () => {
+      cancel();
+      document.removeEventListener("keydown", cancel, true);
+      document.removeEventListener("pointerdown", cancel, true);
+    };
+  }, [viewerId]));
   const [sellerRetry, setSellerRetry] = useState(0);
   const [sellerRetryQuery, setSellerRetryQuery] = useState("");
   const [retryingCatalog, setRetryingCatalog] = useState(false);

@@ -63,6 +63,8 @@ const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMO
 const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
 const sharedPostGuestWithoutTerms = sharedPostGuestSave && process.env.PENCHANT_SMOKE_INVITE_WITHOUT_OPTIONAL_TERMS === "1";
 const sharedPostRevokedDuringSignIn = sharedPostGuestSave && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED === "1";
+const sharedPostFocusColdSearch = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_INVITE_FOCUS_COLD_SEARCH === "1";
+const sharedPostPointerColdSearch = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_INVITE_POINTER_COLD_SEARCH === "1";
 const sharedPostFindAnother = sharedPostRevokedDuringSignIn && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE === "1";
 const studioPrivateFeedback = process.env.PENCHANT_SMOKE_STUDIO_PRIVATE_FEEDBACK === "1";
 const sharedPostCaptionAlternative = sharedPostFindAnother && process.env.PENCHANT_SMOKE_GUEST_CAPTION_ALTERNATE === "1";
@@ -358,6 +360,10 @@ test(sourceRecheckSmoke
   ? "a cold invite leads to honest empty discovery, then an independently saved replacement"
   : sharedPostFindAnother
   ? "an invitee can find and save a different photo when the original is no longer visible"
+  : sharedPostFocusColdSearch
+  ? "a withdrawn cold invite hands keyboard focus to Search without carrying an old query"
+  : sharedPostPointerColdSearch
+  ? "pointer activation of a withdrawn cold invite does not auto-focus Search"
   : shareNewCreatorPhoto
   ? "an author can share the photo they actually published and a separate guest sees its exact story without a retailer"
   : sharedPostRevokedDuringSignIn
@@ -2347,10 +2353,28 @@ test(sourceRecheckSmoke
             assert.equal(await save.count(), 0);
             assert.equal(await guest.getByRole("button", { name: "Share post", exact: true }).count(), 0);
             assert.equal(state.commerceBuyerSaveAttempts, 0);
-            await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
+            const findAnother = guest.getByRole("button", { name: "Find another photo", exact: true });
+            if (sharedPostFocusColdSearch) {
+              await findAnother.focus();
+              await findAnother.and(guest.locator(":focus")).waitFor();
+            }
+            if (sharedPostPointerColdSearch) await findAnother.click();
+            else await findAnother.press("Enter");
             await guest.waitForURL(origin + "/search");
             const searchField = guest.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
             await searchField.waitFor();
+            if (sharedPostFocusColdSearch) {
+              await searchField.and(guest.locator(":focus")).waitFor({ timeout: 4_000 });
+              assert.equal(await searchField.inputValue(), "", "cold Search must not carry an earlier viewer query");
+              assert.equal(await inviteCaption.count(), 0);
+            }
+            if (sharedPostPointerColdSearch) {
+              // Observe after the fallback route's animation-frame effects.
+              await guest.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+              assert.equal(await searchField.evaluate((field) => field === document.activeElement), false);
+              assert.equal(await searchField.inputValue(), "");
+              assert.equal(await inviteCaption.count(), 0);
+            }
             assert.equal(state.commerceBuyerSaveAttempts, 0);
             if (sharedPostFindAnother) {
               if (sharedPostAuthoredAlternative) {
