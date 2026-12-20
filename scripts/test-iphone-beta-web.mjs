@@ -40,6 +40,9 @@ import {
 } from "./fixtures/iphone-beta-backend.mjs";
 
 const phoneTabSymbols = process.env.PENCHANT_SMOKE_PHONE_TAB_SYMBOLS === "1";
+const discoveryPhotoRecovery = process.env.PENCHANT_SMOKE_DISCOVERY_PHOTO_RECOVERY === "1";
+const categoryCoverFallback = discoveryPhotoRecovery || process.env.PENCHANT_SMOKE_CATEGORY_COVER_FALLBACK === "1";
+
 const stage = "https://vmyxehlsuxkgfebbbzmv.supabase.co";
 const owner = "d7915650-ffbf-4c8c-a7a7-1585f0f5f364";
 const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
@@ -363,8 +366,12 @@ function exportWeb(dir, origin, tempRoot) {
   }).finally(() => clearTimeout(timer));
 }
 
-test(phoneTabSymbols
+test(discoveryPhotoRecovery
+  ? "a decorative category outage and a Feed photo failure recover without taking any account action"
+  : phoneTabSymbols
   ? "all five phone-shaped tabs show distinct icons while preserving labeled navigation"
+  : categoryCoverFallback
+  ? "a missing category cover leaves a readable, keyboard-accessible route into photo discovery"
   : pendingAuthProbe
   ? "a delayed sign-in keeps the exact return path and only retries on a deliberate second submit"
   : stagingLedgerNarrowSetup
@@ -1092,8 +1099,12 @@ test(phoneTabSymbols
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((phoneTabSymbols || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((phoneTabSymbols || categoryCoverFallback || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
+        if (categoryCoverFallback && url.pathname === "/photo-1548036328-c9fa89d128fa") {
+          // A decorative failure must not turn into missing posts or a broken route.
+          return route.fulfill({ status: 503, body: "" });
+        }
         return route.fulfill({ status: 200, contentType: "image/png", body: png });
       }
       failures.push(`Unexpected browser origin: ${url.origin}`);
@@ -1151,6 +1162,49 @@ test(phoneTabSymbols
         await check(route);
       }
       assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (categoryCoverFallback) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(origin + "/categories");
+      await page.getByText("Explore photo posts by interest", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Browse all photos", exact: true }).waitFor();
+      const healthy = page.getByTestId("category-cover-photo-fashion");
+      await healthy.waitFor();
+      await page.waitForFunction(() => {
+        const el = document.querySelector('[data-testid="category-cover-photo-fashion"]');
+        return el && getComputedStyle(el).opacity === "1";
+      });
+      const card = page.getByRole("button", { name: "Browse Accessories category", exact: true });
+      await card.scrollIntoViewIfNeeded();
+      const fallback = card.getByTestId("category-cover-fallback-accessories");
+      await fallback.waitFor();
+      assert.equal(await fallback.getAttribute("aria-hidden"), "true");
+      await card.getByTestId("category-cover-photo-accessories").waitFor({ state: "detached" });
+      await card.getByText("Accessories", { exact: true }).waitFor();
+      const bounds = await card.boundingBox();
+      assert.ok(bounds && bounds.width >= 44 && bounds.height >= 44);
+      await card.press("Enter");
+      await page.waitForURL(origin + "/category/accessories");
+      if (discoveryPhotoRecovery) {
+        state.retryPhotoEnabled = true;
+        state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
+        await page.goto(origin);
+        const post = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
+        await post.getByText("Couldn’t load this photo", { exact: true }).waitFor();
+        const retry = page.getByRole("button", { name: "Retry image", exact: true });
+        await retry.waitFor();
+        state.retryPhotoFailures = state.retryPhotoReads;
+        await retry.press("Enter");
+        await retry.waitFor({ state: "hidden" });
+        await post.locator('img[src$="/fixture-image-retry.png"]').evaluate((image) => image.decode());
+        assert.equal(await post.count(), 1, "the same post recovers in the original Feed");
+        assert.equal(await post.getByText("Couldn’t load this photo", { exact: true }).count(), 0);
+        assert.equal(state.saveWrites + state.likeWrites + state.followWrites + state.shopClicks, 0);
+      }
+      assert.deepEqual(failures, []);
+      assert.equal(state.shopClicks, 0);
       return;
     }
 
@@ -5488,7 +5542,7 @@ test(phoneTabSymbols
       const filter = page.getByPlaceholder("Search categories & departments...", { exact: true });
       await filter.fill("  jéwelry  ");
       const tile = page.getByRole("button", { name: "Browse Accessories category", exact: true });
-      const viewAll = page.getByRole("button", { name: "View all products", exact: true });
+      const viewAll = page.getByRole("button", { name: "Browse all photos", exact: true });
       const allTarget = await size(viewAll);
       assert.ok(allTarget.width >= 44 && allTarget.height >= 44 && allTarget.x + allTarget.width <= 320);
       for (const [control, path] of [[tile, "/category/accessories"], [viewAll, "/category/all"]]) {
@@ -10609,6 +10663,7 @@ test(phoneTabSymbols
       await card.waitFor();
       const retry = page.getByRole("button", { name: "Retry image", exact: true });
       await retry.waitFor();
+      await card.getByText("Couldn’t load this photo", { exact: true }).waitFor();
       assert.equal(await card.getByRole("button", { name: "Retry image", exact: true }).count(), 0);
       const retryNotice = visibleText("Retrying photo…");
       const photoPath = (url) => url.pathname === "/fixture-image-retry.png";
@@ -10644,6 +10699,8 @@ test(phoneTabSymbols
       await card.locator('img[src$="/fixture-image-retry.png"]').evaluate((image) => image.decode());
       assert.equal(page.url(), origin + "/");
       assert.equal(await card.count(), 1);
+      assert.equal(await card.getByText("Couldn’t load this photo", { exact: true }).count(), 0);
+      assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0, "an image retry does not act on the post");
       await card.click();
       await page.waitForURL(origin + "/" + productId);
       assert.deepEqual(failures, []);
@@ -12394,7 +12451,7 @@ test(phoneTabSymbols
       await page.goto(`${origin}/category/electronics`);
       await listing("Fixture Pocket Phone").waitFor();
       await page.goto(`${origin}/categories`);
-      await page.getByRole("button", { name: "View all products", exact: true }).click();
+      await page.getByRole("button", { name: "Browse all photos", exact: true }).click();
       await page.waitForURL(`${origin}/category/all`);
       await listing("Fixture Unsorted Plate").waitFor();
       await listing("Fixture Lounge Carpet").waitFor();

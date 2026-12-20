@@ -101,3 +101,22 @@ do not change preview, replacement, or deletion flags.
 For isolated local evidence, run the `deviceRehearsalGate` browser group
 and `node --test scripts/test-ios-staging-pilot.mjs`. Neither command
 verifies Expo sign-in, phone connectivity, or an actual upload.
+
+Category cards are a way to browse photos, even when a decorative cover
+cannot load. In `--suite categoryCoverFallback`, the browser keeps one
+category label and tap target usable with a synthetic cover failure,
+shows a healthy cover on another category, and follows the failed
+cover's category by keyboard without any outside request.
+
+A Feed photo retry re-reads only the currently visible public photo. It
+keeps the same post and does not alter Save, Like, or the source link.
+Changing the post, photo URL, or review state retires the old retry.
+Covered and private images keep their existing disclosure and access paths.
+`--suite photoRetry` rehearses failed and recovered public loading in the
+local browser; this does not verify the cache on a physical iPhone.
+
+`--suite discoveryPhotoRecovery` joins the Category cover failure and
+Feed photo fallback into one local browser journey. The category opens
+without an image, and a deliberate Feed retry recovers the same photo
+without saving, liking, following, or opening an external link. Both image
+replies are synthetic; no third-party service is needed.

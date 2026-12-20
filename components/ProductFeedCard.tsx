@@ -1,4 +1,5 @@
 import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
+import { feedPhotoAttempt, feedPhotoCachePolicy, feedPhotoScope, type FeedPhotoRetry } from "../lib/feedPhotoRetry";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { PHOTO_POST_CAPTION_ENABLED, publicPhotoPostCaption } from "../lib/photoPostCaption";
 import { displayListingPrice } from "../lib/listingPrice";
@@ -70,7 +71,7 @@ export function ProductFeedCard({
   onProductPress,
 }: ProductFeedCardProps) {
   const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
-  const [photoAttempt, setPhotoAttempt] = useState(0);
+  const [photoRetry, setPhotoRetry] = useState<FeedPhotoRetry | null>(null);
   const [retryingPhotoKey, setRetryingPhotoKey] = useState<string | null>(null);
   const [reactionMessage, setReactionMessage] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
@@ -106,10 +107,15 @@ export function ProductFeedCard({
 
   const rawImageUri = safeImageUri(product.image_url);
   const mediaVisibility = listingMediaPolicy(product.moderation);
-  const imageKey = (attempt: number) => JSON.stringify([product.id, rawImageUri, mediaVisibility, attempt]);
+  const photoScope = feedPhotoScope(product.id, rawImageUri, mediaVisibility);
+  const photoAttempt = feedPhotoAttempt(photoScope, photoRetry);
+  const imageKey = (attempt: number) => JSON.stringify([photoScope, attempt]);
   const photoKey = imageKey(photoAttempt);
   const activePhotoKey = useRef(photoKey);
-  useLayoutEffect(() => { activePhotoKey.current = photoKey; }, [photoKey]);
+  useLayoutEffect(() => {
+    activePhotoKey.current = photoKey;
+    setPhotoRetry((current) => current && current.scope !== photoScope ? null : current);
+  }, [photoKey, photoScope]);
   const imageError = rawImageUri !== null && failedPhotoKey === photoKey;
   const coveredPhoto = rawImageUri !== null && !imageError && mediaVisibility === "covered";
   const retryInProgress = mediaVisibility === "visible" && retryingPhotoKey === photoKey && !imageError;
@@ -119,12 +125,13 @@ export function ProductFeedCard({
     // A covered photo still requires disclosure. Don't show a retry spinner
     // for a request that has not started.
     if (mediaVisibility === "visible") setRetryingPhotoKey(imageKey(next));
-    setPhotoAttempt(next);
+    setPhotoRetry({ scope: photoScope, attempt: next });
   };
   const photo = rawImageUri && !imageError ? (
     <ModeratedProductImage
       key={photoKey}
       uri={rawImageUri}
+      publicCachePolicy={feedPhotoCachePolicy(rawImageUri, mediaVisibility, photoAttempt)}
       style={styles.productImage}
       moderation={product.moderation}
       productId={product.id}
@@ -138,10 +145,10 @@ export function ProductFeedCard({
     />
   ) : (
     <View style={styles.imagePlaceholder}>
-      <Ionicons name="bag-handle-outline" size={44} color="#b0b0b8" />
+      <Ionicons name="image-outline" size={44} color="#b0b0b8" accessible={false} aria-hidden />
       <Text style={styles.imagePlaceholderText}>PENCHANT</Text>
       <Text accessibilityLiveRegion="polite" style={styles.imagePlaceholderSubtext}>
-        {imageError ? "Couldn’t load the image" : "No image available"}
+        {imageError ? "Couldn’t load this photo" : "No photo available"}
       </Text>
     </View>
   );
