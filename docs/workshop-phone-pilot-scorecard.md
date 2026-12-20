@@ -89,3 +89,7 @@ The offline `inviteGuestFindAnotherPhoto` path also tests what happens next:
 the visitor uses Search, opens a different approved photo, and deliberately
 saves only that replacement. The old invitation stays unavailable, and the
 replacement survives reopen in Saved. Nothing is bought or shared externally.
+
+Existing posts with a brand, price or link show their optional details to the
+author when editing. Posts without those fields start collapsed, and any
+invalid edit reopens the relevant section without discarding the draft.

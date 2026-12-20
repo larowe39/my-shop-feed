@@ -34,6 +34,10 @@ const allFields = [
 ] as const;
 const fields = allFields.filter(({ name }) => name !== "caption" || PHOTO_POST_CAPTION_ENABLED);
 
+const optionalFields = new Set(["brand", "price", "url"]);
+const mainFields = fields.filter(({ name }) => !optionalFields.has(name));
+const detailFields = fields.filter(({ name }) => optionalFields.has(name));
+
 const SOURCE_LINK_HINT = "Leave this blank if there’s no useful link to the same thing.";
 
 type ListingCheck = "verified" | "loading" | "error";
@@ -57,6 +61,9 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     url: product.url ?? "",
   };
   const draft = { ...current, ...edits };
+  const hasOptionalDetails = Boolean(draft.brand.trim() || draft.price.trim() || draft.url.trim());
+  const [detailsExpanded, setDetailsExpanded] = useState(hasOptionalDetails);
+  const detailsId = useId();
   // Leaving and saving use the same normalization. Formatting-only
   // edits do not change the listing, but invalid edits are still drafts.
   const checkedDraft = fields.some(({ name }) => draft[name] !== current[name])
@@ -96,6 +103,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     setSaveError(null);
     setSaveNotice(null);
     if (!checked.patch) {
+      if (Object.keys(checked.errors).some((key) => optionalFields.has(key))) setDetailsExpanded(true);
       fieldErrors.requestErrorFocus();
       return;
     }
@@ -118,6 +126,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
       });
       if (result === "changed") {
         if (mounted.current) {
+          if (Object.keys(checked.patch).some((key) => optionalFields.has(key))) setDetailsExpanded(true);
           setConflictSnapshot(current);
           await onRefresh();
         }
@@ -241,6 +250,38 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     onFinish();
   };
 
+  const renderField = ({ name, placeholder }: typeof fields[number]) => (
+    <View key={name} style={styles.field}>
+      {name === "caption" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>}
+      {name === "url" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{SOURCE_LINK_HINT}</Text>}
+      <TextInput
+        style={[styles.input, name === "caption" && styles.captionInput, errors[name] && styles.inputError]}
+        value={draft[name]}
+        onChangeText={(value) => {
+          setEdits((previous) => {
+            const next = { ...previous, [name]: value };
+            if (value === current[name]) delete next[name];
+            return next;
+          });
+          setSaveNotice(null);
+          setErrors((previous) => ({ ...previous, [name]: "" }));
+        }}
+        {...fieldErrors.input(name, placeholder, name === "title" || name === "category",
+          name === "caption" ? PHOTO_POST_CAPTION_VISIBILITY : name === "url" ? SOURCE_LINK_HINT : undefined)}
+        placeholder={placeholder}
+        multiline={name === "caption"}
+        maxLength={name === "caption" ? PHOTO_POST_CAPTION_MAX_LENGTH : undefined}
+        editable={!saving}
+        keyboardType={name === "price" ? "decimal-pad" : name === "url" ? "url" : "default"}
+        autoCapitalize={name === "url" ? "none" : "sentences"}
+      />
+      {errors[name] ? (
+        <Text nativeID={fieldErrors.errorId(name)} accessibilityRole="alert" style={styles.error}>{errors[name]}</Text>
+      ) : null}
+    </View>
+  );
+
+
   return (
     <SafeAreaView style={styles.container}>
       <Pressable ref={backControl} accessibilityRole="button" onPress={requestBack} disabled={saving || photoSaving} style={styles.topBack}>
@@ -287,36 +328,24 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
             disabled={listingCheck === "loading" || saving || photoSaving} style={styles.refreshAction} onPress={() => void requestRefresh()}>
             <Text style={styles.refreshText}>{listingCheck === "loading" ? "Checking post…" : listingCheck === "error" ? "Retry post refresh" : "Refresh post"}</Text>
           </Pressable>
-          {fields.map(({ name, placeholder }) => (
-            <View key={name} style={styles.field}>
-              {name === "caption" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>}
-              {name === "url" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{SOURCE_LINK_HINT}</Text>}
-              <TextInput
-                style={[styles.input, name === "caption" && styles.captionInput, errors[name] && styles.inputError]}
-                value={draft[name]}
-                onChangeText={(value) => {
-                  setEdits((previous) => {
-                    const next = { ...previous, [name]: value };
-                    if (value === current[name]) delete next[name];
-                    return next;
-                  });
-                  setSaveNotice(null);
-                  setErrors((previous) => ({ ...previous, [name]: "" }));
-                }}
-                {...fieldErrors.input(name, placeholder, name === "title" || name === "category",
-                  name === "caption" ? PHOTO_POST_CAPTION_VISIBILITY : name === "url" ? SOURCE_LINK_HINT : undefined)}
-                placeholder={placeholder}
-                multiline={name === "caption"}
-                maxLength={name === "caption" ? PHOTO_POST_CAPTION_MAX_LENGTH : undefined}
-                editable={!saving}
-                keyboardType={name === "price" ? "decimal-pad" : name === "url" ? "url" : "default"}
-                autoCapitalize={name === "url" ? "none" : "sentences"}
-              />
-              {errors[name] ? (
-                <Text nativeID={fieldErrors.errorId(name)} accessibilityRole="alert" style={styles.error}>{errors[name]}</Text>
-              ) : null}
-            </View>
-          ))}
+          {mainFields.map(renderField)}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="More details (optional)"
+            accessibilityState={{ expanded: detailsExpanded, disabled: saving || photoSaving }}
+            {...(Platform.OS === "web" ? { "aria-controls": detailsId, "aria-expanded": detailsExpanded } : {})}
+            style={styles.detailsToggle}
+            disabled={saving || photoSaving}
+            onPress={() => setDetailsExpanded((expanded) => !expanded)}
+          >
+            <Text style={styles.refreshText}>More details (optional)</Text>
+          </Pressable>
+          {!detailsExpanded && <Text style={styles.note}>{hasOptionalDetails
+            ? "Optional details are kept here."
+            : "Add a brand, price, or link only if useful."}</Text>}
+          <View nativeID={detailsId}>
+            {detailsExpanded && detailFields.map(renderField)}
+          </View>
           {conflictSnapshot && (
             <View style={styles.conflict}>
               <Text accessibilityRole="alert" style={styles.error}>This post changed before your save. Your edits are still here.</Text>
@@ -451,6 +480,7 @@ const styles = StyleSheet.create({
   error: { color: "#b00020", lineHeight: 20 },
   inputError: { borderColor: "#b00020" },
   conflict: { gap: 6, borderLeftWidth: 2, borderColor: "#a32323", paddingLeft: 12 },
+  detailsToggle: { minHeight: 44, justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: "#e4e4e7", paddingHorizontal: 12, marginBottom: 6 },
   refreshAction: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   refreshText: { color: "#07599b", fontWeight: "700" },
 
