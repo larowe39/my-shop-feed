@@ -1,5 +1,10 @@
 # PENCHANT workshop phone pilot: observation card
 
+For the exact retest checkout and tested versus untested capabilities,
+start with the [current evidence and iPhone check](phone-pilot-current-evidence.md).
+The historical Studio descriptions below apply only to their older
+candidate if you are deliberately replaying it.
+
 Use this card during an **authorized staging session** with the exact designated
 revision. It is not a launch approval. Do not use real account details, private
 photos, or production records. Keep private Ledger, preview, account deletion,

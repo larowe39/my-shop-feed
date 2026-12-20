@@ -1,5 +1,10 @@
 # PENCHANT pilot handoff
 
+For the designated iPhone retest and the later photo-first evidence,
+use the [current iPhone check](phone-pilot-current-evidence.md).
+The checks below document earlier buyer and catalog candidates; their
+price and shop labels are not the latest photo-first composer.
+
 **Ready to rehearse offline. The newer candidate is not yet verified on an iPhone.**
 This is an Expo Go buyer pilot, not a signed build, TestFlight release, or deployment.
 
