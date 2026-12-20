@@ -21,11 +21,14 @@ async function readRegular(path) {
 }
 
 async function readRows(path) {
-  const parsed = JSON.parse(await readRegular(path));
-  if (!Array.isArray(parsed?.listings) || parsed.listings.length > 128) {
+  return observationRows(JSON.parse(await readRegular(path)));
+}
+
+function observationRows(input) {
+  if (!Array.isArray(input?.listings) || input.listings.length > 128) {
     throw Error("Expected a listings array with at most 128 entries.");
   }
-  return parsed.listings;
+  return input.listings;
 }
 
 // Compare the picture, not PNG compression bytes or choice of row filter.
@@ -134,7 +137,11 @@ export async function auditPack(directory) {
 }
 
 export async function auditObservations(path) {
-  const rows = await readRows(path);
+  return auditObservationEntries(JSON.parse(await readRegular(path)));
+}
+
+export function auditObservationEntries(input) {
+  const rows = observationRows(input);
   const ids = new Map();
   for (const r of rows) if (key(r?.fixtureLabel)) ids.set(key(r.fixtureLabel), (ids.get(key(r.fixtureLabel)) ?? 0) + 1);
   const evidence = rows.map((r, index) => {

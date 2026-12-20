@@ -6,6 +6,7 @@ import { lstat, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { stagingUrl } from "./start-ios-staging-pilot.mjs";
+import { auditObservationEntries } from "./check-pilot-catalog.mjs";
 
 const PINNED = "c357c12a83f8b5cfe74bf35ebf41577035de3847";
 const CANDIDATE = "a3d4b4ed8eeef6d53ccf82b759e8858d0aac4fbb";
@@ -65,14 +66,32 @@ function validate(evidence) {
   }
 }
 
-export function assessCommunityPilot(evidence, { now = Date.now() } = {}) {
+const CATALOG_SESSION = ["version", "basis", "projectRef", "sourceSha", "observedAt"];
+const CATALOG_RECEIPT = [...CATALOG_SESSION, "listings"];
+
+function auditSessionCatalog(evidence, intake) {
+  if (!exactKeys(intake, CATALOG_RECEIPT) || CATALOG_SESSION.some((name) => intake[name] !== evidence[name])) {
+    throw Error("Catalog inventory must describe the same local observation session.");
+  }
+  const audited = auditObservationEntries(intake);
+  const counts = {
+    visibleApprovedPhotos: audited.counts.eligible,
+    exactOutboundDestinations: audited.counts.optionalExternal,
+  };
+  if (CATALOG.some((name) => evidence.catalog[name] !== null && evidence.catalog[name] !== counts[name])) {
+    throw Error("Summary catalog counts disagree with audited observations.");
+  }
+  return counts;
+}
+
+export function assessCommunityPilot(evidence, { now = Date.now(), catalogObservations } = {}) {
   validate(evidence);
+  const catalog = catalogObservations === undefined ? evidence.catalog : auditSessionCatalog(evidence, catalogObservations);
   const pinnedMode = evidence.sourceSha === PINNED;
   const liveBasis = evidence.basis === "operator-staging";
   const age = now - Date.parse(evidence.observedAt);
   const fresh = Number.isFinite(age) && age >= 0 && age <= FRESH_MS;
   const device = evidence.device;
-  const catalog = evidence.catalog;
   const schema = evidence.schema;
   const note = [];
   const captionGrantMetadata = CAPTION_GRANTS.every((name) => boolean(schema?.[name]));
@@ -125,6 +144,9 @@ export function assessCommunityPilot(evidence, { now = Date.now() } = {}) {
     basis: evidence.basis,
     observedAt: evidence.observedAt,
     fresh,
+    ...(catalogObservations === undefined ? {} : {
+      catalogEvidence: { basis: "scope-matched-local-observations", ...catalog },
+    }),
     device: {
       returningViewerWalkthrough: returningViewerObserved ? "operator-observed" : "not-yet-proven",
       // Retain the legacy end-to-end field for reports that expect the external handoff.
@@ -156,13 +178,19 @@ export function assessCommunityPilot(evidence, { now = Date.now() } = {}) {
   };
 }
 
+async function readPrivateEvidence(path, limit) {
+  const info = await lstat(path);
+  if (!info.isFile() || info.size > limit) throw Error("Expected a small regular observations file.");
+  return JSON.parse(await readFile(path, "utf8"));
+}
+
 async function main(args) {
-  if (args.length !== 1) throw Error("Usage: node scripts/check-community-pilot-readiness.mjs <private-observations.json>");
-  const info = await lstat(args[0]);
-  // Be strict on scope and size without exposing operator evidence.
-  if (!info.isFile() || info.size > 16 * 1024) throw Error("Expected a regular observations file under 16 KiB.");
-  const file = await readFile(args[0], "utf8");
-  const report = assessCommunityPilot(JSON.parse(file));
+  if (args.length !== 1 && !(args.length === 3 && args[1] === "--catalog-observations")) {
+    throw Error("Usage: node scripts/check-community-pilot-readiness.mjs <private-observations.json> [--catalog-observations <catalog.json>]");
+  }
+  const evidence = await readPrivateEvidence(args[0], 16 * 1024);
+  const catalogObservations = args.length === 3 ? await readPrivateEvidence(args[2], 64 * 1024) : undefined;
+  const report = assessCommunityPilot(evidence, { catalogObservations });
   console.log(JSON.stringify(report, null, 2));
 }
 

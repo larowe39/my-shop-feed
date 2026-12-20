@@ -202,3 +202,71 @@ test("first-view observations only accept fixed outcomes and never copy personal
       /Invalid readiness evidence/.test(err.message) && !err.message.includes("DO-NOT-ECHO-FIXTURE"));
   }
 });
+
+function catalogReceipt(data, count = 5) {
+  const { version, basis, projectRef, sourceSha, observedAt } = data;
+  const listings = Array.from({ length: count }, (_, n) => ({
+    fixtureLabel: `PRIVATE-FIXTURE-${n}`, approvedSynthetic: true, visible: true,
+    moderation: { status: "approved" }, photoOpened: true, storeOpenedAsExpected: false,
+  }));
+  return { version, basis, projectRef, sourceSha, observedAt, listings };
+}
+
+test("the same-session catalog checks explicit approval and separates optional links", () => {
+  const data = evidence();
+  data.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
+  data.firstView = firstRun();
+  const input = catalogReceipt(data);
+  let report = assessCommunityPilot(data, { now, catalogObservations: input });
+  assert.deepEqual(report.catalogEvidence, { basis: "scope-matched-local-observations",
+    visibleApprovedPhotos: 5, exactOutboundDestinations: 0 });
+  assert.equal(report.device.firstView.status, "operator-observed-unassisted");
+  assert.equal(report.device.optionalExternalDestination.status, "not-yet-proven",
+    "a no-link catalog contradicts an asserted external open");
+  input.listings[4].moderation.status = "pending";
+  data.device.externalDestinationOpened = null;
+  report = assessCommunityPilot(data, { now, catalogObservations: input });
+  assert.equal(report.device.newAccountFivePhotoGate, "not-ready");
+  assert.equal(report.device.firstView.status, "not-yet-proven");
+  assert.equal(report.device.returningViewerWalkthrough, "operator-observed");
+  assert.equal(report.device.optionalExternalDestination.status, "not-present");
+  assert.doesNotMatch(JSON.stringify(report), /PRIVATE-FIXTURE/);
+});
+
+test("synthetic, mixed-session, and mismatched totals cannot establish device readiness", () => {
+  const data = evidence("synthetic-fixture");
+  data.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
+  data.firstView = firstRun();
+  const input = catalogReceipt(data);
+  assert.equal(assessCommunityPilot(data, { now, catalogObservations: input }).device.firstView.status, "not-yet-proven");
+  for (const changed of [{ basis: "operator-staging" }, { sourceSha: candidate }, { projectRef: "other" },
+    { observedAt: "2026-12-20T14:31:00Z" }]) {
+    assert.throws(() => assessCommunityPilot(data, { now, catalogObservations: { ...input, ...changed } }),
+      /same local observation session/);
+  }
+  data.catalog.visibleApprovedPhotos = 6;
+  assert.throws(() => assessCommunityPilot(data, { now, catalogObservations: input }), /disagree/);
+  assert.equal(data.catalog.visibleApprovedPhotos, 6, "merging evidence never overwrites the input worksheet");
+});
+
+test("the CLI can audit private catalog rows without printing them, including rejection", t => {
+  const root = mkdtempSync(join(tmpdir(), "penchant-catalog-receipt-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const worksheet = join(root, "worksheet.json"), catalog = join(root, "catalog.json");
+  const data = evidence("synthetic-fixture");
+  data.catalog = { visibleApprovedPhotos: null, exactOutboundDestinations: null };
+  writeFileSync(worksheet, JSON.stringify(data));
+  const input = catalogReceipt(data);
+  writeFileSync(catalog, JSON.stringify(input));
+  const cli = new URL("./check-community-pilot-readiness.mjs", import.meta.url);
+  const run = () => spawnSync(process.execPath, [cli.pathname, worksheet, "--catalog-observations", catalog], { encoding: "utf8" });
+  const ok = run();
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(JSON.parse(ok.stdout).catalogEvidence.visibleApprovedPhotos, 5);
+  assert.doesNotMatch(ok.stdout + ok.stderr, /PRIVATE-FIXTURE/);
+  writeFileSync(catalog, JSON.stringify({ ...input, observedAt: "PRIVATE-FIXTURE-NOT-A-SESSION" }));
+  const wrong = run();
+  assert.equal(wrong.status, 1);
+  assert.equal(wrong.stdout, "");
+  assert.doesNotMatch(wrong.stderr, /PRIVATE-FIXTURE/);
+});

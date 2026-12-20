@@ -136,3 +136,19 @@ responses do not contain withheld captions and that the author path still
 works. Record that separately as `captionReadBoundaryVerified`; leave it
 `null` without that observation. Older worksheets remain readable but do not
 satisfy the new gate. No worksheet result approves rollout or changes grants.
+
+### Check the catalog tally against the same observation session
+
+If you recorded the individual photo observations, avoid copying the numbers
+by hand. Leave both summary catalog counts at `null`, then add
+`--catalog-observations ./catalog.json` to the readiness command. The catalog
+file must have the same `version`, `basis`, `projectRef`, `sourceSha`, and
+`observedAt` as the readiness worksheet, plus a `listings` array in the
+[local catalog format](local-pilot-fixtures.md). Use invented fixture labels.
+Keep both files local; no URLs, names, account identifiers, or passwords are
+needed. If you also wrote totals on the worksheet, the counts must agree.
+
+This compares two records from one reported session. It doesn't visit the
+site, establish that the operator actually saw the photos, or turn an offline
+fixture into a device pass. A pending photo cannot fill the fifth slot, and
+opening an external link remains optional for the returning viewer.
