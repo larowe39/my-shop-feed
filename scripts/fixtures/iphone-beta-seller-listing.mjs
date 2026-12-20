@@ -335,6 +335,11 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     const existingTitle = page.getByPlaceholder("Title", { exact: true });
     const existingPrice = page.getByPlaceholder("Price (optional)", { exact: true });
     assert.equal(await existingTitle.inputValue(), title);
+    const editDetails = page.getByRole("button", { name: "More details (optional)", exact: true });
+    if (await editDetails.getAttribute("aria-expanded") === "false") {
+      assert.equal(await existingPrice.count(), 0);
+      await editDetails.press("Enter");
+    }
     assert.equal(await existingPrice.inputValue(), startingPrice ?? "");
     const existingBrand = page.getByPlaceholder("Brand (optional)", { exact: true });
     assert.equal(await existingBrand.inputValue(), draftBrand.trim());

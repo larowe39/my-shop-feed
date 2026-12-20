@@ -189,7 +189,13 @@ export async function exerciseSellerEdit({ page, origin, lateEdit = false }) {
     await fields.price.fill("-9");
     assert.equal(await refreshWouldWarn(), true, "an invalid edit still needs a discard warning");
     await fields.url.fill("https://name@fixture-store.example.invalid/item");
+    const optionalDetails = page.getByRole("button", { name: "More details (optional)", exact: true });
+    assert.equal(await optionalDetails.getAttribute("aria-expanded"), "true", "existing details start visible for the author");
+    await optionalDetails.press("Enter");
+    assert.equal(await fields.url.count(), 0);
     await save.click();
+    await fields.url.waitFor();
+    assert.equal(await optionalDetails.getAttribute("aria-expanded"), "true", "invalid details are brought back into view");
     await visible("Enter a price like 29.99, or leave it blank.").waitFor();
     await visible("Enter an HTTP(S) store link, like brand.com/product.").waitFor();
     const description = (field) => field.evaluate((node) =>

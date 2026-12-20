@@ -95,3 +95,7 @@ photo, title, optional caption and category. Brand, price and source link sit
 under **More details (optional)**. Closing that section keeps entered values;
 publishing reopens it if a value needs attention. Saving or discarding ends
 that draft and resets the section. A normal personal photo does not need it.
+
+Existing posts with a brand, price or link show their optional details to the
+author when editing. Posts without those fields start collapsed, and any
+invalid edit reopens the relevant section without discarding the draft.
