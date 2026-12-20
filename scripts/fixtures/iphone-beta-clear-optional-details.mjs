@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { commerceBuyerEmail, commerceCreatorId, sellerId, testerEmail, testerPassword } from "./iphone-beta-backend.mjs";
 
-export async function exerciseClearOptionalDetails({ author, authorContext, browser, origin, photoId, photoPaths, state, failures }) {
+export async function exerciseClearOptionalDetails({ author, authorContext, browser, origin, photoId, photoPaths, state, failures, recheckOpenSource = false }) {
   assert.equal(new URL(origin).hostname, "127.0.0.1", "this fixture must stay on loopback");
   assert.ok(photoPaths.length >= 2);
   const photoTitle = "Fixture Brass Workbench Light";
@@ -22,7 +22,7 @@ export async function exerciseClearOptionalDetails({ author, authorContext, brow
   const neighbor = {
     ...creatorPhoto,
     id: "00000000-0000-4000-8000-000000000087",
-    title: "Fixture Loom Work Apron",
+    title: "Fixture Loom Work Apron", caption: "A separate apron hanging by the vise.",
     brand: otherBrand, price: null, url: null, image_url: origin + photoPaths[1], user_id: sellerId,
   };
   let editAttempts = 0;
@@ -63,7 +63,16 @@ export async function exerciseClearOptionalDetails({ author, authorContext, brow
     failures.push("Unexpected WebSocket in photo-only edit fixture");
     socket.close();
   });
-  await viewerContext.route(catalogPath, catalogRead);
+  let releaseCatalog;
+  let waitingForCatalog;
+  let holdViewerCatalog;
+  await viewerContext.route(catalogPath, async (route) => {
+    if (holdViewerCatalog) {
+      waitingForCatalog?.();
+      await holdViewerCatalog;
+    }
+    return catalogRead(route);
+  });
   const viewer = await viewerContext.newPage();
   viewer.on("pageerror", (error) => failures.push(error.message));
   const text = (page, value) => page.getByText(value, { exact: true }).filter({ visible: true });
@@ -145,7 +154,33 @@ export async function exerciseClearOptionalDetails({ author, authorContext, brow
     await photoLoaded(author);
     assert.deepEqual(current, { ...creatorPhoto, title: updatedTitle, brand: "", price: null, url: null });
 
-    await viewer.reload();
+    if (recheckOpenSource) {
+      await viewer.evaluate(() => { window.fixtureSourceDocument = true; });
+      const check = key(viewer, "Check optional source link");
+      await check.waitFor();
+      assert.equal(await key(viewer, "Open Link").isEnabled(), true, "the cached view is still open before checking");
+      holdViewerCatalog = new Promise((resolve) => { releaseCatalog = resolve; });
+      const requested = new Promise((resolve) => { waitingForCatalog = resolve; });
+      await check.focus();
+      const previousOpen = await key(viewer, "Open Link").elementHandle();
+      await check.evaluate((button, previous) => {
+        button.click();
+        previous?.click();
+      }, previousOpen);
+      await requested;
+      await text(viewer, "Checking link…").waitFor();
+      assert.equal(await key(viewer, "Open Link").isDisabled(), true);
+      assert.equal(await key(viewer, "Share store link").isDisabled(), true);
+      assert.equal(await check.getAttribute("aria-busy"), "true");
+      releaseCatalog();
+      holdViewerCatalog = undefined;
+      await text(viewer, "This photo no longer has an external link.").waitFor();
+      await key(viewer, "Back from listing").and(viewer.locator(":focus")).waitFor();
+      assert.equal(await viewer.evaluate(() => window.fixtureSourceDocument), true, "the viewer remains in the same document");
+      assert.equal(viewer.url(), detail);
+    } else {
+      await viewer.reload();
+    }
     await viewer.getByRole("heading", { name: updatedTitle, exact: true }).waitFor();
     await key(viewer, "Remove saved product").waitFor();
     await photoLoaded(viewer);
@@ -154,7 +189,7 @@ export async function exerciseClearOptionalDetails({ author, authorContext, brow
     assert.equal(await key(viewer, `Browse brand: ${originalBrand}`).count(), 0);
     assert.equal(await viewer.getByTestId("listing-main-price").count(), 0);
     await viewer.goto(toBrand);
-    await text(viewer, "No products from this brand").waitFor();
+    await text(viewer, "No posts from this brand").waitFor();
     assert.equal(await key(viewer, `Open ${updatedTitle}`).count(), 0);
 
     await viewer.goto(origin + "/search");
@@ -177,6 +212,7 @@ export async function exerciseClearOptionalDetails({ author, authorContext, brow
     assert.equal(state.commerceBuyerShopClicks, 0);
     assert.deepEqual(failures, []);
   } finally {
+    releaseCatalog?.();
     await viewerContext.close();
   }
 }

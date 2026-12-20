@@ -111,6 +111,15 @@ export default function ProductDetailsScreen() {
     });
   });
 
+  const sourceRead = React.useRef<{ scope: string; token: symbol } | null>(null);
+  const sourceCheckControl = React.useRef<React.ComponentRef<typeof Pressable>>(null);
+  const [checkedSourceScope, setCheckedSourceScope] = React.useState<string | null>(null);
+  const sourceCheck = useBrowseCatalogRetry({
+    loading: productsLoading, failed: !!catalogError, refresh, scope: recoveryKey,
+    primary: sourceCheckControl, successAction: sourceCheckControl,
+    fallback: detailBackButton, failureFallback: detailRetryButton,
+  });
+
   const categoryLabel = product?.category?.trim();
   const department = useMemo(() => resolveListingDepartment(categoryLabel), [categoryLabel]);
   const departmentFocusId = `${detailFocusPrefix}-department`;
@@ -450,24 +459,52 @@ export default function ProductDetailsScreen() {
               <Text nativeID={storeDestinationId} style={styles.storeDestination}>External site: {destinationHost}</Text>
               <Pressable style={styles.storeShare} accessibilityRole="button" {...storeDescription}
                 accessibilityHint={Platform.OS !== "web" ? `Opens ${destinationHost} outside PENCHANT` : undefined}
-                onPress={openStore}>
+                accessibilityState={{ disabled: sourceCheck.retrying }}
+                disabled={sourceCheck.retrying} onPress={() => {
+                  if (sourceRead.current?.scope !== recoveryKey) void openStore();
+                }}>
                 <Text style={styles.storeShareText}>Open Link</Text>
               </Pressable>
               <Pressable style={styles.storeShare} accessibilityRole="button" {...storeDescription}
                 accessibilityLabel="Share store link"
                 accessibilityHint={Platform.OS !== "web" ? `Shares the link to ${destinationHost}` : undefined}
-                accessibilityState={{ disabled: sharingStore, busy: sharingStore }} aria-busy={sharingStore}
-                disabled={sharingStore} onPress={() => void shareStore()}>
+                accessibilityState={{ disabled: sharingStore || sourceCheck.retrying, busy: sharingStore }} aria-busy={sharingStore}
+                disabled={sharingStore || sourceCheck.retrying} onPress={() => {
+                  if (sourceRead.current?.scope !== recoveryKey) void shareStore();
+                }}>
                 <Text style={styles.storeShareText}>{sharingStore ? "Sharing…" : "Share store link"}</Text>
+              </Pressable>
+              <Pressable ref={sourceCheckControl} style={styles.sourceCheck} accessibilityRole="button"
+                accessibilityLabel="Check optional source link"
+                accessibilityState={{ busy: sourceCheck.retrying, disabled: productsLoading && !sourceCheck.retrying }}
+                aria-busy={sourceCheck.retrying}
+                accessibilityHint="Refreshes the post without opening the external site"
+                disabled={productsLoading && !sourceCheck.retrying} onPress={async (event) => {
+                  if (sourceCheck.retrying || productsLoading || sourceRead.current?.scope === recoveryKey) return;
+                  const token = Symbol();
+                  sourceRead.current = { scope: recoveryKey, token };
+                  setCheckedSourceScope(recoveryKey);
+                  try {
+                    await sourceCheck.retry(event);
+                  } finally {
+                    if (sourceRead.current?.token === token) sourceRead.current = null;
+                  }
+                }}>
+                <Text style={styles.sourceCheckText}>{sourceCheck.retrying ? "Checking link…" : "Check link"}</Text>
               </Pressable>
             </View>
           )}
-          {storeLink && storeLaunchFailed && (
+          {checkedSourceScope === recoveryKey && !sourceCheck.retrying && !productsLoading && !storeLink && (
+            <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.storeDestination}>
+              This photo no longer has an external link.
+            </Text>
+          )}
+          {storeLink && !sourceCheck.retrying && storeLaunchFailed && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
               Couldn’t open the store link. Try again.
             </Text>
           )}
-          {shareFeedback && shareFeedback.listingId === product.id && shareFeedback.href === storeLink?.href && (
+          {!sourceCheck.retrying && shareFeedback && shareFeedback.listingId === product.id && shareFeedback.href === storeLink?.href && (
             <>
               <Text accessibilityLiveRegion="polite" accessibilityRole={shareFeedback.kind === "error" ? "alert" : undefined}
                 style={shareFeedback.kind === "error" ? styles.reactionError : styles.storeDestination}>
@@ -599,6 +636,8 @@ const styles = StyleSheet.create({
   },
   catalogBadgeText: { color: "#166534", fontSize: 12, fontWeight: "700" },
   price: { marginTop: 10, fontSize: 14, fontWeight: "500", color: "#525252" },
+  sourceCheck: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start", paddingHorizontal: 4 },
+  sourceCheckText: { fontSize: 13, color: "#0b4ea2", fontWeight: "600" },
   storeActions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 },
   storeDestination: { color: "#525252", fontSize: 13, marginTop: 7, lineHeight: 19, maxWidth: "100%" },
   storeShare: { minHeight: 44, justifyContent: "center", paddingHorizontal: 7 },

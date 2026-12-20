@@ -477,3 +477,10 @@ Recently Viewed, and a direct link, including the optional source. A
 failed unblock keeps it hidden. A deliberate successful unblock makes
 the old Save and history entry available again without new writes.
 This local rehearsal uses two fixture creators, not actual accounts.
+
+On the later optional-source candidate, **Check link** refreshes the open
+photo without opening a site or changing a Save. Opening and sharing the
+previous link are unavailable while that check is pending. If the creator
+removed the destination, the same photo, caption, and Save remain; the
+source controls disappear after the refresh. This does not continuously
+validate off-site links or measure retailer visits.
