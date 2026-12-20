@@ -69,3 +69,9 @@ In the synthetic `creatorReturnSafety` case, blocking a creator after a later
 visit hides both their old and new posts, not posts from another person.
 Unblocking restores the prior feed and Save without changing the private
 Ledger. No moderation or account decision is made for real people in this test.
+
+The optional archived-browser `inviteGuestSave` fixture resolves an approved
+shared post to the local test app, with all contacts beyond the local origin
+blocked. Opening the photo is independent of sign-in; the invitee signs in
+only after choosing Save, returns to the same photo, and explicitly saves it.
+This is not an enabled public share domain, outside purchase, or real invite.

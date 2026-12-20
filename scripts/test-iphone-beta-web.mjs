@@ -49,6 +49,7 @@ const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedCollectionSmoke = savedActionsSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
+const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
 const ledgerSmoke = process.env.PENCHANT_SMOKE_LEDGER === "1";
 const communitySafetyPilot = process.env.PENCHANT_SMOKE_COMMUNITY_SAFETY_PILOT === "1";
 const creatorPublishReturnSmoke = process.env.PENCHANT_SMOKE_CREATOR_PUBLISH_AND_RETURN === "1";
@@ -224,6 +225,8 @@ test(discoveryRankingSmoke
   ? "Following stays selected through sign-in and required onboarding"
   : skipTasteSetupSmoke
   ? "a sparse first-time setup can be skipped without inventing picks or losing the original action"
+  : sharedPostGuestSave
+  ? "an invited guest sees the original photo, then signs in and chooses to save without any retailer visit"
   : sharePublicPostSmoke
   ? "a guest-verified PENCHANT post link is distinct from the store, and denied photos are not shared"
   : ledgerSmoke
@@ -470,7 +473,7 @@ test(discoveryRankingSmoke
   const photoFixture = { owner, otherOwner, ownerUrl: photoReplacementSmoke ? oldPhoto : stagingPath(owner), otherUrl: stagingPath(otherOwner) };
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: commerceJourney ? publishedSellerListingId : sharedPostGuestSave ? productId : null, commercePhotoPaths: [...commercePhotos.keys()], photoPilotLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -779,9 +782,19 @@ test(discoveryRankingSmoke
       assert.equal(guestChecks, 2);
       assert.equal(state.shopClicks, 0);
       assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
-      const guestContext = await browser.newContext();
+      const guestContext = await browser.newContext({ serviceWorkers: "block", viewport: { width: 320, height: 640 } });
+      await guestContext.route((url) => url.origin !== origin, (route) => {
+        failures.push(`Unexpected invite origin: ${new URL(route.request().url()).origin}`);
+        return route.abort();
+      });
+      await guestContext.routeWebSocket(/.*/, (socket) => {
+        failures.push(`Unexpected invite WebSocket: ${new URL(socket.url()).origin}`);
+        socket.close();
+      });
       try {
         const guest = await guestContext.newPage();
+        guest.setDefaultTimeout(12_000);
+        guest.on("pageerror", (error) => failures.push(error.message));
         if (sharePublicCaptionSmoke) {
           await guest.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
           await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
@@ -795,7 +808,42 @@ test(discoveryRankingSmoke
         // Validate the resolved route in the fixture without contacting the configured example domain.
         await guest.goto(origin + new URL(copied).pathname);
         await guest.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
-        if (sharePublicCaptionSmoke) await guest.getByText(publicStory, { exact: true }).waitFor();
+        const inviteCaption = guest.getByText(publicStory, { exact: true }).filter({ visible: true }).first();
+        if (sharePublicCaptionSmoke) await inviteCaption.waitFor();
+        if (sharedPostGuestSave) {
+          const save = guest.getByRole("button", { name: "Save product", exact: true });
+          const removeSaved = guest.getByRole("button", { name: "Remove saved product", exact: true });
+          await save.press("Enter");
+          await guest.waitForURL((url) => url.pathname === "/sign-in" && url.searchParams.get("listing") === productId);
+          assert.equal(state.commerceBuyerSaveAttempts, 0, "a guest never writes a Save");
+          await guest.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+          await guest.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+          await guest.getByRole("button", { name: "Sign in", exact: true }).click();
+          await guest.waitForURL(origin + listingPath);
+          await inviteCaption.waitFor();
+          await save.waitFor();
+          assert.equal(state.commerceBuyerSaveAttempts, 0, "authentication returns to the post without liking or saving");
+          assert.equal(state.commerceBuyerSignIns, 1);
+          assert.equal(await guest.getByRole("button", { name: "Edit Post", exact: true }).count(), 0);
+          const waitSave = () => guest.waitForResponse((response) => {
+            const url = new URL(response.url());
+            return url.origin === origin && url.pathname === "/rest/v1/product_saves" && response.request().method() === "POST";
+          });
+          const [failed] = await Promise.all([waitSave(), save.press("Enter")]);
+          assert.equal(failed.status(), 503);
+          await guest.getByRole("alert").filter({ hasText: "Couldn’t update your save" }).waitFor();
+          assert.equal(state.commerceBuyerSaved, false);
+          const [saved] = await Promise.all([waitSave(), save.press("Enter")]);
+          assert.equal(saved.status(), 201);
+          await removeSaved.waitFor();
+          await guest.reload();
+          await removeSaved.waitFor();
+          await inviteCaption.waitFor();
+          assert.equal(state.commerceBuyerSaves, 1);
+          assert.equal(state.commerceBuyerShopClicks, 0);
+          assert.equal(state.shopClicks, 0);
+          assert.equal(state.saveWrites, 0, "invitee Save must not change the sharer's state");
+        }
       } finally {
         await guestContext.close();
       }
