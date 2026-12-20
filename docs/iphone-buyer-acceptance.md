@@ -216,3 +216,11 @@ unverified grid or fetching optional counts. The local
 `creatorProfileDeadline` suite recovers a verified photo on retry and then
 checks that the old reply cannot replace it. Leaving or changing viewers
 cancels the retired request.
+
+If the Ledger is enabled, a signed-in viewer may choose **Report creator
+page problem privately** from the recoverable creator error. The form
+starts blank in the fixed Creator section; it does not attach the creator
+ID, photo ID, raw path, or error text. Guests cannot submit, and normal
+empty or missing profiles do not get this shortcut. Check it offline with
+`--suite creatorPrivateReadFeedback`. The operator's count-only report
+groups explicitly reported creator page stalls without echoing the text.

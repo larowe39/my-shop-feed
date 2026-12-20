@@ -34,6 +34,16 @@ export function reportForYouReadProblem(page, context) {
   });
 }
 
+export function reportCreatorPageReadProblem(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "creator", section: "Creator", text: "The creator profile timed out when I opened it.",
+    family: "creator-page-", topic: "creator-page-stalled",
+    nextCheck: /Creator \/ Creator page not loading: With a disposable viewer, retry the creator profile/,
+    excluded: /Finding a creator: Open the creator|Post edit awaiting confirmation/i,
+    trigger: "Report creator page problem privately",
+  });
+}
+
 export function reportProfileEditorReadProblem(page, context) {
   return reportPrivateOperationProblem(page, context, {
     surface: "account", section: "Account", text: "Edit Profile kept loading before I could edit anything.",

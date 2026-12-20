@@ -27,6 +27,7 @@ import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
 import { useAuth } from "../../hooks/AuthContext";
+import { useLedgerEntry } from "../../hooks/LedgerEntryContext";
 import { sellerSignInHref } from "../../lib/authReturn";
 import { collectionBackPlan } from "../../lib/collectionBack";
 import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
@@ -84,6 +85,8 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
   const listingScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const refreshButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const retryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const reportCreatorFailure = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const ledger = useLedgerEntry();
   const scrollY = useRef(0);
   const restoreListingScroll = useRef(false);
   const pendingListingScroll = useRef<{ id: string; y: number } | null>(null);
@@ -416,6 +419,13 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
           ) : (
             <Pressable style={styles.backBtn} accessibilityRole="button" onPress={() => router.dismissTo("/search")}>
               <Text style={styles.backText}>Go to Search</Text>
+            </Pressable>
+          )}
+          {error === "unavailable" && viewerId && ledger && (
+            <Pressable ref={reportCreatorFailure} style={styles.backBtn} accessibilityRole="button"
+              accessibilityHint="Opens a blank private feedback form. No creator or photo details are attached."
+              onPress={() => ledger.open(reportCreatorFailure.current)}>
+              <Text style={styles.backText}>Report creator page problem privately</Text>
             </Pressable>
           )}
         </View>

@@ -17,7 +17,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
-import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportForYouReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
+import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, exerciseTaggedCaptionEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
@@ -182,6 +182,7 @@ const sellerFollowRetryFocusSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOW_RET
 const sellerFollowersReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_FOLLOWERS_RETURN === "1";
 const sellerScrollReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_SCROLL_RETURN === "1";
 const creatorProfileDeadlineSmoke = process.env.PENCHANT_SMOKE_CREATOR_PROFILE_DEADLINE === "1";
+const creatorPrivateReadFeedback = creatorProfileDeadlineSmoke && process.env.PENCHANT_SMOKE_CREATOR_PRIVATE_READ_FEEDBACK === "1";
 const creatorCountDeadlineSmoke = process.env.PENCHANT_SMOKE_CREATOR_COUNT_DEADLINE === "1";
 const sellerLoadRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_LOAD_RECOVERY === "1";
 const sellerImpressionSmoke = process.env.PENCHANT_SMOKE_SELLER_IMPRESSIONS === "1";
@@ -336,7 +337,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -520,6 +521,8 @@ test(pendingAuthProbe
   ? "Saved retries a failed public photo without changing the existing bookmark"
   : savedCollectionSmoke
   ? "Saved searches only visible saved listings with accents and category filters"
+  : creatorPrivateReadFeedback
+  ? "a creator outage offers private feedback to signed-in viewers and aggregates only the reported symptom"
   : creatorProfileDeadlineSmoke
   ? "a stalled creator catalog can retry without showing a late or unverified photo grid"
   : creatorCountDeadlineSmoke
@@ -6965,6 +6968,14 @@ test(pendingAuthProbe
     }
 
     if (creatorProfileDeadlineSmoke) {
+      const report = page.getByRole("button", { name: "Report creator page problem privately", exact: true });
+      if (creatorPrivateReadFeedback) {
+        state.failSellerProfile = true;
+        await page.goto(origin + "/seller/" + sellerId);
+        await page.getByRole("alert").filter({ hasText: "Couldn’t load this creator" }).waitFor();
+        assert.equal(await report.count(), 0, "guests cannot open the outage report");
+        state.failSellerProfile = false;
+      }
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
@@ -7000,6 +7011,11 @@ test(pendingAuthProbe
         await page.getByRole("alert").filter({ hasText: "Couldn’t load this creator" }).waitFor({ timeout: 11000 });
         assert.equal(countReads, 0, "optional reads only start after the creator and photos are verified");
         assert.equal(await tile.count(), 0, "a held catalog cannot become an empty or stale creator profile");
+        if (creatorPrivateReadFeedback) {
+          await reportCreatorPageReadProblem(page, { origin, viewerId: commerceCreatorId });
+        } else {
+          assert.equal(await report.count(), 0, "no shortcut or collection when the Ledger is off");
+        }
         await page.getByRole("button", { name: "Retry creator", exact: true }).press("Enter");
         await tile.waitFor();
         await page.getByRole("button", { name: "View 0 following", exact: true }).waitFor();
@@ -7007,6 +7023,7 @@ test(pendingAuthProbe
         release();
         await lateResponse;
         await tile.waitFor();
+        assert.equal(await report.count(), 0, "the outage-only shortcut disappears after recovery");
         assert.equal(await page.getByRole("button", { name: "Retry creator", exact: true }).count(), 0);
         assert.equal(state.followWrites, 0);
         assert.deepEqual(failures, []);
