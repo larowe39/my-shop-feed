@@ -111,9 +111,13 @@ export default function ProductDetailsScreen() {
     });
   });
 
-  const sourceRead = React.useRef<{ scope: string; token: symbol } | null>(null);
+  // Reusing the same account ID after signing out is still a new viewing context.
+  const sourceScope = useMemo(() => Symbol(recoveryKey), [recoveryKey]);
+  const sourceRead = React.useRef<{ scope: symbol; token: symbol } | null>(null);
   const sourceCheckControl = React.useRef<React.ComponentRef<typeof Pressable>>(null);
-  const [checkedSourceScope, setCheckedSourceScope] = React.useState<string | null>(null);
+  const [checkedSource, setCheckedSource] = React.useState<{
+    scope: symbol; previousHref: string;
+  } | null>(null);
   const sourceCheck = useBrowseCatalogRetry({
     loading: productsLoading, failed: !!catalogError, refresh, scope: recoveryKey,
     primary: sourceCheckControl, successAction: sourceCheckControl,
@@ -222,6 +226,11 @@ export default function ProductDetailsScreen() {
     );
   }
 
+  const sourceNotice = checkedSource?.scope === sourceScope && !sourceCheck.retrying && !productsLoading && !catalogError
+    ? !storeLink ? "This photo no longer has an external link."
+      : checkedSource.previousHref !== storeLink.href ? "The source link changed. Review it before opening."
+        : "Source link refreshed. The external site wasn’t opened."
+    : null;
   const destinationHost = storeLink?.host;
   const storeDescription = Platform.OS === "web" && destinationHost ? { "aria-describedby": storeDestinationId } : {};
   const priceLabel = displayListingPrice(product.price);
@@ -461,7 +470,7 @@ export default function ProductDetailsScreen() {
                 accessibilityHint={Platform.OS !== "web" ? `Opens ${destinationHost} outside PENCHANT` : undefined}
                 accessibilityState={{ disabled: sourceCheck.retrying }}
                 disabled={sourceCheck.retrying} onPress={() => {
-                  if (sourceRead.current?.scope !== recoveryKey) void openStore();
+                  if (sourceRead.current?.scope !== sourceScope) void openStore();
                 }}>
                 <Text style={styles.storeShareText}>Open Link</Text>
               </Pressable>
@@ -470,7 +479,7 @@ export default function ProductDetailsScreen() {
                 accessibilityHint={Platform.OS !== "web" ? `Shares the link to ${destinationHost}` : undefined}
                 accessibilityState={{ disabled: sharingStore || sourceCheck.retrying, busy: sharingStore }} aria-busy={sharingStore}
                 disabled={sharingStore || sourceCheck.retrying} onPress={() => {
-                  if (sourceRead.current?.scope !== recoveryKey) void shareStore();
+                  if (sourceRead.current?.scope !== sourceScope) void shareStore();
                 }}>
                 <Text style={styles.storeShareText}>{sharingStore ? "Sharing…" : "Share store link"}</Text>
               </Pressable>
@@ -480,10 +489,10 @@ export default function ProductDetailsScreen() {
                 aria-busy={sourceCheck.retrying}
                 accessibilityHint="Refreshes the post without opening the external site"
                 disabled={productsLoading && !sourceCheck.retrying} onPress={async (event) => {
-                  if (sourceCheck.retrying || productsLoading || sourceRead.current?.scope === recoveryKey) return;
+                  if (sourceCheck.retrying || productsLoading || sourceRead.current?.scope === sourceScope) return;
                   const token = Symbol();
-                  sourceRead.current = { scope: recoveryKey, token };
-                  setCheckedSourceScope(recoveryKey);
+                  sourceRead.current = { scope: sourceScope, token };
+                  setCheckedSource({ scope: sourceScope, previousHref: storeLink.href });
                   try {
                     await sourceCheck.retry(event);
                   } finally {
@@ -494,9 +503,9 @@ export default function ProductDetailsScreen() {
               </Pressable>
             </View>
           )}
-          {checkedSourceScope === recoveryKey && !sourceCheck.retrying && !productsLoading && !storeLink && (
+          {sourceNotice && (
             <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.storeDestination}>
-              This photo no longer has an external link.
+              {sourceNotice}
             </Text>
           )}
           {storeLink && !sourceCheck.retrying && storeLaunchFailed && (

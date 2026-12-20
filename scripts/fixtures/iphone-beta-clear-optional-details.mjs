@@ -131,6 +131,49 @@ export async function exerciseClearOptionalDetails({ author, authorContext, brow
       await photoLoaded(viewer);
     }
 
+    if (recheckOpenSource) {
+      const check = key(viewer, "Check optional source link");
+      await check.press("Enter");
+      const unchanged = text(viewer, "Source link refreshed. The external site wasn’t opened.");
+      await unchanged.waitFor();
+      assert.equal(await unchanged.getAttribute("aria-live"), "polite");
+      const revised = "https://revised-fixture-source.example.invalid/bench?part=11&color=brass";
+      await viewer.evaluate((allowed) => {
+        const nativeOpen = window.open;
+        window.fixtureOpenedSources = [];
+        window.open = (url, ...rest) => {
+          if (String(url) === allowed) {
+            window.fixtureOpenedSources.push(String(url));
+            return null;
+          }
+          return nativeOpen.call(window, url, ...rest);
+        };
+      }, revised);
+      current = { ...current, url: revised };
+      await check.press("Enter");
+      const changed = text(viewer, "The source link changed. Review it before opening.");
+      await changed.waitFor();
+      await text(viewer, "External site: revised-fixture-source.example.invalid").waitFor();
+      assert.equal(await changed.getAttribute("aria-live"), "polite");
+      await check.and(viewer.locator(":focus")).waitFor();
+      assert.deepEqual(await viewer.evaluate(() => window.fixtureOpenedSources), []);
+      assert.equal(state.commerceBuyerShopClicks, 0, "metadata refresh does not count as a visit or click");
+      const [opened] = await Promise.all([
+        viewer.waitForResponse((res) => new URL(res.url()).pathname === "/rest/v1/user_events" &&
+          res.request().method() === "POST" && res.request().postDataJSON()?.event_type === "shop_click"),
+        key(viewer, "Open Link").press("Enter"),
+      ]);
+      assert.equal(opened.status(), 201);
+      await viewer.waitForFunction(() => window.fixtureOpenedSources.length === 1);
+      assert.deepEqual(await viewer.evaluate(() => window.fixtureOpenedSources), [revised]);
+      assert.equal(state.commerceBuyerShopClicks, 1, "only the deliberate mock opening records an attempt");
+      current = { ...current, url: originalLink };
+      await check.press("Enter");
+      await text(viewer, "External site: fixture-store.example.invalid").waitFor();
+      await key(viewer, "Remove saved product").waitFor();
+      await photoLoaded(viewer);
+    }
+
     const enterEdit = async () => {
       await key(author, "Edit Post").press("Enter");
       await author.waitForURL(origin + "/edit/" + photoId);
@@ -235,7 +278,7 @@ export async function exerciseClearOptionalDetails({ author, authorContext, brow
     assert.equal(state.commerceBuyerSaves, 1);
     assert.equal(state.commerceBuyerSaveAttempts, 2);
     assert.equal(state.commerceBuyerSignIns, 1);
-    assert.equal(state.commerceBuyerShopClicks, 0);
+    assert.equal(state.commerceBuyerShopClicks, recheckOpenSource ? 1 : 0);
     assert.deepEqual(failures, []);
   } finally {
     releaseCatalog?.();

@@ -812,7 +812,12 @@ test(sourceRecheckSmoke
         return;
       }
       if (request.method === "GET" && commercePhotos.has(url.pathname)) {
-        response.writeHead(200, { "Content-Type": "image/png" });
+        if (stageSetupPhotoLedger && state.rejectSetupPhoto === url.pathname) {
+          response.writeHead(503, { "Cache-Control": "no-store" });
+          response.end();
+          return;
+        }
+        response.writeHead(200, { "Content-Type": "image/png", ...(stageSetupPhotoLedger ? { "Cache-Control": "no-store" } : {}) });
         response.end(commercePhotos.get(url.pathname));
         return;
       }
@@ -1604,17 +1609,43 @@ test(sourceRecheckSmoke
           await page.getByRole("textbox", { name: "Your feedback", exact: true }).fill(categoryFeedback);
           await button("Send privately").press("Enter");
           await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
-          await button("Retry sending privately").press("Enter");
+          // The first write committed, but its reply was lost. Clearing the
+          // local text cannot retract it or change the four setup choices.
+          const draft = page.getByRole("textbox", { name: "Your feedback", exact: true });
+          await draft.fill("");
+          await button("Close").press("Enter");
+          await visibleText("Clearing this draft won’t undo feedback that was already received.").waitFor();
+          await button("Keep editing").press("Enter");
+          await draft.fill(categoryFeedback);
+          await button("Send privately").press("Enter");
           await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
           await button("Close").press("Enter");
+          await page.getByRole("heading", { name: "PENCHANT Ledger", exact: true }).waitFor({ state: "hidden" });
+          await button("Ledger").and(page.locator(":focus")).waitFor();
           assert.equal(page.url(), locationBefore);
           await noFifth.waitFor();
           assert.equal(await picked.count(), 4);
           assert.equal(state.onboardingCompletions, 0);
           assert.equal(state.saveWrites, 0);
+          state.rejectSetupPhoto = [...commercePhotos.keys()][4];
+          assert.ok(state.rejectSetupPhoto, "the fifth setup row has an actual photo fixture path");
           state.withheldFifthSetupPhoto = null;
-          await button("Check for photos").press("Enter");
+          const refreshSetupPhotos = async () => {
+            const response = page.waitForResponse((reply) => new URL(reply.url()).pathname === "/rest/v1/products" &&
+              reply.request().method() === "GET");
+            await button("Check for photos").press("Enter");
+            assert.equal((await response).status(), 200);
+          };
+          await refreshSetupPhotos();
           await noFifth.waitFor({ state: "hidden" });
+          await visibleText("Some setup photos couldn’t load. Your choices are still here.").waitFor();
+          await button("Photo unavailable: Fixture Onboarding Extra 3").waitFor();
+          assert.equal(await button("Photo unavailable: Fixture Onboarding Extra 3").isDisabled(), true);
+          assert.equal(await summary.isDisabled(), true);
+          assert.equal(state.onboardingCompletions, 0);
+          assert.equal(await candidates.count(), 0, "the four still-selected photos and unavailable fifth leave no blind selection");
+          state.rejectSetupPhoto = null;
+          await refreshSetupPhotos();
           await candidates.first().waitFor();
           assert.equal(await picked.count(), 4);
           assert.equal(await summary.isDisabled(), true, "feedback and refresh still do not make a fifth choice");
@@ -2339,8 +2370,13 @@ test(sourceRecheckSmoke
       testContext.after(() => db.close());
       const minted = [];
       const temporarilyBusy = "Profile settings were hard to read at first.";
+      let failBeforeWrite = ledgerDraftChoice;
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/new_ledger_request_id", async (route) => {
         assert.equal(route.request().method(), "POST");
+        if (failBeforeWrite) {
+          failBeforeWrite = false;
+          return route.fulfill({ status: 400, json: { message: "Synthetic request ID unavailable" } });
+        }
         const { rows } = await asLedgerViewer(db, commerceCreatorId, "select public.new_ledger_request_id() as id");
         const id = rows[0].id;
         minted.push(id);
@@ -2394,6 +2430,14 @@ test(sourceRecheckSmoke
         await page.getByRole("button", { name: "I got stuck", exact: true }).press("Enter");
         await feedback.fill(fixture);
         await send.press("Enter");
+        await page.getByRole("alert").filter({ hasText: "Couldn’t start sending your feedback." }).waitFor();
+        assert.deepEqual(requests, []);
+        assert.deepEqual(minted, []);
+        await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+        await visibleText("Closing clears this draft. Keep editing if you want to finish it.").waitFor();
+        await choice.press("Enter");
+        await feedback.and(page.locator(":focus")).waitFor();
+        await page.getByRole("button", { name: "Retry sending privately", exact: true }).press("Enter");
         await page.getByRole("alert").filter({ hasText: "Your text is still here" }).waitFor();
         assert.equal((await readOperatorLedger(db)).length, 1);
         await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
@@ -2401,7 +2445,16 @@ test(sourceRecheckSmoke
         await choice.press("Enter");
         await feedback.and(page.locator(":focus")).waitFor();
         assert.equal(await feedback.inputValue(), fixture);
-        await page.getByRole("button", { name: "Retry sending privately", exact: true }).press("Enter");
+        await feedback.fill("");
+        await page.getByRole("button", { name: "I didn’t like something", exact: true }).press("Enter");
+        await page.getByRole("button", { name: "Close", exact: true }).press("Enter");
+        await visibleText("Clearing this draft won’t undo feedback that was already received.").waitFor();
+        assert.equal(requests.length, 1, "editing and clearing the local draft must not send it");
+        await choice.press("Enter");
+        await feedback.and(page.locator(":focus")).waitFor();
+        await page.getByRole("button", { name: "I got stuck", exact: true }).press("Enter");
+        await feedback.fill(fixture);
+        await send.press("Enter");
         await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
         assert.equal(minted.length, 1);
         assert.equal(requests.length, 2);
@@ -7487,6 +7540,10 @@ test(sourceRecheckSmoke
       const attempt = () => page.waitForResponse((res) => res.url() === origin + "/rest/v1/user_events" &&
         res.request().method() === "POST" && res.request().postDataJSON()?.event_type === "shop_click");
       await report.waitFor();
+      const check = page.getByRole("button", { name: "Check optional source link", exact: true });
+      const cue = visibleText("Source link refreshed. The external site wasn’t opened.");
+      await check.and(page.locator(':not([aria-disabled="true"])')).press("Enter");
+      await cue.waitFor();
       const [recorded] = await Promise.all([attempt(), store.press("Enter")]);
       assert.equal(recorded.status(), 201);
       await failure.waitFor();
@@ -7502,6 +7559,8 @@ test(sourceRecheckSmoke
         await report.waitFor({ state: "hidden" });
         await store.waitFor();
         assert.equal(await failure.count(), 0, "the guest must not inherit the prior viewer’s error");
+        await check.and(page.locator(':not([aria-disabled="true"])')).waitFor();
+        assert.equal(await cue.count(), 0, "a guest does not inherit the old viewer’s check result");
         await page.evaluate(() => { window.fixtureFailSource = false; });
         const [guestPopup] = await Promise.all([opened(), store.press("Enter")]);
         try {
@@ -7520,6 +7579,8 @@ test(sourceRecheckSmoke
         await auth.waitForURL(origin + "/profile");
         await report.waitFor();
         assert.equal(await failure.count(), 0, "the prior session's error must not come back after signing in");
+        await check.and(page.locator(':not([aria-disabled="true"])')).waitFor();
+        assert.equal(await cue.count(), 0, "the same account signing in again does not restore an old check result");
         assert.equal(page.url(), listing);
         assert.equal(await page.evaluate(() => window.fixturePhotoDocument), true);
         const [freshPopup, freshAttempt] = await Promise.all([opened(), attempt(), store.press("Enter")]);

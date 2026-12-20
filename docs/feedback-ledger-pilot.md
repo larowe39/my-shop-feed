@@ -115,3 +115,10 @@ the local draft. Keeping it retains the feedback type, text, and any
 pending receipt for a retry. Discarding clears the local text without
 sending it, but does not withdraw an earlier request that was already
 received. Switching accounts must still clear the whole form.
+
+After a send with an unconfirmed receipt, editing the text, clearing it, or
+changing the feedback category does not retract the earlier request. The
+close prompt still explains that distinction. If the viewer restores the
+exact original draft before another send, the same request identifier can
+confirm the first stored report without a duplicate. No draft or previous
+receipt is carried into a different sign-in session.

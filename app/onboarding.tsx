@@ -17,7 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BrowsePhotoRefresh } from "../components/BrowseCatalogStatus";
 import { useBrowseCatalogRetry } from "../hooks/use-browse-catalog-retry";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -112,6 +112,18 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
 
   const categories = useMemo(() => getOnboardingCategories(), []);
   const stagingSetup = isStagingEnvironment();
+  const [photoPass, setPhotoPass] = useState(0);
+  const [photoPhases, setPhotoPhases] = useState<Record<string, "loaded" | "failed">>({});
+  const photoKey = (id: string, uri?: string | null) => JSON.stringify([photoPass, id, (uri ?? "").trim()]);
+  const setPhotoPhase = (key: string, phase: "loaded" | "failed") => setPhotoPhases((current) =>
+    current[key] === phase ? current : { ...current, [key]: phase });
+  const refreshPhotoCatalog = useCallback(async () => {
+    if (stagingSetup) {
+      setPhotoPass((pass) => pass + 1);
+      setPhotoPhases({});
+    }
+    await refresh();
+  }, [refresh, stagingSetup]);
 
   const candidates = useMemo(
     () =>
@@ -136,12 +148,19 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
     () => candidates.filter((p) => selectedProductIds.includes(p.id)),
     [candidates, selectedProductIds]
   );
-  const eligibleIds = selectedProductList.map((product) => product.id);
+  // On the photo-first Staging walkthrough, an approved row with a broken
+  // image can’t fill a taste-selection slot. Load evidence belongs to the
+  // exact current image URL and this deliberate image check.
+  const eligibleIds = selectedProductList.filter((product) =>
+    !stagingSetup || photoPhases[photoKey(product.id, product.image_url)] === "loaded").map((product) => product.id);
+  const failedPhotos = stagingSetup ? candidates.filter((product) =>
+    photoPhases[photoKey(product.id, product.image_url)] === "failed").length : 0;
+  const imageShortage = failedPhotos > 0 && candidates.length - failedPhotos < productMinimum;
   const productStepReady = !catalogLoading && !catalogError && blocksStatus === "ready";
   const canContinueProducts = productStepReady && eligibleIds.length >= productMinimum && productMinimum > 0;
   const canFinish = canContinueCategories && canContinueProducts;
   const photoPickRetry = useBrowseCatalogRetry({
-    loading: catalogLoading, failed: Boolean(catalogError), refresh,
+    loading: catalogLoading, failed: Boolean(catalogError), refresh: refreshPhotoCatalog,
     scope: String(stage), primary: stepHeading, successAction: refreshPhotoPicks,
     failureFallback: retryPhotoPicks,
   });
@@ -370,6 +389,13 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                 <BrowsePhotoRefresh controlRef={refreshPhotoPicks} onRefresh={photoPickRetry.retry}
                   label={stagingSetup ? "Check for photos" : "Check for products"} />
               </View>
+            ) : productStepReady && imageShortage ? (
+              <View style={styles.recovery}>
+                <Text accessibilityRole="alert" style={styles.recoveryError}>
+                  Some setup photos couldn’t load. Your choices are still here.
+                </Text>
+                <BrowsePhotoRefresh controlRef={refreshPhotoPicks} onRefresh={photoPickRetry.retry} label="Check for photos" />
+              </View>
             ) : productStepReady && candidates.length === 0 ? (
               <View style={styles.recovery}>
                 <Text style={styles.subcopy}>No products are available to pick yet.</Text>
@@ -383,7 +409,7 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                   : `Pick at least ${productMinimum} — ${productMinimum - eligibleIds.length} to go`}
               </Text>
             ) : null}
-            {stagingSetup && productStepReady && candidates.length >= productMinimum && (
+            {stagingSetup && productStepReady && candidates.length >= productMinimum && !imageShortage && (
               <BrowsePhotoRefresh controlRef={refreshPhotoPicks} onRefresh={photoPickRetry.retry} label="Refresh photo picks" />
             )}
             <ScrollView
@@ -394,28 +420,36 @@ function OnboardingFlow({ initialState }: { initialState: TasteOnboardingStateRo
                 const selected = selectedProductIds.includes(product.id);
                 const uri = (product.image_url ?? "").trim();
                 const brand = product.brand?.trim();
+                const imageKey = photoKey(product.id, uri);
+                const phase = stagingSetup ? photoPhases[imageKey] : "loaded";
+                const disabled = phase !== "loaded" || advancing || submitting;
+                const action = phase === "failed" ? "Photo unavailable:" : phase !== "loaded" ? "Loading photo:"
+                  : selected ? "Deselect" : "Select";
                 return (
                   <Pressable
                     key={product.id}
                     style={[styles.productTile, selected && styles.tileSelected]}
-                    onPress={() => toggleProduct(product.id)}
+                    onPress={() => { if (!disabled) toggleProduct(product.id); }}
                     accessibilityRole="button"
-                    disabled={advancing || submitting}
-                    accessibilityState={{ selected, disabled: advancing || submitting }}
+                    disabled={disabled}
+                    accessibilityState={{ selected, disabled }}
                     aria-pressed={selected}
-                    accessibilityLabel={`${selected ? "Deselect" : "Select"} ${
-                      product.title ?? "product"
-                    }`}
+                    accessibilityLabel={`${action} ${product.title ?? "product"}`}
                   >
                     <ModeratedProductImage
+                      key={imageKey}
                       uri={uri}
                       style={styles.productImage}
                       moderation={product.moderation}
                       productId={product.id}
                       sellerId={product.user_id}
                       allowReveal={false}
+                      publicCachePolicy={stagingSetup && photoPass > 0 ? "reload" : undefined}
+                      onLoad={stagingSetup ? () => setPhotoPhase(imageKey, "loaded") : undefined}
+                      onError={stagingSetup ? () => setPhotoPhase(imageKey, "failed") : undefined}
                     />
                     <View style={styles.productMeta}>
+                      {phase === "failed" && <Text style={styles.productBrand}>Photo unavailable</Text>}
                       {brand && (
                         <Text style={styles.productBrand} numberOfLines={1}>{brand}</Text>
                       )}

@@ -28,6 +28,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [retryNeeded, setRetryNeeded] = useState(false);
+  const [hadUnconfirmedSend, setHadUnconfirmedSend] = useState(false);
   const [reviewDiscard, setReviewDiscard] = useState(false);
   const opener = useRef<React.ComponentRef<typeof Pressable>>(null);
   const keepEditing = useRef<React.ComponentRef<typeof Pressable>>(null);
@@ -68,6 +69,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
     setError("");
     setSent(false);
     setRetryNeeded(false);
+    setHadUnconfirmedSend(false);
   };
   const finishClose = (restoreFocus = true) => {
     if (lock.current) return;
@@ -87,7 +89,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
     if (lock.current) return;
     if (reviewDiscard) {
       resumeEditing();
-    } else if (canSubmit && !sent && text.trim()) {
+    } else if (canSubmit && !sent && (text.trim() || hadUnconfirmedSend)) {
       returnTarget.current = "discard";
       setReviewDiscard(true);
     } else {
@@ -105,6 +107,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
     setSending(true);
     setError("");
     setRetryNeeded(false);
+    let attemptedSend = false;
     try {
       const draftKey = JSON.stringify(draft.entry);
       let requestId = pendingRequest.current?.draftKey === draftKey ? pendingRequest.current.id : null;
@@ -116,6 +119,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
         requestId = id;
       }
       if ((await supabase.auth.getSession()).data.session?.user.id !== viewerId || !live.current) return;
+      attemptedSend = true;
       const { data, error: submitError } = await supabase.rpc("accept_ledger_feedback", {
         p_request_id: requestId, p_surface: draft.entry.surface,
         p_kind: draft.entry.kind, p_body: draft.entry.body,
@@ -132,7 +136,10 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
       setText("");
     } catch {
       if (live.current) {
-        setError("Couldn’t confirm that your feedback was sent. Your text is still here.");
+        // Editing a local draft cannot retract a write whose receipt was lost.
+        if (attemptedSend) setHadUnconfirmedSend(true);
+        setError(attemptedSend ? "Couldn’t confirm that your feedback was sent. Your text is still here."
+          : "Couldn’t start sending your feedback. Your text is still here.");
         setRetryNeeded(true);
       }
     } finally {
@@ -159,7 +166,7 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
               {reviewDiscard ? (
                 <>
                   <Text accessibilityRole="alert" style={styles.copy}>Discard this feedback draft?</Text>
-                  <Text style={styles.copy}>{retryNeeded
+                  <Text style={styles.copy}>{hadUnconfirmedSend
                     ? "Clearing this draft won’t undo feedback that was already received."
                     : "Closing clears this draft. Keep editing if you want to finish it."}</Text>
                   <Pressable ref={keepEditing} accessibilityRole="button" style={styles.submit} onPress={resumeEditing}>

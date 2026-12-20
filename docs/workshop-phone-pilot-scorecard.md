@@ -523,3 +523,24 @@ refresh hides the cached destination and never claims the creator removed
 it. A deliberate retry restores the last successfully fetched photo,
 source and existing Save. Only the later successful read of a removed
 source can say the link is gone. The browser verifies no outbound attempts.
+
+The subsequent optional-source test also reproduces an unchanged link,
+a changed safe destination, and a removed link in a single open photo.
+PENCHANT announces each result without claiming to have contacted the
+retailer. The deliberate opening records only one local attempt and
+hands the exact updated fixture path and query to a stub, never to a
+retailer. The existing photo and Save survive.
+
+Checking a link is associated with the uninterrupted viewer session.
+Signing out in another tab or signing back in as the same person never
+brings back an earlier link-check message.
+The newer first-account Staging rehearsal tests both ways the fifth photo
+can be unusable: a covered row and an apparently eligible row whose image
+fails. Neither qualifies for a selection. The form preserves four chosen
+photos, allows signed-in private Ledger feedback, and only advances after
+the fifth image loads and the viewer deliberately chooses it. No live
+catalog, phone account, or hosted rule was modified.
+
+The same walkthrough also holds the confirmed write’s Ledger receipt,
+edits the local feedback draft, and restores it to confirm exactly one
+private report while the four photo choices remain unchanged.
