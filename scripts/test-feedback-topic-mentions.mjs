@@ -30,3 +30,28 @@ test("fixed aggregate topics never emit untrusted user text or equate overlappin
   assert.doesNotMatch(JSON.stringify(result), /DO NOT ECHO|private contact|filters felt strange/);
   assert.equal(summarizeLedger(entries, { from: "2026-12-20T00:00:00Z" }).topicMentions.length, 0);
 });
+
+test("distinguishes explicit purchase pressure from ordinary optional retailer links", () => {
+  assert.deepEqual(ledgerTopicMentions("It felt like a shopping app.", { surface: "feed" }), ["purchase-pressure"]);
+  const pressure = ledgerTopicMentions("There were too many checkout buttons.", { surface: "photo" });
+  assert.ok(pressure.includes("purchase-pressure"));
+  assert.ok(!pressure.includes("external-source"));
+  const link = ledgerTopicMentions("The retailer link worked. I saved the photo to look later.", { surface: "photo" });
+  assert.ok(link.includes("external-source"));
+  assert.ok(!link.includes("purchase-pressure"));
+  const both = ledgerTopicMentions("The retailer link worked, but it felt like a shopping app.", { surface: "photo" });
+  assert.ok(both.includes("external-source"));
+  assert.ok(both.includes("purchase-pressure"));
+  assert.ok(!ledgerTopicMentions("I bought a lamp and posted a photo.").includes("purchase-pressure"));
+});
+
+test("only an explicit missing replacement confirmation gets the readback topic", () => {
+  assert.ok(ledgerTopicMentions("I couldn't confirm the replacement photo.", { surface: "post" })
+    .includes("replacement-confirmation-unavailable"));
+  assert.ok(ledgerTopicMentions("Not sure whether my photo replacement saved.", { surface: "photo" })
+    .includes("replacement-confirmation-unavailable"));
+  for (const [text, surface] of [["Replacement photo saved.", "post"], ["Replacement photo looks wrong.", "photo"],
+    ["Couldn't confirm the replacement photo.", "account"], ["Photo is blurry. It never showed.", "post"]]) {
+    assert.ok(!ledgerTopicMentions(text, { surface }).includes("replacement-confirmation-unavailable"));
+  }
+});

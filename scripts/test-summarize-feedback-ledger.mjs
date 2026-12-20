@@ -478,3 +478,20 @@ test("operator triage distinguishes an uncertain viewer bookmark from a post edi
     assert.ok(!brief.stdout.includes(row.id));
   }
 });
+
+test("operator brief separates sales pressure, broken source links and unconfirmed replacement saves", () => {
+  const fixtures = [
+    { ...entry(31, "disliked", 2, "feed"), body: "A private fixture name: it felt like a shopping app." },
+    { ...entry(32, "blocked", 2, "photo"), body: "The retailer link could not open." },
+    { ...entry(33, "blocked", 2, "post"), body: "Couldn’t confirm the replacement photo. Another private fixture name." },
+  ];
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const result = spawnSync(process.execPath, [script.pathname, "--from", "2026-10-02T00:00:00Z", "--until",
+    "2026-10-03T00:00:00Z", "--expected", "3", "--format", "markdown"], { input: JSON.stringify(fixtures), encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Feeling pushed to buy/);
+  assert.match(result.stdout, /Optional external sources/);
+  assert.match(result.stdout, /Photo replacement awaiting confirmation/);
+  assert.match(result.stdout, /without resubmitting a replacement/);
+  assert.doesNotMatch(result.stdout, /fixture name|f0f0f0f0|shopping app[.]/i);
+});
