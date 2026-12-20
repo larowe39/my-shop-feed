@@ -1,6 +1,6 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../components/ReactionReadNotice";
-import { displayListingPrice, missingListingPriceLabel } from "../lib/listingPrice";
+import { displayListingPrice } from "../lib/listingPrice";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { listingSignInHref } from "../lib/listingSignInReturn";
 import { stagingCatalogRequiresSignIn } from "../lib/stagingEnvironment";
@@ -303,9 +303,7 @@ export default function ProductDetailsScreen() {
             </View>
           )}
 
-          <Text testID="listing-main-price" style={[styles.price, !priceLabel && styles.missingPrice]}>
-            {priceLabel ?? missingListingPriceLabel}
-          </Text>
+          {priceLabel && <Text testID="listing-main-price" style={styles.price}>{priceLabel}</Text>}
 
           <ReactionReadNotice />
 
@@ -438,17 +436,15 @@ function RelatedListingLink({ item, targetId, onOpen }: {
   const priceId = React.useId();
   const price = displayListingPrice(item.price);
   const label = `Open related listing: ${item.title}`;
-  const describedPrice = Platform.OS === "web" ? { "aria-describedby": priceId } : {};
+  const describedPrice = Platform.OS === "web" && price ? { "aria-describedby": priceId } : {};
   return (
     <Pressable nativeID={targetId} accessibilityRole="button"
-      accessibilityLabel={Platform.OS === "web" ? label : `${label}, ${price ? `price ${price}` : missingListingPriceLabel}`}
+      accessibilityLabel={Platform.OS !== "web" && price ? `${label}, price ${price}` : label}
       {...describedPrice} style={styles.relatedRow} onPress={onOpen}>
       <View style={styles.relatedCopy}>
         <Text style={styles.relatedTitle}>{item.title}</Text>
         {!!item.brand && <Text style={styles.relatedBrand}>{item.brand}</Text>}
-        <Text nativeID={priceId} style={[styles.relatedPrice, !price && styles.missingPrice]}>
-          {price ?? missingListingPriceLabel}
-        </Text>
+        {price && <Text nativeID={priceId} style={styles.relatedPrice}>{price}</Text>}
       </View>
       <Text accessible={false} style={styles.relatedArrow}>›</Text>
     </Pressable>
@@ -525,7 +521,6 @@ const styles = StyleSheet.create({
   },
   catalogBadgeText: { color: "#166534", fontSize: 12, fontWeight: "700" },
   price: { marginTop: 10, fontSize: 14, fontWeight: "500", color: "#525252" },
-  missingPrice: { color: "#555", fontWeight: "500" },
   storeActions: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 },
   storeDestination: { color: "#525252", fontSize: 13, marginTop: 7, lineHeight: 19, maxWidth: "100%" },
   storeShare: { minHeight: 44, justifyContent: "center", paddingHorizontal: 7 },

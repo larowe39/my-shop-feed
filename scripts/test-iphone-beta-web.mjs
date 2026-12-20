@@ -3493,15 +3493,19 @@ test(discoveryRankingSmoke
         await popup.close();
       }
       state.firstListingUrl = "mailto:fixture@example.invalid";
+      state.firstListingPrice = " ";
       await page.reload();
       await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
       await save.waitFor();
+      assert.equal(await page.getByTestId("listing-main-price").count(), 0);
       assert.equal(await outbound.count(), 0);
       assert.equal(await page.getByRole("button", { name: "No Link", exact: true }).count(), 0,
         "a post without a link should not show a broken-looking button");
       await page.goto(origin + "/");
       await detail.waitFor();
       assert.equal(await website.count(), 0);
+      assert.equal(await card.getByText("Price not listed", { exact: true }).count(), 0);
+      assert.equal(await detail.getAttribute("aria-describedby"), null);
       assert.equal(state.shopClicks, 0, "guest browsing should not create signed-in metrics");
       assert.deepEqual(failures, []);
       return;
@@ -3816,7 +3820,8 @@ test(discoveryRankingSmoke
       await page.waitForURL(origin + "/category/all");
       await row.press("Enter");
       await page.waitForURL(origin + "/" + productId);
-      await page.getByTestId("listing-main-price").filter({ hasText: "Price not listed" }).waitFor();
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.equal(await page.getByTestId("listing-main-price").count(), 0);
       assert.equal(state.saveWrites, 0, "navigation alone must not save");
       await page.getByRole("button", { name: "Save product", exact: true }).click();
       await page.getByRole("button", { name: "Remove saved product", exact: true }).waitFor();
@@ -4544,9 +4549,8 @@ test(discoveryRankingSmoke
       assert.equal(priceDescription, "$18.25", "screen readers get the same price shown on the row");
       await unpriced.waitFor();
       assert.equal(await related.count(), 1, "the same title and store destination must not appear twice");
-      await unpriced.getByText("Price not listed", { exact: true }).waitFor();
-      assert.equal(await unpriced.evaluate((row) =>
-        document.getElementById(row.getAttribute("aria-describedby") ?? "")?.textContent), "Price not listed");
+      assert.equal(await unpriced.getByText("Price not listed", { exact: true }).count(), 0);
+      assert.equal(await unpriced.getAttribute("aria-describedby"), null);
       assert.equal(await unpriced.getByText(/\$/).count(), 0);
       await related.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
       const relatedBefore = await related.boundingBox();
@@ -4634,13 +4638,15 @@ test(discoveryRankingSmoke
 
       state.firstListingPrice = "   ";
       await page.reload();
-      await feedCard.getByText("Price not listed", { exact: true }).waitFor();
+      await title.waitFor();
+      assert.equal(await feedCard.getByText("Price not listed", { exact: true }).count(), 0);
       const missingPriceHint = await feedCard.getByRole("button", { name: `View ${fixtureTitle}`, exact: true }).evaluate((button) =>
         document.getElementById(button.getAttribute("aria-describedby") ?? "")?.textContent);
-      assert.equal(missingPriceHint, "Price not listed");
+      assert.equal(missingPriceHint, undefined);
       await feedCard.getByRole("button", { name: `View ${fixtureTitle}`, exact: true }).click();
       await page.waitForURL(origin + "/" + productId);
-      assert.equal(await page.getByTestId("listing-main-price").innerText(), "Price not listed");
+      await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+      assert.equal(await page.getByTestId("listing-main-price").count(), 0);
       await page.getByRole("button", { name: "Open Link", exact: true }).waitFor();
       await page.goto(origin + "/search");
       await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).click();
