@@ -782,3 +782,10 @@ path matching the creator, and still respects the viewer's creator blocks.
 An unanswered lookup is retryable; a hidden or blocked photo stays
 unavailable. Discovery itself is unchanged. This is not a hosted link or
 device test.
+
+The next candidate also resolves an older Saved photo when a confirmed
+bookmark is present but its approved public post is outside the discovery
+snapshot. Profile searches only already-saved missing IDs, applies the
+same public photo checks and signed-in creator blocks, and preserves
+bookmark order. A temporary public read outage in Saved is retryable
+without writing another bookmark. The discovery feed is unchanged.

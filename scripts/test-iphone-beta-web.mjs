@@ -2320,6 +2320,46 @@ test(pendingAuthProbe
       }
       await page.goto(origin + listingPath);
       const heading = page.getByRole("heading", { name: title, exact: true });
+      if (olderDirectPhoto.startsWith("saved-")) {
+        const button = (name) => page.getByRole("button", { name, exact: true });
+        await heading.waitFor();
+        await button("Save product").press("Enter");
+        await page.waitForURL((url) => url.pathname === "/sign-in");
+        await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await button("Sign in").press("Enter");
+        await page.waitForURL(origin + listingPath);
+        await button("Save product").waitFor();
+        assert.equal(state.saveWrites, 0, "sign-in alone never bookmarks the public photo");
+        await button("Save product").press("Enter");
+        await button("Remove saved product").waitFor();
+        assert.equal(state.saveWrites, 1);
+        await page.reload();
+        await button("Remove saved product").waitFor();
+        failExactRead = olderDirectPhoto === "saved-retry";
+        if (olderDirectPhoto === "saved-blocked") state.blocked = true;
+        const beforeProfileImages = imageReads;
+        await page.goto(origin + "/profile");
+        if (olderDirectPhoto === "saved-blocked") {
+          await page.getByText("Your saved photos aren’t available", { exact: true }).waitFor();
+          assert.equal(await button("Open " + title).count(), 0);
+          assert.equal(imageReads, beforeProfileImages, "do not fetch a blocked creator's image in Saved");
+        } else {
+          if (olderDirectPhoto === "saved-retry") {
+            await page.getByRole("alert").filter({ hasText: "Couldn’t load Saved right now." }).waitFor();
+            assert.equal(await page.getByText("Your saved photos aren’t available", { exact: true }).count(), 0);
+            failExactRead = false;
+            await button("Retry Saved").press("Enter");
+          }
+          await button("Open " + title).press("Enter");
+          await page.waitForURL(origin + listingPath);
+          await button("Remove saved product").waitFor();
+        }
+        assert.equal(state.saveWrites, 1, "opening or retrying Saved does not resend the bookmark");
+        assert.equal(state.shopClicks + state.likeWrites, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       if (olderDirectPhoto === "hidden" || olderDirectPhoto === "blocked") {
         await page.getByRole("alert").filter({ hasText: "Photo unavailable" }).waitFor();
         assert.equal(await heading.count(), 0);

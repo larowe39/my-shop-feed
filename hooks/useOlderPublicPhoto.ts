@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Product } from "./ProductsContext";
 import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
 import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
@@ -12,13 +12,13 @@ type Outcome = { status: "idle" | "loading" | "missing" | "error" } | { status: 
 type Row = Product & { product_moderation: ProductModeration | ProductModeration[] | null };
 const columns = "id,title,brand,price,url,category,image_url,user_id,created_at,product_moderation(product_id,status,is_hidden,is_blurred)";
 
-async function loadOlderPublicPhoto(id: string, signal: AbortSignal): Promise<Product | null> {
-  if (!publicKey) return null;
+async function loadOlderPublicPhotos(ids: string[], signal: AbortSignal): Promise<Product[]> {
+  if (!publicKey || !ids.length) return [];
   const read = (includeCaption: boolean) => {
     const url = new URL("/rest/v1/products", backend);
-    url.searchParams.set("id", "eq." + id);
+    url.searchParams.set("id", ids.length === 1 ? "eq." + ids[0] : "in.(" + ids.join(",") + ")");
     url.searchParams.set("select", includeCaption ? columns + ",caption" : columns);
-    url.searchParams.set("limit", "1");
+    url.searchParams.set("limit", String(ids.length));
     // Same public-read policy as share verification; never reuse the viewer
     // session to classify an older photo as publicly available.
     return fetch(url.href, { signal, credentials: "omit", redirect: "error", cache: "no-store",
@@ -31,41 +31,73 @@ async function loadOlderPublicPhoto(id: string, signal: AbortSignal): Promise<Pr
       response = await read(false);
     }
   }
-  if (response.status === 401 || response.status === 403 || response.status === 404) return null;
+  if (response.status === 401 || response.status === 403 || response.status === 404) return [];
   if (!response.ok) throw new Error("Photo lookup did not respond.");
   const rows: unknown = await response.json();
-  if (!Array.isArray(rows) || rows.length > 1) throw new Error("Unexpected photo lookup response.");
-  if (!rows.length) return null;
-  const row = rows[0] as Row;
-  if (!row || row.id !== id || typeof row.title !== "string" || typeof row.category !== "string") return null;
-  const { product_moderation: relation, ...rest } = row;
-  if (Array.isArray(relation) && relation.length !== 1) return null;
-  const product = { ...rest, moderation: Array.isArray(relation) ? relation[0] : relation };
-  return photoCanBeShared(product, backend) ? product : null;
+  if (!Array.isArray(rows) || rows.length > ids.length) throw new Error("Unexpected photo lookup response.");
+  const verified: Product[] = [];
+  const seen = new Set<string>();
+  for (const row of rows as Row[]) {
+    if (!row || !ids.includes(row.id) || seen.has(row.id)) throw new Error("Unexpected photo lookup row.");
+    seen.add(row.id);
+    if (typeof row.title !== "string" || typeof row.category !== "string") continue;
+    const { product_moderation: relation, ...rest } = row;
+    if (Array.isArray(relation) && relation.length !== 1) continue;
+    const product = { ...rest, moderation: Array.isArray(relation) ? relation[0] : relation };
+    if (photoCanBeShared(product, backend)) verified.push(product);
+  }
+  return verified;
 }
 
-export function useOlderPublicPhoto(id: string | undefined, enabled: boolean, viewerId: string | undefined): Outcome {
-  const key = useMemo(() => Symbol(JSON.stringify([id, enabled, viewerId])), [id, enabled, viewerId]);
-  const target = enabled && typeof id === "string" && publicPostShareHref(origin, id) ? id : undefined;
-  const [settled, setSettled] = useState<{ scope: symbol; result: Outcome } | null>(null);
+const EMPTY: Product[] = [];
+type PublicPhotoRead = { status: "idle" | "loading" | "ready" | "error"; products: Product[] };
+
+function usePublicPhotoRead(targetKey: string, viewerId: string | undefined, attempt: number): PublicPhotoRead {
+  const key = useMemo(() => Symbol(JSON.stringify([targetKey, viewerId, attempt])), [targetKey, viewerId, attempt]);
+  const [settled, setSettled] = useState<{ scope: symbol; result: PublicPhotoRead } | null>(null);
   useEffect(() => {
-    if (!target) return;
+    if (!targetKey) return;
     let active = true;
     const controller = new AbortController();
     const cancel = () => controller.abort();
     void catalogReadWithDeadline(async (signal) => {
       signal.addEventListener("abort", cancel, { once: true });
       try {
-        return await loadOlderPublicPhoto(target, controller.signal);
+        const ids = targetKey.split(",");
+        const pageSize = 24;
+        const maxBatchCount = 24;
+        if (ids.length > pageSize * maxBatchCount) throw new Error("Public photo read exceeds its batch budget.");
+        const products: Product[] = [];
+        for (let start = 0; start < ids.length; start += pageSize) {
+          if (controller.signal.aborted) throw new Error("Public photo read cancelled.");
+          products.push(...await loadOlderPublicPhotos(ids.slice(start, start + pageSize), controller.signal));
+        }
+        return products;
       } finally {
         signal.removeEventListener("abort", cancel);
       }
-    }, 8_000).then((product) => {
-      if (active) setSettled({ scope: key, result: product ? { status: "ready", product } : { status: "missing" } });
+    }, 8_000).then((products) => {
+      if (active) setSettled({ scope: key, result: { status: "ready", products } });
     }).catch(() => {
-      if (active) setSettled({ scope: key, result: { status: "error" } });
+      if (active) setSettled({ scope: key, result: { status: "error", products: EMPTY } });
     });
     return () => { active = false; cancel(); };
-  }, [key, target]);
-  return target ? settled?.scope === key ? settled.result : { status: "loading" } : { status: "idle" };
+  }, [key, targetKey]);
+  return targetKey ? settled?.scope === key ? settled.result : { status: "loading", products: EMPTY }
+    : { status: "idle", products: EMPTY };
+}
+
+export function useOlderPublicPhoto(id: string | undefined, enabled: boolean, viewerId: string | undefined): Outcome {
+  const target = enabled && typeof id === "string" && publicPostShareHref(origin, id) ? id : "";
+  const result = usePublicPhotoRead(target, viewerId, 0);
+  if (result.status !== "ready") return { status: result.status };
+  return result.products[0] ? { status: "ready", product: result.products[0] } : { status: "missing" };
+}
+
+export function useOlderSavedPublicPhotos(ids: readonly string[], enabled: boolean, viewerId: string | undefined) {
+  const targetKey = useMemo(() => !enabled || !viewerId ? "" : [...new Set(ids
+    .filter((id) => publicPostShareHref(origin, id) !== null))].sort().join(","), [enabled, ids, viewerId]);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(async () => { setAttempt((previous) => previous + 1); }, []);
+  return { ...usePublicPhotoRead(targetKey, viewerId, attempt), retry };
 }

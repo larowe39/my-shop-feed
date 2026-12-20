@@ -22,6 +22,7 @@ import { useAuth } from "../../hooks/AuthContext";
 import { orderSavedProducts } from "../../lib/savedCollection";
 import { useSignOutFeedback } from "../../hooks/use-sign-out-feedback";
 import { useProducts } from "../../hooks/ProductsContext";
+import { useOlderSavedPublicPhotos } from "../../hooks/useOlderPublicPhoto";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { trackEvent } from "../../lib/analytics";
 import { supabase } from "../../lib/supabase";
@@ -37,7 +38,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { user, loading } = useAuth();
   const { products, sellerProfiles, savedIds, savedReadStatus, refreshReactions, setProductSaved, loading: productsLoading, error, refresh } = useProducts();
-  const { blockedSellerIds, status: blocksStatus } = useSellerBlocks();
+  const { blockedSellerIds, status: blocksStatus, canShowSeller } = useSellerBlocks();
   const [profileResult, setProfileResult] = useState<{
     userId: string;
     attempt: number;
@@ -103,7 +104,17 @@ export default function ProfileScreen() {
     };
   }, [viewerId, profileAttempt]));
 
-  const savedProducts = useMemo(() => orderSavedProducts(products, savedIds), [products, savedIds]);
+  const missingSavedIds = useMemo(() => {
+    const visibleIds = new Set(products.map((photo) => photo.id));
+    return savedIds.filter((id) => !visibleIds.has(id));
+  }, [products, savedIds]);
+  const olderSaved = useOlderSavedPublicPhotos(missingSavedIds,
+    !loading && !productsLoading && !error && blocksStatus === "ready" && savedReadStatus === "ready", viewerId);
+  const savedProducts = useMemo(() => orderSavedProducts(
+    [...olderSaved.products.filter((photo) => canShowSeller(photo.user_id)), ...products], savedIds,
+  ), [canShowSeller, olderSaved.products, products, savedIds]);
+  const savedDisplayStatus = savedReadStatus !== "ready" ? savedReadStatus
+    : olderSaved.status === "loading" || olderSaved.status === "error" ? olderSaved.status : "ready";
 
   if (loading) {
     return (
@@ -267,10 +278,10 @@ export default function ProfileScreen() {
           loading={productsLoading}
           listingStatus={blocksStatus}
           catalogError={error}
-          onRetry={() => error ? refresh() : refreshReactions("save")}
+          onRetry={() => error ? refresh() : olderSaved.status === "error" ? olderSaved.retry() : refreshReactions("save")}
           onRefresh={refresh}
           onBrowseFeed={() => router.navigate("/")}
-          savedReadStatus={savedReadStatus}
+          savedReadStatus={savedDisplayStatus}
           onSetSaved={async (id, saved) => {
             const result = await setProductSaved(id, saved);
             return result === "unconfirmed" ? result : result === "updated";
