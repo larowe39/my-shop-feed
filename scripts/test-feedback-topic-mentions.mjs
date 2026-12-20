@@ -86,3 +86,26 @@ test("a setup thumbnail failure is different from missing choices, without guess
   assert.match(r.stdout, /Count distinct approved public photos/);
   assert.doesNotMatch(r.stdout, /PRIVATE-/);
 });
+
+test("a concrete unavailable photo is not automatically a lost bookmark or a cleared history", () => {
+  assert.deepEqual(ledgerTopicMentions("My saved photos aren’t available"), ["saved-posts", "saved-availability"]);
+  assert.deepEqual(ledgerTopicMentions("Save didn’t work"), ["saved-posts"]);
+  assert.deepEqual(ledgerTopicMentions("A photo is unavailable.", { surface: "saved_history" }), ["history-availability"]);
+  assert.deepEqual(ledgerTopicMentions("A photo is unavailable.", { surface: "search" }), []);
+  const script = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const rows = [
+    { id: "00000000-0000-4000-8000-000000000090", surface: "profile", kind: "blocked",
+      created_at: "2026-12-20T00:01:00Z", body: "My saved photos aren’t available. PRIVATE-SAVED-NOTE" },
+    { id: "00000000-0000-4000-8000-000000000091", surface: "saved_history", kind: "disliked",
+      created_at: "2026-12-20T00:03:00Z", body: "This photo is unavailable. PRIVATE-HISTORY-NOTE" },
+  ];
+  const r = spawnSync(process.execPath, [script.pathname, "--format", "markdown", "--expected", "2",
+    "--from", "2026-12-20T00:00:00Z", "--until", "2026-12-21T00:00:00Z"],
+  { input: JSON.stringify(rows), encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Availability of saved photos/);
+  assert.match(r.stdout, /Availability of recently viewed photos/);
+  assert.match(r.stdout, /before asking the viewer to save again/);
+  assert.match(r.stdout, /without clearing local history or modifying Saved/);
+  assert.doesNotMatch(r.stdout, /PRIVATE-/);
+});

@@ -162,3 +162,9 @@ having too few approved photo choices. The counts-only brief can report
 both if the entry mentions both. Its suggested checks keep approved
 inventory separate from opening the actual photo and retrying media.
 It reports mentions, not confirmed defects or the current catalog size.
+
+Explicit unavailable-photo mentions in Saved or Recently Viewed can get
+the matching private follow-up. Check whether an existing photo is
+available instead of assuming that a bookmark was removed, or that
+local viewing history was erased. Unclear reports still receive the
+general Saved or history checks rather than an inferred cause.
