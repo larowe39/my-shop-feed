@@ -183,3 +183,17 @@ details. That selection stays with the current draft and resets when the
 draft is finished. Branded personal photos and plain object photos can
 still be posted without a suggestion or retailer URL. The joined local
 run is `--group creatorViewerWorkshopReview` (add `--plan` to list the cases).
+
+An empty, readable For You feed lets a visitor choose **Check for new
+photos** alongside **Post a photo**. A read interruption is still a Retry,
+not a blank catalog. On the author’s own photo page, **Check photo review**
+reads the current result; it does not trigger another review or publish.
+If a photo becomes hidden, the ordinary unavailable screen takes its
+place. These optional refreshes do not add tracking. Use local plan
+`node scripts/pilot-regressions.mjs --group photoReadRefresh --plan`.
+
+For the joined photo read and publish candidate, list its local cases with
+`node scripts/pilot-regressions.mjs --group workshopPhotoContinuity --plan`.
+It covers posting with optional details, early Feed discovery, author-only
+review, and a returning viewer’s fresh Search and Saved. Keep the morning
+phone checkout separate from this review candidate.

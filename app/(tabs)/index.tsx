@@ -74,10 +74,12 @@ export default function FeedScreen() {
   const rememberListingFocus = useListingReturnFocus(`${userId ?? "guest"}:${activeFeedMode}`);
   const forYouTab = useRef<React.ComponentRef<typeof Pressable>>(null);
   const followingTab = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const retryCatalogButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const feedCatalogRetry = useBrowseCatalogRetry({
     loading, failed: Boolean(error), refresh,
     scope: JSON.stringify([userId, activeFeedMode]),
     primary: activeFeedMode === "following" ? followingTab : forYouTab,
+    failureFallback: retryCatalogButton,
   });
   const followingRetry = useBrowseCatalogRetry({
     loading: followsStatus === "loading",
@@ -413,6 +415,10 @@ export default function FeedScreen() {
         >
           <Text style={styles.emptyActionText}>Post a photo</Text>
         </Pressable>
+        <Pressable accessibilityRole="button" style={styles.emptySecondaryAction}
+          onPress={(event) => void feedCatalogRetry.retry(event)}>
+          <Text style={styles.emptySecondaryText}>Check for new photos</Text>
+        </Pressable>
       </View>
     );
   };
@@ -535,7 +541,7 @@ export default function FeedScreen() {
           <Text style={styles.errorText}>
             {stagingSignInRequired ? "Use a staging test account to continue." : "Try again to reload your feed."}
           </Text>
-          <Pressable accessibilityRole="button" style={styles.retryButton}
+          <Pressable ref={retryCatalogButton} accessibilityRole="button" style={styles.retryButton}
             accessibilityState={{ busy: checking, disabled: checking }} aria-busy={checking}
             disabled={checking && Platform.OS !== "web"}
             onPress={(event) => {

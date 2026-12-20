@@ -22,6 +22,7 @@ const suites = Object.freeze({
   discoveryRanking: { PENCHANT_SMOKE_DISCOVERY_RANKING: "1" },
   feedRecovery: { PENCHANT_SMOKE_FEED_RECOVERY: "1" },
   catalogRace: { PENCHANT_SMOKE_CATALOG_RACE: "1" },
+  emptyFeedFreshPhotos: { PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS: "1" },
   emptyFeed: { PENCHANT_SMOKE_EMPTY_FEED: "1" },
   followingOnboarding: { PENCHANT_SMOKE_FOLLOWING_DISCOVERY: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   followingRefresh: { PENCHANT_SMOKE_FOLLOWING_REFRESH: "1" },
@@ -119,6 +120,7 @@ const suites = Object.freeze({
   browsePriceOrder: { PENCHANT_SMOKE_BROWSE_PRICE_ORDER: "1" },
   followStatusGuard: { PENCHANT_SMOKE_FOLLOW_STATUS_GUARD: "1" },
   sellerSearchRetry: { PENCHANT_SMOKE_SELLER_SEARCH_RETRY: "1" },
+  authorPhotoReviewRefresh: { PENCHANT_SMOKE_AUTHOR_REVIEW_REFRESH: "1" },
   authorPhotoReview: { PENCHANT_SMOKE_AUTHOR_PHOTO_REVIEW: "1" },
   coveredPhoto: { PENCHANT_SMOKE_MODERATED_PHOTO: "1" },
   listingPhotoRetry: { PENCHANT_SMOKE_LISTING_PHOTO_RETRY: "1" },
@@ -172,6 +174,11 @@ const groups = Object.freeze({
     "creatorLibraryFreshSearch", "searchFreshPhotos", "savedUnavailable",
     "viewingHistoryUnavailable", "viewingHistoryAccountSwitch",
   ],
+
+  workshopPhotoContinuity: [
+    "coldStartPilot", "emptyFeedFreshPhotos", "authorPhotoReviewRefresh", "creatorLibraryFreshSearch",
+  ],
+  photoReadRefresh: ["emptyFeedFreshPhotos", "authorPhotoReviewRefresh", "stagingGuestFeed", "listingRecovery"],
   photoPilotWithPrivateFeedback: [
     "authorPhotoReview", "coldStartPilot", "creatorReturnFeedCaption", "shareNewCreatorPhoto",
     "inviteGuestEmptyDiscovery", "feedbackLedger", "emptyFeed",

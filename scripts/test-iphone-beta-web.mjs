@@ -128,6 +128,7 @@ const retiredBrandPath = "/brand/" + encodeURIComponent("Fixture Retired Brand")
 const browseRecoverySmoke = process.env.PENCHANT_SMOKE_BROWSE_RECOVERY === "1";
 const discoveryRankingSmoke = process.env.PENCHANT_SMOKE_DISCOVERY_RANKING === "1";
 const feedRecoverySmoke = process.env.PENCHANT_SMOKE_FEED_RECOVERY === "1";
+const emptyFeedFreshPhotosSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS === "1";
 const emptyFeedSmoke = process.env.PENCHANT_SMOKE_EMPTY_FEED === "1";
 const followingRefreshSmoke = process.env.PENCHANT_SMOKE_FOLLOWING_REFRESH === "1";
 const followingRecoverySmoke = process.env.PENCHANT_SMOKE_FOLLOWING_RECOVERY === "1";
@@ -140,7 +141,8 @@ const reportKeyboardSmoke = process.env.PENCHANT_SMOKE_REPORT_KEYBOARD === "1";
 const feedOptionsSmoke = process.env.PENCHANT_SMOKE_FEED_OPTIONS === "1";
 const feedImpressionSmoke = process.env.PENCHANT_SMOKE_FEED_IMPRESSIONS === "1";
 const gridImpressionSmoke = process.env.PENCHANT_SMOKE_GRID_IMPRESSIONS === "1";
-const authorPhotoReviewSmoke = process.env.PENCHANT_SMOKE_AUTHOR_PHOTO_REVIEW === "1";
+const authorReviewRefreshSmoke = process.env.PENCHANT_SMOKE_AUTHOR_REVIEW_REFRESH === "1";
+const authorPhotoReviewSmoke = authorReviewRefreshSmoke || process.env.PENCHANT_SMOKE_AUTHOR_PHOTO_REVIEW === "1";
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
@@ -413,6 +415,8 @@ test(discoveryRankingSmoke
   ? "a retired brand link recovers through the remaining catalog and a durable Saved listing"
   : browseRecoverySmoke
   ? "category and brand pages can retry a catalog outage without falsely showing empty results"
+  : emptyFeedFreshPhotosSmoke
+  ? "a healthy empty For You feed can check for new photos and recover without a full restart"
   : emptyFeedSmoke
   ? "an empty or fully hidden catalog shows the real Feed empty state, not a sample listing"
   : followingDiscoverySmoke
@@ -433,6 +437,8 @@ test(discoveryRankingSmoke
   ? "listing details retry only the failed public photo and stop after two attempts"
   : photoRetrySmoke
   ? "a broken Feed photo can retry without leaving the listing card"
+  : authorReviewRefreshSmoke
+  ? "a creator can recheck pending photo review without republishing or exposing a newly hidden photo"
   : authorPhotoReviewSmoke
   ? "only the author sees a known or unavailable photo review result; ordinary visibility does not change"
   : moderatedPhotoSmoke
@@ -5585,6 +5591,45 @@ test(discoveryRankingSmoke
       return;
     }
 
+    if (emptyFeedFreshPhotosSmoke) {
+      state.emptyCatalog = true;
+      await page.goto(origin);
+      const empty = page.getByRole("heading", { name: "No posts yet", exact: true });
+      await empty.waitFor();
+      await page.getByRole("button", { name: "Post a photo", exact: true }).waitFor();
+      const timeBefore = await page.evaluate(() => performance.timeOrigin);
+      const readCount = state.catalogReads;
+      state.failCatalog = true;
+      let release;
+      const gate = new Promise((resolve) => { release = resolve; });
+      state.beforeCatalogReply = () => gate;
+      try {
+        await page.getByRole("button", { name: "Check for new photos", exact: true }).press("Enter");
+        await visibleText("Checking feed…").waitFor();
+        assert.equal(await empty.count(), 0, "a pending request does not confirm emptiness");
+        await page.getByRole("button", { name: "Retrying…", exact: true }).evaluate((button) => button.click());
+      } finally {
+        release();
+        delete state.beforeCatalogReply;
+      }
+      const retry = page.getByRole("button", { name: "Try again", exact: true });
+      await page.getByRole("alert").filter({ hasText: "Unable to load feed" }).waitFor();
+      await retry.and(page.locator(":focus")).waitFor();
+      assert.equal(state.catalogReads, readCount + 1, "repeated activation does not create another fetch");
+      state.failCatalog = false;
+      state.emptyCatalog = false;
+      await retry.press("Enter");
+      const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
+      await card.waitFor();
+      await page.getByRole("tab", { name: "For You feed", exact: true }).and(page.locator(":focus")).waitFor();
+      assert.equal(await empty.count(), 0);
+      assert.equal(await page.evaluate(() => performance.timeOrigin), timeBefore);
+      assert.equal(state.signIns, 0);
+      assert.equal(state.shopClicks, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
     if (emptyFeedSmoke) {
       const empty = page.getByRole("heading", { name: "No posts yet", exact: true });
       const card = page.getByRole("button", { name: /^View details for / });
@@ -5834,8 +5879,12 @@ test(discoveryRankingSmoke
       ];
       let review = statuses[0];
       let author = commerceCreatorId;
+      let failReviewRead = false;
+      let reviewReads = 0;
       await page.route(read, (route) => {
         if (route.request().method() !== "GET") return route.fallback();
+        reviewReads++;
+        if (failReviewRead) return route.fulfill({ status: 503, json: { message: "Synthetic review read interruption" } });
         return route.fulfill({ status: 200, json: [{
           id: productId, title: fixtureTitle, user_id: author, brand: null, price: null,
           image_url: origin + "/fixture-moderation-1.png", url: null, category: "Bags",
@@ -5849,6 +5898,49 @@ test(discoveryRankingSmoke
       const edit = page.getByRole("button", { name: "Edit Post", exact: true });
       const covered = page.getByRole("button", { name: "View anyway", exact: true });
       const notGuest = page.getByText(/Photo review (?:status isn’t available|is pending)|This photo is covered/);
+      if (authorReviewRefreshSmoke) {
+        const check = page.getByRole("button", { name: "Check photo review", exact: true });
+        const back = page.getByRole("button", { name: "Back from listing", exact: true });
+        const catalogFailure = page.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." });
+        review = "pending";
+        await page.goto(listingUrl);
+        await page.getByText("Photo review is pending.", { exact: true }).waitFor();
+        const reads = reviewReads;
+        failReviewRead = true;
+        await check.press("Enter");
+        await catalogFailure.waitFor();
+        const retry = page.getByRole("button", { name: "Retry listing", exact: true });
+        await retry.and(page.locator(":focus")).waitFor();
+        assert.equal(reviewReads, reads + 1, "rechecking only reads the catalog once");
+        failReviewRead = false;
+        await retry.press("Enter");
+        await check.waitFor();
+        assert.equal(await title.count(), 1);
+        review = "approved";
+        await check.press("Enter");
+        await check.waitFor({ state: "hidden" });
+        await back.and(page.locator(":focus")).waitFor();
+        assert.equal(page.url(), listingUrl);
+        await title.waitFor();
+        review = "blurred";
+        await page.goto(listingUrl);
+        await covered.waitFor();
+        review = "hidden";
+        await check.press("Enter");
+        await titleIsUnavailable.waitFor();
+        await back.and(page.locator(":focus")).waitFor();
+        assert.equal(await title.count(), 0);
+        assert.equal(await covered.count(), 0);
+        author = sellerId;
+        review = "pending";
+        await page.goto(listingUrl);
+        await title.waitFor();
+        assert.equal(await check.count(), 0, "a non-owner gets no author review action");
+        assert.equal(state.saveWrites, 0);
+        assert.equal(state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       for (const [index, status] of statuses.entries()) {
         review = status;
         await page.goto(listingUrl);
