@@ -102,6 +102,8 @@ function SearchContent() {
   const [sellerRetry, setSellerRetry] = useState(0);
   const [sellerRetryQuery, setSellerRetryQuery] = useState("");
   const [retryingCatalog, setRetryingCatalog] = useState(false);
+  const retryCatalogLock = useRef(false);
+  const retryCatalogControl = useRef<React.ComponentRef<typeof Pressable>>(null);
   const retryFocus = useRef<{ kind: SearchRetryKind; scope: string; button: HTMLElement } | null>(null);
   const [sellerResults, setSellerResults] = useState<{
     query: string; attempt: number; matches: SellerProfile[]; failed?: boolean;
@@ -392,12 +394,11 @@ function SearchContent() {
     if (pending) return;
     retryFocus.current = null;
     const failed = origin.kind === "products" ? catalogUnavailable : sellerUnavailable;
-    if (!failed &&
-        (document.activeElement === origin.button || document.activeElement === document.body)) {
-      const field: unknown = inputControl.current;
-      if (field instanceof HTMLElement && field.getClientRects().length &&
-          !field.closest('[aria-hidden="true"], [inert]')) field.focus({ preventScroll: true });
-    }
+    if (document.activeElement !== origin.button && document.activeElement !== document.body) return;
+    const target: unknown = !failed ? inputControl.current
+      : origin.kind === "products" && !origin.button.isConnected ? retryCatalogControl.current : null;
+    if (target instanceof HTMLElement && target.getClientRects().length &&
+        !target.closest('[aria-hidden="true"], [inert]')) target.focus({ preventScroll: true });
   }, [catalogUnavailable, productsLoading, retryingCatalog, retryingSellers, retryScope, sellerUnavailable]);
 
   const rememberRetryFocus = (kind: SearchRetryKind, event: SearchPressEvent) => {
@@ -409,12 +410,14 @@ function SearchContent() {
   };
 
   const retryCatalogSearch = async (event: SearchPressEvent) => {
-    if (retryingCatalog || productsLoading) return;
+    if (retryCatalogLock.current || productsLoading) return;
+    retryCatalogLock.current = true;
     rememberRetryFocus("products", event);
     setRetryingCatalog(true);
     try {
       await refresh();
     } finally {
+      retryCatalogLock.current = false;
       setRetryingCatalog(false);
     }
   };
@@ -500,7 +503,7 @@ function SearchContent() {
               ? <Text accessibilityLiveRegion="polite" style={styles.catalogNoticeTitle}>Checking product results…</Text>
               : <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load products right now.</Text>}
             <Text style={styles.emptyText}>You can still browse categories and search for sellers.</Text>
-            <Pressable accessibilityRole="button"
+            <Pressable ref={retryCatalogControl} accessibilityRole="button"
               accessibilityLabel="Retry product search" accessibilityState={{ busy: retryingCatalog, disabled: retryingCatalog }}
               aria-busy={retryingCatalog} disabled={Platform.OS !== "web" && retryingCatalog}
               onPress={(event) => void retryCatalogSearch(event)} style={styles.emptyButton}>
@@ -610,7 +613,7 @@ function SearchContent() {
             )}
             {counts[resultFilter] === 0 && !waitingForResults && !blockedListingsPending &&
               !(resultFilter === "sellers" && !canLookUpSellers) &&
-              !(catalogRelevant && catalogUnavailable) && !(shows("sellers") && sellerUnavailable) && (
+              !(catalogRelevant && (catalogUnavailable || retryingCatalog)) && !(shows("sellers") && sellerUnavailable) && (
               <View style={styles.empty}>
                 <Ionicons name="search-outline" size={34} color="#999" />
                 <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptyTitle}>
@@ -627,6 +630,12 @@ function SearchContent() {
                   onPress={resultFilter === "all" ? clearSearch : showAllResults}>
                   <Text style={styles.emptyButtonText}>{resultFilter === "all" ? "Explore" : "Show all results"}</Text>
                 </Pressable>
+                {shows("products") && !stagingSignInRequired && (
+                  <Pressable accessibilityRole="button" style={styles.emptySecondaryButton}
+                    onPress={(event) => void retryCatalogSearch(event)}>
+                    <Text style={styles.emptySecondaryText}>Check for new photos</Text>
+                  </Pressable>
+                )}
               </View>
             )}
           </>
@@ -687,4 +696,6 @@ const styles = StyleSheet.create({
   emptyText: { color: "#777", fontSize: 14, lineHeight: 21, textAlign: "center", marginTop: 8 },
   emptyButton: { minHeight: 44, justifyContent: "center", backgroundColor: "#111", paddingHorizontal: 18, paddingVertical: 11, borderRadius: 7, marginTop: 20 },
   emptyButtonText: { color: "#fff", fontWeight: "700" },
+  emptySecondaryButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, marginTop: 6 },
+  emptySecondaryText: { color: "#07599b", fontWeight: "700" },
 });

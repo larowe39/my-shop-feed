@@ -251,6 +251,7 @@ export default function ProfileScreen() {
         <SavedCollection
           key={user.id}
           products={savedProducts}
+          hasUnavailableSaves={savedIds.length > savedProducts.length}
           loading={productsLoading}
           listingStatus={blocksStatus}
           catalogError={error}

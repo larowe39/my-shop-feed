@@ -11,7 +11,7 @@ const storageRoot = "/storage/v1/object/product-images";
 const productRoot = "/rest/v1/products";
 const browserJson = (route, status, json) => route.fulfill({ status, json });
 
-export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
+export async function exerciseSellerListing({ page, origin, moderationUnavailable = false, holdReceiptCatalog = false, omitInitialStoreLink = false, keepUnlinked = false, omitBrand = false, omitPrice = false, checkGuestListing = false, exerciseBuyer = null, exercisePublishedShare = null, exerciseStudioLedger = null, verifyEarlierReceipt = false, extraPublishedPhotos = () => [], photoBytes = png, postTitle = title, revisedTitle = "Offline Seller Listing Updated", category = "fashion", firstCaption = null, revisedCaption = null }) {
   const title = postTitle;
   const draftBrand = omitBrand ? "" : "  " + brand + "  ";
   const counts = { uploads: 0, inserts: 0, published: 0, pending: 0, moderate: 0 };
@@ -22,6 +22,10 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
   let beforeUnconfirmedReply;
   let committedWithoutReceipt;
   let recoveryOwnerAuthorization;
+  let exactReceiptReads = 0;
+  let releaseInitialReceiptRead;
+  const firstReceiptGate = new Promise((resolve) => { releaseInitialReceiptRead = resolve; });
+  let receiptConfirmed = false;
   let publishedListing;
   let receiptCatalog = holdReceiptCatalog ? "hold" : "ready";
   let releaseReceiptCatalog;
@@ -67,6 +71,23 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     if (request.method() === "GET") {
       const seller = query.get("user_id");
       const id = query.get("id");
+      if (verifyEarlierReceipt && query.get("select") === "id,user_id,image_url") {
+        assert.equal(seller, `eq.${sellerId}`);
+        assert.equal(query.get("image_url"), `eq.${origin + storageRoot.replace("/object/", "/object/public/") + "/" + unconfirmedFile}`);
+        assert.equal(query.get("limit"), "2");
+        assert.match(request.headers().authorization ?? "", /local-fixture-not-a-signature/);
+        exactReceiptReads++;
+        if (exactReceiptReads === 1) {
+          await firstReceiptGate;
+          return browserJson(r, 503, { message: "Synthetic earlier-post read unavailable" });
+        }
+        if (!committedWithoutReceipt) return browserJson(r, 200, []);
+        if (exactReceiptReads === 3) return browserJson(r, 200, [{ id: recoveredListingId, user_id: "synthetic-other-author",
+          image_url: committedWithoutReceipt.image_url }]);
+        receiptConfirmed = true;
+        const { id: recoveredId, user_id, image_url } = committedWithoutReceipt;
+        return browserJson(r, 200, [{ id: recoveredId, user_id, image_url }]);
+      }
       if (committedWithoutReceipt && seller === `eq.${sellerId}` && !id &&
           request.headers().authorization === recoveryOwnerAuthorization) {
         return browserJson(r, 200, [committedWithoutReceipt]);
@@ -77,7 +98,9 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
       }
       if (publishedListing) {
         const authorMatches = (row) => !seller || seller === `eq.${row.user_id}`;
-        const posted = [...extraPublishedPhotos(), publishedListing].filter(authorMatches);
+        const recovered = receiptConfirmed && request.headers().authorization === recoveryOwnerAuthorization
+          ? [committedWithoutReceipt] : [];
+        const posted = [...extraPublishedPhotos(), publishedListing, ...recovered].filter(authorMatches);
         const single = id && posted.find((row) => id === `eq.${row.id}`);
         if (single) return browserJson(r, 200, [single]);
         if (!id && posted.length) {
@@ -420,8 +443,32 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await assertDraft();
 
     const checkListings = page.getByRole("button", { name: "Check my posts", exact: true });
+    const findThisPost = page.getByRole("button", { name: "Find this post", exact: true });
     assert.equal(await publishControl.isDisabled(), true);
     assert.equal(await checkListings.evaluate((node) => node === document.activeElement), true);
+    if (verifyEarlierReceipt) {
+      const earlierRead = page.waitForRequest((request) => request.method() === "GET" &&
+        new URL(request.url()).searchParams.get("select") === "id,user_id,image_url");
+      try {
+        await findThisPost.press("Enter");
+        await earlierRead;
+        await visibleText("Checking…").waitFor();
+        await findThisPost.evaluate((button) => { button.click(); button.click(); });
+        assert.equal(await findThisPost.evaluate((node) => node === document.activeElement), true);
+      } finally {
+        releaseInitialReceiptRead();
+      }
+      await visibleText("Couldn’t check this post. Your draft is still here.").waitFor();
+      assert.equal(exactReceiptReads, 1, "repeated activation while checking does not create a second read");
+      assert.equal(await publishControl.isDisabled(), true);
+      await findThisPost.press("Enter");
+      await visibleText("Still unconfirmed. Not finding it does not mean it wasn’t published.").waitFor();
+      assert.equal(await page.getByRole("button", { name: "View earlier post", exact: true }).count(), 0);
+      assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
+      await assertDraft();
+    }
+
+    assert.equal(await publishControl.isDisabled(), true);
     await publishControl.evaluate((button) => button.click());
     await checkListings.press("Enter");
     await page.waitForURL(`${origin}/seller/${sellerId}`);
@@ -469,6 +516,25 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal((await unknownAgain).status(), 503);
     await checkListings.waitFor();
     assert.equal(await uploadTab.evaluate((node) => node === document.activeElement), true);
+    if (verifyEarlierReceipt) {
+      await findThisPost.press("Enter");
+      await visibleText("Couldn’t check this post. Your draft is still here.").waitFor();
+      assert.equal(await publishControl.isDisabled(), true, "a mismatched result is not proof of the creator's post");
+      await findThisPost.press("Enter");
+      await visibleText("Found your earlier post. Nothing was posted again.").waitFor();
+      const viewEarlier = page.getByRole("button", { name: "View earlier post", exact: true });
+      assert.equal(await page.getByRole("button", { name: "Allow another publish attempt", exact: true }).count(), 0);
+      assert.equal(await publishControl.isDisabled(), true);
+      assert.equal(exactReceiptReads, 4);
+      await assertDraft();
+      await viewEarlier.press("Enter");
+      await page.waitForURL(origin + "/" + recoveredListingId);
+      await page.getByRole("heading", { name: title, exact: true }).waitFor();
+      await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/upload");
+      await assertDraft();
+      assert.deepEqual(counts, { uploads: 3, inserts: 4, published: 1, pending: 1, moderate: 1 });
+    }
     await checkListings.press("Enter");
     await page.waitForURL(`${origin}/seller/${sellerId}`);
     await page.getByRole("heading", { name: "Your posts", exact: true }).waitFor();
@@ -569,6 +635,7 @@ export async function exerciseCatalogReview({ page, origin }) {
   const routes = [];
   const writes = [];
   let returnMatch = true;
+  let lookupReads = 0;
   const addRoute = async (match, action) => {
     const predicate = (url) => url.origin === origin && match(url.pathname);
     routes.push([predicate, action]);
@@ -576,6 +643,7 @@ export async function exerciseCatalogReview({ page, origin }) {
   };
   await addRoute((path) => path.startsWith("/rest/v1/catalog_"), (route) => {
     const { pathname } = new URL(route.request().url());
+    if (pathname.endsWith("catalog_brands") || pathname.endsWith("catalog_products")) lookupReads++;
     const rows = pathname.endsWith("catalog_brands") ? [{ id: brandId, name: brand }] :
       pathname.endsWith("catalog_products") ? [{ id: catalogId, brand_id: brandId, name: catalogName, status: "active" }] : [];
     return browserJson(route, 200, rows);
@@ -598,11 +666,15 @@ export async function exerciseCatalogReview({ page, origin }) {
   const brandInput = page.getByRole("textbox", { name: "Brand", exact: true });
   const dialog = page.getByRole("heading", { name: "Possible catalog match", exact: true });
   const publish = page.getByRole("button", { name: "Publish to Feed", exact: true });
-  const fillDraft = async () => {
+  const matchChoice = page.getByRole("checkbox", { name: "Look for a catalog match", exact: true });
+  const fillDraft = async (identify = true) => {
     await titleInput.fill(draftName);
     const more = page.getByRole("button", { name: "More details (optional)", exact: true });
     if (await more.getAttribute("aria-expanded") !== "true") await more.press("Enter");
     await brandInput.fill(brand);
+    assert.equal(await matchChoice.getAttribute("aria-checked"), "false", "a fresh draft never auto-enables matching");
+    if (identify) await matchChoice.press("Enter");
+    assert.equal(await matchChoice.getAttribute("aria-checked"), String(identify));
     await page.getByRole("button", { name: "Category: Fashion", exact: true }).click();
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser"), page.getByRole("button", { name: "Photo Library", exact: true }).click(),
@@ -612,9 +684,17 @@ export async function exerciseCatalogReview({ page, origin }) {
   };
   try {
     await page.goto(origin + "/upload");
+    assert.equal(await matchChoice.count(), 0, "optional matching is not displayed on the main photo form");
+    await fillDraft(false);
+    await publish.press("Enter");
+    await page.getByText("Post saved.", { exact: true }).waitFor();
+    assert.equal(await dialog.count(), 0, "a close catalog match never interrupts an ordinary photo post");
+    assert.equal(lookupReads, 0, "posting normally does not attempt a catalog lookup");
+    assert.deepEqual(writes.splice(0), ["photo", null]);
     await fillDraft();
     await publish.press("Enter");
     await dialog.waitFor();
+    assert.ok(lookupReads > 0, "explicit permission runs the existing catalog lookup");
     await page.getByText(catalogName, { exact: true }).waitFor();
     assert.equal(await dialog.evaluate((node) => node === document.activeElement), true);
     assert.deepEqual(writes, []);
@@ -622,6 +702,7 @@ export async function exerciseCatalogReview({ page, origin }) {
     await dialog.waitFor({ state: "hidden" });
     assert.equal(await publish.evaluate((node) => node === document.activeElement), true);
     assert.equal(await titleInput.inputValue(), draftName);
+    assert.equal(await matchChoice.getAttribute("aria-checked"), "true", "the explicit choice remains with the same draft");
     await page.getByText("Photo Ready", { exact: true }).waitFor();
     assert.deepEqual(writes, []);
     await publish.press("Enter");

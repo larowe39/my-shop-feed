@@ -14,6 +14,7 @@ import { ProductGrid } from "./ProductGrid";
 type Props = {
   products: Product[];
   loading: boolean;
+  hasUnavailableSaves: boolean;
   listingStatus: SellerBlockStatus;
   catalogError?: string | null;
   onRetry: () => Promise<void>;
@@ -26,7 +27,7 @@ type Props = {
 
 
 export function SavedCollection({
-  products, loading, listingStatus, catalogError, savedReadStatus, onRetry, onBrowseFeed, onOpen, onImpression, onSetSaved,
+  products, hasUnavailableSaves, loading, listingStatus, catalogError, savedReadStatus, onRetry, onBrowseFeed, onOpen, onImpression, onSetSaved,
 }: Props) {
   const [query, setQuery] = useState("");
   const savedSearch = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -98,6 +99,9 @@ export function SavedCollection({
     scope: JSON.stringify([query, selectedCategory, sort]),
   });
   const waiting = readsPending || savedRetry.retrying;
+  const confirmedUnavailable = hasUnavailableSaves && !waiting && !catalogError &&
+    savedReadStatus === "ready" && listingStatus === "ready";
+  const allUnavailable = confirmedUnavailable && products.length === 0;
   const hasSearch = !!normalizeSearchQuery(query);
   const filtersActive = hasSearch || category !== ALL_SAVED_CATEGORIES;
   const showControls = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready" &&
@@ -133,7 +137,7 @@ export function SavedCollection({
       <View style={styles.header}>
         <Text ref={savedHeading} {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})}
           accessibilityRole="header" style={styles.heading}>Saved</Text>
-        {!waiting && !catalogError && !savedUnavailable && listingStatus === "ready" && (
+        {!waiting && !catalogError && !savedUnavailable && !allUnavailable && listingStatus === "ready" && (
           <Text
             accessibilityLiveRegion="polite"
             aria-live="polite"
@@ -144,6 +148,9 @@ export function SavedCollection({
           </Text>
         )}
       </View>
+      {confirmedUnavailable && !allUnavailable && (
+        <Text accessibilityLiveRegion="polite" style={styles.muted}>Some saved photos aren’t available.</Text>
+      )}
       {showControls && (
         <>
           <View style={styles.inputRow}>
@@ -243,9 +250,10 @@ export function SavedCollection({
               <Text style={styles.removeText}>Remove</Text>
             </Pressable>
           ) : undefined}
-          emptyTitle={showControls && hasFilters ? "No matches in Saved" : "No saved products yet"}
-          emptyDescription={showControls && hasFilters
-            ? "Try a different search or category."
+          emptyTitle={allUnavailable ? "Your saved photos aren’t available" : hasFilters ? "No matches in Saved" : "No saved products yet"}
+          emptyDescription={allUnavailable
+            ? "This doesn’t remove anything from your collection."
+            : hasFilters ? "Try a different search or category."
             : "Tap ☆ Save on products in your feed to build your collection."}
           emptyActionLabel={listingStatus === "ready"
             ? (hasFilters ? "Clear saved filters" : "Browse Feed") : undefined}
