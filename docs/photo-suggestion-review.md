@@ -94,3 +94,16 @@ supply a retailer link by themselves.
 
 Run `node --test scripts/test-local-retail-barcode-jpeg.mjs
 scripts/test-local-photo-recognition.mjs` for the local synthetic proof.
+
+### iPhone preparation adapter
+
+The experimental iPhone adapter can prepare a small temporary JPEG from a
+photo already selected by the creator, using the app's existing image
+manipulator. It checks source size and dimensions, accepts only local file
+paths, and removes only its own recognized cache sample on completion,
+failure or cancellation. It does not delete the picked image, upload a copy,
+request camera access, or start scanning automatically.
+
+This adapter is not wired to the pilot. The cache and cancel tests use
+synthetic samples, and type checking is not a replacement for a real-device
+test of file access, orientation, legibility and performance.
