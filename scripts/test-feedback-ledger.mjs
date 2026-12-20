@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LEDGER_MAX_LENGTH, ledgerDraft, ledgerSurface } from "../lib/feedbackLedger.ts";
+import { LEDGER_MAX_LENGTH, LEDGER_SURFACES, ledgerDraft, ledgerSectionLabel, ledgerSurface } from "../lib/feedbackLedger.ts";
 
 test("feedback records a fixed section, never route IDs or typed queries", () => {
   assert.equal(ledgerSurface(["(tabs)", "search"]), "search");
@@ -36,4 +36,13 @@ test("known routes keep their feedback bucket and unknown routes never look like
     [["delete-account"], "account"], [["needle-private"], "other"],
   ];
   for (const [segments, bucket] of routes) assert.equal(ledgerSurface(segments), bucket);
+});
+
+test("visitor and operator use the same fixed readable section labels", () => {
+  const labels = LEDGER_SURFACES.map(ledgerSectionLabel);
+  assert.equal(new Set(labels).size, LEDGER_SURFACES.length);
+  assert.equal(ledgerSectionLabel(ledgerSurface(["(tabs)", "upload", "draft-2"])), "Posting and editing");
+  assert.equal(ledgerSectionLabel(ledgerSurface(["[id]", "private-photo-id"])), "Photo");
+  assert.equal(ledgerSectionLabel(ledgerSurface(["unknown", "search=private"])), "Other");
+  assert.ok(labels.every((label) => /^[A-Za-z ]+$/.test(label)));
 });

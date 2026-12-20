@@ -2,7 +2,7 @@ import { useRouter, useSegments } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ledgerDraft, ledgerSurface, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
+import { ledgerDraft, ledgerSectionLabel, ledgerSurface, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "../hooks/AuthContext";
 
@@ -120,7 +120,8 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
               ) : (
                 <>
                   <Text style={styles.copy}>Tell us what you didn’t like, what stopped you, or what could work better. Only the PENCHANT operator can read your feedback.</Text>
-                  <Text style={styles.copy}>We include the section you opened Ledger from. Don’t include passwords or personal details.</Text>
+                  {origin && <Text style={styles.sectionContext}>Feedback about: {ledgerSectionLabel(origin)}</Text>}
+                  <Text style={styles.copy}>We include the section, not the page address. Don’t include passwords or personal details.</Text>
                   <View style={styles.choices}>
                     {options.map(({ value, text: label }) => (
                       <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: kind === value }}
@@ -164,6 +165,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: "800", color: "#17242c" },
   close: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center" },
   copy: { fontSize: 15, lineHeight: 22, color: "#36424a" },
+  sectionContext: { fontSize: 15, fontWeight: "700", color: "#193b52" },
   choices: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   choice: { minHeight: 44, padding: 10, borderWidth: 1, borderColor: "#9caeb9", borderRadius: 9, justifyContent: "center" },
   selected: { backgroundColor: "#dbeaf3", borderColor: "#315970" },
