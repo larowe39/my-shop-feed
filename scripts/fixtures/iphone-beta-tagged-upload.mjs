@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
 import { reportUnavailableProposedProductTag } from "./invite-ledger-recovery.mjs";
-import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
+import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerEmail, testerPassword } from "./iphone-beta-backend.mjs";
 
 const makeId = (suffix) => "00000000-0000-4000-8000-" + suffix.padStart(12, "0");
 export const taggedPhotoDiscoveryFixtureId = makeId("8301");
@@ -153,6 +153,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
   const attachLater = process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER;
+  const savedThroughTagCycle = process.env.PENCHANT_SMOKE_STUDIO_SAVED_THROUGH_TAG_CYCLE === "1";
+  assert.ok(!savedThroughTagCycle || attachLater === "direct");
   const partialEditWithMatches = process.env.PENCHANT_SMOKE_PARTIAL_CATALOG_EDIT_MATCHES === "1";
   assert.ok(!partialEditWithMatches || attachLater === "direct");
   const reportRetiredTag = process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER === "1";
@@ -295,6 +297,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let publishedPhotoReads = 0;
   let captionEdits = 0;
   let attachedTags = 0;
+  let removedTagWrites = 0;
   let retiredTagRejected = false;
   const captionAfterTagRetires = "Revised caption for the same workshop photo.";
   let staleTagWrites = 0;
@@ -546,11 +549,20 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const request = route.request();
     if (attachLater && request.method() === "PATCH") {
       assert.ok(savedPost);
-      assert.equal(attachedTags, 0, "only one deliberate tag write");
       const filters = new URL(request.url()).searchParams;
       assert.equal(filters.get("user_id"), "eq." + commerceCreatorId);
       assert.equal(filters.get("id"), "eq." + taggedPostId);
       const patch = request.postDataJSON();
+      if (savedThroughTagCycle && attachedTags === 1) {
+        assert.equal(removedTagWrites, 0, "only one deliberate tag removal");
+        assert.equal(filters.get("catalog_product_id"), "eq." + audioProduct.id);
+        assert.equal(filters.get("catalog_variant_id"), "is.null");
+        assert.deepEqual(patch, { catalog_product_id: null, catalog_variant_id: null });
+        savedPost = { ...savedPost, ...patch };
+        removedTagWrites++;
+        return route.fulfill({ status: 200, json: savedPost });
+      }
+      assert.equal(attachedTags, 0, "only one deliberate tag attachment");
       if (attachLater === "retired" && retiredTagRejected) {
         assert.equal(filters.get("title"), "eq." + postText);
         assert.deepEqual(patch, { title: captionAfterTagRetires });
@@ -1829,6 +1841,44 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   }
   if (attachLater) {
     const view = origin + "/" + taggedPostId;
+    const switchAccount = async (email) => {
+      await page.goto(origin + "/profile");
+      await button("Sign Out").press("Enter");
+      await button("Sign In").press("Enter");
+      await page.getByPlaceholder("Email", { exact: true }).fill(email);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await button("Sign in").press("Enter");
+      await page.waitForURL(origin + "/profile");
+    };
+    const showBuyerSavedPhoto = async (tagged) => {
+      await page.getByRole("heading", { name: "Saved", exact: true }).waitFor();
+      await button("Open " + postText).press("Enter");
+      await page.waitForURL(view);
+      await page.getByRole("heading", { name: postText, exact: true }).waitFor();
+      await button("Remove saved product").waitFor();
+      await page.locator(`img[src="${approvedPhoto}"]`).filter({ visible: true }).first().evaluate((image) => image.decode());
+      assert.equal(await button("Edit Post").count(), 0);
+      await button("Open Link").waitFor();
+      if (tagged) await button("Show tagged product").waitFor();
+      else assert.equal(await button("Show tagged product").count(), 0);
+    };
+    if (savedThroughTagCycle) {
+      await switchAccount(commerceBuyerEmail);
+      await page.goto(view);
+      await page.getByRole("heading", { name: postText, exact: true }).waitFor();
+      assert.equal(await button("Show tagged product").count(), 0);
+      for (const status of [503, 201]) {
+        const receipt = page.waitForResponse((response) =>
+          response.request().method() === "POST" &&
+          new URL(response.url()).pathname === "/rest/v1/product_saves");
+        await button("Save product").and(page.locator(':not([aria-disabled="true"])')).press("Enter");
+        assert.equal((await receipt).status(), status);
+      }
+      await button("Remove saved product").waitFor();
+      await page.goto(origin + "/profile");
+      await showBuyerSavedPhoto(false);
+      await switchAccount(testerEmail);
+    }
     await page.goto(view);
     await button("Edit Post").press("Enter");
     await page.waitForURL(origin + "/edit/" + taggedPostId);
@@ -1920,6 +1970,33 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(savedPost.url, intendedSource);
       assert.equal(savedPost.image_url, approvedPhoto);
       assert.equal(attachedTags, 1);
+    }
+    if (savedThroughTagCycle) {
+      await switchAccount(commerceBuyerEmail);
+      await showBuyerSavedPhoto(true);
+      await switchAccount(testerEmail);
+      await page.goto(view);
+      await button("Edit Post").press("Enter");
+      await page.waitForURL(origin + "/edit/" + taggedPostId);
+      await button("Remove product tag").press("Enter");
+      await page.getByText("Tag removed in this draft. Save changes to update your post.", { exact: true }).waitFor();
+      assert.equal(removedTagWrites, 0, "previewing removal does not write to the post");
+      await button("Save changes").press("Enter");
+      await page.waitForURL(view);
+      assert.equal(removedTagWrites, 1);
+      await switchAccount(commerceBuyerEmail);
+      await showBuyerSavedPhoto(false);
+      await page.reload();
+      await button("Remove saved product").waitFor();
+      assert.equal(savedPost.catalog_product_id, null);
+      assert.equal(savedPost.id, taggedPostId);
+      assert.equal(savedPost.title, postText);
+      assert.equal(savedPost.image_url, approvedPhoto);
+      assert.equal(savedPost.url, intendedSource);
+      assert.equal(savedPost.category, "electronics", "tag removal does not erase the selected category");
+      assert.equal(postBodies.length, 1);
+      assert.equal(uploads, 1);
+      return;
     }
   }
   if (unlistedCategoryEdits) {

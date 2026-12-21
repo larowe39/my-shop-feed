@@ -4907,6 +4907,17 @@ test(discoveryPhotoRecovery
       await signInFromProfile();
       if (taggedComposer === "caption-edit") await exerciseTaggedCaptionEdit({ page, origin });
       else await exerciseTaggedComposer({ page, origin, mode: taggedComposer });
+      if (process.env.PENCHANT_SMOKE_STUDIO_SAVED_THROUGH_TAG_CYCLE === "1") {
+        assert.equal(state.signIns, 3);
+        assert.equal(state.commerceBuyerSignIns, 3);
+        assert.equal(state.commerceBuyerSaveAttempts, 2);
+        assert.equal(state.commerceBuyerSaves, 1);
+        assert.equal(state.commerceBuyerSaved, true);
+        assert.equal(state.commerceBuyerRemoves, 0);
+        assert.equal(state.commerceBuyerShopClicks, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       if (["photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer)) {
         assert.equal(state.commerceBuyerSignIns, 1);
         assert.equal(state.commerceBuyerSaveAttempts, 0);
