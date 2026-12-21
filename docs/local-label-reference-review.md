@@ -14,3 +14,11 @@ leave the post photo and caption as they are.
 
 This is an offline contract with synthetic fixtures. It does not install an
 OCR model, enable a hosted service, or claim recognition from an iPhone photo.
+
+Text readers may also provide normalized rectangle coordinates for lines on
+the chosen close-up. Two close, vertically consecutive, strongly aligned
+lines can form a candidate only if the complete text matches an independently
+verified printed catalog name. Widely separated, misaligned, weak or ambiguous
+lines do not become a product guess. Original observations remain in the
+decision so that a competing brand is not ignored, and rectangle coordinates
+are not returned. Ordinary whole-photo recognition does not combine lines.
