@@ -13,6 +13,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
+import { FIXTURE_WEB_CASE_LIMIT_MS, FIXTURE_WEB_EXPORT_LIMIT_MS, verifyWebExportReceipt } from "./fixtures/web-export-receipt.mjs";
 import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
@@ -375,10 +376,14 @@ function exportWeb(dir, origin, tempRoot) {
   for (const stream of [child.stdout, child.stderr]) {
     stream.setEncoding("utf8").on("data", (chunk) => { output += chunk; });
   }
-  const timer = setTimeout(() => child.kill(), 150_000);
-  return once(child, "close").then(([code, signal]) => {
-    assert.equal(code, 0, `${signal ? "Expo export interrupted: " + signal + "\n" : ""}${output}`);
-  }).finally(() => clearTimeout(timer));
+  let expired = false;
+  const timer = setTimeout(() => {
+    expired = true;
+    child.kill();
+  }, FIXTURE_WEB_EXPORT_LIMIT_MS);
+  return once(child, "close").then(([exitCode, signal]) =>
+    verifyWebExportReceipt({ directory: dir, exitCode, signal, expired, output })
+  ).finally(() => clearTimeout(timer));
 }
 
 test(discoveryPhotoRecovery
@@ -841,7 +846,7 @@ test(discoveryPhotoRecovery
   : searchBrowseSmoke
   ? "real web app: search, category discovery, combined filters, and View All"
   : "real web app: sign in, browse, save, reload, open a store, report, block or unblock a seller, follow or unfollow, publish and edit with retry, and verify the deletion gate", {
-  timeout: 180_000,
+  timeout: FIXTURE_WEB_CASE_LIMIT_MS,
 }, async (testContext) => {
   const tmp = await mkdtemp(join(tmpdir(), "penchant-beta-web-"));
   const dist = join(tmp, "dist");
