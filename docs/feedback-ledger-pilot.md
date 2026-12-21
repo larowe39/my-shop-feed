@@ -232,3 +232,9 @@ sign-in prompt, or when Ledger is off. No photo, creator, URL, or listing ID
 is attached. Only a message specifically describing the stalled page gets
 the count-only **Photo page not loading** topic; an unavailable image or a
 Saved confirmation is a separate symptom.
+
+The same shortcut applies when an older shared photo’s exact public read
+fails. A feedback receipt does not retry that read, open the image, or
+change its visibility. The viewer chooses whether to retry, then whether to
+Save. The saved post remains available after reopening without replaying that
+write.

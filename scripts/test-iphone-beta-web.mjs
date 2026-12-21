@@ -350,7 +350,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || olderDirectPhoto === "retry-ledger" || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -2556,7 +2556,8 @@ test(discoveryPhotoRecovery
       const title = "Fixture Archived Workshop Photo";
       let exactReads = 0;
       let imageReads = 0;
-      let failExactRead = olderDirectPhoto === "retry";
+      const exactRetry = olderDirectPhoto === "retry" || olderDirectPhoto === "retry-ledger";
+      let failExactRead = exactRetry;
       let knownHiddenInCatalog = false;
       let holdProfileRead = false;
       let markHeld;
@@ -2641,6 +2642,7 @@ test(discoveryPhotoRecovery
         state.blocked = true;
         await signInFromProfile();
       }
+      if (olderDirectPhoto === "retry-ledger") await signInFromProfile();
       await page.goto(origin + listingPath);
       const heading = page.getByRole("heading", { name: title, exact: true });
       if (olderDirectPhoto.startsWith("saved-")) {
@@ -2715,19 +2717,41 @@ test(discoveryPhotoRecovery
         assert.equal(imageReads, 0);
         assert.equal(exactReads, 1);
       } else {
-        if (olderDirectPhoto === "retry") {
+        if (exactRetry) {
           await page.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." }).waitFor();
           assert.equal(imageReads, 0);
+          if (olderDirectPhoto === "retry-ledger") {
+            await reportPhotoPageReadProblem(page, { origin, viewerId: commerceCreatorId });
+            assert.equal(exactReads, 1, "sending private feedback does not retry or replace the photo read");
+            assert.equal(imageReads, 0);
+          }
           failExactRead = false;
           await page.getByRole("button", { name: "Retry listing", exact: true }).press("Enter");
         }
         await heading.waitFor();
         await page.waitForFunction(() => [...document.images].some((node) =>
           node.src.endsWith("/older-fixture.png") && node.complete && node.naturalWidth > 0));
-        assert.equal(exactReads, olderDirectPhoto === "retry" ? 2 : 1);
+        assert.equal(exactReads, exactRetry ? 2 : 1);
+        assert.equal(await page.getByRole("button", { name: "Report photo page problem privately", exact: true }).count(), 0);
         assert.ok(imageReads > 0, "the approved public image was fetched");
       }
-      assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0);
+      if (olderDirectPhoto === "retry-ledger") {
+        const button = (name) => page.getByRole("button", { name, exact: true });
+        assert.equal(state.saveWrites, 0, "neither reporting nor retrying bookmarks a photo");
+        await button("Save product").press("Enter");
+        await button("Remove saved product").waitFor();
+        assert.equal(state.saveWrites, 1);
+        await page.reload();
+        await button("Remove saved product").waitFor();
+        await page.goto(origin + "/profile");
+        await button("Open " + title).press("Enter");
+        await page.waitForURL(origin + listingPath);
+        await button("Remove saved product").waitFor();
+        assert.equal(state.saveWrites, 1, "Saved survives a reload without replaying the write");
+        assert.equal(state.likeWrites + state.shopClicks, 0);
+      } else {
+        assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0);
+      }
       assert.deepEqual(failures, []);
       return;
     }
