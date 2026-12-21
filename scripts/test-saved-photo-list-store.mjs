@@ -59,3 +59,18 @@ test("bounded local lists do not clear or overwrite unreadable stored data", asy
   assert.deepEqual(await store.change("b", { kind: "create", name: "Do not overwrite" }), { ok: false, reason: "unavailable" });
   assert.equal(data.get("penchant.saved-photo-lists.v1.b"), corrupt);
 });
+
+test("renaming a private list leaves its membership and stable identity alone", async () => {
+  const { store } = fixture();
+  const first = await store.change("a", { kind: "create", name: "First" });
+  const next = await store.change("a", { kind: "create", name: "Second" });
+  await store.change("a", { kind: "membership", listId: first.selected, photoId: "retained", included: true });
+  assert.deepEqual(await store.change("a", { kind: "rename", listId: first.selected, name: " second " }),
+    { ok: false, reason: "duplicate" });
+  assert.deepEqual(await store.change("a", { kind: "rename", listId: first.selected, name: "  WINTER gear " }), {
+    ok: true, lists: [
+      { id: first.selected, name: "WINTER gear", photoIds: ["retained"] },
+      { id: next.selected, name: "Second", photoIds: [] },
+    ],
+  });
+});

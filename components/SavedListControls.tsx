@@ -7,9 +7,15 @@ type Lists = ReturnType<typeof useSavedPhotoLists>;
 
 export function SavedListControls({ state, onChoose }: { state: Lists; onChoose: (id: number | null) => void }) {
   const [name, setName] = useState("");
-  const [creating, setCreating] = useState(false);
+  const [editor, setEditor] = useState<{ listId: number | null } | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
   const active = state.activeList;
+  const resetEditor = () => { setEditor(null); setName(""); };
+  const changeList = (id: number | null) => {
+    resetEditor();
+    setConfirming(null);
+    onChoose(id);
+  };
   return (
     <View style={styles.frame}>
       <Pressable style={styles.action} accessibilityRole="button" accessibilityState={{ expanded: state.expanded }}
@@ -30,42 +36,52 @@ export function SavedListControls({ state, onChoose }: { state: Lists; onChoose:
           {!!state.lists.length && (
             <View style={styles.choices}>
               <Pressable accessibilityRole="button" accessibilityState={{ selected: !active }} aria-pressed={!active}
-                style={[styles.pill, !active && styles.selected]} onPress={() => { onChoose(null); setConfirming(null); }}>
+                style={[styles.pill, !active && styles.selected]} onPress={() => changeList(null)}>
                 <Text style={styles.actionText}>All saved photos</Text>
               </Pressable>
               {state.lists.map((list) => (
                 <Pressable key={list.id} accessibilityRole="button" accessibilityLabel={`Open private list: ${list.name}`}
                   accessibilityState={{ selected: active?.id === list.id }} aria-pressed={active?.id === list.id}
                   style={[styles.pill, active?.id === list.id && styles.selected]}
-                  onPress={() => { onChoose(list.id); setConfirming(null); }}>
+                  onPress={() => changeList(list.id)}>
                   <Text style={styles.actionText}>{list.name}</Text>
                 </Pressable>
               ))}
             </View>
           )}
-          {creating ? (
+          {editor ? (
             <View style={styles.section}>
               <TextInput accessibilityLabel="Private list name" value={name} onChangeText={setName} editable={!state.pending}
                 maxLength={72} placeholder="For example, Workshop ideas" placeholderTextColor="#666" style={styles.name} />
               <View style={styles.choices}>
                 <Pressable accessibilityRole="button" disabled={!name.trim() || state.pending} style={styles.action}
                   onPress={async () => {
-                    if (await state.change({ kind: "create", name })) { setCreating(false); setName(""); }
+                    const draft = editor.listId === null ? { kind: "create" as const, name }
+                      : { kind: "rename" as const, listId: editor.listId, name };
+                    if (await state.change(draft)) resetEditor();
                   }}>
-                  <Text style={styles.actionText}>Create list</Text>
+                  <Text style={styles.actionText}>{editor.listId === null ? "Create list" : "Save list name"}</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action}
-                  onPress={() => { setCreating(false); setName(""); }}>
-                  <Text style={styles.actionText}>Cancel new list</Text>
+                <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={resetEditor}>
+                  <Text style={styles.actionText}>{editor.listId === null ? "Cancel new list" : "Cancel rename"}</Text>
                 </Pressable>
               </View>
             </View>
           ) : (
-            <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={() => setCreating(true)}>
-              <Text style={styles.actionText}>New private list</Text>
-            </Pressable>
+            <View style={styles.choices}>
+              <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action}
+                onPress={() => { setConfirming(null); setEditor({ listId: null }); }}>
+                <Text style={styles.actionText}>New private list</Text>
+              </Pressable>
+              {active && (
+                <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action}
+                  onPress={() => { setConfirming(null); setName(active.name); setEditor({ listId: active.id }); }}>
+                  <Text style={styles.actionText}>Rename this list</Text>
+                </Pressable>
+              )}
+            </View>
           )}
-          {!!active && (confirming === active.id ? (
+          {!!active && !editor && (confirming === active.id ? (
             <View>
               <Text style={styles.hint}>Remove this list? Your photos will stay in Saved.</Text>
               <View style={styles.choices}>

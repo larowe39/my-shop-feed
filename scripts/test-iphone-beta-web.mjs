@@ -63,6 +63,7 @@ const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN 
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedPrivateListsSmoke = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LISTS === "1";
+const savedPrivateListRename = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LIST_RENAME === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
 const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
 const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHEMA_FALLBACK === "1";
@@ -12428,10 +12429,10 @@ test(discoveryPhotoRecovery
       assert.equal(await unsaved.count(), 0);
       if (savedPrivateListsSmoke) {
         await page.setViewportSize({ width: 320, height: 640 });
-        const localListName = "Weekend gear";
+        let localListName = "Weekend gear";
         const button = (name) => page.getByRole("button", { name, exact: true });
         const toggle = button("Private lists");
-        const openList = button("Open private list: " + localListName);
+        let openList = button("Open private list: " + localListName);
         const all = button("All saved photos");
         const create = button("New private list");
         const choose = button("Organize Café Trail Pack into private lists");
@@ -12439,7 +12440,7 @@ test(discoveryPhotoRecovery
         let attemptedTransfer = 0;
         await page.route((url) => url.origin === origin && (url.pathname.startsWith("/rest/v1/") ||
           url.pathname.startsWith("/functions/v1/")), (route) => {
-          if ((route.request().postData() ?? "").includes(localListName) || route.request().url().includes("Weekend%20gear")) attemptedTransfer++;
+          if (/Weekend gear|Winter kit/.test(route.request().postData() ?? "") || /Weekend%20gear|Winter%20kit/.test(route.request().url())) attemptedTransfer++;
           return route.fallback();
         });
         await toggle.press("Enter");
@@ -12462,6 +12463,26 @@ test(discoveryPhotoRecovery
         await openList.press("Enter");
         await first.waitFor();
         await second.waitFor({ state: "hidden" });
+        if (savedPrivateListRename) {
+          const rename = button("Rename this list");
+          const nameInput = page.getByRole("textbox", { name: "Private list name", exact: true });
+          await rename.press("Enter");
+          assert.equal(await nameInput.inputValue(), localListName);
+          await nameInput.fill("Discarded draft name");
+          await button("Cancel rename").press("Enter");
+          await openList.waitFor();
+          assert.equal(await button("Open private list: Discarded draft name").count(), 0);
+          await rename.press("Enter");
+          await nameInput.fill("  Winter kit  ");
+          await button("Save list name").press("Enter");
+          await openList.waitFor({ state: "hidden" });
+          localListName = "Winter kit";
+          openList = button("Open private list: " + localListName);
+          await openList.waitFor();
+          assert.equal(await openList.getAttribute("aria-pressed"), "true");
+          await first.waitFor();
+          assert.equal(await second.count(), 0, "renaming a list does not erase membership");
+        }
         await search.fill("reading lamp");
         await visibleText("No matches in Saved").waitFor();
         assert.equal(await first.count(), 0);

@@ -5,7 +5,7 @@ type Storage = {
   write: (key: string, value: string) => Promise<void>;
   remove: (key: string) => Promise<void>;
 };
-type Change = { kind: "create"; name: string } | { kind: "delete"; listId: number } |
+type Change = { kind: "create"; name: string } | { kind: "rename"; listId: number; name: string } | { kind: "delete"; listId: number } |
   { kind: "membership"; listId: number; photoId: string; included: boolean };
 export type ListProblem = "invalid" | "duplicate" | "limit" | "unavailable";
 export type ListUpdate = { ok: true; lists: SavedPhotoList[]; selected?: number } | { ok: false; reason: ListProblem };
@@ -82,7 +82,14 @@ export function createSavedPhotoListStore(storage: Storage) {
             const list = value.lists.find((l) => l.id === action.listId);
             if (!list) return { ok: false, reason: "invalid" };
             if (action.kind === "delete") value.lists = value.lists.filter((l) => l !== list);
-            else {
+            else if (action.kind === "rename") {
+              const name = currentName(action.name);
+              if (!validName(name)) return { ok: false, reason: "invalid" };
+              if (value.lists.some((l) => l !== list && nameKey(l.name) === nameKey(name))) {
+                return { ok: false, reason: "duplicate" };
+              }
+              list.name = name;
+            } else {
               if (!photoKey.test(action.photoId)) return { ok: false, reason: "invalid" };
               if (action.included) {
                 if (!list.photoIds.includes(action.photoId)) list.photoIds.push(action.photoId);
