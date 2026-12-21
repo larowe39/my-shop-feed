@@ -110,3 +110,9 @@ still says the post is unconfirmed. Neither state triggers another
 upload or publish. **Find this post** can retry the lookup when its
 current request finishes, and only a verified match opens the earlier
 post. These responses are synthetic, not current Staging results.
+
+The isolated account-change check holds the first creator's pending
+post confirmation and lookup while they sign out. The second fixture
+account starts with a blank composer. When the first account's replies
+arrive, they do not bring its photo, caption, or previously published
+post controls into the new draft.

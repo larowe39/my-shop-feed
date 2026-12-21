@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
-import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
+import { commerceBuyerEmail, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, ownerChanges = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   const title = "Synthetic workbench light";
   const revised = "Warm lamp above the vise";
   const button = (name) => page.getByRole("button", { name, exact: true });
   const text = (name) => page.getByText(name, { exact: true }).filter({ visible: true });
-  let release, releaseFirstRead;
-  const heldRead = readTrouble ? new Promise((resolve) => { releaseFirstRead = resolve; }) : null;
+  let release, releaseFirstRead, confirmOwnerLookup;
+  const ownerLookupEntered = ownerChanges ? new Promise((resolve) => { confirmOwnerLookup = resolve; }) : null;
+  const heldRead = readTrouble || ownerChanges ? new Promise((resolve) => { releaseFirstRead = resolve; }) : null;
   const held = new Promise((resolve) => { release = resolve; });
   let uploads = 0, insertAttempts = 0, editAttempts = 0, reads = 0, reviews = 0;
   let listing, objectPath;
@@ -56,13 +57,17 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.equal(query.get("user_id"), "eq." + commerceCreatorId);
       assert.equal(query.get("image_url"), "eq." + listing.image_url);
       reads++;
+      if (ownerChanges) {
+        confirmOwnerLookup();
+        await heldRead;
+      }
       if (readTrouble && reads === 1) {
         await heldRead;
         return route.fulfill({ status: 400, json: { message: "Synthetic previous post check failed" } });
       }
       if (readTrouble && reads === 2) return route.fulfill({ status: 200, json: [] });
       assert.equal(reads, readTrouble ? 3 : 1);
-      return route.fulfill({ status: 200, json: [{ id: listing.id, user_id: listing.user_id, image_url: listing.image_url }] });
+      return route.fulfill({ status: 200, json: [{ id: listing.id, user_id: listing.user_id, image_url: listing.image_url }] }).catch(() => {});
     }
     if (listing) return route.fulfill({ status: 200, json: [listing] });
     return route.fallback();
@@ -103,7 +108,44 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       const bounds = await find.boundingBox();
       assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 321);
     }
+    const lookupEntered = ownerChanges ? page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return request.method() === "GET" && url.pathname === "/rest/v1/products" &&
+        url.searchParams.get("select") === "id,user_id,image_url";
+    }) : null;
     await activate(find);
+    if (ownerChanges) {
+      await lookupEntered;
+      await find.and(page.locator('[aria-disabled="true"]')).waitFor();
+      await ownerLookupEntered;
+      assert.equal(reads, 1);
+      await page.getByRole("tab", { name: /Profile$/ }).press("Enter");
+      await page.waitForURL(origin + "/profile");
+      await button("Sign Out").press("Enter");
+      const signedOut = text("You’re not signed in.");
+      await signedOut.waitFor();
+      await signedOut.locator("..").getByRole("button", { name: "Sign In", exact: true }).press("Enter");
+      await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await button("Sign in").press("Enter");
+      await page.waitForURL(origin + "/profile");
+      await page.getByRole("tab", { name: /Upload$/ }).press("Enter");
+      await page.waitForURL(origin + "/upload");
+      await draft.waitFor();
+      assert.equal(await draft.inputValue(), "");
+      assert.equal(await text("Photo Ready").count(), 0);
+      await draft.fill("Separate fixture draft");
+      releaseFirstRead();
+      release();
+      await page.clock.runFor(900);
+      assert.equal(await draft.inputValue(), "Separate fixture draft");
+      assert.equal(await find.count(), 0);
+      assert.equal(await button("View earlier post").count(), 0);
+      assert.equal(await text("Found your earlier post. Nothing was posted again.").count(), 0);
+      assert.equal(await text("Photo Ready").count(), 0);
+      assert.deepEqual({ uploads, insertAttempts, reads, reviews }, { uploads: 1, insertAttempts: 1, reads: 1, reviews: 0 });
+      return;
+    }
     if (readTrouble) {
       await find.and(page.locator('[aria-disabled="true"]')).waitFor();
       releaseFirstRead();
