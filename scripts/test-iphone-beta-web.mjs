@@ -302,7 +302,7 @@ const returnOtherPhotoCaption = "My new worktable fits beside the window.";
 const returnNextPhotoTitle = "Fixture Workshop Clamp Rack";
 const returnOtherPhotoTitle = "Fixture Another Creator’s Worktable";
 const routes = new Set(["/" + returnNextPhotoId, "/" + returnOtherPhotoId, `/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/seller-followers", "/seller-following", "/shoe-brands", "/category/shoes", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
-if (["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/${taggedPhotoDiscoveryFixtureId}`);
+if (["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "unlisted-photo-taste-fallback"].includes(taggedComposer)) routes.add(`/${taggedPhotoDiscoveryFixtureId}`);
 if (["photo-barcode-label-retry-source", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/edit/${taggedPhotoDiscoveryFixtureId}`);
 if (brandEncodingSmoke) {
   for (const b of literalBrandFixtures) {
@@ -902,7 +902,7 @@ test(discoveryPhotoRecovery
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "unlisted-photo-taste-fallback", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -4744,7 +4744,27 @@ test(discoveryPhotoRecovery
     }
 
     if (taggedComposer) {
+      const optionalTasteUnavailable = taggedComposer === "unlisted-photo-taste-fallback";
+      const optionalTasteCanary = "Fixture-only private personalization response";
+      let tasteReads = 0;
+      let rawTasteMessages = 0;
+      if (optionalTasteUnavailable) {
+        page.on("console", (message) => {
+          if (message.text().includes(optionalTasteCanary)) rawTasteMessages++;
+        });
+        await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/user_taste_affinities", (route) => {
+          assert.equal(route.request().method(), "GET");
+          assert.match(route.request().headers().authorization ?? "", /local-fixture-not-a-signature/);
+          tasteReads++;
+          return route.fulfill({ status: 404, json: { code: "PGRST205", message: optionalTasteCanary } });
+        });
+      }
       await signInFromProfile();
+      if (optionalTasteUnavailable) {
+        await page.goto(origin + "/");
+        await visibleText(fixtureTitle).first().waitFor();
+        assert.ok(tasteReads > 0, "the normal feed loads despite the missing optional table");
+      }
       if (taggedComposer === "caption-edit") await exerciseTaggedCaptionEdit({ page, origin });
       else await exerciseTaggedComposer({ page, origin, mode: taggedComposer });
       if (["photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer)) {
@@ -4752,11 +4772,15 @@ test(discoveryPhotoRecovery
         assert.equal(state.commerceBuyerSaveAttempts, 0);
         assert.equal(state.shopClicks, 0);
       }
-      if (["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) {
+      if (["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "unlisted-photo-taste-fallback"].includes(taggedComposer)) {
         assert.equal(state.commerceBuyerSignIns, 1);
         assert.equal(state.commerceBuyerSaveAttempts, 2);
         assert.equal(state.commerceBuyerSaves, 1);
         assert.equal(state.commerceBuyerShopClicks, taggedComposer === "photo-barcode-label-retry-source" ? 1 : 0);
+      }
+      if (optionalTasteUnavailable) {
+        assert.ok(tasteReads >= 2, "both author and viewer exercise the optional-table fallback");
+        assert.equal(rawTasteMessages, 0, "raw optional personalization errors must not reach the console");
       }
       assert.equal(state.signIns, 1);
       assert.deepEqual(failures, []);

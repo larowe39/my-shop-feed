@@ -82,3 +82,9 @@ and verifying that a late Storage acknowledgement does not publish it.
 On the local web rehearsal, a successful replacement moves keyboard focus
 to the photo preview's **Change photo** control, not to Publish. The user
 still chooses when to send the replacement.
+
+The isolated `unlistedPhotoTasteFallbackViewerLoop` responds with
+`PGRST205` for optional personalization before both fixture users use
+the app. The ordinary feed, photo-only posting, discovery and Save still
+work in that rehearsal, and the raw response isn't printed. This does
+not provision the table or diagnose any current hosted error.

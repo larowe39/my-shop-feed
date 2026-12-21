@@ -38,7 +38,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
   const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer";
-  const photoOnly = mode === "unlisted-photo-only-viewer" || unlistedCategoryEdits;
+  const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-taste-fallback"].includes(mode) || unlistedCategoryEdits;
   const viewerDiscovery = codeDiscovery || photoOnly;
   const separateLabelBoundary = mode === "separate-label-session-boundary";
   const photoScanBoundary = mode === "photo-scan-boundary" || separateLabelBoundary;
