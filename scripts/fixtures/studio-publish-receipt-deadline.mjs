@@ -4,10 +4,11 @@ import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPn
 
 export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false, touchReviewPrompt = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   assert.ok(!returningViewer || (fullLoop && !startAnother));
+  assert.ok(!touchReviewPrompt || (touch && startAnother));
   const receiptListingId = focusRecovery || returningViewer ? studioKeyboardReceiptFixtureId : productId;
   const optionalSource = "https://fixture-lamp-store.example.invalid/fixture-lamp?finish=warm&mount=bench";
   const title = "Synthetic workbench light";
@@ -28,7 +29,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.ok(objectPath.startsWith(commerceCreatorId + "/"));
     return route.fulfill({ status: 200, json: { Key: "product-images/" + objectPath } });
   });
-  if (fullLoop) {
+  if (fullLoop || touchReviewPrompt) {
     await page.route((url) => url.origin === origin && url.pathname.startsWith("/storage/v1/object/public/product-images/"), (route) => {
       assert.equal(route.request().method(), "GET");
       assert.equal(route.request().url(), listing.image_url);
@@ -184,6 +185,36 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       const bounds = await find.boundingBox();
       assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 321);
     }
+    if (touchReviewPrompt) {
+      const askRetry = button("Allow another publish attempt");
+      const keepLocked = button("Keep publishing locked");
+      const unlockPublish = button("Unlock Publish");
+      const checkPosts = button("Check my posts");
+      const prompt = page.getByRole("heading", { name: "Allow publishing again?", exact: true });
+      const publish = button("Publish to Feed");
+      await activate(askRetry);
+      await prompt.waitFor();
+      for (const control of [keepLocked, unlockPublish]) {
+        await control.scrollIntoViewIfNeeded();
+        const box = await control.boundingBox();
+        assert.ok(box && box.width >= 44 && box.height >= 44);
+        assert.ok(box.x >= 0 && box.x + box.width <= 321, "the confirmation fits a 320px Studio");
+      }
+      await activate(checkPosts);
+      await page.waitForURL(origin + "/seller/" + commerceCreatorId);
+      await activate(button("Back from creator"));
+      await page.waitForURL(origin + "/upload");
+      await askRetry.waitFor();
+      assert.equal(await prompt.count(), 0, "leaving Studio dismisses the choice, not the publish lock");
+      assert.equal(await publish.isDisabled(), true);
+      await activate(askRetry);
+      await activate(keepLocked);
+      await askRetry.waitFor();
+      assert.equal(await publish.isDisabled(), true);
+      assert.equal(await draft.inputValue(), title);
+      await text("Photo Ready").waitFor();
+      assert.deepEqual({ uploads, insertAttempts, reads, reviews }, { uploads: 1, insertAttempts: 1, reads: 0, reviews: 0 });
+    }
     await activate(find);
     if (readTrouble) {
       await find.and(page.locator('[aria-disabled="true"]')).waitFor();
@@ -213,7 +244,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.equal(insertAttempts, 1);
     assert.equal(reads, readTrouble ? 3 : 1);
     assert.equal(reviews, 0);
-    if (touch) assert.ok(await page.evaluate(() => window.fixtureReceiptTouches) >= (readTrouble ? 5 : 3),
+    if (touch) assert.ok(await page.evaluate(() => window.fixtureReceiptTouches) >= (touchReviewPrompt ? 8 : readTrouble ? 5 : 3),
       "the pending receipt path used touches, not just keyboard activation");
     if (startAnother) {
       await activate(button("Start another post"));

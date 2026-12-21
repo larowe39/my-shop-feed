@@ -4875,7 +4875,7 @@ test(discoveryPhotoRecovery
 
     if (process.env.PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE === "1") {
       await signInFromProfile();
-      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1", touch: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT === "1", readTrouble: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE === "1", startAnother: process.env.PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT === "1", focusRecovery: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1", backupVariant: process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP || null, returningViewer: studioReceiptReturningViewer, restartReview: studioReceiptRestartReview });
+      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1", touch: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT === "1", readTrouble: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE === "1", startAnother: process.env.PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT === "1", focusRecovery: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1", backupVariant: process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP || null, returningViewer: studioReceiptReturningViewer, restartReview: studioReceiptRestartReview, touchReviewPrompt: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_REVIEW_PROMPT === "1" });
       assert.equal(state.signIns, studioReceiptRestartReview ? 2 : 1);
       if (studioReceiptRestartReview) {
         assert.equal(state.commerceBuyerSignIns, 1);
