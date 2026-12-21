@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
-import { reportUnavailableProposedProductTag } from "./invite-ledger-recovery.mjs";
+import { reportStarterCatalogCheckProblem, reportUnavailableProposedProductTag } from "./invite-ledger-recovery.mjs";
 import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
 
 const makeId = (suffix) => "00000000-0000-4000-8000-" + suffix.padStart(12, "0");
@@ -57,6 +57,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const nestedStarter = mode === "nested-starter";
   const captionTag = mode === "caption-tag";
   const starterReview = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CATALOG_REVIEW === "1";
+  const starterReviewFeedback = process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_FEEDBACK === "1";
+  assert.ok(!starterReviewFeedback || starterReview);
   const starterRetirement = process.env.PENCHANT_SMOKE_STUDIO_STARTER_RETIREMENT === "1";
   const starterReviewFocus = process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_FOCUS === "1";
   assert.ok(!starterReviewFocus || starterReview);
@@ -1281,6 +1283,18 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await choose.count(), 0);
       await hint.waitFor();
       assert.equal(await caption.inputValue(), postText);
+      if (starterReviewFeedback) {
+        await reportStarterCatalogCheckProblem(page, { origin, viewerId: commerceCreatorId });
+        await hint.waitFor();
+        await shoes.waitFor();
+        assert.equal(await caption.inputValue(), postText);
+        assert.equal(await brand.inputValue(), "Nike");
+        assert.equal(await choose.count(), 0);
+        assert.equal(uploads, 0);
+        assert.deepEqual(postBodies, []);
+      } else {
+        assert.equal(await button("Report catalog check problem privately").count(), 0);
+      }
 
       starterIndex = "multiple";
       await retry.press("Enter");

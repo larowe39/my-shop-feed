@@ -75,3 +75,10 @@ test("For You read failures do not include a confirmed empty feed or Following e
     assert.ok(!ledgerTopicMentions(text, { surface: "feed" }).includes("for-you-feed-stalled"));
   }
 });
+
+test("reports an incomplete starter check without implying a missing item", () => {
+  const text = "Only some catalog results were checked for my starter category.";
+  assert.deepEqual(ledgerTopicMentions(text, { surface: "post" }).filter((topic) => topic.startsWith("post-")),
+    ["post-starter-catalog-check-incomplete"]);
+  assert.ok(!ledgerTopicMentions(text, { surface: "photo" }).includes("post-starter-catalog-check-incomplete"));
+});

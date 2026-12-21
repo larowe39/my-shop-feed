@@ -120,6 +120,17 @@ export function reportUnavailableProposedProductTag(page, context) {
   });
 }
 
+export function reportStarterCatalogCheckProblem(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "post", section: "Posting and editing",
+    trigger: "Report catalog check problem privately",
+    text: "Only some catalog results were checked for my starter category.",
+    family: "post-starter-", topic: "post-starter-catalog-check-incomplete",
+    nextCheck: /Posting and editing \/ Starter catalog check incomplete: Keep the starter category selected/,
+    excluded: /Missing product suggestion|Photo upload rejected|Barcode read, catalog unavailable/i,
+  });
+}
+
 async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false, operatorFixture }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded, trigger = "Ledger",
 }) {

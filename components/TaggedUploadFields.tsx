@@ -190,6 +190,7 @@ export function TaggedUploadFields({
     [disabled, focused, selectedBrand, selectedProduct, user?.id]);
   const [requestedStarterScope, setRequestedStarterScope] = useState<object>();
   const starterCheckControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const starterFeedbackControl = useRef<React.ComponentRef<typeof Pressable>>(null);
   const canCheckStarter = !!(offerStarterCatalogReview && user && focused && !disabled &&
     selectedBrand && selectedProduct && !selectedProduct.id);
   const starterCheckActive = canCheckStarter && requestedStarterScope === starterScope;
@@ -413,7 +414,16 @@ export function TaggedUploadFields({
                     <Text accessibilityLiveRegion="polite" style={styles.hint}>Checking the catalog. Your starter category is still selected.</Text>
                   )}
                   {starterCheckNeedsRetry && (
-                    <Text accessibilityLiveRegion="polite" style={styles.hint}>The starter category is still selected.</Text>
+                    <>
+                      <Text accessibilityLiveRegion="polite" style={styles.hint}>The starter category is still selected.</Text>
+                      {user && ledger && (
+                        <Pressable ref={starterFeedbackControl} accessibilityRole="button" style={styles.option}
+                          accessibilityHint="Opens a blank private feedback form. The photo, caption and product details won’t be attached."
+                          onPress={() => ledger.open(starterFeedbackControl.current)}>
+                          <Text style={styles.optionText}>Report catalog check problem privately</Text>
+                        </Pressable>
+                      )}
+                    </>
                   )}
                   {starterReview?.state === "missing" && (
                     <Text accessibilityLiveRegion="polite" style={styles.hint}>No exact catalog match was found. You can keep the starter category.</Text>
