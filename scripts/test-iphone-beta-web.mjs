@@ -5042,6 +5042,16 @@ test(discoveryPhotoRecovery
           await page.getByText("Private photo unavailable", { exact: true }).filter({ visible: true }).first().waitFor();
           assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
           assert.deepEqual([uploads, saves], [1, 1], "browsing never republishes");
+          if (returningFoodViewer && process.env.PENCHANT_SMOKE_FOOD_DRINK_DISCOVERY_BOUNDARY === "1") {
+            await page.goto(origin + "/");
+            await page.getByText(postTitle, { exact: true }).filter({ visible: true }).first().waitFor();
+            assert.equal(await page.getByText(/^(Pending|Hidden) fixture break$/).filter({ visible: true }).count(), 0);
+            await page.getByRole("tab", { name: /Search$/ }).click();
+            await page.getByPlaceholder("Photos, creators, categories, brands", { exact: true }).fill("break");
+            await page.getByRole("button", { name: "Filter results to photos", exact: true }).click();
+            await tile.waitFor();
+            assert.equal(await page.getByRole("button", { name: /^Open (Pending|Hidden) fixture break$/ }).count(), 0);
+          }
         }
       } else {
         await page.getByText("No categories match “Food”", { exact: true }).waitFor();

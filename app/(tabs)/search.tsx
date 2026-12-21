@@ -1,3 +1,4 @@
+import { FOOD_DRINK_DISCOVERY_PILOT } from "../../lib/discoveryTaxonomy";
 import { PAGED_DISCOVERY_WALL } from "../../hooks/usePagedDiscoveryPhoto";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FollowStatusNotice } from "../../components/FollowStatusNotice";
@@ -22,7 +23,7 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { CATEGORIES } from "../../constants/categories";
+import { CATEGORIES, publicDiscoveryDisplaysPost } from "../../constants/categories";
 import { type Product, type SellerProfile, useProducts } from "../../hooks/ProductsContext";
 import { sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
 import { canSortDiscoveryPrices } from "../../lib/discoveryPricePresentation";
@@ -92,9 +93,11 @@ function SearchContent() {
   });
   const { canShowSeller, status: blocksStatus } = useSellerBlocks();
   const {
-    products, sellerProfiles, followingIds, followsStatus, toggleFollow, isFollowPending,
+    products: catalogProducts, sellerProfiles, followingIds, followsStatus, toggleFollow, isFollowPending,
     likedIds, savedIds, affinityLookup, loading: productsLoading, error: catalogError, catalogErrorCode, catalogSearchIncomplete, refresh,
   } = useProducts();
+  const products = useMemo(() => FOOD_DRINK_DISCOVERY_PILOT
+    ? catalogProducts.filter(publicDiscoveryDisplaysPost) : catalogProducts, [catalogProducts]);
   // A catalog failure is not an empty collection or a confirmed miss.
   const catalogUnavailable = !!catalogError;
   const stagingSignInRequired = stagingCatalogRequiresSignIn(viewerId, catalogErrorCode);
@@ -215,6 +218,7 @@ function SearchContent() {
     enabled: usePagedDiscover, ownerId: viewerId, canShow: (photo) =>
       typeof photo.title === "string" && typeof photo.category === "string" &&
       typeof photo.image_url === "string" && !!photo.image_url.trim() &&
+      publicDiscoveryDisplaysPost({ category: photo.category, moderation: discoveryPageModeration(photo) }) &&
       listingMediaPolicy(discoveryPageModeration(photo)) === "visible" &&
       (!discoveryPageModeration(photo)?.status || discoveryPageModeration(photo)?.status === "approved") && canShowSeller(photo.user_id),
   });

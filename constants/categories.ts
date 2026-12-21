@@ -297,14 +297,16 @@ export function getCategoryInfo(slugOrName: string): CategoryItem {
   };
 }
 
-export function categoryDisplaysPost(post: Pick<Product, "category" | "moderation">, categoryId: string): boolean {
-  if (!matchProductCategory(post.category, categoryId)) return false;
-  // Keep the browse pilot limited to approved photos, including when opened
-  // through View All. This does not remove pending posts from the owner's profile.
+export function publicDiscoveryDisplaysPost(post: Pick<Product, "category" | "moderation">): boolean {
+  // This browse rule does not remove pending posts from the owner's profile.
   if (FOOD_DRINK_DISCOVERY_PILOT && matchProductCategory(post.category, FOOD_DRINK_DEPARTMENT)) {
     return post.moderation?.status === "approved" && listingMediaPolicy(post.moderation) === "visible";
   }
   return true;
+}
+
+export function categoryDisplaysPost(post: Pick<Product, "category" | "moderation">, categoryId: string): boolean {
+  return matchProductCategory(post.category, categoryId) && publicDiscoveryDisplaysPost(post);
 }
 
 export function getCategoryProductCount(

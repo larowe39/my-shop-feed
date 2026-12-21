@@ -1,3 +1,5 @@
+import { FOOD_DRINK_DISCOVERY_PILOT } from "../../lib/discoveryTaxonomy";
+import { publicDiscoveryDisplaysPost } from "../../constants/categories";
 import { BOOKMARK_UNCONFIRMED } from "../../lib/bookmarkReceipt";
 import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
@@ -47,7 +49,7 @@ export default function FeedScreen() {
   const userId = user?.id ?? null;
   const rankingTime = useFeedRankingClock();
   const {
-    products,
+    products: catalogProducts,
     sellerProfiles,
     likedIds,
     savedIds,
@@ -66,6 +68,8 @@ export default function FeedScreen() {
     savedReadStatus,
     refresh,
   } = useProducts();
+  const products = useMemo(() => FOOD_DRINK_DISCOVERY_PILOT
+    ? catalogProducts.filter(publicDiscoveryDisplaysPost) : catalogProducts, [catalogProducts]);
 
   const { following } = useLocalSearchParams<{ following?: string | string[] }>();
   const [chosenFeedMode, setChosenFeedMode] = useState<FeedMode>("for_you");
