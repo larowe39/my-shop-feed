@@ -94,6 +94,7 @@ type ProductsContextType = {
   loading: boolean;
   error: string | null;
   catalogErrorCode: string | null;
+  catalogSearchIncomplete: boolean;
   reactionError: string | null;
   refresh: () => Promise<void>;
   refreshFollows: () => Promise<void>;
@@ -194,6 +195,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [catalogErrorCode, setCatalogErrorCode] = useState<string | null>(null);
+  const [catalogSearchIncomplete, setCatalogSearchIncomplete] = useState(false);
 
   useLayoutEffect(() => {
     viewerRef.current = viewerId;
@@ -224,7 +226,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     };
   }, [viewerId]);
 
-  const loadProducts = useCallback(async (): Promise<{ rows: Product[]; hiddenIds: ReadonlySet<string> }> => {
+  const loadProducts = useCallback(async (): Promise<{ rows: Product[]; hiddenIds: ReadonlySet<string>; searchIncomplete: boolean }> => {
     type CatalogProductRow = Product & { product_moderation?: ProductModeration | ProductModeration[] | null };
     const columns = "id, title, brand, price, url, category, image_url, user_id, created_at, catalog_product_id, catalog_variant_id, product_moderation(product_id, status, is_blurred, is_hidden)";
     const result = await catalogReadWithDeadline(async (signal) => {
@@ -260,7 +262,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     const catalogProductIds = Array.from(
       new Set(rows.map((product) => product.catalog_product_id).filter(Boolean))
     ) as string[];
-    if (!catalogProductIds.length) return { rows, hiddenIds };
+    if (!catalogProductIds.length) return { rows, hiddenIds, searchIncomplete: false };
 
     // Optional search metadata comes from two independent sources. Keep the
     // verified listings and any terms that arrived when just one read fails.
@@ -280,7 +282,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
     const catalogProducts = productTerms && !productTerms.error ? productTerms.data : null;
     const catalogAliases = aliasTerms && !aliasTerms.error ? aliasTerms.data : null;
-    if (catalogProducts === null && catalogAliases === null) return { rows, hiddenIds };
+    const searchIncomplete = catalogProducts === null || catalogAliases === null;
+    if (catalogProducts === null && catalogAliases === null) return { rows, hiddenIds, searchIncomplete };
 
     const termsByProduct = new Map<string, string[]>();
     for (const product of (catalogProducts as { id: string; name: string; model_number: string | null }[] | null) ?? []) {
@@ -293,7 +296,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       ]);
     }
 
-    return { hiddenIds, rows: rows.map((product) => ({
+    return { hiddenIds, searchIncomplete, rows: rows.map((product) => ({
       ...product,
       catalog_search_terms: product.catalog_product_id
         ? termsByProduct.get(product.catalog_product_id) ?? []
@@ -524,9 +527,10 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const { rows, hiddenIds } = await loadProducts();
+      const { rows, hiddenIds, searchIncomplete } = await loadProducts();
       if (!isCurrent()) return;
       setProducts(rows);
+      setCatalogSearchIncomplete(searchIncomplete);
       setModerationHiddenProductIds(hiddenIds);
       // The cards can already display their listing brand. Seller name and
       // avatar arrive independently and must not hold the Feed in loading.
@@ -545,6 +549,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       // A failed request is not an empty, healthy catalog. A demo card here
       // would hide the Feed's recovery state and look like a real listing.
       setProducts([]);
+      setCatalogSearchIncomplete(false);
       setModerationHiddenProductIds(new Set());
       setSellerProfiles({});
     } finally {
@@ -888,6 +893,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       catalogErrorCode,
+      catalogSearchIncomplete,
       reactionError: viewerId && reactionOwner === viewerId ? reactionError : null,
       refresh,
       refreshFollows,
@@ -917,7 +923,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       updateProduct,
       loading,
       error,
-      catalogErrorCode,
+      catalogErrorCode, catalogSearchIncomplete,
       reactionError,
       refresh,
       refreshFollows,

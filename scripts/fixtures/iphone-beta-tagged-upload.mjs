@@ -29,6 +29,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const touchRecovery = mode === "photo-barcode-label-retry-size-touch";
   const touchSource = process.env.PENCHANT_SMOKE_STUDIO_TOUCH_SOURCE === "1";
   const searchAfterRemovingHistory = process.env.PENCHANT_SMOKE_STUDIO_SEARCH_AFTER_CLEAR === "1";
+  const searchCatalogPartial = process.env.PENCHANT_SMOKE_STUDIO_SEARCH_CATALOG_PARTIAL === "1";
+  let viewerCatalogPhase = "creator";
+  const knownAlias = "Workshop Echo";
   assert.ok(!searchAfterRemovingHistory || touchSource);
   const useTouch = touchRecovery || touchSource;
   const sourceRecovery = process.env.PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY;
@@ -130,6 +133,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   });
   await page.route(at("/rest/v1/catalog_aliases"), async (route) => {
     const query = new URL(route.request().url()).searchParams;
+    if (searchCatalogPartial && viewerCatalogPhase !== "creator" &&
+        query.get("entity_type") === "eq.product" && query.has("entity_id")) {
+      return route.fulfill({ status: viewerCatalogPhase === "missing" ? 503 : 200,
+        json: viewerCatalogPhase === "missing" ? { message: "Synthetic aliases unavailable" }
+          : [{ entity_id: codeProduct.id, alias: knownAlias }] });
+    }
     if (slowCatalog && query.get("entity_type") === "eq.brand" && query.get("normalized_alias") === "eq.fixture audio") {
       aliasRequested();
       await aliasHeld;
@@ -185,6 +194,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     if (discovery && !id) {
       const catalogItem = codeDiscovery ? codeProduct : audioProduct;
       assert.equal(query.get("id"), "in.(" + catalogItem.id + ")");
+      if (searchCatalogPartial && ["missing", "aliases"].includes(viewerCatalogPhase)) {
+        return route.fulfill({ status: 503, json: { message: "Synthetic product names unavailable" } });
+      }
       return route.fulfill({ status: 200, json: [{ id: catalogItem.id, name: catalogItem.name, model_number: null }] });
     }
     assert.equal(fallback, false, "a custom brand cannot search unrelated products");
@@ -1085,6 +1097,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     "the creator recovered and published with actual synthetic touch events");
   const viewerCaption = linkedRecovery ? revisedCaption : postText;
   if (discovery) {
+    if (searchCatalogPartial) viewerCatalogPhase = "missing";
     await page.goto(origin + "/profile");
     await button("Sign Out").press("Enter");
     await button("Sign In").waitFor();
@@ -1098,6 +1111,33 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await page.goto(origin + "/search");
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
     const discoveryTerm = photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
+    if (searchCatalogPartial) {
+      const notice = page.getByText("Some product matches couldn’t be checked.", { exact: true });
+      const retry = button("Retry product matches");
+      const result = button("Open " + viewerCaption);
+      await search.fill("Barcode");
+      await button("Filter results to photos").press("Enter");
+      await notice.waitFor();
+      await page.getByText("No matches in the results checked so far.", { exact: true }).waitFor();
+      assert.equal(await result.count(), 0);
+      await search.fill(viewerCaption);
+      await result.waitFor();
+      await notice.waitFor();
+      await search.fill(knownAlias);
+      await notice.waitFor();
+      viewerCatalogPhase = "aliases";
+      await retry.press("Enter");
+      await result.waitFor();
+      await notice.waitFor();
+      await search.fill(discoveryTerm);
+      await notice.waitFor();
+      viewerCatalogPhase = "ready";
+      await retry.press("Enter");
+      await notice.waitFor({ state: "hidden" });
+      await result.waitFor();
+      assert.equal(await search.inputValue(), discoveryTerm);
+      assert.equal(await search.evaluate((node) => node === document.activeElement), true);
+    }
     if (searchAfterRemovingHistory) {
       // Keep this on the same live Search tab: the web history is local to
       // the session, not a requirement to persist across a page reload.

@@ -80,7 +80,7 @@ function SearchContent() {
   const { canShowSeller, status: blocksStatus } = useSellerBlocks();
   const {
     products, sellerProfiles, followingIds, followsStatus, toggleFollow, isFollowPending,
-    likedIds, savedIds, affinityLookup, loading: productsLoading, error: catalogError, catalogErrorCode, refresh,
+    likedIds, savedIds, affinityLookup, loading: productsLoading, error: catalogError, catalogErrorCode, catalogSearchIncomplete, refresh,
   } = useProducts();
   // A catalog failure is not an empty collection or a confirmed miss.
   const catalogUnavailable = !!catalogError;
@@ -410,7 +410,7 @@ function SearchContent() {
   // local catalog or seller visibility changes. Never record the search text.
   useEffect(() => {
     if (!viewerId || !canLookUpSellers || inputIsAhead || sellerLoading || sellerUnavailable ||
-        catalogPending || blockedListingsPending || lastTrackedQuery.current === query) return;
+        catalogPending || catalogSearchIncomplete || blockedListingsPending || lastTrackedQuery.current === query) return;
     lastTrackedQuery.current = query;
     void trackEvent({
       eventType: "search_query",
@@ -424,7 +424,7 @@ function SearchContent() {
         category_result_count: categoryResults.length,
       },
     });
-  }, [viewerId, query, canLookUpSellers, inputIsAhead, sellerLoading, sellerUnavailable, catalogPending, blockedListingsPending,
+  }, [viewerId, query, canLookUpSellers, inputIsAhead, sellerLoading, sellerUnavailable, catalogPending, catalogSearchIncomplete, blockedListingsPending,
     productResultCount, visibleSellers.length, brandResults.length, categoryResults.length]);
   const counts: Record<ResultFilter, number> = {
     all: productResultCount + visibleSellers.length + brandResults.length + categoryResults.length,
@@ -437,6 +437,7 @@ function SearchContent() {
   const waitingForResults = (shows("sellers") && sellerLoading) ||
     ((shows("products") || shows("brands")) && productsLoading);
   const catalogRelevant = !query || shows("products") || shows("brands");
+  const partialProductMatches = !!query && !inputIsAhead && shows("products") && catalogSearchIncomplete;
   const noVisiblePhotos = shows("products") && !catalogPending && !blockedListingsPending && products.length === 0;
   const retryingSellers = !!query && sellerRetryQuery === query && sellerLoading;
   const retryScope = JSON.stringify([input, query, resultFilter]);
@@ -451,13 +452,13 @@ function SearchContent() {
     const pending = origin.kind === "products" ? retryingCatalog || productsLoading : retryingSellers;
     if (pending) return;
     retryFocus.current = null;
-    const failed = origin.kind === "products" ? catalogUnavailable : sellerUnavailable;
+    const failed = origin.kind === "products" ? catalogUnavailable || partialProductMatches : sellerUnavailable;
     if (document.activeElement !== origin.button && document.activeElement !== document.body) return;
     const target: unknown = !failed ? inputControl.current
       : origin.kind === "products" && !origin.button.isConnected ? retryCatalogControl.current : null;
     if (target instanceof HTMLElement && target.getClientRects().length &&
         !target.closest('[aria-hidden="true"], [inert]')) target.focus({ preventScroll: true });
-  }, [catalogUnavailable, productsLoading, retryingCatalog, retryingSellers, retryScope, sellerUnavailable]);
+  }, [catalogUnavailable, partialProductMatches, productsLoading, retryingCatalog, retryingSellers, retryScope, sellerUnavailable]);
 
   const rememberRetryFocus = (kind: SearchRetryKind, event: SearchPressEvent) => {
     const target = event.target;
@@ -556,17 +557,21 @@ function SearchContent() {
             </Pressable>
           </View>
         )}
-        {catalogRelevant && !stagingSignInRequired && (catalogUnavailable || retryingCatalog) && (
+        {catalogRelevant && !stagingSignInRequired && (catalogUnavailable || retryingCatalog || (partialProductMatches && !productsLoading)) && (
           <View style={styles.catalogNotice}>
             {retryingCatalog
               ? <Text accessibilityLiveRegion="polite" style={styles.catalogNoticeTitle}>Checking photo results…</Text>
-              : <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Couldn’t load photos and brands right now.</Text>}
-            <Text style={styles.emptyText}>You can still browse categories and search for creators.</Text>
+              : <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>{catalogUnavailable
+                ? "Couldn’t load photos and brands right now." : "Some product matches couldn’t be checked."}</Text>}
+            <Text style={styles.emptyText}>{catalogUnavailable || !partialProductMatches
+              ? "You can still browse categories and search for creators."
+              : "You can still find photos by caption or brand. Retry to check product names and models."}</Text>
             <Pressable ref={retryCatalogControl} accessibilityRole="button"
-              accessibilityLabel="Retry photo search" accessibilityState={{ busy: retryingCatalog, disabled: retryingCatalog }}
+              accessibilityLabel={partialProductMatches && !catalogUnavailable ? "Retry product matches" : "Retry photo search"} accessibilityState={{ busy: retryingCatalog, disabled: retryingCatalog }}
               aria-busy={retryingCatalog} disabled={Platform.OS !== "web" && retryingCatalog}
               onPress={(event) => void retryCatalogSearch(event)} style={styles.emptyButton}>
-              <Text style={styles.emptyButtonText}>{retryingCatalog ? "Retrying…" : "Retry photo search"}</Text>
+              <Text style={styles.emptyButtonText}>{retryingCatalog ? "Retrying…"
+                : partialProductMatches && !catalogUnavailable ? "Retry product matches" : "Retry photo search"}</Text>
             </Pressable>
           </View>
         )}
@@ -687,7 +692,8 @@ function SearchContent() {
                 <Ionicons name="search-outline" size={34} color="#999" />
                 <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.emptyTitle}>
                   {noVisiblePhotos ? "No photos are available to you right now."
-                    : resultFilter === "all" ? `No results for “${query}”` : `No ${selectedResultLabel} match “${query}”`}
+                    : partialProductMatches ? "No matches in the results checked so far."
+                      : resultFilter === "all" ? `No results for “${query}”` : `No ${selectedResultLabel} match “${query}”`}
                 </Text>
                 <Text style={styles.emptyText}>
                   {noVisiblePhotos ? "See what’s in other sections or check back for new posts."
