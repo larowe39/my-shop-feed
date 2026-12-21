@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
+import { reportUnavailableProposedProductTag } from "./invite-ledger-recovery.mjs";
 import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
 
 const makeId = (suffix) => "00000000-0000-4000-8000-" + suffix.padStart(12, "0");
@@ -136,6 +137,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
   const attachLater = process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER;
+  const reportRetiredTag = process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER === "1";
+  assert.ok(!reportRetiredTag || attachLater === "retired");
   assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack", "retired"].includes(attachLater)));
   const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer" && !attachLater;
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
@@ -1682,6 +1685,16 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(savedPost.url, intendedSource);
       assert.equal(savedPost.title, postText);
       assert.equal(await authorCaption.inputValue(), captionAfterTagRetires);
+      if (reportRetiredTag) {
+        await reportUnavailableProposedProductTag(page, { origin, viewerId: commerceCreatorId });
+        assert.equal(await authorCaption.inputValue(), captionAfterTagRetires);
+        assert.equal(captionEdits, 0, "reporting the issue does not save the post edit");
+        assert.equal(attachedTags, 0);
+        assert.equal(uploads, 1);
+        assert.equal(savedPost.image_url, approvedPhoto);
+        assert.equal(savedPost.url, intendedSource);
+        await page.getByText("This product tag is no longer available. Discard the proposed tag to save your other edits.", { exact: true }).waitFor();
+      }
       await discardPick.press("Enter");
       await add.waitFor();
       assert.equal(await authorCaption.inputValue(), captionAfterTagRetires);
