@@ -1507,8 +1507,8 @@ test(discoveryPhotoRecovery
       await heicHint.waitFor();
       assert.equal(await visibleText("Photo Ready").count(), 0, "selection isn’t proof of compatibility");
       await publish.click();
-      await visibleText("The photo wasn’t uploaded. Your draft is still here.").waitFor();
-      await page.getByText(/To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy\./).filter({ visible: true }).waitFor();
+      await visibleText("The photo wasn’t uploaded. To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy. Your draft is still here.").waitFor();
+      await page.getByText(/To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy\.$/).filter({ visible: true }).waitFor();
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 0, posts: 0, pending: 0, review: 0 });
 
@@ -1517,8 +1517,8 @@ test(discoveryPhotoRecovery
       await choose({ name: "large-web.jpg", mimeType: "image/jpeg", buffer: largeWebJpeg }, "Change photo");
       await visibleText("Photo Ready").waitFor();
       await publish.click();
-      await visibleText("The photo wasn’t uploaded. Your draft is still here.").waitFor();
-      await page.getByText(/Choose a photo under 5 MB\./).filter({ visible: true }).waitFor();
+      await visibleText("The photo wasn’t uploaded. Choose a photo under 5 MB. Your draft is still here.").waitFor();
+      await page.getByText(/Choose a photo under 5 MB\.$/).filter({ visible: true }).waitFor();
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 0, posts: 0, pending: 0, review: 0 });
 
@@ -13441,8 +13441,8 @@ test(discoveryPhotoRecovery
       });
       await visibleText("Photo selected").waitFor();
       await visibleText("Publish to Feed").click();
-      await page.getByText(/To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy\./).filter({ visible: true }).waitFor();
-      await visibleText("The photo wasn’t uploaded. Your draft is still here.").waitFor();
+      await page.getByText(/To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy\.$/).filter({ visible: true }).waitFor();
+      await visibleText("The photo wasn’t uploaded. To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy. Your draft is still here.").waitFor();
       assert.equal(await draftTitle.inputValue(), "Private HEIC upload fixture");
       assert.deepEqual(failures, []);
       return;

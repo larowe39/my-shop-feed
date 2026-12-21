@@ -966,7 +966,7 @@ function SignedInUpload() {
         setPhotoFailed(true);
         const refusedSize = (error instanceof PhotoUploadTransferError && error.status === 413) ||
           (error instanceof StagingHeicUploadError &&
-            ["Choose a photo under 5 MB.", "This photo is too large. Choose a smaller copy."].includes(error.message));
+            (error.reason === "bucket-size-limit" || error.reason === "input-too-large"));
         setSizeCopyCandidate(refusedSize ? photo : null);
         setPhotoFailureHint(photoUploadNextStep(error, {
           staging: isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL),
@@ -974,7 +974,7 @@ function SignedInUpload() {
         }));
         if (error instanceof StagingHeicUploadError) {
           setFormErrors({ image: error.message });
-          setSubmitError("The photo wasn’t uploaded. Your draft is still here.");
+          setSubmitError(`The photo wasn’t uploaded. ${error.message} Your draft is still here.`);
         } else if (error instanceof PhotoUploadTransferError && error.confirmationUnknown) {
           setSubmitError("Couldn’t confirm the photo upload. No post was attempted. Your draft is still here.");
         } else if (error instanceof PhotoUploadTransferError && error.phase === "read") {

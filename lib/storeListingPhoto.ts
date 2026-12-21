@@ -23,7 +23,7 @@ export async function storeListingPhoto(
   if (!isCurrentOwner()) throw new Error("Photo owner changed before upload");
   const privateStage = isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL);
   if (privateStage && (selected.fileSize ?? 0) > MAX_SDK_HEIC_INPUT_BYTES) {
-    throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
+    throw new StagingHeicUploadError("input-too-large");
   }
   let picked: { raw: Uint8Array; contentType: string | null };
   const readPhoto = async (signal?: AbortSignal) => {
@@ -32,14 +32,14 @@ export async function storeListingPhoto(
       if (signal?.aborted || !isCurrentOwner()) throw new PhotoUploadTransferError("read");
       const file = new File(selected.uri);
       if (privateStage && (file.size ?? 0) > MAX_SDK_HEIC_INPUT_BYTES) {
-        throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
+        throw new StagingHeicUploadError("input-too-large");
       }
       return { contentType: file.type || null, raw: await file.bytes() };
     }
     const fileRes = await fetch(selected.uri, signal ? { signal } : undefined);
     if (!fileRes.ok && fileRes.status !== 0) throw new PhotoUploadTransferError("read");
     if (privateStage && Number(fileRes.headers.get("content-length")) > MAX_SDK_HEIC_INPUT_BYTES) {
-      throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
+      throw new StagingHeicUploadError("input-too-large");
     }
     return { contentType: fileRes.headers.get("content-type"), raw: new Uint8Array(await fileRes.arrayBuffer()) };
   };

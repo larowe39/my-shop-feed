@@ -21,7 +21,27 @@ const png = { extension: "png", contentType: "image/png" } as const;
 const webp = { extension: "webp", contentType: "image/webp" } as const;
 const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
 
-export class StagingHeicUploadError extends Error {}
+const preparationMessages = {
+  "input-too-large": "This photo is too large. Choose a smaller copy.",
+  "bucket-size-limit": "Choose a photo under 5 MB.",
+  "unrecognized-format": "This photo couldn’t be opened. Choose a JPEG or PNG copy.",
+  "heic-platform-unsupported": "To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy.",
+  "unsafe-input": "Choose a smaller copy of this photo, or export it as JPEG.",
+  "conversion-timeout": "Preparing this photo took too long. Try again or choose a smaller JPEG.",
+  "jpeg-resize-failed": "Couldn’t make a smaller copy of this iPhone photo. Choose a copy under 5 MB.",
+  "heic-conversion-failed": "Couldn’t convert this iPhone photo. Choose a JPEG or PNG copy.",
+} as const;
+
+export type StagingPhotoPreparationReason = keyof typeof preparationMessages;
+
+export class StagingHeicUploadError extends Error {
+  readonly reason: StagingPhotoPreparationReason;
+
+  constructor(reason: StagingPhotoPreparationReason) {
+    super(preparationMessages[reason]);
+    this.reason = reason;
+  }
+}
 
 export function isStagingPhotoUpload(url?: string) {
   return url === "https://vmyxehlsuxkgfebbbzmv.supabase.co" ||
@@ -71,7 +91,7 @@ export async function prepareStagingListingPhoto(
   conversionDeadlineMs?: number,
 ) {
   if (bytes.length > MAX_SDK_HEIC_INPUT_BYTES) {
-    throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
+    throw new StagingHeicUploadError("input-too-large");
   }
   const format = portablePhotoFormat(bytes);
   if (format && bytes.length <= STAGING_PHOTO_BUCKET_BYTES) {
@@ -80,16 +100,16 @@ export async function prepareStagingListingPhoto(
   // A large ordinary JPEG can use the same bounded, on-device conversion as
   // HEIC. Do not flatten transparency or animation in PNG/WebP automatically.
   if (format && (format !== jpeg || platform !== "ios")) {
-    throw new StagingHeicUploadError("Choose a photo under 5 MB.");
+    throw new StagingHeicUploadError("bucket-size-limit");
   }
   if (!format && !hasHeicFileType(bytes)) {
-    throw new StagingHeicUploadError("This photo couldn’t be opened. Choose a JPEG or PNG copy.");
+    throw new StagingHeicUploadError("unrecognized-format");
   }
   if (platform !== "ios") {
-    throw new StagingHeicUploadError("To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy.");
+    throw new StagingHeicUploadError("heic-platform-unsupported");
   }
   if (!asset.uri.startsWith("file://") || !isBoundedImageSize(asset.width, asset.height)) {
-    throw new StagingHeicUploadError("Choose a smaller copy of this photo, or export it as JPEG.");
+    throw new StagingHeicUploadError("unsafe-input");
   }
   try {
     // Native conversion may finish after the local wait ends. A late result
@@ -101,10 +121,10 @@ export async function prepareStagingListingPhoto(
     return { bytes: converted, format: jpeg };
   } catch (error) {
     if (error instanceof CatalogReadDeadlineError) {
-      throw new StagingHeicUploadError("Preparing this photo took too long. Try again or choose a smaller JPEG.");
+      throw new StagingHeicUploadError("conversion-timeout");
     }
     // Don't leak local URI/system errors, and never upload the unconverted original.
-    if (format === jpeg) throw new StagingHeicUploadError("Couldn’t make a smaller copy of this iPhone photo. Choose a copy under 5 MB.");
-    throw new StagingHeicUploadError("Couldn’t convert this iPhone photo. Choose a JPEG or PNG copy.");
+    if (format === jpeg) throw new StagingHeicUploadError("jpeg-resize-failed");
+    throw new StagingHeicUploadError("heic-conversion-failed");
   }
 }
