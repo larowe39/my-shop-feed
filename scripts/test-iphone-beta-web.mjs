@@ -350,7 +350,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || olderDirectPhoto === "retry-ledger" || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -2556,7 +2556,13 @@ test(discoveryPhotoRecovery
       const title = "Fixture Archived Workshop Photo";
       let exactReads = 0;
       let imageReads = 0;
-      const exactRetry = olderDirectPhoto === "retry" || olderDirectPhoto === "retry-ledger";
+      const historyAfterRecovery = olderDirectPhoto === "retry-ledger-history";
+      const privateFeedbackOnRetry = olderDirectPhoto === "retry-ledger" || historyAfterRecovery;
+      const exactRetry = olderDirectPhoto === "retry" || privateFeedbackOnRetry;
+      const historyKey = `penchant.recently-viewed.v1.${commerceCreatorId}`;
+      const historyUrl = origin + "/recently-viewed";
+      const localHistory = () => page.evaluate(key =>
+        JSON.parse(localStorage.getItem(key) || "{}").ids ?? [], historyKey);
       let failExactRead = exactRetry;
       let knownHiddenInCatalog = false;
       let holdProfileRead = false;
@@ -2642,7 +2648,13 @@ test(discoveryPhotoRecovery
         state.blocked = true;
         await signInFromProfile();
       }
-      if (olderDirectPhoto === "retry-ledger") await signInFromProfile();
+      if (privateFeedbackOnRetry) await signInFromProfile();
+      if (historyAfterRecovery) {
+        await page.goto(historyUrl);
+        await page.getByRole("button", { name: "Turn on history", exact: true }).press("Enter");
+        await visibleText("Nothing to show yet").waitFor();
+        assert.deepEqual(await localHistory(), []);
+      }
       await page.goto(origin + listingPath);
       const heading = page.getByRole("heading", { name: title, exact: true });
       if (olderDirectPhoto.startsWith("saved-")) {
@@ -2720,10 +2732,12 @@ test(discoveryPhotoRecovery
         if (exactRetry) {
           await page.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." }).waitFor();
           assert.equal(imageReads, 0);
-          if (olderDirectPhoto === "retry-ledger") {
+          if (privateFeedbackOnRetry) {
+            if (historyAfterRecovery) assert.deepEqual(await localHistory(), []);
             await reportPhotoPageReadProblem(page, { origin, viewerId: commerceCreatorId });
             assert.equal(exactReads, 1, "sending private feedback does not retry or replace the photo read");
             assert.equal(imageReads, 0);
+            if (historyAfterRecovery) assert.deepEqual(await localHistory(), [], "feedback never records a photo view");
           }
           failExactRead = false;
           await page.getByRole("button", { name: "Retry listing", exact: true }).press("Enter");
@@ -2735,7 +2749,12 @@ test(discoveryPhotoRecovery
         assert.equal(await page.getByRole("button", { name: "Report photo page problem privately", exact: true }).count(), 0);
         assert.ok(imageReads > 0, "the approved public image was fetched");
       }
-      if (olderDirectPhoto === "retry-ledger") {
+      if (privateFeedbackOnRetry) {
+        if (historyAfterRecovery) {
+          await page.waitForFunction(({ key, id }) =>
+            JSON.parse(localStorage.getItem(key) || "{}").ids?.includes(id), { key: historyKey, id: productId });
+          assert.deepEqual(await localHistory(), [productId]);
+        }
         const button = (name) => page.getByRole("button", { name, exact: true });
         assert.equal(state.saveWrites, 0, "neither reporting nor retrying bookmarks a photo");
         await button("Save product").press("Enter");
@@ -2749,6 +2768,18 @@ test(discoveryPhotoRecovery
         await button("Remove saved product").waitFor();
         assert.equal(state.saveWrites, 1, "Saved survives a reload without replaying the write");
         assert.equal(state.likeWrites + state.shopClicks, 0);
+        if (historyAfterRecovery) {
+          const beforeHistoryReads = exactReads;
+          await page.goto(historyUrl);
+          await visibleText("Your viewed photos aren’t available").waitFor();
+          assert.equal(exactReads, beforeHistoryReads, "opening local History never sends the old photo id to the public lookup");
+          assert.deepEqual(await localHistory(), [productId], "the older photo remains in local history");
+          await button("Clear history").press("Enter");
+          await button("Confirm clear history").press("Enter");
+          await visibleText("History cleared on this device.").waitFor();
+          assert.deepEqual(await localHistory(), []);
+          assert.equal(state.saveWrites, 1, "clearing local History does not change Saved");
+        }
       } else {
         assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0);
       }

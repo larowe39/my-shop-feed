@@ -1,9 +1,10 @@
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { trackEvent } from "../lib/analytics";
 import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
 import { PhotoRetryNotice } from "./PhotoRetryNotice";
+import { finishPublicPhotoAttempt, MAX_PUBLIC_PHOTO_RETRIES, retryPublicPhotoAttempt, type PublicPhotoAttempt } from "../lib/publicPhotoAttempt";
 import { StagingListingPhoto } from "./StagingListingPhoto";
 import type { ProductModeration } from "../lib/moderation";
 
@@ -81,12 +82,18 @@ function ListingImageSurface({
 }
 
 function RetryablePublicListingImage({ uri, style, resizeMode, onLoad }: Pick<Props, "style" | "resizeMode" | "onLoad"> & { uri: string }) {
-  type Phase = "loading" | "loaded" | "failed";
-  const [{ attempt, phase }, setState] = useState<{ attempt: number; phase: Phase }>({ attempt: 0, phase: "loading" });
-  const settle = (result: "loaded" | "failed") => setState((current) =>
-    current.attempt === attempt && current.phase === "loading" ? { ...current, phase: result } : current
-  );
-  const canRetry = attempt < 2;
+  const [{ attempt, phase, afterLoad }, setState] = useState<PublicPhotoAttempt>({ attempt: 0, phase: "loading" });
+  const notifiedAttempt = useRef<number | null>(null);
+  const settle = (result: "loaded" | "failed") =>
+    setState((current) => finishPublicPhotoAttempt(current, attempt, result, onLoad));
+  useEffect(() => {
+    // Report only an accepted load from this mounted image attempt. Use the
+    // notification captured with that event, rather than a later viewer's.
+    if (phase !== "loaded" || notifiedAttempt.current === attempt) return;
+    notifiedAttempt.current = attempt;
+    afterLoad?.();
+  }, [attempt, phase, afterLoad]);
+  const canRetry = attempt < MAX_PUBLIC_PHOTO_RETRIES;
   return (
     <View style={style}>
       {phase === "failed" ? (
@@ -95,10 +102,7 @@ function RetryablePublicListingImage({ uri, style, resizeMode, onLoad }: Pick<Pr
             {canRetry ? "Couldn’t load this photo." : "This photo is unavailable."}
           </Text>
           {canRetry && (
-            <Pressable accessibilityRole="button" onPress={() => setState((current) =>
-              current.phase === "failed" && current.attempt < 2
-                ? { attempt: current.attempt + 1, phase: "loading" } : current
-            )} style={styles.publicRetry}>
+            <Pressable accessibilityRole="button" onPress={() => setState(retryPublicPhotoAttempt)} style={styles.publicRetry}>
               <Text style={styles.publicRetryText}>Retry photo</Text>
             </Pressable>
           )}
@@ -106,7 +110,7 @@ function RetryablePublicListingImage({ uri, style, resizeMode, onLoad }: Pick<Pr
       ) : (
         <Image key={attempt} source={{ uri, cache: attempt ? "reload" : "default" }}
           style={styles.publicPhoto} resizeMode={resizeMode}
-          onLoad={() => { settle("loaded"); onLoad?.(); }} onError={() => settle("failed")} />
+          onLoad={() => settle("loaded")} onError={() => settle("failed")} />
       )}
       <PhotoRetryNotice retrying={attempt > 0 && phase === "loading"} />
     </View>

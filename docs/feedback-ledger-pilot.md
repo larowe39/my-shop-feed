@@ -238,3 +238,8 @@ fails. A feedback receipt does not retry that read, open the image, or
 change its visibility. The viewer chooses whether to retry, then whether to
 Save. The saved post remains available after reopening without replaying that
 write.
+
+When viewing history is explicitly enabled on the device, reporting a photo
+page failure does not record a view. Only the current successfully loaded
+image does. Recently Viewed stays separate from Saved: checking or clearing
+local history does not look up older photo IDs or resend a bookmark.

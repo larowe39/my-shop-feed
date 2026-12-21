@@ -44,6 +44,7 @@ const suites = Object.freeze({
   olderDirectPhotoReady: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "ready", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoRetry: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderPhotoPrivateReadFeedback: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "retry-ledger", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  olderPhotoPrivateReadAndHistory: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "retry-ledger-history", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoHidden: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "hidden", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoBlocked: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "blocked", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   olderDirectPhotoSavedHistory: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "saved-history", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
