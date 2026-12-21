@@ -36,3 +36,24 @@ flag off. It also covers the paged wall, a withdrawn link with private
 feedback, device-local collections without Save, and touch Like. Verify the
 exact receipt before attributing results to a release candidate. None of
 these test flags turns a feature on in a hosted app.
+
+## Keep browser, native export, and device evidence separate
+
+Check that the chosen browser group and both native source maps belong to
+the same exact clean checkout:
+
+```sh
+revision="$(git rev-parse HEAD)"
+node scripts/check-native-pilot.mjs --tagged-composer-fixture \
+  --receipt /tmp/penchant-native-pilot.json --evidence-for "$revision" \
+  'app/(tabs)/upload.tsx' components/TaggedUploadFields.tsx
+node scripts/check-offline-pilot-evidence.mjs --revision "$revision" \
+  --browser-group photoFirstPilotCombinedRehearsal \
+  --browser /tmp/penchant-browser-pilot.ndjson --native /tmp/penchant-native-pilot.json
+```
+
+Use the browser runner with the same group and `--evidence-for "$revision"`
+to create the browser receipt. A browser check missing a passing latest
+attempt returns exit 2. Mismatched or malformed receipts return exit 1
+without printing any receipt text. Passing both kinds of local check
+does not confirm a hosted upload or a physical iPhone.
