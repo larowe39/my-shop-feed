@@ -5644,12 +5644,14 @@ test(discoveryPhotoRecovery
     if (feedWordmarkScroll) {
       await page.setViewportSize({ width: 360, height: 570 });
       const pinnedFeedStatus = process.env.PENCHANT_SMOKE_PINNED_FEED_STATUS === "1";
+      const pinnedRetryFocus = pinnedFeedStatus && process.env.PENCHANT_SMOKE_PINNED_FEED_RETRY_FOCUS === "1";
       let expectedStatusWordmarkY;
+      let allowFailedRetry;
       let allowInitialCatalog;
       let allowRetryCatalog;
       if (pinnedFeedStatus) {
         const held = new Promise((resolve) => { allowInitialCatalog = resolve; });
-        testContext.after(() => { allowInitialCatalog?.(); allowRetryCatalog?.(); });
+        testContext.after(() => { allowInitialCatalog?.(); allowFailedRetry?.(); allowRetryCatalog?.(); });
         state.failCatalog = true;
         state.beforeCatalogReply = () => held;
       }
@@ -5710,8 +5712,27 @@ test(discoveryPhotoRecovery
         await visibleText("Loading feed…").waitFor();
         await assertWordmark();
         allowInitialCatalog();
-        await page.getByRole("alert").filter({hasText:"Unable to load feed"}).waitFor();
+        const error = page.getByRole("alert").filter({hasText:"Unable to load feed"});
+        await error.waitFor();
         await assertWordmark();
+        if (pinnedRetryFocus) {
+          const unresolved = new Promise((resolve) => { allowFailedRetry = resolve; });
+          state.beforeCatalogReply = () => unresolved;
+          const retry = page.getByRole("button", {name:"Try again",exact:true});
+          const tab = page.getByRole("tab", {name:"For You feed",exact:true});
+          await tab.waitFor();
+          const panelId = await tab.getAttribute("aria-controls");
+          assert.ok(panelId);
+          assert.equal(await page.getByRole("tabpanel").getAttribute("id"),panelId);
+          await retry.press("Enter");
+          await visibleText("Checking feed…").waitFor();
+          assert.equal(await page.getByRole("button", {name:"Retrying…",exact:true}).getAttribute("aria-busy"),"true");
+          await assertWordmark();
+          allowFailedRetry();
+          await error.waitFor();
+          await retry.and(page.locator(":focus")).waitFor();
+          await assertWordmark();
+        }
         state.failCatalog = false;
         const held = new Promise((resolve) => { allowRetryCatalog = resolve; });
         state.beforeCatalogReply = () => held;
@@ -5727,6 +5748,7 @@ test(discoveryPhotoRecovery
       const forYou = header.getByRole("tab", { name: "For You feed", exact: true });
       await explore.waitFor();
       await forYou.waitFor();
+      if (pinnedRetryFocus) await forYou.and(page.locator(":focus")).waitFor();
       await page.getByTestId(`feed-listing-${productId}`).waitFor();
       const before = await pinned.boundingBox();
       assert.ok(before);
