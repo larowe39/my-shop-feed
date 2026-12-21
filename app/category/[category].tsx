@@ -25,6 +25,7 @@ import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { relatedPhotoPreview } from "../../lib/relatedListings";
 import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
 
+const CENTERED_CATEGORY_SELECTION = process.env.EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION === "1";
 const CATEGORY_COLLECTION_HOLD =
   TAGGED_PHOTO_COMPOSER && process.env.EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD === "1";
 import {
@@ -183,14 +184,14 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
             <Ionicons name="chevron-back" size={24} color="#111" />
           </Pressable>
 
-          <View style={styles.headerTitles}>
-            <Text accessibilityRole="header" aria-level={1} style={styles.headerCategoryName}>
-              {categoryInfo.name.toUpperCase()}
-            </Text>
-            <Text style={styles.headerSubtitle}>
-              {categoryInfo.subtitle}
-            </Text>
-          </View>
+          {!CENTERED_CATEGORY_SELECTION && (
+            <View style={styles.headerTitles}>
+              <Text accessibilityRole="header" aria-level={1} style={styles.headerCategoryName}>
+                {categoryInfo.name.toUpperCase()}
+              </Text>
+              <Text style={styles.headerSubtitle}>{categoryInfo.subtitle}</Text>
+            </View>
+          )}
 
           <View style={styles.headerRightPlaceholder} />
         </View>
@@ -201,6 +202,14 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          {CENTERED_CATEGORY_SELECTION && (
+            <View testID="centered-category-selection" style={styles.centeredSelection}>
+              {!!selectedBrand && <Text style={styles.selectionContext}>{categoryInfo.name}</Text>}
+              <Text accessibilityRole="header" aria-level={1} accessibilityLiveRegion="polite" aria-live="polite"
+                style={styles.currentSelection}>{selectedBrand || categoryInfo.name}</Text>
+              {!selectedBrand && <Text style={styles.headerSubtitle}>{categoryInfo.subtitle}</Text>}
+            </View>
+          )}
           {/* Search Bar */}
           <View style={styles.searchSection}>
             <CategorySearchBar
@@ -331,6 +340,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#f5f5f5",
   },
+  centeredSelection: { alignItems: "center", width: "100%", marginBottom: 18, gap: 4 },
+  currentSelection: { fontSize: 26, fontWeight: "800", textAlign: "center", color: "#111", maxWidth: "100%" },
+  selectionContext: { color: "#555", fontSize: 12, textAlign: "center", fontWeight: "600" },
   headerTitles: {
     flex: 1,
     alignItems: "center",

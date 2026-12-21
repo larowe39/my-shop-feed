@@ -141,6 +141,7 @@ const discoverWebDoubleTap = process.env.PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_
 const collectionWebDrag = process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG === "1";
 const independentCollections = collectionWebDrag || process.env.PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS === "1";
 const profileCollections = independentCollections || process.env.PENCHANT_SMOKE_PROFILE_COLLECTIONS === "1";
+const centeredCategorySelection = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION === "1";
 const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD === "1";
 const discoverCollectionHold = discoverWebDoubleTap || profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
 const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
@@ -401,6 +402,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(feedCollectionHold ? {
         EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
       } : {}),
+      ...(centeredCategorySelection ? { EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION: "1" } : {}),
       ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
       ...(discoverWebDoubleTap ? { EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1" } : {}),
       ...(collectionWebDrag ? { EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG: "1" } : {}),
@@ -5003,6 +5005,68 @@ test(discoveryPhotoRecovery
         assert.equal(state.commerceBuyerSaves, 1);
         assert.equal(state.commerceBuyerShopClicks, 1, "only an attempted outbound open was recorded");
       }
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (centeredCategorySelection) {
+      await page.setViewportSize({ width: 340, height: 600 });
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
+          !url.searchParams.has("id"), async (route) => {
+        const original = await route.fetch();
+        const rows = await original.json();
+        const first = Array.isArray(rows) && rows.find((row) => row.id === productId);
+        if (!first) return route.fulfill({ response: original, json: rows });
+        return route.fulfill({ response: original, json: [...rows, ...Array.from({length: 14}, (_, i) => ({
+          ...first, id: "62000000-0000-4000-8000-" + String(i + 1).padStart(12, "0"),
+          title: "Synthetic category photo " + i, created_at: "2025-06-01T12:00:00Z",
+        }))] });
+      });
+      await signInFromProfile();
+      await page.goto(origin + "/category/all");
+      const selected = page.getByTestId("centered-category-selection");
+      const heading = selected.getByRole("heading");
+      const initialHeading = await heading.innerText();
+      const chip = page.getByRole("button", { name: "Filter by brand " + sellerName, exact: true });
+      const first = page.getByRole("button", { name: "Open " + fixtureTitle, exact: true });
+      const alternative = page.getByRole("button", { name: "Open Fixture Trail Hat", exact: true });
+      await first.waitFor();
+      await alternative.waitFor();
+      await chip.press("Enter");
+      await selected.getByRole("heading", { name: sellerName, exact: true }).waitFor();
+      await chip.and(page.locator(":focus")).waitFor();
+      assert.equal(await chip.getAttribute("aria-pressed"), "true");
+      const activeStyle = await heading.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { align: style.textAlign, size: parseFloat(style.fontSize) };
+      });
+      assert.equal(activeStyle.align, "center");
+      assert.ok(activeStyle.size >= 24);
+      assert.equal(await alternative.count(), 0, "only the selected brand's posts are displayed");
+      await first.waitFor();
+      const back = page.getByRole("button", { name: "Back from category", exact: true });
+      const backBefore = await back.boundingBox();
+      const titleBefore = await heading.evaluate((node) => node.getBoundingClientRect().top);
+      await selected.evaluate((node) => {
+        for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+          if (parent.clientHeight > 0 && parent.scrollHeight - parent.clientHeight > 150 &&
+              /auto|scroll/.test(getComputedStyle(parent).overflowY)) {
+            parent.scrollTop = 145;
+            return;
+          }
+        }
+        throw Error("The synthetic category must contain genuinely scrollable photos.");
+      });
+      await page.waitForFunction((before) => {
+        const node = document.querySelector('[data-testid="centered-category-selection"] [role="heading"]');
+        return node && node.getBoundingClientRect().top < before - 60;
+      }, titleBefore);
+      const backAfter = await back.boundingBox();
+      assert.ok(backBefore && backAfter && Math.abs(backBefore.y - backAfter.y) <= 2, "the Back control stays available");
+      await page.getByRole("button", { name: "All brands", exact: true }).press("Enter");
+      await selected.getByRole("heading", { name: initialHeading, exact: true }).waitFor();
+      await alternative.waitFor();
+      assert.equal(state.saveWrites + state.likeWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }
