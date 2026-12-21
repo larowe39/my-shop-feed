@@ -4,6 +4,7 @@ import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
+import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 
 const suites = Object.freeze({
   core: {},
@@ -622,7 +623,7 @@ export function environmentForCheck(base, name) {
   };
 }
 
-export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, reporter = console, observeRevision = cleanReceiptSource) {
+export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, reporter = console, observeRevision = cleanReceiptSource, scratch = requireOfflineScratch) {
   let selection;
   try {
     selection = selectChecks(argv);
@@ -646,6 +647,11 @@ export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, re
       return 2;
     }
   }
+  const canStart = () => {
+    try { scratch("browser"); return true; }
+    catch (error) { reporter.error(error.message); return false; }
+  };
+  if (!selection.plan && !canStart()) return 2;
   if (!selection.plan && selection.evidencePath) {
     try {
       evidence = openSync(selection.evidencePath, "wx", 0o600);
@@ -662,7 +668,8 @@ export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, re
     let firstFailureExit = 0;
     let failed = 0;
     let passed = 0;
-    for (const name of selection.names) {
+    for (const [index, name] of selection.names.entries()) {
+      if (index > 0 && !selection.plan && !canStart()) return firstFailureExit || 2;
       reporter.log(`${selection.plan ? "Would run" : "Running"} ${name} (isolated browser fixture)`);
       if (selection.plan) continue;
       const startedAt = new Date().toISOString();
