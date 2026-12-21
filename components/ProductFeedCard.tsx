@@ -1,3 +1,4 @@
+import { photoOrganizerAccessibility } from "../lib/photoOrganizerAccessibility";
 import type { CollectionTouch } from "../lib/privateCollectionDrop";
 import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
 import { feedPhotoAttempt, feedPhotoCachePolicy, feedPhotoScope, type FeedPhotoRetry } from "../lib/feedPhotoRetry";
@@ -299,6 +300,11 @@ export function ProductFeedCard({
             nativeID={canDoubleTap ? photoControlId : photoDetailsId}
             {...(canDoubleTap && Platform.OS === "web" ? { dataSet: { feedPhotoTap: "1" } } : {})}
             testID={canDoubleTap ? "feed-double-tap-photo" : undefined}
+            {...photoOrganizerAccessibility(canHoldToOrganize && independentCollection ? (activator) => {
+              heldPhoto.current = false;
+              photoTap?.clear();
+              onOrganizeSavedPhoto?.(activator, photoDetailsId);
+            } : undefined)}
             onPressIn={canHoldToOrganize || canDoubleTap ? (event) => {
               heldPhoto.current = false;
               if (canDoubleTap) photoTap?.begin(photoControlId, event);
@@ -329,8 +335,9 @@ export function ProductFeedCard({
             }}
             accessibilityHint={[
               canDoubleTap && "Double-tap to like this photo.",
-              canHoldToOrganize && (independentCollection ? "Touch and hold to organize this photo."
-                : "Touch and hold to organize this saved photo."),
+              canHoldToOrganize && (independentCollection ? (Platform.OS === "web"
+                ? "Touch and hold, or press Shift+F10, to organize this photo."
+                : "Touch and hold to organize this photo.") : "Touch and hold to organize this saved photo."),
             ].filter(Boolean).join(" ") || undefined}
             style={styles.imageDetails}
             accessibilityRole="button"

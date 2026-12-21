@@ -293,6 +293,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
               photoFirst={!canSort || listingOrder === "default"}
               photoWall={CATEGORY_PHOTO_WALL}
               onOpenFocus={rememberListingFocus}
+              photoOrganizerActions={CATEGORY_PHOTO_GESTURES}
               canHoldPhoto={canOrganize}
               onHoldPhoto={(item, touch) => {
                 if (canOrganize(item)) setOrganizing({ id: item.id, touch: CATEGORY_INDEPENDENT_COLLECTIONS ? touch : undefined });

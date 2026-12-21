@@ -146,6 +146,7 @@ const feedDoubleTap = process.env.PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE === "1";
 const discoverWebDoubleTap = process.env.PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE === "1";
 const categoryPhotoWall = process.env.PENCHANT_SMOKE_CATEGORY_PHOTO_WALL === "1";
 const centeredCategorySelection = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION === "1";
+const photoKeyboardSurfaces = process.env.PENCHANT_SMOKE_PHOTO_KEYBOARD_SURFACES === "1";
 const feedCollectionWebDrag = process.env.PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG === "1";
 const collectionWebDrag = feedCollectionWebDrag || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG === "1";
 const independentCollections = collectionWebDrag || process.env.PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS === "1";
@@ -6060,7 +6061,39 @@ test(discoveryPhotoRecovery
       const photo = page.getByRole("button", {
         name: (holdRoute === "/" ? "View details for " : "Open ") + fixtureTitle, exact: true,
       });
-      if (categoryPhotoGestures) await page.getByTestId("discover-wall-tile").filter({ has: photo }).waitFor();
+      if (categoryPhotoGestures && holdRoute !== "/") await page.getByTestId("discover-wall-tile").filter({ has: photo }).waitFor();
+      if (photoKeyboardSurfaces) {
+        const dialog = page.getByRole("dialog");
+        const done = dialog.getByRole("button",{name:"Done organizing",exact:true});
+        const add = dialog.getByRole("button",{name:"Add to list: Fixture Drag List",exact:true});
+        const remove = dialog.getByRole("button",{name:"Remove from list: Fixture Drag List",exact:true});
+        for (const [path,label,action] of [
+          ["/","View details for ","add"],
+          ["/category/accessories","Open ","check"],
+          ["/search","Open ","remove"],
+        ]) {
+          if (new URL(page.url()).pathname !== path) await page.goto(origin + path);
+          const tile = page.getByRole("button",{name:label+fixtureTitle,exact:true});
+          await tile.waitFor();
+          assert.equal(await tile.getAttribute("aria-keyshortcuts"),"Shift+F10");
+          await tile.press("Shift+F10");
+          await dialog.getByText("Organize photo",{exact:true}).waitFor();
+          await done.and(page.locator(":focus")).waitFor();
+          if (action === "add") await add.press("Enter");
+          await remove.waitFor();
+          if (action === "remove") { await remove.press("Enter"); await add.waitFor(); }
+          await done.press("Enter");
+          await tile.and(page.locator(":focus")).waitFor();
+          assert.equal(new URL(page.url()).pathname,path);
+        }
+        await page.goto(origin + "/profile");
+        await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"Open private list: Fixture Drag List",exact:true}).press("Enter");
+        await visibleText("No available photos in this collection").waitFor();
+        assert.equal(state.likeWrites + state.saveWrites,0);
+        assert.deepEqual(failures,[]);
+        return;
+      }
       const cdp = await context.newCDPSession(page);
       const dialog = page.getByRole("dialog");
       const hold = async (keepTouch = false) => {

@@ -1,3 +1,4 @@
+import { photoOrganizerAccessibility } from "../lib/photoOrganizerAccessibility";
 import type { CollectionTouch } from "../lib/privateCollectionDrop";
 import { relatedPhotoPreview } from "../lib/relatedListings";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
@@ -341,18 +342,6 @@ export function ProductGrid({
                   cancelTap();
                   onHoldPhoto?.(item);
                 };
-                const onOrganizerKey: NonNullable<React.ComponentProps<typeof Pressable>["onKeyDown"]> = (event) => {
-                  // Pressable forwards a React DOM keyboard event on web only.
-                  const key = event.nativeEvent as Partial<Pick<KeyboardEvent,
-                    "key" | "shiftKey" | "ctrlKey" | "altKey" | "metaKey" | "repeat">>;
-                  if (event.defaultPrevented || key.repeat || key.ctrlKey || key.altKey || key.metaKey ||
-                      !((key.shiftKey && key.key === "F10") || key.key === "ContextMenu")) return;
-                  event.preventDefault();
-                  event.stopPropagation();
-                  openOrganizerWithoutTouch();
-                };
-                const webOrganizerActions = organizerAction && Platform.OS === "web"
-                  ? { "aria-keyshortcuts": "Shift+F10", onKeyDown: onOrganizerKey } : {};
                 return <>
                   {coveredPhoto && photo}
                   <Pressable
@@ -361,12 +350,7 @@ export function ProductGrid({
                     accessibilityLabel={openWithDetails}
                     testID={doubleTapEnabled ? "discover-double-tap-photo" : undefined}
                     {...describedDetails}
-                    {...webOrganizerActions}
-                    accessibilityActions={organizerAction && Platform.OS !== "web"
-                      ? [{ name: "organizePhoto", label: "Organize photo" }] : undefined}
-                    onAccessibilityAction={organizerAction && Platform.OS !== "web" ? (event) => {
-                      if (event.nativeEvent.actionName === "organizePhoto") openOrganizerWithoutTouch();
-                    } : undefined}
+                    {...photoOrganizerAccessibility(organizerAction ? openOrganizerWithoutTouch : undefined)}
                     nativeID={onOpenFocus || onDoubleTapPhoto ? listingControlId : undefined}
                     onPressIn={holdEnabled ? () => { consumedHold.current = null; } : undefined}
                     onLongPress={holdEnabled ? (event) => {
