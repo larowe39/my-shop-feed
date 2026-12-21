@@ -960,7 +960,7 @@ test(discoveryPhotoRecovery
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn || detailPrivateListsSmoke, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: studioReceiptReturningViewer || studioReceiptRestartReview || studioPartialTagReturningViewer ? studioKeyboardReceiptFixtureId : starterLedgerSessionSmoke || starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || studioStorageAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke || process.env.PENCHANT_SMOKE_PAGED_DISCOVER_SWITCH === "1") ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1" ? taggedBrowseNextFixtureId : savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn || detailPrivateListsSmoke, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: studioReceiptReturningViewer || studioReceiptRestartReview || studioPartialTagReturningViewer ? studioKeyboardReceiptFixtureId : starterLedgerSessionSmoke || starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || studioStorageAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke || process.env.PENCHANT_SMOKE_PAGED_DISCOVER_SWITCH === "1" || process.env.PENCHANT_SMOKE_PAGED_DETAIL_SWITCH === "1") ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1" ? taggedBrowseNextFixtureId : savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -7116,6 +7116,69 @@ test(discoveryPhotoRecovery
         assert.equal(state.saveWrites,0);
         assert.deepEqual(failures,[]);
       } finally { hold(); await control.close(); }
+      return;
+    }
+
+    if (process.env.PENCHANT_SMOKE_PAGED_DETAIL_SWITCH === "1") {
+      const id = "94000000-0000-4000-8000-000000000001";
+      const oldTitle = "Old account delayed photo";
+      const newTitle = "New account current photo";
+      const photo = (title) => ({
+        id, title, category: "Fashion", brand: "Fixture Fabric", user_id: sellerId,
+        image_url: "data:image/png;base64," + png.toString("base64"), product_moderation: null,
+      });
+      let release, started, settled;
+      const firstStarted = new Promise((resolve) => { started = resolve; });
+      const firstRelease = new Promise((resolve) => { release = resolve; });
+      const firstSettled = new Promise((resolve) => { settled = resolve; });
+      const viewers = [];
+      await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/products" &&
+        u.searchParams.get("id") === "eq." + id, async (route) => {
+        const req = route.request();
+        assert.equal(req.method(), "GET");
+        const auth = req.headers().authorization;
+        assert.match(auth ?? "", /^Bearer (?!offline-test-only$).+/);
+        const owner = JSON.parse(Buffer.from(auth.split(".")[1], "base64url")).sub;
+        viewers.push(owner);
+        if (owner === commerceBuyerId) return route.fulfill({json: [photo(newTitle)]});
+        started();
+        await firstRelease;
+        try { await route.fulfill({json: [photo(oldTitle)]}).catch(() => {}); }
+        finally { settled(); }
+      });
+      const control = await context.newPage();
+      const signIn = async (target, email) => {
+        await target.getByPlaceholder("Email", {exact: true}).fill(email);
+        await target.getByPlaceholder("Password", {exact: true}).fill(testerPassword);
+        await target.getByRole("button", {name: "Sign in", exact: true}).click();
+      };
+      const title = (text) => page.getByText(text, {exact: true});
+      try {
+        await page.goto(origin + "/sign-in");
+        await signIn(page, testerEmail);
+        await page.getByRole("tab", {name: /Feed$/}).waitFor();
+        await page.goto(origin + "/" + id + "?fromDiscover=1");
+        await firstStarted;
+        await control.goto(origin + "/profile");
+        await control.getByRole("button", {name: "Sign Out", exact: true}).click();
+        await title("Photo unavailable").waitFor();
+        assert.equal(viewers.length, 1, "no guest photo read");
+        await control.goto(origin + "/sign-in");
+        await signIn(control, commerceBuyerEmail);
+        await title(newTitle).waitFor();
+        release();
+        await firstSettled;
+        await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        assert.equal(await title(oldTitle).count(), 0);
+        assert.equal(await title(newTitle).count(), 1);
+        assert.deepEqual(viewers.slice(1), [commerceBuyerId]);
+        assert.notEqual(viewers[0], commerceBuyerId);
+        assert.equal(state.saveWrites, 0);
+        assert.deepEqual(failures, []);
+      } finally {
+        release();
+        await control.close();
+      }
       return;
     }
 
