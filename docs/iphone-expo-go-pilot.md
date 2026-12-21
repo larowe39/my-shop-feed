@@ -4,6 +4,9 @@ This is an Expo Go device test, not TestFlight or a public launch. The iOS
 JavaScript export does not produce an installable binary and does not prove
 native behavior. Keep the production project and live app unchanged.
 
+For the pinned real-device Publish retest and the proof limits of the separate
+recovery candidates, use the [Studio Publish evidence sheet](studio-publish-evidence.md).
+
 In Upload, you can search within the selected brand by product name, model,
 or the printed UPC/EAN/GTIN digits. A barcode match is a candidate to review,
 not an automatic tag. It can only find records already in PENCHANT's catalog.
