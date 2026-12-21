@@ -964,3 +964,14 @@ test("photo-led Studio proof includes the photo-only route, touch category choic
     "studioRestartedTaggedPhotoToReturningBuyer",
   ]);
 });
+
+test("optional catalog review rehearses identity, fallback, keyboard, and the returning buyer together", () => {
+  const picked = selectChecks(["--group", "studioOptionalCatalogReviewContinuity", "--plan"]);
+  assert.deepEqual(picked.names, [
+    "studioStaleStarterLookupCannotLinkNewDraft",
+    "studioRetiredCatalogMatchCanRestoreStarterCategory",
+    "studioStarterReviewKeepsKeyboardFocus",
+    "studioRestartedTaggedPhotoToReturningBuyer",
+  ]);
+  assert.equal(picked.plan, true);
+});

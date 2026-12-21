@@ -108,3 +108,18 @@ recognition, and does not attach an exact catalog item.
 Offline native exports check bundle/source compatibility only. This group
 neither runs on a physical iPhone nor changes hosted staging, production, or
 release candidate settings.
+
+
+## Optional catalog review from a starter suggestion
+
+```sh
+node scripts/pilot-regressions.mjs --group studioOptionalCatalogReviewContinuity --plan
+```
+
+Remove `--plan` for the isolated browser rehearsal. It keeps a late result
+out of a different draft, checks recovery when an explicitly chosen product
+retires, preserves keyboard focus through an inconclusive check, and verifies
+that a different synthetic buyer can still find, save and reopen the original
+recovered photo. Source links are optional and no actual retailer opens.
+The group uses fake records only and does not validate a physical iPhone or
+change a hosted service.
