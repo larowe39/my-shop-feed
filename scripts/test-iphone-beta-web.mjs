@@ -136,8 +136,9 @@ const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHAN
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
 const profileCollections = process.env.PENCHANT_SMOKE_PROFILE_COLLECTIONS === "1";
+const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD === "1";
 const discoverCollectionHold = profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
-const feedCollectionHold = discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
+const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
 const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
 const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
 const foodDrinkPostId = "9e000000-0000-4000-8000-000000000001";
@@ -395,6 +396,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(feedCollectionHold ? {
         EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
       } : {}),
+      ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
       ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
       ...(discoverCollectionHold ? {
         EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1",
@@ -4949,10 +4951,11 @@ test(discoveryPhotoRecovery
       });
       await page.setViewportSize({ width: 367, height: 720 });
       await signInFromProfile();
-      if (discoverCollectionHold) await page.goto(origin + "/search");
+      const holdRoute = categoryCollectionHold ? "/category/accessories" : discoverCollectionHold ? "/search" : "/";
+      if (categoryCollectionHold || discoverCollectionHold) await page.goto(origin + holdRoute);
       else await page.getByRole("tab", { name: /Feed$/ }).tap();
       const photo = page.getByRole("button", {
-        name: (discoverCollectionHold ? "Open " : "View details for ") + fixtureTitle, exact: true,
+        name: ((categoryCollectionHold || discoverCollectionHold) ? "Open " : "View details for ") + fixtureTitle, exact: true,
       });
       const cdp = await context.newCDPSession(page);
       const dialog = page.getByRole("dialog");
@@ -4980,7 +4983,7 @@ test(discoveryPhotoRecovery
         finally { await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []}); }
       };
       await hold();
-      assert.equal(new URL(page.url()).pathname, discoverCollectionHold ? "/search" : "/",
+      assert.equal(new URL(page.url()).pathname, holdRoute,
         "holding does not open the details route");
       await dialog.getByRole("button", { name: "New list for this photo", exact: true }).tap();
       await dialog.getByRole("textbox", { name: "Name for the new private list", exact: true }).fill("Fixture Feed Collection");

@@ -26,3 +26,12 @@ device-local; no cloud sync, public sharing, or drag interaction is enabled.
 Run `PENCHANT_SMOKE_PROFILE_COLLECTIONS=1 node --test scripts/test-iphone-beta-web.mjs`
 to exercise Discover hold → Collections → rename → reload → Saved using a
 synthetic signed-in fixture.
+
+`EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD=1` extends hold-to-organize
+to the ordinary category results route on the tagged photo pilot. The photo
+must be public, still visible to this viewer, and already confirmed in Saved.
+A short tap still opens the post. When the category or viewer can no longer
+show the photo, the picker cannot remain open. Run the browser check with
+`PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD=1 PENCHANT_SMOKE_PROFILE_COLLECTIONS=1`
+to drill into the Accessories fixture, hold, organize, and find it again in
+Profile Collections. This is not a fashion-demo fixture or an on-device test.

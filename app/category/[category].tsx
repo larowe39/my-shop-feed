@@ -3,8 +3,8 @@ import { collectionBackPlan } from "../../lib/collectionBack";
 import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
-import React, { useId, useMemo, useRef, useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Platform,
   Pressable,
@@ -20,6 +20,13 @@ import { CategorySearchBar } from "../../components/CategorySearchBar";
 import { BrowseCatalogStatus, BrowsePhotoRefresh } from "../../components/BrowseCatalogStatus";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
+import { FeedSavedPhotoOrganizer } from "../../components/FeedSavedPhotoOrganizer";
+import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
+import { relatedPhotoPreview } from "../../lib/relatedListings";
+import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
+
+const CATEGORY_COLLECTION_HOLD =
+  TAGGED_PHOTO_COMPOSER && process.env.EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD === "1";
 import {
   getCategoryInfo,
   categoryDisplaysPost,
@@ -48,7 +55,9 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
 }) {
   const router = useRouter();
   const navigation = useNavigation();
-  const { products, loading, error, catalogErrorCode, refresh } = useProducts();
+  const { products, loading, error, catalogErrorCode, refresh, savedIds, savedReadStatus, isSavePending } = useProducts();
+  const { canShowSeller, status: blocksStatus } = useSellerBlocks();
+  const [organizingId, setOrganizingId] = useState<string | null>(null);
   const stagingSignInRequired = !loading && stagingCatalogRequiresSignIn(viewerId, catalogErrorCode);
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
   const categorySearch = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -113,6 +122,17 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   const canSort = !loading && !error && canSortDiscoveryPrices(visibleProducts);
   const orderedProducts = useMemo(() => canSort && listingOrder !== "default"
     ? sortListingsByPrice(visibleProducts, listingOrder) : visibleProducts, [canSort, listingOrder, visibleProducts]);
+
+  const canOrganize = (item: Product) => CATEGORY_COLLECTION_HOLD && Boolean(viewerId) &&
+    !loading && !error && !catalogRetry.retrying && blocksStatus === "ready" && savedReadStatus === "ready" &&
+    savedIds.includes(item.id) && !isSavePending(item.id) && canShowSeller(item.user_id) && Boolean(relatedPhotoPreview(item));
+  const organizingPhoto = organizingId
+    ? orderedProducts.find((item) => item.id === organizingId && canOrganize(item))
+    : undefined;
+  useFocusEffect(useCallback(() => () => setOrganizingId(null), []));
+  useLayoutEffect(() => {
+    if (organizingId && !organizingPhoto) setOrganizingId(null);
+  }, [organizingId, organizingPhoto]);
 
   const hasActiveFilters = Boolean(
     selectedBrand.trim() || searchQuery.trim()
@@ -242,6 +262,8 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
               seenImpressionsRef={seenImpressions}
               photoFirst={!canSort || listingOrder === "default"}
               onOpenFocus={rememberListingFocus}
+              canHoldPhoto={canOrganize}
+              onHoldPhoto={(item) => { if (canOrganize(item)) setOrganizingId(item.id); }}
               photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && query.length >= 3
                 ? (item) => searchPhotoCaptionExcerpt(item, query) : undefined}
               onPressProduct={(product: Product) => {
@@ -273,6 +295,10 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
           )}
         </ScrollView>
       </View>
+      {viewerId && organizingPhoto && (
+        <FeedSavedPhotoOrganizer key={JSON.stringify([viewerId, organizingPhoto.id])}
+          accountId={viewerId} product={organizingPhoto} onClose={() => setOrganizingId(null)} />
+      )}
     </SafeAreaView>
   );
 }
