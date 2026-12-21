@@ -158,3 +158,16 @@ clears the device caption backup only if it matches that post. Keeping the
 draft does not clear its backup, and a different saved caption stays
 restorable without restoring a photo or changing either post. The offline
 fixture uses disposable browser storage instead of an actual device backup.
+
+## Optional browser JPEG preparation
+
+`EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DERIVATIVE=1` is an opt-in test
+candidate, off by default. On the exact Staging project, a browser that can
+decode the selected oversized JPEG can prepare a bounded copy locally when
+Publish is tapped. Only that derivative can be sent to Storage. Selecting
+a photo alone still makes no upload, and errors leave the draft intact.
+Other encodings, including browser HEIC, keep their previous behavior.
+
+The browser fixture uses an artificially enlarged local JPEG and observes a
+single resized upload and a single listing confirmation. It does not verify
+Safari on a physical iPhone or authorize enabling the flag on a hosted host.

@@ -30,6 +30,7 @@ const preparationMessages = {
   "conversion-timeout": "Preparing this photo took too long. Try again or choose a smaller JPEG.",
   "jpeg-resize-failed": "Couldn’t make a smaller copy of this iPhone photo. Choose a copy under 5 MB.",
   "heic-conversion-failed": "Couldn’t convert this iPhone photo. Choose a JPEG or PNG copy.",
+  "web-jpeg-resize-failed": "Couldn’t make a smaller JPEG in this browser. Choose a copy under 5 MB.",
 } as const;
 
 export type StagingPhotoPreparationReason = keyof typeof preparationMessages;
@@ -89,6 +90,7 @@ export async function prepareStagingListingPhoto(
   asset: PhotoAsset, bytes: Uint8Array, platform: string,
   convertOnIphone: (uri: string) => Promise<Uint8Array>,
   conversionDeadlineMs?: number,
+  convertWebJpeg?: (bytes: Uint8Array, signal: AbortSignal) => Promise<Uint8Array>,
 ) {
   if (bytes.length > MAX_SDK_HEIC_INPUT_BYTES) {
     throw new StagingHeicUploadError("input-too-large");
@@ -96,6 +98,22 @@ export async function prepareStagingListingPhoto(
   const format = portablePhotoFormat(bytes);
   if (format && bytes.length <= STAGING_PHOTO_BUCKET_BYTES) {
     return { bytes, format };
+  }
+  // Pilot only: when the browser can decode a picked JPEG locally, send its
+  // bounded derivative instead of the oversized original. Other formats keep
+  // the existing path; a browser HEIC is not assumed to be decodable.
+  if (platform === "web" && format === jpeg && convertWebJpeg) {
+    if (!isBoundedImageSize(asset.width, asset.height)) throw new StagingHeicUploadError("unsafe-input");
+    try {
+      const converted = await catalogReadWithDeadline(
+        (signal) => convertWebJpeg(bytes, signal), conversionDeadlineMs ?? POST_PHOTO_CONVERSION_DEADLINE_MS,
+      );
+      if (!looksLikeJpeg(converted) || converted.length > STAGING_PHOTO_BUCKET_BYTES) throw Error("Invalid JPEG");
+      return { bytes: converted, format: jpeg };
+    } catch (error) {
+      throw new StagingHeicUploadError(error instanceof CatalogReadDeadlineError
+        ? "conversion-timeout" : "web-jpeg-resize-failed");
+    }
   }
   // A large ordinary JPEG can use the same bounded, on-device conversion as
   // HEIC. Do not flatten transparency or animation in PNG/WebP automatically.
