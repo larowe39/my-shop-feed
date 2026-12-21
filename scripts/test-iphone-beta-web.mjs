@@ -265,7 +265,8 @@ const savedCaptionWorkshop = process.env.PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP =
 const creatorPhotoFeedback = process.env.PENCHANT_SMOKE_CREATOR_PHOTO_FEEDBACK === "1";
 const creatorPhotoPath = creatorPhotoFeedback || process.env.PENCHANT_SMOKE_CREATOR_PHOTO_PATH === "1";
 const workshopCategoryHandoff = creatorPhotoPath || savedCaptionWorkshop || process.env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF === "1";
-const workshopPendingCaptionEdit = workshopCategoryHandoff && process.env.PENCHANT_SMOKE_WORKSHOP_PENDING_CAPTION_EDIT === "1";
+const workshopPendingCaptionLostReceipt = process.env.PENCHANT_SMOKE_WORKSHOP_PENDING_CAPTION_EDIT === "lost-receipt";
+const workshopPendingCaptionEdit = workshopCategoryHandoff && (workshopPendingCaptionLostReceipt || process.env.PENCHANT_SMOKE_WORKSHOP_PENDING_CAPTION_EDIT === "1");
 const workshopFirstCategoryPhoto = workshopCategoryHandoff && process.env.PENCHANT_SMOKE_WORKSHOP_EMPTY_CATEGORY === "1";
 const workshopRestoreUnavailableSave = workshopFirstCategoryPhoto && process.env.PENCHANT_SMOKE_WORKSHOP_RESTORE_SAVE === "1";
 const workshopRestorePhotoLibraries = workshopRestoreUnavailableSave && process.env.PENCHANT_SMOKE_WORKSHOP_RESTORE_HISTORY === "1";
@@ -1751,14 +1752,19 @@ test(discoveryPhotoRecovery
         if (workshopPendingCaptionEdit) {
           assert.equal(post.product_moderation.status, "pending");
           const originalPhoto = post.image_url;
-          let captionWrites = 0;
+          let captionWrites = 0, receiptReads = 0;
           state.collectionAdditions = [seed, post];
           await authorPage.route((url) => url.href === originalPhoto,
             (route) => route.fulfill({ status: 200, contentType: "image/png", body: bytes }));
           await authorPage.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
             const request = route.request();
-            if (request.method() !== "PATCH") return route.fallback();
             const params = new URL(request.url()).searchParams;
+            if (request.method() === "GET" && workshopPendingCaptionLostReceipt && captionWrites && !params.has("id")) {
+              // The editor verifies by refreshing the signed-in catalog, not by requesting an individual row.
+              assert.ok(request.headers().authorization?.startsWith("Bearer "));
+              if (++receiptReads === 1) return route.fulfill({ status: 503, json: { message: "Synthetic temporary read outage" } });
+            }
+            if (request.method() !== "PATCH") return route.fallback();
             assert.equal(params.get("id"), "eq." + postId);
             assert.equal(params.get("user_id"), "eq." + commerceCreatorId);
             assert.equal(params.get("title"), "eq." + newTitle);
@@ -1766,7 +1772,9 @@ test(discoveryPhotoRecovery
             assert.equal(++captionWrites, 1);
             post = { ...post, title: revisedTitle };
             state.collectionAdditions = [seed, post];
-            return route.fulfill({ status: 200, json: post });
+            return workshopPendingCaptionLostReceipt
+              ? route.fulfill({ status: 503, json: { message: "Synthetic reply lost after commit" } })
+              : route.fulfill({ status: 200, json: post });
           });
           await authorPage.goto(origin + "/" + postId);
           await authorPage.getByRole("heading", { name: newTitle, exact: true }).waitFor();
@@ -1780,7 +1788,20 @@ test(discoveryPhotoRecovery
           const updated = authorPage.waitForResponse((response) =>
             new URL(response.url()).pathname === "/rest/v1/products" && response.request().method() === "PATCH");
           await authorPage.getByRole("button", { name: "Save changes", exact: true }).press("Enter");
-          assert.equal((await updated).status(), 200);
+          assert.equal((await updated).status(), workshopPendingCaptionLostReceipt ? 503 : 200);
+          if (workshopPendingCaptionLostReceipt) {
+            const save = authorPage.getByRole("button", { name: "Save changes", exact: true });
+            await authorPage.getByText("We couldn’t confirm the post save. Your edits are still here.", { exact: true }).waitFor();
+            await authorPage.getByText("Couldn’t refresh this post. Your unsaved changes are still here.", { exact: true }).waitFor();
+            assert.equal(await caption.inputValue(), revisedTitle);
+            assert.equal(await save.isDisabled(), true);
+            assert.equal(captionWrites, 1);
+            await authorPage.getByRole("button", { name: "Retry post refresh", exact: true }).press("Enter");
+            await authorPage.getByText("The latest post matches your edits. No need to submit again.", { exact: true }).waitFor();
+            assert.ok(receiptReads >= 2);
+            assert.equal(await save.isDisabled(), true);
+            await authorPage.getByRole("button", { name: "Done reviewing", exact: true }).press("Enter");
+          }
           await authorPage.waitForURL(origin + "/" + postId);
           await authorPage.getByRole("heading", { name: revisedTitle, exact: true }).waitFor();
           await authorPage.getByText("Photo review is pending.", { exact: true }).waitFor();
