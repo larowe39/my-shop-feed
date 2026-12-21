@@ -4,6 +4,7 @@ import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
+import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 
 const suites = Object.freeze({
   core: {},
@@ -36,6 +37,7 @@ const suites = Object.freeze({
   pickedPhotoNavigationBoundary: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-scan-boundary", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedPhotoViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioAttachProductToExistingPhoto: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-category-viewer", PENCHANT_SMOKE_STUDIO_ATTACH_LATER: "direct", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioRetiredProposedTagPrivateLedger: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-category-viewer", PENCHANT_SMOKE_STUDIO_ATTACH_LATER: "retired", PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioEditDiscardRetiredProposedTag: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-category-viewer", PENCHANT_SMOKE_STUDIO_ATTACH_LATER: "retired", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioAttachProductLostAcknowledgement: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-category-viewer", PENCHANT_SMOKE_STUDIO_ATTACH_LATER: "lost-ack", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   unlistedPhotoCategoryViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-category-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -236,6 +238,7 @@ const suites = Object.freeze({
   studioUnconfirmedReviewAfterRestart: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_RESTART_REVIEW: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   acknowledgedPhotoEditReturningViewer: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_RETURNING_VIEWER: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioPublishEditViewerReceipts: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  touchStudioKeepDraftAfterUnconfirmedPublish: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_TOUCH_REVIEW_PROMPT: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   touchStudioFreshDraftAfterReceipt: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioClearsRecoveredCaptionBackup: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP: "matching", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioRetainsDifferentCaptionBackup: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP: "different", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -452,6 +455,11 @@ const groups = Object.freeze({
     "coldStartPilot", "creatorReturnFeedCaption", "shareNewCreatorPhoto",
     "inviteGuestFindAnotherPhoto", "searchMissingAction", "feedbackLedger",
   ],
+  studioSupportBoundaryRehearsal: [
+    "touchStudioKeepDraftAfterUnconfirmedPublish",
+    "studioReminderFailurePrivateLedger",
+    "studioRetiredProposedTagPrivateLedger",
+  ],
   creatorViewerWorkshopReview: [
     "coldStartPilot", "sellerRecoverReceipt", "creatorLibraryFreshSearch",
     "studioPrivateFeedback", "feedbackLedger", "viewingHistoryAccountSwitch",
@@ -624,7 +632,7 @@ export function environmentForCheck(base, name) {
   };
 }
 
-export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, reporter = console, observeRevision = cleanReceiptSource) {
+export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, reporter = console, observeRevision = cleanReceiptSource, scratch = requireOfflineScratch) {
   let selection;
   try {
     selection = selectChecks(argv);
@@ -648,6 +656,11 @@ export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, re
       return 2;
     }
   }
+  const canStart = () => {
+    try { scratch("browser"); return true; }
+    catch (error) { reporter.error(error.message); return false; }
+  };
+  if (!selection.plan && !canStart()) return 2;
   if (!selection.plan && selection.evidencePath) {
     try {
       evidence = openSync(selection.evidencePath, "wx", 0o600);
@@ -664,7 +677,8 @@ export function runPilotChecks(argv = process.argv.slice(2), run = spawnSync, re
     let firstFailureExit = 0;
     let failed = 0;
     let passed = 0;
-    for (const name of selection.names) {
+    for (const [index, name] of selection.names.entries()) {
+      if (index > 0 && !selection.plan && !canStart()) return firstFailureExit || 2;
       reporter.log(`${selection.plan ? "Would run" : "Running"} ${name} (isolated browser fixture)`);
       if (selection.plan) continue;
       const startedAt = new Date().toISOString();

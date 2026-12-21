@@ -75,3 +75,14 @@ declare a physical pass.
 PENCHANT itself is a photo-led social discovery app. Creators post objects
 they own; others find and save the photos, and an optional link leaves
 PENCHANT for the product's website. No checkout is part of these checks.
+
+
+## When an offline build runs out of temporary storage
+
+The isolated browser and native runners check free disk space and available
+file slots before starting a bundle. A resource warning is not an app result.
+No completed receipt is overwritten, and earlier browser cases that finished
+remain useful. Clear only completed local export folders or choose a roomier
+temporary location, then retry the missing checks from the same clean revision.
+The preflight is advisory on filesystems that do not report capacity; passing
+it does not guarantee a concurrent build cannot exhaust the same disk.

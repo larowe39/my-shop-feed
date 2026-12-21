@@ -110,6 +110,16 @@ export function reportPublishReminderProblem(page, context) {
   });
 }
 
+export function reportUnavailableProposedProductTag(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "post", section: "Posting and editing",
+    text: "This product tag is no longer available. The caption edit is still in my draft.",
+    family: "post-product-", topic: "post-product-tag-unavailable",
+    nextCheck: /Posting and editing \/ Selected product tag unavailable: With a disposable creator, discard only the unavailable product tag/,
+    excluded: /Publish reminder unavailable|Publication awaiting confirmation|Photo upload rejected/i,
+  });
+}
+
 async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false, operatorFixture }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded, trigger = "Ledger",
 }) {

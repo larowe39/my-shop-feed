@@ -924,3 +924,20 @@ test("the device rehearsal combines the tab seam and photo recovery with full co
     assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
   }
 });
+
+
+test("Studio support pairs a safe touch retry with both private diagnostic paths", () => {
+  const checks = selectChecks(["--group", "studioSupportBoundaryRehearsal"]);
+  assert.deepEqual(checks.names, [
+    "touchStudioKeepDraftAfterUnconfirmedPublish",
+    "studioReminderFailurePrivateLedger",
+    "studioRetiredProposedTagPrivateLedger",
+  ]);
+  for (const name of checks.names) {
+    const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "https://fixture-blocked.example.invalid",
+      PENCHANT_STAGING_PUBLIC_KEY: "synthetic-but-do-not-inherit" }, name);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.PENCHANT_STAGING_PUBLIC_KEY, undefined);
+    assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
+  }
+});

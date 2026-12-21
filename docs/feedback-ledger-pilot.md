@@ -51,6 +51,19 @@ It ranks blockers first and reports movements and unclassified feedback as
 receipt counts, not distinct people, demand, or proof an issue was fixed.
 Keep the export private and do not enable collection based on this report.
 
+## Offline Studio support rehearsal
+
+From this exact checkout, run
+`node scripts/pilot-regressions.mjs --group studioSupportBoundaryRehearsal`
+to check the small touch layout, a device-reminder failure, and a retired
+optional tag. Add `--plan` to list the cases without exporting. The two
+feedback cases keep the saved caption and photo separate from the blank
+private form. A deliberate retry after a late reply stores a single report
+in a disposable local database; neither a signed-in viewer nor a guest can
+read that report directly. The operator brief contains fixed investigation
+prompts, not the typed message. These fixtures do not collect live feedback,
+verify a physical iPhone, or authorize rollout.
+
 ## Owner-readable private brief
 
 Add `--format markdown` to a verified counts command to produce a readable

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
+import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 import { verifyNativeExportSources } from "./verify-native-export-sources.mjs";
 import { nativePilotReceipt, nativeReceiptDestination, readNativePilotIdentity, writeNativePilotReceipt } from "./native-pilot-receipt.mjs";
 
@@ -31,6 +32,7 @@ export async function checkNativePilot(paths, {
   taggedComposerFixture = false,
   retailBarcodeFixture = false,
   run = spawnSync,
+  scratch = requireOfflineScratch,
 } = {}) {
   if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs [--caption-fixture] [--tagged-composer-fixture] [--retail-barcode-fixture] [--receipt FILE --evidence-for REVISION] SOURCE_PATH [SOURCE_PATH...]");
   for (const path of paths) {
@@ -44,6 +46,7 @@ export async function checkNativePilot(paths, {
     });
     if (!file?.isFile()) throw new Error(`Source file not found: ${path}`);
   }
+  scratch("native");
   const work = await mkdtemp(join(tmpdir(), "penchant-native-pilot-"));
   try {
     const temp = join(work, "temp");

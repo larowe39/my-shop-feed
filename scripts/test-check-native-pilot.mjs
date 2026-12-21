@@ -70,6 +70,18 @@ test("native pilot refuses stale sources or an interrupted export and cleans up 
   await assert.rejects(stat(workspace), { code: "ENOENT" });
 });
 
+test("native pilot stops before launching Expo when scratch capacity is insufficient", async (context) => {
+  const root = await fixtureRoot(context);
+  await assert.rejects(checkNativePilot([sourcePath], {
+    root,
+    scratch(kind) {
+      assert.equal(kind, "native");
+      throw new Error("Offline native check not started: not enough free file slots");
+    },
+    run: () => assert.fail("must not spawn Expo on a refused workspace"),
+  }), /not started: not enough free file slots/);
+});
+
 test("invalid cross-directory paths and unwanted inherited environment do not reach Expo", async (context) => {
   const root = await fixtureRoot(context);
   await assert.rejects(checkNativePilot(["../outside"], { root, run: () => assert.fail("must not run") }), /repository-relative/);
