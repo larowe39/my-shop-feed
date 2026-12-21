@@ -318,7 +318,8 @@ const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
 const signupConfirmationSmoke = process.env.PENCHANT_SMOKE_SIGNUP_CONFIRMATION === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
-const appAccountGateSmoke = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "1";
+const appAccountHistory = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "history";
+const appAccountGateSmoke = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "1" || appAccountHistory;
 const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
@@ -7073,6 +7074,20 @@ test(discoveryPhotoRecovery
       await page.waitForURL(isAccountEntry, { waitUntil: "domcontentloaded" });
       assert.equal(await page.getByRole("tab").count(), 0);
       const reads = state.catalogReads;
+      if (appAccountHistory) {
+        const kioskPath = origin + "/search";
+        await page.goto(kioskPath);
+        await required.waitFor();
+        await page.waitForURL(isAccountEntry, { waitUntil: "domcontentloaded" });
+        await page.goBack({ waitUntil: "domcontentloaded" });
+        await required.waitFor();
+        await page.waitForURL(isAccountEntry, { waitUntil: "domcontentloaded" });
+        assert.equal(await page.getByRole("tab").count(), 0);
+        await page.reload({ waitUntil: "domcontentloaded" });
+        await required.waitFor();
+        assert.equal(await page.getByRole("tab").count(), 0);
+        assert.equal(state.catalogReads, reads, "Back and reload while signed out cannot read the catalog");
+      }
       await page.goto(origin + "/upload");
       await required.waitFor();
       assert.equal(state.catalogReads, reads);
