@@ -5652,6 +5652,7 @@ test(discoveryPhotoRecovery
       const typedPhotosEmpty = typedPhotoWall && process.env.PENCHANT_SMOKE_TYPED_PHOTOS_EMPTY === "1";
       const dragToList = process.env.PENCHANT_SMOKE_TYPED_WALL_DRAG === "1";
       const cancelDrop = process.env.PENCHANT_SMOKE_TYPED_WALL_CANCEL === "1";
+      const keyboardOrganize = process.env.PENCHANT_SMOKE_TYPED_WALL_KEYBOARD_ORGANIZE === "1";
       const photo = origin + "/fixture-search-tab-query.png";
       const mediaBoundary = typedPhotoWall && process.env.PENCHANT_SMOKE_TYPED_PHOTO_MEDIA_BOUNDARY === "1";
       let withheldReads = 0;
@@ -5688,7 +5689,7 @@ test(discoveryPhotoRecovery
       await page.getByPlaceholder("Email", {exact:true}).fill(testerEmail);
       await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
       await page.getByRole("button", {name:"Sign in",exact:true}).press("Enter");
-      if (dragToList) {
+      if (dragToList || keyboardOrganize) {
         await page.getByRole("tab",{name:/Profile$/}).press("Enter");
         await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
         await page.getByRole("button",{name:"New private list",exact:true}).press("Enter");
@@ -5720,7 +5721,20 @@ test(discoveryPhotoRecovery
           assert.equal(withheldReads,0,"filtered photo discovery never requests withheld media");
         }
         assert.equal(await page.getByRole("button",{name:"Sort photo results",exact:true}).count(),0);
-        if (process.env.PENCHANT_SMOKE_TYPED_WALL_GESTURES === "1") {
+        if (keyboardOrganize) {
+          assert.equal(await first.getAttribute("aria-keyshortcuts"),"Shift+F10");
+          await first.press("Shift+F10");
+          await visibleText("Organize photo").waitFor();
+          const done = page.getByRole("button",{name:"Done organizing",exact:true});
+          await done.and(page.locator(":focus")).waitFor();
+          const add = page.getByRole("button",{name:"Add to list: Fixture Search List",exact:true});
+          await add.press("Enter");
+          await page.getByRole("button",{name:"Remove from list: Fixture Search List",exact:true}).waitFor();
+          assert.equal(page.url(),origin + "/search");
+          await done.press("Enter");
+          await first.and(page.locator(":focus")).waitFor();
+          assert.equal(await search.inputValue(),"Toolcase");
+        } else if (process.env.PENCHANT_SMOKE_TYPED_WALL_GESTURES === "1") {
           const targetId = "62000000-0000-4000-8000-000000000001";
           let likes = 0;
           await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/product_likes", (route) => {
@@ -5813,7 +5827,7 @@ test(discoveryPhotoRecovery
         await page.getByRole("button",{name:"Open Unpicturedwidget",exact:true}).waitFor();
         assert.equal(await search.inputValue(),"Unpicturedwidget");
       }
-      if (dragToList) {
+      if (dragToList || keyboardOrganize) {
         // Reload only the Profile route so the retained Search tab cannot
         // satisfy the selector for the stored private collection item.
         await page.goto(origin + "/profile");

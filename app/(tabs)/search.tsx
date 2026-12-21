@@ -698,7 +698,7 @@ function SearchContent() {
                 <ProductGrid key={viewerId} photoFirst photoWall products={discoveryProducts.filter(canShowPhotoInWall)}
                   onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
                   canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_WEB_DOUBLE_TAP_LIKE ? likeWallPhoto : undefined}
-                  canHoldPhoto={canOrganizePhoto} onHoldPhoto={holdWallPhoto} emptyTitle="No photos yet"
+                  canHoldPhoto={canOrganizePhoto} onHoldPhoto={holdWallPhoto} photoOrganizerActions emptyTitle="No photos yet"
                   emptyDescription="Photos will appear when people post them." />
               </View>}
             {!catalogPending && !blockedListingsPending && laterPhotos.more && laterPhotos.unavailable &&
@@ -783,7 +783,7 @@ function SearchContent() {
                 <ProductGrid photoFirst photoWall products={visiblePhotoMatches.rows} onPressProduct={openProduct}
                   onOpenFocus={rememberListingFocus} onImpression={trackSearchImpression}
                   canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_WEB_DOUBLE_TAP_LIKE ? likeWallPhoto : undefined}
-                  canHoldPhoto={canOrganizePhoto} onHoldPhoto={holdWallPhoto}
+                  canHoldPhoto={canOrganizePhoto} onHoldPhoto={holdWallPhoto} photoOrganizerActions
                   emptyTitle="No photos" emptyDescription="" />
               </View>
             )}

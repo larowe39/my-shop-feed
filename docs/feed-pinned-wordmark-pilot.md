@@ -64,3 +64,11 @@ typed Search query. This is local browser evidence, not a physical iPhone test.
 The same visible-photo rule applies to the starting Discover page, later pages
 and filtered results. The rehearsal expects withheld synthetic images to stay
 out of the wall without an image request; it does not verify live policies.
+
+
+With the same organizer pilot enabled, focus an eligible Discover photo and
+press **Shift+F10** to open its private collection picker while leaving Enter
+for post details. On native, the focused photo offers the **Organize photo**
+accessibility action. No new controls are drawn over the wall, and the action
+is unavailable when the existing hold cannot be used. The keyboard rehearsal
+checks the browser path only; physical screen readers still need verification.

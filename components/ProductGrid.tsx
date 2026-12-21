@@ -25,6 +25,7 @@ type ProductGridProps = {
   onOpenFocus?: (activator: unknown, returnId: string) => void;
   canHoldPhoto?: (product: Product) => boolean;
   onHoldPhoto?: (product: Product, touch?: CollectionTouch) => void;
+  photoOrganizerActions?: boolean;
   canDoubleTapPhoto?: (product: Product) => boolean;
   onDoubleTapPhoto?: (product: Product) => Promise<boolean>;
   onImpression?: (product: Product) => void;
@@ -179,6 +180,7 @@ export function ProductGrid({
   onOpenFocus,
   canHoldPhoto,
   onHoldPhoto,
+  photoOrganizerActions = false,
   canDoubleTapPhoto,
   onDoubleTapPhoto,
   onImpression,
@@ -330,6 +332,27 @@ export function ProductGrid({
                   media.phase !== "failed" && relatedPhotoPreview(item));
                 const doubleTapEnabled = Boolean(onDoubleTapPhoto && canDoubleTapPhoto?.(item) &&
                   media.phase !== "failed" && relatedPhotoPreview(item));
+                const organizerAction = photoOrganizerActions && holdEnabled;
+                const openOrganizerWithoutTouch = () => {
+                  if (!organizerAction || !focusRef.current ||
+                      !currentRows.current.some((row) => row.id === item.id)) return;
+                  consumedHold.current = null;
+                  recentTouch.current = null;
+                  cancelTap();
+                  onHoldPhoto?.(item);
+                };
+                const onOrganizerKey: NonNullable<React.ComponentProps<typeof Pressable>["onKeyDown"]> = (event) => {
+                  // Pressable forwards a React DOM keyboard event on web only.
+                  const key = event.nativeEvent as Partial<Pick<KeyboardEvent,
+                    "key" | "shiftKey" | "ctrlKey" | "altKey" | "metaKey" | "repeat">>;
+                  if (event.defaultPrevented || key.repeat || key.ctrlKey || key.altKey || key.metaKey ||
+                      !((key.shiftKey && key.key === "F10") || key.key === "ContextMenu")) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  openOrganizerWithoutTouch();
+                };
+                const webOrganizerActions = organizerAction && Platform.OS === "web"
+                  ? { "aria-keyshortcuts": "Shift+F10", onKeyDown: onOrganizerKey } : {};
                 return <>
                   {coveredPhoto && photo}
                   <Pressable
@@ -338,6 +361,12 @@ export function ProductGrid({
                     accessibilityLabel={openWithDetails}
                     testID={doubleTapEnabled ? "discover-double-tap-photo" : undefined}
                     {...describedDetails}
+                    {...webOrganizerActions}
+                    accessibilityActions={organizerAction && Platform.OS !== "web"
+                      ? [{ name: "organizePhoto", label: "Organize photo" }] : undefined}
+                    onAccessibilityAction={organizerAction && Platform.OS !== "web" ? (event) => {
+                      if (event.nativeEvent.actionName === "organizePhoto") openOrganizerWithoutTouch();
+                    } : undefined}
                     nativeID={onOpenFocus || onDoubleTapPhoto ? listingControlId : undefined}
                     onPressIn={holdEnabled ? () => { consumedHold.current = null; } : undefined}
                     onLongPress={holdEnabled ? (event) => {
@@ -355,7 +384,9 @@ export function ProductGrid({
                     } : undefined}
                     accessibilityHint={[
                       doubleTapEnabled && "Double-tap to like this photo.",
-                      holdEnabled && "Touch and hold to organize this photo.",
+                      holdEnabled && (organizerAction && Platform.OS === "web"
+                        ? "Touch and hold, or press Shift+F10, to organize this photo."
+                        : "Touch and hold to organize this photo."),
                     ].filter(Boolean).join(" ") || undefined}
                     onPress={(event) => {
                       if (holdEnabled && consumedHold.current === item.id) { consumedHold.current = null; return; }
