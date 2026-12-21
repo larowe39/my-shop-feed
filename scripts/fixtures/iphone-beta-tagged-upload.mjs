@@ -64,8 +64,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
-  const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer";
-  const photoOnly = mode === "unlisted-photo-only-viewer" || unlistedCategoryEdits;
+  const attachLater = process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER;
+  assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack"].includes(attachLater)));
+  const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer" && !attachLater;
+  const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
   const viewerDiscovery = codeDiscovery || photoOnly;
   const separateLabelBoundary = mode === "separate-label-session-boundary";
   const photoScanBoundary = mode === "photo-scan-boundary" || separateLabelBoundary;
@@ -115,6 +117,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let uploadedReplacement;
   let publishedPhotoReads = 0;
   let captionEdits = 0;
+  let attachedTags = 0;
   let staleTagWrites = 0;
   let lostTagReceipts = 0;
   let categoryEdits = 0;
@@ -307,6 +310,25 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     });
   await page.route(at("/rest/v1/products"), async (route) => {
     const request = route.request();
+    if (attachLater && request.method() === "PATCH") {
+      assert.ok(savedPost);
+      assert.equal(attachedTags, 0, "only one deliberate tag write");
+      const filters = new URL(request.url()).searchParams;
+      assert.equal(filters.get("user_id"), "eq." + commerceCreatorId);
+      assert.equal(filters.get("id"), "eq." + taggedPostId);
+      assert.equal(filters.get("catalog_product_id"), "is.null");
+      assert.equal(filters.get("catalog_variant_id"), "is.null");
+      assert.equal(filters.get("brand"), "eq.");
+      assert.equal(filters.get("category"), "eq.uncategorized");
+      const patch = request.postDataJSON();
+      assert.deepEqual(patch, { brand: audio.name, category: "electronics",
+        catalog_product_id: audioProduct.id, catalog_variant_id: null });
+      savedPost = { ...savedPost, ...patch };
+      attachedTags++;
+      return attachLater === "lost-ack"
+        ? route.fulfill({ status: 503, json: { message: "Synthetic acknowledgement unavailable" } })
+        : route.fulfill({ status: 200, json: savedPost });
+    }
     if (unlistedCategoryEdits && request.method() === "PATCH") {
       assert.ok(savedPost);
       assert.ok(categoryEdits < 2, "only two deliberate category edits");
@@ -390,7 +412,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const brand = page.getByRole("textbox", { name: "Brand", exact: true });
   const postedPhotoNotice = page.getByText("This is the photo people can see when you publish. Check it for personal details.", { exact: true });
   const referenceNotice = page.getByText("Use the suggestion control below to check the barcode. This separate photo won’t be shared.", { exact: true });
-  const postText = photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
+  const postText = attachLater ? "The new finish looks great on my workbench." : photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
   if (mode === "caption-backup") {
     const save = button("Save caption on this phone");
     const restore = button("Restore saved caption");
@@ -900,7 +922,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
     assert.equal(await button("Suggest brand and product from photo").count(), 0, "default pilot has no photo suggestions");
   }
-  if (linkedRecovery && !touchSource) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
+  if ((linkedRecovery && !touchSource) || attachLater) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
   if (sourceRecovery || touchSource) {
     const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
     const removeLink = button("Remove source link");
@@ -1046,7 +1068,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(await postedPhotoNotice.count(), 0, "a confirmed publish clears the previous photo preview");
   assert.equal(await referenceNotice.count(), 0, "a confirmed publish clears the private reference notice");
   if (photoOnly) {
-    assert.equal(postBodies[0].url, correctedSource ? intendedSource : null);
+    assert.equal(postBodies[0].url, correctedSource || attachLater ? intendedSource : null);
     assert.equal(optionalCatalogReads, 0, "a photo-only contribution never needs a catalog lookup");
   }
   if (linkedRecovery) {
@@ -1170,6 +1192,60 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     assert.equal(captionEdits, 1);
   }
+  if (attachLater) {
+    const view = origin + "/" + taggedPostId;
+    await page.goto(view);
+    await button("Edit Post").press("Enter");
+    await page.waitForURL(origin + "/edit/" + taggedPostId);
+    const add = button("Add product tag");
+    const cancelPick = button("Cancel product selection");
+    const confirmPick = button("Use this product tag");
+    const discardPick = button("Discard proposed product tag");
+    const save = button("Save changes");
+    const authorCaption = page.getByRole("textbox", { name: "Caption", exact: true });
+    const productScope = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
+    const choose = async () => {
+      await add.press("Enter");
+      const pickerBrand = page.getByRole("textbox", { name: "Brand", exact: true });
+      await pickerBrand.fill(audio.name);
+      await button("Brand suggestion: " + audio.name).press("Enter");
+      await productScope.waitFor();
+      await button("Product suggestion: " + audioProduct.name).waitFor();
+      assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0, "another brand's product is not offered");
+      await button("Product suggestion: " + audioProduct.name).press("Enter");
+      await confirmPick.press("Enter");
+      await page.getByText(`Tag in this draft: ${audio.name} · ${audioProduct.name}. Save changes to update your post.`, { exact: true }).waitFor();
+    };
+    await add.press("Enter");
+    const pickerBrand = page.getByRole("textbox", { name: "Brand", exact: true });
+    await pickerBrand.fill("Unknown Fixture Brand");
+    await cancelPick.press("Enter");
+    await add.waitFor();
+    assert.equal(attachedTags, 0);
+    await choose();
+    await discardPick.press("Enter");
+    await add.waitFor();
+    assert.equal(savedPost.catalog_product_id, null);
+    assert.equal(attachedTags, 0);
+    await choose();
+    assert.equal(await authorCaption.inputValue(), postText);
+    assert.equal(savedPost.url, intendedSource);
+    assert.equal(attachedTags, 0);
+    await save.press("Enter");
+    if (attachLater === "lost-ack") {
+      await page.getByText("The latest post matches your edits. No need to submit again.", { exact: true }).waitFor();
+      assert.equal(attachedTags, 1);
+      await button("Done reviewing").press("Enter");
+    }
+    await page.waitForURL(view);
+    await page.getByText("✓ Verified product", { exact: true }).waitFor();
+    assert.equal(savedPost.catalog_product_id, audioProduct.id);
+    assert.equal(savedPost.category, "electronics");
+    assert.equal(savedPost.title, postText);
+    assert.equal(savedPost.url, intendedSource);
+    assert.equal(savedPost.image_url, approvedPhoto);
+    assert.equal(attachedTags, 1);
+  }
   if (unlistedCategoryEdits) {
     const detail = origin + "/" + taggedPostId;
     const form = origin + "/edit/" + taggedPostId;
@@ -1214,7 +1290,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await page.goto(origin + "/search");
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
     const discoveryTerm = detachTag ? tagOnlyReceipt ? postText : correctedBrand
-      : photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
+      : attachLater ? audioProduct.name : photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
     if (searchCatalogPartial) {
       const notice = page.getByText("Some product matches couldn’t be checked.", { exact: true });
       const retry = button("Retry product matches");
@@ -1294,7 +1370,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           image.src === uri && image.complete && image.naturalWidth > 0), displayedPhoto);
         assert.ok(publishedPhotoReads > 0, "the viewer read the stored replacement image");
       }
-      assert.equal(await button("Open Link").count(), (linkedRecovery && !removePublishedSource) || correctedSource ? 1 : 0,
+      assert.equal(await button("Open Link").count(), (linkedRecovery && !removePublishedSource) || correctedSource || attachLater ? 1 : 0,
         "catalog recognition cannot invent a source link");
       assert.equal(await page.getByText("012345678905", { exact: true }).count(), 0);
       const [reject] = await Promise.all([page.waitForResponse(incoming), book.press("Enter")]);
@@ -1306,7 +1382,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await page.reload();
       await remove.waitFor();
       await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
-      if ((linkedRecovery && !removePublishedSource) || correctedSource) {
+      if ((linkedRecovery && !removePublishedSource) || correctedSource || attachLater) {
         // Capture the destination in the isolated viewer's browser, without
         // following any real network request or changing the app's click event.
         await page.evaluate(() => {

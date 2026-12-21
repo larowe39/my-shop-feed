@@ -43,7 +43,7 @@ export type Product = {
 
 type EditableListing = Pick<Product, "title" | "brand" | "category" | "price" | "url" | "caption">;
 type EditableListingExpected = EditableListing & Pick<Product, "catalog_product_id" | "catalog_variant_id">;
-type EditableListingPatch = Partial<EditableListing> & { catalog_product_id?: null; catalog_variant_id?: null };
+type EditableListingPatch = Partial<EditableListing> & { catalog_product_id?: string | null; catalog_variant_id?: null };
 
 export type SellerProfile = {
   user_id: string;
@@ -862,15 +862,15 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     if (!sameActor()) throw new Error("Listing edit session changed");
     if (confirmed.outcome !== "saved") return confirmed.outcome;
     const row = confirmed.row as Product;
-    if (patch.catalog_product_id === null &&
-        (row.catalog_product_id !== null || row.catalog_variant_id !== null)) return "unconfirmed";
+    if (patch.catalog_product_id !== undefined &&
+        (row.catalog_product_id !== patch.catalog_product_id || row.catalog_variant_id !== null)) return "unconfirmed";
 
     setProducts((prev) =>
       !sameActor() ? prev : prev.map((product) =>
         product.id === id ? ({
           ...product,
           ...row,
-          ...(patch.catalog_product_id === null ? { catalog_search_terms: [] } : {}),
+          ...(patch.catalog_product_id !== undefined ? { catalog_search_terms: [] } : {}),
         } as Product) : product
       )
     );

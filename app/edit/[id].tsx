@@ -24,7 +24,8 @@ import { useProducts, type Product } from "../../hooks/ProductsContext";
 import { ownsListing, prepareListingEdit, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
 import { TAGGED_PHOTO_COMPOSER } from "../../lib/uploadCatalog";
 import { draftExitDecision } from "../../lib/draftExit";
-import { changedTagBrand, listingCatalogTagKey, listingTagRemoval } from "../../lib/listingCatalogTag";
+import { changedTagBrand, listingCatalogTagKey, listingTagAttachment, listingTagRemoval, type CatalogTagChoice } from "../../lib/listingCatalogTag";
+import { EditPostTagPicker } from "../../components/EditPostTagPicker";
 
 type EditValues = { title: string; caption: string; brand: string; price: string; category: string; url: string };
 const allFields = [
@@ -67,7 +68,14 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
       ? "" : product.category ?? "",
     url: product.url ?? "",
   };
-  const draft = { ...current, ...edits };
+  const [pickingTag, setPickingTag] = useState(false);
+  const [tagChoice, setTagChoice] = useState<CatalogTagChoice | null>(null);
+  const tagAttachment = listingTagAttachment(product, TAGGED_PHOTO_COMPOSER ? tagChoice : null);
+  const choicePending = tagChoice && tagAttachment.state === "attach" ? tagChoice : null;
+  const draft = {
+    ...current, ...edits,
+    ...(choicePending ? { brand: choicePending.brand, ...(choicePending.category ? { category: choicePending.category } : {}) } : {}),
+  };
   const hasOptionalDetails = optionalKeys.some((key) => !!draft[key].trim());
   const [detailsExpanded, setDetailsExpanded] = useState(hasOptionalDetails);
   const [clearedDetails, setClearedDetails] = useState<OptionalDetails | null>(null);
@@ -84,7 +92,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     ? prepareListingEdit(current, draft, { photoCaptionPrimary: TAGGED_PHOTO_COMPOSER, photoCategoryOptional: TAGGED_PHOTO_COMPOSER }) : null;
   // A pending tag-only removal is a post edit too. After a lost save
   // receipt don't say the post already matches unless its tag does.
-  const hasPostDraft = tagRemoval.state !== "unchanged" || (checkedDraft !== null &&
+  const hasPostDraft = tagAttachment.state !== "unchanged" || tagRemoval.state !== "unchanged" || (checkedDraft !== null &&
     (checkedDraft.patch === null || Object.keys(checkedDraft.patch).length > 0));
   const [photoDraft, setPhotoDraft] = useState(false);
   const hasDraft = hasPostDraft || photoDraft;
@@ -126,7 +134,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   }, [awaitingWrite]);
 
   const handleSave = async () => {
-    if (savingRef.current || refreshingRef.current || photoSaving || conflictSnapshot || listingCheck !== "verified") return;
+    if (savingRef.current || refreshingRef.current || photoSaving || pickingTag || conflictSnapshot || listingCheck !== "verified") return;
     const checked = checkedDraft ?? { errors: {}, patch: {} };
     setErrors(checked.errors);
     setSaveError(null);
@@ -142,7 +150,20 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         : "Remove the tagged product before saving a different brand. The photo and source link will stay.");
       return;
     }
-    const patch = { ...checked.patch, ...(tagRemoval.state === "remove" ? tagRemoval.patch : {}) };
+    if (tagAttachment.state === "tag-changed") {
+      setSaveError("A product tag was added to this post. Discard your proposed tag before saving other edits.");
+      return;
+    }
+    const patch = {
+      ...checked.patch,
+      ...(tagRemoval.state === "remove" ? tagRemoval.patch : {}),
+      // Include the brand/category we're applying even if they happen to
+      // have identical values. A concurrent change must not be overwritten.
+      ...(tagAttachment.state === "attach" && choicePending ? {
+        ...tagAttachment.patch, brand: choicePending.brand,
+        ...(choicePending.category ? { category: choicePending.category } : {}),
+      } : {}),
+    };
     if (!Object.keys(patch).length) {
       setEdits({});
       setSaveNotice("No changes to save.");
@@ -305,11 +326,14 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     setEdits({});
     setClearedDetails(null);
     setRemoveTagFrom(null);
+    setTagChoice(null);
+    setPickingTag(false);
     setSaveReview(null);
     setSaveNotice("Post text saved. Your replacement photo is still selected and hasn’t been saved.");
   };
 
   const optionalDraftBusy = saving || photoSaving || !!conflictSnapshot || listingCheck !== "verified";
+  const tagPickingBusy = optionalDraftBusy || !!attachmentKey;
   const changeOptionalDraft = () => {
     if (optionalDraftBusy || savingRef.current || refreshingRef.current) return;
     if (!clearedDetails && !hasOptionalDetails) return;
@@ -378,7 +402,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         placeholder={placeholder}
         multiline={name === "caption" || (name === "title" && TAGGED_PHOTO_COMPOSER)}
         maxLength={(name === "caption" || (name === "title" && TAGGED_PHOTO_COMPOSER)) ? PHOTO_POST_CAPTION_MAX_LENGTH : undefined}
-        editable={!saving}
+        editable={!saving && !(choicePending && (name === "brand" || (name === "category" && choicePending.category)))}
         keyboardType={name === "price" ? "decimal-pad" : name === "url" ? "url" : "default"}
         autoCapitalize={name === "url" ? "none" : "sentences"}
       />
@@ -457,7 +481,42 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
             <Text style={styles.refreshText}>{listingCheck === "loading" ? "Checking post…" : listingCheck === "error" ? "Retry post refresh" : "Refresh post"}</Text>
           </Pressable>
           {mainFields.map(renderField)}
-          {!!attachmentKey && (
+          {TAGGED_PHOTO_COMPOSER && !attachmentKey && !pickingTag && !tagChoice && (
+            <Pressable accessibilityRole="button" style={styles.refreshAction}
+              accessibilityState={{ disabled: tagPickingBusy }} disabled={tagPickingBusy}
+              onPress={() => {
+                if (tagPickingBusy || savingRef.current || refreshingRef.current) return;
+                setPickingTag(true);
+                setSaveError(null);
+              }}>
+              <Text style={styles.refreshText}>Add product tag</Text>
+            </Pressable>
+          )}
+          {TAGGED_PHOTO_COMPOSER && pickingTag && (
+            <EditPostTagPicker initialBrand={draft.brand} disabled={tagPickingBusy}
+              onCancel={() => setPickingTag(false)} onChoose={(choice) => {
+                if (tagPickingBusy || savingRef.current || refreshingRef.current) return;
+                setRemoveTagFrom(null);
+                setTagChoice(choice);
+                setPickingTag(false);
+                setSaveError(null);
+                setSaveNotice(null);
+              }} />
+          )}
+          {(choicePending || tagAttachment.state === "tag-changed") && (
+            <View style={styles.field}>
+              <Text accessibilityLiveRegion="polite" style={styles.note}>
+                {choicePending ? `Tag in this draft: ${choicePending.brand} · ${choicePending.name}. Save changes to update your post.`
+                  : "This post already has a different tag. Your proposed tag was not applied."}
+              </Text>
+              <Pressable accessibilityRole="button" style={styles.refreshAction}
+                accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy}
+                onPress={() => { setTagChoice(null); setSaveError(null); }}>
+                <Text style={styles.refreshText}>Discard proposed product tag</Text>
+              </Pressable>
+            </View>
+          )}
+          {!!attachmentKey && tagAttachment.state !== "tag-changed" && (
             <View style={styles.field}>
               <Text accessibilityRole="header" style={styles.refreshText}>Tagged product</Text>
               {tagRemoval.state === "tag-changed" && (
@@ -497,7 +556,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
             : TAGGED_PHOTO_COMPOSER ? "Add a brand or link only if useful." : "Add a brand, price, or link only if useful."}</Text>}
           <View nativeID={detailsId}>
             {detailsExpanded && detailFields.map(renderField)}
-            {detailsExpanded && (hasOptionalDetails || clearedDetails) && (
+            {detailsExpanded && !choicePending && (hasOptionalDetails || clearedDetails) && (
               <Pressable accessibilityRole="button" style={styles.refreshAction}
                 accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy} onPress={changeOptionalDraft}>
                 <Text style={styles.refreshText}>{clearedDetails ? "Restore optional details" : TAGGED_PHOTO_COMPOSER ? "Clear brand and link" : "Clear brand, price and link"}</Text>
@@ -561,10 +620,10 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Save changes"
-            accessibilityState={{ disabled: saving || photoSaving || !!conflictSnapshot || listingCheck !== "verified", busy: saving }}
+            accessibilityState={{ disabled: saving || photoSaving || pickingTag || !!conflictSnapshot || listingCheck !== "verified", busy: saving }}
             style={[styles.saveBtn, saving && { opacity: 0.6 }]}
             onPress={handleSave}
-            disabled={saving || photoSaving || !!conflictSnapshot || listingCheck !== "verified"}
+            disabled={saving || photoSaving || pickingTag || !!conflictSnapshot || listingCheck !== "verified"}
           >
             {saving ? <ActivityIndicator /> : <Text style={styles.saveText}>Save changes</Text>}
           </Pressable>

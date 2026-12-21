@@ -30,6 +30,8 @@ const suites = Object.freeze({
   privateBarcodeLabelSessionBoundary: { PENCHANT_SMOKE_TAGGED_COMPOSER: "separate-label-session-boundary", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedPhotoNavigationBoundary: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-scan-boundary", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedPhotoViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioAttachProductToExistingPhoto: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-category-viewer", PENCHANT_SMOKE_STUDIO_ATTACH_LATER: "direct", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioAttachProductLostAcknowledgement: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-category-viewer", PENCHANT_SMOKE_STUDIO_ATTACH_LATER: "lost-ack", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   unlistedPhotoCategoryViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-category-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioRemoveInvalidSourceLink: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY: "remove", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioCorrectInvalidSourceLink: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY: "correct", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
