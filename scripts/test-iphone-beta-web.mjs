@@ -272,6 +272,7 @@ const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY ==
 const photoImagePrivateFeedback = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_PHOTO_IMAGE_PRIVATE_FEEDBACK === "1";
 const listingPhotoRetryFocus = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY_FOCUS === "1";
 const listingPhotoDeadline = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_LISTING_PHOTO_DEADLINE === "1";
+const listingPhotoDeadlineHistory = listingPhotoDeadline && process.env.PENCHANT_SMOKE_LISTING_PHOTO_DEADLINE_HISTORY === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRetryKeyboardFocus = process.env.PENCHANT_SMOKE_LISTING_RETRY_KEYBOARD_FOCUS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
@@ -760,6 +761,8 @@ test(discoveryPhotoRecovery
   ? "Feed records a listing impression only after that listing is in view"
   : gridImpressionSmoke
   ? "Search records a discovery impression only in the foreground and only once"
+  : listingPhotoDeadlineHistory
+  ? "a timed-out photo stays out of opted-in history until an actual retry loads it"
   : listingPhotoDeadline
   ? "stalled public photo offers Retry without accepting the expired image or changing the post"
   : listingPhotoRetryFocus
@@ -10758,6 +10761,16 @@ test(discoveryPhotoRecovery
       const retry = page.getByRole("button", { name: "Retry photo", exact: true });
       const photoPath = (url) => url.pathname === "/fixture-image-retry.png";
       const retryNotice = visibleText("Retrying photo…");
+      const historyUrl = origin + "/recently-viewed";
+      const historyKey = `penchant.recently-viewed.v1.${commerceCreatorId}`;
+      const viewedIds = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "{}").ids || [], historyKey);
+      if (listingPhotoDeadlineHistory) {
+        await signInFromProfile();
+        await page.goto(historyUrl);
+        await page.getByRole("button", { name: "Turn on history", exact: true }).press("Enter");
+        await visibleText("Nothing to show yet").waitFor();
+        assert.ok(await page.evaluate((key) => localStorage.getItem(key + ".permission"), historyKey));
+      }
       state.retryPhotoFailures = listingPhotoDeadline ? 0 : Number.MAX_SAFE_INTEGER;
       if (listingPhotoDeadline) {
         const stalled = page.waitForRequest((request) => photoPath(new URL(request.url())));
@@ -10770,16 +10783,20 @@ test(discoveryPhotoRecovery
         };
         await page.route(photoPath, holdInitial);
         try {
-          await page.goto(listingUrl);
+          await page.goto(listingUrl, { waitUntil: "domcontentloaded" });
           await stalled;
           await retry.waitFor({ timeout: 19_000 });
           assert.equal(state.retryPhotoReads, 0, "Retry became available without an HTTP reply");
+          if (listingPhotoDeadlineHistory) assert.deepEqual(await viewedIds(), []);
         } finally {
           releaseInitial();
           await page.unroute(photoPath, holdInitial);
         }
         await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         await retry.waitFor();
+        if (listingPhotoDeadlineHistory) {
+          assert.deepEqual(await viewedIds(), [], "the expired response must not populate opted-in history");
+        }
       } else {
         await page.goto(listingUrl);
         await retry.waitFor();
@@ -10812,6 +10829,16 @@ test(discoveryPhotoRecovery
       assert.equal(page.url(), listingUrl);
       const reportLabel = "Report photo image problem privately";
       assert.equal(await page.getByRole("button", { name: reportLabel, exact: true }).count(), 0);
+      if (listingPhotoDeadlineHistory) {
+        await page.waitForFunction(({ key, id }) =>
+          JSON.parse(localStorage.getItem(key) || "{}").ids?.includes(id), { key: historyKey, id: productId });
+        assert.deepEqual(await viewedIds(), [productId], "the accepted retry records exactly this public photo");
+        await page.goto(historyUrl);
+        await page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true }).waitFor();
+        assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       if (photoImagePrivateFeedback) await signInFromProfile();
 
       const nextPage = await context.newPage();
