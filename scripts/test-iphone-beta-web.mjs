@@ -5643,14 +5643,29 @@ test(discoveryPhotoRecovery
 
     if (feedWordmarkScroll) {
       await page.setViewportSize({ width: 360, height: 570 });
+      const fixturePhotos = process.env.PENCHANT_SMOKE_FEED_WORDMARK_PHOTOS === "1";
+      const liveImage = origin + "/fixture-pinned-feed-photo.png";
+      let photoReads = 0;
+      let releaseFirstPhoto;
+      if (fixturePhotos) {
+        const delayed = new Promise((resolve) => { releaseFirstPhoto = resolve; });
+        testContext.after(() => releaseFirstPhoto?.());
+        await page.route(liveImage, async (route) => {
+          photoReads++;
+          await delayed;
+          return route.fulfill({contentType:"image/png",body:fixtureAvatarPng});
+        });
+      }
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
         !url.searchParams.has("id") && !url.searchParams.has("or"), async (route) => {
         const original = await route.fetch();
         const rows = await original.json();
         const first = Array.isArray(rows) && rows.find((row) => row.id === productId);
         if (!first) return route.fulfill({ response: original, json: rows });
-        return route.fulfill({ response: original, json: [...rows, ...Array.from({length: 12}, (_, i) => ({
-          ...first, id: "61000000-0000-4000-8000-" + String(i + 1).padStart(12, "0"),
+        const withPhoto = (row) => fixturePhotos ? { ...row, image_url:liveImage,
+          product_moderation:{status:"approved",is_hidden:false,is_blurred:false} } : row;
+        return route.fulfill({ response: original, json: [...rows.map(withPhoto), ...Array.from({length: 12}, (_, i) => ({
+          ...withPhoto(first), id: "61000000-0000-4000-8000-" + String(i + 1).padStart(12, "0"),
           title: "Synthetic scrolling feed post " + i, created_at: "2025-06-01T12:00:00Z",
         }))] });
       });
@@ -5695,6 +5710,17 @@ test(discoveryPhotoRecovery
       const after = await pinned.boundingBox();
       assert.ok(after && Math.abs(after.y - before.y) <= 2, "the wordmark stays pinned");
       assert.equal(await page.getByRole("heading", { name: "PENCHANT", exact: true }).count(), 1);
+      if (fixturePhotos) {
+        assert.ok(photoReads > 0, "the synthetic thumbnail request is held while the signed-in feed is scrolled");
+        releaseFirstPhoto();
+        await page.waitForFunction((uri) => [...document.images].some((image) =>
+          image.src === uri && image.complete && image.naturalWidth > 0),liveImage);
+        const loaded = await pinned.boundingBox();
+        assert.ok(loaded && Math.abs(loaded.y - after.y) <= 2, "late photos cannot displace the pinned wordmark");
+        assert.ok(await header.evaluate((node) =>
+          node.getBoundingClientRect().bottom <
+          document.querySelector('[data-testid="feed-pinned-wordmark"]').getBoundingClientRect().bottom));
+      }
       const card = page.getByTestId(`feed-listing-${productId}`);
       const opener = card.getByRole("button", { name: "View details for " + fixtureTitle, exact: true });
       await opener.scrollIntoViewIfNeeded();
