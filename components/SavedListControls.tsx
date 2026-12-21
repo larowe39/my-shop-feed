@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from "react";
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import type { useSavedPhotoLists } from "../hooks/use-saved-photo-lists";
 import type { Product } from "../hooks/ProductsContext";
 
@@ -135,51 +135,51 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList 
           if (node instanceof HTMLElement && node.isConnected) node.focus({ preventScroll: true });
         });
       }}>
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView style={styles.overlay} enabled={Platform.OS === "ios"} behavior="padding">
         <View accessibilityViewIsModal style={styles.panel}>
           <Text nativeID={title} accessibilityRole="header" style={styles.actionText}>Organize saved photo</Text>
-          <Text style={styles.hint}>{product.title}</Text>
-          {state.message && <Text accessibilityRole="alert" style={styles.hint}>{state.message}</Text>}
-          {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Opening private lists…</Text>}
-          {state.phase === "error" && (
-            <Pressable accessibilityRole="button" style={styles.action} onPress={() => void state.load()}>
-              <Text style={styles.actionText}>Retry private lists</Text>
-            </Pressable>
-          )}
-          {allowCreateList && state.phase === "ready" && (
-            <View style={styles.section}>
-              <Text style={styles.hint}>Lists stay on this device. Your existing Save stays unchanged.</Text>
-              {!!createdName && <Text accessibilityLiveRegion="polite" style={styles.hint}>Added to {createdName}.</Text>}
-              {creating ? (
-                <View style={styles.section}>
-                  <TextInput ref={listName} autoFocus accessibilityLabel="Name for the new private list"
-                    value={name} onChangeText={setName} maxLength={72} editable={!state.pending} style={styles.name}
-                    placeholder="For example, Workshop ideas" placeholderTextColor="#666" />
-                  <View style={styles.choices}>
-                    <Pressable accessibilityRole="button" disabled={!name.trim() || state.pending} style={styles.action}
-                      onPress={async () => {
-                        const trimmed = name.normalize("NFKC").trim().replace(/\s+/g, " ");
-                        if (await state.change({ kind: "create-and-add", name, photoId: product.id })) {
-                          setCreatedName(trimmed);
-                          closeEditor();
-                        }
-                      }}>
-                      <Text style={styles.actionText}>Create list and add photo</Text>
-                    </Pressable>
-                    <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={closeEditor}>
-                      <Text style={styles.actionText}>Cancel new list</Text>
-                    </Pressable>
+          <ScrollView style={styles.list} contentContainerStyle={styles.listContent} keyboardShouldPersistTaps="handled">
+            <Text style={styles.hint}>{product.title}</Text>
+            {state.message && <Text accessibilityRole="alert" style={styles.hint}>{state.message}</Text>}
+            {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Opening private lists…</Text>}
+            {state.phase === "error" && (
+              <Pressable accessibilityRole="button" style={styles.action} onPress={() => void state.load()}>
+                <Text style={styles.actionText}>Retry private lists</Text>
+              </Pressable>
+            )}
+            {allowCreateList && state.phase === "ready" && (
+              <View style={styles.section}>
+                <Text style={styles.hint}>Lists stay on this device. Your existing Save stays unchanged.</Text>
+                {!!createdName && <Text accessibilityLiveRegion="polite" style={styles.hint}>Added to {createdName}.</Text>}
+                {creating ? (
+                  <View style={styles.section}>
+                    <TextInput ref={listName} autoFocus accessibilityLabel="Name for the new private list"
+                      value={name} onChangeText={setName} maxLength={72} editable={!state.pending} style={styles.name}
+                      placeholder="For example, Workshop ideas" placeholderTextColor="#666" />
+                    <View style={styles.choices}>
+                      <Pressable accessibilityRole="button" disabled={!name.trim() || state.pending} style={styles.action}
+                        onPress={async () => {
+                          const trimmed = name.normalize("NFKC").trim().replace(/\s+/g, " ");
+                          if (await state.change({ kind: "create-and-add", name, photoId: product.id })) {
+                            setCreatedName(trimmed);
+                            closeEditor();
+                          }
+                        }}>
+                        <Text style={styles.actionText}>Create list and add photo</Text>
+                      </Pressable>
+                      <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={closeEditor}>
+                        <Text style={styles.actionText}>Cancel new list</Text>
+                      </Pressable>
+                    </View>
                   </View>
-                </View>
-              ) : (
-                <Pressable ref={createButton} accessibilityRole="button" style={styles.action} disabled={state.pending}
-                  onPress={() => { setCreatedName(null); setCreating(true); }}>
-                  <Text style={styles.actionText}>New list for this photo</Text>
-                </Pressable>
-              )}
-            </View>
-          )}
-          <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+                ) : (
+                  <Pressable ref={createButton} accessibilityRole="button" style={styles.action} disabled={state.pending}
+                    onPress={() => { setCreatedName(null); setCreating(true); }}>
+                    <Text style={styles.actionText}>New list for this photo</Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
             {state.phase === "ready" && state.lists.map((list) => {
               const included = list.photoIds.includes(product.id);
               return (
@@ -197,7 +197,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList 
             <Text style={styles.actionText}>Done organizing</Text>
           </Pressable>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -215,4 +215,5 @@ const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: "center", padding: 16, backgroundColor: "#151B16A8" },
   panel: { borderRadius: 12, width: "100%", maxWidth: 420, alignSelf: "center", maxHeight: "92%", backgroundColor: "#fff", padding: 16, gap: 10 },
   list: { flexGrow: 0, flexShrink: 1 },
+  listContent: { gap: 10 },
 });

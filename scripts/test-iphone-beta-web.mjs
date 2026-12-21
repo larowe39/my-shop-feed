@@ -65,6 +65,7 @@ const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedPrivateListsSmoke = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LISTS === "1";
 const detailPrivateListsSmoke = process.env.PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS === "1";
 const createPrivateListFromDetailSmoke = process.env.PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_CREATE === "1";
+const compactPrivateListSheetSmoke = process.env.PENCHANT_SMOKE_COMPACT_PRIVATE_LIST_SHEET === "1";
 const savedPrivateListRename = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LIST_RENAME === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
 const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
@@ -12498,6 +12499,7 @@ test(discoveryPhotoRecovery
         await page.setViewportSize({ width: 320, height: 640 });
         if (createPrivateListFromDetailSmoke) {
           assert.ok(detailPrivateListsSmoke);
+          if (compactPrivateListSheetSmoke) await page.setViewportSize({ width: 320, height: 350 });
           const button = (name) => page.getByRole("button", { name, exact: true });
           const localListName = "Workshop first";
           let attemptedPrivateTransfer = 0;
@@ -12526,6 +12528,18 @@ test(discoveryPhotoRecovery
           await editor.and(page.locator(":focus")).waitFor();
           await editor.fill("  " + localListName + "  ");
           const create = dialog.getByRole("button", { name: "Create list and add photo", exact: true });
+          if (compactPrivateListSheetSmoke) {
+            await create.scrollIntoViewIfNeeded();
+            for (const control of [create, button("Done organizing")]) {
+              const looksContained = await control.evaluate((node) => {
+                const box = node.getBoundingClientRect();
+                return box.width > 0 && box.left >= 0 && box.right <= window.innerWidth + 1 &&
+                  box.top >= 0 && box.bottom <= window.innerHeight + 1;
+              });
+              assert.equal(looksContained, true, "the form and Done remain reachable at 320×350");
+            }
+            assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true);
+          }
           await create.press("Enter");
           await dialog.getByRole("alert").filter({ hasText: "Couldn’t change your private lists on this device." }).waitFor();
           assert.equal(await editor.inputValue(), "  " + localListName + "  ", "retry should never require retyping");
