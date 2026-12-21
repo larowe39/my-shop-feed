@@ -3012,7 +3012,16 @@ test(discoveryPhotoRecovery
           guest.setDefaultTimeout(12_000);
           guest.on("pageerror", (error) => failures.push(error.message));
           await guest.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
-          if (accountSharedPost === "withdrawn") state.hiddenCatalog = true;
+          const alternateTitle = "Fixture Bench Organizer";
+          if (accountSharedPost === "withdrawn") {
+            await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+              const original = await route.fetch();
+              const rows = await original.json();
+              return route.fulfill({ response: original, json: Array.isArray(rows) ? rows.map((row) =>
+                row.id === productId ? { ...row, product_moderation: { status: "hidden", is_hidden: true, is_blurred: false } } :
+                  row.id === otherProductId ? { ...row, title: alternateTitle, image_url: publicImage } : row) : rows });
+            });
+          }
           const catalogReadsBeforeGuest = state.catalogReads;
           await guest.goto(origin + invite.pathname + invite.search);
           await guest.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
@@ -3026,6 +3035,17 @@ test(discoveryPhotoRecovery
           if (accountSharedPost === "withdrawn") {
             await guest.getByText("Photo unavailable", { exact: true }).waitFor();
             assert.equal(await guest.getByRole("heading", { name: fixtureTitle, exact: true }).count(), 0);
+            await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
+            await guest.waitForURL(origin + "/search");
+            const finder = guest.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
+            await finder.waitFor();
+            await finder.and(guest.locator(":focus")).waitFor();
+            await finder.fill(alternateTitle);
+            const alternate = guest.getByRole("button", { name: "Open " + alternateTitle, exact: true });
+            await alternate.waitFor();
+            await alternate.press("Enter");
+            await guest.waitForURL(origin + "/" + otherProductId);
+            await guest.getByRole("heading", { name: alternateTitle, exact: true }).waitFor();
           } else {
             await guest.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
           }
