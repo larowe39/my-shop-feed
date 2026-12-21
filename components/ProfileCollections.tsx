@@ -10,9 +10,9 @@ import { SavedListControls } from "./SavedListControls";
 
 // Membership is local to the current account. IDs never stand in for current
 // visibility; older photos must pass the existing anonymous public read.
-export function ProfileCollections({ accountId, products, photosReady, photosFailed, onRetryPhotos, onOpen, independent, canShowSeller, moderatedAway }: {
+export function ProfileCollections({ accountId, products, photosReady, photosFailed, onRetryPhotos, onOpen, independent, canShowSeller, withheld }: {
   accountId: string; products: Product[]; photosReady: boolean; photosFailed: boolean;
-  independent: boolean; moderatedAway: ReadonlySet<string>; canShowSeller: (seller?: string | null) => boolean;
+  independent: boolean; withheld: ReadonlySet<string>; canShowSeller: (seller?: string | null) => boolean;
   onRetryPhotos: () => void; onOpen: (photo: Product) => void;
 }) {
   const lists = useSavedPhotoLists(accountId);
@@ -23,22 +23,22 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
   const missing = useMemo(() => {
     if (!independent || !photosReady || !photoIds) return [];
     const known = new Set(products.map((item) => item.id));
-    return photoIds.filter((id) => !known.has(id) && !moderatedAway.has(id));
-  }, [independent, photoIds, photosReady, products, moderatedAway]);
+    return photoIds.filter((id) => !known.has(id) && !withheld.has(id));
+  }, [independent, photoIds, photosReady, products, withheld]);
   const older = useOlderSavedPublicPhotos(missing, independent && photosReady, accountId);
   const photos = useMemo(() => {
     if (!photosReady || !photoIds) return [];
     const members = new Set(photoIds);
     return [...products, ...older.products].filter((item) =>
-      members.has(item.id) && !moderatedAway.has(item.id) && canShowSeller(item.user_id) && relatedPhotoPreview(item));
-  }, [photoIds, photosReady, products, older.products, canShowSeller, moderatedAway]);
+      members.has(item.id) && !withheld.has(item.id) && canShowSeller(item.user_id) && relatedPhotoPreview(item));
+  }, [photoIds, photosReady, products, older.products, canShowSeller, withheld]);
   return (
     <View style={styles.section}>
       <Text accessibilityRole="header" style={styles.title}>Collections</Text>
       <SavedListControls state={lists} onChoose={lists.setSelected} standalone independent={independent} />
       {lists.phase === "ready" && !lists.activeList && (
         <Text style={styles.copy}>{lists.lists.length ? "Choose a collection to see its photos." :
-          "Create a private list to begin collecting your saved photos."}</Text>
+          independent ? "Hold a photo to add it to a private collection." : "Create a private list to begin collecting your saved photos."}</Text>
       )}
       {lists.phase === "ready" && lists.activeList && (!photosReady ? (
         photosFailed ? (

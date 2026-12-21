@@ -66,7 +66,8 @@ const EMPTY_IDS: string[] = [];
 
 type ProductsContextType = {
   products: Product[];
-  moderationHiddenProductIds: ReadonlySet<string>;
+  /** IDs already known to be withheld. Do not re-request them as unknown photos. */
+  withheldCatalogProductIds: ReadonlySet<string>;
   sellerProfiles: Record<string, SellerProfile>;
   likedIds: string[];
   savedIds: string[];
@@ -892,8 +893,17 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     return "saved";
   };
 
-  const visibleProducts = useMemo(() =>
-    products.filter((product) => canShowSeller(product.user_id)), [products, canShowSeller]);
+  const { visibleProducts, withheldCatalogProductIds } = useMemo(() => {
+    const withheld = new Set(moderationHiddenProductIds);
+    const visible = products.filter((product) => {
+      if (canShowSeller(product.user_id)) return true;
+      // Keep only the ID. No blocked seller photo or other listing fields
+      // are exposed to screens that need to distinguish absent from withheld.
+      withheld.add(product.id);
+      return false;
+    });
+    return { visibleProducts: visible, withheldCatalogProductIds: withheld };
+  }, [products, canShowSeller, moderationHiddenProductIds]);
 
   const reactionError = reactionHealth.like === "error" && reactionHealth.save === "error"
     ? "We couldn’t load your likes or saves right now."
@@ -903,7 +913,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   const value = useMemo<ProductsContextType>(
     () => ({
       products: visibleProducts,
-      moderationHiddenProductIds,
+      withheldCatalogProductIds,
       sellerProfiles,
       likedIds: viewerId && reactionOwner === viewerId ? likedIds : EMPTY_IDS,
       savedIds: viewerId && reactionOwner === viewerId ? savedIds : EMPTY_IDS,
@@ -934,7 +944,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     }),
     [
       visibleProducts,
-      moderationHiddenProductIds,
+      withheldCatalogProductIds,
       sellerProfiles,
       likedIds,
       savedIds,

@@ -1811,21 +1811,48 @@ test(discoveryPhotoRecovery
         }
 
         let forbiddenPhotoLookups = 0;
+        let blockedSellerPhotoLookups = 0;
         const countDirectReads = (request) => {
           const url = new URL(request.url());
-          if (url.pathname === "/rest/v1/products" && request.method() === "GET" &&
-              (url.searchParams.get("id") ?? "").includes(postId)) forbiddenPhotoLookups += 1;
+          if (url.pathname !== "/rest/v1/products" || request.method() !== "GET") return;
+          const ids = url.searchParams.get("id") ?? "";
+          if (ids.includes(postId)) forbiddenPhotoLookups += 1;
+          if (ids.includes(seed.id)) blockedSellerPhotoLookups += 1;
         };
         page.on("request", countDirectReads);
         const exerciseRecovery = process.env.PENCHANT_SMOKE_COLLECTION_PHOTO_RETRY === "1";
-        if (exerciseRecovery) state.failCatalog = true;
+        const sellerRetry = exerciseRecovery && process.env.PENCHANT_SMOKE_COLLECTION_SELLER_RETRY === "1";
+        if (sellerRetry) state.failBlockReads = true;
+        else if (exerciseRecovery) state.failCatalog = true;
         await openCategoryCollection({ page, origin, listName: collectionName });
         if (exerciseRecovery) {
           await page.getByRole("alert").filter({ hasText: "Can’t check collection photos right now." }).waitFor();
-          assert.equal(await button(`Open ${seedTitle}`).count(), 0, "an unreadable catalog cannot authorize cached cards");
+          assert.equal(await button(`Open ${seedTitle}`).count(), 0, "an unreadable catalog or visibility list cannot authorize cached cards");
           assert.equal(await page.getByText("No available photos in this collection", { exact: true }).count(), 0);
-          state.failCatalog = false;
-          await button("Retry collection photos").press("Enter");
+          if (sellerRetry) {
+            state.failBlockReads = false;
+            state.blocked = true;
+            const expectedCheck = page.waitForResponse((response) =>
+              new URL(response.url()).pathname === "/rest/v1/seller_blocks" && response.ok());
+            const catalogBefore = state.catalogReads;
+            await button("Retry collection photos").press("Enter");
+            await expectedCheck;
+            await visibleText("No available photos in this collection").waitFor();
+            assert.equal(await button(`Open ${seedTitle}`).count(), 0, "the blocked seller's photo remains excluded");
+            assert.equal(await newCard.count(), 0, "the withdrawn photo remains excluded");
+            assert.equal(state.catalogReads, catalogBefore, "retry repairs only the failed visibility read");
+            assert.equal(state.blockWrites + state.unblockWrites, 0, "read retries do not mutate block preferences");
+            assert.equal(blockedSellerPhotoLookups, 0, "a known blocked photo is not requested through older public fallback");
+            await page.goto(origin + "/" + seed.id);
+            await page.getByRole("alert").filter({ hasText: "Photo unavailable" }).waitFor();
+            assert.equal(await page.getByRole("heading", { name: seedTitle, exact: true }).count(), 0);
+            assert.equal(blockedSellerPhotoLookups, 0, "a direct link respects the same known block without a fallback lookup");
+            state.blocked = false;
+            await openCategoryCollection({ page, origin, listName: collectionName });
+          } else {
+            state.failCatalog = false;
+            await button("Retry collection photos").press("Enter");
+          }
         }
         await button(`Open ${seedTitle}`).waitFor();
         assert.equal(await newCard.count(), 0, "a known withdrawn photo stays out of the saved collection too");
@@ -5670,6 +5697,27 @@ test(discoveryPhotoRecovery
         await page.getByRole("tab", { name: "Collections", exact: true }).tap();
         await page.getByRole("button", { name: "Open private list: Fixture Drag List", exact: true }).tap();
         await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+        if (process.env.PENCHANT_SMOKE_PRIVATE_COLLECTION_TAB_SCOPE === "1") {
+          const notice = "Private collections stay in this browser tab and don’t sync.";
+          await visibleText(notice).waitFor();
+          const collections = (tab) => tab.getByRole("tab", { name: "Collections", exact: true });
+          const list = (tab) => tab.getByRole("button", { name: "Open private list: Fixture Drag List", exact: true });
+          await page.reload();
+          await collections(page).press("Enter");
+          await list(page).press("Enter");
+          await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+          const otherTab = await context.newPage();
+          try {
+            await otherTab.goto(origin + "/profile");
+            await collections(otherTab).press("Enter");
+            await otherTab.getByText(notice, { exact: true }).waitFor();
+            await otherTab.getByText("Hold a photo to add it to a private collection.", { exact: true }).waitFor();
+            assert.equal(await list(otherTab).count(), 0, "the same signed-in account cannot read another tab’s private list");
+          } finally {
+            await otherTab.close();
+          }
+          await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+        }
         if (categoryPhotoGestures && appAccountGateSmoke) {
           await page.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
           await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();

@@ -66,7 +66,7 @@ export default function ProductDetailsScreen() {
   const { status: blocksStatus, canShowSeller } = useSellerBlocks();
   const {
     products,
-    moderationHiddenProductIds,
+    withheldCatalogProductIds,
     sellerProfiles,
     likedIds,
     savedIds,
@@ -83,7 +83,7 @@ export default function ProductDetailsScreen() {
   } = useProducts();
   const catalogProduct = useMemo(() => products.find((photo) => photo.id === String(id)), [products, id]);
   const discoveryDetail = PAGED_DISCOVERY_WALL && fromDiscover === "1";
-  const canReadOlder = !catalogProduct && !moderationHiddenProductIds.has(String(id)) &&
+  const canReadOlder = !catalogProduct && !withheldCatalogProductIds.has(String(id)) &&
     !productsLoading && !catalogError;
   const [pagedRetry, retryPaged] = React.useReducer((count:number) => count + 1, 0);
   const signedInPhoto = usePagedDiscoveryPhoto(id, user?.id,

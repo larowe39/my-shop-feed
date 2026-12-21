@@ -4,6 +4,7 @@ import type { useSavedPhotoLists } from "../hooks/use-saved-photo-lists";
 import { CollectedPhotoDragGhost, useCollectionWebDrag } from "./CollectionWebDrag";
 import type { CollectionTouch } from "../lib/privateCollectionDrop";
 import type { Product } from "../hooks/ProductsContext";
+import { privateCollectionStorageCopy } from "../lib/privateCollectionCopy";
 
 type Lists = ReturnType<typeof useSavedPhotoLists>;
 
@@ -28,7 +29,7 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
       </Pressable>}
       {active && <Text style={styles.hint}>Showing list: {active.name}</Text>}
       {(standalone || state.expanded) && <View style={styles.section}>
-        <Text style={styles.hint}>{independent ? "Private collections stay on this device and don’t sync." : "Just for your saved photos. Lists stay on this device and don’t sync."}</Text>
+        <Text style={styles.hint}>{privateCollectionStorageCopy({ web: Platform.OS === "web", independent, surface: "profile" })}</Text>
         {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Opening private lists…</Text>}
         {state.message && <Text accessibilityRole="alert" style={styles.hint}>{state.message}</Text>}
         {state.phase === "error" && (
@@ -87,7 +88,7 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
           )}
           {!!active && !editor && (confirming === active.id ? (
             <View>
-              <Text style={styles.hint}>Remove this list? Your photos will stay in Saved.</Text>
+              <Text style={styles.hint}>{independent ? "Remove this collection? This won’t change Saved." : "Remove this list? Your photos will stay in Saved."}</Text>
               <View style={styles.choices}>
                 <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action}
                   onPress={async () => {
@@ -173,7 +174,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList 
             )}
             {allowCreateList && state.phase === "ready" && (
               <View style={styles.section}>
-                <Text style={styles.hint}>{independent ? "Collections stay on this device and don’t change Saved." : "Lists stay on this device. Your existing Save stays unchanged."}</Text>
+                <Text style={styles.hint}>{privateCollectionStorageCopy({ web: Platform.OS === "web", independent, surface: "picker" })}</Text>
                 {!!createdName && <Text accessibilityLiveRegion="polite" style={styles.hint}>Added to {createdName}.</Text>}
                 {creating ? (
                   <View style={styles.section}>

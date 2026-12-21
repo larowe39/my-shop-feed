@@ -41,7 +41,7 @@ type UserProfile = {
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const { products, moderationHiddenProductIds, sellerProfiles, savedIds, savedReadStatus, refreshReactions, setProductSaved, loading: productsLoading, error, refresh } = useProducts();
+  const { products, withheldCatalogProductIds, sellerProfiles, savedIds, savedReadStatus, refreshReactions, setProductSaved, loading: productsLoading, error, refresh } = useProducts();
   const { blockedSellerIds, status: blocksStatus, canShowSeller, retry: retrySellerBlocks } = useSellerBlocks();
   const [profileResult, setProfileResult] = useState<{
     userId: string;
@@ -115,8 +115,8 @@ export default function ProfileScreen() {
 
   const missingSavedIds = useMemo(() => {
     const visibleIds = new Set(products.map((photo) => photo.id));
-    return savedIds.filter((id) => !visibleIds.has(id) && !moderationHiddenProductIds.has(id));
-  }, [moderationHiddenProductIds, products, savedIds]);
+    return savedIds.filter((id) => !visibleIds.has(id) && !withheldCatalogProductIds.has(id));
+  }, [withheldCatalogProductIds, products, savedIds]);
   const olderSaved = useOlderSavedPublicPhotos(missingSavedIds,
     !loading && !productsLoading && !error && blocksStatus === "ready" && savedReadStatus === "ready", viewerId);
   const savedProducts = useMemo(() => orderSavedProducts(
@@ -297,7 +297,7 @@ export default function ProfileScreen() {
         {showCollections ? <ProfileCollections key={user.id} accountId={user.id}
           products={INDEPENDENT_PRIVATE_COLLECTIONS ? products : savedProducts}
           independent={INDEPENDENT_PRIVATE_COLLECTIONS} canShowSeller={canShowSeller}
-          moderatedAway={moderationHiddenProductIds}
+          withheld={withheldCatalogProductIds}
           photosReady={!productsLoading && !error && blocksStatus === "ready" &&
             (INDEPENDENT_PRIVATE_COLLECTIONS || savedDisplayStatus === "ready")}
           photosFailed={Boolean(error || blocksStatus === "error" ||
