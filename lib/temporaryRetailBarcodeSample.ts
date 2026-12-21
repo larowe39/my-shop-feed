@@ -48,11 +48,14 @@ export async function scanTemporaryRetailSample({
     const root = directory.endsWith("/") ? directory : directory + "/";
     if (!path || path === source || !path.startsWith(root)) return empty;
     owned = sample;
-    if (signal?.aborted || !Number.isSafeInteger(sample.size) || sample.size <= 0 || sample.size > MAX_SAMPLE_BYTES ||
+    const expectedBytes = sample.size;
+    if (signal?.aborted || !Number.isSafeInteger(expectedBytes) || expectedBytes <= 0 || expectedBytes > MAX_SAMPLE_BYTES ||
         !Number.isSafeInteger(sample.width) || !Number.isSafeInteger(sample.height) ||
         Math.min(sample.width, sample.height) < 1 || Math.max(sample.width, sample.height) > BARCODE_SAMPLE_SIDE) return empty;
     const bytes = await sample.read();
-    if (signal?.aborted || bytes.length === 0 || bytes.length > MAX_SAMPLE_BYTES) return empty;
+    // The prepared file may have changed or become incomplete between
+    // measuring and reading it. Analyze only the complete measured sample.
+    if (signal?.aborted || bytes.length !== expectedBytes) return empty;
     const result = await analyze(bytes, signal);
     return signal?.aborted ? empty : result;
   } catch {

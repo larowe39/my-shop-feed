@@ -47,3 +47,22 @@ test("network sources are rejected before preparation and a disappearing draft c
   assert.deepEqual(canceled, { printedCodes: [] });
   assert.equal(f.counts.remove, 1);
 });
+
+test("a prepared cache sample with a different byte count is discarded and cleaned up", async () => {
+  for (const bytes of [[1, 2], [1, 2, 3, 4]]) {
+    const { counts, sample, analyze } = candidate();
+    sample.read = async () => { counts.read++; return Uint8Array.from(bytes); };
+    assert.deepEqual(await scan({ sourceUri, cacheDirectory, makeSample: async () => sample, analyze }),
+      { printedCodes: [] });
+    assert.deepEqual(counts, { read: 1, remove: 1, analyze: 0 });
+  }
+});
+
+test("cancellation during the file read removes the prepared sample without analyzing", async () => {
+  const abort = new AbortController();
+  const { counts, sample, analyze } = candidate();
+  sample.read = async () => { counts.read++; abort.abort(); return new Uint8Array([1, 2, 3]); };
+  assert.deepEqual(await scan({ sourceUri, cacheDirectory, signal: abort.signal, makeSample: async () => sample, analyze }),
+    { printedCodes: [] });
+  assert.deepEqual(counts, { read: 1, remove: 1, analyze: 0 });
+});
