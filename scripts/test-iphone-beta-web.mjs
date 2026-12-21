@@ -5644,6 +5644,7 @@ test(discoveryPhotoRecovery
     if (process.env.PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY === "1") {
       await page.setViewportSize({width:350,height:540});
       const typedPhotoWall = process.env.PENCHANT_SMOKE_TYPED_PHOTO_WALL === "1";
+      const typedPhotosEmpty = typedPhotoWall && process.env.PENCHANT_SMOKE_TYPED_PHOTOS_EMPTY === "1";
       const photo = origin + "/fixture-search-tab-query.png";
       await page.route(photo, (route) => route.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
       state.collectionAdditions = Array.from({length:18}, (_, i) => ({
@@ -5654,6 +5655,10 @@ test(discoveryPhotoRecovery
         catalog_product_id:null,catalog_variant_id:null,
         product_moderation:{status:"approved",is_hidden:false,is_blurred:false},
       }));
+      if (typedPhotosEmpty) state.collectionAdditions.push({
+        ...state.collectionAdditions[0],
+        id:"62000000-0000-4000-8000-000000000099", title:"Unpicturedwidget", image_url:null,
+      });
       await page.goto(origin + "/sign-in");
       await page.getByPlaceholder("Email", {exact:true}).fill(testerEmail);
       await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
@@ -5710,6 +5715,15 @@ test(discoveryPhotoRecovery
       assert.equal(await filter.getAttribute("aria-pressed"),"true");
       assert.equal(await first.count(),1);
       assert.equal(state.catalogReads,catalogReads);
+      if (typedPhotosEmpty) {
+        await search.fill("Unpicturedwidget");
+        await visibleText("No photos match “unpicturedwidget”").waitFor();
+        assert.equal(await page.getByTestId("search-photo-result-wall").count(),0);
+        assert.equal(await page.getByRole("button",{name:"Open Unpicturedwidget",exact:true}).count(),0);
+        await page.getByRole("button",{name:"All result types",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"Open Unpicturedwidget",exact:true}).waitFor();
+        assert.equal(await search.inputValue(),"Unpicturedwidget");
+      }
       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);
       assert.deepEqual(failures,[]);
       return;
