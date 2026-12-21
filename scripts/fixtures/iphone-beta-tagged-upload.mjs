@@ -85,7 +85,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const newGallerySource = "https://new-gallery-source.example.invalid/item?variant=b";
   let gallerySource = sourceTagReturn ? oldGallerySource : null;
   let sourceAttemptCount = 0;
-  const sourceFailureLedger = process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER === "failed";
+  const sourceLedgerAccountBoundary = process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER === "failed-switch";
+  const sourceFailureLedger = process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER === "failed" || sourceLedgerAccountBoundary;
   const sourceLedger = process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER === "1" || sourceFailureLedger;
   assert.ok(!sourceLedger || sourceTagReturn === (sourceFailureLedger ? "changed" : "removed"));
   const sourceLedgerRequest = makeId("8617");
@@ -2016,6 +2017,39 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
                     assert.equal(sourceLedgerResponses.length, 0);
                     await button("I got stuck").press("Enter");
                     await editor.fill(sourceFeedback);
+                    if (sourceLedgerAccountBoundary) {
+                      const otherTab = await page.context().newPage();
+                      try {
+                        await otherTab.goto(origin + "/profile");
+                        await otherTab.getByText(commerceBuyerEmail, { exact: true }).waitFor();
+                        await otherTab.getByRole("button", { name: "Sign Out", exact: true }).click();
+                        await otherTab.getByRole("button", { name: "Sign In", exact: true }).waitFor();
+                        await heading.waitFor({ state: "hidden" });
+                        await shortcut.waitFor({ state: "hidden" });
+                        await page.getByRole("heading", { name: anotherTagPhotoName, exact: true }).waitFor();
+                        assert.equal(await page.getByText(sourceFeedback, { exact: true }).count(), 0);
+                        assert.equal(await editor.count(), 0);
+                        assert.equal(sourceLedgerMints, 0);
+                        assert.equal(sourceLedgerResponses.length, 0);
+                        assert.equal(saveWrites, 0);
+                        // A guest can try the optional link but cannot report it from a private form.
+                        await button("Open Link").press("Enter");
+                        await page.getByRole("alert").filter({ hasText: "Couldn’t open the store link. Try again." }).waitFor();
+                        assert.equal(await shortcut.count(), 0);
+                        assert.equal(sourceAttemptCount, 1, "the guest retry made no signed-in source record");
+                        assert.equal(await page.evaluate(() => window.galleryOpenedUrls.length), 2);
+                        await button("Ledger").press("Enter");
+                        await button("Sign in to send feedback").waitFor();
+                        assert.equal(await button("Send privately").count(), 0);
+                        assert.equal(await editor.count(), 0);
+                        await button("Close").press("Enter");
+                        await heading.waitFor({ state: "hidden" });
+                        page.off("request", trackWrites);
+                        return;
+                      } finally {
+                        await otherTab.close();
+                      }
+                    }
                     await button("Send privately").press("Enter");
                     await page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
                     assert.equal(sourceLedgerMints, 1);
