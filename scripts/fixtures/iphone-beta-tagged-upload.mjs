@@ -155,6 +155,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const attachLater = process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER;
   const savedThroughTagCycle = process.env.PENCHANT_SMOKE_STUDIO_SAVED_THROUGH_TAG_CYCLE === "1";
   assert.ok(!savedThroughTagCycle || attachLater === "direct");
+  const savedTagSearch = process.env.PENCHANT_SMOKE_STUDIO_SAVED_TAG_SEARCH === "1";
+  const tagSearchAlias = "Midnight Oscillator";
+  const tagSearchSibling = "A different photo that still has the tag";
+  assert.ok(!savedTagSearch || savedThroughTagCycle);
   const partialEditWithMatches = process.env.PENCHANT_SMOKE_PARTIAL_CATALOG_EDIT_MATCHES === "1";
   assert.ok(!partialEditWithMatches || attachLater === "direct");
   const reportRetiredTag = process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER === "1";
@@ -336,6 +340,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const query = new URL(route.request().url()).searchParams;
     if (brandGapUnavailable && !partialCatalogGap && query.get("entity_type") === "eq.brand") {
       return route.fulfill({ status: 503, json: { message: "Synthetic brand alias lookup unavailable" } });
+    }
+    if (savedTagSearch && query.get("entity_type") === "eq.product" &&
+        query.get("entity_id") === "in.(" + audioProduct.id + ")") {
+      return route.fulfill({ status: 200, json: [{ entity_id: audioProduct.id, alias: tagSearchAlias }] });
     }
     if (searchCatalogPartial && viewerCatalogPhase !== "creator" &&
         query.get("entity_type") === "eq.product" && query.has("entity_id")) {
@@ -642,9 +650,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       if (!savedPost) return route.fallback();
       const original = await route.fetch();
       const rows = await original.json();
-      const stillTagged = joinedDiscovery && viewerCatalogPhase !== "creator"
-        ? [{ ...savedPost, id: makeId("8353"), title: stillTaggedCaption, brand: audio.name,
-          catalog_product_id: codeProduct.id, catalog_variant_id: null, url: null }] : [];
+      const stillTagged = savedTagSearch && attachedTags === 1
+        ? [{ ...savedPost, id: makeId("8353"), title: tagSearchSibling, brand: audio.name,
+          catalog_product_id: audioProduct.id, catalog_variant_id: null, url: null }]
+        : joinedDiscovery && viewerCatalogPhase !== "creator"
+          ? [{ ...savedPost, id: makeId("8353"), title: stillTaggedCaption, brand: audio.name,
+            catalog_product_id: codeProduct.id, catalog_variant_id: null, url: null }] : [];
       const browsingPhotos = browseTaggedPhotos ? [
         ...(!sparseTagGallery ? [{ ...savedPost, id: taggedBrowseSiblingFixtureId, title: siblingName, url: null,
           ...(tagCreatorBoundary ? { user_id: secondTagCreator } : {}) }] : []),
@@ -1972,8 +1983,26 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(attachedTags, 1);
     }
     if (savedThroughTagCycle) {
+      const searchForPriorTag = async (hasTag) => {
+        await page.goto(origin + "/search");
+        const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+        await search.fill(tagSearchAlias);
+        await button("Filter results to photos").press("Enter");
+        await button("Open " + tagSearchSibling).waitFor();
+        const original = button("Open " + postText);
+        if (hasTag) await original.waitFor();
+        else {
+          assert.equal(await original.count(), 0, "only the still-tagged photo should match the prior catalog alias");
+          await search.fill(postText);
+          await original.waitFor();
+          await original.press("Enter");
+          await page.waitForURL(view);
+          await button("Remove saved product").waitFor();
+        }
+      };
       await switchAccount(commerceBuyerEmail);
       await showBuyerSavedPhoto(true);
+      if (savedTagSearch) await searchForPriorTag(true);
       await switchAccount(testerEmail);
       await page.goto(view);
       await button("Edit Post").press("Enter");
@@ -1988,6 +2017,21 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await showBuyerSavedPhoto(false);
       await page.reload();
       await button("Remove saved product").waitFor();
+      if (savedTagSearch) {
+        await searchForPriorTag(false);
+        await page.evaluate(() => {
+          window.fixtureTagCycleSources = [];
+          window.open = (url) => { window.fixtureTagCycleSources.push(String(url)); return null; };
+        });
+        const receipt = page.waitForResponse((response) =>
+          response.request().method() === "POST" &&
+          new URL(response.url()).pathname === "/rest/v1/user_events" &&
+          response.request().postDataJSON().event_type === "shop_click");
+        assert.deepEqual(await page.evaluate(() => window.fixtureTagCycleSources), []);
+        await button("Open Link").press("Enter");
+        await receipt;
+        assert.deepEqual(await page.evaluate(() => window.fixtureTagCycleSources), [intendedSource]);
+      }
       assert.equal(savedPost.catalog_product_id, null);
       assert.equal(savedPost.id, taggedPostId);
       assert.equal(savedPost.title, postText);

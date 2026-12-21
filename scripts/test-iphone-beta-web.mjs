@@ -4914,7 +4914,7 @@ test(discoveryPhotoRecovery
         assert.equal(state.commerceBuyerSaves, 1);
         assert.equal(state.commerceBuyerSaved, true);
         assert.equal(state.commerceBuyerRemoves, 0);
-        assert.equal(state.commerceBuyerShopClicks, 0);
+        assert.equal(state.commerceBuyerShopClicks, process.env.PENCHANT_SMOKE_STUDIO_SAVED_TAG_SEARCH === "1" ? 1 : 0);
         assert.deepEqual(failures, []);
         return;
       }
