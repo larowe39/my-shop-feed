@@ -24,6 +24,7 @@ import { useProducts, type Product } from "../../hooks/ProductsContext";
 import { ownsListing, prepareListingEdit, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
 import { TAGGED_PHOTO_COMPOSER } from "../../lib/uploadCatalog";
 import { draftExitDecision } from "../../lib/draftExit";
+import { changedTagBrand, listingCatalogTagKey, listingTagRemoval } from "../../lib/listingCatalogTag";
 
 type EditValues = { title: string; caption: string; brand: string; price: string; category: string; url: string };
 const allFields = [
@@ -70,16 +71,23 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
   const hasOptionalDetails = optionalKeys.some((key) => !!draft[key].trim());
   const [detailsExpanded, setDetailsExpanded] = useState(hasOptionalDetails);
   const [clearedDetails, setClearedDetails] = useState<OptionalDetails | null>(null);
+  const [removeTagFrom, setRemoveTagFrom] = useState<string | null>(null);
+  const attachmentKey = TAGGED_PHOTO_COMPOSER ? listingCatalogTagKey(product) : null;
+  const tagRemoval = listingTagRemoval(product, TAGGED_PHOTO_COMPOSER ? removeTagFrom : null);
+  const mustRemoveTagForBrand = !!attachmentKey && tagRemoval.state !== "remove" && changedTagBrand(current.brand, draft.brand);
+
 
   const detailsId = useId();
   // Leaving and saving use the same normalization. Formatting-only
   // edits do not change the listing, but invalid edits are still drafts.
   const checkedDraft = fields.some(({ name }) => draft[name] !== current[name])
     ? prepareListingEdit(current, draft, { photoCaptionPrimary: TAGGED_PHOTO_COMPOSER, photoCategoryOptional: TAGGED_PHOTO_COMPOSER }) : null;
-  const hasTextDraft = checkedDraft !== null &&
-    (checkedDraft.patch === null || Object.keys(checkedDraft.patch).length > 0);
+  // A pending tag-only removal is a post edit too. After a lost save
+  // receipt don't say the post already matches unless its tag does.
+  const hasPostDraft = tagRemoval.state !== "unchanged" || (checkedDraft !== null &&
+    (checkedDraft.patch === null || Object.keys(checkedDraft.patch).length > 0));
   const [photoDraft, setPhotoDraft] = useState(false);
-  const hasDraft = hasTextDraft || photoDraft;
+  const hasDraft = hasPostDraft || photoDraft;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const fieldErrors = useListingFieldErrors(errors);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -128,7 +136,14 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
       fieldErrors.requestErrorFocus();
       return;
     }
-    if (!Object.keys(checked.patch).length) {
+    if (tagRemoval.state === "tag-changed" || mustRemoveTagForBrand) {
+      setSaveError(tagRemoval.state === "tag-changed"
+        ? "The linked product changed. Review the current tag before removing it."
+        : "Remove the tagged product before saving a different brand. The photo and source link will stay.");
+      return;
+    }
+    const patch = { ...checked.patch, ...(tagRemoval.state === "remove" ? tagRemoval.patch : {}) };
+    if (!Object.keys(patch).length) {
       setEdits({});
       setSaveNotice("No changes to save.");
       return;
@@ -139,13 +154,17 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     setAwaitingWrite(true);
     setSaving(true);
     try {
-      const result = await updateProduct(product.id, checked.patch, {
+      const result = await updateProduct(product.id, patch, {
         title: product.title,
         caption: product.caption ?? null,
         brand: product.brand,
         category: product.category,
         price: product.price,
         url: product.url,
+        ...(TAGGED_PHOTO_COMPOSER ? {
+          catalog_product_id: product.catalog_product_id,
+          catalog_variant_id: product.catalog_variant_id,
+        } : {}),
       });
       if (mounted.current) setAwaitingWrite(false);
       if (result !== "saved") {
@@ -285,6 +304,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
     }
     setEdits({});
     setClearedDetails(null);
+    setRemoveTagFrom(null);
     setSaveReview(null);
     setSaveNotice("Post text saved. Your replacement photo is still selected and hasn’t been saved.");
   };
@@ -437,6 +457,30 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
             <Text style={styles.refreshText}>{listingCheck === "loading" ? "Checking post…" : listingCheck === "error" ? "Retry post refresh" : "Refresh post"}</Text>
           </Pressable>
           {mainFields.map(renderField)}
+          {!!attachmentKey && (
+            <View style={styles.field}>
+              <Text accessibilityRole="header" style={styles.refreshText}>Tagged product</Text>
+              {tagRemoval.state === "tag-changed" && (
+                <Text accessibilityRole="alert" style={styles.error}>
+                  The current product tag is different. Choose again if you want to remove it.
+                </Text>
+              )}
+              <Text accessibilityLiveRegion="polite" style={styles.note}>
+                {tagRemoval.state === "remove"
+                  ? "Tag removed in this draft. Save changes to update your post."
+                  : "Remove the tag if this is a different product. Your photo, caption, category and source link stay."}
+              </Text>
+              <Pressable accessibilityRole="button" style={styles.refreshAction}
+                accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy}
+                onPress={() => {
+                  if (optionalDraftBusy || savingRef.current || refreshingRef.current) return;
+                  setRemoveTagFrom(tagRemoval.state === "remove" ? null : attachmentKey);
+                  setSaveError(null);
+                }}>
+                <Text style={styles.refreshText}>{tagRemoval.state === "remove" ? "Undo product tag removal" : "Remove product tag"}</Text>
+              </Pressable>
+            </View>
+          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="More details (optional)"
@@ -467,7 +511,7 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
                   ? "We couldn’t confirm the post save. Your edits are still here."
                   : "This post changed before your save. Your edits are still here."}
               </Text>
-              {listingCheck === "verified" && saveReview?.outcome === "unconfirmed" && !hasTextDraft && (
+              {listingCheck === "verified" && saveReview?.outcome === "unconfirmed" && !hasPostDraft && (
                 <>
                   <Text accessibilityRole="status" accessibilityLiveRegion="polite" style={styles.note}>
                     The latest post matches your edits. No need to submit again.

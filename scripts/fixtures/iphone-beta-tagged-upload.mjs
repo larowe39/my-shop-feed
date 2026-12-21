@@ -28,6 +28,13 @@ const variantCodeProduct = item(audio, "8221", "Fixture Barcode Amplifier", "ele
 export async function exerciseTaggedComposer({ page, origin, mode }) {
   const touchRecovery = mode === "photo-barcode-label-retry-size-touch";
   const touchSource = process.env.PENCHANT_SMOKE_STUDIO_TOUCH_SOURCE === "1";
+  const detachTag = process.env.PENCHANT_SMOKE_STUDIO_DETACH_TAG === "1";
+  const tagChangesDuringSave = process.env.PENCHANT_SMOKE_STUDIO_TAG_CHANGES === "1";
+  const nextVariantId = makeId("8249");
+  assert.ok(!tagChangesDuringSave || detachTag);
+  const tagOnlyReceipt = process.env.PENCHANT_SMOKE_STUDIO_TAG_ONLY_RECEIPT;
+  assert.ok(!tagOnlyReceipt || (detachTag && !tagChangesDuringSave && ["before", "after"].includes(tagOnlyReceipt)));
+  const correctedBrand = "Different Workshop Maker";
   const useTouch = touchRecovery || touchSource;
   const sourceRecovery = process.env.PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY;
   assert.ok(!sourceRecovery || (mode === "unlisted-photo-only-viewer" && ["remove", "correct"].includes(sourceRecovery)));
@@ -41,6 +48,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
   assert.ok(!touchSource || (linkedRecovery && !sourceRecovery));
+  assert.ok(!detachTag || (linkedRecovery && !touchSource));
   const editSource = process.env.PENCHANT_SMOKE_STUDIO_EDIT_SOURCE;
   assert.ok(!editSource || (linkedRecovery && ["keep", "remove"].includes(editSource)));
   const removePublishedSource = editSource === "remove";
@@ -100,6 +108,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let uploadedReplacement;
   let publishedPhotoReads = 0;
   let captionEdits = 0;
+  let staleTagWrites = 0;
+  let lostTagReceipts = 0;
   let categoryEdits = 0;
   let optionalCatalogReads = 0;
   let uploads = 0;
@@ -301,10 +311,32 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(filters.get("id"), "eq." + taggedPostId);
       assert.equal(filters.get("url"), touchSource ? "is.null" : removePublishedSource ? "eq." + intendedSource : null);
       assert.equal(filters.get("price"), null);
-      assert.equal(filters.get("brand"), null);
+      assert.equal(filters.get("brand"), detachTag && !tagOnlyReceipt ? "eq." + audio.name : null);
+      assert.equal(filters.get("catalog_product_id"), detachTag ? "eq." + codeProduct.id : null);
+      assert.equal(filters.get("catalog_variant_id"), detachTag
+        ? staleTagWrites ? "eq." + nextVariantId : "is.null" : null);
       const patch = request.postDataJSON();
-      assert.deepEqual(patch, { title: revisedCaption,
-        ...(touchSource ? { url: intendedSource } : removePublishedSource ? { url: null } : {}) });
+      assert.deepEqual(patch, {
+        ...(!tagOnlyReceipt ? { title: revisedCaption } : {}),
+        ...(touchSource ? { url: intendedSource } : removePublishedSource ? { url: null } : {}),
+        ...(detachTag && !tagOnlyReceipt ? { brand: correctedBrand } : {}),
+        ...(detachTag ? { catalog_product_id: null, catalog_variant_id: null } : {}),
+      });
+      if (tagOnlyReceipt && !lostTagReceipts) {
+        if (tagOnlyReceipt === "after") {
+          savedPost = { ...savedPost, ...patch };
+          captionEdits++;
+        }
+        lostTagReceipts++;
+        return route.fulfill({ status: 503, json: { message: "Synthetic save acknowledgement unavailable" } });
+      }
+      if (tagChangesDuringSave && !staleTagWrites) {
+        // Same author's post was refreshed by an independent catalog edit.
+        // A conditional update with the old variant receipt matches no row.
+        savedPost = { ...savedPost, catalog_variant_id: nextVariantId };
+        staleTagWrites++;
+        return route.fulfill({ status: 200, json: null });
+      }
       captionEdits++;
       savedPost = { ...savedPost, ...patch };
       return route.fulfill({ status: 200, json: savedPost });
@@ -1007,7 +1039,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await activate(button("Edit Post"));
     await page.waitForURL(origin + "/edit/" + taggedPostId);
     const authorCaption = page.getByRole("textbox", { name: "Caption", exact: true });
-    await authorCaption.fill(revisedCaption);
+    if (!tagOnlyReceipt) await authorCaption.fill(revisedCaption);
     assert.equal(await page.getByRole("textbox", { name: "Price (optional)", exact: true }).count(), 0);
     if (touchSource) {
       const toggle = button("More details (optional)");
@@ -1017,6 +1049,33 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await link.inputValue(), "");
       await link.fill(intendedSource);
       assert.equal(savedPost.url, null, "the drafted link is not yet public");
+      assert.equal(captionEdits, 0);
+    }
+    if (tagOnlyReceipt) {
+      await button("Remove product tag").press("Enter");
+      await button("Undo product tag removal").waitFor();
+      assert.equal(await authorCaption.inputValue(), postText);
+      assert.equal(savedPost.catalog_product_id, codeProduct.id);
+    } else if (detachTag) {
+      const authorBrand = page.getByRole("textbox", { name: "Brand (optional)", exact: true });
+      const removeTag = button("Remove product tag");
+      const undo = button("Undo product tag removal");
+      await authorBrand.fill(correctedBrand);
+      await button("Save changes").press("Enter");
+      await page.getByText("Remove the tagged product before saving a different brand. The photo and source link will stay.", { exact: true }).waitFor();
+      assert.equal(captionEdits, 0);
+      await removeTag.press("Enter");
+      await page.getByText("Tag removed in this draft. Save changes to update your post.", { exact: true }).waitFor();
+      await undo.press("Enter");
+      await removeTag.waitFor();
+      await button("Save changes").press("Enter");
+      assert.equal(captionEdits, 0, "undo must keep an otherwise inconsistent tag from being published");
+      await removeTag.press("Enter");
+      await undo.waitFor();
+      assert.equal(await authorCaption.inputValue(), revisedCaption);
+      assert.equal(await authorBrand.inputValue(), correctedBrand);
+      assert.equal(savedPost.catalog_product_id, codeProduct.id);
+      assert.equal(savedPost.url, intendedSource);
       assert.equal(captionEdits, 0);
     }
     if (editSource) {
@@ -1047,10 +1106,49 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(captionEdits, 0, "link controls must be draft-only");
     }
     await activate(button("Save changes"));
+    if (tagOnlyReceipt) {
+      await page.getByText("We couldn’t confirm the post save. Your edits are still here.", { exact: true }).waitFor();
+      const matched = page.getByText("The latest post matches your edits. No need to submit again.", { exact: true });
+      if (tagOnlyReceipt === "after") {
+        await matched.waitFor();
+        assert.equal(savedPost.catalog_product_id, null);
+        assert.equal(captionEdits, 1);
+        await button("Done reviewing").press("Enter");
+      } else {
+        await page.getByText("The latest post doesn’t match your draft. Review it before choosing whether to save again.", { exact: true }).waitFor();
+        assert.equal(await matched.count(), 0, "a tag-only draft still needs review if the attempted write never happened");
+        assert.equal(await button("Done reviewing").count(), 0);
+        assert.equal(savedPost.catalog_product_id, codeProduct.id);
+        assert.equal(captionEdits, 0);
+        await button("Keep my edits").press("Enter");
+        await button("Undo product tag removal").waitFor();
+        await button("Save changes").press("Enter");
+      }
+      assert.equal(lostTagReceipts, 1);
+    }
+    if (tagChangesDuringSave) {
+      await page.getByText("The current product tag is different. Choose again if you want to remove it.", { exact: true }).waitFor();
+      await button("Keep my edits").press("Enter");
+      assert.equal(await authorCaption.inputValue(), revisedCaption);
+      await button("Save changes").press("Enter");
+      await page.getByText("The linked product changed. Review the current tag before removing it.", { exact: true }).waitFor();
+      assert.equal(staleTagWrites, 1);
+      assert.equal(captionEdits, 0, "review cannot automatically retry a removal against a different tag");
+      assert.equal(savedPost.catalog_variant_id, nextVariantId);
+      await button("Remove product tag").press("Enter");
+      await button("Undo product tag removal").waitFor();
+      await button("Save changes").press("Enter");
+    }
     await page.waitForURL(view);
-    await page.getByRole("heading", { name: revisedCaption, exact: true }).waitFor();
+    await page.getByRole("heading", { name: tagOnlyReceipt ? postText : revisedCaption, exact: true }).waitFor();
     assert.equal(savedPost.url, removePublishedSource ? null : intendedSource);
-    assert.equal(savedPost.brand, expectedBrand);
+    assert.equal(savedPost.brand, detachTag && !tagOnlyReceipt ? correctedBrand : expectedBrand);
+    if (detachTag) {
+      assert.equal(savedPost.catalog_product_id, null);
+      assert.equal(savedPost.catalog_variant_id, null);
+      assert.equal(savedPost.category, "electronics");
+      assert.equal(await page.getByText("✓ Verified product", { exact: true }).count(), 0);
+    }
     assert.equal(captionEdits, 1);
   }
   if (unlistedCategoryEdits) {
@@ -1081,7 +1179,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   }
   if (touchRecovery) assert.ok(await page.evaluate(() => window.fixtureStudioTouches) >= 6,
     "the creator recovered and published with actual synthetic touch events");
-  const viewerCaption = linkedRecovery ? revisedCaption : postText;
+  const viewerCaption = linkedRecovery && !tagOnlyReceipt ? revisedCaption : postText;
   if (discovery) {
     await page.goto(origin + "/profile");
     await button("Sign Out").press("Enter");
@@ -1095,7 +1193,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     await page.goto(origin + "/search");
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
-    await search.fill(photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name);
+    if (detachTag) {
+      await search.fill("Barcode");
+      await button("Filter results to photos").press("Enter");
+      await page.getByText("No photos match “barcode”", { exact: true }).waitFor();
+      assert.equal(await button("Open " + viewerCaption).count(), 0, "the old catalog product does not describe the corrected photo");
+    }
+    await search.fill(detachTag ? tagOnlyReceipt ? postText : correctedBrand : photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name);
     await button("Filter results to photos").press("Enter");
     await button("Open " + viewerCaption).press("Enter");
     await page.waitForURL(origin + "/" + taggedPostId);

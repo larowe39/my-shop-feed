@@ -42,6 +42,8 @@ export type Product = {
 };
 
 type EditableListing = Pick<Product, "title" | "brand" | "category" | "price" | "url" | "caption">;
+type EditableListingExpected = EditableListing & Pick<Product, "catalog_product_id" | "catalog_variant_id">;
+type EditableListingPatch = Partial<EditableListing> & { catalog_product_id?: null; catalog_variant_id?: null };
 
 export type SellerProfile = {
   user_id: string;
@@ -88,8 +90,8 @@ type ProductsContextType = {
   addProduct: (input: Omit<Product, "id" | "created_at">) => Promise<void>;
   updateProduct: (
     id: string,
-    input: Partial<EditableListing>,
-    expected: EditableListing,
+    input: EditableListingPatch,
+    expected: EditableListingExpected,
   ) => Promise<"saved" | "changed" | "unconfirmed">;
   loading: boolean;
   error: string | null;
@@ -821,8 +823,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   const updateProduct = async (
     id: string,
-    input: Partial<EditableListing>,
-    expected: EditableListing,
+    input: EditableListingPatch,
+    expected: EditableListingExpected,
   ): Promise<"saved" | "changed" | "unconfirmed"> => {
     const owner = user?.id;
     if (!owner || viewerRef.current !== owner) {
@@ -831,10 +833,10 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     const actorSession = viewerSessionRef.current;
     const sameActor = () => viewerRef.current === owner && viewerSessionRef.current === actorSession;
 
-    const fields = (["title", "brand", "category", "price", "url", "caption"] as const)
+    const fields = (["title", "brand", "category", "price", "url", "caption", "catalog_product_id", "catalog_variant_id"] as const)
       .filter((field) => input[field] !== undefined);
     if (!fields.length) return "saved";
-    const patch = Object.fromEntries(fields.map((field) => [field, input[field]])) as Partial<EditableListing>;
+    const patch = Object.fromEntries(fields.map((field) => [field, input[field]])) as EditableListingPatch;
     let update = supabase.from("products").update(patch).eq("id", id).eq("user_id", owner);
     // Compare only the fields being edited, so unrelated seller changes
     // don't block this save. These predicates and the write are one query.
@@ -842,13 +844,29 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       const previous = expected[field];
       update = previous == null ? update.is(field, null) : update.eq(field, previous);
     }
+    if (fields.includes("brand") && !fields.includes("catalog_product_id") &&
+        Object.hasOwn(expected, "catalog_product_id")) {
+      // A brand edit must not race with a tag attached after the form read.
+      // Leave the tag alone, but compare the same previously seen tag fields.
+      for (const field of ["catalog_product_id", "catalog_variant_id"] as const) {
+        const previous = expected[field];
+        update = previous == null ? update.is(field, null) : update.eq(field, previous);
+      }
+    }
     const confirmed = await confirmListingEditWrite((signal) => update.abortSignal(signal).select().maybeSingle(), id, owner);
     if (!sameActor()) throw new Error("Listing edit session changed");
     if (confirmed.outcome !== "saved") return confirmed.outcome;
+    const row = confirmed.row as Product;
+    if (patch.catalog_product_id === null &&
+        (row.catalog_product_id !== null || row.catalog_variant_id !== null)) return "unconfirmed";
 
     setProducts((prev) =>
       !sameActor() ? prev : prev.map((product) =>
-        product.id === id ? ({ ...product, ...(confirmed.row as Product) } as Product) : product
+        product.id === id ? ({
+          ...product,
+          ...row,
+          ...(patch.catalog_product_id === null ? { catalog_search_terms: [] } : {}),
+        } as Product) : product
       )
     );
     return "saved";
