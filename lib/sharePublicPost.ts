@@ -1,5 +1,7 @@
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9_-]{0,100}\.(?:png|jpe?g|webp|heic|heif)$/i;
+const PUBLIC_IMAGE_PREFIX = "/storage/v1/object/public/product-images/";
+const PHOTO_MEDIA_TYPE = /^image\/(?:png|jpe?g|webp|heic|heif)(?:;|$)/i;
 type Moderate = { status?: string | null; is_hidden?: boolean | null; is_blurred?: boolean | null };
 export type PublicPostShareRow = {
   id: string;
@@ -22,23 +24,28 @@ export function publicPostShareHref(config: string | undefined, id: string): str
   }
 }
 
-export function photoCanBeShared(row: PublicPostShareRow, backend: string): boolean {
+function guestPhotoUrl(row: PublicPostShareRow, backend: string): string | null {
   const { id, user_id: owner, image_url: image, moderation } = row;
   if (!UUID.test(id) || !owner || !UUID.test(owner) || !image ||
-    moderation?.status !== "approved" || moderation.is_hidden !== false || moderation.is_blurred !== false) return false;
+    moderation?.status !== "approved" || moderation.is_hidden !== false || moderation.is_blurred !== false) return null;
   try {
     const source = new URL(backend);
-    const publicPrefix = "/storage/v1/object/public/product-images/";
+    if (source.protocol !== "https:" && source.protocol !== "http:") return null;
+    let path = image;
     if (image.includes("://")) {
       const actual = new URL(image);
-      if (actual.origin !== source.origin || !actual.pathname.startsWith(publicPrefix) ||
-        actual.username || actual.password || actual.search || actual.hash) return false;
-      return publicStoragePath(actual.pathname.slice(publicPrefix.length), owner);
+      if (actual.origin !== source.origin || !actual.pathname.startsWith(PUBLIC_IMAGE_PREFIX) ||
+        actual.username || actual.password || actual.search || actual.hash) return null;
+      path = actual.pathname.slice(PUBLIC_IMAGE_PREFIX.length);
     }
-    return publicStoragePath(image, owner);
+    return publicStoragePath(path, owner) ? source.origin + PUBLIC_IMAGE_PREFIX + path : null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function photoCanBeShared(row: PublicPostShareRow, backend: string): boolean {
+  return guestPhotoUrl(row, backend) !== null;
 }
 
 function publicStoragePath(path: string, owner: string): boolean {
@@ -65,7 +72,12 @@ export async function verifyGuestPostShare(
     const row = rows[0];
     const relation = row.product_moderation;
     if (Array.isArray(relation) && relation.length !== 1) return false;
-    return photoCanBeShared({ ...row, moderation: Array.isArray(relation) ? relation[0] : relation }, backend);
+    const photo = guestPhotoUrl({ ...row, moderation: Array.isArray(relation) ? relation[0] : relation }, backend);
+    if (!photo || signal?.aborted) return false;
+    // Verify the exact public object without reading its bytes or sending a session or API key.
+    // An eligible row can still point to a deleted, restricted, or non-image object.
+    const object = await fetcher(photo, { method: "HEAD", credentials: "omit", redirect: "error", cache: "no-store", signal });
+    return !signal?.aborted && object.ok && !object.redirected && PHOTO_MEDIA_TYPE.test(object.headers.get("content-type") ?? "");
   } catch {
     return false;
   }

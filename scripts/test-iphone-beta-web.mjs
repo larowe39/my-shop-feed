@@ -71,6 +71,7 @@ const savedCollectionSmoke = savedCaptionSchemaFallback || savedPhotoRetrySmoke 
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const olderDirectPhoto = process.env.PENCHANT_SMOKE_OLDER_DIRECT_PHOTO;
+const sharePublicPostImageProbe = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_IMAGE_PROBE === "1";
 const sharePublicPostDeadline = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE === "1";
 const sharePublicCaptionSmoke = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION === "1";
 const sharedPostGuestSave = sharePublicCaptionSmoke && process.env.PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE === "1";
@@ -2832,7 +2833,18 @@ test(discoveryPhotoRecovery
       await page.waitForURL(origin + "/");
       const listingPath = "/" + productId;
       const publicImage = origin + "/storage/v1/object/public/product-images/" + sellerId + "/guest-pilot.png";
-      await page.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+      let guestImageAvailable = !sharePublicPostImageProbe;
+      let guestImageChecks = 0;
+      await page.route(publicImage, (route) => {
+        if (route.request().method() !== "HEAD") {
+          return route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng });
+        }
+        guestImageChecks++;
+        assert.equal(route.request().headers().authorization, undefined, "no signed-in token or public API key");
+        assert.equal(route.request().headers().apikey, undefined);
+        assert.equal(route.request().headers().cookie, undefined);
+        return route.fulfill({ status: guestImageAvailable ? 200 : 404, contentType: guestImageAvailable ? "image/png" : "application/json" });
+      });
       const moderation = { status: "approved", is_hidden: false, is_blurred: false };
       const publicStory = "I use this lamp to keep shadows off the bench.";
       let approvedNow = true;
@@ -2894,6 +2906,14 @@ test(discoveryPhotoRecovery
       assert.equal(await copyPost.count(), 0);
       allowGuest = true;
       await postShare.click();
+      if (sharePublicPostImageProbe) {
+        await page.getByRole("alert").filter({ hasText: "without an account" }).waitFor();
+        assert.equal(guestImageChecks, 1, "an eligible row still requires an available photo");
+        assert.equal(await copyPost.count(), 0);
+        assert.equal(await page.evaluate(() => window.fixtureCopiedPublicPost), undefined);
+        guestImageAvailable = true;
+        await postShare.click();
+      }
       if (sharePublicPostDeadline) {
         await copyPost.waitFor();
         let release;
@@ -2920,7 +2940,8 @@ test(discoveryPhotoRecovery
       await visibleText("PENCHANT post link copied.").waitFor();
       const copied = await page.evaluate(() => window.fixtureCopiedPublicPost);
       assert.equal(copied, "https://penchant-share-test.example.invalid" + listingPath);
-      assert.equal(guestChecks, sharePublicPostDeadline ? 5 : 2);
+      assert.equal(guestChecks, sharePublicPostDeadline ? 5 : sharePublicPostImageProbe ? 3 : 2);
+      assert.equal(guestImageChecks, sharePublicPostDeadline || sharePublicPostImageProbe ? 2 : 1);
       assert.equal(state.shopClicks, 0);
       assert.equal(await page.getByRole("button", { name: "Share store link", exact: true }).count(), 1);
       let guestPhotoHidden = false;

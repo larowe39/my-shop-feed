@@ -9,6 +9,7 @@ const shareOrigin = "https://share.example.invalid";
 const approved = { status: "approved", is_hidden: false, is_blurred: false };
 const publicImage = backend + "/storage/v1/object/public/product-images/" + owner + "/image.png";
 const post = { id, user_id: owner, image_url: publicImage, moderation: approved };
+const imageMetadata = (type = "image/png") => new Response(null, { headers: { "content-type": type } });
 
 test("a post share uses only the configured HTTPS origin and UUID", () => {
   assert.equal(publicPostShareHref(shareOrigin, id), shareOrigin + "/" + id);
@@ -36,6 +37,14 @@ test("only a public owned photo with explicit approval is eligible", () => {
 test("a fresh public-catalog proof does not use the viewer session and fails closed", async () => {
   const guestRow = { id, user_id: owner, image_url: publicImage, product_moderation: [approved] };
   const ok = async (url, options) => {
+    if (options.method === "HEAD") {
+      assert.equal(url, publicImage);
+      assert.equal(options.credentials, "omit");
+      assert.equal(options.redirect, "error");
+      assert.equal(options.cache, "no-store");
+      assert.equal(options.headers, undefined, "no credentials sent to the public object");
+      return imageMetadata();
+    }
     assert.equal(new URL(url).pathname, "/rest/v1/products");
     assert.equal(new URL(url).searchParams.get("id"), "eq." + id);
     assert.deepEqual(options.headers, { apikey: "public-fixture-key", Authorization: "Bearer public-fixture-key" });
@@ -86,8 +95,54 @@ test("a response with a stalled body cannot override a different successful rech
   });
   assert.equal(await stalled.result, "timed_out");
   const fresh = startGuestPostShareCheck(backend, "public-fixture-key", id,
-    { fetcher: async () => Response.json([guestRow]) });
+    { fetcher: async (_url, options) => options.method === "HEAD" ? imageMetadata() : Response.json([guestRow]) });
   assert.equal(await fresh.result, "ready");
   finishBody([guestRow]);
   assert.equal(await stalled.result, "timed_out");
+});
+
+
+test("only a public image object at the exact approved path can make a link ready", async () => {
+  const guestRow = { id, user_id: owner, image_url: owner + "/image.png", product_moderation: [approved] };
+  for (const [metadata, readied] of [
+    [imageMetadata("image/png; charset=binary"), true],
+    [imageMetadata("text/html"), false],
+    [new Response(null, { status: 404, headers: { "content-type": "image/png" } }), false],
+    [new Response(null, { status: 403 }), false],
+  ]) {
+    const seen = [];
+    const actual = await verifyGuestPostShare(backend, "public-fixture-key", id, async (url, options) => {
+      seen.push(url);
+      return options.method === "HEAD" ? metadata : Response.json([guestRow]);
+    });
+    assert.equal(actual, readied);
+    assert.equal(seen.length, 2);
+    assert.equal(seen[1], publicImage);
+  }
+  for (const image_url of ["https://foreign.example.invalid/image.png", publicImage + "?token=private"]) {
+    const seen = [];
+    assert.equal(await verifyGuestPostShare(backend, "public-fixture-key", id, async (url) => {
+      seen.push(url);
+      return Response.json([{ ...guestRow, image_url }]);
+    }), false);
+    assert.equal(seen.length, 1, "never check an unapproved object URL");
+  }
+});
+
+test("image metadata uses the original deadline and a late HEAD cannot give the link", async () => {
+  const guestRow = { id, user_id: owner, image_url: publicImage, product_moderation: [approved] };
+  let release, headSignal, started;
+  const headStarted = new Promise((resolve) => { started = resolve; });
+  const pending = startGuestPostShareCheck(backend, "public-fixture-key", id, {
+    timeoutMs: 25, fetcher: async (_url, opts) => {
+      if (opts.method !== "HEAD") return Response.json([guestRow]);
+      headSignal = opts.signal;
+      return new Promise((resolve) => { release = resolve; started(); });
+    },
+  });
+  await headStarted;
+  assert.equal(await pending.result, "timed_out");
+  assert.equal(headSignal.aborted, true);
+  release(imageMetadata());
+  assert.equal(await pending.result, "timed_out");
 });

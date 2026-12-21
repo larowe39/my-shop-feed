@@ -57,6 +57,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
   const inspectTaggedProduct = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE === "1";
+  const coverTaggedPhoto = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_COVER === "1";
+  assert.ok(!coverTaggedPhoto || inspectTaggedProduct);
   assert.ok(!inspectTaggedProduct || linkedRecovery);
   const browseTaggedPhotos = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1";
   assert.ok(!browseTaggedPhotos || inspectTaggedProduct);
@@ -210,7 +212,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       }
       if (productDetailReads === 2) { detailEntered(); await heldDetail; }
       return route.fulfill({ status: 200, json: [{ id: codeProduct.id, name: codeProduct.name,
-        model_number: productDetailReads === 2 ? "Late Label" : "S-42" }] }).catch(() => {});
+        model_number: productDetailReads === 2 ? "Late Label" : productDetailReads === 4 && coverTaggedPhoto ? "S-43" : "S-42" }] }).catch(() => {});
     }
     if (photoBrand && !id && (query.has("gtin") || query.has("upc"))) {
       const index = query.has("gtin") ? "gtin" : "upc";
@@ -1459,6 +1461,26 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await page.getByText("Model: Late Label", { exact: true }).count(), 0);
       assert.equal(productDetailReads, 3);
       assert.equal(await button("Open Link").count(), 1, "the separate source link is unchanged");
+      if (coverTaggedPhoto) {
+        const refresh = button("Check optional source link");
+        savedPost = { ...savedPost, product_moderation: [{ status: "approved", is_hidden: false, is_blurred: true }] };
+        await refresh.press("Enter");
+        const covered = button("View anyway");
+        await covered.waitFor();
+        await detailHeading.waitFor({ state: "hidden" });
+        assert.equal(await hide.count(), 0);
+        assert.equal(await show.count(), 0);
+        assert.equal(productDetailReads, 3, "covering a photo never asks for a name or model");
+        await covered.press("Enter");
+        assert.equal(await show.count(), 0, "temporary reveal doesn't restore product metadata");
+        savedPost = { ...savedPost, product_moderation: [{ status: "approved", is_hidden: false, is_blurred: false }] };
+        await refresh.press("Enter");
+        await show.waitFor();
+        assert.equal(await detailHeading.count(), 0, "a refreshed photo waits for an explicit new request");
+        await show.press("Enter");
+        await page.getByText("Model: S-43", { exact: true }).waitFor();
+        assert.equal(productDetailReads, 4);
+      }
       if (browseTaggedPhotos) {
         const more = button("More photos with this tag");
         await more.press("Enter");
