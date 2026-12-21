@@ -3,6 +3,10 @@ import { catalogTradeItemForms } from "./catalogTradeItemCode.ts";
 const MAX_PREPARED_JPEG_BYTES = 3 * 1024 * 1024;
 const MAX_PIXELS = 2_000_000;
 
+// Phone navigation and background events need a JS turn to deliver the
+// cancellation. A resolved promise alone only yields to microtasks.
+const letAppHandleCancellation = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
 export async function scanPreparedRetailJpeg(
   bytes: Uint8Array, signal?: AbortSignal,
 ): Promise<{ printedCodes: string[] }> {
@@ -11,6 +15,7 @@ export async function scanPreparedRetailJpeg(
       bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return empty;
   try {
     const [jpeg, zxing] = await Promise.all([import("jpeg-js"), import("@zxing/library")]);
+    if (signal) await letAppHandleCancellation();
     if (signal?.aborted) return empty;
     const decoded = jpeg.decode(bytes, {
       useTArray: true, formatAsRGBA: true, tolerantDecoding: false,
@@ -50,6 +55,7 @@ export async function scanPreparedRetailJpeg(
       }
     };
     collect(luminance, width, height);
+    if (signal && !signal.aborted) await letAppHandleCancellation();
     if (codes.size < 2 && !signal?.aborted) {
       // One bounded quarter-turn also handles vertical printed labels, even
       // when a different horizontal barcode was already found in this photo.

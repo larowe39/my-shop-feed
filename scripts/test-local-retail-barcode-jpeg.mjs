@@ -69,3 +69,18 @@ test("decoded pixels can propose a known catalog item but never auto-fill the dr
   assert.deepEqual(result.evidence.suggestion, { brand: "Fixture Workshop", model: "Fixture Work Light", category: "tools" });
   assert.doesNotMatch(JSON.stringify(result), new RegExp(ean + "|file:|caption|https?"));
 });
+
+test("a queued cancellation can stop a prepared scan before it reports a code", async () => {
+  const bytes = synthetic(strip(ean), true);
+  // Warm the lazy imports so their first-load I/O isn't what lets the queued
+  // cancellation run. The scanner itself needs to give the app a turn.
+  assert.deepEqual(await scanPreparedRetailJpeg(bytes), { printedCodes: [ean] });
+  const controller = new AbortController();
+  const cancel = setTimeout(() => controller.abort(), 0);
+  try {
+    assert.deepEqual(await scanPreparedRetailJpeg(bytes, controller.signal), { printedCodes: [] });
+    assert.equal(controller.signal.aborted, true);
+  } finally {
+    clearTimeout(cancel);
+  }
+});
