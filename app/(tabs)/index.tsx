@@ -41,6 +41,7 @@ type FeedMode = "for_you" | "following";
 type FeedKeyEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onKeyDown"]>>[0];
 type VisibleListing = { item: Product; isViewable: boolean };
 const FEED_COLLECTION_HOLD = TAGGED_PHOTO_COMPOSER && process.env.EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD === "1";
+const FEED_WORDMARK_ONLY = process.env.EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY === "1";
 const IMPRESSION_VIEWABILITY = { minimumViewTime: 350, viewAreaCoveragePercentThreshold: 45 };
 
 export default function FeedScreen() {
@@ -101,10 +102,10 @@ export default function FeedScreen() {
   });
   const feedTabId = (mode: FeedMode) => `${feedControlsId}-feed-tab-${mode}`;
   const feedPanelId = `${feedControlsId}-feed-panel`;
-  const webFeedTab = (mode: FeedMode) => Platform.OS === "web" ? {
+  const webFeedTab = (mode: FeedMode, compact = false) => Platform.OS === "web" ? {
     tabIndex: (activeFeedMode === mode ? 0 : -1) as 0 | -1,
     "aria-selected": activeFeedMode === mode,
-    "aria-controls": feedPanelId,
+    ...(!compact ? { "aria-controls": feedPanelId } : {}),
     onKeyDown: (event: FeedKeyEvent) => {
       const key = "key" in event ? event.key : event.nativeEvent.key;
       let target: FeedMode;
@@ -466,11 +467,11 @@ export default function FeedScreen() {
     );
   };
 
-  const renderHeader = () => (
+  const renderHeader = (compact = false) => (
     <View style={styles.topHeader}>
       <View style={styles.headerContent}>
         <View style={styles.headerHeading}>
-          <Text accessibilityRole="header" style={styles.brandTitle}>PENCHANT</Text>
+          {!compact && <Text accessibilityRole="header" style={styles.brandTitle}>PENCHANT</Text>}
           <Text style={styles.brandSubtitle}>CURATED FEED</Text>
           <StagingEnvironmentNotice />
         </View>
@@ -510,7 +511,7 @@ export default function FeedScreen() {
             ]}
             ref={forYouTab}
             nativeID={feedTabId("for_you")}
-            {...webFeedTab("for_you")}
+            {...webFeedTab("for_you", compact)}
             onPress={() => selectFeedMode("for_you")}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeFeedMode === "for_you" }}
@@ -533,7 +534,7 @@ export default function FeedScreen() {
             ]}
             ref={followingTab}
             nativeID={feedTabId("following")}
-            {...webFeedTab("following")}
+            {...webFeedTab("following", compact)}
             onPress={() => selectFeedMode("following")}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeFeedMode === "following" }}
@@ -609,11 +610,16 @@ export default function FeedScreen() {
     <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
-      {/* App Header with Segmented Control */}
-      {renderHeader()}
+      {FEED_WORDMARK_ONLY ? (
+        <View testID="feed-pinned-wordmark" style={styles.pinnedWordmark}>
+          <View style={styles.headerContent}>
+            <Text accessibilityRole="header" style={styles.brandTitle}>PENCHANT</Text>
+          </View>
+        </View>
+      ) : renderHeader()}
 
-      <View nativeID={feedPanelId} {...feedPanel} style={styles.panel}>
-        <ReactionReadNotice />
+      <View nativeID={feedPanelId} {...(!FEED_WORDMARK_ONLY ? feedPanel : {})} style={styles.panel}>
+        {!FEED_WORDMARK_ONLY && <ReactionReadNotice />}
 
         <FlatList
           data={displayedProducts}
@@ -621,6 +627,12 @@ export default function FeedScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
           renderItem={renderProductItem}
+          ListHeaderComponent={FEED_WORDMARK_ONLY ? (
+            <View testID="scrollable-feed-header">
+              {renderHeader(true)}
+              <ReactionReadNotice />
+            </View>
+          ) : undefined}
           onViewableItemsChanged={onVisibleListings}
           viewabilityConfig={IMPRESSION_VIEWABILITY}
           refreshControl={
@@ -646,6 +658,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#ffffff",
+  },
+  pinnedWordmark: {
+    backgroundColor: "#ffffff", borderBottomWidth: 1, borderBottomColor: "#f0f0f2",
+    minHeight: 44, justifyContent: "center", paddingVertical: 8, paddingHorizontal: 16,
   },
   topHeader: {
     backgroundColor: "#ffffff",
