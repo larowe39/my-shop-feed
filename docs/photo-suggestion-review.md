@@ -354,3 +354,18 @@ node .\scripts\pilot-regressions.mjs --group captionAssistToSearch --evidence $e
 The public photo shown by this test is synthetic and served from loopback.
 The rehearsal leaves private Staging photos, production, and feature flags
 unchanged. It doesn’t test OCR or an iPhone upload.
+
+## No barcode result: keep the photo, and allow publishing without a tag
+
+The offline `photoOnlyAfterUnreadableBarcode` group verifies two ways out of
+an unreadable barcode: keep typed metadata and optionally use an explicit
+caption suggestion later, or ignore suggestions and publish with the photo
+and caption alone. In the second path a different signed-in fixture account
+can find the approved untagged photo in Search. No brand, catalog item,
+price, or source link is attached merely because it could be suggested.
+
+Run with the same revision-bound evidence command above, changing the group
+to `photoOnlyAfterUnreadableBarcode` and choosing a new evidence file. This
+rehearses the interface with synthetic barcode outcomes and a loopback image.
+It doesn’t verify the real barcode camera reader, photo recognition, hosted
+media visibility, or a physical iPhone.

@@ -534,6 +534,10 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  photoOnlyAfterUnreadableBarcode: [
+    "studioUnreadableBarcodeThenCaption", "studioUnreadableBarcodePhotoOnlyPublish",
+    "studioUnreadableBarcodePhotoOnlyViewer",
+  ],
   captionAssistToSearch: [
     "studioCaptionOffersOptionalStarterCategory", "studioJoinedBrandCaptionSuggestion",
     "studioJoinedBrandCaptionPublish", "studioJoinedBrandCaptionSearchReturn",
