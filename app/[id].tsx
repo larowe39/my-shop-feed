@@ -557,7 +557,13 @@ export default function ProductDetailsScreen() {
             !productsLoading && !catalogError && (blocksStatus === "ready" || blocksStatus === "signed_out") &&
             listingMediaPolicy(product.moderation) === "visible" && (
               <TaggedProductDetails key={JSON.stringify([viewerId, product.id, product.catalog_product_id])}
-                tagId={product.catalog_product_id} />
+                tagId={product.catalog_product_id} focusId={`${detailFocusPrefix}-tag-details`}
+                onBrowse={(event) => {
+                  const tagId = product.catalog_product_id;
+                  if (!validCatalogTagId(tagId)) return;
+                  rememberDetailFocus(event.target, `${detailFocusPrefix}-tag-details`);
+                  router.push({ pathname: "/tagged/[tagId]", params: { tagId, from: product.id } });
+                }} />
             )}
           {suggestions.length > 0 && (
             <View style={styles.related}>

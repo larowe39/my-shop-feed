@@ -24,6 +24,8 @@ const unclassifiedProduct = {
 const nikeProduct = item(nike, "8202", "Air Max 1", "shoes", "Shoes");
 const codeProduct = item(audio, "8220", "Fixture Barcode Speakers", "electronics", "Electronics");
 const variantCodeProduct = item(audio, "8221", "Fixture Barcode Amplifier", "electronics", "Electronics");
+export const taggedBrowseProductFixtureId = codeProduct.id;
+export const taggedBrowseSiblingFixtureId = makeId("8358");
 
 export async function exerciseTaggedComposer({ page, origin, mode }) {
   const touchRecovery = mode === "photo-barcode-label-retry-size-touch";
@@ -56,6 +58,11 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
   const inspectTaggedProduct = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE === "1";
   assert.ok(!inspectTaggedProduct || linkedRecovery);
+  const browseTaggedPhotos = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1";
+  assert.ok(!browseTaggedPhotos || inspectTaggedProduct);
+  const siblingName = "Another creator’s exact tagged photo";
+  const differentName = "Similar caption with a different tag";
+  const coveredName = "Tagged photo held for review";
   let productDetailReads = 0;
   let detailEntered, releaseDetail;
   const awaitingDetail = new Promise((resolve) => { detailEntered = resolve; });
@@ -228,6 +235,16 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     if (discovery && !id) {
       const catalogItem = codeDiscovery ? codeProduct : audioProduct;
+      if (browseTaggedPhotos && savedPost) {
+        const queryIds = query.get("id") ?? "";
+        assert.match(queryIds, /^in\.\(/);
+        assert.ok(queryIds.includes(codeProduct.id));
+        assert.ok(queryIds.includes(motoProduct.id));
+        return route.fulfill({ status: 200, json: [
+          { id: codeProduct.id, name: codeProduct.name, model_number: null },
+          { id: motoProduct.id, name: motoProduct.name, model_number: null },
+        ] });
+      }
       assert.equal(query.get("id"), "in.(" + catalogItem.id + ")");
       if (searchCatalogPartial && ["missing", "aliases"].includes(viewerCatalogPhase)) {
         return route.fulfill({ status: 503, json: { message: "Synthetic product names unavailable" } });
@@ -406,7 +423,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const stillTagged = joinedDiscovery && viewerCatalogPhase !== "creator"
         ? [{ ...savedPost, id: makeId("8353"), title: stillTaggedCaption, brand: audio.name,
           catalog_product_id: codeProduct.id, catalog_variant_id: null, url: null }] : [];
-      return route.fulfill({ response: original, json: [...rows, savedPost, ...stillTagged] });
+      const browsingPhotos = browseTaggedPhotos ? [
+        { ...savedPost, id: taggedBrowseSiblingFixtureId, title: siblingName, url: null },
+        { ...savedPost, id: makeId("8359"), title: differentName, catalog_product_id: motoProduct.id, url: null },
+        { ...savedPost, id: makeId("8360"), title: coveredName, url: null,
+          product_moderation: [{ status: "approved", is_hidden: false, is_blurred: true }] },
+      ] : [];
+      return route.fulfill({ response: original, json: [...rows, savedPost, ...stillTagged, ...browsingPhotos] });
     }
     const body = route.request().postDataJSON();
     postBodies.push(body);
@@ -1436,9 +1459,31 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await page.getByText("Model: Late Label", { exact: true }).count(), 0);
       assert.equal(productDetailReads, 3);
       assert.equal(await button("Open Link").count(), 1, "the separate source link is unchanged");
-      await hide.press("Enter");
-      await detailHeading.waitFor({ state: "hidden" });
-      assert.equal(await show.evaluate((node) => node === document.activeElement), true);
+      if (browseTaggedPhotos) {
+        const more = button("More photos with this tag");
+        await more.press("Enter");
+        await page.waitForURL((url) => url.pathname === "/tagged/" + codeProduct.id && url.searchParams.get("from") === taggedPostId);
+        await page.getByRole("heading", { name: "Photos with this tag", exact: true }).waitFor();
+        const other = button("Open " + siblingName);
+        await other.waitFor();
+        assert.equal(await button("Open " + coveredName).count(), 0);
+        assert.equal(await button("Open " + differentName).count(), 0);
+        assert.equal(await button("Open " + viewerCaption).count(), 0);
+        assert.equal(await button("Open Link").count(), 0, "a tag collection is not a store");
+        await other.press("Enter");
+        await page.waitForURL(origin + "/" + taggedBrowseSiblingFixtureId);
+        await page.getByRole("heading", { name: siblingName, exact: true }).waitFor();
+        await page.goBack();
+        await other.and(page.locator(":focus")).waitFor();
+        await button("Back from tagged photos").press("Enter");
+        await page.waitForURL(origin + "/" + taggedPostId);
+        await show.and(page.locator(":focus")).waitFor();
+        assert.equal(productDetailReads, 3, "visiting more photos does not reopen or re-fetch a hidden disclosure");
+      } else {
+        await hide.press("Enter");
+        await detailHeading.waitFor({ state: "hidden" });
+        assert.equal(await show.evaluate((node) => node === document.activeElement), true);
+      }
     }
     if (viewerDiscovery) {
       const book = button("Save product");

@@ -8,7 +8,11 @@ import { exactTaggedProductLabel, validCatalogTagId } from "../lib/taggedProduct
 type DetailsState = { status: "closed" | "loading" | "missing" | "error" } |
   { status: "ready"; name: string; model: string };
 
-export function TaggedProductDetails({ tagId }: { tagId: string }) {
+export function TaggedProductDetails({ tagId, focusId, onBrowse }: {
+  tagId: string;
+  focusId?: string;
+  onBrowse?: (event: GestureResponderEvent) => void;
+}) {
   const controlsId = useId();
   const [details, setDetails] = useState<DetailsState>({ status: "closed" });
   const active = useRef<AbortController | null>(null);
@@ -61,7 +65,7 @@ export function TaggedProductDetails({ tagId }: { tagId: string }) {
   const expanded = details.status !== "closed";
   return (
     <View style={styles.section}>
-      <Pressable ref={showButton} style={styles.action} accessibilityRole="button"
+      <Pressable nativeID={focusId} ref={showButton} style={styles.action} accessibilityRole="button"
         accessibilityState={{ expanded }}
         {...(Platform.OS === "web" ? { "aria-controls": controlsId, "aria-expanded": expanded } : {})}
         onPress={() => {
@@ -78,6 +82,11 @@ export function TaggedProductDetails({ tagId }: { tagId: string }) {
           <View style={styles.details} accessibilityLiveRegion="polite">
             <Text accessibilityRole="header" style={styles.name}>{details.name}</Text>
             {!!details.model && <Text style={styles.note}>Model: {details.model}</Text>}
+            {!!onBrowse && (
+              <Pressable style={styles.action} accessibilityRole="button" onPress={onBrowse}>
+                <Text style={styles.actionText}>More photos with this tag</Text>
+              </Pressable>
+            )}
           </View>
         )}
         {(details.status === "error" || details.status === "missing") && (

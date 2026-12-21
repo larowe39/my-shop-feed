@@ -1,0 +1,88 @@
+import { useLocalSearchParams, useRouter } from "expo-router";
+import React, { useId, useMemo, useRef } from "react";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ProductGrid } from "../../components/ProductGrid";
+import { BrowseCatalogStatus, BrowsePhotoRefresh } from "../../components/BrowseCatalogStatus";
+import { SellerListingStatus } from "../../components/SellerListingStatus";
+import { useAuth } from "../../hooks/AuthContext";
+import { useProducts } from "../../hooks/ProductsContext";
+import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
+import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
+import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
+import { listingMediaPolicy } from "../../lib/listingMediaPolicy";
+import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
+import { exactTaggedPhotos } from "../../lib/taggedPhotoCollection";
+import { validCatalogTagId } from "../../lib/taggedProductLabel";
+
+export default function TaggedPhotosScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ tagId?: string; from?: string }>();
+  const tagId = validCatalogTagId(params.tagId) ? params.tagId : "";
+  const from = validCatalogTagId(params.from) ? params.from : undefined;
+  const { user } = useAuth();
+  const { products, loading, error, refresh } = useProducts();
+  const { canShowSeller, status } = useSellerBlocks();
+  const available = TAGGED_PHOTO_COMPOSER && !!tagId;
+  const canRead = status === "ready" || status === "signed_out";
+  const matches = useMemo(() => available && canRead ? exactTaggedPhotos(products, tagId, from).filter((photo) =>
+    !!photo.image_url?.trim() && listingMediaPolicy(photo.moderation) === "visible" && canShowSeller(photo.user_id)
+  ) : [], [available, canRead, products, tagId, from, canShowSeller]);
+  const backId = useId();
+  const title = useRef<React.ComponentRef<typeof Text>>(null);
+  const retryControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const refreshControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const scope = JSON.stringify([user?.id, tagId, from]);
+  const retry = useBrowseCatalogRetry({
+    loading, failed: Boolean(error), refresh, primary: title, fallback: title,
+    successAction: refreshControl, failureFallback: retryControl, scope,
+  });
+  const rememberFocus = useListingReturnFocus(scope, 0, backId);
+  const browse = () => router.navigate("/search");
+  return (
+    <SafeAreaView style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.body}>
+        <Pressable nativeID={backId} style={styles.action} accessibilityRole="button" accessibilityLabel="Back from tagged photos"
+          onPress={() => { if (router.canGoBack()) router.back(); else router.replace("/search"); }}>
+          <Text style={styles.actionText}>Back</Text>
+        </Pressable>
+        <Text ref={title} accessibilityRole="header" {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})} style={styles.heading}>
+          Photos with this tag
+        </Text>
+        {!available ? (
+          <View>
+            <Text style={styles.hint}>This tag isn’t available.</Text>
+            <Pressable style={styles.action} accessibilityRole="button" onPress={browse}>
+              <Text style={styles.actionText}>Browse photos</Text>
+            </Pressable>
+          </View>
+        ) : <>
+          <Text style={styles.hint}>Other public photos tagged with the same product.</Text>
+          <SellerListingStatus />
+          {(loading || error || retry.retrying) ? (
+            <BrowseCatalogStatus loading={loading} retrying={retry.retrying}
+              retryRef={retryControl} onRetry={retry.retry} />
+          ) : canRead && (
+            <>
+              <BrowsePhotoRefresh controlRef={refreshControl} label="Refresh tagged photos" onRefresh={retry.retry} />
+              <ProductGrid products={matches} photoFirst onOpenFocus={rememberFocus}
+                onPressProduct={(p) => router.push(`/${encodeURIComponent(p.id)}`)}
+                emptyTitle="No other photos with this tag yet"
+                emptyDescription="Keep browsing to find more photos."
+                emptyActionLabel="Browse photos" onEmptyAction={browse} />
+            </>
+          )}
+        </>}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "#fff" },
+  body: { gap: 9, paddingHorizontal: 16, paddingBottom: 32 },
+  heading: { fontSize: 23, color: "#19281F", fontWeight: "800" },
+  hint: { color: "#48584F", lineHeight: 20 },
+  action: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+  actionText: { color: "#245842", fontWeight: "700" },
+});
