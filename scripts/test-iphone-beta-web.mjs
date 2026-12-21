@@ -144,7 +144,8 @@ const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
 const discoverWebDoubleTap = process.env.PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE === "1";
 const categoryPhotoWall = process.env.PENCHANT_SMOKE_CATEGORY_PHOTO_WALL === "1";
 const centeredCategorySelection = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION === "1";
-const collectionWebDrag = process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG === "1";
+const feedCollectionWebDrag = process.env.PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG === "1";
+const collectionWebDrag = feedCollectionWebDrag || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG === "1";
 const independentCollections = collectionWebDrag || process.env.PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS === "1";
 const profileCollections = independentCollections || process.env.PENCHANT_SMOKE_PROFILE_COLLECTIONS === "1";
 const categoryPhotoGestures = process.env.PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES === "1";
@@ -426,6 +427,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(categoryPhotoWall || categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
       ...(categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES: "1" } : {}),
       ...(centeredCategorySelection ? { EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION: "1" } : {}),
+      ...(feedCollectionWebDrag ? { EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_WEB_DRAG: "1" } : {}),
       ...(collectionWebDrag || process.env.PENCHANT_SMOKE_TYPED_WALL_DRAG === "1" ? { EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG: "1" } : {}),
       ...(independentCollections ? { EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1" } : {}),
       ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
@@ -6015,7 +6017,7 @@ test(discoveryPhotoRecovery
           } : {}) } : row) });
       });
       await page.setViewportSize({ width: 367, height: 720 });
-      if (categoryPhotoGestures && appAccountGateSmoke) {
+      if ((categoryPhotoGestures || feedCollectionWebDrag) && appAccountGateSmoke) {
         await page.goto(origin);
         await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
         assert.equal(await page.getByRole("tab").count(), 0);
@@ -6035,11 +6037,11 @@ test(discoveryPhotoRecovery
         await page.getByRole("button", { name: "Create list", exact: true }).tap();
         await page.getByRole("button", { name: "Open private list: Fixture Drag List", exact: true }).waitFor();
       }
-      const holdRoute = categoryCollectionHold ? "/category/accessories" : discoverCollectionHold ? "/search" : "/";
-      if (categoryCollectionHold || discoverCollectionHold) await page.goto(origin + holdRoute);
+      const holdRoute = feedCollectionWebDrag ? "/" : categoryCollectionHold ? "/category/accessories" : discoverCollectionHold ? "/search" : "/";
+      if (holdRoute !== "/") await page.goto(origin + holdRoute);
       else await page.getByRole("tab", { name: /Feed$/ }).tap();
       const photo = page.getByRole("button", {
-        name: ((categoryCollectionHold || discoverCollectionHold) ? "Open " : "View details for ") + fixtureTitle, exact: true,
+        name: (holdRoute === "/" ? "View details for " : "Open ") + fixtureTitle, exact: true,
       });
       if (categoryPhotoGestures) await page.getByTestId("discover-wall-tile").filter({ has: photo }).waitFor();
       const cdp = await context.newCDPSession(page);
@@ -6184,13 +6186,13 @@ test(discoveryPhotoRecovery
           }
           await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
         }
-        if (categoryPhotoGestures && appAccountGateSmoke) {
+        if ((categoryPhotoGestures || feedCollectionWebDrag) && appAccountGateSmoke) {
           await page.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
           await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
           const reads = state.catalogReads;
           await page.goto(origin + holdRoute);
           await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
-          assert.equal(await page.getByTestId("discover-wall-tile").count(), 0);
+          assert.equal(await photo.count(), 0);
           assert.equal(await page.getByText("Fixture Drag List", { exact: true }).count(), 0);
           assert.equal(state.catalogReads, reads);
         }

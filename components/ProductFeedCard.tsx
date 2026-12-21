@@ -1,3 +1,4 @@
+import type { CollectionTouch } from "../lib/privateCollectionDrop";
 import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
 import { feedPhotoAttempt, feedPhotoCachePolicy, feedPhotoScope, type FeedPhotoRetry } from "../lib/feedPhotoRetry";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
@@ -42,7 +43,8 @@ export type ProductFeedCardProps = {
   onSellerPress?: () => void;
   detailFocusId?: string;
   onProductPress: (activator: unknown, returnId?: string) => void;
-  onOrganizeSavedPhoto?: (activator: unknown, returnId?: string) => void;
+  independentCollection?: boolean;
+  onOrganizeSavedPhoto?: (activator: unknown, returnId?: string, touch?: CollectionTouch) => void;
 };
 
 export function safeImageUri(uri?: string | null): string | null {
@@ -71,6 +73,7 @@ export function ProductFeedCard({
   onSellerPress,
   detailFocusId,
   onProductPress,
+  independentCollection = false,
   onOrganizeSavedPhoto,
 }: ProductFeedCardProps) {
   const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
@@ -290,13 +293,21 @@ export function ProductFeedCard({
             onPressIn={canHoldToOrganize ? () => { heldPhoto.current = false; } : undefined}
             onLongPress={canHoldToOrganize ? (event) => {
               heldPhoto.current = true;
-              onOrganizeSavedPhoto?.(event.target, photoDetailsId);
+              const originalType = (event.nativeEvent as { type?: string }).type;
+              const source = Platform.OS === "web" && originalType === "touchstart" && event.nativeEvent.touches?.length === 1
+                ? event.nativeEvent.touches[0] : undefined;
+              onOrganizeSavedPhoto?.(event.target, photoDetailsId, source ? {
+                identifier: source.identifier,
+                x: source.pageX - window.scrollX,
+                y: source.pageY - window.scrollY,
+              } : undefined);
             } : undefined}
             onPress={(event) => {
               if (canHoldToOrganize && heldPhoto.current) { heldPhoto.current = false; return; }
               onProductPress(event.target, photoDetailsId);
             }}
-            accessibilityHint={canHoldToOrganize ? "Touch and hold to organize this saved photo." : undefined}
+            accessibilityHint={canHoldToOrganize ? (independentCollection ? "Touch and hold to organize this photo."
+              : "Touch and hold to organize this saved photo.") : undefined}
             style={styles.imageDetails}
             accessibilityRole="button"
             accessibilityLabel={`View details for ${product.title}`}

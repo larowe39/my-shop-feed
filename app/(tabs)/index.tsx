@@ -1,3 +1,5 @@
+import type { CollectionTouch } from "../../lib/privateCollectionDrop";
+import { relatedPhotoPreview } from "../../lib/relatedListings";
 import { FOOD_DRINK_DISCOVERY_PILOT } from "../../lib/discoveryTaxonomy";
 import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
 import { publicDiscoveryDisplaysPost } from "../../constants/categories";
@@ -41,12 +43,16 @@ type FeedMode = "for_you" | "following";
 type FeedKeyEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onKeyDown"]>>[0];
 type VisibleListing = { item: Product; isViewable: boolean };
 const FEED_COLLECTION_HOLD = TAGGED_PHOTO_COMPOSER && process.env.EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD === "1";
+const FEED_INDEPENDENT_COLLECTIONS = FEED_COLLECTION_HOLD &&
+  process.env.EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS === "1";
+const FEED_COLLECTION_WEB_DRAG = FEED_INDEPENDENT_COLLECTIONS &&
+  process.env.EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_WEB_DRAG === "1";
 const FEED_WORDMARK_ONLY = process.env.EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY === "1";
 const IMPRESSION_VIEWABILITY = { minimumViewTime: 350, viewAreaCoveragePercentThreshold: 45 };
 
 export default function FeedScreen() {
   const router = useRouter();
-  const { status: blocksStatus } = useSellerBlocks();
+  const { status: blocksStatus, canShowSeller } = useSellerBlocks();
   const { user } = useAuth();
   const ledger = useLedgerEntry();
   const reportFeedFailure = useRef<React.ComponentRef<typeof Pressable>>(null);
@@ -203,10 +209,17 @@ export default function FeedScreen() {
 
   const displayedProducts =
     activeFeedMode === "for_you" ? forYouProducts : followingProducts;
-  const [organizer, setOrganizer] = useState<{ accountId: string; photoId: string; returnId?: string; source?: HTMLElement } | null>(null);
-  const organizerPhoto = organizer?.accountId === userId && savedReadStatus === "ready" &&
-    organizer && savedIds.includes(organizer.photoId) && !isSavePending(organizer.photoId)
-    ? displayedProducts.find((photo) => photo.id === organizer.photoId) : undefined;
+  const canOrganizeFeedPhoto = useCallback((item: Product) =>
+    FEED_COLLECTION_HOLD && Boolean(userId) && blocksStatus === "ready" && !loading && !error &&
+    canShowSeller(item.user_id) && Boolean(relatedPhotoPreview(item)) &&
+    (FEED_INDEPENDENT_COLLECTIONS ||
+      (savedReadStatus === "ready" && savedIds.includes(item.id) && !isSavePending(item.id))),
+  [blocksStatus, canShowSeller, error, isSavePending, loading, savedIds, savedReadStatus, userId]);
+  const [organizer, setOrganizer] = useState<{
+    accountId: string; photoId: string; returnId?: string; source?: HTMLElement; touch?: CollectionTouch;
+  } | null>(null);
+  const organizerPhoto = organizer && organizer.accountId === userId
+    ? displayedProducts.find((photo) => photo.id === organizer.photoId && canOrganizeFeedPhoto(photo)) : undefined;
   const organizerFocus = useRef(false);
   useFocusEffect(useCallback(() => {
     organizerFocus.current = true;
@@ -272,11 +285,14 @@ export default function FeedScreen() {
               : undefined
           }
           detailFocusId={`${feedControlsId}-details-${item.id}`}
-          onOrganizeSavedPhoto={FEED_COLLECTION_HOLD && userId && isSaved && !savePending && savedReadStatus === "ready"
-            ? (activator, returnId) => {
+          independentCollection={FEED_INDEPENDENT_COLLECTIONS}
+          onOrganizeSavedPhoto={userId && canOrganizeFeedPhoto(item)
+            ? (activator, returnId, touch) => {
               const source = Platform.OS === "web" && activator instanceof HTMLElement
                 ? activator.closest<HTMLElement>('[role="button"]') ?? undefined : undefined;
-              if (organizerFocus.current) setOrganizer({ accountId: userId, photoId: item.id, returnId, source });
+              if (organizerFocus.current) setOrganizer({
+                accountId: userId, photoId: item.id, returnId, source, touch: FEED_COLLECTION_WEB_DRAG ? touch : undefined,
+              });
             } : undefined}
           onProductPress={(activator, returnId) => {
             rememberListingFocus(activator, returnId);
@@ -304,6 +320,7 @@ export default function FeedScreen() {
       isSavePending,
       likesReadStatus,
       savedReadStatus,
+      canOrganizeFeedPhoto,
       handleLike,
       handleSave,
       router,
@@ -667,7 +684,8 @@ export default function FeedScreen() {
       </View>
       {organizerPhoto && organizer && userId && (
         <FeedSavedPhotoOrganizer key={JSON.stringify([userId, organizerPhoto.id])}
-          accountId={userId} product={organizerPhoto} onClose={closeOrganizer} />
+          accountId={userId} product={organizerPhoto} onClose={closeOrganizer}
+          independent={FEED_INDEPENDENT_COLLECTIONS} dragStart={organizer.touch} />
       )}
     </SafeAreaView>
   );

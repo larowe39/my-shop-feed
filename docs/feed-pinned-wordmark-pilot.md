@@ -64,3 +64,17 @@ typed Search query. This is local browser evidence, not a physical iPhone test.
 The same visible-photo rule applies to the starting Discover page, later pages
 and filtered results. The rehearsal expects withheld synthetic images to stay
 out of the wall without an image request; it does not verify live policies.
+
+
+### Hold a Feed photo and add it directly to a private collection
+
+When the existing independent-collections option and the Feed hold pilot are
+both enabled, a visible eligible photo can be collected without bookmarking
+it. The additional Feed drag flag lets a web rehearsal drag the held photo into
+a list. Lifting after an interruption or outside the tray does not add it;
+the list button is still available as a simpler alternative. Collection
+membership stays local and separate from the Save and Like controls.
+
+`node scripts/pilot-regressions.mjs --suite touchFeedCollectionDrop` exercises
+cancel, outside drop, completed drop, and returning to the private list using
+synthetic photos. This is not a physical-device or hosting test.
