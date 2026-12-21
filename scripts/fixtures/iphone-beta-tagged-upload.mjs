@@ -53,7 +53,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await page.setViewportSize(useTouch ? { width: 320, height: 540 } : { width: 390, height: 670 });
   const activate = (control) => useTouch ? control.tap() : control.press("Enter");
   const nestedStarter = mode === "nested-starter";
-  const starter = mode === "starter" || nestedStarter;
+  const captionTag = mode === "caption-tag";
+  const starter = mode === "starter" || nestedStarter || captionTag;
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const progressive = process.env.PENCHANT_SMOKE_CATALOG_PROGRESSIVE_OPTIONS === "1";
@@ -701,7 +702,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
 
   const postedPhotoNotice = page.getByText("This is the photo people can see when you publish. Check it for personal details.", { exact: true });
   const referenceNotice = page.getByText("Use the suggestion control below to check the barcode. This separate photo won’t be shared.", { exact: true });
-  const postText = attachLater ? "The new finish looks great on my workbench." : photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
+  const postText = captionTag ? "My Nike Air Max 1 by the door." : attachLater ? "The new finish looks great on my workbench." : photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
   if (mode === "caption-backup") {
     const save = button("Save caption on this phone");
     const restore = button("Restore saved caption");
@@ -1181,6 +1182,29 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.ok(barcodeReads.includes("brand-scoped resolution"));
     await derivative.press("Enter");
     await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+  } else if (captionTag) {
+    const suggestion = button("Use caption suggestion: Nike, Air Max 1");
+    await suggestion.waitFor();
+    assert.equal(await brand.inputValue(), "", "a caption does not auto-apply a brand");
+    assert.equal(await button("Change selected product").count(), 0);
+    await caption.fill("Nike Air Max 1 and adidas Samba OG both on my shelf");
+    await suggestion.waitFor({ state: "hidden" });
+    await caption.fill("My Nike Air Max 100 by the door");
+    assert.equal(await suggestion.count(), 0, "do not match the prefix of another model");
+    await caption.fill(postText);
+    await suggestion.waitFor();
+    await page.getByText("Uses your text, not the photo. Adds a category, not a catalog link.", { exact: true }).waitFor();
+    assert.equal(await brand.inputValue(), "");
+    assert.equal(productReads.length, 0);
+    assert.equal(uploads, 0);
+    assert.deepEqual(postBodies, []);
+    await suggestion.press("Enter");
+    await page.getByText("Shoes · Filled from the product", { exact: true }).waitFor();
+    await page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true }).waitFor();
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(await brand.inputValue(), "Nike");
+    assert.equal(productReads.length, 0);
+    assert.deepEqual(postBodies, []);
   } else if (starter) {
     await brand.fill(expectedBrand);
     await button("Retry brand suggestions").waitFor();

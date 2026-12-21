@@ -21,7 +21,7 @@ export function EditPostTagPicker({ initialBrand, disabled, onChoose, onCancel }
       <TaggedUploadFields brand={brandText} selectedBrand={brand} selectedProduct={product} disabled={disabled}
         onBrandText={(value) => { setBrandText(value); setBrand(null); setProduct(null); }}
         onBrand={(value) => { setBrandText(value.name); setBrand(value); setProduct(null); }}
-        onProduct={setProduct} onPhotoCatalogPick={() => {}} />
+        onProduct={setProduct} onMatchedCatalogPick={() => {}} />
       {product && !choice && (
         <Text accessibilityLiveRegion="polite" style={styles.hint}>
           This suggestion is not verified in the product catalog. Choose a verified match or keep the post untagged.

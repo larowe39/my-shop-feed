@@ -1,3 +1,4 @@
+import { findStarterCaptionTag, indexStarterCaptionTags } from "./captionStarterTag";
 import { resolveListingDepartment } from "../constants/categories";
 import { catalogTradeItemForms } from "./catalogTradeItemCode";
 import { normalizeCatalogText } from "./catalogMatching";
@@ -13,6 +14,17 @@ export type UploadCatalogOptions<T> = { rows: T[]; complete: boolean };
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const maxOptions = 12;
+const starterCaptionIndex = indexStarterCaptionTags(seeds, starterProducts);
+
+export function starterCatalogPickFromCaption(caption: string): { brand: UploadBrand; product: UploadProduct } | null {
+  const match = findStarterCaptionTag(caption, starterCaptionIndex);
+  if (!match) return null;
+  const category = resolveListingDepartment(match.product.category)?.id;
+  return category ? {
+    brand: { ...match.brand, id: null },
+    product: { id: null, key: match.product.slug, name: match.product.name, model: match.product.model, category },
+  } : null;
+}
 function lookupPattern(term: string) {
   const trimmed = term.trim().slice(0, 80).replace(/[\u0000-\u001f*]/g, " ").trim();
   return trimmed ? "%" + trimmed.replace(/[\\%_]/g, "\\$&") + "%" : null;
