@@ -148,8 +148,10 @@ function SignedInUpload() {
     receiptFocusSource.current = null;
     setPublishReview(null);
     setReceiptReview(null);
+    setConfirmPublishRetry(false);
   };
   const [confirmDraftDiscard, setConfirmDraftDiscard] = useState(false);
+  const [confirmPublishRetry, setConfirmPublishRetry] = useState(false);
   const needsPublishReview = Boolean(ownerId && publishReview?.ownerId === ownerId);
   const recoveredEarlierPost = needsPublishReview && receiptReview?.state === "found";
   const currentOwnerId = useRef(ownerId);
@@ -246,6 +248,7 @@ function SignedInUpload() {
     }
     return () => {
       uploadFocused.current = false;
+      setConfirmPublishRetry(false);
       copyAbort.current?.abort();
       restorePreviewFocus.current = false;
       setDraftPreview(null);
@@ -258,7 +261,7 @@ function SignedInUpload() {
       }
       closeCatalogReview("edit");
     };
-  }, [closeCatalogReview]));
+  }, [closeCatalogReview, setConfirmPublishRetry]));
   useLayoutEffect(() => {
     if (Platform.OS !== "web" || !uploadFocused.current) return;
     const control: unknown = catalogSuggestion ? catalogReviewHeading.current : publishControl.current;
@@ -324,6 +327,19 @@ function SignedInUpload() {
     if (control instanceof HTMLElement && control.getClientRects().length &&
         !control.closest('[aria-hidden="true"], [inert]')) control.focus();
   }, [pickerPending, imageUri]);
+  const retryPromptControl = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const keepPublishLockedControl = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const retryFocusTarget = useRef<"keep" | "prompt" | "publish" | null>(null);
+  useLayoutEffect(() => {
+    const destination = retryFocusTarget.current;
+    retryFocusTarget.current = null;
+    if (Platform.OS !== "web" || !uploadFocused.current || !destination) return;
+    const control: unknown = (destination === "keep" ? keepPublishLockedControl :
+      destination === "prompt" ? retryPromptControl : publishControl).current;
+    if (control instanceof HTMLElement && control.getClientRects().length &&
+        !control.closest('[aria-hidden="true"], [inert]')) control.focus();
+  }, [confirmPublishRetry, needsPublishReview]);
+
   const nextDraftFocus = useRef<"keep" | "discard" | "photo" | null>(null);
   useLayoutEffect(() => {
     if (Platform.OS !== "web" || !nextDraftFocus.current) return;
@@ -564,6 +580,7 @@ function SignedInUpload() {
   const checkEarlierPost = async () => {
     const attempt = uncertainPhoto.current;
     if (!ownerId || !attempt || attempt.ownerId !== ownerId || activeReceiptRead.current) return;
+    setConfirmPublishRetry(false);
     const request = Symbol();
     activeReceiptRead.current = request;
     const control: unknown = receiptFindControl.current;
@@ -1618,14 +1635,41 @@ function SignedInUpload() {
                     {receiptReview?.state === "failed" && (
                       <Text accessibilityRole="alert" style={styles.reviewHint}>Couldn’t check this post. Your draft is still here.</Text>
                     )}
-                    <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
-                      disabled={receiptReview?.state === "checking"} onPress={() => {
-                        clearPublishReview();
-                        setSubmitError(null);
-                        setConfirmDraftDiscard(false);
-                      }}>
-                      <Text style={styles.reviewLink}>Allow another publish attempt</Text>
-                    </TouchableOpacity>
+                    {confirmPublishRetry ? (
+                      <View style={styles.discardReview}>
+                        <Text accessibilityRole="header" style={styles.reviewTitle}>Allow publishing again?</Text>
+                        <Text style={styles.reviewHint}>
+                          The earlier attempt could still publish. If you send this draft again, you might create two posts.
+                          This choice only turns Publish back on.
+                        </Text>
+                        <TouchableOpacity ref={keepPublishLockedControl} accessibilityRole="button" style={styles.reviewButton}
+                          onPress={() => {
+                            retryFocusTarget.current = "prompt";
+                            setConfirmPublishRetry(false);
+                          }}>
+                          <Text style={styles.reviewLink}>Keep publishing locked</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={() => {
+                          if (!uploadFocused.current || activeReceiptRead.current || !needsPublishReview) return;
+                          retryFocusTarget.current = "publish";
+                          clearPublishReview();
+                          setSubmitError(null);
+                          setConfirmDraftDiscard(false);
+                        }}>
+                          <Text style={styles.reviewLink}>Unlock Publish</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ) : (
+                      <TouchableOpacity ref={retryPromptControl} accessibilityRole="button" style={styles.reviewButton}
+                        disabled={receiptReview?.state === "checking"} onPress={() => {
+                          if (!uploadFocused.current || activeReceiptRead.current) return;
+                          setConfirmDraftDiscard(false);
+                          retryFocusTarget.current = "keep";
+                          setConfirmPublishRetry(true);
+                        }}>
+                        <Text style={styles.reviewLink}>Allow another publish attempt</Text>
+                      </TouchableOpacity>
+                    )}
                   </>
                 )}
                 {receiptReview?.state === "found" && (
@@ -1691,6 +1735,7 @@ function SignedInUpload() {
                 </View>
               ) : (
                 <TouchableOpacity ref={discardButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
+                  setConfirmPublishRetry(false);
                   nextDraftFocus.current = "keep";
                   setConfirmDraftDiscard(true);
                 }}>

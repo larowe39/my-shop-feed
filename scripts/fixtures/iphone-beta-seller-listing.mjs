@@ -548,12 +548,13 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
         const firstRequest = await earlierRead;
         await visibleText("Checking…").waitFor();
         await findThisPost.evaluate((button) => { button.click(); button.click(); });
-        assert.equal(await findThisPost.evaluate((node) => node === document.activeElement), true);
+        // A disabled read control can lose focus while the request is pending.
         if (switchRecoveryAccount) releaseInitialReceiptRead();
         else lateReply = page.waitForResponse((response) => response.request().method() === "GET" &&
           new URL(response.url()).searchParams.get("select") === "id,user_id,image_url" &&
           response.request() === firstRequest);
         await visibleText("Couldn’t check this post. Your draft is still here.").waitFor({ timeout: 12_000 });
+        await findThisPost.and(page.locator(":focus")).waitFor();
         assert.equal(exactReceiptReads, 1, "repeated activation while checking does not create a second read");
         assert.equal(await publishControl.isDisabled(), true);
         await findThisPost.press("Enter");
@@ -600,8 +601,25 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     assert.equal(await publishControl.isDisabled(), true);
     assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
 
-    await page.getByRole("button", { name: "Allow another publish attempt", exact: true }).click();
+    const allowRetry = page.getByRole("button", { name: "Allow another publish attempt", exact: true });
+    const retryWarning = page.getByRole("heading", { name: "Allow publishing again?", exact: true });
+    const keepLocked = page.getByRole("button", { name: "Keep publishing locked", exact: true });
+    const unlockPublish = page.getByRole("button", { name: "Unlock Publish", exact: true });
+    await allowRetry.press("Enter");
+    await retryWarning.waitFor();
+    assert.equal(await keepLocked.evaluate((node) => node === document.activeElement), true);
+    assert.equal(await publishControl.isDisabled(), true);
+    assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
+    await keepLocked.press("Enter");
+    await retryWarning.waitFor({ state: "detached" });
+    assert.equal(await allowRetry.evaluate((node) => node === document.activeElement), true);
+    assert.equal(await publishControl.isDisabled(), true);
+    await allowRetry.press("Enter");
+    await retryWarning.waitFor();
+    await unlockPublish.press("Enter");
     assert.equal(await publishControl.isDisabled(), false);
+    assert.equal(await publishControl.evaluate((node) => node === document.activeElement), true);
+    await assertDraft();
     assert.deepEqual(counts, { uploads: 3, inserts: 3, published: 1, pending: 1, moderate: 1 });
     let replyRequested;
     const requested = new Promise((resolve) => { replyRequested = resolve; });
@@ -667,11 +685,14 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     await page.getByRole("button", { name: "Back from creator", exact: true }).click();
     await page.waitForURL(`${origin}/upload`);
     assert.equal(await publishControl.isDisabled(), true);
-    await askDiscard.press("Enter");
-    await confirmDiscard.waitFor();
+    const finishReview = verifyEarlierReceipt ? page.getByRole("button", { name: "Start another post", exact: true }) : askDiscard;
+    const finishReviewHeading = verifyEarlierReceipt ? page.getByRole("heading", { name: "Start a new photo draft?", exact: true }) : confirmDiscard;
+    const confirmFinishReview = verifyEarlierReceipt ? page.getByRole("button", { name: "Start new draft", exact: true }) : discardDraft;
+    await finishReview.press("Enter");
+    await finishReviewHeading.waitFor();
     assert.equal(await keepDraft.evaluate((node) => node === document.activeElement), true);
-    await discardDraft.press("Enter");
-    await confirmDiscard.waitFor({ state: "detached" });
+    await confirmFinishReview.press("Enter");
+    await finishReviewHeading.waitFor({ state: "detached" });
     const picker = page.getByRole("button", { name: "Photo Library", exact: true });
     assert.equal(await picker.evaluate((node) => node === document.activeElement), true);
     assert.equal(await titleInput.inputValue(), "");
