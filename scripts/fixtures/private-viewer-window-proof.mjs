@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareLedgerWindows } from "../summarize-feedback-ledger.mjs";
 
@@ -29,9 +32,10 @@ export function verifyDisposableViewerComparison(current) {
   ]);
 
   const csvField = (value) => '"' + value.replaceAll('"', '""') + '"';
-  const csv = ["id,surface,kind,body,created_at",
-    ...rows.map(({ id, surface, kind, body, created_at }) => [id, surface, kind, csvField(body), created_at].join(",")),
+  const csvExport = (input) => ["id,surface,kind,body,created_at",
+    ...input.map(({ id, surface, kind, body, created_at }) => [id, surface, kind, csvField(body), created_at].join(",")),
   ].join("\r\n") + "\r\n";
+  const csv = csvExport(rows);
   const cli = fileURLToPath(new URL("../summarize-feedback-ledger.mjs", import.meta.url));
   const args = ["--from", from, "--until", until, "--expected", "3", "--format", "markdown"];
   const json = spawnSync(process.execPath, [cli, ...args, "--expected-previous", "2"],
@@ -67,4 +71,33 @@ export function verifyDisposableViewerComparison(current) {
   assert.equal(rejected.status, 1);
   assert.equal(rejected.stdout, "");
   assert.doesNotMatch(rejected.stderr, /out-of-scope synthetic column|Private comparison fixture|account_id/);
+
+  // Keep exactly two synthetic raw files' worth of data: the prior file and
+  // the current stream. Compare to the in-memory combined brief, never write it.
+  const dir = mkdtempSync(join(tmpdir(), "penchant-private-ledger-fixture-"));
+  try {
+    const priorJson = join(dir, "private prior.json");
+    const priorCsv = join(dir, "private prior.csv");
+    writeFileSync(priorJson, JSON.stringify(prior), { mode: 0o600 });
+    writeFileSync(priorCsv, csvExport(prior), { mode: 0o600 });
+    const bothCounts = [...args, "--expected-previous", "2"];
+    for (const [extra, input] of [
+      [["--previous-export", priorJson], JSON.stringify(current)],
+      [["--previous-export", priorCsv, "--input-format", "csv"], csvExport(current)],
+    ]) {
+      const separate = spawnSync(process.execPath, [cli, ...bothCounts, ...extra], { input, encoding: "utf8" });
+      assert.equal(separate.status, 0, separate.stderr);
+      assert.equal(separate.stdout, json.stdout);
+      assert.ok(!separate.stdout.includes(dir));
+    }
+    writeFileSync(priorJson, JSON.stringify(current), { mode: 0o600 });
+    const swapped = spawnSync(process.execPath, [cli, ...bothCounts, "--previous-export", priorJson], {
+      input: JSON.stringify(prior), encoding: "utf8",
+    });
+    assert.equal(swapped.status, 1);
+    assert.equal(swapped.stdout, "");
+    assert.ok(!swapped.stderr.includes(dir));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }

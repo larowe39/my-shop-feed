@@ -272,3 +272,8 @@ The combined operator rehearsal also attempts a JSON export with a redundant
 account field on the prior-window receipt. The count may still match, but
 the brief must refuse the export without showing any content. Start over
 with only the five allowed columns rather than editing individual complaints.
+
+The separate-export operator rehearsal uses receipts from the three actual
+loopback forms as the current input and a disposable prior file. It matches the
+same count-only brief as the in-memory comparison for JSON and CSV, and
+rejects swapping the two periods. It does not retain a merged raw export.
