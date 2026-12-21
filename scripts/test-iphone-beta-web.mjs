@@ -136,6 +136,7 @@ const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHAN
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
 const feedCollectionHold = process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
+const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
 const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
 const foodDrinkPostId = "9e000000-0000-4000-8000-000000000001";
 const returningFoodViewer = foodDrinkPublish && process.env.PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER === "1";
@@ -973,7 +974,7 @@ test(discoveryPhotoRecovery
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn || detailPrivateListsSmoke, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: studioReceiptReturningViewer || studioReceiptRestartReview || studioPartialTagReturningViewer ? studioKeyboardReceiptFixtureId : starterLedgerSessionSmoke || starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || studioStorageAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke || process.env.PENCHANT_SMOKE_PAGED_DISCOVER_SWITCH === "1" || process.env.PENCHANT_SMOKE_PAGED_DETAIL_SWITCH === "1" || returningFoodViewer) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1" ? taggedBrowseNextFixtureId : savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn || detailPrivateListsSmoke, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: feedCollectionOwnerSwitch ? productId : studioReceiptReturningViewer || studioReceiptRestartReview || studioPartialTagReturningViewer ? studioKeyboardReceiptFixtureId : starterLedgerSessionSmoke || starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || studioStorageAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke || process.env.PENCHANT_SMOKE_PAGED_DISCOVER_SWITCH === "1" || process.env.PENCHANT_SMOKE_PAGED_DETAIL_SWITCH === "1" || returningFoodViewer) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1" ? taggedBrowseNextFixtureId : savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -4928,6 +4929,7 @@ test(discoveryPhotoRecovery
 
     if (feedCollectionHold) {
       state.saved = true;
+      if (feedCollectionOwnerSwitch) state.commerceBuyerSaved = true;
       const image = origin + "/feed-hold-fixture.png";
       await page.route(image, (route) => route.fulfill({ contentType: "image/png", body: png }));
       await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/products", async (route) => {
@@ -4942,23 +4944,58 @@ test(discoveryPhotoRecovery
       await signInFromProfile();
       await page.getByRole("tab", { name: /Feed$/ }).tap();
       const photo = page.getByRole("button", { name: "View details for " + fixtureTitle, exact: true });
-      await photo.waitFor();
-      await page.waitForFunction((src) => [...document.images].some((im) =>
-        im.src === src && im.complete && im.naturalWidth > 0), image);
-      await photo.scrollIntoViewIfNeeded();
-      const box = await photo.boundingBox();
-      assert.ok(box?.width && box?.height);
       const cdp = await context.newCDPSession(page);
-      const point = { x: box.x + box.width / 2, y: Math.max(85, Math.min(620, box.y + box.height / 2)) };
       const dialog = page.getByRole("dialog");
-      await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [point]});
-      try { await dialog.getByText("Organize saved photo", { exact: true }).waitFor({ timeout: 4500 }); }
-      finally { await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []}); }
+      const hold = async () => {
+        await photo.waitFor();
+        await page.waitForFunction((src) => [...document.images].some((im) =>
+          im.src === src && im.complete && im.naturalWidth > 0), image);
+        await photo.scrollIntoViewIfNeeded();
+        const box = await photo.boundingBox();
+        assert.ok(box?.width && box?.height);
+        const point = { x: box.x + box.width / 2, y: Math.max(85, Math.min(620, box.y + box.height / 2)) };
+        await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [point]});
+        try { await dialog.getByText("Organize saved photo", { exact: true }).waitFor({ timeout: 4500 }); }
+        finally { await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []}); }
+      };
+      await hold();
       assert.equal(new URL(page.url()).pathname, "/", "holding does not open the details route");
       await dialog.getByRole("button", { name: "New list for this photo", exact: true }).tap();
       await dialog.getByRole("textbox", { name: "Name for the new private list", exact: true }).fill("Fixture Feed Collection");
       await dialog.getByRole("button", { name: "Create list and add photo", exact: true }).tap();
       await dialog.getByText("Added to Fixture Feed Collection.", { exact: true }).waitFor();
+      if (feedCollectionOwnerSwitch) {
+        const control = await context.newPage();
+        const signInOnControl = async (email) => {
+          await control.goto(origin + "/sign-in");
+          await control.getByPlaceholder("Email", { exact: true }).fill(email);
+          await control.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+          await control.getByRole("button", { name: "Sign in", exact: true }).click();
+          await control.getByRole("tab", { name: /Feed$/ }).waitFor();
+        };
+        const signOutOnControl = async () => {
+          await control.goto(origin + "/profile");
+          await control.getByRole("button", { name: "Sign Out", exact: true }).click();
+        };
+        try {
+          await signOutOnControl();
+          await dialog.waitFor({ state: "hidden" });
+          await signInOnControl(commerceBuyerEmail);
+          await hold();
+          await dialog.getByRole("button", { name: "New list for this photo", exact: true }).waitFor();
+          assert.equal(await dialog.getByRole("button", { name: /Fixture Feed Collection/ }).count(), 0);
+          await dialog.getByRole("button", { name: "New list for this photo", exact: true }).tap();
+          await dialog.getByRole("textbox", { name: "Name for the new private list", exact: true }).fill("Second viewer collection");
+          await dialog.getByRole("button", { name: "Create list and add photo", exact: true }).tap();
+          await dialog.getByText("Added to Second viewer collection.", { exact: true }).waitFor();
+          await signOutOnControl();
+          await dialog.waitFor({ state: "hidden" });
+          await signInOnControl(testerEmail);
+          await hold();
+          await dialog.getByRole("button", { name: "Remove from list: Fixture Feed Collection", exact: true }).waitFor();
+          assert.equal(await dialog.getByRole("button", { name: /Second viewer collection/ }).count(), 0);
+        } finally { await control.close(); }
+      }
       await dialog.getByRole("button", { name: "Done organizing", exact: true }).tap();
       await dialog.waitFor({ state: "hidden" });
       await photo.tap();
