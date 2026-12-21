@@ -138,6 +138,7 @@ const stagingSetupDiagnosticSmoke = process.env.PENCHANT_SMOKE_STAGING_SETUP_DIA
 const onboardingStateRetrySmoke = stagingSetupDiagnosticSmoke || process.env.PENCHANT_SMOKE_ONBOARDING_STATE_RETRY === "1";
 const onboardingResumeSmoke = process.env.PENCHANT_SMOKE_ONBOARDING_RESUME === "1";
 const skipTasteSetupSmoke = process.env.PENCHANT_SMOKE_SKIP_TASTE_SETUP === "1";
+const taggedGallerySetupSmoke = process.env.PENCHANT_SMOKE_GUEST_TAG_ONBOARDING === "1";
 const sparseOnboardingSmoke = process.env.PENCHANT_SMOKE_SPARSE_ONBOARDING === "1";
 const stagingSparseGateSmoke = process.env.PENCHANT_SMOKE_STAGE_SPARSE_RECOVERY === "1";
 const stagingReviewedGateSmoke = process.env.PENCHANT_SMOKE_STAGE_REVIEWED_RECOVERY === "1";
@@ -368,7 +369,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
       ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
-      ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+      ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(taggedComposer === "discovery-retry-ledger" || process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || privateViewerDigest || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
@@ -1142,7 +1143,7 @@ test(discoveryPhotoRecovery
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((phoneTabSymbols || categoryCoverFallback || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((phoneTabSymbols || categoryCoverFallback || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || taggedGallerySetupSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         if (categoryCoverFallback && url.pathname === "/photo-1548036328-c9fa89d128fa") {
           // A decorative failure must not turn into missing posts or a broken route.

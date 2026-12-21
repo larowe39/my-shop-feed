@@ -60,6 +60,8 @@ const suites = Object.freeze({
   browseAdjacentExactTagPhotos: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE: "1", PENCHANT_SMOKE_ADJACENT_TAG_PHOTOS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   guestReturnsToExactTagPhoto: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE: "1", PENCHANT_SMOKE_ADJACENT_TAG_PHOTOS: "1", PENCHANT_SMOKE_GUEST_TAG_RETURN: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   guestTagPhotoToPrivateList: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE: "1", PENCHANT_SMOKE_ADJACENT_TAG_PHOTOS: "1", PENCHANT_SMOKE_GUEST_TAG_RETURN: "1", PENCHANT_SMOKE_GUEST_TAG_COLLECT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  guestTagReturnChecksViewerBlocks: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE: "1", PENCHANT_SMOKE_ADJACENT_TAG_PHOTOS: "1", PENCHANT_SMOKE_GUEST_TAG_RETURN: "1", PENCHANT_SMOKE_GUEST_TAG_RETURN_BLOCKED: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  guestTagReturnSurvivesRequiredSetup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE: "1", PENCHANT_SMOKE_ADJACENT_TAG_PHOTOS: "1", PENCHANT_SMOKE_GUEST_TAG_RETURN: "1", PENCHANT_SMOKE_GUEST_TAG_ONBOARDING: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   browsePhotosWithExactProductTag: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedProductDetailsRespectCover: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_TAGGED_PRODUCT_COVER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedProductDetailsOnlyWhenRequested: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -360,6 +362,9 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  galleryPrivateCollectionRehearsal: [
+    "guestTagPhotoToPrivateList", "guestTagReturnChecksViewerBlocks", "guestTagReturnSurvivesRequiredSetup",
+  ],
   quick: ["core"],
   discoveryIdentityGate: ["discoveryPhotoRecovery", "creatorDisplayNameChoice", "core"],
   deviceRehearsalGate: ["phoneTabSymbols", "studioPublishEditViewerReceipts", "core"],
