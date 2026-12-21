@@ -8,6 +8,7 @@
     "seed:demo": "node ./scripts/seed-demo-products.js",
     "seed:social": "node ./scripts/seed-social-demo.js",
     "beta:smoke:web": "node --test scripts/test-iphone-beta-web.mjs",
+    "beta:test-auth": "node --test scripts/test-auth-attempt-feedback.mjs scripts/test-app-account-route-coverage.mjs",
     "catalog:backfill": "node ./scripts/backfill-catalog-matches.js",
     "catalog:validate": "node ./scripts/validate-catalog-data.js",
     "catalog:test": "node ./scripts/test-catalog-data.js",
