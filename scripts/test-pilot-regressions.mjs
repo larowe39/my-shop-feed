@@ -964,3 +964,24 @@ test("photo-led Studio proof includes the photo-only route, touch category choic
     "studioRestartedTaggedPhotoToReturningBuyer",
   ]);
 });
+
+
+test("photo wall touch rehearsal pins independent fixture flags without inherited hosted or pilot settings", () => {
+  const plan = selectChecks(["--group", "photoWallTouchRehearsal", "--plan"]);
+  assert.deepEqual(plan.names, [
+    "touchCollectionAccountBoundary", "touchCategoryToProfileCollection", "touchCollectionWithoutSave",
+    "touchDiscoverCollectionDrop", "touchDiscoverDoubleLike",
+  ]);
+  const inherited = { EXPO_PUBLIC_SUPABASE_URL: "not-a-fixture", SUPABASE_ACCESS_TOKEN: "not-for-tests",
+    EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1", PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1" };
+  for (const name of plan.names) {
+    const env = environmentForCheck(inherited, name);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS, undefined);
+    assert.equal(env.EXPO_NO_DOTENV, "1");
+    assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
+    assert.equal(env.PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG,
+      name === "touchDiscoverCollectionDrop" ? "1" : undefined);
+  }
+});

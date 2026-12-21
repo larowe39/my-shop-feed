@@ -8,6 +8,11 @@ import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 
 const suites = Object.freeze({
   core: {},
+  touchCollectionAccountBoundary: { PENCHANT_SMOKE_FEED_COLLECTION_HOLD: "1", PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  touchCategoryToProfileCollection: { PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1", PENCHANT_SMOKE_PROFILE_COLLECTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  touchCollectionWithoutSave: { PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  touchDiscoverCollectionDrop: { PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  touchDiscoverDoubleLike: { PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   accountGateBlocksAppRoutesUntilSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pagedDiscoverRetriesAndContinues: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   accountGateKeepsBackAndReloadSignedOut: { PENCHANT_SMOKE_ACCOUNT_GATE: "history", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -412,6 +417,10 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  photoWallTouchRehearsal: [
+    "touchCollectionAccountBoundary", "touchCategoryToProfileCollection",
+    "touchCollectionWithoutSave", "touchDiscoverCollectionDrop", "touchDiscoverDoubleLike",
+  ],
   photoDiscoveryAndPrivateFeedbackRehearsal: [
     "studioSmallerWebJpegViewer", "guestKeyboardGalleryToPrivateList",
     "guestTagFailedSourcePrivateLedger", "sourceFeedbackDraftClosesOnSignOut",

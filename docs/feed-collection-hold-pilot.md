@@ -68,3 +68,23 @@ holding still opens the private list picker when that flag is on. Run
 `PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE=1` on the isolated web smoke to
 exercise repeated double taps, ordinary tap, keyboard, and hold. This does
 not turn the interaction on for native, Search results, or other tabs.
+
+## Bounded touch rehearsal
+
+From a clean candidate revision, run the five synthetic web paths together:
+
+```sh
+node --test scripts/private-collection-drop.test.mjs scripts/test-pilot-regressions.mjs
+node scripts/pilot-regressions.mjs --group photoWallTouchRehearsal --plan
+node scripts/pilot-regressions.mjs --group photoWallTouchRehearsal \
+  --evidence /tmp/penchant-touch-rehearsal.ndjson --evidence-for "$(git rev-parse HEAD)"
+```
+
+The receipt must be new and outside the checkout. These fixtures isolate
+account ownership and list membership, category navigation, withdrawn photos,
+drag cancellation/release, and Like refusal/retry/no-unlike on repeated tap.
+The runner strips hosted credentials and flags. A green receipt is **not**
+a physical Safari pass or rollout approval. Before enabling web gestures,
+check real iPhone Safari with a short tap, quick double tap, an ordinary swipe,
+and hold/cancel/outside/destination releases. Keep the native and current
+private preview release choices separate.
