@@ -418,6 +418,11 @@ function exportWeb(dir, origin, tempRoot) {
       } : {}),
       ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
       ...(discoverWebDoubleTap ? { EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1" } : {}),
+      ...(process.env.PENCHANT_SMOKE_TYPED_WALL_GESTURES === "1" ? {
+        EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
+        EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1",
+        EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1",
+      } : {}),
       ...(categoryPhotoWall || categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
       ...(categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES: "1" } : {}),
       ...(centeredCategorySelection ? { EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION: "1" } : {}),
@@ -5678,6 +5683,38 @@ test(discoveryPhotoRecovery
         assert.ok(positions[3].y > positions[0].y);
         assert.equal((await wall.innerText()).trim(),"");
         assert.equal(await page.getByRole("button",{name:"Sort photo results",exact:true}).count(),0);
+        if (process.env.PENCHANT_SMOKE_TYPED_WALL_GESTURES === "1") {
+          const targetId = "62000000-0000-4000-8000-000000000001";
+          let likes = 0;
+          await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/product_likes", (route) => {
+            if (route.request().method() !== "POST") return route.fallback();
+            assert.deepEqual(route.request().postDataJSON(),{user_id:commerceCreatorId,product_id:targetId});
+            likes++;
+            return route.fulfill({status:201,body:""});
+          });
+          await first.and(page.getByTestId("discover-double-tap-photo")).waitFor();
+          await first.scrollIntoViewIfNeeded();
+          const box = await first.boundingBox();
+          assert.ok(box && box.width && box.height);
+          const point = {x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2)};
+          const cdp = await context.newCDPSession(page);
+          const tap = async () => {
+            await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+            await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+          };
+          await tap();
+          await tap();
+          await visibleText("♥ Liked").waitFor();
+          assert.equal(likes,1);
+          assert.equal(page.url(),origin + "/search");
+          await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+          try { await visibleText("Organize photo").waitFor({timeout:5500}); }
+          finally { await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]}); }
+          await page.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");
+          assert.equal(await search.inputValue(),"Toolcase");
+          assert.equal(likes,1);
+          assert.equal(state.saveWrites,0);
+        }
         await first.press("Enter");
         await page.waitForURL(origin + "/62000000-0000-4000-8000-000000000001");
         await page.getByRole("heading",{name:"Toolcase fixture 0",exact:true}).waitFor();

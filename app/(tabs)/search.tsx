@@ -258,16 +258,26 @@ function SearchContent() {
   const [organization, setOrganization] = useState<{ id: string; touch?: CollectionTouch } | null>(null);
   const organizingId = organization?.id;
   const dismissOrganization = useCallback(() => setOrganization(null), []);
-  const canOrganizePhoto = (item: Product) => DISCOVER_COLLECTION_HOLD && wallEnabled && !query &&
+  const canUseWallGestures = wallEnabled && !inputIsAhead && (!query || photoResultWall);
+  const canOrganizePhoto = (item: Product) => DISCOVER_COLLECTION_HOLD && canUseWallGestures &&
     Boolean(viewerId) && blocksStatus === "ready" && !productsLoading && !catalogError &&
     (INDEPENDENT_PRIVATE_COLLECTIONS ||
       (savedReadStatus === "ready" && savedIds.includes(item.id) && !isSavePending(item.id))) &&
     Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id);
-  const canLikeByTouch = (item: Product) => DISCOVER_WEB_DOUBLE_TAP_LIKE && wallEnabled && !query &&
+  const canLikeByTouch = (item: Product) => DISCOVER_WEB_DOUBLE_TAP_LIKE && canUseWallGestures &&
     Boolean(viewerId) && blocksStatus === "ready" && !productsLoading && !catalogError &&
     likesReadStatus === "ready" && Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id);
-  const organizingPhoto = organizingId ? discoveryProducts.find((item) =>
+  const gestureRows = query ? visiblePhotoMatches.rows : discoveryProducts;
+  const organizingPhoto = organizingId ? gestureRows.find((item) =>
     item.id === organizingId && canOrganizePhoto(item)) : undefined;
+  const likeWallPhoto = async (item: Product) => {
+    if (!canLikeByTouch(item) || isLikePending(item.id)) return false;
+    if (likedIds.includes(item.id)) return true;
+    return await setProductLiked(item.id) === "updated";
+  };
+  const holdWallPhoto = (item: Product, touch?: CollectionTouch) => {
+    if (canOrganizePhoto(item)) setOrganization({ id: item.id, touch: DISCOVER_COLLECTION_WEB_DRAG ? touch : undefined });
+  };
   useFocusEffect(useCallback(() => dismissOrganization, [dismissOrganization]));
   useLayoutEffect(() => {
     if (organizingId && !organizingPhoto) dismissOrganization();
@@ -683,14 +693,8 @@ function SearchContent() {
                 <ProductGrid key={viewerId} photoFirst photoWall products={discoveryProducts.filter((item) => !!item.image_url &&
                   listingMediaPolicy(item.moderation) === "visible" && canShowSeller(item.user_id))}
                   onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
-                  canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_WEB_DOUBLE_TAP_LIKE ? async (item) => {
-                    if (!canLikeByTouch(item) || isLikePending(item.id)) return false;
-                    if (likedIds.includes(item.id)) return true;
-                    return await setProductLiked(item.id) === "updated";
-                  } : undefined}
-                  canHoldPhoto={canOrganizePhoto} onHoldPhoto={(item, touch) => {
-                    if (canOrganizePhoto(item)) setOrganization({ id: item.id, touch: DISCOVER_COLLECTION_WEB_DRAG ? touch : undefined });
-                  }} emptyTitle="No photos yet"
+                  canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_WEB_DOUBLE_TAP_LIKE ? likeWallPhoto : undefined}
+                  canHoldPhoto={canOrganizePhoto} onHoldPhoto={holdWallPhoto} emptyTitle="No photos yet"
                   emptyDescription="Photos will appear when people post them." />
               </View>}
             {!catalogPending && !blockedListingsPending && laterPhotos.more && laterPhotos.unavailable &&
@@ -774,6 +778,8 @@ function SearchContent() {
                 {visiblePhotoMatches.partial && <Text style={styles.emptyText}>Some parts of your search match these photos.</Text>}
                 <ProductGrid photoFirst photoWall products={visiblePhotoMatches.rows} onPressProduct={openProduct}
                   onOpenFocus={rememberListingFocus} onImpression={trackSearchImpression}
+                  canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_WEB_DOUBLE_TAP_LIKE ? likeWallPhoto : undefined}
+                  canHoldPhoto={canOrganizePhoto} onHoldPhoto={holdWallPhoto}
                   emptyTitle="No photos" emptyDescription="" />
               </View>
             )}
