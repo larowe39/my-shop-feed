@@ -96,3 +96,10 @@ at 320 CSS pixels wide and a reduced viewport during replacement. The
 creator taps the recovery control, sees the selected replacement, and
 taps Publish again without relying on a keyboard focus jump. It does
 not verify an iPhone, VoiceOver, or the native software keyboard.
+
+The isolated `touchStudioPublishReceiptDeadline` path uses synthetic
+touches in a narrow viewport during an unconfirmed **post write**.
+Publish remains disabled until the receipt is reviewed. The creator
+can use **Find this post** to confirm the existing write without sending
+a second upload or post. This is separate from upload-error recovery
+and is not a physical-phone or native keyboard test.

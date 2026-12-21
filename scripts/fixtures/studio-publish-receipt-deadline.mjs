@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false } = {}) {
+  if (touch) await page.setViewportSize({ width: 320, height: 540 });
+  const activate = (control) => touch ? control.tap() : control.press("Enter");
   const title = "Synthetic workbench light";
   const revised = "Warm lamp above the vise";
   const button = (name) => page.getByRole("button", { name, exact: true });
@@ -66,14 +68,20 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
   });
   try {
     await page.goto(origin + "/upload");
+    if (touch) await page.evaluate(() => {
+      window.fixtureReceiptTouches = 0;
+      document.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "touch") window.fixtureReceiptTouches++;
+      });
+    });
     const draft = page.getByRole("textbox", { name: "Caption", exact: true });
     await draft.fill(title);
-    const [picker] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+    const [picker] = await Promise.all([page.waitForEvent("filechooser"), activate(button("Photo Library"))]);
     await picker.setFiles({ name: "synthetic-workbench.png", mimeType: "image/png", buffer: fixtureAvatarPng });
     await text("Photo Ready").waitFor();
     await page.clock.install();
     const started = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/rest/v1/products");
-    await button("Publish to Feed").press("Enter");
+    await activate(button("Publish to Feed"));
     await started;
     await text("Photo uploaded. Saving your post…").waitFor();
     await page.clock.runFor(8_250);
@@ -81,7 +89,14 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.equal(await draft.inputValue(), title);
     assert.equal(await button("Publish to Feed").isDisabled(), true);
     assert.equal(await text("Post saved.").count(), 0);
-    await button("Find this post").press("Enter");
+    const find = button("Find this post");
+    if (touch) {
+      await page.setViewportSize({ width: 320, height: 360 });
+      await find.scrollIntoViewIfNeeded();
+      const bounds = await find.boundingBox();
+      assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 321);
+    }
+    await activate(find);
     await text("Found your earlier post. Nothing was posted again.").waitFor();
     release();
     assert.equal(await button("Publish to Feed").isDisabled(), true);
@@ -90,6 +105,8 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.equal(insertAttempts, 1);
     assert.equal(reads, 1);
     assert.equal(reviews, 0);
+    if (touch) assert.ok(await page.evaluate(() => window.fixtureReceiptTouches) >= 3,
+      "the pending receipt path used touches, not just keyboard activation");
     if (fullLoop) {
       // Simulate the separate moderation approval in the disposable fixture
       // only. Neither verifying a receipt nor editing the caption approves it.
