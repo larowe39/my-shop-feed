@@ -7126,6 +7126,17 @@ test(discoveryPhotoRecovery
         created_at:"2026-12-21T08:00:00.011112Z",image_url:"data:image/png;base64,"+png.toString("base64"),
         product_moderation:i===2 ? {status:"hidden",is_hidden:true} : null,
       }));
+      const verifyDetail = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL === "1";
+      let detailReads=0;
+      if (verifyDetail) await page.route((u)=>u.origin===origin && u.pathname==="/rest/v1/products" &&
+        u.searchParams.get("id")==="eq."+entries[120].id, (route)=>{
+        const req=route.request();
+        assert.equal(req.method(),"GET");
+        assert.match(req.headers().authorization ?? "",/^Bearer (?!offline-test-only$).+/);
+        if(++detailReads===1) return route.fulfill({status:503,json:{message:"Offline fixture outage"}});
+        if(detailReads===3) return route.fulfill({json:[{...entries[120],title:"Newly hidden fixture",product_moderation:{status:"hidden",is_hidden:true}}]});
+        return route.fulfill({json:[entries[120]]});
+      });
       let attempts=0;
       const nextPaths=[];
       await page.route((u)=>u.origin===origin && u.pathname==="/rest/v1/products" &&
@@ -7163,7 +7174,23 @@ test(discoveryPhotoRecovery
           if(!p) throw Error("Expected scrollable search wall");
           p.scrollTop=p.scrollHeight;
         });
-        await page.getByRole("button",{name:"Open Paged photo 120",exact:true}).waitFor();
+        const older = page.getByRole("button",{name:"Open Paged photo 120",exact:true});
+        await older.waitFor();
+        if (verifyDetail) {
+          await older.click();
+          await page.waitForURL((url)=>url.pathname==="/"+entries[120].id && url.searchParams.get("fromDiscover")==="1");
+          await page.getByRole("button",{name:/Retry/}).last().click();
+          await page.getByText("Paged photo 120",{exact:true}).waitFor();
+          assert.equal(detailReads,2);
+          await page.getByRole("button",{name:"Back from listing",exact:true}).click();
+          await page.waitForURL((url)=>url.pathname==="/search");
+          await older.waitFor();
+          assert.equal(detailReads,2);
+          await older.click();
+          await page.getByText("Photo unavailable",{exact:true}).waitFor();
+          assert.equal(detailReads,3);
+          assert.equal(await page.getByText("Newly hidden fixture",{exact:true}).count(),0);
+        }
       } else {
         await more.click();
         await more.waitFor({state:"hidden"});

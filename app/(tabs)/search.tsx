@@ -1,3 +1,4 @@
+import { PAGED_DISCOVERY_WALL } from "../../hooks/usePagedDiscoveryPhoto";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FollowStatusNotice } from "../../components/FollowStatusNotice";
 import { avatarImageUrl } from "../../lib/avatarImageUrl";
@@ -209,7 +210,7 @@ function SearchContent() {
   }, [query]);
   // Search Explore takes the first six cards from the same discovery ranker as Home.
   const usePagedDiscover = process.env.EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER === "1" && !!viewerId;
-  const wallEnabled = usePagedDiscover && process.env.EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL === "1";
+  const wallEnabled = usePagedDiscover && PAGED_DISCOVERY_WALL;
   const laterPhotos = useDiscoveryCatalogPages<LaterDiscoveryPhoto>({
     enabled: usePagedDiscover, ownerId: viewerId, canShow: (photo) =>
       typeof photo.title === "string" && typeof photo.category === "string" &&
@@ -344,7 +345,9 @@ function SearchContent() {
   const openProduct = (product: Product) => {
     if (viewerId) void trackEvent({ eventType: "search_result_open", expectedViewerId: viewerId,
       productId: product.id, metadata: { source: "search", result_type: "product", target_id: product.id } });
-    router.push(`/${encodeURIComponent(product.id)}`);
+    if (wallEnabled && !query && !products.some((photo) => photo.id === product.id)) {
+      router.push({ pathname: "/[id]", params: { id: product.id, fromDiscover: "1" } });
+    } else router.push(`/${encodeURIComponent(product.id)}`);
   };
 
   const trackSearchImpression = (product: Product) => {

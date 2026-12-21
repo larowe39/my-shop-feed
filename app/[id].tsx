@@ -1,3 +1,4 @@
+import { PAGED_DISCOVERY_WALL, usePagedDiscoveryPhoto } from "../hooks/usePagedDiscoveryPhoto";
 import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
 import { PHOTO_POST_CAPTION_ENABLED, photoPostCaption, publicPhotoPostCaption } from "../lib/photoPostCaption";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -56,8 +57,8 @@ export default function ProductDetailsScreen() {
   const router = useRouter();
   const storeDestinationId = React.useId();
   const detailFocusPrefix = React.useId();
-  const { id, galleryTag, galleryOrigin } =
-    useLocalSearchParams<{ id: string; galleryTag?: string; galleryOrigin?: string }>();
+  const { id, galleryTag, galleryOrigin, fromDiscover } =
+    useLocalSearchParams<{ id: string; galleryTag?: string; galleryOrigin?: string; fromDiscover?: string }>();
   const { user } = useAuth();
   const ledger = useLedgerEntry();
   const reportPhotoReadFailure = React.useRef<React.ComponentRef<typeof Pressable>>(null);
@@ -81,9 +82,15 @@ export default function ProductDetailsScreen() {
     refresh,
   } = useProducts();
   const catalogProduct = useMemo(() => products.find((photo) => photo.id === String(id)), [products, id]);
-  const directPhoto = useOlderPublicPhoto(id, !catalogProduct && !moderationHiddenProductIds.has(String(id)) &&
-    !productsLoading && !catalogError &&
+  const discoveryDetail = PAGED_DISCOVERY_WALL && fromDiscover === "1";
+  const canReadOlder = !catalogProduct && !moderationHiddenProductIds.has(String(id)) &&
+    !productsLoading && !catalogError;
+  const [pagedRetry, retryPaged] = React.useReducer((count:number) => count + 1, 0);
+  const signedInPhoto = usePagedDiscoveryPhoto(id, user?.id,
+    discoveryDetail && canReadOlder && blocksStatus === "ready", pagedRetry);
+  const publicPhoto = useOlderPublicPhoto(id, !discoveryDetail && canReadOlder &&
     (blocksStatus === "ready" || blocksStatus === "signed_out"), user?.id);
+  const directPhoto = discoveryDetail ? signedInPhoto : publicPhoto;
   const product = catalogProduct ?? (directPhoto.status === "ready" && canShowSeller(directPhoto.product.user_id)
     ? directPhoto.product : undefined);
   const directLoading = directPhoto.status === "loading";
@@ -142,7 +149,8 @@ export default function ProductDetailsScreen() {
     retryInFlight.current = token;
     setRetryingListing({ key: recoveryKey, token });
     try {
-      await refresh();
+      if (discoveryDetail && directError) retryPaged();
+      else await refresh();
     } finally {
       if (retryInFlight.current === token) retryInFlight.current = null;
       setRetryingListing((current) => current?.token === token ? null : current);
