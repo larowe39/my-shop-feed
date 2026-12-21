@@ -985,3 +985,28 @@ test("photo wall touch rehearsal pins independent fixture flags without inherite
       name === "touchDiscoverCollectionDrop" ? "1" : undefined);
   }
 });
+
+
+test("required sign-in share rehearsal isolates healthy, withdrawn and guest paths", () => {
+  const names = selectChecks(["--group", "protectedPhotoShareRehearsal"]).names;
+  assert.deepEqual(names, ["accountGateKeepsBackAndReloadSignedOut", "sharedPhotoAfterRequiredSignIn",
+    "withdrawnShareAfterRequiredSignIn", "guestPhotoShareCompatibility"]);
+  const inherited = { EXPO_PUBLIC_SUPABASE_URL: "not-a-fixture", SUPABASE_ACCESS_TOKEN: "not-for-tests",
+    EXPO_PUBLIC_POST_SHARE_ORIGIN: "not-a-fixture", PENCHANT_SMOKE_ACCOUNT_GATE: "1",
+    PENCHANT_SMOKE_ACCOUNT_SHARED_POST: "withdrawn", PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1" };
+  const gate = environmentForCheck(inherited, names[0]);
+  assert.equal(gate.PENCHANT_SMOKE_ACCOUNT_GATE, "history");
+  assert.equal(gate.PENCHANT_SMOKE_ACCOUNT_SHARED_POST, undefined);
+  for (const [index, mode] of [[1, "1"], [2, "withdrawn"]]) {
+    const env = environmentForCheck(inherited, names[index]);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.EXPO_PUBLIC_POST_SHARE_ORIGIN, undefined);
+    assert.equal(env.PENCHANT_SMOKE_ACCOUNT_GATE, undefined);
+    assert.equal(env.PENCHANT_SMOKE_SHARE_PUBLIC_POST, undefined);
+    assert.equal(env.PENCHANT_SMOKE_ACCOUNT_SHARED_POST, mode);
+  }
+  const legacy = environmentForCheck(inherited, names[3]);
+  assert.equal(legacy.PENCHANT_SMOKE_SHARE_PUBLIC_POST, "1");
+  assert.equal(legacy.PENCHANT_SMOKE_ACCOUNT_SHARED_POST, undefined);
+});

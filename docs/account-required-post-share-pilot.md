@@ -24,3 +24,10 @@ PENCHANT_SMOKE_SHARE_PUBLIC_POST=1 node --test scripts/test-iphone-beta-web.mjs
 ```
 
 These synthetic checks do not deploy or validate a hosted release.
+
+For one repeatable, revision-bound check including signed-out Back/reload:
+
+```sh
+node scripts/pilot-regressions.mjs --group protectedPhotoShareRehearsal \
+  --evidence /tmp/penchant-protected-photo-share.ndjson --evidence-for "$(git rev-parse HEAD)"
+```
