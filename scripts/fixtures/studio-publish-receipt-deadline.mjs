@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   const title = "Synthetic workbench light";
   const revised = "Warm lamp above the vise";
   const button = (name) => page.getByRole("button", { name, exact: true });
   const text = (name) => page.getByText(name, { exact: true }).filter({ visible: true });
-  let release;
+  let release, releaseFirstRead;
+  const heldRead = readTrouble ? new Promise((resolve) => { releaseFirstRead = resolve; }) : null;
   const held = new Promise((resolve) => { release = resolve; });
   let uploads = 0, insertAttempts = 0, editAttempts = 0, reads = 0, reviews = 0;
   let listing, objectPath;
@@ -54,7 +55,13 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     if (query.get("select") === "id,user_id,image_url") {
       assert.equal(query.get("user_id"), "eq." + commerceCreatorId);
       assert.equal(query.get("image_url"), "eq." + listing.image_url);
-      assert.equal(++reads, 1);
+      reads++;
+      if (readTrouble && reads === 1) {
+        await heldRead;
+        return route.fulfill({ status: 400, json: { message: "Synthetic previous post check failed" } });
+      }
+      if (readTrouble && reads === 2) return route.fulfill({ status: 200, json: [] });
+      assert.equal(reads, readTrouble ? 3 : 1);
       return route.fulfill({ status: 200, json: [{ id: listing.id, user_id: listing.user_id, image_url: listing.image_url }] });
     }
     if (listing) return route.fulfill({ status: 200, json: [listing] });
@@ -97,15 +104,30 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 321);
     }
     await activate(find);
+    if (readTrouble) {
+      await find.and(page.locator('[aria-disabled="true"]')).waitFor();
+      releaseFirstRead();
+      await text("Couldn’t check this post. Your draft is still here.").waitFor();
+      assert.equal(await text("Still unconfirmed. Not finding it does not mean it wasn’t published.").count(), 0);
+      assert.equal(await draft.inputValue(), title);
+      assert.equal(await button("Publish to Feed").isDisabled(), true);
+      assert.deepEqual({ uploads, insertAttempts, reads }, { uploads: 1, insertAttempts: 1, reads: 1 });
+      await activate(find);
+      await text("Still unconfirmed. Not finding it does not mean it wasn’t published.").waitFor();
+      assert.equal(await text("Couldn’t check this post. Your draft is still here.").count(), 0);
+      assert.equal(await button("Publish to Feed").isDisabled(), true);
+      assert.deepEqual({ uploads, insertAttempts, reads }, { uploads: 1, insertAttempts: 1, reads: 2 });
+      await activate(find);
+    }
     await text("Found your earlier post. Nothing was posted again.").waitFor();
     release();
     assert.equal(await button("Publish to Feed").isDisabled(), true);
     assert.equal(await draft.inputValue(), title);
     assert.equal(uploads, 1);
     assert.equal(insertAttempts, 1);
-    assert.equal(reads, 1);
+    assert.equal(reads, readTrouble ? 3 : 1);
     assert.equal(reviews, 0);
-    if (touch) assert.ok(await page.evaluate(() => window.fixtureReceiptTouches) >= 3,
+    if (touch) assert.ok(await page.evaluate(() => window.fixtureReceiptTouches) >= (readTrouble ? 5 : 3),
       "the pending receipt path used touches, not just keyboard activation");
     if (fullLoop) {
       // Simulate the separate moderation approval in the disposable fixture
@@ -142,6 +164,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.equal(listing.image_url, sourcePhoto);
     }
   } finally {
+    releaseFirstRead?.();
     release();
   }
 }

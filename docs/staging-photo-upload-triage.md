@@ -103,3 +103,10 @@ Publish remains disabled until the receipt is reviewed. The creator
 can use **Find this post** to confirm the existing write without sending
 a second upload or post. This is separate from upload-error recovery
 and is not a physical-phone or native keyboard test.
+
+In the isolated touch receipt check, an unavailable lookup says that
+the post couldn't be checked, and a successful search with no result
+still says the post is unconfirmed. Neither state triggers another
+upload or publish. **Find this post** can retry the lookup when its
+current request finishes, and only a verified match opens the earlier
+post. These responses are synthetic, not current Staging results.

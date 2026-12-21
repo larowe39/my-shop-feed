@@ -1397,6 +1397,7 @@ function SignedInUpload() {
                     </Text>
                     {publishReview?.canFind && (
                       <TouchableOpacity accessibilityRole="button" accessibilityLabel="Find this post"
+                        disabled={receiptReview?.state === "checking"}
                         accessibilityState={{ busy: receiptReview?.state === "checking", disabled: receiptReview?.state === "checking" }}
                         style={styles.reviewButton} onPress={() => void checkEarlierPost()}>
                         <Text style={styles.reviewLink}>
