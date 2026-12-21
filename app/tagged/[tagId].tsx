@@ -4,6 +4,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-n
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ProductGrid } from "../../components/ProductGrid";
 import { BrowseCatalogStatus, BrowsePhotoRefresh } from "../../components/BrowseCatalogStatus";
+import { resolveListingDepartment } from "../../constants/categories";
 import { SellerListingStatus } from "../../components/SellerListingStatus";
 import { useAuth } from "../../hooks/AuthContext";
 import { useProducts } from "../../hooks/ProductsContext";
@@ -46,6 +47,12 @@ export default function TaggedPhotosScreen() {
   });
   const rememberFocus = useListingReturnFocus(scope, 0, backId);
   const browse = () => router.navigate("/search");
+  const anchor = from ? accessibleTagPhotos.find((photo) => photo.id === from) : undefined;
+  const nearbyDepartment = resolveListingDepartment(anchor?.category?.trim());
+  const browseAlternative = () => {
+    if (!nearbyDepartment || loading || error || retry.retrying) return browse();
+    router.push({ pathname: "/category/[category]", params: { category: nearbyDepartment.id } });
+  };
   const goBack = () => {
     if (router.canGoBack()) return router.back();
     // A reload loses the navigation stack. Only restore a currently visible
@@ -84,8 +91,8 @@ export default function TaggedPhotosScreen() {
               <ProductGrid products={matches} photoFirst onOpenFocus={rememberFocus}
                 onPressProduct={(p) => router.push(`/${encodeURIComponent(p.id)}`)}
                 emptyTitle="No other photos with this tag yet"
-                emptyDescription="Keep browsing to find more photos."
-                emptyActionLabel="Browse photos" onEmptyAction={browse} />
+                emptyDescription={nearbyDepartment ? "You can still find photos in the same category." : "Keep browsing to find more photos."}
+                emptyActionLabel={nearbyDepartment ? `Browse ${nearbyDepartment.name} photos` : "Browse photos"} onEmptyAction={browseAlternative} />
             </>
           )}
         </>}
