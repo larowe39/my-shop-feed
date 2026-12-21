@@ -4930,7 +4930,7 @@ test(discoveryPhotoRecovery
           !!process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER ||
           process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_SOURCE === "1" ? 1 : 0);
       }
-      assert.equal(state.signIns, withdrawCappedSourceSmoke ? 2 : 1);
+      assert.equal(state.signIns, withdrawCappedSourceSmoke || process.env.PENCHANT_SMOKE_STUDIO_STARTER_LEDGER_RETURN_PUBLISH === "1" ? 2 : 1);
       assert.deepEqual(failures, []);
       return;
     }

@@ -1314,6 +1314,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await caption.inputValue(), postText);
       if (process.env.PENCHANT_SMOKE_STUDIO_STARTER_LEDGER_SESSION === "1") {
         assert.equal(starterReviewFeedback, true);
+        const publishAfterReturn = process.env.PENCHANT_SMOKE_STUDIO_STARTER_LEDGER_RETURN_PUBLISH === "1";
+        const newCaption = "The walnut bench is finally finished.";
         const draft = "Private creator note that must never reach a different account";
         const editor = page.getByRole("textbox", { name: "Your feedback", exact: true });
         const ledger = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
@@ -1355,9 +1357,45 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
             assert.equal(await editor.inputValue(), "", "the new account receives no old feedback draft");
             await button("Close").press("Enter");
             await ledger.waitFor({ state: "hidden" });
+            if (publishAfterReturn) {
+              await caption.fill("The second account's unfinished photo caption");
+              await other("Sign Out").press("Enter");
+              await other("Sign In").waitFor();
+              await other("Sign In").press("Enter");
+              await control.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+              await control.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+              await other("Sign in").press("Enter");
+              await control.getByText(testerEmail, { exact: true }).waitFor();
+              await page.goto(origin + "/upload");
+              await caption.waitFor();
+              assert.notEqual(await caption.inputValue(), "The second account's unfinished photo caption");
+              await button("Ledger").press("Enter");
+              await ledger.waitFor();
+              assert.equal(await editor.inputValue(), "", "the returning creator does not resume the discarded feedback");
+              await button("Close").press("Enter");
+              await ledger.waitFor({ state: "hidden" });
+              await caption.fill(newCaption);
+              if (await button("Change selected product").count()) await button("Change selected product").press("Enter");
+              await brand.fill("");
+              assert.equal(await button("Change selected product").count(), 0);
+              const [newPhoto] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+              await newPhoto.setFiles({ name: "returning-creator.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+              await page.getByText("Photo Ready", { exact: true }).waitFor();
+              assert.deepEqual([uploads, postBodies.length], [0, 0], "changing accounts and choosing a photo never publish");
+              await button("Publish to Feed").press("Enter");
+              await page.getByText("Post saved.", { exact: true }).waitFor();
+              assert.deepEqual([uploads, postBodies.length], [1, 1]);
+              const [posted] = postBodies;
+              assert.equal(posted.title, newCaption);
+              assert.equal(posted.user_id, commerceCreatorId);
+              assert.equal(posted.catalog_product_id, null);
+              assert.equal(posted.catalog_variant_id, null);
+              assert.equal(posted.url, null);
+              assert.doesNotMatch(JSON.stringify(posted), /Private creator note|second account's unfinished/);
+            }
           } finally { await control.close(); }
           assert.equal(privateWrites, 0);
-          assert.deepEqual([uploads, postBodies.length], [0, 0]);
+          if (!publishAfterReturn) assert.deepEqual([uploads, postBodies.length], [0, 0]);
         } finally { page.context().off("request", observe); }
         return;
       }
