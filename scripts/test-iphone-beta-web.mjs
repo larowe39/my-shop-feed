@@ -5651,6 +5651,7 @@ test(discoveryPhotoRecovery
       const typedPhotoWall = process.env.PENCHANT_SMOKE_TYPED_PHOTO_WALL === "1";
       const typedPhotosEmpty = typedPhotoWall && process.env.PENCHANT_SMOKE_TYPED_PHOTOS_EMPTY === "1";
       const dragToList = process.env.PENCHANT_SMOKE_TYPED_WALL_DRAG === "1";
+      const cancelDrop = process.env.PENCHANT_SMOKE_TYPED_WALL_CANCEL === "1";
       const photo = origin + "/fixture-search-tab-query.png";
       const mediaBoundary = typedPhotoWall && process.env.PENCHANT_SMOKE_TYPED_PHOTO_MEDIA_BOUNDARY === "1";
       let withheldReads = 0;
@@ -5756,8 +5757,16 @@ test(discoveryPhotoRecovery
               }]});
               await page.getByTestId("collection-drag-ghost").waitFor();
             }
-          } finally { await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]}); }
-          if (dragToList) await visibleText("Added to Fixture Search List.").waitFor();
+          } finally {
+            await cdp.send("Input.dispatchTouchEvent",{
+              type: cancelDrop ? "touchCancel" : "touchEnd", touchPoints: [],
+            });
+          }
+          if (cancelDrop) {
+            await page.getByTestId("collection-drag-ghost").waitFor({state:"hidden"});
+            await page.getByRole("button",{name:"Add to list: Fixture Search List",exact:true}).waitFor();
+            assert.equal(await visibleText("Added to Fixture Search List.").count(),0);
+          } else if (dragToList) await visibleText("Added to Fixture Search List.").waitFor();
           await page.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");
           assert.equal(await search.inputValue(),"Toolcase");
           assert.equal(likes,1);
@@ -5810,7 +5819,11 @@ test(discoveryPhotoRecovery
         await page.goto(origin + "/profile");
         await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
         await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).press("Enter");
-        await page.getByRole("button",{name:"Open Toolcase fixture 0",exact:true}).waitFor();
+        const storedPhoto = page.getByRole("button",{name:"Open Toolcase fixture 0",exact:true});
+        if (cancelDrop) {
+          await visibleText("No available photos in this collection").waitFor();
+          assert.equal(await storedPhoto.count(),0,"a canceled touch must leave no membership after reloading");
+        } else await storedPhoto.waitFor();
       }
       if (mediaBoundary) assert.equal(withheldReads,0);
       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);
@@ -14995,7 +15008,7 @@ test(discoveryPhotoRecovery
         await page.getByRole("textbox", { name: "Private list name", exact: true }).fill(localListName);
         await button("Create list").press("Enter");
         await openList.waitFor();
-        await visibleText("No photos in this list yet").waitFor();
+        await visibleText("No available photos in this collection").waitFor();
         assert.equal(await first.count(), 0);
         assert.equal(await second.count(), 0);
         await all.press("Enter");
