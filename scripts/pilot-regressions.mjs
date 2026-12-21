@@ -16,6 +16,7 @@ const suites = Object.freeze({
   taggedComposerAccentedProduct: { PENCHANT_SMOKE_TAGGED_COMPOSER: "accented-product", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerAccentedBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "accented-brand", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerCatalog: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioRetiredTagClearsPublishReminder: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_STUDIO_REJECTED_TAG: "retired", PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioRemoveRejectedCatalogTag: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_STUDIO_REJECTED_TAG: "retired", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   postWithoutRetiredTagStillDiscoverable: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_STUDIO_REJECTED_TAG: "retired", PENCHANT_SMOKE_STUDIO_RETIRED_TAG_VIEWER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioOtherConstraintKeepsTag: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_STUDIO_REJECTED_TAG: "other", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -236,7 +237,9 @@ const suites = Object.freeze({
   studioStorageSuccessAfterAccountSwitch: { PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "storage-deadline", PENCHANT_SMOKE_STUDIO_STORAGE_ACCOUNT_SWITCH: "accept", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioStorageRefusalAfterAccountSwitch: { PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "storage-deadline", PENCHANT_SMOKE_STUDIO_STORAGE_ACCOUNT_SWITCH: "reject", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioReminderFailurePrivateLedger: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_FRESH_REVIEW: "1", PENCHANT_SMOKE_STUDIO_REMINDER_LEDGER: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioUnconfirmedAttemptSurvivesReload: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_RESTART_DURING_WRITE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioFreshPublishReviewStorageRecovery: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_FRESH_REVIEW: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioPartialTagSurvivesPublishRestart: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_RESTART_DURING_WRITE: "1", PENCHANT_SMOKE_STUDIO_RESTART_PARTIAL_TAG: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioUnconfirmedReviewAfterRestart: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_RESTART_REVIEW: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   acknowledgedPhotoEditReturningViewer: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_RETURNING_VIEWER: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioPublishEditViewerReceipts: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -456,6 +459,13 @@ const groups = Object.freeze({
   communityReview: [
     "coldStartPilot", "creatorReturnFeedCaption", "shareNewCreatorPhoto",
     "inviteGuestFindAnotherPhoto", "searchMissingAction", "feedbackLedger",
+  ],
+  studioPublishRestartRehearsal: [
+    "studioUnconfirmedAttemptSurvivesReload",
+    "studioRetiredTagClearsPublishReminder",
+    "studioFreshPublishReviewStorageRecovery",
+    "studioUnconfirmedReviewAfterRestart",
+    "touchStudioKeepDraftAfterUnconfirmedPublish",
   ],
   studioSupportBoundaryRehearsal: [
     "touchStudioKeepDraftAfterUnconfirmedPublish",

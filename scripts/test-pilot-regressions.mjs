@@ -941,3 +941,18 @@ test("Studio support pairs a safe touch retry with both private diagnostic paths
     assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
   }
 });
+
+test("the Studio restart group separates ambiguous writes, definite rejections, and fresh posts", () => {
+  const selected = selectChecks(["--group", "studioPublishRestartRehearsal", "--plan"]);
+  assert.deepEqual(selected.names, [
+    "studioUnconfirmedAttemptSurvivesReload", "studioRetiredTagClearsPublishReminder",
+    "studioFreshPublishReviewStorageRecovery", "studioUnconfirmedReviewAfterRestart",
+    "touchStudioKeepDraftAfterUnconfirmedPublish",
+  ]);
+  for (const name of selected.names) {
+    const env = environmentForCheck({ EXPO_PUBLIC_SUPABASE_URL: "not-for-fixtures", PENCHANT_STAGING_PUBLIC_KEY: "not-for-fixtures" }, name);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.PENCHANT_STAGING_PUBLIC_KEY, undefined);
+    assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
+  }
+});

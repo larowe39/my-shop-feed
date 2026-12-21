@@ -78,3 +78,31 @@ test("one storage failure does not poison the next action", async () => {
   await assert.rejects(review.check(owner), /unavailable local store/);
   assert.equal(await review.check(owner), true);
 });
+
+test("an older receipt cannot clear a newer attempt marker for the same account", async () => {
+  const { data, storage } = fixture();
+  const review = createDevicePublishReview(storage, () => 1500);
+  const first = review.begin(owner);
+  const second = review.begin(owner);
+  await Promise.all([first.saved, second.saved]);
+  assert.notEqual(first.attempt, second.attempt);
+  assert.deepEqual([...data.values()], ["1500:2"]);
+  await review.clearAttempt(owner, first.attempt);
+  assert.equal(await review.check(owner), true);
+  await review.clearAttempt(owner, second.attempt);
+  assert.equal(await review.check(owner), false);
+});
+
+test("a bounded caller can queue a cancellation while a marker write is still pending", async () => {
+  const { storage } = fixture();
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  const review = createDevicePublishReview({
+    ...storage, set: async (key, value) => { await held; await storage.set(key, value); },
+  }, () => 1500);
+  const pending = review.begin(owner);
+  const cancel = review.clearAttempt(owner, pending.attempt);
+  release();
+  await Promise.all([pending.saved, cancel]);
+  assert.equal(await review.check(owner), false);
+});

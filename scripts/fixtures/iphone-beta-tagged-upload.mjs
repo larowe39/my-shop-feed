@@ -174,6 +174,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const manualCategory = mode === "manual-category";
   const reportRejectedPhoto = mode === "discovery-retry-ledger";
   const rejectedTag = process.env.PENCHANT_SMOKE_STUDIO_REJECTED_TAG;
+  const verifyDefinitiveMarker = process.env.PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER === "1";
+  const publishMarker = "penchant.publish-review.v1." + commerceCreatorId;
+  assert.ok(!verifyDefinitiveMarker || rejectedTag === "retired");
   assert.ok(!rejectedTag || (mode === "catalog" && ["retired", "other"].includes(rejectedTag)));
   assert.ok(!retiredTagViewerFlow || rejectedTag === "retired");
 
@@ -626,6 +629,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const body = route.request().postDataJSON();
     postBodies.push(body);
     if (rejectedTag && postBodies.length === 1) {
+      if (verifyDefinitiveMarker) {
+        assert.match(await page.evaluate((key) => sessionStorage.getItem(key) ?? "", publishMarker), /^\d+:\d+$/);
+      }
       assert.equal(body.catalog_product_id, audioProduct.id);
       const constraint = rejectedTag === "retired" ? "products_catalog_product_id_fkey" : "products_user_id_fkey";
       return route.fulfill({ status: 409, json: { code: "23503",
@@ -1388,6 +1394,11 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(uploads, 1);
     assert.equal(postBodies.length, 1);
     assert.equal(await button("Find this post").count(), 0, "a proven rejection is not ambiguous");
+    if (verifyDefinitiveMarker) {
+      await page.waitForFunction((key) => sessionStorage.getItem(key) === null, publishMarker);
+      assert.equal(await button("Publish to Feed").isDisabled(), false);
+      assert.equal(await button("Allow another publish attempt").count(), 0);
+    }
     assert.equal(await page.getByText(/Synthetic internal diagnostic|products_catalog_product_id_fkey/).count(), 0);
     assert.equal(await caption.inputValue(), postText);
     assert.equal(await brand.inputValue(), audio.name);
@@ -1416,6 +1427,16 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(postBodies[1].title, postText);
     assert.equal(postBodies[1].brand, audio.name);
     assert.equal(postBodies[1].url, intendedSource);
+    if (verifyDefinitiveMarker) {
+      await page.waitForFunction((key) => sessionStorage.getItem(key) === null, publishMarker);
+      await page.reload();
+      await button("Publish to Feed").and(page.locator(':not([aria-disabled="true"])')).waitFor();
+      assert.equal(await button("Check my posts").count(), 0, "reopening after a known result needs no review");
+      assert.equal(await button("Allow another publish attempt").count(), 0);
+      assert.equal(uploads, 1);
+      assert.equal(postBodies.length, 2, "one deliberate correction followed the definite rejection");
+      return;
+    }
     if (retiredTagViewerFlow) {
       await page.goto(origin + "/profile");
       await button("Sign Out").press("Enter");
