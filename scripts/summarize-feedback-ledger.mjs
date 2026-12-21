@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
 import { parseLedgerCsv } from "../lib/feedbackLedgerCsv.mjs";
-import { LEDGER_SNAPSHOT_INPUT_LIMIT, readLedgerSnapshot, readLedgerSnapshotComparison } from "../lib/feedbackLedgerSnapshot.mjs";
+import { LEDGER_SNAPSHOT_INPUT_LIMIT, LEDGER_SNAPSHOT_SERIES_LIMIT, readLedgerSnapshot, readLedgerSnapshotComparison, readLedgerSnapshotSeries } from "../lib/feedbackLedgerSnapshot.mjs";
 import { LEDGER_KINDS, LEDGER_MAX_LENGTH, LEDGER_SURFACES, ledgerSectionLabel } from "../lib/feedbackLedger.ts";
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -365,6 +365,9 @@ function markdownLedgerBrief(report) {
     ...(compared ? [`Prior window: ${formatWindow(report.previousWindow)}.`] : []),
     `Verified feedback receipts: ${compared ? movement(report.receipts) : report.total}.`,
     "",
+    ...(report.snapshotWindows
+      ? [`This brief combines ${report.snapshotWindows} verified adjacent snapshots, read separately.`, ""]
+      : []),
     "## Where people got stuck or left feedback",
     "",
     ...(sectionLines.length ? sectionLines : ["No feedback receipts in the verified window."]),
@@ -412,7 +415,7 @@ export function parseReportFlags(argv) {
     if (!["--from", "--until", "--expected", "--expected-previous", "--format", "--input-format"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
     const value = argv[++i];
     if (flag === "--input-format") {
-      if (!["json", "csv", "snapshot", "snapshot-comparison"].includes(value)) throw new Error("Invalid report input format.");
+      if (!["json", "csv", "snapshot", "snapshot-comparison", "snapshot-series"].includes(value)) throw new Error("Invalid report input format.");
       options.inputFormat = value;
     } else if (flag === "--format") {
       if (!["json", "markdown"].includes(value)) throw new Error("Report format must be json or markdown.");
@@ -425,6 +428,15 @@ export function parseReportFlags(argv) {
     }
   }
   return options;
+}
+
+function validateSnapshotRowsInWindow({ rows, from, until }) {
+  const start = epochMicros(from, "Window start");
+  const end = epochMicros(until, "Window end");
+  for (const row of rows) {
+    const at = epochMicros(row.created_at, "Entry timestamp");
+    if (at < start || at >= end) throw new Error("Snapshot contains a row outside its own window.");
+  }
 }
 
 function readBoundedSnapshot(limit = LEDGER_SNAPSHOT_INPUT_LIMIT) {
@@ -448,18 +460,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       throw new Error("CSV reports require a verified count and cannot print comments.");
     }
     let report;
-    if (options.inputFormat === "snapshot-comparison") {
+    if (options.inputFormat === "snapshot-series") {
+      if (options.includeText || options.expectedPrevious !== undefined) throw new Error("A snapshot series is count-only.");
+      const { windows, ...bounds } = readLedgerSnapshotSeries(
+        readBoundedSnapshot(LEDGER_SNAPSHOT_INPUT_LIMIT * LEDGER_SNAPSHOT_SERIES_LIMIT), options, options.expected,
+      );
+      for (const window of windows) validateSnapshotRowsInWindow(window);
+      report = { ...summarizeLedger(windows.flatMap(({ rows }) => rows), bounds), snapshotWindows: windows.length };
+    } else if (options.inputFormat === "snapshot-comparison") {
       if (options.includeText) throw new Error("Snapshot comparisons do not print comments.");
       const pair = readLedgerSnapshotComparison(readBoundedSnapshot(2 * LEDGER_SNAPSHOT_INPUT_LIMIT),
         options, options.expected, options.expectedPrevious);
-      for (const { rows, from, until } of [pair.current, pair.previous]) {
-        const start = epochMicros(from, "Window start");
-        const end = epochMicros(until, "Window end");
-        for (const row of rows) {
-          const at = epochMicros(row.created_at, "Entry timestamp");
-          if (at < start || at >= end) throw new Error("Snapshot contains a row outside its own window.");
-        }
-      }
+      for (const window of [pair.current, pair.previous]) validateSnapshotRowsInWindow(window);
       const { from, until, expected } = pair.current;
       report = compareLedgerWindows([...pair.previous.rows, ...pair.current.rows], {
         from, until, expected, expectedPrevious: pair.previous.expected,

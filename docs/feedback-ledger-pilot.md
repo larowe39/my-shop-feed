@@ -268,3 +268,11 @@ The database returns neither set of comments if either window is over the
 limit or still open. Counts reflect the single read snapshot, not later
 transactions. The report independently checks each interval and sends
 only aggregate counts and fixed next checks to the output.
+
+If a closed window overflows, generate smaller, adjacent windows and
+save each complete result privately. For one aggregate, pass an ordered
+JSON array of those exports (up to four parts) to the same report tool
+with `--input-format snapshot-series` and the intended outer
+`--from` and `--until`. A series rejects missing, overlapping,
+out-of-order, incomplete, or duplicate receipts. It combines separately
+read snapshots, not a single as-of instant, and never prints comments.
