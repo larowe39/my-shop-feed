@@ -1,6 +1,6 @@
 // Only read an authorized local export or fabricated fixtures. No network,
 // credentials, or public destinations. Default reports contain counts only.
-import { readFileSync } from "node:fs";
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
@@ -417,6 +417,23 @@ export function compareSeparateLedgerExports(currentRows, previousRows, options)
   return compared;
 }
 
+function readRegularPriorExport(file) {
+  const selected = lstatSync(file);
+  if (!selected.isFile()) throw new Error("The prior export must be a regular file.");
+  const flags = process.platform === "win32" ? "r"
+    : constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0);
+  const fd = openSync(file, flags);
+  try {
+    const opened = fstatSync(fd);
+    if (!opened.isFile() || opened.dev !== selected.dev || opened.ino !== selected.ino) {
+      throw new Error("The prior export changed before it could be opened.");
+    }
+    return readFileSync(fd, "utf8");
+  } finally {
+    closeSync(fd);
+  }
+}
+
 export function parseReportFlags(argv) {
   const options = {};
   const seen = new Set();
@@ -469,7 +486,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const rows = decode(readFileSync(0, "utf8"));
     let report;
     if (options.previousExport !== undefined) {
-      const previousRows = decode(readFileSync(options.previousExport, "utf8"));
+      const previousRows = decode(readRegularPriorExport(options.previousExport));
       report = compareSeparateLedgerExports(rows, previousRows, options);
     } else {
       report = options.expectedPrevious === undefined ? summarizeLedger(rows, options) : compareLedgerWindows(rows, options);

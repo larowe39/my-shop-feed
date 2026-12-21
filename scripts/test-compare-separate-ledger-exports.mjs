@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,4 +68,24 @@ test("CLI uses two verified local inputs and never prints a raw comment, ID, or 
     assert.equal(bad.stdout, "");
     assert.doesNotMatch(bad.stderr, /feffe000|marker|viewer-ledger-synthetic|synthetic prior/i);
   }
+});
+
+test("the prior export must be a regular file and cannot be a directory or link", (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "viewer-ledger-synthetic-kind-"));
+  t.after(() => rmSync(folder, { force: true, recursive: true }));
+  const ordinary = join(folder, "fixture.json");
+  const link = join(folder, "fixture-link.json");
+  writeFileSync(ordinary, JSON.stringify(prior));
+  const rejectedDirectory = run([...flags, "--previous-export", folder], JSON.stringify(current));
+  assert.equal(rejectedDirectory.status, 1);
+  assert.equal(rejectedDirectory.stdout, "");
+  assert.ok(!rejectedDirectory.stderr.includes(folder));
+  if (process.platform !== "win32") {
+    symlinkSync(ordinary, link);
+    const rejectedLink = run([...flags, "--previous-export", link], JSON.stringify(current));
+    assert.equal(rejectedLink.status, 1);
+    assert.equal(rejectedLink.stdout, "");
+    assert.ok(!rejectedLink.stderr.includes(link));
+  }
+  assert.equal(run([...flags, "--previous-export", ordinary], JSON.stringify(current)).status, 0);
 });

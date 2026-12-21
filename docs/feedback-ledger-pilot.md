@@ -277,3 +277,9 @@ The separate-export operator rehearsal uses receipts from the three actual
 loopback forms as the current input and a disposable prior file. It matches the
 same count-only brief as the in-memory comparison for JSON and CSV, and
 rejects swapping the two periods. It does not retain a merged raw export.
+
+For a closed comparison with an independently verified count for each
+period, pass the current export on standard input and add
+`--previous-export private-prior.json` to the count-only command. Both
+inputs must use the same selected format. Choose a regular prior-export
+file, not a link or folder. There is no need to combine the raw files.
