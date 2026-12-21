@@ -57,8 +57,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const nestedStarter = mode === "nested-starter";
   const captionTag = mode === "caption-tag";
   const starterReview = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CATALOG_REVIEW === "1";
-  let starterIndex = "partial";
+  const starterScopeRace = process.env.PENCHANT_SMOKE_STUDIO_STARTER_SCOPE_RACE === "1";
+  let starterIndex = starterScopeRace ? "held" : "partial";
+  let firstStarterRead, releaseStarterRead;
+  const firstStarterStarted = new Promise((resolve) => { firstStarterRead = resolve; });
+  const heldStarterRead = new Promise((resolve) => { releaseStarterRead = resolve; });
   assert.ok(!starterReview || captionTag);
+  assert.ok(!starterScopeRace || starterReview);
   const starter = mode === "starter" || nestedStarter || captionTag;
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
@@ -463,6 +468,11 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         return route.fulfill({ status: 503, json: { message: "Synthetic model index unavailable" } });
       }
       if (query.has("name")) {
+        if (starterIndex === "held") {
+          firstStarterRead();
+          await heldStarterRead;
+          return route.fulfill({ status: 200, json: [nikeProduct] }).catch(() => {});
+        }
         return route.fulfill({ status: 200, json: starterIndex === "multiple"
           ? [nikeProduct, { ...nikeProduct, id: makeId("8240"), model_number: "Another edition" }, motoProduct]
           : [nikeProduct, motoProduct] });
@@ -1263,7 +1273,38 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await brand.inputValue(), "Nike");
     assert.equal(productReads.length, 0);
     assert.deepEqual(postBodies, []);
-    if (starterReview) {
+    if (starterReview && starterScopeRace) {
+      const check = button("Check for an exact catalog match");
+      const choose = button("Use catalog match: Air Max 1");
+      const hint = page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true });
+      try {
+        await check.press("Enter");
+        await firstStarterStarted;
+        await page.getByText("Checking the catalog. Your starter category is still selected.", { exact: true }).waitFor();
+        await brand.fill("Other fixture brand");
+        await hint.waitFor({ state: "hidden" });
+        assert.equal(await choose.count(), 0);
+        assert.equal(await caption.inputValue(), postText);
+        await brand.fill("");
+        await suggestion.waitFor();
+        await activate(suggestion);
+        await hint.waitFor();
+        await check.waitFor();
+        starterIndex = "partial";
+        await check.press("Enter");
+        releaseStarterRead();
+        await button("Couldn’t check all matches. Retry catalog check.").waitFor();
+        assert.equal(await choose.count(), 0, "the abandoned successful lookup cannot bind to a new starter selection");
+        assert.equal(await caption.inputValue(), postText);
+        assert.deepEqual(postBodies, []);
+        await button("Keep starter category").press("Enter");
+        await check.waitFor();
+        await hint.waitFor();
+        await shoes.waitFor();
+      } finally {
+        releaseStarterRead();
+      }
+    } else if (starterReview) {
       const check = button("Check for an exact catalog match");
       const keep = button("Keep starter category");
       const retry = button("Couldn’t check all matches. Retry catalog check.");
@@ -1733,7 +1774,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     if (previewDraft) await rehearsePreview(replacementHero, postText, false);
     await activate(button("Publish to Feed"));
   }
-  await page.getByText(!starterReview && (fallback || changeBrand || slowCatalog || photoOnly) ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
+  await page.getByText((!starterReview || starterScopeRace) && (fallback || changeBrand || slowCatalog || photoOnly) ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
   assert.equal(uploads, storageRejectsFirst ? 2 : 1);
   assert.equal(postBodies.length, 1);
   if (storageRejectsFirst) {
@@ -1744,7 +1785,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(postBodies[0].brand, expectedBrand);
   assert.equal(postBodies[0].price, null);
   assert.equal(postBodies[0].category, manualCategory ? "home" : starter || slowCatalog ? "shoes" : fallback || changeBrand || photoOnly ? "uncategorized" : "electronics");
-  assert.equal(postBodies[0].catalog_product_id, starterReview ? nikeProduct.id : fallback || changeBrand || slowCatalog || photoOnly
+  assert.equal(postBodies[0].catalog_product_id, starterReview && !starterScopeRace ? nikeProduct.id : fallback || changeBrand || slowCatalog || photoOnly
     ? null : manualCategory ? unclassifiedProduct.id : barcodeLookup ? variantCodeProduct.id : photoBrand ? codeProduct.id
     : accentBrand ? accentedProduct.id : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
