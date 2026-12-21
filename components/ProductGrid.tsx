@@ -279,13 +279,13 @@ export function ProductGrid({
       contentContainerStyle={styles.content}
       renderItem={({ item }) => {
         const imageUri = safeImageUri(item.image_url);
-        const priceLabel = discoveryPriceLabel(item.price);
-        const priceDescription = priceLabel ?? (photoFirst ? null : missingListingPriceLabel);
+        const priceLabel = photoWall ? null : discoveryPriceLabel(item.price);
+        const priceDescription = priceLabel ?? (photoFirst || photoWall ? null : missingListingPriceLabel);
         const brandLabel = item.brand?.trim() || (photoFirst ? null : "PENCHANT");
         const listingControlId = `${focusIdPrefix ?? gridId}-open-${item.id}`;
         const priceId = `${gridId}-price-${item.id}`;
         const excerptId = `${gridId}-story-${item.id}`;
-        const excerpt = photoCaptionExcerpt?.(item);
+        const excerpt = photoWall ? null : photoCaptionExcerpt?.(item);
         const openLabel = `Open ${item.title}`;
         const descriptions = [excerpt && excerptId, priceDescription && priceId].filter(Boolean).join(" ");
         const describedDetails = Platform.OS === "web" && descriptions ? { "aria-describedby": descriptions } : {};

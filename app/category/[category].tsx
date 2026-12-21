@@ -25,6 +25,7 @@ import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { relatedPhotoPreview } from "../../lib/relatedListings";
 import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
 
+const CATEGORY_PHOTO_WALL = process.env.EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL === "1";
 const CENTERED_CATEGORY_SELECTION = process.env.EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION === "1";
 const CATEGORY_COLLECTION_HOLD =
   TAGGED_PHOTO_COMPOSER && process.env.EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD === "1";
@@ -57,7 +58,9 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   const router = useRouter();
   const navigation = useNavigation();
   const { products, loading, error, catalogErrorCode, refresh, savedIds, savedReadStatus, isSavePending } = useProducts();
-  const { canShowSeller, status: blocksStatus } = useSellerBlocks();
+  const { canShowSeller, status: blocksStatus, retry: retrySellerBlocks } = useSellerBlocks();
+  const checkingWallVisibility = CATEGORY_PHOTO_WALL && blocksStatus === "loading";
+  const wallVisibilityFailed = CATEGORY_PHOTO_WALL && blocksStatus === "error";
   const [organizingId, setOrganizingId] = useState<string | null>(null);
   const stagingSignInRequired = !loading && stagingCatalogRequiresSignIn(viewerId, catalogErrorCode);
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
@@ -85,10 +88,10 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
 
   // Filter products for this category case-insensitively using keyword & alias mapping
   const categoryProducts = useMemo(() => {
-    return products.filter((p) =>
-      categoryDisplaysPost(p, categoryParam)
-    );
-  }, [products, categoryParam]);
+    return products.filter((p) => categoryDisplaysPost(p, categoryParam) &&
+      (!CATEGORY_PHOTO_WALL || (!checkingWallVisibility && !wallVisibilityFailed &&
+        canShowSeller(p.user_id) && relatedPhotoPreview(p) !== null)));
+  }, [products, categoryParam, checkingWallVisibility, wallVisibilityFailed, canShowSeller]);
 
   // Extract unique brands for this category
   const brands = useMemo(() => {
@@ -120,7 +123,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
     ).map(({ product }) => product);
   }, [categorySearchRows, selectedBrand, query]);
 
-  const canSort = !loading && !error && canSortDiscoveryPrices(visibleProducts);
+  const canSort = !CATEGORY_PHOTO_WALL && !loading && !error && canSortDiscoveryPrices(visibleProducts);
   const orderedProducts = useMemo(() => canSort && listingOrder !== "default"
     ? sortListingsByPrice(visibleProducts, listingOrder) : visibleProducts, [canSort, listingOrder, visibleProducts]);
 
@@ -160,8 +163,8 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   };
 
   const emptyTitle = hasActiveFilters
-    ? "No posts match these filters"
-    : `No ${categoryInfo.name} posts yet`;
+    ? CATEGORY_PHOTO_WALL ? "No photos match these filters" : "No posts match these filters"
+    : `No ${categoryInfo.name} ${CATEGORY_PHOTO_WALL ? "photos" : "posts"} yet`;
 
   const emptyDescription = hasActiveFilters
     ? "Try a different search or clear the brand filter."
@@ -234,9 +237,11 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
 
           {/* Results Summary Meta */}
           <View style={styles.resultsMetaRow}>
-            {!loading && !error && <Text style={styles.resultsCount}>
+            {!loading && !error && !checkingWallVisibility && !wallVisibilityFailed && <Text style={styles.resultsCount}>
               {visibleProducts.length}{" "}
-              {visibleProducts.length === 1 ? "post" : "posts"}
+              {CATEGORY_PHOTO_WALL
+                ? visibleProducts.length === 1 ? "photo" : "photos"
+                : visibleProducts.length === 1 ? "post" : "posts"}
             </Text>}
 
             {!loading && !error && !catalogRetry.retrying && orderedProducts.length > 0 &&
@@ -261,8 +266,13 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
           )}
 
           {/* Product Grid or Loading */}
-          {loading || error || catalogRetry.retrying ? (
-            <BrowseCatalogStatus loading={loading} retrying={catalogRetry.retrying} retryingText="Checking photos…"
+          {wallVisibilityFailed && !loading && !error && !catalogRetry.retrying ? (
+            <View style={styles.sortSection}>
+              <Text accessibilityRole="alert">Couldn’t check which category photos you can view.</Text>
+              <BrowsePhotoRefresh controlRef={refreshButton} onRefresh={retrySellerBlocks} label="Retry category photos" />
+            </View>
+          ) : loading || error || catalogRetry.retrying || checkingWallVisibility ? (
+            <BrowseCatalogStatus loading={loading || checkingWallVisibility} retrying={catalogRetry.retrying} retryingText="Checking photos…"
               retryRef={catalogRetryButton} onRetry={catalogRetry.retry}
               onStagingSignIn={stagingSignInRequired ? () => router.push(collectionSignInHref("category", categoryParam)) : undefined} />
           ) : (
@@ -270,6 +280,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
               products={orderedProducts}
               seenImpressionsRef={seenImpressions}
               photoFirst={!canSort || listingOrder === "default"}
+              photoWall={CATEGORY_PHOTO_WALL}
               onOpenFocus={rememberListingFocus}
               canHoldPhoto={canOrganize}
               onHoldPhoto={(item) => { if (canOrganize(item)) setOrganizingId(item.id); }}
