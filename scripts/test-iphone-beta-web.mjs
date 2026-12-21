@@ -67,9 +67,10 @@ const detailPrivateListsSmoke = process.env.PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS 
 const createPrivateListFromDetailSmoke = process.env.PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_CREATE === "1";
 const savedPrivateListRename = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LIST_RENAME === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
+const savedVisibilityRestore = process.env.PENCHANT_SMOKE_SAVED_VISIBILITY_RESTORE === "1";
 const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
 const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHEMA_FALLBACK === "1";
-const savedCollectionSmoke = savedCaptionSchemaFallback || savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
+const savedCollectionSmoke = savedCaptionSchemaFallback || savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || savedVisibilityRestore || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const olderDirectPhoto = process.env.PENCHANT_SMOKE_OLDER_DIRECT_PHOTO;
@@ -569,6 +570,8 @@ test(discoveryPhotoRecovery
   ? "Saved supports a scoped remove, failed delete recovery, and explicit undo"
   : savedOrderSmoke
   ? "Saved displays products in bookmark order rather than listing order"
+  : savedVisibilityRestore
+  ? "a known-hidden photo loses its thumbnail and external link without losing its stored Save"
   : savedUnavailableSmoke
   ? "prior Saves are not called empty when photos are hidden, and do not expose unavailable content"
   : savedPhotoRetrySmoke
@@ -12416,6 +12419,74 @@ test(discoveryPhotoRecovery
     ]);
     assert.equal(signInResponse.status(), 200);
     await page.waitForURL(`${origin}/profile`);
+    if (savedVisibilityRestore) {
+      const byName = (name) => page.getByRole("button", { name, exact: true });
+      const target = byName("Open Café Trail Pack");
+      const other = byName("Open Fixture Reading Lamp");
+      const photoPath = "/fixture-saved-public-photo.png";
+      const hiddenPath = "/fixture-saved-never-shown.png";
+      const restoredPath = "/fixture-saved-restored-photo.png";
+      const productPath = origin + "/" + productId;
+      let phase = "public";
+      let forbiddenImageReads = 0;
+      let hiddenExactReads = 0;
+      await page.route((url) => url.origin === origin && [photoPath, hiddenPath, restoredPath].includes(url.pathname), (route) => {
+        if (new URL(route.request().url()).pathname === hiddenPath) forbiddenImageReads++;
+        return route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng });
+      });
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+        assert.equal(route.request().method(), "GET");
+        const requestUrl = new URL(route.request().url());
+        if (phase === "hidden" && (requestUrl.searchParams.get("id") ?? "").includes(productId)) hiddenExactReads++;
+        const original = await route.fetch();
+        const rows = await original.json();
+        return route.fulfill({ response: original, json: rows.map((row) => row.id !== productId ? row : {
+          ...row, image_url: origin + (phase === "hidden" ? hiddenPath : phase === "restored" ? restoredPath : photoPath),
+          product_moderation: { status: phase === "hidden" ? "hidden" : "approved", is_hidden: phase === "hidden", is_blurred: false },
+        }) });
+      });
+      await page.goto(origin + "/profile");
+      await target.waitFor();
+      await other.waitFor();
+      await page.locator(`img[src="${origin + photoPath}"]`).first().evaluate((image) => image.decode());
+      await target.press("Enter");
+      await page.waitForURL(productPath);
+      await byName("Open Link").waitFor();
+      await byName("Remove saved product").waitFor();
+
+      phase = "hidden";
+      await page.reload();
+      await visibleText("Photo unavailable").waitFor();
+      assert.equal(await byName("Open Link").count(), 0);
+      assert.equal(await byName("Share store link").count(), 0);
+      assert.equal(await page.locator(`img[src="${origin + hiddenPath}"]`).count(), 0);
+      await page.goto(origin + "/profile");
+      await visibleText("Some saved photos aren’t available.").waitFor();
+      await other.waitFor();
+      assert.equal(await target.count(), 0);
+      assert.equal(hiddenExactReads, 0, "a known-hidden row is never refetched by direct or Saved fallback");
+      assert.equal(forbiddenImageReads, 0, "no hidden thumbnail is requested");
+      const savedFilter = page.getByPlaceholder("Search Saved", { exact: true });
+      await savedFilter.fill("Café");
+      await visibleText("No matches in Saved").waitFor();
+      assert.equal(await target.count(), 0);
+
+      phase = "restored";
+      await page.reload();
+      await target.waitFor();
+      await other.waitFor();
+      await page.locator(`img[src="${origin + restoredPath}"]`).first().evaluate((image) => image.decode());
+      assert.equal(await visibleText("Some saved photos aren’t available.").count(), 0);
+      await target.press("Enter");
+      await page.waitForURL(productPath);
+      await byName("Open Link").waitFor();
+      await byName("Remove saved product").waitFor();
+      assert.equal(state.saveWrites, 0, "moderation visibility changes must not touch the existing Save");
+      assert.equal(state.shopClicks, 0);
+      assert.equal(forbiddenImageReads, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
     if (savedUnavailableSmoke) {
       const saved = page.getByRole("button", { name: `Open Café Trail Pack`, exact: true });
       const other = page.getByRole("button", { name: `Open Fixture Reading Lamp`, exact: true });

@@ -340,6 +340,7 @@ const suites = Object.freeze({
   viewingHistoryOnboarding: { PENCHANT_SMOKE_RECENTLY_VIEWED: "1", PENCHANT_SMOKE_GUEST_ONBOARDING_RETURN: "1" },
   foregroundDwell: { PENCHANT_SMOKE_DWELL_VIEWER: "1" },
   savedPhotoRetry: { PENCHANT_SMOKE_SAVED_PHOTO_RETRY: "1" },
+  savedPhotoRestoresAfterVisibilityReturns: { PENCHANT_SMOKE_SAVED_VISIBILITY_RESTORE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   savedUnavailable: { PENCHANT_SMOKE_SAVED_UNAVAILABLE: "1" },
   savedEmpty: { PENCHANT_SMOKE_SAVED_EMPTY: "1" },
   savedCatalogRecovery: { PENCHANT_SMOKE_SAVED_RECOVERY: "1" },
