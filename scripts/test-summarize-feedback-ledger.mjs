@@ -618,3 +618,22 @@ test("operator brief reports a missing photographed barcode without copying the 
   assert.ok(!out.stdout.includes(data[0].id));
   assert.doesNotMatch(out.stdout,/synthetic-contact|Barcode catalog check unavailable|No readable barcode/);
 });
+
+test("operator brief distinguishes a photo label miss from a rejected upload without quoting either note", () => {
+  const data = [
+    { ...entry(972,"blocked",2,"post"),body:"No supported brand label was recognized. fixture-tag-contact@example.invalid" },
+    { ...entry(973,"blocked",2,"post"),body:"Photo storage rejected my upload. fixture-transfer-contact@example.invalid" },
+  ];
+  const report = summarizeLedger(data,{expected:2});
+  assert.deepEqual(report.sectionTopicMentions.filter(({topic}) => [
+    "post-photo-label-unrecognized","post-photo-transfer-rejected",
+  ].includes(topic)).map(({topic,count}) => [topic,count]).sort(),
+  [["post-photo-label-unrecognized",1],["post-photo-transfer-rejected",1]]);
+  const cli = new URL("./summarize-feedback-ledger.mjs",import.meta.url);
+  const out = spawnSync(process.execPath,[cli.pathname,"--expected","2","--format","markdown"],
+    {input:JSON.stringify(data),encoding:"utf8"});
+  assert.equal(out.status,0,out.stderr);
+  assert.match(out.stdout,/Brand label not recognized in the photo: .*Manual brand entry/i);
+  assert.match(out.stdout,/Photo upload rejected:/i);
+  assert.doesNotMatch(out.stdout,/fixture-tag-contact|fixture-transfer-contact|f0f0f0f0/);
+});

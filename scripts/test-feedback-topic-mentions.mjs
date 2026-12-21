@@ -102,3 +102,24 @@ test("a photo with no visible barcode is not a failed reader or an unavailable c
   ]) assert.ok(!topics(text).includes("post-barcode-not-visible"), text);
   assert.ok(!topics("The front label did not have a barcode.", "search").includes("post-barcode-not-visible"));
 });
+
+test("photo label recognition is counted separately from barcode reading and typed brand search", () => {
+  const topic = "post-photo-label-unrecognized";
+  for (const note of [
+    "No supported brand label was recognized. I could enter it myself.",
+    "It didn’t recognize the brand from my photo.",
+    "The brand label in the photo was not recognized.",
+  ]) {
+    const result = ledgerTopicMentions(note, {surface:"post"});
+    assert.ok(result.includes(topic),note);
+    assert.ok(!result.includes("post-barcode-unreadable"),note);
+    assert.ok(!result.includes("post-missing-brand-suggestion"),note);
+  }
+  for (const note of [
+    "No readable product barcode was found.",
+    "No matching brands came up when I typed.",
+    "The brand was recognized from my photo.",
+    "I couldn’t upload my photo.",
+  ]) assert.ok(!ledgerTopicMentions(note,{surface:"post"}).includes(topic),note);
+  assert.ok(!ledgerTopicMentions("No supported brand label was recognized.",{surface:"search"}).includes(topic));
+});
