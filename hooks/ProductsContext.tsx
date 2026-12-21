@@ -514,8 +514,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     if (user?.id) {
       void loadUserReactions(user.id);
       void loadUserFollows(user.id);
-      void loadUserTasteAffinities(user.id).catch((affinityError) => {
-        if (isCurrent()) console.log("Error loading taste affinities", affinityError);
+      void loadUserTasteAffinities(user.id).catch(() => {
+        if (isCurrent() && __DEV__) console.log("[taste] optional personalization unavailable");
       });
     } else {
       affinityLoadRequestIdRef.current += 1;

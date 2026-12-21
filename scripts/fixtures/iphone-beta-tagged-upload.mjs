@@ -37,7 +37,8 @@ export async function exerciseTaggedComposer({ page, origin, mode, sizeFeedbackD
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
   const sizeRecovery = mode === "photo-barcode-label-retry-size-viewer" || !!sizeFeedbackDb;
-  const recoveredViewer = mode === "photo-barcode-label-retry-viewer" || linkedRecovery || sizeRecovery;
+  const missingTasteRecovery = mode === "photo-barcode-label-retry-taste-fallback";
+  const recoveredViewer = mode === "photo-barcode-label-retry-viewer" || linkedRecovery || sizeRecovery || missingTasteRecovery;
   const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;

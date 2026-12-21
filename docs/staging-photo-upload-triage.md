@@ -90,3 +90,12 @@ in the draft, asks for a smaller copy of the post photo, and only
 uploads after another deliberate Publish. A second fixture viewer
 then reads the replacement and can save it. This doesn't measure a
 live bucket's limit or show that the iPhone error was a size problem.
+
+`photoRecoveryWithOptionalTasteUnavailable` exercises both reported
+symptoms in one isolated session: optional personalization is missing
+(`PGRST205`) and Storage gives a generic 400 for the first post image.
+The fallback feed is readable before posting, the draft remains after
+rejection, and the deliberately replaced photo is found and saved by a
+second viewer while the optional table is still unavailable. The raw
+personalization error is not printed. This simulated pairing does not
+diagnose either symptom on the user's phone or establish a causal link.
