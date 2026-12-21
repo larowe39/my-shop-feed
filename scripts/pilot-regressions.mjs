@@ -102,6 +102,10 @@ const suites = Object.freeze({
     PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1", PENCHANT_SMOKE_FEED_WORDMARK_PHOTOS: "1",
     PENCHANT_SMOKE_PINNED_FEED_STATUS: "1", PENCHANT_SMOKE_PINNED_FOLLOWING_REFRESH: "1",
     PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  signedInFeedPinnedWordmarkRetryFocus: { PENCHANT_SMOKE_ACCOUNT_GATE: "1",
+    PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1", PENCHANT_SMOKE_FEED_WORDMARK_PHOTOS: "1",
+    PENCHANT_SMOKE_PINNED_FEED_STATUS: "1", PENCHANT_SMOKE_PINNED_FEED_RETRY_FOCUS: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   signedInFeedPinnedWordmarkStatusContinuity: { PENCHANT_SMOKE_ACCOUNT_GATE: "1",
     PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1", PENCHANT_SMOKE_FEED_WORDMARK_PHOTOS: "1",
     PENCHANT_SMOKE_PINNED_FEED_STATUS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -563,6 +567,10 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  pinnedFeedRecoveryRehearsal: [
+    "signedInFeedPinnedWordmarkLoadedPhotos", "signedInFeedPinnedWordmarkPhotoRetry",
+    "signedInFeedPinnedWordmarkRetryFocus", "signedInPinnedFollowingRefreshRecovery",
+  ],
   photoOnlyAfterUnreadableBarcode: [
     "studioUnreadableBarcodeThenCaption", "studioUnreadableBarcodePhotoOnlyPublish",
     "studioUnreadableBarcodePhotoOnlyViewer",
