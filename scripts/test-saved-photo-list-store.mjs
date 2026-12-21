@@ -74,3 +74,20 @@ test("renaming a private list leaves its membership and stable identity alone", 
     ],
   });
 });
+
+test("creating a private list with this photo commits both together, or neither", async () => {
+  const { store, data, deny } = fixture();
+  assert.deepEqual(await store.change("a", { kind: "create-and-add", name: "Projects", photoId: "https://example.invalid" }),
+    { ok: false, reason: "invalid" });
+  deny(true);
+  assert.deepEqual(await store.change("a", { kind: "create-and-add", name: "Projects", photoId: "a-photo" }),
+    { ok: false, reason: "unavailable" });
+  assert.equal(data.size, 0);
+  deny(false);
+  const created = await store.change("a", { kind: "create-and-add", name: "  Projects  ", photoId: "a-photo" });
+  assert.deepEqual(created, { ok: true, selected: 1, lists: [{ id: 1, name: "Projects", photoIds: ["a-photo"] }] });
+  assert.deepEqual(await store.change("a", { kind: "create-and-add", name: "projects", photoId: "b-photo" }),
+    { ok: false, reason: "duplicate" });
+  assert.deepEqual(await store.load("a"), created.lists);
+  assert.deepEqual(await store.load("b"), []);
+});

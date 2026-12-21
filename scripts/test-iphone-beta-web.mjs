@@ -64,6 +64,7 @@ const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedPrivateListsSmoke = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LISTS === "1";
 const detailPrivateListsSmoke = process.env.PENCHANT_SMOKE_DETAIL_PRIVATE_LISTS === "1";
+const createPrivateListFromDetailSmoke = process.env.PENCHANT_SMOKE_DETAIL_PRIVATE_LIST_CREATE === "1";
 const savedPrivateListRename = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LIST_RENAME === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
 const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
@@ -12495,6 +12496,57 @@ test(discoveryPhotoRecovery
       assert.equal(await unsaved.count(), 0);
       if (savedPrivateListsSmoke) {
         await page.setViewportSize({ width: 320, height: 640 });
+        if (createPrivateListFromDetailSmoke) {
+          assert.ok(detailPrivateListsSmoke);
+          const button = (name) => page.getByRole("button", { name, exact: true });
+          const localListName = "Workshop first";
+          let attemptedPrivateTransfer = 0;
+          await page.route((url) => url.origin === origin && (url.pathname.startsWith("/rest/v1/") ||
+            url.pathname.startsWith("/functions/v1/")), (route) => {
+            if (/Workshop first/.test(route.request().postData() ?? "") || /Workshop%20first/.test(route.request().url())) attemptedPrivateTransfer++;
+            return route.fallback();
+          });
+          await page.evaluate(() => {
+            const set = Storage.prototype.setItem;
+            let failOnce = true;
+            Storage.prototype.setItem = function(key, value) {
+              if (this === sessionStorage && key.startsWith("penchant.saved-photo-lists.v1.") && failOnce) {
+                failOnce = false;
+                throw new Error("Synthetic on-device list storage interruption");
+              }
+              return set.call(this, key, value);
+            };
+          });
+          await first.press("Enter");
+          await page.waitForURL(origin + "/" + productId);
+          await button("Organize in private lists").press("Enter");
+          const dialog = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Organize saved photo", exact: true }) });
+          await dialog.getByRole("button", { name: "New list for this photo", exact: true }).press("Enter");
+          const editor = dialog.getByRole("textbox", { name: "Name for the new private list", exact: true });
+          await editor.and(page.locator(":focus")).waitFor();
+          await editor.fill("  " + localListName + "  ");
+          const create = dialog.getByRole("button", { name: "Create list and add photo", exact: true });
+          await create.press("Enter");
+          await dialog.getByRole("alert").filter({ hasText: "Couldn’t change your private lists on this device." }).waitFor();
+          assert.equal(await editor.inputValue(), "  " + localListName + "  ", "retry should never require retyping");
+          assert.equal(await dialog.getByRole("button", { name: "Remove from list: " + localListName, exact: true }).count(), 0);
+          assert.equal(await page.evaluate(() => Object.keys(sessionStorage).some((key) => key.startsWith("penchant.saved-photo-lists.v1."))), false);
+          await create.press("Enter");
+          await dialog.getByText("Added to " + localListName + ".", { exact: true }).waitFor();
+          await dialog.getByRole("button", { name: "Remove from list: " + localListName, exact: true }).waitFor();
+          await button("Done organizing").press("Enter");
+          await dialog.waitFor({ state: "hidden" });
+          await button("Back from listing").press("Enter");
+          await page.waitForURL(origin + "/profile");
+          await button("Private lists").press("Enter");
+          await button("Open private list: " + localListName).press("Enter");
+          await first.waitFor();
+          await second.waitFor({ state: "hidden" });
+          assert.equal(attemptedPrivateTransfer, 0);
+          assert.equal(state.saveWrites, 0, "organizing privately must not send a Save change");
+          assert.deepEqual(failures, []);
+          return;
+        }
         let localListName = "Weekend gear";
         const button = (name) => page.getByRole("button", { name, exact: true });
         const toggle = button("Private lists");

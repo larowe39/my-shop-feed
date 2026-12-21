@@ -5,7 +5,7 @@ type Storage = {
   write: (key: string, value: string) => Promise<void>;
   remove: (key: string) => Promise<void>;
 };
-type Change = { kind: "create"; name: string } | { kind: "rename"; listId: number; name: string } | { kind: "delete"; listId: number } |
+type Change = { kind: "create"; name: string } | { kind: "create-and-add"; name: string; photoId: string } | { kind: "rename"; listId: number; name: string } | { kind: "delete"; listId: number } |
   { kind: "membership"; listId: number; photoId: string; included: boolean };
 export type ListProblem = "invalid" | "duplicate" | "limit" | "unavailable";
 export type ListUpdate = { ok: true; lists: SavedPhotoList[]; selected?: number } | { ok: false; reason: ListProblem };
@@ -71,13 +71,14 @@ export function createSavedPhotoListStore(storage: Storage) {
         try {
           const value = decode(await storage.read(k));
           let selected: number | undefined;
-          if (action.kind === "create") {
+          if (action.kind === "create" || action.kind === "create-and-add") {
+            if (action.kind === "create-and-add" && !photoKey.test(action.photoId)) return { ok: false, reason: "invalid" };
             const name = currentName(action.name);
             if (!validName(name)) return { ok: false, reason: "invalid" };
             if (value.lists.some((l) => nameKey(l.name) === nameKey(name))) return { ok: false, reason: "duplicate" };
             if (value.lists.length >= maxLists || value.nextId >= Number.MAX_SAFE_INTEGER) return { ok: false, reason: "limit" };
             selected = value.nextId++;
-            value.lists.push({ id: selected, name, photoIds: [] });
+            value.lists.push({ id: selected, name, photoIds: action.kind === "create-and-add" ? [action.photoId] : [] });
           } else {
             const list = value.lists.find((l) => l.id === action.listId);
             if (!list) return { ok: false, reason: "invalid" };

@@ -107,11 +107,25 @@ export function SavedListControls({ state, onChoose }: { state: Lists; onChoose:
   );
 }
 
-export function SavedPhotoListPicker({ product, state, onClose, emptyHint }: {
-  product: Product; state: Lists; onClose: () => void; emptyHint?: string;
+export function SavedPhotoListPicker({ product, state, onClose, allowCreateList = false }: {
+  product: Product; state: Lists; onClose: () => void; allowCreateList?: boolean;
 }) {
   const title = useId();
   const done = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const createButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const listName = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState("");
+  const [createdName, setCreatedName] = useState<string | null>(null);
+  const closeEditor = () => {
+    setCreating(false);
+    setName("");
+    if (Platform.OS === "web") requestAnimationFrame(() => {
+      const node: unknown = createButton.current;
+      if (node instanceof HTMLElement && node.isConnected &&
+          (document.activeElement === document.body || !document.activeElement?.isConnected)) node.focus({ preventScroll: true });
+    });
+  };
   return (
     <Modal transparent visible onRequestClose={onClose} animationType="none"
       {...(Platform.OS === "web" ? { "aria-labelledby": title } : {})}
@@ -132,7 +146,39 @@ export function SavedPhotoListPicker({ product, state, onClose, emptyHint }: {
               <Text style={styles.actionText}>Retry private lists</Text>
             </Pressable>
           )}
-          {state.phase === "ready" && !state.lists.length && emptyHint && <Text style={styles.hint}>{emptyHint}</Text>}
+          {allowCreateList && state.phase === "ready" && (
+            <View style={styles.section}>
+              <Text style={styles.hint}>Lists stay on this device. Your existing Save stays unchanged.</Text>
+              {!!createdName && <Text accessibilityLiveRegion="polite" style={styles.hint}>Added to {createdName}.</Text>}
+              {creating ? (
+                <View style={styles.section}>
+                  <TextInput ref={listName} autoFocus accessibilityLabel="Name for the new private list"
+                    value={name} onChangeText={setName} maxLength={72} editable={!state.pending} style={styles.name}
+                    placeholder="For example, Workshop ideas" placeholderTextColor="#666" />
+                  <View style={styles.choices}>
+                    <Pressable accessibilityRole="button" disabled={!name.trim() || state.pending} style={styles.action}
+                      onPress={async () => {
+                        const trimmed = name.normalize("NFKC").trim().replace(/\s+/g, " ");
+                        if (await state.change({ kind: "create-and-add", name, photoId: product.id })) {
+                          setCreatedName(trimmed);
+                          closeEditor();
+                        }
+                      }}>
+                      <Text style={styles.actionText}>Create list and add photo</Text>
+                    </Pressable>
+                    <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={closeEditor}>
+                      <Text style={styles.actionText}>Cancel new list</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : (
+                <Pressable ref={createButton} accessibilityRole="button" style={styles.action} disabled={state.pending}
+                  onPress={() => { setCreatedName(null); setCreating(true); }}>
+                  <Text style={styles.actionText}>New list for this photo</Text>
+                </Pressable>
+              )}
+            </View>
+          )}
           <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
             {state.phase === "ready" && state.lists.map((list) => {
               const included = list.photoIds.includes(product.id);

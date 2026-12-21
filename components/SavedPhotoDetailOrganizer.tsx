@@ -31,8 +31,7 @@ export function SavedPhotoDetailOrganizer({ accountId, product }: { accountId: s
       onPress={() => { setOpen(true); void state.load(); }}>
       <Text style={styles.caption}>Organize in private lists</Text>
     </Pressable>
-    {open && <SavedPhotoListPicker product={product} state={state} onClose={close}
-      emptyHint="Create a private list in Saved first. This photo will stay saved." />}
+    {open && <SavedPhotoListPicker product={product} state={state} onClose={close} allowCreateList />}
   </>;
 }
 const styles = StyleSheet.create({
