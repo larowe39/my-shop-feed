@@ -5643,6 +5643,16 @@ test(discoveryPhotoRecovery
 
     if (feedWordmarkScroll) {
       await page.setViewportSize({ width: 360, height: 570 });
+      const pinnedFeedStatus = process.env.PENCHANT_SMOKE_PINNED_FEED_STATUS === "1";
+      let expectedStatusWordmarkY;
+      let allowInitialCatalog;
+      let allowRetryCatalog;
+      if (pinnedFeedStatus) {
+        const held = new Promise((resolve) => { allowInitialCatalog = resolve; });
+        testContext.after(() => { allowInitialCatalog?.(); allowRetryCatalog?.(); });
+        state.failCatalog = true;
+        state.beforeCatalogReply = () => held;
+      }
       const fixturePhotos = process.env.PENCHANT_SMOKE_FEED_WORDMARK_PHOTOS === "1";
       const retryPinnedPhoto = fixturePhotos && process.env.PENCHANT_SMOKE_PINNED_FEED_PHOTO_RETRY === "1";
       let allowFixturePhoto = !retryPinnedPhoto;
@@ -5687,7 +5697,31 @@ test(discoveryPhotoRecovery
         await page.goto(origin + "/");
       }
       const pinned = page.getByTestId("feed-pinned-wordmark");
+      const assertWordmark = async () => {
+        const expected = pinned.getByRole("heading", {name:"PENCHANT",exact:true});
+        assert.equal(await expected.count(), 1, "only the pinned wordmark should own the Feed heading");
+        assert.equal(await page.getByRole("heading", {name:"PENCHANT",exact:true}).count(), 1);
+        const bounds = await expected.boundingBox();
+        assert.ok(bounds);
+        expectedStatusWordmarkY ??= bounds.y;
+        assert.ok(Math.abs(bounds.y - expectedStatusWordmarkY) <= 2, "wordmark must not jump between feed states");
+      };
+      if (pinnedFeedStatus) {
+        await visibleText("Loading feed…").waitFor();
+        await assertWordmark();
+        allowInitialCatalog();
+        await page.getByRole("alert").filter({hasText:"Unable to load feed"}).waitFor();
+        await assertWordmark();
+        state.failCatalog = false;
+        const held = new Promise((resolve) => { allowRetryCatalog = resolve; });
+        state.beforeCatalogReply = () => held;
+        await page.getByRole("button", {name:"Try again",exact:true}).press("Enter");
+        await visibleText("Checking feed…").waitFor();
+        await assertWordmark();
+        allowRetryCatalog();
+      }
       await pinned.getByRole("heading", { name: "PENCHANT", exact: true }).waitFor();
+      if (pinnedFeedStatus) await assertWordmark();
       const header = page.getByTestId("scrollable-feed-header");
       const explore = header.getByRole("button", { name: "Explore categories", exact: true });
       const forYou = header.getByRole("tab", { name: "For You feed", exact: true });

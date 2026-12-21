@@ -102,10 +102,10 @@ export default function FeedScreen() {
   });
   const feedTabId = (mode: FeedMode) => `${feedControlsId}-feed-tab-${mode}`;
   const feedPanelId = `${feedControlsId}-feed-panel`;
-  const webFeedTab = (mode: FeedMode, compact = false) => Platform.OS === "web" ? {
+  const webFeedTab = (mode: FeedMode, hasPanel: boolean) => Platform.OS === "web" ? {
     tabIndex: (activeFeedMode === mode ? 0 : -1) as 0 | -1,
     "aria-selected": activeFeedMode === mode,
-    ...(!compact ? { "aria-controls": feedPanelId } : {}),
+    ...(hasPanel ? { "aria-controls": feedPanelId } : {}),
     onKeyDown: (event: FeedKeyEvent) => {
       const key = "key" in event ? event.key : event.nativeEvent.key;
       let target: FeedMode;
@@ -467,7 +467,15 @@ export default function FeedScreen() {
     );
   };
 
-  const renderHeader = (compact = false) => (
+  const renderPinnedWordmark = () => (
+    <View testID="feed-pinned-wordmark" style={styles.pinnedWordmark}>
+      <View style={styles.headerContent}>
+        <Text accessibilityRole="header" style={styles.brandTitle}>PENCHANT</Text>
+      </View>
+    </View>
+  );
+
+  const renderHeader = (compact = false, hasPanel = !compact) => (
     <View style={styles.topHeader}>
       <View style={styles.headerContent}>
         <View style={styles.headerHeading}>
@@ -511,7 +519,7 @@ export default function FeedScreen() {
             ]}
             ref={forYouTab}
             nativeID={feedTabId("for_you")}
-            {...webFeedTab("for_you", compact)}
+            {...webFeedTab("for_you", hasPanel)}
             onPress={() => selectFeedMode("for_you")}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeFeedMode === "for_you" }}
@@ -534,7 +542,7 @@ export default function FeedScreen() {
             ]}
             ref={followingTab}
             nativeID={feedTabId("following")}
-            {...webFeedTab("following", compact)}
+            {...webFeedTab("following", hasPanel)}
             onPress={() => selectFeedMode("following")}
             accessibilityRole="tab"
             accessibilityState={{ selected: activeFeedMode === "following" }}
@@ -559,7 +567,8 @@ export default function FeedScreen() {
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />
-        {renderHeader()}
+        {FEED_WORDMARK_ONLY && renderPinnedWordmark()}
+        {renderHeader(FEED_WORDMARK_ONLY, true)}
         <View nativeID={feedPanelId} {...feedPanel} style={styles.center}>
           <ActivityIndicator size="small" color="#18181b" />
           <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.loadingText}>Loading feed…</Text>
@@ -574,7 +583,8 @@ export default function FeedScreen() {
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
         <StatusBar barStyle="dark-content" />
-        {renderHeader()}
+        {FEED_WORDMARK_ONLY && renderPinnedWordmark()}
+        {renderHeader(FEED_WORDMARK_ONLY, true)}
         <View nativeID={feedPanelId} {...feedPanel} style={styles.center}>
           <Ionicons name="alert-circle-outline" size={44} color="#dc2626" />
           {checking
@@ -610,13 +620,7 @@ export default function FeedScreen() {
     <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
-      {FEED_WORDMARK_ONLY ? (
-        <View testID="feed-pinned-wordmark" style={styles.pinnedWordmark}>
-          <View style={styles.headerContent}>
-            <Text accessibilityRole="header" style={styles.brandTitle}>PENCHANT</Text>
-          </View>
-        </View>
-      ) : renderHeader()}
+      {FEED_WORDMARK_ONLY ? renderPinnedWordmark() : renderHeader()}
 
       <View nativeID={feedPanelId} {...(!FEED_WORDMARK_ONLY ? feedPanel : {})} style={styles.panel}>
         {!FEED_WORDMARK_ONLY && <ReactionReadNotice />}
