@@ -5,6 +5,7 @@ export type PublicPhotoAttempt = {
 };
 
 export const MAX_PUBLIC_PHOTO_RETRIES = 2;
+export const PUBLIC_PHOTO_WAIT_MS = 15_000;
 
 export function finishPublicPhotoAttempt(
   current: PublicPhotoAttempt, attempt: number, result: "loaded" | "failed", afterLoad?: () => void,

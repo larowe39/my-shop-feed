@@ -42,6 +42,8 @@ import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
 import { useLedgerEntry } from "../hooks/LedgerEntryContext";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 import { requestSearchEntryFocus } from "../lib/searchEntryFocus";
+import { finishPublicPhotoAttempt, type PublicPhotoAttempt } from "../lib/publicPhotoAttempt";
+import { usePublicPhotoDeadline } from "../hooks/use-public-photo-deadline";
 
 export default function ProductDetailsScreen() {
   const router = useRouter();
@@ -669,21 +671,22 @@ function RelatedListingLink({ item, targetId, onOpen, completedRefresh }: {
 
 function RelatedPhotoPreview({ uri, completedRefresh }: { uri: string; completedRefresh: symbol | null }) {
   const lastRefresh = React.useRef(completedRefresh);
-  const [state, setState] = React.useState({ attempt: 0, failed: false });
+  const [state, setState] = React.useState<PublicPhotoAttempt>({ attempt: 0, phase: "loading" });
+  usePublicPhotoDeadline(state, setState);
   React.useEffect(() => {
     if (!completedRefresh || lastRefresh.current === completedRefresh) return;
     lastRefresh.current = completedRefresh;
     // Only a deliberate, successful details refresh restarts a failed
     // public thumbnail. Healthy and still-loading previews stay mounted.
-    setState((current) => current.failed ? { attempt: current.attempt + 1, failed: false } : current);
+    setState((current) => current.phase === "failed" ? { attempt: current.attempt + 1, phase: "loading" } : current);
   }, [completedRefresh]);
-  if (state.failed) return null;
+  if (state.phase === "failed") return null;
   return (
     <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <ModeratedProductImage key={state.attempt} uri={uri} style={styles.relatedThumb} allowReveal={false}
         publicCachePolicy={state.attempt ? "reload" : undefined}
-        onError={() => setState((current) =>
-          current.attempt === state.attempt ? { ...current, failed: true } : current)} />
+        onError={() => setState((current) => finishPublicPhotoAttempt(current, state.attempt, "failed"))}
+        onLoad={() => setState((current) => finishPublicPhotoAttempt(current, state.attempt, "loaded"))} />
     </View>
   );
 }

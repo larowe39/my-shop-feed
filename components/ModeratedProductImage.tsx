@@ -7,6 +7,7 @@ import { PhotoRetryNotice } from "./PhotoRetryNotice";
 import { finishPublicPhotoAttempt, MAX_PUBLIC_PHOTO_RETRIES, retryPublicPhotoAttempt, type PublicPhotoAttempt } from "../lib/publicPhotoAttempt";
 import { StagingListingPhoto } from "./StagingListingPhoto";
 import type { ProductModeration } from "../lib/moderation";
+import { usePublicPhotoDeadline } from "../hooks/use-public-photo-deadline";
 
 type Props = {
   uri?: string | null;
@@ -118,6 +119,7 @@ function RetryablePublicListingImage({ uri, style, resizeMode, onLoad, onReportP
       }
     }
   }, [attempt, phase]);
+  usePublicPhotoDeadline({ attempt, phase }, setState);
   const settle = (result: "loaded" | "failed") =>
     setState((current) => finishPublicPhotoAttempt(current, attempt, result, onLoad));
   useEffect(() => {

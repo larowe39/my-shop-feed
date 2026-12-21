@@ -271,6 +271,7 @@ const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
 const photoImagePrivateFeedback = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_PHOTO_IMAGE_PRIVATE_FEEDBACK === "1";
 const listingPhotoRetryFocus = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY_FOCUS === "1";
+const listingPhotoDeadline = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_LISTING_PHOTO_DEADLINE === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRetryKeyboardFocus = process.env.PENCHANT_SMOKE_LISTING_RETRY_KEYBOARD_FOCUS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
@@ -281,6 +282,7 @@ const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const relatedCaptionPreview = listingMobileSmoke && process.env.PENCHANT_SMOKE_RELATED_CAPTION_PREVIEW === "1";
 const relatedThumbRecovery = listingMobileSmoke && process.env.PENCHANT_SMOKE_RELATED_THUMB_RECOVERY === "1";
 const photoRecoveryJourney = relatedThumbRecovery && process.env.PENCHANT_SMOKE_PHOTO_RECOVERY_JOURNEY === "1";
+const heldRelatedThumbJourney = photoRecoveryJourney && process.env.PENCHANT_SMOKE_HELD_RELATED_THUMB === "1";
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
@@ -758,6 +760,8 @@ test(discoveryPhotoRecovery
   ? "Feed records a listing impression only after that listing is in view"
   : gridImpressionSmoke
   ? "Search records a discovery impression only in the foreground and only once"
+  : listingPhotoDeadline
+  ? "stalled public photo offers Retry without accepting the expired image or changing the post"
   : listingPhotoRetryFocus
   ? "keyboard photo retry restores focus to the loaded image or private next step without stealing focus"
   : listingPhotoRetrySmoke
@@ -812,6 +816,8 @@ test(discoveryPhotoRecovery
   ? "the staging Feed offers sign-in for a real guest permission denial"
   : stagingIndicatorSmoke
   ? "Feed and Sign In label the exact staging test environment"
+  : heldRelatedThumbJourney
+  ? "a stalled related thumbnail can recover on demand without affecting the buyer’s post or Save"
   : photoRecoveryJourney
   ? "a buyer recovers a post, browses relevant photos, and reopens their intentional Save after reload"
   : relatedThumbRecovery
@@ -10752,9 +10758,32 @@ test(discoveryPhotoRecovery
       const retry = page.getByRole("button", { name: "Retry photo", exact: true });
       const photoPath = (url) => url.pathname === "/fixture-image-retry.png";
       const retryNotice = visibleText("Retrying photo…");
-      state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
-      await page.goto(listingUrl);
-      await retry.waitFor();
+      state.retryPhotoFailures = listingPhotoDeadline ? 0 : Number.MAX_SAFE_INTEGER;
+      if (listingPhotoDeadline) {
+        const stalled = page.waitForRequest((request) => photoPath(new URL(request.url())));
+        let releaseInitial;
+        const initialHold = new Promise((resolve) => { releaseInitial = resolve; });
+        const holdInitial = async (route) => {
+          await initialHold;
+          // The old Image may already be unmounted after its deadline.
+          await route.fallback().catch(() => {});
+        };
+        await page.route(photoPath, holdInitial);
+        try {
+          await page.goto(listingUrl);
+          await stalled;
+          await retry.waitFor({ timeout: 19_000 });
+          assert.equal(state.retryPhotoReads, 0, "Retry became available without an HTTP reply");
+        } finally {
+          releaseInitial();
+          await page.unroute(photoPath, holdInitial);
+        }
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await retry.waitFor();
+      } else {
+        await page.goto(listingUrl);
+        await retry.waitFor();
+      }
       const loadedPhoto = page.getByRole("img", { name: `Post photo: ${fixtureTitle}`, exact: true });
       if (listingPhotoRetryFocus) assert.equal(await loadedPhoto.count(), 0);
       const catalogReads = state.catalogReads;
@@ -11649,16 +11678,29 @@ test(discoveryPhotoRecovery
       page.on("request", (request) => {
         if (request.url() === state.relatedProtectedThumbnailUri) protectedThumbnailRequests++;
       });
-      await page.route((url) => url.href === state.relatedBrokenThumbnailUri, (route) => {
+      let releaseRelatedThumb;
+      const relatedThumbHold = new Promise((resolve) => { releaseRelatedThumb = resolve; });
+      testContext.after(releaseRelatedThumb);
+      await page.route((url) => url.href === state.relatedBrokenThumbnailUri, async (route) => {
         brokenThumbnailRequests++;
+        if (heldRelatedThumbJourney && brokenThumbnailRequests === 1) {
+          await relatedThumbHold;
+          // This late success belongs to the expired thumbnail only.
+          await route.fulfill({ status: 200, contentType: "image/png", body: commercePhotos.get([...commercePhotos.keys()][1]) })
+            .catch(() => {});
+          return;
+        }
         return route.fulfill(thumbnailRecovered
           ? { status: 200, contentType: "image/png", body: commercePhotos.get([...commercePhotos.keys()][1]) }
           : { status: 404, body: "", headers: { "cache-control": "no-store" } });
       });
-      const brokenThumbnail = page.waitForResponse((reply) => reply.url() === state.relatedBrokenThumbnailUri);
+      const thumbnailStarted = heldRelatedThumbJourney
+        ? page.waitForRequest((request) => request.url() === state.relatedBrokenThumbnailUri) : null;
+      const brokenThumbnail = heldRelatedThumbJourney ? null
+        : page.waitForResponse((reply) => reply.url() === state.relatedBrokenThumbnailUri);
       await page.setViewportSize({ width: 320, height: 320 });
       const save = page.getByRole("button", { name: "Save product", exact: true });
-      await page.goto(origin + "/" + productId);
+      await page.goto(origin + "/" + productId, heldRelatedThumbJourney ? { waitUntil: "domcontentloaded" } : undefined);
       await visibleText(fixtureTitle).waitFor();
       const relatedHeading = page.getByRole("heading", { name: "Related posts", exact: true });
       await relatedHeading.waitFor();
@@ -11684,8 +11726,20 @@ test(discoveryPhotoRecovery
       await related.locator("img").waitFor();
       await page.waitForFunction((src) => [...document.images].some((image) =>
         image.src === src && image.complete && image.naturalWidth === 320), state.relatedThumbnailUri);
-      assert.equal((await brokenThumbnail).status(), 404, "the missing public fixture actually attempted to load");
-      await unpriced.locator("img").waitFor({ state: "hidden" });
+      if (heldRelatedThumbJourney) {
+        await thumbnailStarted;
+        try {
+          assert.ok(await unpriced.locator("img").count() > 0, "the initial thumbnail has not settled");
+          await unpriced.locator("img").waitFor({ state: "hidden", timeout: 19_000 });
+        } finally {
+          releaseRelatedThumb();
+        }
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await unpriced.locator("img").count(), 0, "an expired response cannot restore the thumbnail");
+      } else {
+        assert.equal((await brokenThumbnail).status(), 404, "the missing public fixture actually attempted to load");
+        await unpriced.locator("img").waitFor({ state: "hidden" });
+      }
       assert.equal(await unpriced.getByText("Couldn’t load this photo.", { exact: true }).count(), 0);
       const protectedRow = page.getByRole("button", { name: "Open related listing: Fixture Related With Private Photo", exact: true });
       await protectedRow.waitFor();
