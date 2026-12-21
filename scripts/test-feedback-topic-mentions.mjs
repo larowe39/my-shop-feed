@@ -82,3 +82,23 @@ test("reports an incomplete starter check without implying a missing item", () =
     ["post-starter-catalog-check-incomplete"]);
   assert.ok(!ledgerTopicMentions(text, { surface: "photo" }).includes("post-starter-catalog-check-incomplete"));
 });
+
+test("a photo with no visible barcode is not a failed reader or an unavailable catalog", () => {
+  const topics = (message, surface = "post") => ledgerTopicMentions(message, {surface});
+  for (const text of [
+    "The front label did not have a barcode.",
+    "There was no visible barcode in my photo.",
+    "My picture doesn't have a visible barcode.",
+  ]) {
+    assert.ok(topics(text).includes("post-barcode-not-visible"), text);
+    assert.ok(!topics(text).includes("post-barcode-unreadable"), text);
+    assert.ok(!topics(text).includes("post-barcode-catalog-unavailable"), text);
+  }
+  for (const text of [
+    "No readable product barcode was found.",
+    "The barcode was read but the catalog couldn’t be checked.",
+    "There was no match for the visible barcode in my photo.",
+    "The photo had a visible barcode.",
+  ]) assert.ok(!topics(text).includes("post-barcode-not-visible"), text);
+  assert.ok(!topics("The front label did not have a barcode.", "search").includes("post-barcode-not-visible"));
+});

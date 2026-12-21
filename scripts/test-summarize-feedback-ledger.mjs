@@ -602,3 +602,19 @@ test("a wider JSON projection fails before printing even an otherwise valid coun
   }
   assert.equal(summarizeLedger([current, earlier], { from: start, until, expected: 1 }).total, 1);
 });
+
+test("operator brief reports a missing photographed barcode without copying the message", () => {
+  const note = "The front label did not have a barcode. synthetic-contact@example.invalid";
+  const data = [{ ...entry(971, "blocked", 2, "post"), body: note }];
+  const report = summarizeLedger(data, {expected:1});
+  assert.deepEqual(report.sectionTopicMentions.map(({surface,topic,count}) => [surface,topic,count]),
+    [["post","post-barcode-not-visible",1]]);
+  const cli = new URL("./summarize-feedback-ledger.mjs",import.meta.url);
+  const out = spawnSync(process.execPath,[cli.pathname,"--expected","1","--format","markdown"],
+    {input:JSON.stringify(data),encoding:"utf8"});
+  assert.equal(out.status,0,out.stderr);
+  assert.match(out.stdout,/No visible barcode in the photo: .*optional product details/i);
+  assert.ok(!out.stdout.includes(note));
+  assert.ok(!out.stdout.includes(data[0].id));
+  assert.doesNotMatch(out.stdout,/synthetic-contact|Barcode catalog check unavailable|No readable barcode/);
+});
