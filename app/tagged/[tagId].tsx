@@ -25,9 +25,10 @@ export default function TaggedPhotosScreen() {
   const { canShowSeller, status, retry: retrySellerVisibility } = useSellerBlocks();
   const available = TAGGED_PHOTO_COMPOSER && !!tagId;
   const canRead = status === "ready" || status === "signed_out";
-  const matches = useMemo(() => available && canRead ? exactTaggedPhotos(products, tagId, from).filter((photo) =>
+  const accessibleTagPhotos = useMemo(() => available && canRead ? exactTaggedPhotos(products, tagId).filter((photo) =>
     Boolean(relatedPhotoPreview(photo)) && canShowSeller(photo.user_id)
-  ) : [], [available, canRead, products, tagId, from, canShowSeller]);
+  ) : [], [available, canRead, products, tagId, canShowSeller]);
+  const matches = useMemo(() => accessibleTagPhotos.filter((photo) => photo.id !== from), [accessibleTagPhotos, from]);
   const backId = useId();
   const title = useRef<React.ComponentRef<typeof Text>>(null);
   const retryControl = useRef<React.ComponentRef<typeof Pressable>>(null);
@@ -45,11 +46,20 @@ export default function TaggedPhotosScreen() {
   });
   const rememberFocus = useListingReturnFocus(scope, 0, backId);
   const browse = () => router.navigate("/search");
+  const goBack = () => {
+    if (router.canGoBack()) return router.back();
+    // A reload loses the navigation stack. Only restore a currently visible
+    // same-tag origin rather than trusting the URL or reopening an old result.
+    if (from && !loading && !error && !retry.retrying && accessibleTagPhotos.some((photo) => photo.id === from)) {
+      return router.replace(`/${encodeURIComponent(from)}`);
+    }
+    router.replace("/search");
+  };
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.body}>
         <Pressable nativeID={backId} style={styles.action} accessibilityRole="button" accessibilityLabel="Back from tagged photos"
-          onPress={() => { if (router.canGoBack()) router.back(); else router.replace("/search"); }}>
+          onPress={goBack}>
           <Text style={styles.actionText}>Back</Text>
         </Pressable>
         <Text ref={title} accessibilityRole="header" {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})} style={styles.heading}>

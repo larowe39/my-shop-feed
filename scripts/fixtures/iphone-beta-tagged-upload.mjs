@@ -1591,6 +1591,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         await more.press("Enter");
         await page.waitForURL((url) => url.pathname === "/tagged/" + codeProduct.id && url.searchParams.get("from") === taggedPostId);
         await page.getByRole("heading", { name: "Photos with this tag", exact: true }).waitFor();
+        const expectValidatedReturn = process.env.PENCHANT_SMOKE_TAGGED_GALLERY_SAFE_RETURN === "1";
         const other = button("Open " + siblingName);
         await other.waitFor();
         assert.equal(await button("Open " + coveredName).count(), 0);
@@ -1646,8 +1647,23 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         await other.and(page.locator(":focus")).waitFor();
         await button("Back from tagged photos").press("Enter");
         if (tagCreatorBoundary) {
-          // A full reload did not preserve the in-app route stack. Back uses the safe Search fallback.
-          await page.waitForURL(origin + "/search");
+          if (expectValidatedReturn) {
+            await page.waitForURL(origin + "/" + taggedPostId);
+            await show.waitFor();
+            assert.equal(await detailHeading.count(), 0, "Back must not reopen optional details");
+            for (const ineligible of [makeId("8359"), makeId("8364")]) {
+              // Both exist in the synthetic catalogue, but the first has the wrong
+              // tag and the second is from the creator blocked by this viewer.
+              await page.goto(origin + "/tagged/" + codeProduct.id + "?from=" + ineligible);
+              await button("Refresh tagged photos").waitFor();
+              await button("Back from tagged photos").press("Enter");
+              await page.waitForURL(origin + "/search");
+              assert.equal(await page.getByRole("heading", { name: blockedName, exact: true }).count(), 0);
+            }
+          } else {
+            // A full reload did not preserve the in-app route stack. Back uses the safe Search fallback.
+            await page.waitForURL(origin + "/search");
+          }
           await search.fill(discoveryTerm);
           await button("Filter results to photos").press("Enter");
           await button("Open " + viewerCaption).press("Enter");
