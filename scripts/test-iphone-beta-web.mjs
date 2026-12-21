@@ -1749,6 +1749,43 @@ test(discoveryPhotoRecovery
       assert.ok(post && post.user_id !== commerceBuyerId);
       await context.route((url) => url.href === post.image_url,
         (route) => route.fulfill({ status: 200, contentType: "image/png", body: bytes }));
+      if (categoryPhotoWall) {
+        const refresh = button("Refresh photos");
+        const hiddenUntilApproved = { ...post, product_moderation: { status: "pending", is_hidden: false, is_blurred: false } };
+        state.collectionAdditions = [seed, hiddenUntilApproved];
+        const pendingRead = page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/products" &&
+          response.request().method() === "GET" && response.ok());
+        await refresh.press("Enter");
+        const pendingRows = await (await pendingRead).json();
+        assert.ok(Array.isArray(pendingRows) && pendingRows.some((row) => row.id === postId),
+          "the mock returns the pending row, so hiding it is enforced by the display");
+        await refresh.waitFor();
+        assert.equal(await newCard.count(), 0);
+        assert.ok(!idsSeen.includes(postId));
+        assert.equal(state.commerceBuyerSaveAttempts, 0);
+
+        const approved = { ...post, product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
+        state.collectionAdditions = [seed, approved];
+        const visibleImpression = page.waitForResponse((response) =>
+          categoryImpression(response.request()) && response.request().postDataJSON().product_id === postId);
+        await refresh.press("Enter");
+        const wall = page.getByTestId("category-photos-screen");
+        const tile = wall.getByTestId("discover-wall-tile").filter({ has: newCard });
+        await tile.waitFor();
+        assert.equal(await tile.getByText(newCaption, { exact: true }).count(), 0);
+        assert.equal(await field.inputValue(), topic, "the viewer keeps their caption search as the wall refreshes");
+        await newCard.scrollIntoViewIfNeeded();
+        assert.equal((await visibleImpression).status(), 201);
+        await newCard.press("Enter");
+        await page.waitForURL(origin + "/" + postId);
+        await page.getByRole("heading", { name: newTitle, exact: true }).waitFor();
+        await visibleText(newCaption).waitFor();
+        await page.waitForFunction((src) => [...document.images].some((image) =>
+          image.src === src && image.complete && image.naturalWidth === 320), post.image_url);
+        assert.equal(state.commerceBuyerSaveAttempts, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       state.collectionAdditions = workshopFirstCategoryPhoto ? [post] : [seed, post];
       const refresh = button("Refresh photos");
       const before = await page.evaluate(() => performance.timeOrigin);
