@@ -345,7 +345,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(taggedComposer || taggedReplacement ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
       ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
-      ...(taggedComposer === "caption-backup" ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
+      ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
@@ -4740,7 +4740,7 @@ test(discoveryPhotoRecovery
 
     if (process.env.PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE === "1") {
       await signInFromProfile();
-      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1", touch: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT === "1", readTrouble: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE === "1", startAnother: process.env.PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT === "1", focusRecovery: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1" });
+      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1", touch: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT === "1", readTrouble: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE === "1", startAnother: process.env.PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT === "1", focusRecovery: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1", backupVariant: process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP || null });
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites + state.followWrites + state.shopClicks, 0);
       assert.deepEqual(failures, []);

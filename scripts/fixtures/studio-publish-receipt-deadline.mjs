@@ -4,7 +4,7 @@ import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-ba
 
 export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   const receiptListingId = focusRecovery ? studioKeyboardReceiptFixtureId : productId;
@@ -85,6 +85,12 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       });
     });
     const draft = page.getByRole("textbox", { name: "Caption", exact: true });
+    const differentBackup = "A separate caption I saved on this device";
+    if (backupVariant) {
+      await draft.fill(backupVariant === "different" ? differentBackup : title);
+      await activate(button("Save caption on this phone"));
+      await text("Caption saved on this phone.").waitFor();
+    }
     await draft.fill(title);
     const [picker] = await Promise.all([page.waitForEvent("filechooser"), activate(button("Photo Library"))]);
     await picker.setFiles({ name: "synthetic-workbench.png", mimeType: "image/png", buffer: fixtureAvatarPng });
@@ -144,6 +150,9 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.equal(await draft.inputValue(), title);
       await activate(button("Keep this draft"));
       assert.equal(await draft.inputValue(), title);
+      if (backupVariant) {
+        assert.equal(await button("Remove saved caption").isVisible(), true);
+      }
       await activate(button("Start another post"));
       // Only the fixture's independent moderation system approves the post.
       listing = { ...listing, product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
@@ -159,6 +168,16 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.equal(await text("Photo Ready").count(), 0);
       assert.equal(await button("View earlier post").count(), 0);
       assert.deepEqual({ uploads, insertAttempts, editAttempts, reviews }, { uploads: 1, insertAttempts: 1, editAttempts: 0, reviews: 0 });
+      if (backupVariant === "matching") {
+        await page.waitForFunction((owner) =>
+          window.sessionStorage.getItem("penchant.caption-draft.v1." + owner) === null, commerceCreatorId);
+        assert.equal(await button("Restore saved caption").count(), 0);
+      }
+      if (backupVariant === "different") {
+        await activate(button("Restore saved caption"));
+        assert.equal(await draft.inputValue(), differentBackup);
+        assert.equal(await text("Photo Ready").count(), 0);
+      }
     }
     if (fullLoop) {
       // Simulate the separate moderation approval in the disposable fixture

@@ -124,3 +124,8 @@ the creator’s profile before a caption edit becomes visible to a guest.
 After the creator confirms a fresh local draft, Studio refreshes the catalog
 in the background. The existing post can then reopen for editing from the
 creator’s profile even when public share links are not configured.
+
+When an earlier post is confirmed and you choose **Start new draft**, Studio
+clears the device caption backup only if it matches that post. Keeping the
+draft does not clear its backup, and a different saved caption stays
+restorable without restoring a photo or changing either post.
