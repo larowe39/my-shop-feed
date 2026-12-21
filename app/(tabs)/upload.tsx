@@ -251,9 +251,30 @@ function SignedInUpload() {
   const [photoFailureHint, setPhotoFailureHint] = useState<string | null>(null);
   const [storageDetails, setStorageDetails] = useState<{
     ownerId: string; photo: PickedPhoto; status: number; utcMinute: string; expanded: boolean;
+    copyState?: "copying" | "copied" | "select";
   } | null>(null);
   const shownStorageDetails = storageDetails?.ownerId === ownerId && storageDetails?.photo === photo &&
     photoFailed && !submitting ? storageDetails : null;
+  const uploadDetailsText = shownStorageDetails?.expanded
+    ? `Staging photo upload · HTTP ${shownStorageDetails.status} · ${shownStorageDetails.utcMinute} UTC · No post attempted`
+    : null;
+  const copyStorageDetails = async () => {
+    const details = shownStorageDetails;
+    if (Platform.OS !== "web" || !details?.expanded || !uploadDetailsText ||
+        details.copyState === "copying" || !uploadFocused.current) return;
+    const copying = { ...details, copyState: "copying" as const };
+    setStorageDetails((current) => current === details ? copying : current);
+    let copyState: "copied" | "select" = "select";
+    try {
+      // This is a user-initiated clipboard write of a fixed short status.
+      // Never copy the photo, caption, full error, account, or request URL.
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(uploadDetailsText);
+        copyState = "copied";
+      }
+    } catch {}
+    setStorageDetails((current) => current === copying ? { ...copying, copyState } : current);
+  };
   const [submitSuccess, setSubmitSuccess] = useState<{
     message: string; listingId: string | null;
     receipt?: symbol; review?: AuthorReviewOutcome;
@@ -1664,14 +1685,29 @@ function SignedInUpload() {
                   <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
                     accessibilityState={{ expanded: shownStorageDetails.expanded }}
                     onPress={() => setStorageDetails((current) => current === shownStorageDetails
-                      ? { ...current, expanded: !current.expanded } : current)}>
+                      ? { ...current, expanded: !current.expanded, copyState: undefined } : current)}>
                     <Text style={styles.reviewLink}>{shownStorageDetails.expanded
                       ? "Hide upload details" : "Show upload details"}</Text>
                   </TouchableOpacity>
-                  {shownStorageDetails.expanded && (
-                    <Text selectable testID="staging-storage-diagnostic" style={styles.captionHint}>
-                      {`Staging photo upload · HTTP ${shownStorageDetails.status} · ${shownStorageDetails.utcMinute} UTC · No post attempted`}
-                    </Text>
+                  {uploadDetailsText && (
+                    <>
+                      <Text selectable testID="staging-storage-diagnostic" style={styles.captionHint}>{uploadDetailsText}</Text>
+                      {Platform.OS === "web" && (
+                        <>
+                          <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                            accessibilityHint="Copies only the Staging upload status and time, not your draft."
+                            disabled={shownStorageDetails.copyState === "copying"} onPress={() => void copyStorageDetails()}>
+                            <Text style={styles.reviewLink}>Copy upload details</Text>
+                          </TouchableOpacity>
+                          {shownStorageDetails.copyState && shownStorageDetails.copyState !== "copying" && (
+                            <Text accessibilityLiveRegion="polite" style={styles.captionHint}>
+                              {shownStorageDetails.copyState === "copied" ? "Upload details copied. Nothing was sent."
+                                : "Couldn’t copy automatically. Select the upload details above to copy them."}
+                            </Text>
+                          )}
+                        </>
+                      )}
+                    </>
                   )}
                 </View>
               )}

@@ -107,3 +107,14 @@ cancels or drops outside a private list without adding, completes one private
 drop for the same photo, and checks the collection after reopening Profile.
 No Save or link is required. Feed and Discover pilots remain off unless their
 existing and new opt-in flags are set deliberately.
+
+
+### Native photo-wall tap candidate
+
+Discover and the category photo wall can opt in to the same add-only Like
+gesture on native using `EXPO_PUBLIC_PENCHANT_NATIVE_GRID_DOUBLE_TAP_LIKE`
+along with the existing wall flags. A quick gesture must originate from one
+finger on the same photo. An accessibility activation, canceled contact, or
+a longer press does not count as a double-tap. This flag is off by default.
+Contact classification is unit-tested and existing browser gestures are
+rehearsed separately; no physical native gesture is verified here.

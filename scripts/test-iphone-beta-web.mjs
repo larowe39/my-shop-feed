@@ -1731,6 +1731,22 @@ test(discoveryPhotoRecovery
       await page.getByRole("button", { name: "Show upload details", exact: true }).press("Enter");
       await diagnostic.waitFor();
       assert.match(await diagnostic.innerText(), /^Staging photo upload · HTTP 400 · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · No post attempted$/);
+      if (process.env.PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS === "1") {
+        const copy = page.getByRole("button",{name:"Copy upload details",exact:true});
+        await context.grantPermissions(["clipboard-read","clipboard-write"],{origin});
+        await copy.press("Enter");
+        await visibleText("Upload details copied. Nothing was sent.").waitFor();
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()),await diagnostic.innerText(),
+          "copy is exactly the safe status: no draft, image, raw response or identifiers");
+        assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
+        await page.evaluate(() => Object.defineProperty(navigator.clipboard,"writeText",{
+          configurable:true, value:() => Promise.reject(new Error("Fixture denial")),
+        }));
+        await copy.press("Enter");
+        await visibleText("Couldn’t copy automatically. Select the upload details above to copy them.").waitFor();
+        await diagnostic.waitFor();
+        assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
+      }
       if (stageUploadDetailsLedger) {
         let writes = 0;
         await page.route((url) => new URL(url).origin === origin &&
@@ -6133,6 +6149,19 @@ test(discoveryPhotoRecovery
           await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
           await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
         };
+        if (process.env.PENCHANT_SMOKE_FEED_TAP_BACKGROUND === "1") {
+          // The interruption arrives during the real single-tap delay.
+          await fastTouch();
+          await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+          await page.waitForTimeout(450);
+          assert.equal(page.url(),origin + holdRoute,"an interrupted single tap must not open a post");
+          assert.equal(state.likeAttempts + state.saveWrites,0);
+          await fastTouch();
+          await page.waitForURL(origin + "/" + productId);
+          assert.equal(state.likeWrites + state.saveWrites,0);
+          assert.deepEqual(failures,[]);
+          return;
+        }
         // This fixture deliberately refuses the first Like; a double tap
         // must report that and wait for a second deliberate gesture.
         const recoveredLikeRead = page.waitForResponse((response) => response.request().method() === "GET" &&

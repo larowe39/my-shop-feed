@@ -1,6 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Platform, type GestureResponderEvent } from "react-native";
+import { isAppForeground, subscribeAppForeground } from "./foregroundVisibility";
 
 const QUICK_TOUCH_MS = 380;
 const DOUBLE_TAP_MS = 280;
@@ -18,6 +19,10 @@ export function useFeedPhotoTap(scope: string, enabled: boolean) {
   useFocusEffect(useCallback(() => clear, [clear]));
   useLayoutEffect(() => clear, [clear, scope]);
   useEffect(() => {
+    if (!enabled) return;
+    return subscribeAppForeground((active) => { if (!active) clear(); });
+  }, [clear, enabled]);
+  useEffect(() => {
     if (!enabled || Platform.OS !== "web") return;
     // React Native Web uses different responder events for the release. The
     // actual DOM touchstart distinguishes a finger from keyboard and mouse.
@@ -30,9 +35,11 @@ export function useFeedPhotoTap(scope: string, enabled: boolean) {
     };
     document.addEventListener("touchstart", begin, true);
     document.addEventListener("touchcancel", clear, true);
+    window.addEventListener("blur", clear);
     return () => {
       document.removeEventListener("touchstart", begin, true);
       document.removeEventListener("touchcancel", clear, true);
+      window.removeEventListener("blur", clear);
       clear();
     };
   }, [clear, enabled]);
@@ -52,7 +59,10 @@ export function useFeedPhotoTap(scope: string, enabled: boolean) {
       if (!quick || !like) { clear(); open(); return; }
       if (pending.current?.photoId === photoId) { clear(); like(); return; }
       clear();
-      pending.current = { photoId, timer: setTimeout(() => { pending.current = null; open(); }, DOUBLE_TAP_MS) };
+      pending.current = { photoId, timer: setTimeout(() => {
+        pending.current = null;
+        if (isAppForeground()) open();
+      }, DOUBLE_TAP_MS) };
     },
   }), [clear]);
 }
