@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
-import { commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
+import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
 
 export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
-  const receiptListingId = focusRecovery ? studioKeyboardReceiptFixtureId : productId;
+  assert.ok(!returningViewer || (fullLoop && !startAnother));
+  const receiptListingId = focusRecovery || returningViewer ? studioKeyboardReceiptFixtureId : productId;
+  const optionalSource = "https://fixture-lamp-store.example.invalid/fixture-lamp?finish=warm&mount=bench";
   const title = "Synthetic workbench light";
   const revised = "Warm lamp above the vise";
   const button = (name) => page.getByRole("button", { name, exact: true });
@@ -39,6 +41,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.equal(++insertAttempts, 1);
       const submitted = request.postDataJSON();
       assert.equal(submitted.title, title);
+      if (returningViewer) assert.equal(submitted.url, optionalSource);
       assert.equal(submitted.user_id, commerceCreatorId);
       assert.equal(submitted.image_url, origin + "/storage/v1/object/public/product-images/" + objectPath);
       listing = { ...submitted, id: receiptListingId, created_at: "2026-01-01T00:00:00Z", product_moderation: null };
@@ -92,6 +95,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await text("Caption saved on this phone.").waitFor();
     }
     await draft.fill(title);
+    if (returningViewer) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(optionalSource);
     const [picker] = await Promise.all([page.waitForEvent("filechooser"), activate(button("Photo Library"))]);
     await picker.setFiles({ name: "synthetic-workbench.png", mimeType: "image/png", buffer: fixtureAvatarPng });
     await text("Photo Ready").waitFor();
@@ -106,6 +110,19 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.equal(await button("Publish to Feed").isDisabled(), true);
     assert.equal(await text("Post saved.").count(), 0);
     const find = button("Find this post");
+    if (returningViewer) {
+      const askRetry = button("Allow another publish attempt");
+      const keepLocked = button("Keep publishing locked");
+      await activate(askRetry);
+      await page.getByRole("heading", { name: "Allow publishing again?", exact: true }).waitFor();
+      await keepLocked.and(page.locator(":focus")).waitFor();
+      assert.equal(await button("Publish to Feed").isDisabled(), true);
+      await activate(keepLocked);
+      await askRetry.and(page.locator(":focus")).waitFor();
+      assert.equal(await button("Publish to Feed").isDisabled(), true);
+      assert.equal(await draft.inputValue(), title);
+      assert.deepEqual({ uploads, insertAttempts, reads }, { uploads: 1, insertAttempts: 1, reads: 0 });
+    }
     if (touch) {
       await page.setViewportSize({ width: 320, height: 360 });
       await find.scrollIntoViewIfNeeded();
@@ -207,6 +224,13 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await page.goto(origin + "/profile");
       await button("Sign Out").press("Enter");
       await text("You’re not signed in.").waitFor();
+      if (returningViewer) {
+        await button("Sign In").press("Enter");
+        await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await button("Sign in").press("Enter");
+        await page.waitForURL(origin + "/profile");
+      }
       await page.goto(origin + "/search");
       const query = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
       await query.fill("warm lamp");
@@ -216,7 +240,34 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await page.getByRole("heading", { name: revised, exact: true }).waitFor();
       await page.locator(`img[src="${sourcePhoto}"]`).filter({ visible: true }).first().evaluate((image) => image.decode());
       assert.equal(await button("Edit Post").count(), 0);
-      assert.equal(await button("Open Link").count(), 0);
+      if (returningViewer) {
+        const save = button("Save product");
+        const saved = button("Remove saved product");
+        for (const status of [503, 201]) {
+          const receipt = page.waitForResponse((response) =>
+            response.request().method() === "POST" &&
+            new URL(response.url()).pathname === "/rest/v1/product_saves");
+          await save.and(page.locator(':not([aria-disabled="true"])')).press("Enter");
+          assert.equal((await receipt).status(), status);
+        }
+        await saved.waitFor();
+        await page.reload();
+        await saved.waitFor();
+        await page.getByRole("heading", { name: revised, exact: true }).waitFor();
+        assert.equal(await button("Show tagged product").count(), 0);
+        await page.evaluate(() => {
+          window.fixtureSourceAttempts = [];
+          window.open = (url) => { window.fixtureSourceAttempts.push(String(url)); return null; };
+        });
+        const attempt = page.waitForResponse((response) =>
+          response.request().method() === "POST" &&
+          new URL(response.url()).pathname === "/rest/v1/user_events" &&
+          JSON.stringify(response.request().postDataJSON()).includes('"shop_click"'));
+        await button("Open Link").press("Enter");
+        await attempt;
+        assert.deepEqual(await page.evaluate(() => window.fixtureSourceAttempts), [optionalSource]);
+        assert.equal(listing.url, optionalSource);
+      } else assert.equal(await button("Open Link").count(), 0);
       assert.deepEqual({ uploads, insertAttempts, editAttempts }, { uploads: 1, insertAttempts: 1, editAttempts: 1 });
       assert.equal(listing.image_url, sourcePhoto);
     }
