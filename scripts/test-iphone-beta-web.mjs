@@ -135,6 +135,7 @@ const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLIS
 const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
+const feedCollectionHold = process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
 const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
 const foodDrinkPostId = "9e000000-0000-4000-8000-000000000001";
 const returningFoodViewer = foodDrinkPublish && process.env.PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER === "1";
@@ -388,6 +389,9 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(appAccountGateSmoke ? { EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1" } : {}),
+      ...(feedCollectionHold ? {
+        EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
+      } : {}),
       ...(taggedComposer === "food-drink-pilot" ? { EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER_WALL === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL: "1" } : {}),
@@ -4918,6 +4922,50 @@ test(discoveryPhotoRecovery
         assert.equal(state.commerceBuyerSaves, 1);
         assert.equal(state.commerceBuyerShopClicks, 1, "only an attempted outbound open was recorded");
       }
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (feedCollectionHold) {
+      state.saved = true;
+      const image = origin + "/feed-hold-fixture.png";
+      await page.route(image, (route) => route.fulfill({ contentType: "image/png", body: png }));
+      await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/products", async (route) => {
+        if (route.request().method() !== "GET") return route.fallback();
+        const response = await route.fetch();
+        const rows = await response.json();
+        if (!Array.isArray(rows)) return route.fulfill({ response, json: rows });
+        return route.fulfill({ response, json: rows.map((row) => row.id === productId
+          ? { ...row, image_url: image } : row) });
+      });
+      await page.setViewportSize({ width: 367, height: 720 });
+      await signInFromProfile();
+      await page.getByRole("tab", { name: /Feed$/ }).tap();
+      const photo = page.getByRole("button", { name: "View details for " + fixtureTitle, exact: true });
+      await photo.waitFor();
+      await page.waitForFunction((src) => [...document.images].some((im) =>
+        im.src === src && im.complete && im.naturalWidth > 0), image);
+      await photo.scrollIntoViewIfNeeded();
+      const box = await photo.boundingBox();
+      assert.ok(box?.width && box?.height);
+      const cdp = await context.newCDPSession(page);
+      const point = { x: box.x + box.width / 2, y: Math.max(85, Math.min(620, box.y + box.height / 2)) };
+      const dialog = page.getByRole("dialog");
+      await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [point]});
+      try { await dialog.getByText("Organize saved photo", { exact: true }).waitFor({ timeout: 4500 }); }
+      finally { await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []}); }
+      assert.equal(new URL(page.url()).pathname, "/", "holding does not open the details route");
+      await dialog.getByRole("button", { name: "New list for this photo", exact: true }).tap();
+      await dialog.getByRole("textbox", { name: "Name for the new private list", exact: true }).fill("Fixture Feed Collection");
+      await dialog.getByRole("button", { name: "Create list and add photo", exact: true }).tap();
+      await dialog.getByText("Added to Fixture Feed Collection.", { exact: true }).waitFor();
+      await dialog.getByRole("button", { name: "Done organizing", exact: true }).tap();
+      await dialog.waitFor({ state: "hidden" });
+      await photo.tap();
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Organize in private lists", exact: true }).tap();
+      await page.getByRole("dialog").getByRole("button", { name: "Remove from list: Fixture Feed Collection", exact: true }).waitFor();
+      assert.equal(state.saveWrites + state.likeWrites, 0, "a hold and collection change do not write a Save or Like");
       assert.deepEqual(failures, []);
       return;
     }

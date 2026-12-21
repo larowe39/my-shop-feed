@@ -1,6 +1,7 @@
 import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
 import { feedPhotoAttempt, feedPhotoCachePolicy, feedPhotoScope, type FeedPhotoRetry } from "../lib/feedPhotoRetry";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+import { relatedPhotoPreview } from "../lib/relatedListings";
 import { PHOTO_POST_CAPTION_ENABLED, publicPhotoPostCaption } from "../lib/photoPostCaption";
 import { discoveryPriceLabel } from "../lib/discoveryPricePresentation";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
@@ -41,6 +42,7 @@ export type ProductFeedCardProps = {
   onSellerPress?: () => void;
   detailFocusId?: string;
   onProductPress: (activator: unknown, returnId?: string) => void;
+  onOrganizeSavedPhoto?: (activator: unknown, returnId?: string) => void;
 };
 
 export function safeImageUri(uri?: string | null): string | null {
@@ -69,6 +71,7 @@ export function ProductFeedCard({
   onSellerPress,
   detailFocusId,
   onProductPress,
+  onOrganizeSavedPhoto,
 }: ProductFeedCardProps) {
   const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
   const [photoRetry, setPhotoRetry] = useState<FeedPhotoRetry | null>(null);
@@ -118,6 +121,8 @@ export function ProductFeedCard({
   }, [photoKey, photoScope]);
   const imageError = rawImageUri !== null && failedPhotoKey === photoKey;
   const coveredPhoto = rawImageUri !== null && !imageError && mediaVisibility === "covered";
+  const heldPhoto = useRef(false);
+  const canHoldToOrganize = Boolean(onOrganizeSavedPhoto && !imageError && relatedPhotoPreview(product));
   const retryInProgress = mediaVisibility === "visible" && retryingPhotoKey === photoKey && !imageError;
   const finishPhotoRetry = () => setRetryingPhotoKey((current) => current === photoKey ? null : current);
   const retryPhoto = () => {
@@ -282,7 +287,16 @@ export function ProductFeedCard({
         {coveredPhoto ? photo : (
           <Pressable
             nativeID={photoDetailsId}
-            onPress={(event) => onProductPress(event.target, photoDetailsId)}
+            onPressIn={canHoldToOrganize ? () => { heldPhoto.current = false; } : undefined}
+            onLongPress={canHoldToOrganize ? (event) => {
+              heldPhoto.current = true;
+              onOrganizeSavedPhoto?.(event.target, photoDetailsId);
+            } : undefined}
+            onPress={(event) => {
+              if (canHoldToOrganize && heldPhoto.current) { heldPhoto.current = false; return; }
+              onProductPress(event.target, photoDetailsId);
+            }}
+            accessibilityHint={canHoldToOrganize ? "Touch and hold to organize this saved photo." : undefined}
             style={styles.imageDetails}
             accessibilityRole="button"
             accessibilityLabel={`View details for ${product.title}`}

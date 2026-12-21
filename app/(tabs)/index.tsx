@@ -1,4 +1,5 @@
 import { FOOD_DRINK_DISCOVERY_PILOT } from "../../lib/discoveryTaxonomy";
+import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
 import { publicDiscoveryDisplaysPost } from "../../constants/categories";
 import { BOOKMARK_UNCONFIRMED } from "../../lib/bookmarkReceipt";
 import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
@@ -27,6 +28,7 @@ import {
   View,
 } from "react-native";
 import { ProductFeedCard } from "../../components/ProductFeedCard";
+import { FeedSavedPhotoOrganizer } from "../../components/FeedSavedPhotoOrganizer";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
 import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
@@ -38,6 +40,7 @@ import { createImpressionTracker, trackEvent } from "../../lib/analytics";
 type FeedMode = "for_you" | "following";
 type FeedKeyEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onKeyDown"]>>[0];
 type VisibleListing = { item: Product; isViewable: boolean };
+const FEED_COLLECTION_HOLD = TAGGED_PHOTO_COMPOSER && process.env.EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD === "1";
 const IMPRESSION_VIEWABILITY = { minimumViewTime: 350, viewAreaCoveragePercentThreshold: 45 };
 
 export default function FeedScreen() {
@@ -198,6 +201,31 @@ export default function FeedScreen() {
 
   const displayedProducts =
     activeFeedMode === "for_you" ? forYouProducts : followingProducts;
+  const [organizer, setOrganizer] = useState<{ accountId: string; photoId: string; returnId?: string; source?: HTMLElement } | null>(null);
+  const organizerPhoto = organizer?.accountId === userId && savedReadStatus === "ready" &&
+    organizer && savedIds.includes(organizer.photoId) && !isSavePending(organizer.photoId)
+    ? displayedProducts.find((photo) => photo.id === organizer.photoId) : undefined;
+  const organizerFocus = useRef(false);
+  useFocusEffect(useCallback(() => {
+    organizerFocus.current = true;
+    return () => { organizerFocus.current = false; setOrganizer(null); };
+  }, []));
+  useLayoutEffect(() => {
+    if (organizer && !organizerPhoto) setOrganizer(null);
+  }, [organizer, organizerPhoto]);
+  const closeOrganizer = () => {
+    const origin = organizer;
+    setOrganizer(null);
+    if (Platform.OS !== "web" || !origin?.returnId || !origin.source) return;
+    requestAnimationFrame(() => {
+      const target = document.getElementById(origin.returnId!);
+      if (organizerFocus.current && target === origin.source && target?.getClientRects().length &&
+          !target.closest('[aria-hidden="true"], [inert]') &&
+          (document.activeElement === document.body || !document.activeElement?.isConnected)) {
+        target.focus({ preventScroll: true });
+      }
+    });
+  };
 
   useLayoutEffect(() => {
     impressionScopeRef.current = userId ? {
@@ -242,6 +270,12 @@ export default function FeedScreen() {
               : undefined
           }
           detailFocusId={`${feedControlsId}-details-${item.id}`}
+          onOrganizeSavedPhoto={FEED_COLLECTION_HOLD && userId && isSaved && !savePending && savedReadStatus === "ready"
+            ? (activator, returnId) => {
+              const source = Platform.OS === "web" && activator instanceof HTMLElement
+                ? activator.closest<HTMLElement>('[role="button"]') ?? undefined : undefined;
+              if (organizerFocus.current) setOrganizer({ accountId: userId, photoId: item.id, returnId, source });
+            } : undefined}
           onProductPress={(activator, returnId) => {
             rememberListingFocus(activator, returnId);
             trackEvent({
@@ -600,6 +634,10 @@ export default function FeedScreen() {
           ListEmptyComponent={blocksStatus === "loading" || blocksStatus === "error" ? undefined : renderEmptyState()}
         />
       </View>
+      {organizerPhoto && organizer && userId && (
+        <FeedSavedPhotoOrganizer key={JSON.stringify([userId, organizerPhoto.id])}
+          accountId={userId} product={organizerPhoto} onClose={closeOrganizer} />
+      )}
     </SafeAreaView>
   );
 }
