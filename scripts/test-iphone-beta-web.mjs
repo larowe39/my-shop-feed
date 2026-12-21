@@ -152,6 +152,8 @@ const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HO
 const discoverCollectionHold = discoverWebDoubleTap || profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
 const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
 const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
+const captionAfterUnreadableBarcode = taggedComposer === "food-drink-pilot" &&
+  process.env.PENCHANT_SMOKE_CAPTION_AFTER_UNREADABLE_BARCODE === "1";
 const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
 const foodDrinkPostId = "9e000000-0000-4000-8000-000000000001";
 const returningFoodViewer = foodDrinkPublish && process.env.PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER === "1";
@@ -426,7 +428,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER_WALL === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL: "1" } : {}),
       ...(taggedComposer || taggedReplacement || photoLedNoLegacyPrice || detailPrivateListsSmoke ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
-      ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
+      ...(captionAfterUnreadableBarcode || ["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
       ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
       ...(studioReceiptRestartReview || studioReceiptFreshReview || studioRestartDuringWrite || process.env.PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER === "1" ? { EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE: "1" } : {}),
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
@@ -6029,9 +6031,25 @@ test(discoveryPhotoRecovery
       if (joinedBrandCaption) {
         const caption = page.getByPlaceholder("e.g. The lamp over my workbench", {exact:true});
         const proposal = page.getByRole("button", {name:"Use caption suggestion: Red Bull, Red Bull Energy Drink", exact:true});
+        if (captionAfterUnreadableBarcode) {
+          const [chooser] = await Promise.all([page.waitForEvent("filechooser"),
+            page.getByRole("button", {name:"Photo Library", exact:true}).click()]);
+          await chooser.setFiles({ name:"fixture-no-code.png", mimeType:"image/png", buffer:fixtureAvatarPng });
+          await visibleText("Photo Ready").waitFor();
+          await page.getByRole("button", {name:"Look up a product by barcode",exact:true}).press("Enter");
+          await visibleText("No readable product barcode found. You can enter the brand yourself or skip product details.").waitFor();
+          assert.equal(await brand.inputValue(), "");
+          assert.equal(await proposal.count(), 0);
+        }
         await caption.fill("Redbull");
         assert.equal(await proposal.count(), 0, "brand-only captions do not guess an exact product");
-        await caption.fill(postTitle);
+        if (captionAfterUnreadableBarcode) {
+          await brand.fill("My manual brand");
+          await caption.fill(postTitle);
+          assert.equal(await brand.inputValue(), "My manual brand");
+          assert.equal(await proposal.count(), 0, "a photo or caption hint cannot replace a typed brand");
+          await brand.fill("");
+        } else await caption.fill(postTitle);
         await proposal.waitFor();
         assert.equal(await brand.inputValue(), "", "a suggestion does not silently modify the draft");
         await proposal.press("Enter");
@@ -6040,6 +6058,7 @@ test(discoveryPhotoRecovery
         await visibleText("Food & Drink · Filled from the product").waitFor();
         await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
         assert.equal(publishWrites, 0);
+        if (captionAfterUnreadableBarcode) await visibleText("Photo Ready").waitFor();
         if (!foodDrinkPublish) {
           assert.deepEqual(failures, []);
           return;
