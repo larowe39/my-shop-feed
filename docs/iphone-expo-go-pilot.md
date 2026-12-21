@@ -225,3 +225,12 @@ runs the same offline candidate through Studio photo recovery, keyboard gallery
 navigation to a private collection, required setup recovery, and both possible
 late upload responses across an account switch. These are isolated mock cases;
 a passing result does not replace the real-device check or change the pinned pilot.
+
+### Photo discovery and private feedback rehearsal
+
+`node scripts/pilot-regressions.mjs --group photoDiscoveryAndPrivateFeedbackRehearsal --keep-going`
+tests photo recovery, keyboard gallery-to-private-list discovery, and reporting a
+failed optional link privately without retrying it automatically. It also checks
+that sign-out closes an unsent feedback draft. The fixtures send only fabricated
+feedback to a local test handler; this does not enable Ledger, verify an
+external website, or validate a real iPhone. The original pinned retest remains separate.

@@ -372,7 +372,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || privateViewerDigest || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(taggedComposer === "discovery-retry-ledger" || process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1" || Boolean(process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER) || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || privateViewerDigest || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -4889,9 +4889,9 @@ test(discoveryPhotoRecovery
         assert.equal(state.shopClicks, 0);
       }
       if (["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) {
-        assert.equal(state.commerceBuyerSignIns, 1);
+        assert.equal(state.commerceBuyerSignIns, process.env.PENCHANT_SMOKE_GUEST_TAG_SOURCE === "guest" ? 0 : 1);
         const galleryCollection = process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1";
-        const blockedGalleryReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_RETURN_BLOCKED === "1";
+        const blockedGalleryReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_RETURN_BLOCKED === "1" || Boolean(process.env.PENCHANT_SMOKE_GUEST_TAG_SOURCE);
         assert.equal(state.commerceBuyerSaveAttempts, galleryCollection || blockedGalleryReturn ? 0 : 2);
         assert.equal(state.commerceBuyerSaves, galleryCollection || blockedGalleryReturn ? 0 : 1);
         if (galleryCollection || blockedGalleryReturn) {

@@ -79,6 +79,22 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.ok(!blockedTagReturn || guestTagTravel);
   const onboardingTagReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_ONBOARDING === "1";
   assert.ok(!onboardingTagReturn || guestTagTravel);
+  const sourceTagReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_SOURCE;
+  assert.ok(!sourceTagReturn || (guestTagTravel && ["changed", "removed", "guest"].includes(sourceTagReturn)));
+  const oldGallerySource = "https://old-gallery-source.example.invalid/item?variant=a";
+  const newGallerySource = "https://new-gallery-source.example.invalid/item?variant=b";
+  let gallerySource = sourceTagReturn ? oldGallerySource : null;
+  let sourceAttemptCount = 0;
+  const sourceLedgerAccountBoundary = process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER === "failed-switch";
+  const sourceFailureLedger = process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER === "failed" || sourceLedgerAccountBoundary;
+  const sourceLedger = process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER === "1" || sourceFailureLedger;
+  assert.ok(!sourceLedger || sourceTagReturn === (sourceFailureLedger ? "changed" : "removed"));
+  const sourceLedgerRequest = makeId("8617");
+  const sourceFeedback = sourceFailureLedger ? "The optional source link did not open. This is synthetic feedback."
+    : "The optional source link was missing here. This is synthetic feedback.";
+  let sourceLedgerMints = 0;
+  const sourceLedgerResponses = [];
+
   const anotherTagPhotoName = "Another exact-tag post after the first";
   const sparseTagGallery = process.env.PENCHANT_SMOKE_SPARSE_TAG_GALLERY === "1";
   assert.ok(!sparseTagGallery || browseTaggedPhotos);
@@ -151,6 +167,39 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const fallback = mode === "fallback" || starter;
   const lookupProduct = { ...audioProduct, model_number: "DX-42" };
   const at = (pathname) => (url) => url.origin === origin && url.pathname === pathname;
+  if (sourceLedger) {
+    await page.route(at("/rest/v1/rpc/new_ledger_request_id"), (route) => {
+      sourceLedgerMints++;
+      return route.fulfill({ status: 200, json: sourceLedgerRequest });
+    });
+    await page.route(at("/rest/v1/rpc/accept_ledger_feedback"), (route) => {
+      const payload = route.request().postDataJSON();
+      assert.deepEqual(payload, { p_request_id: sourceLedgerRequest, p_surface: "photo",
+        p_kind: "blocked", p_body: sourceFeedback });
+      sourceLedgerResponses.push({ id: payload.p_request_id, surface: payload.p_surface,
+        kind: payload.p_kind, body: payload.p_body, created_at: "2026-12-20T20:00:00Z" });
+      return route.fulfill({ status: 200, json: true });
+    });
+  }
+  if (sourceTagReturn) {
+    // Record the destination in the fixture rather than opening any external website.
+    await page.addInitScript(() => {
+      window.galleryOpenedUrls = [];
+      window.open = (url) => {
+        window.galleryOpenedUrls.push(String(url));
+        if (window.fixtureFailGallerySource) throw new Error("Synthetic source launch failure");
+        return null;
+      };
+    });
+    await page.route(at("/rest/v1/user_events"), (route) => {
+      const request = route.request();
+      if (request.method() !== "POST") return route.fallback();
+      const payload = request.postDataJSON();
+      if (payload.event_type !== "shop_click" || payload.product_id !== anotherTagPhotoId) return route.fallback();
+      ++sourceAttemptCount;
+      return route.fulfill({ status: 201, json: [] });
+    });
+  }
   let skipAttempts = 0;
   if (onboardingTagReturn) {
     const isBuyerRead = (request) => request.method() === "GET" &&
@@ -512,7 +561,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           ...(tagCreatorBoundary ? { user_id: secondTagCreator } : {}) }] : []),
         ...(tagCreatorBoundary ? [{ ...savedPost, id: makeId("8364"), title: blockedName, url: null,
           user_id: blockedTagCreator, image_url: blockedImage }] : []),
-        ...(adjacentTagPhotos ? [{ ...savedPost, id: anotherTagPhotoId, title: anotherTagPhotoName, url: null,
+        ...(adjacentTagPhotos ? [{ ...savedPost, id: anotherTagPhotoId, title: anotherTagPhotoName, url: gallerySource,
           created_at: "2026-12-19T14:00:00.000Z",
           ...(blockedTagReturn ? { user_id: blockedTagCreator, image_url: blockedImage } : {}) }] : []),
         { ...savedPost, id: makeId("8359"), title: differentName, catalog_product_id: motoProduct.id, url: null },
@@ -1276,7 +1325,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
       await page.getByText("Photo Ready", { exact: true }).waitFor();
     } else {
-      assert.equal(await button("Report upload problem privately").count(), 0, "the shortcut stays off without Ledger");
+      assert.equal(await button("Report upload problem privately").count(), sourceLedger ? 1 : 0,
+        "the upload shortcut follows the Ledger flag even in a separate viewer feedback rehearsal");
     }
     if (makeWebJpegCopy) {
       const makeCopy = button("Make a smaller JPEG copy");
@@ -1844,6 +1894,31 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
             await page.getByText("Photo 2 of 2 with this tag", { exact: true }).filter({ visible: true }).waitFor();
             assert.equal(await next.count(), 0);
             if (guestTagTravel) {
+              if (sourceTagReturn) {
+                await page.setViewportSize({ width: 320, height: 570 });
+                await page.getByText("External site: old-gallery-source.example.invalid", { exact: true }).waitFor();
+                assert.equal(await button("Open Link").count(), 1);
+                assert.deepEqual(await page.evaluate(() => window.galleryOpenedUrls), []);
+                if (sourceLedger) {
+                  await button("Ledger").press("Enter");
+                  await button("Sign in to send feedback").waitFor();
+                  assert.equal(await page.getByRole("textbox", { name: "Your feedback", exact: true }).count(), 0);
+                  assert.equal(await button("Send privately").count(), 0);
+                  assert.equal(sourceLedgerMints, 0);
+                  await button("Close").press("Enter");
+                  await page.getByRole("heading", { name: "PENCHANT Ledger", exact: true }).waitFor({ state: "hidden" });
+                }
+                if (sourceTagReturn === "guest") {
+                  const openedFrom = page.url();
+                  await button("Open Link").press("Enter");
+                  await page.waitForFunction(() => window.galleryOpenedUrls.length === 1);
+                  assert.deepEqual(await page.evaluate(() => window.galleryOpenedUrls), [oldGallerySource]);
+                  assert.equal(page.url(), openedFrom, "the photo remains the in-app destination");
+                  assert.equal(sourceAttemptCount, 0, "a signed-out source tap does not create an analytics event");
+                  assert.equal(await button("Save product").count(), 1);
+                  return;
+                }
+              }
               let saveWrites = 0;
               const trackWrites = (request) => {
                 if (new URL(request.url()).pathname === "/rest/v1/product_saves" && request.method() === "POST") saveWrites++;
@@ -1854,6 +1929,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
                 url.searchParams.get("listing") === anotherTagPhotoId &&
                 url.searchParams.get("galleryTag") === codeProduct.id &&
                 url.searchParams.get("galleryOrigin") === taggedPostId);
+              if (sourceTagReturn) {
+                // The synthetic creator changes this optional destination while the guest is signing in.
+                gallerySource = sourceTagReturn === "changed" ? newGallerySource : null;
+              }
               await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
               await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
               await button("Sign in").press("Enter");
@@ -1939,6 +2018,100 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
                 return;
               }
               if (onboardingTagReturn) assert.equal(skipAttempts, 2);
+              if (sourceTagReturn) {
+                assert.deepEqual(await page.evaluate(() => window.galleryOpenedUrls), []);
+                assert.equal(sourceAttemptCount, 0, "sign-in did not trigger a source attempt");
+                assert.equal(await page.getByText("External site: old-gallery-source.example.invalid", { exact: true }).count(), 0);
+                const shortcut = button("Report source link problem privately");
+                assert.equal(await shortcut.count(), 0, "a report shortcut is not shown before a failed attempt");
+                if (sourceTagReturn === "changed") {
+                  if (sourceFailureLedger) await page.evaluate(() => { window.fixtureFailGallerySource = true; });
+                  const host = page.getByText("External site: new-gallery-source.example.invalid", { exact: true });
+                  await host.waitFor();
+                  const action = button("Open Link");
+                  const attempt = page.waitForResponse((response) => {
+                    const request = response.request();
+                    return new URL(response.url()).pathname === "/rest/v1/user_events" &&
+                      request.method() === "POST" && request.postDataJSON()?.event_type === "shop_click" &&
+                      request.postDataJSON()?.product_id === anotherTagPhotoId;
+                  });
+                  const [recorded] = await Promise.all([attempt, action.press("Enter")]);
+                  assert.equal(recorded.status(), 201);
+                  await page.waitForFunction(() => window.galleryOpenedUrls.length === 1);
+                  assert.deepEqual(await page.evaluate(() => window.galleryOpenedUrls), [newGallerySource]);
+                  assert.equal(sourceAttemptCount, 1, "only the deliberate click was recorded");
+                } else {
+                  assert.equal(await button("Open Link").count(), 0, "a removed source cannot still be opened");
+                  assert.equal(await button("Share store link").count(), 0);
+                  assert.deepEqual(await page.evaluate(() => window.galleryOpenedUrls), []);
+                }
+                  if (sourceLedger) {
+                    const opener = sourceFailureLedger ? shortcut : button("Ledger");
+                    if (sourceFailureLedger) {
+                      await page.getByRole("alert").filter({ hasText: "Couldn’t open the store link. Try again." }).waitFor();
+                    }
+                    const heading = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+                    await opener.press("Enter");
+                    await heading.waitFor();
+                    await page.getByText("Feedback about: Photo", { exact: true }).waitFor();
+                    const editor = page.getByRole("textbox", { name: "Your feedback", exact: true });
+                    assert.equal(await editor.inputValue(), "");
+                    assert.equal(sourceLedgerMints, 0);
+                    assert.equal(sourceLedgerResponses.length, 0);
+                    await button("I got stuck").press("Enter");
+                    await editor.fill(sourceFeedback);
+                    if (sourceLedgerAccountBoundary) {
+                      const otherTab = await page.context().newPage();
+                      try {
+                        await otherTab.goto(origin + "/profile");
+                        await otherTab.getByText(commerceBuyerEmail, { exact: true }).waitFor();
+                        await otherTab.getByRole("button", { name: "Sign Out", exact: true }).click();
+                        await otherTab.getByRole("button", { name: "Sign In", exact: true }).waitFor();
+                        await heading.waitFor({ state: "hidden" });
+                        await shortcut.waitFor({ state: "hidden" });
+                        await page.getByRole("heading", { name: anotherTagPhotoName, exact: true }).waitFor();
+                        assert.equal(await page.getByText(sourceFeedback, { exact: true }).count(), 0);
+                        assert.equal(await editor.count(), 0);
+                        assert.equal(sourceLedgerMints, 0);
+                        assert.equal(sourceLedgerResponses.length, 0);
+                        assert.equal(saveWrites, 0);
+                        // A guest can try the optional link but cannot report it from a private form.
+                        await button("Open Link").press("Enter");
+                        await page.getByRole("alert").filter({ hasText: "Couldn’t open the store link. Try again." }).waitFor();
+                        assert.equal(await shortcut.count(), 0);
+                        assert.equal(sourceAttemptCount, 1, "the guest retry made no signed-in source record");
+                        assert.equal(await page.evaluate(() => window.galleryOpenedUrls.length), 2);
+                        await button("Ledger").press("Enter");
+                        await button("Sign in to send feedback").waitFor();
+                        assert.equal(await button("Send privately").count(), 0);
+                        assert.equal(await editor.count(), 0);
+                        await button("Close").press("Enter");
+                        await heading.waitFor({ state: "hidden" });
+                        page.off("request", trackWrites);
+                        return;
+                      } finally {
+                        await otherTab.close();
+                      }
+                    }
+                    await button("Send privately").press("Enter");
+                    await page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
+                    assert.equal(sourceLedgerMints, 1);
+                    assert.equal(sourceLedgerResponses.length, 1);
+                    const digest = summarizeLedger(sourceLedgerResponses, { expected: 1 });
+                    assert.ok(digest.sectionTopicMentions.some((entry) =>
+                      entry.surface === "photo" && entry.topic === "external-source" && entry.blocked === 1));
+                    for (const privateValue of [sourceFeedback, sourceLedgerRequest, anotherTagPhotoId, oldGallerySource, newGallerySource]) {
+                      assert.ok(!JSON.stringify(digest).includes(privateValue));
+                    }
+                    await button("Close").press("Enter");
+                    await heading.waitFor({ state: "hidden" });
+                    await opener.and(page.locator(":focus")).waitFor();
+                    assert.equal(sourceAttemptCount, sourceFailureLedger ? 1 : 0);
+                  }
+                assert.equal(saveWrites, 0);
+                page.off("request", trackWrites);
+                return;
+              }
               page.off("request", trackWrites);
             }
             await previous.press("Enter");
