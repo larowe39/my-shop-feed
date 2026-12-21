@@ -125,7 +125,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
   const reportCatalogGap = process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1";
   assert.ok(!reportCatalogGap || mode === "unlisted-photo-only-viewer");
+  const partialCatalogGap = reportCatalogGap && process.env.PENCHANT_SMOKE_CATALOG_GAP_PARTIAL === "1";
   let brandGapUnavailable = reportCatalogGap;
+  let partialProductRead = false;
   let productGap = false;
   const viewerDiscovery = codeDiscovery || photoOnly;
   const separateLabelBoundary = mode === "separate-label-session-boundary";
@@ -242,7 +244,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   });
   await page.route(at("/rest/v1/catalog_aliases"), async (route) => {
     const query = new URL(route.request().url()).searchParams;
-    if (brandGapUnavailable && query.get("entity_type") === "eq.brand") {
+    if (brandGapUnavailable && !partialCatalogGap && query.get("entity_type") === "eq.brand") {
       return route.fulfill({ status: 503, json: { message: "Synthetic brand alias lookup unavailable" } });
     }
     if (searchCatalogPartial && viewerCatalogPhase !== "creator" &&
@@ -282,7 +284,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     optionalCatalogReads++;
     const query = new URL(route.request().url()).searchParams;
     const id = query.get("brand_id");
-    if (productGap && id === "eq." + audio.id) return route.fulfill({ status: 200, json: [] });
+    if (productGap && id === "eq." + audio.id) {
+      if (partialProductRead && query.has("name")) {
+        return route.fulfill({ status: 503, json: { message: "Synthetic product name lookup unavailable" } });
+      }
+      return route.fulfill({ status: 200, json: [] });
+    }
     if (inspectTaggedProduct && query.get("id") === "eq." + codeProduct.id) {
       assert.equal(query.get("select"), "id,name,model_number");
       assert.equal(query.get("limit"), "1");
@@ -1196,7 +1203,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await brand.fill(audio.name);
     await button("Brand suggestion: " + audio.name).press("Enter");
     productGap = true;
+    partialProductRead = partialCatalogGap;
     await product.fill(typedProduct);
+    if (partialCatalogGap) {
+      const retryProduct = button("Retry product suggestions");
+      await retryProduct.waitFor();
+      assert.equal(await missingProduct.count(), 0, "empty results from the available indexes do not prove an item is missing");
+      assert.equal(await product.inputValue(), typedProduct);
+      assert.equal(await caption.inputValue(), postText);
+      partialProductRead = false;
+      await retryProduct.press("Enter");
+    }
     await missingProduct.press("Enter");
     await ledger.waitFor();
     assert.equal(await editor.inputValue(), "");

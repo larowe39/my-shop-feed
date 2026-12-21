@@ -22,6 +22,7 @@ const suites = Object.freeze({
   taggedComposerChangeBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "brand-change", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioCatalogGapPrivateFeedback: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioCatalogGapAfterPartialLookup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER: "1", PENCHANT_SMOKE_CATALOG_GAP_PARTIAL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerRejectionPrivateLedger: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery-retry-ledger", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerRecoveredProductDiscovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "discovery-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedCaptionEdit: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-edit", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
