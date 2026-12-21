@@ -1849,6 +1849,12 @@ function SignedInUpload() {
                   Couldn’t check or save the publish reminder on this device. If you tried recently, check your posts before trying again.
                 </Text>}
               </View>
+              {publishReviewStoreFailed && ownerId && !needsPublishReview && (
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                  onPress={() => router.push(`/seller/${encodeURIComponent(ownerId)}`)}>
+                  <Text style={styles.reviewLink}>Check my posts</Text>
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Publish to Feed"

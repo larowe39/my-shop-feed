@@ -4,7 +4,7 @@ import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPn
 
 export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false, freshReview = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   assert.ok(!returningViewer || (fullLoop && !startAnother));
@@ -45,7 +45,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.equal(submitted.user_id, commerceCreatorId);
       assert.equal(submitted.image_url, origin + "/storage/v1/object/public/product-images/" + objectPath);
       listing = { ...submitted, id: receiptListingId, created_at: "2026-01-01T00:00:00Z", product_moderation: null };
-      await held;
+      if (!freshReview) await held;
       return route.fulfill({ status: 201, json: { id: receiptListingId, catalog_product_id: null, catalog_variant_id: null } }).catch(() => {});
     }
     if (request.method() === "PATCH") {
@@ -75,9 +75,20 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
   });
   await page.route((url) => url.origin === origin && (
     url.pathname === "/rest/v1/product_moderation" || url.pathname === "/functions/v1/moderate-product-image"
-  ) && !url.search, (route) => {
-    if (route.request().method() === "POST") reviews++;
-    return route.fallback();
+  ), (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (request.method() !== "POST") return route.fallback();
+    reviews++;
+    if (!freshReview) return route.fallback();
+    assert.equal(insertAttempts, 1);
+    if (path === "/rest/v1/product_moderation") {
+      assert.deepEqual(request.postDataJSON(),
+        { product_id: receiptListingId, status: "pending", is_blurred: false, is_hidden: false });
+      return route.fulfill({ status: 201 });
+    }
+    assert.deepEqual(request.postDataJSON(), { productId: receiptListingId, imageUrl: listing.image_url });
+    return route.fulfill({ status: 200, json: { ok: true } });
   });
   try {
     await page.goto(origin + "/upload");
@@ -88,6 +99,43 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       });
     });
     const draft = page.getByRole("textbox", { name: "Caption", exact: true });
+    const reviewSlot = "penchant.publish-review.v1." + commerceCreatorId;
+    const faultFlag = "fixture-studio-review-storage-fault";
+    const availablePublish = button("Publish to Feed").and(page.locator(':not([aria-disabled="true"])'));
+    if (freshReview) {
+      const ownPosts = button("Check my posts");
+      const warning = text("Couldn’t check or save the publish reminder on this device. If you tried recently, check your posts before trying again.");
+      const restored = text("An earlier publish on this device was not confirmed. Check your posts before trying again.");
+      await availablePublish.waitFor();
+      await page.evaluate((key) => sessionStorage.setItem(key, String(Date.now() - 25 * 60 * 60 * 1000)), reviewSlot);
+      await page.reload();
+      await availablePublish.waitFor();
+      assert.equal(await restored.count(), 0, "an expired reminder never locks a new post");
+      assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), reviewSlot), null);
+      await page.addInitScript(({ slot, flag }) => {
+        const original = Storage.prototype.getItem;
+        Storage.prototype.getItem = function(key) {
+          if (this === window.sessionStorage && key === slot && original.call(this, flag) === "read") {
+            throw new Error("Synthetic owner reminder read unavailable");
+          }
+          return original.call(this, key);
+        };
+      }, { slot: reviewSlot, flag: faultFlag });
+      await page.evaluate((flag) => sessionStorage.setItem(flag, "read"), faultFlag);
+      await page.reload();
+      await warning.waitFor();
+      await availablePublish.waitFor();
+      assert.equal(await restored.count(), 0, "a storage read failure is not a confirmed past attempt");
+      assert.equal(await button("Allow another publish attempt").count(), 0);
+      await ownPosts.press("Enter");
+      await page.waitForURL(origin + "/seller/" + commerceCreatorId);
+      assert.deepEqual({ uploads, insertAttempts, reads, reviews }, { uploads: 0, insertAttempts: 0, reads: 0, reviews: 0 });
+      await page.evaluate((flag) => sessionStorage.removeItem(flag), faultFlag);
+      await page.goto(origin + "/upload");
+      await availablePublish.waitFor();
+      assert.equal(await warning.count(), 0);
+      assert.equal(await ownPosts.count(), 0);
+    }
     const differentBackup = "A separate caption I saved on this device";
     if (backupVariant) {
       await draft.fill(backupVariant === "different" ? differentBackup : title);
@@ -99,6 +147,18 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     const [picker] = await Promise.all([page.waitForEvent("filechooser"), activate(button("Photo Library"))]);
     await picker.setFiles({ name: "synthetic-workbench.png", mimeType: "image/png", buffer: fixtureAvatarPng });
     await text("Photo Ready").waitFor();
+    if (freshReview) {
+      await activate(availablePublish);
+      await text("Post saved.").waitFor();
+      await text("Photo visibility can change after review.").waitFor();
+      assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), reviewSlot), null);
+      await page.reload();
+      await availablePublish.waitFor();
+      assert.equal(await button("Check my posts").count(), 0);
+      assert.equal(await button("Allow another publish attempt").count(), 0);
+      assert.deepEqual({ uploads, insertAttempts, reads, reviews }, { uploads: 1, insertAttempts: 1, reads: 0, reviews: 2 });
+      return;
+    }
     await page.clock.install();
     const started = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/rest/v1/products");
     await activate(button("Publish to Feed"));
