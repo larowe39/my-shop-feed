@@ -21,6 +21,7 @@ import { verifyDisposableViewerComparison } from "./fixtures/private-viewer-wind
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { reportBookmarkConfirmationProblem, reportPhotoPageReadProblem, reportPhotoImageProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
+import { collectCategoryPhotos, openCategoryCollection } from "./fixtures/category-wall-private-collection.mjs";
 import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoReplacementAfterFailure, exerciseStudioPhotoStorageDeadline, exerciseStudioPublishReceiptDeadline, studioKeyboardReceiptFixtureId } from "./fixtures/studio-publish-receipt-deadline.mjs";
 import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId, taggedBrowseProductFixtureId, taggedBrowseSiblingFixtureId, taggedBrowseNextFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, exerciseTaggedCaptionEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
@@ -433,7 +434,8 @@ function exportWeb(dir, origin, tempRoot) {
       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(stageUploadDetailsLedger || withdrawnShareLedger || taggedComposer === "discovery-retry-ledger" || process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1" || Boolean(process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER) || studioReminderLedger || process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_FEEDBACK === "1" || process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER === "1" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || privateViewerDigest || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
-      ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
+      ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ||
+        process.env.PENCHANT_SMOKE_CATEGORY_WALL_COLLECTION_CONTINUITY === "1" ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
       ...(sellerAccentSmoke ? { EXPO_PUBLIC_ENABLE_ACCENT_SELLER_SEARCH: "1" } : {}),
@@ -1687,7 +1689,8 @@ test(discoveryPhotoRecovery
       const path = "/category/home";
       const postId = publishedSellerListingId;
       const topic = "fixture";
-      const newTitle = "Window-Side Vise";
+      const singleCaptionComposer = process.env.PENCHANT_SMOKE_CATEGORY_WALL_COLLECTION_CONTINUITY === "1";
+      const newTitle = singleCaptionComposer ? "Window-Side Vise holds the glass fixture steady" : "Window-Side Vise";
       const newCaption = "This vise keeps the glass fixture steady";
       const seedTitle = "Quiet Shop Cabinet";
       const seed = { id: returnNextPhotoId, title: seedTitle, category: "home", brand: null,
@@ -1744,13 +1747,90 @@ test(discoveryPhotoRecovery
         authorPage.on("pageerror", (error) => failures.push(error.message));
         post = await publishReturningCreatorPhoto(authorPage, { origin, authorId: commerceCreatorId,
           email: testerEmail, password: testerPassword, postId, title: newTitle, caption: newCaption, bytes,
-          createdAt: "2026-12-20T10:00:00Z", retryImage: true });
+          createdAt: "2026-12-20T10:00:00Z", retryImage: true, requiresAccount: appAccountGateSmoke, singleCaptionComposer });
       } finally {
         await author.close();
       }
       assert.ok(post && post.user_id !== commerceBuyerId);
       await context.route((url) => url.href === post.image_url,
         (route) => route.fulfill({ status: 200, contentType: "image/png", body: bytes }));
+      if (process.env.PENCHANT_SMOKE_CATEGORY_WALL_COLLECTION_CONTINUITY === "1") {
+        const refresh = button("Refresh photos");
+        const hiddenUntilApproved = { ...post, product_moderation: { status: "pending", is_hidden: false, is_blurred: false } };
+        state.collectionAdditions = [seed, hiddenUntilApproved];
+        const pendingRead = page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/products" &&
+          response.request().method() === "GET" && response.ok());
+        await refresh.press("Enter");
+        const pendingRows = await (await pendingRead).json();
+        assert.ok(Array.isArray(pendingRows) && pendingRows.some((row) => row.id === postId),
+          "the mock returns the pending row, so hiding it is enforced by the display");
+        await refresh.waitFor();
+        assert.equal(await newCard.count(), 0);
+        assert.ok(!idsSeen.includes(postId));
+        assert.equal(state.commerceBuyerSaveAttempts, 0);
+
+        const approved = { ...post, product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
+        state.collectionAdditions = [seed, approved];
+        const visibleImpression = page.waitForResponse((response) =>
+          categoryImpression(response.request()) && response.request().postDataJSON().product_id === postId);
+        await refresh.press("Enter");
+        const wall = page.getByTestId("category-photos-screen");
+        const tile = wall.getByTestId("discover-wall-tile").filter({ has: newCard });
+        await tile.waitFor();
+        assert.equal(await tile.getByText(newTitle, { exact: true }).count(), 0, "the caption belongs in the opened post");
+        assert.equal(await field.inputValue(), topic, "the viewer keeps their caption search as the wall refreshes");
+        await newCard.scrollIntoViewIfNeeded();
+        assert.equal((await visibleImpression).status(), 201);
+        const collectionName = "Fixture Workshop Picks";
+        await collectCategoryPhotos({ page, context, first: newCard, second: button(`Open ${seedTitle}`), listName: collectionName });
+        assert.equal(state.commerceBuyerSaveAttempts, 0);
+        await newCard.press("Enter");
+        await page.waitForURL(origin + "/" + postId);
+        await page.getByRole("heading", { name: newTitle, exact: true }).waitFor();
+        assert.equal(await visibleText(newCaption).count(), 0, "the single caption is not written twice");
+        await page.waitForFunction((src) => [...document.images].some((image) =>
+          image.src === src && image.complete && image.naturalWidth === 320), post.image_url);
+        {
+          await button("Back from listing").press("Enter");
+          await page.waitForURL(origin + path);
+          await newCard.and(page.locator(":focus")).waitFor();
+          const beforeWithdrawal = idsSeen.filter((id) => id === postId).length;
+          state.collectionAdditions = [seed, {
+            ...approved, product_moderation: { status: "hidden", is_hidden: true, is_blurred: false },
+          }];
+          const withdrawnRead = page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/products" &&
+            response.request().method() === "GET" && response.ok());
+          await refresh.press("Enter");
+          await withdrawnRead;
+          await newCard.waitFor({ state: "hidden" });
+          await button(`Open ${seedTitle}`).waitFor();
+          assert.equal(await field.inputValue(), topic);
+          assert.equal(idsSeen.filter((id) => id === postId).length, beforeWithdrawal);
+          assert.equal(await wall.getByTestId("discover-wall-tile").filter({ has: newCard }).count(), 0);
+        }
+
+        let forbiddenPhotoLookups = 0;
+        const countDirectReads = (request) => {
+          const url = new URL(request.url());
+          if (url.pathname === "/rest/v1/products" && request.method() === "GET" &&
+              (url.searchParams.get("id") ?? "").includes(postId)) forbiddenPhotoLookups += 1;
+        };
+        page.on("request", countDirectReads);
+        await openCategoryCollection({ page, origin, listName: collectionName });
+        await button(`Open ${seedTitle}`).waitFor();
+        assert.equal(await newCard.count(), 0, "a known withdrawn photo stays out of the saved collection too");
+        assert.equal(forbiddenPhotoLookups, 0, "known withdrawn content is not fetched as an unknown record");
+        page.off("request", countDirectReads);
+
+        state.collectionAdditions = [seed, approved];
+        await openCategoryCollection({ page, origin, listName: collectionName });
+        await newCard.waitFor();
+        await button(`Open ${seedTitle}`).waitFor();
+        assert.equal(state.commerceBuyerSaveAttempts, 0, "moderation never changes a viewer’s global Saved state");
+        assert.equal(state.commerceBuyerSaveAttempts, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       state.collectionAdditions = workshopFirstCategoryPhoto ? [post] : [seed, post];
       const refresh = button("Refresh photos");
       const before = await page.evaluate(() => performance.timeOrigin);

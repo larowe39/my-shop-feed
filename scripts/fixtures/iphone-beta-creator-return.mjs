@@ -7,7 +7,7 @@ const storage = "/storage/v1/object/product-images/";
 
 // Use a fresh browser context for each author, with no shared sign-in or drafts.
 // The caller has already installed the loopback-only network guard.
-export async function publishReturningCreatorPhoto(page, { origin, authorId, email, password, postId, title, caption, bytes, createdAt, retryImage = false }) {
+export async function publishReturningCreatorPhoto(page, { origin, authorId, email, password, postId, title, caption, bytes, createdAt, retryImage = false, requiresAccount = false, singleCaptionComposer = false }) {
   let attempts = 0;
   let successfulUpload;
   let post;
@@ -35,7 +35,8 @@ export async function publishReturningCreatorPhoto(page, { origin, authorId, ema
       assert.ok(successfulUpload, "the published photo must have been uploaded");
       assert.equal(post, undefined, "one insert for this photo");
       const row = request.postDataJSON();
-      assert.deepEqual(row, { title, brand: "", price: null, url: null, category: "home", caption,
+      assert.deepEqual(row, { title, brand: "", price: null, url: null, category: "home",
+        ...(singleCaptionComposer ? {} : { caption }),
         user_id: authorId, image_url: origin + "/storage/v1/object/public/product-images/" + successfulUpload,
         catalog_product_id: null, catalog_variant_id: null });
       post = { ...row, id: postId, created_at: createdAt, product_moderation: null };
@@ -54,8 +55,13 @@ export async function publishReturningCreatorPhoto(page, { origin, authorId, ema
     return json(route, 200, { ok: true });
   });
 
-  await page.goto(origin + "/upload");
-  await button("Sign In").click();
+  if (requiresAccount) {
+    await page.goto(origin + "/sign-in?upload=1");
+    await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+  } else {
+    await page.goto(origin + "/upload");
+    await button("Sign In").click();
+  }
   await page.getByPlaceholder("Email", { exact: true }).fill(email);
   await page.getByPlaceholder("Password", { exact: true }).fill(password);
   await button("Sign in").click();
@@ -88,15 +94,16 @@ export async function publishReturningCreatorPhoto(page, { origin, authorId, ema
   await button("Photo Library").click();
   await text("Photo Ready").waitFor();
   await titleInput.fill(title);
-  const captionInput = page.getByRole("textbox", { name: "Photo caption", exact: true });
-  await captionInput.fill(caption);
+  const captionInput = singleCaptionComposer ? null : page.getByRole("textbox", { name: "Photo caption", exact: true });
+  if (captionInput) await captionInput.fill(caption);
+  else await page.getByText("Your post is the photo and caption above.", { exact: true }).waitFor();
   await button("Category: Home").press("Enter");
   const publish = button("Publish to Feed");
   if (retryImage) {
     await publish.press("Enter");
     await text("Photo storage rejected the upload (400). No post was saved. Your draft is still here.").waitFor();
     assert.equal(await titleInput.inputValue(), title);
-    assert.equal(await captionInput.inputValue(), caption);
+    if (captionInput) assert.equal(await captionInput.inputValue(), caption);
     await text("Photo Ready").waitFor();
     assert.equal(post, undefined);
   }
