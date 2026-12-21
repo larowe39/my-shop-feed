@@ -141,6 +141,8 @@ function SearchContent() {
     query: string; attempt: number; matches: SellerProfile[]; failed?: boolean;
   }>({ query: "", attempt: 0, matches: [] });
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [recentSearchNotice, setRecentSearchNotice] = useState<string | null>(null);
+  const recentAction = useRef(0);
   const [followFeedback, setFollowFeedback] = useState<Record<string, string | undefined>>({});
   const [suggestionConfirmation, setSuggestionConfirmation] = useState<{ name: string; sellerId: string } | null>(null);
   const suggestionFocus = useRef<HTMLElement | null>(null);
@@ -149,7 +151,10 @@ function SearchContent() {
 
   useEffect(() => {
     let live = true;
-    void recentSearchesStore.load(viewerId).then((items) => { if (live) setRecentSearches(items); });
+    const action = recentAction.current;
+    void recentSearchesStore.load(viewerId).then((items) => {
+      if (live && action === recentAction.current) setRecentSearches(items);
+    });
     return () => { live = false; };
   }, [viewerId]);
 
@@ -248,7 +253,15 @@ function SearchContent() {
     const normalized = normalizeSearchQuery(input);
     if (!normalized) return;
     setQuery(normalized);
-    if (viewerId) setRecentSearches(await recentSearchesStore.save(viewerId, input));
+    const action = ++recentAction.current;
+    setRecentSearchNotice(null);
+    if (!viewerId) return;
+    try {
+      setRecentSearches(await recentSearchesStore.save(viewerId, input));
+    } catch {
+      // Search itself succeeded. Don't claim the device remembered it.
+      if (action === recentAction.current) setRecentSearchNotice("This search couldn’t be added to your recent searches.");
+    }
   };
 
   const recentFocusOrigin = (event: SearchPressEvent) => {
@@ -273,13 +286,22 @@ function SearchContent() {
 
   const removeRecentSearch = async (event: SearchPressEvent, value?: string) => {
     const origin = recentFocusOrigin(event);
-    const next = await (value === undefined
-      ? recentSearchesStore.clear(viewerId)
-      : recentSearchesStore.remove(viewerId, value));
-    // These controls can disappear after the write. Leave a shopper who moved
-    // elsewhere while local storage was busy on their current control.
-    restoreRecentFocus(origin);
-    setRecentSearches(next);
+    const action = ++recentAction.current;
+    setRecentSearchNotice(null);
+    try {
+      const next = await (value === undefined
+        ? recentSearchesStore.clear(viewerId)
+        : recentSearchesStore.remove(viewerId, value));
+      // Move focus only on a confirmed write that is still relevant, and
+      // only if the viewer hasn't already moved elsewhere.
+      if (action === recentAction.current) restoreRecentFocus(origin);
+      setRecentSearches(next);
+    } catch {
+      if (action === recentAction.current) setRecentSearchNotice(
+        value === undefined ? "Couldn’t clear recent searches on this device. Try again."
+          : "Couldn’t remove that recent search on this device. Try again.",
+      );
+    }
   };
 
   const openProduct = (product: Product) => {
@@ -547,6 +569,9 @@ function SearchContent() {
               <Text style={styles.emptyButtonText}>{retryingCatalog ? "Retrying…" : "Retry photo search"}</Text>
             </Pressable>
           </View>
+        )}
+        {recentSearchNotice && (
+          <Text accessibilityRole="alert" style={styles.emptyText}>{recentSearchNotice}</Text>
         )}
         {catalogRelevant && !query && !inputIsAhead && productsLoading && <ActivityIndicator color="#111" style={styles.loader} />}
         {inputIsAhead ? (

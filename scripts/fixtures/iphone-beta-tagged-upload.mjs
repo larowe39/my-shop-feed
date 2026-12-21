@@ -28,6 +28,8 @@ const variantCodeProduct = item(audio, "8221", "Fixture Barcode Amplifier", "ele
 export async function exerciseTaggedComposer({ page, origin, mode }) {
   const touchRecovery = mode === "photo-barcode-label-retry-size-touch";
   const touchSource = process.env.PENCHANT_SMOKE_STUDIO_TOUCH_SOURCE === "1";
+  const searchAfterRemovingHistory = process.env.PENCHANT_SMOKE_STUDIO_SEARCH_AFTER_CLEAR === "1";
+  assert.ok(!searchAfterRemovingHistory || touchSource);
   const useTouch = touchRecovery || touchSource;
   const sourceRecovery = process.env.PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY;
   assert.ok(!sourceRecovery || (mode === "unlisted-photo-only-viewer" && ["remove", "correct"].includes(sourceRecovery)));
@@ -1095,7 +1097,33 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     await page.goto(origin + "/search");
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
-    await search.fill(photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name);
+    const discoveryTerm = photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
+    if (searchAfterRemovingHistory) {
+      // Keep this on the same live Search tab: the web history is local to
+      // the session, not a requirement to persist across a page reload.
+      const earlier = "workshop lamp";
+      const clearInput = button("Clear search");
+      for (const term of [earlier, discoveryTerm]) {
+        await search.fill(term);
+        await search.press("Enter");
+        await clearInput.tap();
+        await button("Use recent search: " + term).waitFor();
+      }
+      await button("Use recent search: " + discoveryTerm).tap();
+      await button("Filter results to photos").press("Enter");
+      await button("Open " + viewerCaption).waitFor();
+      await clearInput.tap();
+      await button("Remove " + discoveryTerm).tap();
+      await button("Use recent search: " + discoveryTerm).waitFor({ state: "hidden" });
+      await button("Use recent search: " + earlier).waitFor();
+      await button("Clear all recent searches").tap();
+      await button("Use recent search: " + earlier).waitFor({ state: "hidden" });
+      assert.equal(await search.inputValue(), "");
+      assert.equal(await page.getByRole("alert").filter({ hasText: /recent searches|recent search on this device/ }).count(), 0);
+      assert.equal(postBodies.length, 1, "clearing local terms cannot change the published post");
+      assert.equal(captionEdits, 1, "clearing local terms cannot edit the added source");
+    }
+    await search.fill(discoveryTerm);
     await button("Filter results to photos").press("Enter");
     await button("Open " + viewerCaption).press("Enter");
     await page.waitForURL(origin + "/" + taggedPostId);
