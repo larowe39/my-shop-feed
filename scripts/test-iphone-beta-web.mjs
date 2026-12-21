@@ -1454,6 +1454,8 @@ test(discoveryPhotoRecovery
     }
     if (stageBrowserHeicDraft) {
       const moderationConsole = [];
+      const resizedRetry = stagedWebJpegDerivative && process.env.PENCHANT_SMOKE_RESIZED_WEB_JPEG_RETRY === "1";
+      let firstResizedUpload;
       const privateReviewDiagnostic = "synthetic-private-moderation-body-do-not-log";
       page.on("console", (message) => moderationConsole.push(message.text()));
       const postTitle = "Fixture Keepsake on the Workbench";
@@ -1482,6 +1484,16 @@ test(discoveryPhotoRecovery
         requests.jpeg++;
         const path = new URL(request.url()).pathname.split("/product-images/")[1];
         if (stagedWebJpegDerivative) {
+          if (resizedRetry) {
+            if (requests.jpeg === 1) {
+              firstResizedUpload = uploadBytes;
+              return route.fulfill({ status: 400, json: {
+                statusCode: "400", error: "SyntheticStorageCode", message: "Private synthetic backend diagnostic",
+              } });
+            }
+            assert.equal(requests.jpeg, 2);
+            assert.deepEqual(uploadBytes, firstResizedUpload, "an explicit retry still uploads the size-bounded JPEG");
+          }
           finalLocator = origin + "/storage/v1/object/public/product-images/" + path;
           return route.fulfill({ status: 200, json: { Key: "product-images/" + path } });
         }
@@ -1575,8 +1587,20 @@ test(discoveryPhotoRecovery
       await visibleText("Photo Ready").waitFor();
       await publish.click();
       if (stagedWebJpegDerivative) {
+        if (resizedRetry) {
+          await visibleText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.").waitFor();
+          await retainedDraft();
+          assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
+          assert.equal(await page.getByText("Private synthetic backend diagnostic").count(), 0);
+          await page.getByRole("button", {name:"Show upload details", exact:true}).press("Enter");
+          const details = page.getByTestId("staging-storage-diagnostic");
+          await details.waitFor();
+          assert.match(await details.innerText(), /^Staging photo upload · HTTP 400 · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · No post attempted$/);
+          await publish.click();
+        }
         await visibleText("Post saved.").waitFor();
-        assert.deepEqual([requests.jpeg, requests.posts], [1, 1], "one resized copy and one confirmed post");
+        assert.deepEqual([requests.jpeg, requests.posts], [resizedRetry ? 2 : 1, 1],
+          "only an explicit retry sends the same prepared JPEG; there is exactly one post");
         assert.deepEqual(failures, []);
         return;
       }
