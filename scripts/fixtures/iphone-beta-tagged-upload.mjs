@@ -62,6 +62,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.ok(!starterReviewFocus || starterReview);
   assert.ok(!starterRetirement || starterReview);
   const starterScopeRace = process.env.PENCHANT_SMOKE_STUDIO_STARTER_SCOPE_RACE === "1";
+  const starterAccountRace = process.env.PENCHANT_SMOKE_STUDIO_STARTER_ACCOUNT_RACE === "1";
+  assert.ok(!starterAccountRace || starterScopeRace);
   let starterIndex = starterScopeRace ? "held" : "partial";
   let firstStarterRead, releaseStarterRead;
   const firstStarterStarted = new Promise((resolve) => { firstStarterRead = resolve; });
@@ -1282,6 +1284,48 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const check = button("Check for an exact catalog match");
       const choose = button("Use catalog match: Air Max 1");
       const hint = page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true });
+      if (starterAccountRace) {
+        const [picker] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+        await picker.setFiles({ name: "first-viewer-local.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+        await page.getByText("Photo Ready", { exact: true }).waitFor();
+        await check.waitFor();
+        const authTab = await page.context().newPage();
+        try {
+          await check.press("Enter");
+          await firstStarterStarted;
+          await page.getByText("Checking the catalog. Your starter category is still selected.", { exact: true }).waitFor();
+          await authTab.goto(origin + "/profile");
+          await authTab.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
+          await page.getByText("Sign in to share something you own.", { exact: true }).waitFor();
+          await authTab.getByRole("button", { name: "Sign In", exact: true }).press("Enter");
+          await authTab.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+          await authTab.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+          await authTab.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+          await authTab.waitForURL(origin + "/profile");
+          await page.getByText("Signed in as " + commerceBuyerEmail, { exact: true }).waitFor();
+          await caption.waitFor();
+          assert.equal(await caption.inputValue(), "");
+          assert.equal(await brand.inputValue(), "");
+          assert.equal(await page.getByText("Photo Ready", { exact: true }).count(), 0);
+          assert.equal(await choose.count(), 0);
+          const secondCaption = "A separate creator's unshared draft";
+          await caption.fill(secondCaption);
+          await caption.focus();
+          releaseStarterRead();
+          await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+          assert.equal(await caption.inputValue(), secondCaption);
+          assert.equal(await caption.evaluate((field) => field === document.activeElement), true);
+          assert.equal(await brand.inputValue(), "");
+          assert.equal(await choose.count(), 0);
+          assert.equal(await hint.count(), 0);
+          assert.equal(uploads, 0);
+          assert.deepEqual(postBodies, []);
+          return;
+        } finally {
+          releaseStarterRead();
+          await authTab.close();
+        }
+      }
       try {
         await check.press("Enter");
         await firstStarterStarted;
