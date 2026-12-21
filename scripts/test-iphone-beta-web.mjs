@@ -135,7 +135,8 @@ const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLIS
 const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
-const feedCollectionHold = process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
+const discoverCollectionHold = process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
+const feedCollectionHold = discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
 const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
 const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
 const foodDrinkPostId = "9e000000-0000-4000-8000-000000000001";
@@ -392,6 +393,10 @@ function exportWeb(dir, origin, tempRoot) {
       ...(appAccountGateSmoke ? { EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1" } : {}),
       ...(feedCollectionHold ? {
         EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
+      } : {}),
+      ...(discoverCollectionHold ? {
+        EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1",
+        EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL: "1",
       } : {}),
       ...(taggedComposer === "food-drink-pilot" ? { EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1" } : {}),
@@ -4942,24 +4947,39 @@ test(discoveryPhotoRecovery
       });
       await page.setViewportSize({ width: 367, height: 720 });
       await signInFromProfile();
-      await page.getByRole("tab", { name: /Feed$/ }).tap();
-      const photo = page.getByRole("button", { name: "View details for " + fixtureTitle, exact: true });
+      if (discoverCollectionHold) await page.goto(origin + "/search");
+      else await page.getByRole("tab", { name: /Feed$/ }).tap();
+      const photo = page.getByRole("button", {
+        name: (discoverCollectionHold ? "Open " : "View details for ") + fixtureTitle, exact: true,
+      });
       const cdp = await context.newCDPSession(page);
       const dialog = page.getByRole("dialog");
       const hold = async () => {
         await photo.waitFor();
         await page.waitForFunction((src) => [...document.images].some((im) =>
           im.src === src && im.complete && im.naturalWidth > 0), image);
-        await photo.scrollIntoViewIfNeeded();
-        const box = await photo.boundingBox();
-        assert.ok(box?.width && box?.height);
-        const point = { x: box.x + box.width / 2, y: Math.max(85, Math.min(620, box.y + box.height / 2)) };
+        await photo.click({ trial: true });
+        const point = await photo.evaluate((tile) => {
+          const rect = tile.getBoundingClientRect();
+          const left = Math.max(0, rect.left), right = Math.min(innerWidth - 1, rect.right);
+          const top = Math.max(0, rect.top), bottom = Math.min(innerHeight - 1, rect.bottom);
+          for (const vertical of [0.5, 0.25, 0.75]) {
+            for (const horizontal of [0.5, 0.25, 0.75]) {
+              const x = Math.round(left + (right - left) * horizontal);
+              const y = Math.round(top + (bottom - top) * vertical);
+              if (tile.contains(document.elementFromPoint(x, y))) return { x, y };
+            }
+          }
+          return null;
+        });
+        assert.ok(point, "the collection hold must reach the test photo, not an overlay");
         await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [point]});
         try { await dialog.getByText("Organize saved photo", { exact: true }).waitFor({ timeout: 4500 }); }
         finally { await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []}); }
       };
       await hold();
-      assert.equal(new URL(page.url()).pathname, "/", "holding does not open the details route");
+      assert.equal(new URL(page.url()).pathname, discoverCollectionHold ? "/search" : "/",
+        "holding does not open the details route");
       await dialog.getByRole("button", { name: "New list for this photo", exact: true }).tap();
       await dialog.getByRole("textbox", { name: "Name for the new private list", exact: true }).fill("Fixture Feed Collection");
       await dialog.getByRole("button", { name: "Create list and add photo", exact: true }).tap();

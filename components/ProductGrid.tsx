@@ -1,3 +1,4 @@
+import { relatedPhotoPreview } from "../lib/relatedListings";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
 import { missingListingPriceLabel } from "../lib/listingPrice";
@@ -21,6 +22,8 @@ type ProductGridProps = {
   // A screen-owned ID stays stable if its grid disappears during a reload.
   focusIdPrefix?: string;
   onOpenFocus?: (activator: unknown, returnId: string) => void;
+  canHoldPhoto?: (product: Product) => boolean;
+  onHoldPhoto?: (product: Product) => void;
   onImpression?: (product: Product) => void;
   // Refreshable screens can keep the same in-memory Set across a grid remount.
   seenImpressionsRef?: React.RefObject<Set<string>>;
@@ -171,6 +174,8 @@ export function ProductGrid({
   onPressProduct,
   focusIdPrefix,
   onOpenFocus,
+  canHoldPhoto,
+  onHoldPhoto,
   onImpression,
   seenImpressionsRef,
   renderItemAction,
@@ -184,6 +189,7 @@ export function ProductGrid({
   onEmptyCheck,
 }: ProductGridProps) {
   const photoFirst = requestedPhotoFirst || TAGGED_PHOTO_COMPOSER;
+  const consumedHold = useRef<string | null>(null);
   // Dedupes impressions per mounted grid so scroll/re-render cycles don't spam analytics.
   const localImpressionsRef = useRef<Set<string>>(new Set());
   const impressedIdsRef = seenImpressionsRef ?? localImpressionsRef;
@@ -282,6 +288,8 @@ export function ProductGrid({
             <GridPhotoAttempt key={JSON.stringify([item.id, imageUri, policy])} enabled={retryPublic} title={item.title}>
               {(media) => {
                 const photo = buildPhoto(media);
+                const holdEnabled = Boolean(onHoldPhoto && canHoldPhoto?.(item) &&
+                  media.phase !== "failed" && relatedPhotoPreview(item));
                 return <>
                   {coveredPhoto && photo}
                   <Pressable
@@ -290,7 +298,11 @@ export function ProductGrid({
                     accessibilityLabel={openWithDetails}
                     {...describedDetails}
                     nativeID={onOpenFocus ? listingControlId : undefined}
+                    onPressIn={holdEnabled ? () => { consumedHold.current = null; } : undefined}
+                    onLongPress={holdEnabled ? () => { consumedHold.current = item.id; onHoldPhoto?.(item); } : undefined}
+                    accessibilityHint={holdEnabled ? "Touch and hold to organize this saved photo." : undefined}
                     onPress={(event) => {
+                      if (holdEnabled && consumedHold.current === item.id) { consumedHold.current = null; return; }
                       onOpenFocus?.(event.target, listingControlId);
                       onPressProduct(item);
                     }}
