@@ -265,6 +265,7 @@ const savedCaptionWorkshop = process.env.PENCHANT_SMOKE_SAVED_CAPTION_WORKSHOP =
 const creatorPhotoFeedback = process.env.PENCHANT_SMOKE_CREATOR_PHOTO_FEEDBACK === "1";
 const creatorPhotoPath = creatorPhotoFeedback || process.env.PENCHANT_SMOKE_CREATOR_PHOTO_PATH === "1";
 const workshopCategoryHandoff = creatorPhotoPath || savedCaptionWorkshop || process.env.PENCHANT_SMOKE_WORKSHOP_CATEGORY_HANDOFF === "1";
+const workshopPendingCaptionEdit = workshopCategoryHandoff && process.env.PENCHANT_SMOKE_WORKSHOP_PENDING_CAPTION_EDIT === "1";
 const workshopFirstCategoryPhoto = workshopCategoryHandoff && process.env.PENCHANT_SMOKE_WORKSHOP_EMPTY_CATEGORY === "1";
 const workshopRestoreUnavailableSave = workshopFirstCategoryPhoto && process.env.PENCHANT_SMOKE_WORKSHOP_RESTORE_SAVE === "1";
 const workshopRestorePhotoLibraries = workshopRestoreUnavailableSave && process.env.PENCHANT_SMOKE_WORKSHOP_RESTORE_HISTORY === "1";
@@ -424,7 +425,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(taggedComposer === "food-drink-pilot" ? { EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER_WALL === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL: "1" } : {}),
-      ...(taggedComposer || taggedReplacement || photoLedNoLegacyPrice || detailPrivateListsSmoke ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
+      ...(taggedComposer || taggedReplacement || photoLedNoLegacyPrice || detailPrivateListsSmoke || workshopPendingCaptionEdit ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
       ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
       ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
       ...(studioReceiptRestartReview || studioReceiptFreshReview || studioRestartDuringWrite || process.env.PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER === "1" ? { EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE: "1" } : {}),
@@ -1687,7 +1688,8 @@ test(discoveryPhotoRecovery
       const path = "/category/home";
       const postId = publishedSellerListingId;
       const topic = "fixture";
-      const newTitle = "Window-Side Vise";
+      const newTitle = workshopPendingCaptionEdit ? "Window-Side Vise holds the glass fixture steady" : "Window-Side Vise";
+      const revisedTitle = "My vise keeps the new glass fixture from shifting";
       const newCaption = "This vise keeps the glass fixture steady";
       const seedTitle = "Quiet Shop Cabinet";
       const seed = { id: returnNextPhotoId, title: seedTitle, category: "home", brand: null,
@@ -1744,13 +1746,103 @@ test(discoveryPhotoRecovery
         authorPage.on("pageerror", (error) => failures.push(error.message));
         post = await publishReturningCreatorPhoto(authorPage, { origin, authorId: commerceCreatorId,
           email: testerEmail, password: testerPassword, postId, title: newTitle, caption: newCaption, bytes,
-          createdAt: "2026-12-20T10:00:00Z", retryImage: true });
+          createdAt: "2026-12-20T10:00:00Z", retryImage: true, requiresAccount: workshopPendingCaptionEdit,
+          singleCaptionComposer: workshopPendingCaptionEdit, holdApproval: workshopPendingCaptionEdit });
+        if (workshopPendingCaptionEdit) {
+          assert.equal(post.product_moderation.status, "pending");
+          const originalPhoto = post.image_url;
+          let captionWrites = 0;
+          state.collectionAdditions = [seed, post];
+          await authorPage.route((url) => url.href === originalPhoto,
+            (route) => route.fulfill({ status: 200, contentType: "image/png", body: bytes }));
+          await authorPage.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+            const request = route.request();
+            if (request.method() !== "PATCH") return route.fallback();
+            const params = new URL(request.url()).searchParams;
+            assert.equal(params.get("id"), "eq." + postId);
+            assert.equal(params.get("user_id"), "eq." + commerceCreatorId);
+            assert.equal(params.get("title"), "eq." + newTitle);
+            assert.deepEqual(request.postDataJSON(), { title: revisedTitle });
+            assert.equal(++captionWrites, 1);
+            post = { ...post, title: revisedTitle };
+            state.collectionAdditions = [seed, post];
+            return route.fulfill({ status: 200, json: post });
+          });
+          await authorPage.goto(origin + "/" + postId);
+          await authorPage.getByRole("heading", { name: newTitle, exact: true }).waitFor();
+          await authorPage.getByText("Photo review is pending.", { exact: true }).waitFor();
+          await authorPage.getByRole("button", { name: "Edit Post", exact: true }).press("Enter");
+          await authorPage.waitForURL(origin + "/edit/" + postId);
+          const caption = authorPage.getByRole("textbox", { name: "Caption", exact: true });
+          await caption.waitFor();
+          assert.equal(await caption.inputValue(), newTitle);
+          await caption.fill(revisedTitle);
+          const updated = authorPage.waitForResponse((response) =>
+            new URL(response.url()).pathname === "/rest/v1/products" && response.request().method() === "PATCH");
+          await authorPage.getByRole("button", { name: "Save changes", exact: true }).press("Enter");
+          assert.equal((await updated).status(), 200);
+          await authorPage.waitForURL(origin + "/" + postId);
+          await authorPage.getByRole("heading", { name: revisedTitle, exact: true }).waitFor();
+          await authorPage.getByText("Photo review is pending.", { exact: true }).waitFor();
+          assert.equal(post.image_url, originalPhoto);
+          assert.equal(post.url, null);
+          assert.equal(captionWrites, 1);
+        }
       } finally {
         await author.close();
       }
       assert.ok(post && post.user_id !== commerceBuyerId);
       await context.route((url) => url.href === post.image_url,
         (route) => route.fulfill({ status: 200, contentType: "image/png", body: bytes }));
+      if (workshopPendingCaptionEdit) {
+        const refresh = button("Refresh photos");
+        const pendingRead = page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/products" &&
+          response.request().method() === "GET" && response.ok());
+        await refresh.press("Enter");
+        const returned = await (await pendingRead).json();
+        assert.ok(returned.some((row) =>
+          row.id === postId && row.title === revisedTitle && row.product_moderation?.status === "pending"));
+        await refresh.waitFor();
+        const editedCard = button(`Open ${revisedTitle}`);
+        assert.equal(await editedCard.count(), 0);
+        assert.equal(await newCard.count(), 0);
+        assert.ok(!idsSeen.includes(postId));
+        assert.equal(state.commerceBuyerSaveAttempts, 0);
+
+        post = { ...post, product_moderation: { ...post.product_moderation, status: "approved" } };
+        state.collectionAdditions = [seed, post];
+        const newImpression = page.waitForResponse((response) =>
+          categoryImpression(response.request()) && response.request().postDataJSON().product_id === postId);
+        await refresh.press("Enter");
+        const tile = page.getByTestId("category-photos-screen").getByTestId("discover-wall-tile").filter({ has: editedCard });
+        await tile.waitFor();
+        assert.equal(await tile.getByText(revisedTitle, { exact: true }).count(), 0);
+        assert.equal(await field.inputValue(), topic);
+        assert.equal(await newCard.count(), 0);
+        await editedCard.scrollIntoViewIfNeeded();
+        assert.equal((await newImpression).status(), 201);
+        await editedCard.press("Enter");
+        await page.waitForURL(origin + "/" + postId);
+        await page.getByRole("heading", { name: revisedTitle, exact: true }).waitFor();
+        assert.equal(await button("Edit Post").count(), 0, "the viewer never gets the author’s controls");
+        assert.equal(await button("Open Link").count(), 0, "a caption-only edit never adds an outbound link");
+        await page.waitForFunction((src) => [...document.images].some((image) =>
+          image.src === src && image.complete && image.naturalWidth === 320), post.image_url);
+
+        const save = button("Save product");
+        assert.equal(state.commerceBuyerSaveAttempts, 0);
+        await save.press("Enter");
+        await page.getByRole("alert").filter({ hasText: "Couldn’t update your save" }).waitFor();
+        await save.press("Enter");
+        await button("Remove saved product").waitFor();
+        assert.equal(state.commerceBuyerSaveAttempts, 2);
+        assert.equal(state.commerceBuyerSaves, 1);
+        await page.goto(origin + "/profile");
+        await editedCard.waitFor();
+        assert.equal(await newCard.count(), 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       state.collectionAdditions = workshopFirstCategoryPhoto ? [post] : [seed, post];
       const refresh = button("Refresh photos");
       const before = await page.evaluate(() => performance.timeOrigin);
