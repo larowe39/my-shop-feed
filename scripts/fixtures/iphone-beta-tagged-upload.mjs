@@ -92,6 +92,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.ok(!editSource || (linkedRecovery && ["keep", "remove"].includes(editSource)));
   const removePublishedSource = editSource === "remove";
   const sizeRecovery = mode === "photo-barcode-label-retry-size-viewer" || touchRecovery;
+  const makeWebJpegCopy = process.env.PENCHANT_SMOKE_STUDIO_SMALLER_LOCAL_JPEG === "1";
+  assert.ok(!makeWebJpegCopy || (sizeRecovery && !touchRecovery));
+  let originalSizeFixture;
+  let preparedJpegBytes;
   const recoveredViewer = mode === "photo-barcode-label-retry-viewer" || linkedRecovery || sizeRecovery;
   const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
   const revisedCaption = "The workbench speaker after the photo retry.";
@@ -366,8 +370,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(route.request().method(), "POST");
     if (photoLabel || storageRejectsFirst || sourceRecovery) {
       const replaced = labelRetry && uploads === 2;
-      assert.equal(route.request().headers()["content-type"], replaced ? "image/jpeg" : "image/png");
-      assert.deepEqual(route.request().postDataBuffer(), replaced ? replacementHero : fixtureAvatarPng,
+      assert.equal(route.request().headers()["content-type"], replaced || makeWebJpegCopy ? "image/jpeg" : "image/png");
+      assert.deepEqual(route.request().postDataBuffer(),
+        makeWebJpegCopy ? (replaced ? preparedJpegBytes : originalSizeFixture) : (replaced ? replacementHero : fixtureAvatarPng),
         "upload bytes are from the selected post photo, never the barcode reference");
     }
     if (storageRejectsFirst) {
@@ -384,7 +389,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     url.pathname.startsWith("/storage/v1/object/public/product-images/"), (route) => {
       if (route.request().url() !== savedPost?.image_url || !uploadedReplacement) return route.fallback();
       publishedPhotoReads++;
-      assert.deepEqual(uploadedReplacement, replacementHero);
+      assert.deepEqual(uploadedReplacement, makeWebJpegCopy ? preparedJpegBytes : replacementHero);
       return route.fulfill({ status: 200, contentType: "image/jpeg", body: uploadedReplacement });
     });
   await page.route(at("/rest/v1/products"), async (route) => {
@@ -681,7 +686,20 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await caption.fill(postText);
     assert.equal(await reference.count(), 0, "a label photo is optional and belongs to a selected post photo");
     const [hero] = await Promise.all([page.waitForEvent("filechooser"), activate(button("Photo Library"))]);
-    await hero.setFiles({ name: "fixture-no-code.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+    if (makeWebJpegCopy) {
+      originalSizeFixture = Buffer.from(await page.evaluate(async () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1830;
+        canvas.height = 160;
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#414c65";
+        context.fillRect(0, 0, 1830, 160);
+        context.fillStyle = "#ba8650";
+        context.fillRect(100, 35, 1200, 70);
+        return [...new Uint8Array(await (await fetch(canvas.toDataURL("image/jpeg", 0.95))).arrayBuffer())];
+      }));
+      await hero.setFiles({ name: "fixture-original-post.jpg", mimeType: "image/jpeg", buffer: originalSizeFixture });
+    } else await hero.setFiles({ name: "fixture-no-code.png", mimeType: "image/png", buffer: fixtureAvatarPng });
     await page.getByText("Photo Ready", { exact: true }).waitFor();
     if (!labelRetry || recoveredViewer) {
       const [large] = await Promise.all([page.waitForEvent("filechooser"), activate(reference)]);
@@ -1220,7 +1238,32 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     } else {
       assert.equal(await button("Report upload problem privately").count(), 0, "the shortcut stays off without Ledger");
     }
-    if (labelRetry) {
+    if (makeWebJpegCopy) {
+      const makeCopy = button("Make a smaller JPEG copy");
+      const make = async () => {
+        await makeCopy.press("Enter");
+        await page.getByText("Smaller JPEG is ready. Nothing was uploaded.", { exact: true }).waitFor();
+        await page.waitForFunction(() => [...document.images].some((img) => img.naturalWidth === 1600));
+        assert.equal(await caption.inputValue(), postText);
+        assert.equal(await brand.inputValue(), expectedBrand);
+        await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+        assert.equal(await referenceNotice.count(), 0, "choosing a product keeps the private reference picker collapsed");
+        assert.deepEqual([uploads, postBodies.length], [1, 0], "local resizing does not publish or start another upload");
+      };
+      await make();
+      await button("Use original photo").press("Enter");
+      await page.getByText("Original photo restored. Nothing was uploaded.", { exact: true }).waitFor();
+      await page.waitForFunction(() => [...document.images].some((img) => img.naturalWidth === 1830));
+      await make();
+      preparedJpegBytes = Buffer.from(await page.evaluate(async () => {
+        const preview = [...document.images].find((img) => img.naturalWidth === 1600);
+        const uri = preview?.currentSrc || preview?.src;
+        if (!uri?.startsWith("data:image/jpeg")) throw new Error("Expected local JPEG preview");
+        return [...new Uint8Array(await (await fetch(uri)).arrayBuffer())];
+      }));
+      assert.deepEqual([...preparedJpegBytes.subarray(0, 3)], [255, 216, 255]);
+      assert.notDeepEqual(preparedJpegBytes, originalSizeFixture);
+    } else if (labelRetry) {
       const choose = button("Choose a different photo");
       if (touchRecovery) {
         await page.setViewportSize({ width: 320, height: 360 });

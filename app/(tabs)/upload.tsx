@@ -41,6 +41,7 @@ import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
 import { supabase } from "../../lib/supabase";
 import { isStagingPhotoUpload, StagingHeicUploadError } from "../../lib/stagingHeicUpload";
 import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
+import { canMakeSmallerPostJpeg, makeSmallerPostJpeg } from "../../lib/smallerPostJpeg";
 import { photoUploadNextStep, PhotoUploadTransferError } from "../../lib/photoUploadTransport";
 import { photoPublishDiagnostic } from "../../lib/photoPublishDiagnostic";
 import { AUTHOR_REVIEW_NOTICE_DEADLINE_MS, applyAuthorReviewOutcome, expireAuthorReviewNotice,
@@ -199,6 +200,10 @@ function SignedInUpload() {
   const ledgerEntry = useLedgerEntry();
   const feedbackButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [sizeCopyCandidate, setSizeCopyCandidate] = useState<PickedPhoto | null>(null);
+  const [preparedCopy, setPreparedCopy] = useState<{ original: PickedPhoto; copy: PickedPhoto } | null>(null);
+  const copyAbort = useRef<AbortController | null>(null);
+  useEffect(() => () => copyAbort.current?.abort(), []);
   const [photoFailureHint, setPhotoFailureHint] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<{
     message: string; listingId: string | null;
@@ -237,6 +242,7 @@ function SignedInUpload() {
     }
     return () => {
       uploadFocused.current = false;
+      copyAbort.current?.abort();
       restorePreviewFocus.current = false;
       setDraftPreview(null);
       if (pendingPickerAttempt.current !== null) {
@@ -347,6 +353,64 @@ function SignedInUpload() {
     setSubmitError((current) => current === SOURCE_LINK_VALIDATION_SUMMARY ? null : current);
   };
 
+  const canPrepareSizeCopy = Platform.OS === "web" && TAGGED_PHOTO_COMPOSER &&
+    typeof globalThis.createImageBitmap === "function" && !!photo && photo === sizeCopyCandidate &&
+    preparedCopy?.copy !== photo && canMakeSmallerPostJpeg(photo);
+  const prepareSizeCopy = async () => {
+    if (!canPrepareSizeCopy || !photo || !ownerId || !uploadFocused.current ||
+        submitLock.current || pendingPickerAttempt.current !== null || uncertainOwnerRef.current === ownerId) return;
+    const original = photo;
+    const version = ++pickerAttempt.current;
+    const controller = new AbortController();
+    copyAbort.current = controller;
+    pendingPickerAttempt.current = version;
+    setPickerPending(true);
+    setPickerNotice({ text: "Making a smaller JPEG copy on this device…" });
+    const active = () => currentOwnerId.current === ownerId && uploadFocused.current &&
+      pickerAttempt.current === version && !submitLock.current;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const deadline = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => { controller.abort(); reject(new Error("Local copy timed out")); }, 10_000);
+      });
+      const copy = await Promise.race([makeSmallerPostJpeg(original, controller.signal), deadline]);
+      if (!active() || controller.signal.aborted) return;
+      uploadedPhoto.current = null;
+      setBarcodeLabel((current) => current?.postPhoto === original ? { ...current, postPhoto: copy } : null);
+      setPhoto(copy);
+      setPreparedCopy({ original, copy });
+      setSizeCopyCandidate(null);
+      setPhotoFailed(false);
+      setPhotoFailureHint(null);
+      setSubmitError(null);
+      clearError("image");
+      setPickerNotice({ text: "Smaller JPEG is ready. Nothing was uploaded." });
+    } catch {
+      if (active()) setPickerNotice({ text: "Couldn’t make a smaller JPEG. Your original photo and draft are still here.", error: true });
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+      if (copyAbort.current === controller) copyAbort.current = null;
+      if (pendingPickerAttempt.current === version) {
+        pendingPickerAttempt.current = null;
+        setPickerPending(false);
+      }
+    }
+  };
+  const restoreOriginalPhoto = () => {
+    if (!preparedCopy || preparedCopy.copy !== photo || submitting || needsPublishReview || pickerPending) return;
+    const { original, copy } = preparedCopy;
+    uploadedPhoto.current = null;
+    setBarcodeLabel((current) => current?.postPhoto === copy ? { ...current, postPhoto: original } : null);
+    setPhoto(original);
+    setPreparedCopy(null);
+    setSizeCopyCandidate(original);
+    setPhotoFailed(true);
+    setPhotoFailureHint(null);
+    setSubmitError("Your original photo is back. You can still make a smaller copy.");
+    clearError("image");
+    setPickerNotice({ text: "Original photo restored. Nothing was uploaded." });
+  };
+
   const pickListingPhoto = async (source: "library" | "camera", {
     mode = "post", recoveryFocusFrom,
   }: { mode?: "post" | "barcode-label"; recoveryFocusFrom?: HTMLElement } = {}) => {
@@ -406,6 +470,8 @@ function SignedInUpload() {
       }
       uploadedPhoto.current = null;
       setBarcodeLabel(null);
+      setPreparedCopy(null);
+      setSizeCopyCandidate(null);
       setPhoto(selection);
       setSubmitSuccess(null);
       if (photoFailed) {
@@ -445,6 +511,8 @@ function SignedInUpload() {
     setPickerNotice(null);
     uploadedPhoto.current = null;
     setBarcodeLabel(null);
+    setPreparedCopy(null);
+    setSizeCopyCandidate(null);
     setPhoto(null);
   };
 
@@ -470,6 +538,8 @@ function SignedInUpload() {
     setPhotoFailureHint(null);
     uploadedPhoto.current = null;
     setBarcodeLabel(null);
+    setPreparedCopy(null);
+    setSizeCopyCandidate(null);
     setPhoto(null);
     setTitle("");
     setCaption("");
@@ -554,6 +624,7 @@ function SignedInUpload() {
     setSubmitError(null);
     setPhotoFailed(false);
     setPhotoFailureHint(null);
+    setSizeCopyCandidate(null);
     setSubmitSuccess(null);
     if (!listing || !photo) {
       if (errors.brand || errors.price || errors.url) setDetailsExpanded(true);
@@ -787,6 +858,10 @@ function SignedInUpload() {
         setSubmitError("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
       } else if (step === "photo") {
         setPhotoFailed(true);
+        const refusedSize = (error instanceof PhotoUploadTransferError && error.status === 413) ||
+          (error instanceof StagingHeicUploadError &&
+            ["Choose a photo under 5 MB.", "This photo is too large. Choose a smaller copy."].includes(error.message));
+        setSizeCopyCandidate(refusedSize ? photo : null);
         setPhotoFailureHint(photoUploadNextStep(error, {
           staging: isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL),
           jpeg: getListingPhotoFormat(photo)?.extension === "jpg",
@@ -1446,10 +1521,23 @@ function SignedInUpload() {
             </>}
           </View>
 
+          {preparedCopy?.copy === photo && !submitting && !needsPublishReview && !pickerPending ? (
+            <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={restoreOriginalPhoto}>
+              <Text style={styles.reviewLink}>Use original photo</Text>
+            </TouchableOpacity>
+          ) : null}
           {submitError ? (
             <View>
               <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
               {photoFailureHint ? <Text accessibilityLiveRegion="polite" style={styles.captionHint}>{photoFailureHint}</Text> : null}
+              {canPrepareSizeCopy && !needsPublishReview && !submitting ? (
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                  disabled={pickerPending} accessibilityState={{ disabled: pickerPending }}
+                  accessibilityHint="Makes a local copy without uploading or changing your caption"
+                  onPress={() => void prepareSizeCopy()}>
+                  <Text style={styles.reviewLink}>Make a smaller JPEG copy</Text>
+                </TouchableOpacity>
+              ) : null}
               {photoFailed && ownerId && !needsPublishReview && !submitting ? (
                 <TouchableOpacity ref={errorRepickButton} accessibilityRole="button" style={styles.reviewButton}
                   accessibilityHint="Opens your photo library. Keeps your caption and does not publish."
