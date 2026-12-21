@@ -118,6 +118,7 @@ export function TaggedUploadFields({
   const { user } = useAuth();
   const ledger = useLedgerEntry();
   const brandFeedback = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const barcodeFeedback = useRef<React.ComponentRef<typeof Pressable>>(null);
   const productFeedback = useRef<React.ComponentRef<typeof Pressable>>(null);
   const [focused, setFocused] = useState(false);
   useFocusEffect(useCallback(() => {
@@ -320,6 +321,13 @@ export function TaggedUploadFields({
             <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
               No readable product barcode found. You can enter the brand yourself or skip product details.
             </Text>}
+          {currentBarcode?.outcome === "unreadable" && user && ledger && !disabled && (
+            <Pressable ref={barcodeFeedback} accessibilityRole="button" style={styles.option}
+              accessibilityHint="Opens a blank private feedback form. Your photo and caption are not included."
+              onPress={() => ledger.open(barcodeFeedback.current)}>
+              <Text style={styles.optionText}>Report a barcode problem privately</Text>
+            </Pressable>
+          )}
           {currentBarcode?.outcome === "ambiguous" &&
             <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
               More than one product barcode was found. Try a photo with one barcode or enter the brand yourself.

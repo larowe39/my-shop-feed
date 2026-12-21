@@ -154,6 +154,8 @@ const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || p
 const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
 const captionAfterUnreadableBarcode = taggedComposer === "food-drink-pilot" &&
   process.env.PENCHANT_SMOKE_CAPTION_AFTER_UNREADABLE_BARCODE === "1";
+const unreadableBarcodeLedger = captionAfterUnreadableBarcode &&
+  process.env.PENCHANT_SMOKE_UNREADABLE_BARCODE_LEDGER === "1";
 const unreadablePhotoOnlyViewer = captionAfterUnreadableBarcode &&
   process.env.PENCHANT_SMOKE_UNREADABLE_PHOTO_ONLY_VIEWER === "1";
 const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
@@ -437,7 +439,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagedWebJpegDerivative ? { EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DERIVATIVE: "1" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(stageUploadDetailsLedger || withdrawnShareLedger || taggedComposer === "discovery-retry-ledger" || process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1" || Boolean(process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER) || studioReminderLedger || process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_FEEDBACK === "1" || process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER === "1" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || privateViewerDigest || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(stageUploadDetailsLedger || unreadableBarcodeLedger || withdrawnShareLedger || taggedComposer === "discovery-retry-ledger" || process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1" || Boolean(process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER) || studioReminderLedger || process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_FEEDBACK === "1" || process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER === "1" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || privateViewerDigest || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ||
         process.env.PENCHANT_SMOKE_CATEGORY_WALL_COLLECTION_CONTINUITY === "1" || process.env.PENCHANT_SMOKE_COLLECTION_PHOTO_RETRY === "1"
         ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
@@ -6038,10 +6040,35 @@ test(discoveryPhotoRecovery
             page.getByRole("button", {name:"Photo Library", exact:true}).click()]);
           await chooser.setFiles({ name:"fixture-no-code.png", mimeType:"image/png", buffer:fixtureAvatarPng });
           await visibleText("Photo Ready").waitFor();
+          const report = page.getByRole("button", {name:"Report a barcode problem privately",exact:true});
+          assert.equal(await report.count(), 0);
+          if (unreadableBarcodeLedger) await caption.fill("Private local fixture caption");
           await page.getByRole("button", {name:"Look up a product by barcode",exact:true}).press("Enter");
           await visibleText("No readable product barcode found. You can enter the brand yourself or skip product details.").waitFor();
           assert.equal(await brand.inputValue(), "");
           assert.equal(await proposal.count(), 0);
+          if (unreadableBarcodeLedger) {
+            let ledgerWrites = 0;
+            await page.route((u) => u.origin === origin &&
+              /\/rest\/v1\/rpc\/(?:new_ledger_request_id|accept_ledger_feedback)$/.test(u.pathname), (route) => {
+                ledgerWrites++;
+                return route.abort();
+              });
+            await report.press("Enter");
+            const dialog = page.getByRole("heading", {name:"PENCHANT Ledger",exact:true});
+            await dialog.waitFor();
+            await visibleText("Feedback about: Posting and editing").waitFor();
+            const feedback = page.getByRole("textbox", {name:"Your feedback",exact:true});
+            assert.equal(await feedback.inputValue(), "");
+            assert.equal(await caption.inputValue(), "Private local fixture caption", "opening Ledger must not edit the local caption");
+            assert.equal(ledgerWrites,0);
+            await page.getByRole("button", {name:"Close",exact:true}).press("Enter");
+            await dialog.waitFor({state:"hidden"});
+            await report.and(page.locator(":focus")).waitFor();
+            assert.equal(await caption.inputValue(),"Private local fixture caption");
+            await visibleText("Photo Ready").waitFor();
+            assert.equal(ledgerWrites,0);
+          }
         }
         if (captionAfterUnreadableBarcode && process.env.PENCHANT_SMOKE_PUBLISH_AFTER_UNREADABLE_BARCODE === "1") {
           // Even a valid optional caption suggestion may be skipped. A photo
