@@ -136,6 +136,7 @@ const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHAN
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
 const starterCappedViewerSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_VIEWER === "1";
+const withdrawCappedSourceSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_WITHDRAW_SOURCE === "1";
 const uploadValidationSmoke = process.env.PENCHANT_SMOKE_UPLOAD_VALIDATION === "1";
 const savedOrderSmoke = process.env.PENCHANT_SMOKE_SAVED_ORDER === "1";
 const sellerReturnSmoke = process.env.PENCHANT_SMOKE_SELLER_RETURN === "1";
@@ -332,7 +333,7 @@ if (process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1" || studioReceiptRetu
   routes.add(`/edit/${studioKeyboardReceiptFixtureId}`);
 }
 if (starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/${taggedPhotoDiscoveryFixtureId}`);
-if (["photo-barcode-label-retry-source", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/edit/${taggedPhotoDiscoveryFixtureId}`);
+if (withdrawCappedSourceSmoke || ["photo-barcode-label-retry-source", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/edit/${taggedPhotoDiscoveryFixtureId}`);
 if (process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1") {
   routes.add(`/tagged/${taggedBrowseProductFixtureId}`);
   routes.add(`/${taggedBrowseSiblingFixtureId}`);
@@ -4914,7 +4915,7 @@ test(discoveryPhotoRecovery
         assert.equal(state.shopClicks, 0);
       }
       if (starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) {
-        assert.equal(state.commerceBuyerSignIns, process.env.PENCHANT_SMOKE_GUEST_TAG_SOURCE === "guest" ? 0 : 1);
+        assert.equal(state.commerceBuyerSignIns, withdrawCappedSourceSmoke ? 2 : process.env.PENCHANT_SMOKE_GUEST_TAG_SOURCE === "guest" ? 0 : 1);
         const galleryCollection = process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1";
         const blockedGalleryReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_RETURN_BLOCKED === "1" || Boolean(process.env.PENCHANT_SMOKE_GUEST_TAG_SOURCE);
         assert.equal(state.commerceBuyerSaveAttempts, galleryCollection || blockedGalleryReturn ? 0 : 2);
@@ -4928,7 +4929,7 @@ test(discoveryPhotoRecovery
           !!process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER ||
           process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_SOURCE === "1" ? 1 : 0);
       }
-      assert.equal(state.signIns, 1);
+      assert.equal(state.signIns, withdrawCappedSourceSmoke ? 2 : 1);
       assert.deepEqual(failures, []);
       return;
     }

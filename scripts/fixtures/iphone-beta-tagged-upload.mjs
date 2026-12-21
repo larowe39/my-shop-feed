@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
 import { reportStarterCatalogCheckProblem, reportUnavailableProposedProductTag } from "./invite-ledger-recovery.mjs";
-import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
+import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerEmail, testerPassword } from "./iphone-beta-backend.mjs";
 
 const makeId = (suffix) => "00000000-0000-4000-8000-" + suffix.padStart(12, "0");
 export const taggedPhotoDiscoveryFixtureId = makeId("8301");
@@ -68,6 +68,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.ok(!cappedReviewViewer || starterReviewCap);
   const cappedOptionalSource = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_SOURCE === "1";
   assert.ok(!cappedOptionalSource || cappedReviewViewer);
+  const withdrawCappedSource = process.env.PENCHANT_SMOKE_STUDIO_STARTER_WITHDRAW_SOURCE === "1";
+  assert.ok(!withdrawCappedSource || cappedOptionalSource);
+  let sourceWithdrawals = 0;
   let starterIndex = starterReviewCap ? "capped" : "partial";
   assert.ok(!starterReviewCap || starterReview);
   assert.ok(!starterReview || captionTag);
@@ -580,6 +583,19 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     });
   await page.route(at("/rest/v1/products"), async (route) => {
     const request = route.request();
+    if (withdrawCappedSource && request.method() === "PATCH") {
+      assert.ok(savedPost);
+      assert.equal(sourceWithdrawals, 0);
+      const filters = new URL(request.url()).searchParams;
+      assert.equal(filters.get("user_id"), "eq." + commerceCreatorId);
+      assert.equal(filters.get("id"), "eq." + taggedPostId);
+      assert.equal(filters.get("url"), "eq." + intendedSource);
+      const patch = request.postDataJSON();
+      assert.deepEqual(patch, { url: null });
+      sourceWithdrawals++;
+      savedPost = { ...savedPost, ...patch };
+      return route.fulfill({ status: 200, json: savedPost });
+    }
     if (attachLater && request.method() === "PATCH") {
       assert.ok(savedPost);
       assert.equal(attachedTags, 0, "only one deliberate tag write");
@@ -2694,6 +2710,40 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         await clickReceipt;
         assert.deepEqual(await page.evaluate(() => window.fixtureOpenedSources), [intendedSource]);
       } else assert.equal(await button("Open Link").count(), 0);
+      if (withdrawCappedSource) {
+        async function changeAccount(email) {
+          await page.goto(origin + "/profile");
+          await button("Sign Out").press("Enter");
+          await button("Sign In").press("Enter");
+          await page.getByPlaceholder("Email", { exact: true }).fill(email);
+          await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+          await button("Sign in").press("Enter");
+          await page.waitForURL(origin + "/profile");
+        }
+        const view = origin + "/" + taggedPostId;
+        await changeAccount(testerEmail);
+        await page.goto(view);
+        await button("Edit Post").press("Enter");
+        await page.waitForURL(origin + "/edit/" + taggedPostId);
+        const source = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
+        await source.waitFor();
+        assert.equal(await source.inputValue(), intendedSource);
+        await button("Remove source link").press("Enter");
+        await button("Save changes").press("Enter");
+        await page.waitForURL(view);
+        await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
+        assert.equal(sourceWithdrawals, 1);
+        assert.equal(savedPost.url, null);
+        assert.equal(savedPost.catalog_product_id, null);
+        assert.equal(savedPost.image_url, displayedPhoto);
+        await changeAccount(commerceBuyerEmail);
+        await page.goto(view);
+        await remove.waitFor();
+        await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
+        assert.equal(await button("Open Link").count(), 0);
+        assert.equal(await button("Show tagged product").count(), 0);
+        await page.locator(`img[src="${displayedPhoto}"]`).filter({ visible: true }).first().waitFor();
+      }
       assert.equal(uploads, recoveredViewer ? 2 : 1, "discovery and saving do not reupload the creator’s photo");
       if (recoveredViewer) await page.waitForFunction((uri) => [...document.images].some((image) =>
         image.src === uri && image.complete && image.naturalWidth > 0), displayedPhoto);
