@@ -143,6 +143,7 @@ const independentCollections = collectionWebDrag || process.env.PENCHANT_SMOKE_I
 const profileCollections = independentCollections || process.env.PENCHANT_SMOKE_PROFILE_COLLECTIONS === "1";
 const categoryPhotoWall = process.env.PENCHANT_SMOKE_CATEGORY_PHOTO_WALL === "1";
 const centeredCategorySelection = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION === "1";
+const categoryPhotoGestures = process.env.PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES === "1";
 const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD === "1";
 const discoverCollectionHold = discoverWebDoubleTap || profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
 const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
@@ -403,7 +404,8 @@ function exportWeb(dir, origin, tempRoot) {
       ...(feedCollectionHold ? {
         EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
       } : {}),
-      ...(categoryPhotoWall ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
+      ...(categoryPhotoWall || categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
+      ...(categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES: "1" } : {}),
       ...(centeredCategorySelection ? { EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION: "1" } : {}),
       ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
       ...(discoverWebDoubleTap ? { EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1" } : {}),
@@ -5161,6 +5163,7 @@ test(discoveryPhotoRecovery
       const photo = page.getByRole("button", {
         name: ((categoryCollectionHold || discoverCollectionHold) ? "Open " : "View details for ") + fixtureTitle, exact: true,
       });
+      if (categoryPhotoGestures) await page.getByTestId("discover-wall-tile").filter({ has: photo }).waitFor();
       const cdp = await context.newCDPSession(page);
       const dialog = page.getByRole("dialog");
       const hold = async (keepTouch = false) => {
@@ -5208,14 +5211,14 @@ test(discoveryPhotoRecovery
         await fastTouch();
         await page.getByText("Like not confirmed", { exact: true }).waitFor();
         await recoveredLikeRead;
-        assert.equal(new URL(page.url()).pathname, "/search");
+        assert.equal(new URL(page.url()).pathname, holdRoute);
         assert.equal(state.likeAttempts, 1);
         assert.equal(state.likeWrites, 0);
         assert.equal(state.liked, false);
         await fastTouch();
         await fastTouch();
         await page.getByText("♥ Liked", { exact: true }).waitFor();
-        assert.equal(new URL(page.url()).pathname, "/search");
+        assert.equal(new URL(page.url()).pathname, holdRoute);
         assert.equal(state.likeWrites, 1);
         assert.equal(state.liked, true);
         await fastTouch();
@@ -5227,7 +5230,7 @@ test(discoveryPhotoRecovery
         await dialog.waitFor({ state: "hidden" });
         await photo.tap();
         await page.waitForURL(origin + "/" + productId);
-        await page.goto(origin + "/search");
+        await page.goto(origin + holdRoute);
         await photo.focus();
         await page.keyboard.press("Enter");
         await page.waitForURL(origin + "/" + productId);

@@ -8,6 +8,15 @@ import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 
 const suites = Object.freeze({
   core: {},
+  categoryPhotoWallDropToCollections: {
+    PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES: "1", PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1",
+    PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+  },
+  categoryPhotoWallDoubleLike: {
+    PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES: "1", PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1",
+    PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1", PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+  },
   centeredCategoryPhotoWall: { PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION: "1",
     PENCHANT_SMOKE_CATEGORY_PHOTO_WALL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   sharedPhotoAfterRequiredSignIn: { PENCHANT_SMOKE_ACCOUNT_SHARED_POST: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -425,6 +434,7 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  categoryPhotoWallGestures: ["categoryPhotoWallDropToCollections", "categoryPhotoWallDoubleLike"],
   integratedPhotoPilotReleaseRehearsal: [
     "sharedPhotoAfterRequiredSignIn", "withdrawnShareAfterRequiredSignIn",
     "pagedDiscoverRetriesAndContinues", "pagedDiscoverWallKeyboardReturn",
