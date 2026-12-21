@@ -68,6 +68,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const browseTaggedPhotos = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1";
   const adjacentTagPhotos = process.env.PENCHANT_SMOKE_ADJACENT_TAG_PHOTOS === "1";
   assert.ok(!adjacentTagPhotos || browseTaggedPhotos);
+  const tagKeyboard = process.env.PENCHANT_SMOKE_TAGGED_ADJACENT_KEYBOARD === "1";
+  assert.ok(!tagKeyboard || adjacentTagPhotos);
   const guestTagTravel = process.env.PENCHANT_SMOKE_GUEST_TAG_RETURN === "1";
   assert.ok(!guestTagTravel || adjacentTagPhotos);
   const anotherTagPhotoId = taggedBrowseNextFixtureId;
@@ -1771,6 +1773,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
             await next.press("Enter");
             await page.waitForURL((url) => url.pathname === "/" + anotherTagPhotoId);
             await page.getByRole("heading", { name: anotherTagPhotoName, exact: true }).waitFor();
+            if (tagKeyboard) await page.getByRole("heading", { name: anotherTagPhotoName, exact: true })
+              .and(page.locator(":focus")).waitFor();
             await page.getByText("Photo 2 of 2 with this tag", { exact: true }).filter({ visible: true }).waitFor();
             assert.equal(await next.count(), 0);
             if (guestTagTravel) {
@@ -1840,6 +1844,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
             await previous.press("Enter");
             await page.waitForURL((url) => url.pathname === "/" + taggedBrowseSiblingFixtureId);
             await next.waitFor();
+            if (tagKeyboard) {
+              await page.getByRole("heading", { name: siblingName, exact: true }).and(page.locator(":focus")).waitFor();
+              await next.click();
+              await page.waitForURL((url) => url.pathname === "/" + anotherTagPhotoId);
+              const pointerHeading = page.getByRole("heading", { name: anotherTagPhotoName, exact: true });
+              await pointerHeading.waitFor();
+              assert.equal(await pointerHeading.evaluate((node) => node === document.activeElement), false);
+              await previous.press("Enter");
+              await page.waitForURL((url) => url.pathname === "/" + taggedBrowseSiblingFixtureId);
+              await page.getByRole("heading", { name: siblingName, exact: true }).and(page.locator(":focus")).waitFor();
+            }
           }
           if (tagCreatorBoundary) {
             await button("View creator profile").press("Enter");

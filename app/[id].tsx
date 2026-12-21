@@ -50,6 +50,7 @@ import { TAGGED_PHOTO_COMPOSER } from "../lib/taggedComposerMode";
 import { TaggedProductDetails } from "../components/TaggedProductDetails";
 import { validCatalogTagId } from "../lib/taggedProductLabel";
 import { exactTaggedPhotos } from "../lib/taggedPhotoCollection";
+import { requestGalleryPhotoFocus, takeGalleryPhotoFocus } from "../lib/galleryPhotoFocus";
 
 export default function ProductDetailsScreen() {
   const router = useRouter();
@@ -214,8 +215,49 @@ export default function ProductDetailsScreen() {
       tag: galleryTag, position: index + 1, count: photos.length, previous: photos[index - 1], next: photos[index + 1],
     };
   }, [product, eligibleHistoryPhoto, productsLoading, catalogError, blocksStatus, galleryTag, galleryOrigin, products, canShowSeller]);
-  const moveWithinTag = (photoId: string) => {
+  const galleryFocusScope = tagContext ? JSON.stringify([viewerId, id, tagContext.tag, galleryOrigin]) : null;
+  useFocusEffect(useCallback(() => {
+    if (Platform.OS !== "web" || !galleryFocusScope) return;
+    const source = takeGalleryPhotoFocus(galleryFocusScope);
+    if (!source) return;
+    let frame = 0;
+    let attempts = 0;
+    let canceled = false;
+    const cancel = () => { canceled = true; cancelAnimationFrame(frame); };
+    const focus = () => {
+      if (canceled) return;
+      const current = document.activeElement;
+      if (current && current !== document.body && current !== source && current.isConnected &&
+          current.getClientRects().length && !current.closest('[aria-hidden="true"], [inert]')) return;
+      const destination: unknown = detailTitle.current;
+      if (destination instanceof HTMLElement && destination.getClientRects().length &&
+          !destination.closest('[aria-hidden="true"], [inert]')) {
+        destination.focus();
+      } else if (++attempts < 20) {
+        frame = requestAnimationFrame(focus);
+      }
+    };
+    frame = requestAnimationFrame(focus);
+    document.addEventListener("keydown", cancel, true);
+    document.addEventListener("pointerdown", cancel, true);
+    return () => {
+      cancel();
+      document.removeEventListener("keydown", cancel, true);
+      document.removeEventListener("pointerdown", cancel, true);
+    };
+  }, [galleryFocusScope]));
+  const moveWithinTag = (photoId: string, event: GestureResponderEvent) => {
     if (!tagContext || (tagContext.previous?.id !== photoId && tagContext.next?.id !== photoId)) return;
+    if (Platform.OS === "web") {
+      const native = event.nativeEvent as unknown as { key?: string; detail?: number };
+      const keyboard = native.key === "Enter" || native.key === " " ||
+        native.key === "Spacebar" || native.detail === 0;
+      const target = event.target;
+      const source = keyboard && target instanceof HTMLElement
+        ? target.closest<HTMLElement>('[role="button"]') : null;
+      requestGalleryPhotoFocus(JSON.stringify([viewerId, photoId, tagContext.tag, galleryOrigin]),
+        source === document.activeElement ? source : null);
+    }
     // Replace only the current photo. Back still returns to the original gallery.
     router.replace({
       pathname: "/[id]", params: { id: photoId, galleryTag: tagContext.tag, ...(galleryOrigin ? { galleryOrigin } : {}) },
@@ -614,13 +656,13 @@ export default function ProductDetailsScreen() {
               <View style={styles.tagPagerActions}>
                 {tagContext.previous && (
                   <Pressable style={styles.tagPagerButton} accessibilityRole="button"
-                    onPress={() => moveWithinTag(tagContext.previous.id)}>
+                    onPress={(event) => moveWithinTag(tagContext.previous.id, event)}>
                     <Text style={styles.tagPagerText}>Previous photo with this tag</Text>
                   </Pressable>
                 )}
                 {tagContext.next && (
                   <Pressable style={styles.tagPagerButton} accessibilityRole="button"
-                    onPress={() => moveWithinTag(tagContext.next.id)}>
+                    onPress={(event) => moveWithinTag(tagContext.next.id, event)}>
                     <Text style={styles.tagPagerText}>Next photo with this tag</Text>
                   </Pressable>
                 )}
