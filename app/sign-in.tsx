@@ -21,7 +21,7 @@ import { afterAuthReturnHref, authReturnTarget } from "../lib/authReturn";
 
 export default function SignInScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[]; search?: string | string[]; returnBrand?: string | string[]; returnCategory?: string | string[] }>();
+  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[]; search?: string | string[]; returnBrand?: string | string[]; returnCategory?: string | string[]; galleryTag?: string | string[]; galleryOrigin?: string | string[] }>();
   const target = authReturnTarget(params);
   const { signInWithEmail, signUpWithEmail } = useAuth();
 
@@ -51,7 +51,7 @@ export default function SignInScreen() {
   }, [busy]);
 
   const finishSignIn = () => {
-    if (target?.kind === "upload" || target?.kind === "history" || target?.kind === "profile" || target?.kind === "search" || target?.kind === "brand" || target?.kind === "category") router.dismissTo(afterAuthReturnHref(target));
+    if (target?.kind === "upload" || target?.kind === "history" || target?.kind === "profile" || target?.kind === "search" || target?.kind === "brand" || target?.kind === "category" || (target?.kind === "listing" && target.gallery)) router.dismissTo(afterAuthReturnHref(target));
     else router.replace(afterAuthReturnHref(target));
   };
 

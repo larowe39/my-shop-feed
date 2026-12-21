@@ -1,9 +1,9 @@
 import { CATEGORIES } from "../constants/categories.ts";
-import { listingSignInReturnId } from "./listingSignInReturn.ts";
+import { listingSignInReturnId, listingGalleryReturn, listingGalleryRouteParams, type ListingGalleryReturn } from "./listingSignInReturn.ts";
 
-type ReturnTarget = { kind: "listing" | "seller" | "brand" | "category"; id: string } | { kind: "upload" | "history" | "following" | "profile" | "search"; id?: never };
+type ReturnTarget = { kind: "listing"; id: string; gallery?: ListingGalleryReturn } | { kind: "seller" | "brand" | "category"; id: string } | { kind: "upload" | "history" | "following" | "profile" | "search"; id?: never };
 type RouteParams = { listing?: unknown; seller?: unknown; upload?: unknown; history?: unknown; following?: unknown; profile?: unknown; search?: unknown; id?: unknown; userId?: unknown;
-  returnBrand?: unknown; returnCategory?: unknown; brand?: unknown; category?: unknown };
+  returnBrand?: unknown; returnCategory?: unknown; brand?: unknown; category?: unknown; galleryTag?: unknown; galleryOrigin?: unknown };
 
 export const uploadSignInHref = { pathname: "/sign-in", params: { upload: "1" } } as const;
 export const followingSignInHref = { pathname: "/sign-in", params: { following: "1" } } as const;
@@ -42,13 +42,15 @@ export function authReturnTarget(params: RouteParams): ReturnTarget | null {
   if (category) return { kind: "category", id: category };
   const listing = listingSignInReturnId(params.listing);
   const seller = listingSignInReturnId(params.seller);
-  return listing ? { kind: "listing", id: listing } : seller ? { kind: "seller", id: seller } : null;
+  const gallery = listing ? listingGalleryReturn(params.galleryTag, params.galleryOrigin) : undefined;
+  return listing ? { kind: "listing", id: listing, ...(gallery ? { gallery } : {}) }
+    : seller ? { kind: "seller", id: seller } : null;
 }
 
 export function authReturnTargetForRoute(segments: readonly string[], params: RouteParams): ReturnTarget | null {
   const [first, second] = segments;
   if (first === "sign-in" || first === "onboarding") return authReturnTarget(params);
-  if (first === "[id]") return authReturnTarget({ listing: params.id });
+  if (first === "[id]") return authReturnTarget({ listing: params.id, galleryTag: params.galleryTag, galleryOrigin: params.galleryOrigin });
   if (first === "seller" && second === "[userId]") return authReturnTarget({ seller: params.userId });
   if (first === "brand" && second === "[brand]") return authReturnTarget({ returnBrand: params.brand });
   if (first === "category" && second === "[category]") return authReturnTarget({ returnCategory: params.category });
@@ -79,7 +81,7 @@ export function authOnboardingHref(target: ReturnTarget | null) {
       : { pathname: "/onboarding" as const, params: { returnCategory: collection } };
   }
   const id = listingSignInReturnId(target?.id);
-  if (id && target?.kind === "listing") return { pathname: "/onboarding" as const, params: { listing: id } };
+  if (id && target?.kind === "listing") return { pathname: "/onboarding" as const, params: { listing: id, ...listingGalleryRouteParams(target.gallery) } };
   if (id && target?.kind === "seller") return { pathname: "/onboarding" as const, params: { seller: id } };
   return "/onboarding" as const;
 }
@@ -96,7 +98,7 @@ export function afterAuthReturnHref(target: ReturnTarget | null) {
       : { pathname: "/category/[category]" as const, params: { category: collection } };
   }
   const id = listingSignInReturnId(target?.id);
-  if (id && target?.kind === "listing") return { pathname: "/[id]" as const, params: { id } };
+  if (id && target?.kind === "listing") return { pathname: "/[id]" as const, params: { id, ...listingGalleryRouteParams(target.gallery) } };
   if (id && target?.kind === "seller") return { pathname: "/seller/[userId]" as const, params: { userId: id } };
   return "/" as const;
 }

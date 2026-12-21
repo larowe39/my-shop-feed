@@ -8,10 +8,24 @@ export function listingSignInReturnId(value: unknown): string | null {
     : null;
 }
 
-export function listingSignInHref(value: unknown) {
+export type ListingGalleryReturn = { tag: string; origin?: string };
+
+export function listingGalleryReturn(tag: unknown, origin?: unknown): ListingGalleryReturn | undefined {
+  const validTag = listingSignInReturnId(tag);
+  const validOrigin = listingSignInReturnId(origin);
+  if (!validTag || (origin != null && !validOrigin)) return undefined;
+  return { tag: validTag, ...(validOrigin ? { origin: validOrigin } : {}) };
+}
+
+export function listingGalleryRouteParams(gallery?: ListingGalleryReturn) {
+  const safe = listingGalleryReturn(gallery?.tag, gallery?.origin);
+  return safe ? { galleryTag: safe.tag, ...(safe.origin ? { galleryOrigin: safe.origin } : {}) } : {};
+}
+
+export function listingSignInHref(value: unknown, gallery?: ListingGalleryReturn) {
   const listing = listingSignInReturnId(value);
   return listing
-    ? { pathname: "/sign-in" as const, params: { listing } }
+    ? { pathname: "/sign-in" as const, params: { listing, ...listingGalleryRouteParams(gallery) } }
     : "/sign-in" as const;
 }
 

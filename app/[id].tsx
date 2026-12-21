@@ -432,7 +432,8 @@ export default function ProductDetailsScreen() {
 
   const requireAuth = () => {
     if (user) return true;
-    router.navigate(listingSignInHref(product.id));
+    router.navigate(listingSignInHref(product.id, tagContext
+      ? { tag: tagContext.tag, origin: galleryOrigin } : undefined));
     return false;
   };
 

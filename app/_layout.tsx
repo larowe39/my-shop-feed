@@ -35,25 +35,31 @@ function OnboardingGate() {
     id?: string | string[]; userId?: string | string[]; listing?: string | string[]; seller?: string | string[];
     upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[]; search?: string | string[];
     returnBrand?: string | string[]; returnCategory?: string | string[]; brand?: string | string[]; category?: string | string[];
+    galleryTag?: string | string[]; galleryOrigin?: string | string[];
   }>();
   const inOnboarding = segments[0] === "onboarding";
   const target = authReturnTargetForRoute(segments, params);
   const kind = target?.kind;
   const id = target?.id;
+  const galleryTag = target?.kind === "listing" ? target.gallery?.tag : undefined;
+  const galleryOrigin = target?.kind === "listing" ? target.gallery?.origin : undefined;
   const decision = resolveOnboardingGate({ authLoading, status, inOnboarding });
 
   useEffect(() => {
-    const continuation = kind === "upload" || kind === "history" || kind === "following" || kind === "profile" || kind === "search" ? { kind } : id && kind ? { id, kind } : null;
+    const continuation = kind === "upload" || kind === "history" || kind === "following" || kind === "profile" || kind === "search"
+      ? { kind } : id && kind === "listing"
+        ? { id, kind, ...(galleryTag ? { gallery: { tag: galleryTag, ...(galleryOrigin ? { origin: galleryOrigin } : {}) } } : {}) }
+        : id && kind ? { id, kind } : null;
     if (decision === "to_onboarding") {
       router.replace(authOnboardingHref(continuation));
     } else if (decision === "to_app") {
       // A signed-out or unenrolled session must not inherit a pending return.
-      if (status === "completed" && (continuation?.kind === "upload" || continuation?.kind === "history" || continuation?.kind === "profile" || continuation?.kind === "search" || continuation?.kind === "brand" || continuation?.kind === "category")) {
+      if (status === "completed" && (continuation?.kind === "upload" || continuation?.kind === "history" || continuation?.kind === "profile" || continuation?.kind === "search" || continuation?.kind === "brand" || continuation?.kind === "category" || (continuation?.kind === "listing" && galleryTag))) {
         router.dismissTo(afterAuthReturnHref(continuation));
       }
       else router.replace(status === "completed" ? afterAuthReturnHref(continuation) : "/");
     }
-  }, [decision, id, kind, router, status]);
+  }, [decision, id, kind, galleryTag, galleryOrigin, router, status]);
 
   if (decision === "loading" && loadUnavailable && !authLoading) {
     return (

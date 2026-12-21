@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { afterListingSignInHref, listingAwareOnboardingHref, listingIdForOnboardingRoute, listingSignInHref, listingSignInReturnId } from "../lib/listingSignInReturn.ts";
+import { afterListingSignInHref, listingAwareOnboardingHref, listingIdForOnboardingRoute, listingSignInHref, listingSignInReturnId, listingGalleryReturn } from "../lib/listingSignInReturn.ts";
+import { authReturnTarget, authReturnTargetForRoute, authOnboardingHref, afterAuthReturnHref } from "../lib/authReturn.ts";
 
 const id = "96e697df-b35a-4521-8e88-b443335f4e20";
 test("the sign-in return is one validated internal product route", () => {
@@ -26,4 +27,25 @@ test("required onboarding preserves only a listing UUID from an approved route",
   assert.equal(listingIdForOnboardingRoute("onboarding", { listing: [id, id] }), null);
   assert.deepEqual(listingAwareOnboardingHref(id), { pathname: "/onboarding", params: { listing: id } });
   assert.equal(listingAwareOnboardingHref("https://example.invalid/"), "/onboarding");
+});
+
+const tag = "96e697df-b35a-4521-8e88-b443335f4e21";
+const origin = "96e697df-b35a-4521-8e88-b443335f4e22";
+test("gallery IDs round-trip through sign-in and required onboarding", () => {
+  const gallery = listingGalleryReturn(tag, origin);
+  const params = { listing: id, galleryTag: tag, galleryOrigin: origin };
+  const target = { kind: "listing", id, gallery };
+  assert.deepEqual(listingSignInHref(id, gallery), { pathname: "/sign-in", params });
+  assert.deepEqual(authReturnTarget(params), target);
+  assert.deepEqual(authReturnTargetForRoute(["[id]"], { id, galleryTag: tag, galleryOrigin: origin }), target);
+  assert.deepEqual(authOnboardingHref(target), { pathname: "/onboarding", params });
+  assert.deepEqual(afterAuthReturnHref(authReturnTargetForRoute(["onboarding"], params)),
+    { pathname: "/[id]", params: { id, galleryTag: tag, galleryOrigin: origin } });
+});
+test("gallery IDs cannot introduce a redirect or alter another intent", () => {
+  assert.deepEqual(authReturnTarget({ listing: id, galleryTag: "//example.invalid", galleryOrigin: origin }), { kind: "listing", id });
+  assert.deepEqual(authReturnTarget({ listing: id, galleryTag: [tag], galleryOrigin: origin }), { kind: "listing", id });
+  assert.deepEqual(authReturnTarget({ search: "1", galleryTag: tag, galleryOrigin: origin }), { kind: "search" });
+  assert.deepEqual(afterAuthReturnHref(authReturnTarget({ listing: id, galleryTag: tag, galleryOrigin: "/other" })),
+    { pathname: "/[id]", params: { id } });
 });

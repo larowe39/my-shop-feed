@@ -67,6 +67,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const browseTaggedPhotos = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1";
   const adjacentTagPhotos = process.env.PENCHANT_SMOKE_ADJACENT_TAG_PHOTOS === "1";
   assert.ok(!adjacentTagPhotos || browseTaggedPhotos);
+  const guestTagTravel = process.env.PENCHANT_SMOKE_GUEST_TAG_RETURN === "1";
+  assert.ok(!guestTagTravel || adjacentTagPhotos);
   const anotherTagPhotoId = makeId("8365");
   const anotherTagPhotoName = "Another exact-tag post after the first";
   const sparseTagGallery = process.env.PENCHANT_SMOKE_SPARSE_TAG_GALLERY === "1";
@@ -1484,7 +1486,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await page.goto(origin + "/profile");
     await button("Sign Out").press("Enter");
     await button("Sign In").waitFor();
-    if (viewerDiscovery) {
+    if (viewerDiscovery && !guestTagTravel) {
       await button("Sign In").press("Enter");
       await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
@@ -1766,8 +1768,28 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
             await next.press("Enter");
             await page.waitForURL((url) => url.pathname === "/" + anotherTagPhotoId);
             await page.getByRole("heading", { name: anotherTagPhotoName, exact: true }).waitFor();
-            await page.getByText("Photo 2 of 2 with this tag", { exact: true }).waitFor();
+            await page.getByText("Photo 2 of 2 with this tag", { exact: true }).filter({ visible: true }).waitFor();
             assert.equal(await next.count(), 0);
+            if (guestTagTravel) {
+              let saveWrites = 0;
+              const trackWrites = (request) => {
+                if (new URL(request.url()).pathname === "/rest/v1/product_saves" && request.method() === "POST") saveWrites++;
+              };
+              page.on("request", trackWrites);
+              await button("Save product").press("Enter");
+              await page.waitForURL((url) => url.pathname === "/sign-in" &&
+                url.searchParams.get("listing") === anotherTagPhotoId &&
+                url.searchParams.get("galleryTag") === codeProduct.id &&
+                url.searchParams.get("galleryOrigin") === taggedPostId);
+              await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+              await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+              await button("Sign in").press("Enter");
+              await page.waitForURL((url) => url.pathname === "/" + anotherTagPhotoId);
+              await page.getByText("Photo 2 of 2 with this tag", { exact: true }).filter({ visible: true }).waitFor();
+              await button("Save product").waitFor();
+              assert.equal(saveWrites, 0, "sign-in does not save a photo without a fresh tap");
+              page.off("request", trackWrites);
+            }
             await previous.press("Enter");
             await page.waitForURL((url) => url.pathname === "/" + taggedBrowseSiblingFixtureId);
             await next.waitFor();
@@ -1778,6 +1800,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
             await page.goBack();
             await page.waitForURL((url) => url.pathname === "/" + taggedBrowseSiblingFixtureId);
           }
+          if (guestTagTravel) {
+            // Exact-tag context survived sign-in. The pre-auth stack need not survive.
+            await page.goto(origin + "/tagged/" + codeProduct.id + "?from=" + taggedPostId);
+            await other.waitFor();
+            await page.goto(origin + "/" + taggedPostId);
+            await show.waitFor();
+          } else {
           await page.goBack();
           await other.and(page.locator(":focus")).waitFor();
           await button("Back from tagged photos").press("Enter");
@@ -1807,6 +1836,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           } else {
             await page.waitForURL(origin + "/" + taggedPostId);
             await show.and(page.locator(":focus")).waitFor();
+          }
           }
           assert.equal(productDetailReads, 3, "visiting more photos does not reopen or re-fetch a hidden disclosure");
         }
