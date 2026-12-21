@@ -231,6 +231,7 @@ export async function findIndexedPhotoProduct(code: string, signal: AbortSignal)
 export async function findUploadProducts(
   brand: UploadBrand, term: string, signal: AbortSignal, exactBarcodeOnly = false,
   onAvailable?: (rows: readonly UploadProduct[]) => void,
+  policy?: { requireUncapped?: boolean },
 ): Promise<UploadCatalogOptions<UploadProduct>> {
   let id = brand.id;
   if (!id) {
@@ -246,6 +247,12 @@ export async function findUploadProducts(
   if (signal.aborted) return { rows: [], complete: false };
   if (!id || !uuid.test(id)) return { rows: [], complete: !id };
   const activeBrand = id;
+  let pageAtLimit = false;
+  const recordPage = (result: { data?: unknown; error?: unknown } | null, limit: number) => {
+    if (policy?.requireUncapped && result && !result.error && Array.isArray(result.data) && result.data.length >= limit) {
+      pageAtLimit = true;
+    }
+  };
   const productFields = "id, brand_id, name, model_number, catalog_subcategories(catalog_categories(slug, name)), catalog_product_families(catalog_subcategories(catalog_categories(slug, name)))";
   const query = (abort: AbortSignal) => supabase.from("catalog_products")
     .select(productFields)
@@ -263,6 +270,7 @@ export async function findUploadProducts(
   // early text match that could be mistaken for the product number.
   const preview = verifiedPreview(signal, !exactBarcodeOnly && !tradeCodes.length ? onAvailable : undefined);
   const previewProducts = (result: { data?: unknown; error?: unknown } | null) => {
+    recordPage(result, 20);
     if (!result || result.error || !Array.isArray(result.data)) return;
     preview(result.data.flatMap((row) => {
       const product = row && typeof row === "object" ? readProduct(row) : null;
@@ -282,10 +290,12 @@ export async function findUploadProducts(
   const aliases = !exactBarcodeOnly && pattern && exactAlias ? (async () => {
     const aliasRows = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select("entity_id")
       .eq("entity_type", "product").eq("normalized_alias", exactAlias).limit(8).abortSignal(abort));
+    recordPage(aliasRows, 8);
     const ids = [...new Set(aliasRows?.error ? [] : (aliasRows?.data ?? [])
       .map(({ entity_id }) => entity_id)
       .filter((id): id is string => typeof id === "string" && uuid.test(id)))];
     const result = ids.length ? await boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
+    recordPage(result, 20);
     return { result, complete: catalogRowsAvailable(aliasRows) && (!ids.length || catalogRowsAvailable(result)) };
   })() : Promise.resolve(null);
   // A slug read is optional: older/partial catalogs still use names,
@@ -294,21 +304,28 @@ export async function findUploadProducts(
   const productSlug = !exactBarcodeOnly && exactAlias.length >= 4 && !tradeCodes.length ? slugPrefixFor(exactAlias) : null;
   const slugs = productSlug ? boundedCatalogRead(signal, (abort) =>
     supabase.from("catalog_products").select(`slug, ${productFields}` as const).eq("brand_id", activeBrand)
-      .like("slug", productSlug + "%").order("slug").limit(8).abortSignal(abort), 1_100).then((result) =>
-        result && !result.error ? { ...result, data: (result.data ?? []).filter((row) =>
-          row.brand_id === activeBrand && typeof row.slug === "string" && row.slug.startsWith(productSlug)) } : result)
+      .like("slug", productSlug + "%").order("slug").limit(8).abortSignal(abort), 1_100).then((result) => {
+        recordPage(result, 8);
+        return result && !result.error ? { ...result, data: (result.data ?? []).filter((row) =>
+          row.brand_id === activeBrand && typeof row.slug === "string" && row.slug.startsWith(productSlug)) } : result;
+      })
     : Promise.resolve(null);
   const skuFields = ["gtin", "upc"] as const;
   const exactProducts = tradeCodes.length ? skuFields.map((field) => boundedCatalogRead(signal, (abort) =>
-    query(abort).in(field, tradeCodes))) : [];
+    query(abort).in(field, tradeCodes)).then((result) => {
+    recordPage(result, 20);
+    return result;
+  })) : [];
   const exactVariantProducts = tradeCodes.length ? (async () => {
     const reads = await Promise.all(skuFields.map((field) => boundedCatalogRead(signal, (abort) =>
       supabase.from("catalog_product_variants").select("product_id,catalog_products!inner(brand_id)")
         .eq("catalog_products.brand_id", activeBrand).in(field, tradeCodes).limit(8).abortSignal(abort))));
+    reads.forEach((read) => recordPage(read, 8));
     const ids = [...new Set(reads.flatMap((result) => !result || result.error ? [] :
       (result.data ?? []).flatMap((row) => relation(row.catalog_products)?.brand_id === activeBrand &&
         typeof row.product_id === "string" && uuid.test(row.product_id) ? [row.product_id] : [])))];
     const resolved = ids.length ? await boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
+    recordPage(resolved, 20);
     return {
       resolved,
       complete: reads.every((read) => read && !read.error && Array.isArray(read.data)) &&
@@ -342,7 +359,9 @@ export async function findUploadProducts(
   if (!results.size && !(exactComplete && textComplete) && !signal.aborted) {
     throw new Error(exactBarcodeOnly ? "Catalog barcode search is unavailable." : "Catalog product search is unavailable.");
   }
-  const complete = Boolean(exactComplete && textComplete);
+  // A full page is useful for suggestions, but cannot prove a match is
+  // unique. Only explicit exact starter review opts into this constraint.
+  const complete = Boolean(exactComplete && textComplete && !pageAtLimit);
   if (!pattern) return { rows: [...results.values()], complete };
   const exactTerm = compactToken(term);
   const rank = ({ id, name, model }: UploadProduct) =>

@@ -63,7 +63,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterReviewFocus = process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_FOCUS === "1";
   assert.ok(!starterReviewFocus || starterReview);
   assert.ok(!starterRetirement || starterReview);
-  let starterIndex = "partial";
+  const starterReviewCap = process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_CAP === "1";
+  let starterIndex = starterReviewCap ? "capped" : "partial";
+  assert.ok(!starterReviewCap || starterReview);
   assert.ok(!starterReview || captionTag);
   const starter = mode === "starter" || nestedStarter || captionTag;
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
@@ -470,6 +472,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         return route.fulfill({ status: 503, json: { message: "Synthetic model index unavailable" } });
       }
       if (query.has("name")) {
+        if (starterIndex === "capped") {
+          assert.equal(query.get("limit"), "20");
+          const nearMatches = Array.from({ length: 19 }, (_, i) => ({
+            ...nikeProduct, id: makeId(String(8690 + i)), name: "Air Max 1 Edition " + (i + 2),
+          }));
+          return route.fulfill({ status: 200, json: [nikeProduct, ...nearMatches] });
+        }
         return route.fulfill({ status: 200, json: starterIndex === "multiple"
           ? [nikeProduct, { ...nikeProduct, id: makeId("8240"), model_number: "Another edition" }, motoProduct]
           : [nikeProduct, motoProduct] });

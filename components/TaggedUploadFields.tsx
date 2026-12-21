@@ -195,7 +195,7 @@ export function TaggedUploadFields({
     selectedBrand && selectedProduct && !selectedProduct.id);
   const starterCheckActive = canCheckStarter && requestedStarterScope === starterScope;
   const checkStarter = useCallback((signal: AbortSignal) => selectedBrand && selectedProduct
-    ? findUploadProducts(selectedBrand, selectedProduct.name, signal)
+    ? findUploadProducts(selectedBrand, selectedProduct.name, signal, false, undefined, { requireUncapped: true })
     : Promise.resolve({ rows: [], complete: false }), [selectedBrand, selectedProduct]);
   const starterRead = useOptions(starterCheckActive && selectedBrand && selectedProduct
     ? JSON.stringify([selectedBrand.slug, selectedProduct.key, user?.id]) : "", checkStarter);
