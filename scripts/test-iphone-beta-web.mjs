@@ -135,7 +135,8 @@ const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLIS
 const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
-const discoverCollectionHold = process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
+const profileCollections = process.env.PENCHANT_SMOKE_PROFILE_COLLECTIONS === "1";
+const discoverCollectionHold = profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
 const feedCollectionHold = discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
 const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
 const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
@@ -394,6 +395,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(feedCollectionHold ? {
         EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
       } : {}),
+      ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
       ...(discoverCollectionHold ? {
         EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1",
         EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL: "1",
@@ -5022,6 +5024,35 @@ test(discoveryPhotoRecovery
       await page.waitForURL(origin + "/" + productId);
       await page.getByRole("button", { name: "Organize in private lists", exact: true }).tap();
       await page.getByRole("dialog").getByRole("button", { name: "Remove from list: Fixture Feed Collection", exact: true }).waitFor();
+      if (profileCollections) {
+        await dialog.getByRole("button", { name: "Done organizing", exact: true }).tap();
+        await page.goto(origin + "/profile");
+        const savedTab = page.getByRole("tab", { name: "Saved", exact: true });
+        const collectionsTab = page.getByRole("tab", { name: "Collections", exact: true });
+        const thumbnail = page.getByRole("button", { name: "Open " + fixtureTitle, exact: true });
+        await savedTab.waitFor();
+        assert.equal(await savedTab.getAttribute("aria-selected"), "true");
+        await collectionsTab.tap();
+        assert.equal(await collectionsTab.getAttribute("aria-selected"), "true");
+        const listName = "Fixture Feed Collection";
+        const newName = "Fixture Workshop Photos";
+        const openList = (name) => page.getByRole("button", { name: "Open private list: " + name, exact: true });
+        await openList(listName).waitFor();
+        assert.equal(await thumbnail.count(), 0, "the collections home does not mirror global Saved");
+        await openList(listName).tap();
+        await thumbnail.waitFor();
+        await page.getByRole("button", { name: "Rename this list", exact: true }).tap();
+        await page.getByRole("textbox", { name: "Private list name", exact: true }).fill(newName);
+        await page.getByRole("button", { name: "Save list name", exact: true }).tap();
+        await openList(newName).waitFor();
+        await page.reload();
+        await savedTab.waitFor();
+        await collectionsTab.tap();
+        await openList(newName).tap();
+        await thumbnail.waitFor();
+        await savedTab.tap();
+        await page.getByRole("heading", { name: "Saved", exact: true }).waitFor();
+      }
       assert.equal(state.saveWrites + state.likeWrites, 0, "a hold and collection change do not write a Save or Like");
       assert.deepEqual(failures, []);
       return;

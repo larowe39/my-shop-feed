@@ -16,3 +16,13 @@ The signed-in, paged three-column Discover wall has a separate optional
 confirmed-saved-photo shortcut. It does not change typed Search results.
 Both switches use the existing private list picker and leave the regular
 short-tap route and all Save/Like actions unchanged.
+
+The default-off profile candidate (`EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS=1`)
+gives the signed-in viewer a Collections tab for private lists, distinct from
+the Saved tab. The tab only renders list members still visible in the current
+account’s confirmed Saved inventory, not arbitrary local IDs or global Saved.
+Opening or renaming a collection doesn’t write to the server. Lists are still
+device-local; no cloud sync, public sharing, or drag interaction is enabled.
+Run `PENCHANT_SMOKE_PROFILE_COLLECTIONS=1 node --test scripts/test-iphone-beta-web.mjs`
+to exercise Discover hold → Collections → rename → reload → Saved using a
+synthetic signed-in fixture.

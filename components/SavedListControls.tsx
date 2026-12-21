@@ -5,7 +5,9 @@ import type { Product } from "../hooks/ProductsContext";
 
 type Lists = ReturnType<typeof useSavedPhotoLists>;
 
-export function SavedListControls({ state, onChoose }: { state: Lists; onChoose: (id: number | null) => void }) {
+export function SavedListControls({ state, onChoose, standalone = false }: {
+  state: Lists; onChoose: (id: number | null) => void; standalone?: boolean;
+}) {
   const [name, setName] = useState("");
   const [editor, setEditor] = useState<{ listId: number | null } | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
@@ -18,12 +20,12 @@ export function SavedListControls({ state, onChoose }: { state: Lists; onChoose:
   };
   return (
     <View style={styles.frame}>
-      <Pressable style={styles.action} accessibilityRole="button" accessibilityState={{ expanded: state.expanded }}
+      {!standalone && <Pressable style={styles.action} accessibilityRole="button" accessibilityState={{ expanded: state.expanded }}
         onPress={state.toggle}>
         <Text style={styles.actionText}>Private lists</Text>
-      </Pressable>
+      </Pressable>}
       {active && <Text style={styles.hint}>Showing list: {active.name}</Text>}
-      {state.expanded && <View style={styles.section}>
+      {(standalone || state.expanded) && <View style={styles.section}>
         <Text style={styles.hint}>Just for your saved photos. Lists stay on this device and don’t sync.</Text>
         {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Opening private lists…</Text>}
         {state.message && <Text accessibilityRole="alert" style={styles.hint}>{state.message}</Text>}
@@ -37,7 +39,7 @@ export function SavedListControls({ state, onChoose }: { state: Lists; onChoose:
             <View style={styles.choices}>
               <Pressable accessibilityRole="button" accessibilityState={{ selected: !active }} aria-pressed={!active}
                 style={[styles.pill, !active && styles.selected]} onPress={() => changeList(null)}>
-                <Text style={styles.actionText}>All saved photos</Text>
+                <Text style={styles.actionText}>{standalone ? "All collections" : "All saved photos"}</Text>
               </Pressable>
               {state.lists.map((list) => (
                 <Pressable key={list.id} accessibilityRole="button" accessibilityLabel={`Open private list: ${list.name}`}

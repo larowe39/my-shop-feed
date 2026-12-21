@@ -17,6 +17,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { ProfileCollections } from "../../components/ProfileCollections";
 import { SavedCollection } from "../../components/SavedCollection";
 import { useAuth } from "../../hooks/AuthContext";
 import { orderSavedProducts } from "../../lib/savedCollection";
@@ -27,6 +28,8 @@ import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { trackEvent } from "../../lib/analytics";
 import { supabase } from "../../lib/supabase";
 import { startProfileReadWindow } from "../../lib/profileReadWindow";
+
+const PROFILE_COLLECTIONS = process.env.EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS === "1";
 
 type UserProfile = {
   display_name: string;
@@ -48,6 +51,11 @@ export default function ProfileScreen() {
   const [profileAttempt, setProfileAttempt] = useState(0);
   const { requestSignOut, signingOut, signOutError } = useSignOutFeedback();
   const viewerId = user?.id;
+  const [collectionOwner, setCollectionOwner] = useState<string | null>(null);
+  const showCollections = PROFILE_COLLECTIONS && Boolean(viewerId) && collectionOwner === viewerId;
+  React.useEffect(() => {
+    setCollectionOwner((owner) => owner === viewerId ? owner : null);
+  }, [viewerId]);
   const profileFocusPrefix = useId();
   const recentlyViewedFocusId = `${profileFocusPrefix}-recently-viewed`;
   const rememberBlockFocus = useListingReturnFocus(viewerId ?? "guest", 0, recentlyViewedFocusId);
@@ -271,7 +279,25 @@ export default function ProfileScreen() {
           <Ionicons accessible={false} name="time-outline" size={18} color="#111" />
           <Text style={styles.actionButtonText}>Recently Viewed</Text>
         </TouchableOpacity>
-        <SavedCollection
+        {PROFILE_COLLECTIONS && (
+          <View style={styles.collectionTabs} accessibilityRole="tablist">
+            {(["Saved", "Collections"] as const).map((tab) => (
+              <TouchableOpacity key={tab} accessibilityRole="tab"
+                accessibilityState={{ selected: showCollections === (tab === "Collections") }}
+                aria-selected={showCollections === (tab === "Collections")}
+                style={[styles.actionButton, styles.collectionTab,
+                  showCollections === (tab === "Collections") && styles.collectionTabSelected]}
+                onPress={() => setCollectionOwner(tab === "Collections" ? user.id : null)}>
+                <Text style={styles.actionButtonText}>{tab}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+        {showCollections ? <ProfileCollections key={user.id} accountId={user.id} products={savedProducts}
+          photosReady={!productsLoading && !error && blocksStatus === "ready" && savedDisplayStatus === "ready"}
+          photosFailed={Boolean(error || blocksStatus === "error" || savedDisplayStatus === "error")}
+          onOpen={(photo) => router.push(`/${encodeURIComponent(photo.id)}`)} />
+        : <SavedCollection
           key={user.id}
           accountId={user.id}
           products={savedProducts}
@@ -306,13 +332,16 @@ export default function ProfileScreen() {
               metadata: { source: "saved" },
             })
           }
-        />
+        />}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  collectionTabs: { flexDirection: "row", gap: 10 },
+  collectionTab: { flex: 1, minHeight: 44, justifyContent: "center" },
+  collectionTabSelected: { borderBottomColor: "#447253", borderBottomWidth: 3 },
   container: {
     flex: 1,
     backgroundColor: "#fff",
