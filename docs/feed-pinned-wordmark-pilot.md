@@ -27,3 +27,23 @@ to the top.
 `node scripts/pilot-regressions.mjs --group browseReturnControlsRehearsal`
 checks both paths with synthetic photos. This local rehearsal does not
 enable a hosting flag or establish physical phone behavior.
+
+## Photo-first browse candidate
+
+The signed-in Discover photo-wall pilot also keeps the **Photos** results
+filter to three columns after a search. Open a photo to read the post. Text-only
+matches remain available under **All**, not as placeholder tiles in **Photos**.
+If only part of the query matched, the photo wall says so. Other result types
+retain their normal search layouts. The loaded-feed wordmark action and Search
+tab action do not reload results.
+
+Rehearse the exact checkout with:
+
+```powershell
+$revision = git rev-parse HEAD
+$evidence = Join-Path $env:TEMP ("penchant-photo-browse-" + [guid]::NewGuid() + ".ndjson")
+node .\scripts\pilot-regressions.mjs --group browsePhotoFirstRehearsal --evidence $evidence --evidence-for $revision
+```
+
+These checks use synthetic loopback photos. They do not seed or change the
+hosted Feed and do not test a physical phone.
