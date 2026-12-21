@@ -313,7 +313,11 @@ export default function ProductDetailsScreen() {
   );
 
   const leaveListing = () => {
-    if (router.canGoBack()) {
+    if (discoveryDetail) {
+      // Reuse the wall when it is already on the stack; a detail reached
+      // through sign-in/setup still needs a way back to Discover.
+      router.dismissTo("/search");
+    } else if (router.canGoBack()) {
       router.back();
     } else {
       router.replace("/");

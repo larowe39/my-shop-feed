@@ -8388,6 +8388,31 @@ test(discoveryPhotoRecovery
         "only the signed-in viewer is used; do not fall back to the public photo API");
       assert.equal(state.onboardingCompletions,1);
       assert.equal(state.saveWrites + state.likeWrites,0, "return never performs a photo action");
+      if (process.env.PENCHANT_SMOKE_DISCOVER_SETUP_WALL_BACK === "1") {
+        const laterTitle = "Next photo on the Discover wall";
+        const wallPhoto = {
+          id:"95000000-0000-4000-8000-000000000001", title:laterTitle,
+          category:"Fashion", brand:"Fixture Fabric", user_id:sellerId,
+          created_at:"2026-12-21T08:00:00.011112Z",
+          image_url:"data:image/png;base64," + png.toString("base64"), product_moderation:null,
+        };
+        let discoveryReads = 0;
+        await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
+            url.searchParams.get("order") === "created_at.desc,id.desc", async (route) => {
+          assert.equal(route.request().method(), "GET");
+          const header = route.request().headers().authorization ?? "";
+          assert.match(header, /^Bearer (?!offline-test-only$).+/);
+          assert.equal(JSON.parse(Buffer.from(header.split(".")[1], "base64url")).sub, commerceCreatorId);
+          discoveryReads++;
+          return route.fulfill({ json:[wallPhoto] });
+        });
+        await button("Back from listing").press("Enter");
+        await page.waitForURL((url) => url.pathname === "/search");
+        await page.getByTestId("paged-discover-wall").getByRole("button", { name:"Open " + laterTitle, exact:true }).waitFor();
+        assert.equal(discoveryReads,1);
+        assert.equal(await gate.count(),0);
+        assert.equal(state.saveWrites + state.likeWrites,0);
+      }
       assert.deepEqual(failures,[]);
       return;
     }
