@@ -6072,6 +6072,9 @@ test(discoveryPhotoRecovery
               const db = await openFeedbackLedgerFixture();
               testContext.after(() => db.close());
               const note = "The front label did not have a barcode.";
+              const separateSymptoms = process.env.PENCHANT_SMOKE_LEDGER_PHOTO_SYMPTOMS === "1";
+              const notes = separateSymptoms ? [note, "No supported brand label was recognized.", "Photo storage rejected the upload."] : [note];
+              let activeNote = note;
               let receiptId;
               let feedbackCalls = 0;
               await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/rpc/new_ledger_request_id", async (route) => {
@@ -6084,7 +6087,7 @@ test(discoveryPhotoRecovery
                 assert.equal(route.request().method(),"POST");
                 assert.ok(receiptId);
                 const body = route.request().postDataJSON();
-                assert.deepEqual(body,{p_request_id:receiptId,p_surface:"post",p_kind:"blocked",p_body:note});
+                assert.deepEqual(body,{p_request_id:receiptId,p_surface:"post",p_kind:"blocked",p_body:activeNote});
                 feedbackCalls++;
                 const {rows} = await asLedgerViewer(db, commerceCreatorId,
                   "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",
@@ -6100,25 +6103,48 @@ test(discoveryPhotoRecovery
               assert.equal((await readOperatorLedger(db)).length,0);
               await page.getByRole("button", {name:"Send privately",exact:true}).press("Enter");
               await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+              for (const following of notes.slice(1)) {
+                await page.getByRole("button", {name:"Close",exact:true}).press("Enter");
+                await dialog.waitFor({state:"hidden"});
+                await report.press("Enter");
+                await dialog.waitFor();
+                assert.equal(await feedback.inputValue(),"");
+                activeNote = following;
+                await page.getByRole("button", {name:"I got stuck",exact:true}).press("Enter");
+                await feedback.fill(following);
+                await page.getByRole("button", {name:"Send privately",exact:true}).press("Enter");
+                await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+              }
               const rows = await readOperatorLedger(db);
-              assert.equal(rows.length,1);
-              assert.deepEqual([rows[0].surface,rows[0].kind,rows[0].body],["post","blocked",note]);
+              assert.equal(rows.length,notes.length);
+              assert.deepEqual(rows.map(r=>[r.surface,r.kind,r.body]).sort(),
+                notes.map(text=>["post","blocked",text]).sort());
               await assert.rejects(asLedgerViewer(db,commerceBuyerId,"select body from public.feedback_ledger"),/permission denied/i);
               if (process.env.PENCHANT_SMOKE_BARCODE_LEDGER_OPERATOR_BRIEF === "1") {
                 const receipts = rows.map((row) => ({ ...row, created_at:new Date(row.created_at).toISOString() }));
-                const digest = summarizeLedger(receipts,{expected:1});
-                assert.deepEqual(digest.sectionTopicMentions.map(({surface,topic,count}) => [surface,topic,count]),
-                  [["post","post-barcode-not-visible",1]]);
+                const digest = summarizeLedger(receipts,{expected:notes.length});
+                const wanted = separateSymptoms
+                  ? ["post-barcode-not-visible","post-photo-label-unrecognized","post-photo-transfer-rejected"]
+                  : ["post-barcode-not-visible"];
+                assert.deepEqual(digest.sectionTopicMentions.filter(({topic})=>wanted.includes(topic))
+                  .map(({surface,topic,count})=>[surface,topic,count]).sort(),
+                  wanted.map(topic=>["post",topic,1]).sort());
                 const cli = fileURLToPath(new URL("./summarize-feedback-ledger.mjs",import.meta.url));
-                const out = spawnSync(process.execPath,[cli,"--expected","1","--format","markdown"],
+                const out = spawnSync(process.execPath,[cli,"--expected",String(notes.length),"--format","markdown"],
                   {input:JSON.stringify(receipts),encoding:"utf8"});
                 assert.equal(out.status,0,out.stderr);
                 assert.match(out.stdout,/No visible barcode in the photo: .*optional product details/i);
                 assert.doesNotMatch(out.stdout,/Private local fixture caption|Barcode catalog check unavailable|No readable barcode/);
-                assert.ok(!out.stdout.includes(note));
-                assert.ok(!out.stdout.includes(rows[0].id));
+                if (separateSymptoms) {
+                  assert.match(out.stdout,/Brand label not recognized in the photo: .*manual brand entry/i);
+                  assert.match(out.stdout,/Photo upload rejected: .*no post was saved/i);
+                }
+                for (const row of rows) {
+                  assert.ok(!out.stdout.includes(row.body));
+                  assert.ok(!out.stdout.includes(row.id));
+                }
               }
-              assert.equal(feedbackCalls,1);
+              assert.equal(feedbackCalls,notes.length);
               assert.equal(ledgerWrites,0);
               await page.getByRole("button", {name:"Close",exact:true}).press("Enter");
               await dialog.waitFor({state:"hidden"});
