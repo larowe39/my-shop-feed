@@ -11,36 +11,51 @@ const ACCOUNT_ID = /^[a-z0-9_-]{1,100}$/i;
 const tidy = (query: string) => query.trim().replace(/\s+/g, " ").slice(0, 120);
 
 export function createRecentSearchStore(storage: Storage) {
-  const pending = new Map<string, Promise<string[]>>();
+  const pending = new Map<string, Promise<void>>();
   const key = (accountId: string) => "penchant.search-history.v2." + accountId;
+  // Storage errors may contain implementation details. Surface only a
+  // fixed local-state failure and leave other accounts' queues alone.
+  const unavailable = () => new Error("Recent searches storage is unavailable.");
 
   async function read(keyName: string): Promise<string[]> {
+    let stored: string | null;
     try {
-      const data = JSON.parse(await storage.getItem(keyName) ?? "[]");
+      stored = await storage.getItem(keyName);
+    } catch {
+      throw unavailable();
+    }
+    try {
+      const data = JSON.parse(stored ?? "[]");
       return Array.isArray(data)
         ? data.filter((value): value is string => typeof value === "string").map(tidy).filter(Boolean).slice(0, MAX)
         : [];
     } catch {
+      // Malformed data differs from an unavailable read: the former
+      // can be treated as empty without overwriting a healthy record.
       return [];
     }
   }
 
-  function update(accountId: string | undefined, transform: (current: string[]) => string[]) {
+  function update(accountId: string | undefined, transform?: (current: string[]) => string[]) {
     if (!accountId || !ACCOUNT_ID.test(accountId)) return Promise.resolve([]);
     const keyName = key(accountId);
-    const result = (pending.get(accountId) ?? Promise.resolve([])).then(async () => {
-      const next = transform(await read(keyName));
+    const result = (pending.get(accountId) ?? Promise.resolve()).then(async () => {
+      // A deliberate Clear All can remove the key even if it can't be
+      // read. Per-item changes must not overwrite a failed read.
+      const next = transform ? transform(await read(keyName)) : [];
       try {
         if (next.length) await storage.setItem(keyName, JSON.stringify(next));
         else await storage.removeItem(keyName);
       } catch {
-        // Losing local storage cannot break the search UI.
+        throw unavailable();
       }
       return next;
     });
-    pending.set(accountId, result);
-    void result.then(() => {
-      if (pending.get(accountId) === result) pending.delete(accountId);
+    // A failed operation must never poison all subsequent changes.
+    const settled = result.then(() => {}, () => {});
+    pending.set(accountId, settled);
+    void settled.then(() => {
+      if (pending.get(accountId) === settled) pending.delete(accountId);
     });
     return result;
   }
@@ -49,7 +64,7 @@ export function createRecentSearchStore(storage: Storage) {
     async load(accountId: string | undefined) {
       if (!accountId || !ACCOUNT_ID.test(accountId)) return [];
       await pending.get(accountId);
-      return read(key(accountId));
+      return read(key(accountId)).catch(() => []);
     },
     save(accountId: string | undefined, query: string) {
       const term = tidy(query);
@@ -62,7 +77,7 @@ export function createRecentSearchStore(storage: Storage) {
       return update(accountId, (current) => current.filter((item) => item !== query));
     },
     clear(accountId: string | undefined) {
-      return update(accountId, () => []);
+      return update(accountId);
     },
   };
 }
