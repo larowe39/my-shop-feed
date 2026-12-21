@@ -1313,7 +1313,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await hint.waitFor();
       assert.equal(await caption.inputValue(), postText);
       if (starterReviewFeedback) {
-        await reportStarterCatalogCheckProblem(page, { origin, viewerId: commerceCreatorId });
+        await reportStarterCatalogCheckProblem(page, { origin, viewerId: commerceCreatorId,
+          draftRoundTrip: process.env.PENCHANT_SMOKE_STUDIO_STARTER_LEDGER_DRAFT === "1" });
         await hint.waitFor();
         await shoes.waitFor();
         assert.equal(await caption.inputValue(), postText);

@@ -131,7 +131,7 @@ export function reportStarterCatalogCheckProblem(page, context) {
   });
 }
 
-async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false, operatorFixture }, {
+async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false, operatorFixture, draftRoundTrip = false }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded, trigger = "Ledger",
 }) {
   const db = operatorFixture ?? await openFeedbackLedgerFixture();
@@ -194,6 +194,27 @@ async function reportPrivateOperationProblem(page, { origin, viewerId, touch = f
     await activate("I got stuck");
     const form = page.getByRole("textbox", { name: "Your feedback", exact: true });
     assert.equal(await form.inputValue(), "");
+    if (draftRoundTrip) {
+      const unsubmitted = "Synthetic private text I decided not to send";
+      await form.fill(unsubmitted);
+      await activate("Close");
+      await exact("Discard this feedback draft?").waitFor();
+      await activate("Keep editing");
+      await form.waitFor();
+      assert.equal(await form.inputValue(), unsubmitted);
+      if (!touch) await form.and(page.locator(":focus")).waitFor();
+      await activate("Close");
+      await activate("Discard draft");
+      await form.waitFor({ state: "hidden" });
+      if (!touch) await button(trigger).and(page.locator(":focus")).waitFor();
+      assert.equal(id, undefined, "drafting and discarding cannot mint a request");
+      assert.deepEqual(requests, []);
+      assert.deepEqual(await readOperatorLedger(db), prior, "neither draft text nor a placeholder reaches the operator");
+      await activate(trigger);
+      await activate("I got stuck");
+      await form.waitFor();
+      assert.equal(await form.inputValue(), "", "discarding clears the private draft");
+    }
     await form.fill(feedbackText);
     await activate("Send privately");
     await page.getByRole("alert").filter({ hasText: "Couldn’t confirm that your feedback was sent." }).waitFor({ timeout: 11_000 });
