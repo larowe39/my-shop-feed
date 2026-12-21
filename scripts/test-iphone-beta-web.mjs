@@ -1456,6 +1456,8 @@ test(discoveryPhotoRecovery
       const moderationConsole = [];
       const resizedRetry = stagedWebJpegDerivative && process.env.PENCHANT_SMOKE_RESIZED_WEB_JPEG_RETRY === "1";
       const resizedViewer = resizedRetry && process.env.PENCHANT_SMOKE_RESIZED_WEB_JPEG_VIEWER === "1";
+      const resizedLostReceipt = resizedRetry && process.env.PENCHANT_SMOKE_STAGING_PHOTO_LOST_RECEIPT === "1";
+      let exactReceiptReads = 0;
       let firstResizedUpload;
       const privateReviewDiagnostic = "synthetic-private-moderation-body-do-not-log";
       page.on("console", (message) => moderationConsole.push(message.text()));
@@ -1519,6 +1521,16 @@ test(discoveryPhotoRecovery
           titleEdits++;
           return route.fulfill({ status: 200, json: authored });
         }
+        const query = new URL(request.url()).searchParams;
+        if (resizedLostReceipt && request.method() === "GET" && query.has("image_url")) {
+          assert.equal(query.get("select"), "id,user_id,image_url");
+          assert.equal(query.get("user_id"), "eq." + commerceCreatorId);
+          assert.equal(query.get("image_url"), "eq." + finalLocator);
+          assert.equal(query.get("limit"), "2");
+          assert.ok(authored);
+          exactReceiptReads++;
+          return route.fulfill({status:200,json:[{id:authored.id,user_id:authored.user_id,image_url:authored.image_url}]});
+        }
         if (request.method() !== "POST") return route.fallback();
         requests.posts++;
         const draft = route.request().postDataJSON();
@@ -1529,10 +1541,11 @@ test(discoveryPhotoRecovery
         assert.equal(draft.category, "home");
         assert.equal(draft.url, null, "no retailer link is needed");
         assert.equal(draft.catalog_product_id, null, "no catalog match is needed");
-        if (stageAuthorPendingText || resizedViewer) {
+        if (stageAuthorPendingText || resizedViewer || resizedLostReceipt) {
           authored = { ...draft, id: expectedId, product_moderation: null, created_at: "2026-12-20T09:00:00Z" };
           state.collectionAdditions = [authored];
         }
+        if (resizedLostReceipt) return route.fulfill({status:503,json:{message:"Synthetic interrupted insert receipt"}});
         await route.fulfill({ status: 201, json: { id: expectedId, catalog_product_id: null, catalog_variant_id: null } });
       });
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/product_moderation", async (route) => {
@@ -1598,6 +1611,21 @@ test(discoveryPhotoRecovery
           await details.waitFor();
           assert.match(await details.innerText(), /^Staging photo upload · HTTP 400 · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · No post attempted$/);
           await publish.click();
+        }
+        if (resizedLostReceipt) {
+          await visibleText("Couldn’t confirm whether your post was published. Check your profile before posting again.").waitFor();
+          await retainedDraft();
+          const earlier = page.getByRole("button", {name:"Find this post",exact:true});
+          await earlier.press("Enter");
+          await visibleText("Found your earlier post. Nothing was posted again.").waitFor();
+          await visibleText("This Staging photo stays private, even after review. It won’t appear in other accounts’ photo feeds.").waitFor();
+          await retainedDraft();
+          assert.equal(exactReceiptReads, 1);
+          assert.deepEqual(requests, { jpeg:2, posts:1, pending:0, review:0 });
+          assert.equal(await page.getByRole("button", {name:"View earlier post",exact:true}).count(), 1);
+          assert.equal(await page.getByRole("button", {name:"Allow another publish attempt",exact:true}).count(), 0);
+          assert.deepEqual(failures, []);
+          return;
         }
         await visibleText("Post saved.").waitFor();
         assert.deepEqual([requests.jpeg, requests.posts], [resizedRetry ? 2 : 1, 1],

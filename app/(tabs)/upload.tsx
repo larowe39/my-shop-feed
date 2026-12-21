@@ -86,6 +86,7 @@ const POPULAR_BRANDS = [
 ];
 
 const SOURCE_LINK_VALIDATION_SUMMARY = "Fix or remove the optional source link. Your photo and caption are still here.";
+const PRIVATE_STAGING_RECEIPT = "This Staging photo stays private, even after review. It won’t appear in other accounts’ photo feeds.";
 
 export default function UploadScreen() {
   const router = useRouter();
@@ -153,7 +154,7 @@ function SignedInUpload() {
   const openingRecoveredPost = useRef(false);
   const [captionBackupRevision, setCaptionBackupRevision] = useState(0);
   const [receiptReview, setReceiptReview] = useState<
-    { state: "checking" | "missing" | "failed" } | { state: "found"; id: string } | null
+    { state: "checking" | "missing" | "failed" } | { state: "found"; id: string; privateStagingPhoto: boolean } | null
   >(null);
   const clearPublishReview = () => {
     if (PUBLISH_REVIEW_STORE && ownerId && uncertainOwnerRef.current === ownerId) {
@@ -660,7 +661,7 @@ function SignedInUpload() {
         setReceiptReview({ state: "failed" });
         return;
       }
-      setReceiptReview({ state: "found", id: item.id });
+      setReceiptReview({ state: "found", id: item.id, privateStagingPhoto: isPrivateStagingListingPhoto(item.image_url) });
       setSubmitError(null);
     } catch {
       if (current()) setReceiptReview({ state: "failed" });
@@ -1797,7 +1798,9 @@ function SignedInUpload() {
                     <Text accessibilityLiveRegion="polite" style={styles.reviewHint}>
                       Found your earlier post. Nothing was posted again.
                     </Text>
-                    <Text style={styles.reviewHint}>This doesn’t confirm who can see the photo.</Text>
+                    <Text style={styles.reviewHint}>
+                      {receiptReview.privateStagingPhoto ? PRIVATE_STAGING_RECEIPT : "This doesn’t confirm who can see the photo."}
+                    </Text>
                     <TouchableOpacity ref={receiptViewControl} accessibilityRole="button" style={styles.reviewButton} onPress={async () => {
                       const attempt = uncertainPhoto.current;
                       if (!attempt || openingRecoveredPost.current) return;
@@ -1876,7 +1879,7 @@ function SignedInUpload() {
               </Text>
               {submitSuccess.privateStagingPhoto && (
                 <Text style={styles.reviewHint}>
-                  This Staging photo stays private, even after review. It won’t appear in other accounts’ photo feeds.
+                  {PRIVATE_STAGING_RECEIPT}
                 </Text>
               )}
               {publishedListingId && (
