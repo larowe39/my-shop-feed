@@ -7119,6 +7119,42 @@ test(discoveryPhotoRecovery
       return;
     }
 
+    if (process.env.PENCHANT_SMOKE_PAGED_DISCOVER_EMPTY === "1") {
+      const entries = Array.from({length:361}, (_,i)=>({
+        id:"90000000-0000-4000-8000-"+String(800-i).padStart(12,"0"),
+        title:"Sparse fixture "+i,category:"Fashion",brand:"Fixture Fabric", user_id:sellerId,
+        created_at:"2026-12-21T08:00:00.011112Z",image_url:"data:image/png;base64,"+png.toString("base64"),
+        product_moderation:i<360 ? {status:"hidden",is_hidden:true} : null,
+      }));
+      let pages=0;
+      const markers=[];
+      await page.route((u)=>u.origin===origin && u.pathname==="/rest/v1/products" &&
+        u.searchParams.get("order")==="created_at.desc,id.desc", async (route) => {
+        assert.equal(route.request().method(),"GET");
+        const url=new URL(route.request().url());
+        markers.push(url.searchParams.get("or"));
+        const start=pages++*120;
+        return route.fulfill({json:entries.slice(start,start+121)});
+      });
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", {exact:true}).fill(testerEmail);
+      await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
+      await page.getByRole("button", {name:"Sign in",exact:true}).click();
+      await page.getByRole("tab", {name:/Search$/}).click();
+      const more=page.getByRole("button",{name:"Load more photos",exact:true});
+      await more.waitFor();
+      assert.equal(pages,3);
+      assert.equal(await page.getByRole("button",{name:/^Open Sparse fixture/}).count(),0);
+      await more.click();
+      await page.getByRole("button",{name:"Open Sparse fixture 360",exact:true}).waitFor();
+      await more.waitFor({state:"hidden"});
+      assert.equal(pages,4);
+      assert.equal(new Set(markers).size,4);
+      assert.equal(state.saveWrites,0);
+      assert.deepEqual(failures,[]);
+      return;
+    }
+
     if (process.env.PENCHANT_SMOKE_PAGED_DISCOVER === "1") {
       const entries = Array.from({length:121}, (_,i)=>({
         id:"90000000-0000-4000-8000-"+String(800-i).padStart(12,"0"),

@@ -229,9 +229,17 @@ function SearchContent() {
       ...photo, price: null, url: null, moderation: discoveryPageModeration(photo),
     }))];
   }, [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime, usePagedDiscover, wallEnabled, canShowSeller, laterPhotos.rows]);
+  // A fully filtered catalog can have many valid cursor pages with no
+  // visible photos. Try a bounded amount before asking for more interaction.
+  const maxAutomaticPages = 3;
+  const autoPageStarts = useRef(0);
   useEffect(() => {
     if (wallEnabled && !query && !inputIsAhead && !catalogPending && !blockedListingsPending && discoveryProducts.length < 12 &&
-        laterPhotos.more && !laterPhotos.loading && !laterPhotos.unavailable) void laterPhotos.loadMore();
+        laterPhotos.more && !laterPhotos.loading && !laterPhotos.unavailable &&
+        autoPageStarts.current < maxAutomaticPages) {
+      autoPageStarts.current++;
+      void laterPhotos.loadMore();
+    }
   }, [wallEnabled,query,inputIsAhead,catalogPending,blockedListingsPending,discoveryProducts.length,laterPhotos.more,laterPhotos.loading,laterPhotos.unavailable,laterPhotos.loadMore]);
   const onExploreScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (!usePagedDiscover || query || inputIsAhead || catalogPending || (wallEnabled && blockedListingsPending) || !laterPhotos.more ||
@@ -637,6 +645,12 @@ function SearchContent() {
               <Pressable accessibilityRole="button" style={styles.emptySecondaryButton} onPress={() => void laterPhotos.loadMore()}>
                 <Text style={styles.emptySecondaryText}>Retry more photos</Text>
               </Pressable>}
+            {!catalogPending && !blockedListingsPending && laterPhotos.more && !laterPhotos.loading &&
+                !laterPhotos.unavailable && discoveryProducts.length < 12 && autoPageStarts.current >= maxAutomaticPages && (
+              <Pressable accessibilityRole="button" style={styles.emptySecondaryButton} onPress={() => void laterPhotos.loadMore()}>
+                <Text style={styles.emptySecondaryText}>Load more photos</Text>
+              </Pressable>
+            )}
           </>
         ) : !query ? (
           <>
