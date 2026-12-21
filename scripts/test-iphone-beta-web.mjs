@@ -426,7 +426,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(categoryPhotoWall || categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
       ...(categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES: "1" } : {}),
       ...(centeredCategorySelection ? { EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION: "1" } : {}),
-      ...(collectionWebDrag ? { EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG: "1" } : {}),
+      ...(collectionWebDrag || process.env.PENCHANT_SMOKE_TYPED_WALL_DRAG === "1" ? { EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG: "1" } : {}),
       ...(independentCollections ? { EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1" } : {}),
       ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
       ...(discoverCollectionHold ? {
@@ -5649,6 +5649,7 @@ test(discoveryPhotoRecovery
     if (process.env.PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY === "1") {
       await page.setViewportSize({width:350,height:540});
       const typedPhotoWall = process.env.PENCHANT_SMOKE_TYPED_PHOTO_WALL === "1";
+      const dragToList = process.env.PENCHANT_SMOKE_TYPED_WALL_DRAG === "1";
       const photo = origin + "/fixture-search-tab-query.png";
       await page.route(photo, (route) => route.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
       state.collectionAdditions = Array.from({length:18}, (_, i) => ({
@@ -5663,6 +5664,14 @@ test(discoveryPhotoRecovery
       await page.getByPlaceholder("Email", {exact:true}).fill(testerEmail);
       await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
       await page.getByRole("button", {name:"Sign in",exact:true}).press("Enter");
+      if (dragToList) {
+        await page.getByRole("tab",{name:/Profile$/}).press("Enter");
+        await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"New private list",exact:true}).press("Enter");
+        await page.getByRole("textbox",{name:"Private list name",exact:true}).fill("Fixture Search List");
+        await page.getByRole("button",{name:"Create list",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).waitFor();
+      }
       const tab = page.getByRole("tab", {name:/^Search$/});
       await tab.press("Enter");
       await page.waitForURL(origin + "/search");
@@ -5707,9 +5716,21 @@ test(discoveryPhotoRecovery
           await visibleText("♥ Liked").waitFor();
           assert.equal(likes,1);
           assert.equal(page.url(),origin + "/search");
-          await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
-          try { await visibleText("Organize photo").waitFor({timeout:5500}); }
-          finally { await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]}); }
+          await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[dragToList ? {...point,id:147} : point]});
+          try {
+            await visibleText("Organize photo").waitFor({timeout:5500});
+            if (dragToList) {
+              const add = page.getByRole("button",{name:"Add to list: Fixture Search List",exact:true});
+              await add.waitFor();
+              const target = await add.boundingBox();
+              assert.ok(target);
+              await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{
+                x:Math.round(target.x+target.width/2),y:Math.round(target.y+target.height/2),id:147,
+              }]});
+              await page.getByTestId("collection-drag-ghost").waitFor();
+            }
+          } finally { await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]}); }
+          if (dragToList) await visibleText("Added to Fixture Search List.").waitFor();
           await page.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");
           assert.equal(await search.inputValue(),"Toolcase");
           assert.equal(likes,1);
@@ -5747,6 +5768,14 @@ test(discoveryPhotoRecovery
       assert.equal(await filter.getAttribute("aria-pressed"),"true");
       assert.equal(await first.count(),1);
       assert.equal(state.catalogReads,catalogReads);
+      if (dragToList) {
+        // Reload only the Profile route so the retained Search tab cannot
+        // satisfy the selector for the stored private collection item.
+        await page.goto(origin + "/profile");
+        await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"Open Toolcase fixture 0",exact:true}).waitFor();
+      }
       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);
       assert.deepEqual(failures,[]);
       return;
