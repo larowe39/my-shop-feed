@@ -114,3 +114,7 @@ post. These responses are synthetic, not current Staging results.
 The isolated `studioReopenUnconfirmedPublish` regression holds a publish response,
 reopens Studio, then finds the existing photo from the signed-in creator’s profile.
 It checks that reopening does not replay the upload, post write, or review.
+
+The separate reopen-and-review fixture confirms an existing post can still say
+its photo review is pending. Checking that status reads the existing post; it
+does not publish again or submit a moderation request.

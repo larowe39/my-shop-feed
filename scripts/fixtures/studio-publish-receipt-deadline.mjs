@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, reopen = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, reopen = false, reopenReview = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   const title = "Synthetic workbench light";
@@ -97,6 +97,8 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.equal(await button("Publish to Feed").isDisabled(), true);
     assert.equal(await text("Post saved.").count(), 0);
     if (reopen) {
+      // Set the separate fixture status before the cold-start catalog read.
+      listing = { ...listing, product_moderation: { status: reopenReview ? "pending" : "approved", is_hidden: false, is_blurred: false } };
       // Simulate closing and reopening the page before the write response arrives.
       await page.reload();
       await draft.waitFor();
@@ -104,8 +106,6 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.equal(await text("Photo Ready").count(), 0);
       assert.equal(await button("Find this post").count(), 0);
       release();
-      // Separate fixture approval; reloading does not approve content.
-      listing = { ...listing, product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
       await page.getByRole("tab", { name: /Profile$/ }).press("Enter");
       await page.waitForURL(origin + "/profile");
       await button("Public Profile").press("Enter");
@@ -114,6 +114,18 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await button("Open " + title).press("Enter");
       await page.waitForURL(origin + "/" + productId);
       await page.getByRole("heading", { name: title, exact: true }).waitFor();
+      if (reopenReview) {
+        await text("Photo review is pending.").waitFor();
+        const check = button("Check photo review");
+        assert.equal(await button("Edit Post").isVisible(), true);
+        // Only the disposable fixture approves the photo; the creator's
+        // check is a read. It must neither write a post nor request approval.
+        listing = { ...listing, product_moderation: { ...listing.product_moderation, status: "approved" } };
+        await check.press("Enter");
+        await text("Photo review is pending.").waitFor({ state: "hidden" });
+        await check.waitFor({ state: "hidden" });
+        await page.getByRole("heading", { name: title, exact: true }).waitFor();
+      }
       await page.locator(`img[src="${listing.image_url}"]`).filter({ visible: true }).first().evaluate((image) => image.decode());
       assert.deepEqual({ uploads, insertAttempts, editAttempts, reads, reviews },
         { uploads: 1, insertAttempts: 1, editAttempts: 0, reads: 0, reviews: 0 });
