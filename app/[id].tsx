@@ -29,7 +29,7 @@ import { trackEvent } from "../lib/analytics";
 import { recentlyViewed } from "../lib/recentlyViewed";
 import { createForegroundDuration } from "../lib/foregroundDuration";
 import { subscribeAppForeground } from "../hooks/foregroundVisibility";
-import { resolveListingDepartment } from "../constants/categories";
+import { publicDiscoveryDisplaysPost, resolveListingDepartment } from "../constants/categories";
 import { relatedListings, relatedPhotoPreview, relatedPhotoStory } from "../lib/relatedListings";
 import { resolveStoreLink } from "../lib/storeLink";
 import { useListingStoreLaunch } from "../hooks/use-listing-store-launch";
@@ -91,8 +91,12 @@ export default function ProductDetailsScreen() {
   const publicPhoto = useOlderPublicPhoto(id, !discoveryDetail && canReadOlder &&
     (blocksStatus === "ready" || blocksStatus === "signed_out"), user?.id);
   const directPhoto = discoveryDetail ? signedInPhoto : publicPhoto;
-  const product = catalogProduct ?? (directPhoto.status === "ready" && canShowSeller(directPhoto.product.user_id)
+  const foundPhoto = catalogProduct ?? (directPhoto.status === "ready" && canShowSeller(directPhoto.product.user_id)
     ? directPhoto.product : undefined);
+  // A direct URL must respect the same approval rule as browsing. The author
+  // can still open their own pending photo; its existing media policy applies.
+  const product = foundPhoto && ((user && foundPhoto.user_id === user.id) || publicDiscoveryDisplaysPost(foundPhoto))
+    ? foundPhoto : undefined;
   const directLoading = directPhoto.status === "loading";
   const directError = directPhoto.status === "error";
   const retryInFlight = React.useRef<symbol | null>(null);

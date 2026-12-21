@@ -138,6 +138,8 @@ const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
 const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
 const foodDrinkPostId = "9e000000-0000-4000-8000-000000000001";
 const returningFoodViewer = foodDrinkPublish && process.env.PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER === "1";
+const foodDrinkDirectReview = returningFoodViewer && process.env.PENCHANT_SMOKE_FOOD_DRINK_DIRECT_REVIEW === "1";
+const foodDrinkPendingId = "9e000000-0000-4000-8000-000000000002";
 const starterCappedViewerSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_VIEWER === "1";
 const starterLedgerSessionSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_LEDGER_SESSION === "1";
 const withdrawCappedSourceSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_WITHDRAW_SOURCE === "1";
@@ -342,6 +344,7 @@ if (process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1" || studioReceiptRetu
 }
 if (taggedComposer === "food-drink-pilot") routes.add("/category/food-drink");
 if (foodDrinkPublish) routes.add("/" + foodDrinkPostId);
+if (foodDrinkDirectReview) routes.add("/" + foodDrinkPendingId);
 if (starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/${taggedPhotoDiscoveryFixtureId}`);
 if (withdrawCappedSourceSmoke || ["photo-barcode-label-retry-source", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/edit/${taggedPhotoDiscoveryFixtureId}`);
 if (process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1") {
@@ -5003,7 +5006,7 @@ test(discoveryPhotoRecovery
         const approved = state.collectionAdditions[0];
         state.collectionAdditions.push({
           ...approved,
-          id: "9e000000-0000-4000-8000-000000000002",
+          id: foodDrinkPendingId,
           title: "Pending fixture break",
           product_moderation: { status: "pending", is_hidden: false, is_blurred: false },
         }, {
@@ -5012,7 +5015,13 @@ test(discoveryPhotoRecovery
           title: "Hidden fixture break",
           product_moderation: { status: "hidden", is_hidden: true, is_blurred: false },
         });
-        await page.getByRole("tab", { name: /Profile$/ }).click();
+        if (foodDrinkDirectReview) {
+          await page.goto(origin + "/" + foodDrinkPendingId);
+          await page.getByText("Pending fixture break", { exact: true }).filter({ visible: true }).first().waitFor();
+          await page.goto(origin + "/profile");
+        } else {
+          await page.getByRole("tab", { name: /Profile$/ }).click();
+        }
         await page.getByRole("button", { name: "Sign Out", exact: true }).click();
         await page.goto(origin + "/sign-in");
         await page.getByPlaceholder("Email", {exact: true}).fill(commerceBuyerEmail);
@@ -5056,6 +5065,11 @@ test(discoveryPhotoRecovery
       } else {
         await page.getByText("No categories match “Food”", { exact: true }).waitFor();
         assert.equal(await food.count(), 0);
+      }
+      if (foodDrinkDirectReview) {
+        await page.goto(origin + "/" + foodDrinkPendingId);
+        await page.getByText("Photo unavailable", { exact: true }).filter({ visible: true }).waitFor();
+        assert.equal(await page.getByText("Pending fixture break", { exact: true }).filter({ visible: true }).count(), 0);
       }
       assert.equal(publishWrites, 0, "catalog suggestions do not post");
       assert.equal(state.shopClicks, 0, "catalog suggestions do not create retailer links");
