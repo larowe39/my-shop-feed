@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, reopen = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   const title = "Synthetic workbench light";
@@ -23,7 +23,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.ok(objectPath.startsWith(commerceCreatorId + "/"));
     return route.fulfill({ status: 200, json: { Key: "product-images/" + objectPath } });
   });
-  if (fullLoop) {
+  if (fullLoop || reopen) {
     await page.route((url) => url.origin === origin && url.pathname.startsWith("/storage/v1/object/public/product-images/"), (route) => {
       assert.equal(route.request().method(), "GET");
       assert.equal(route.request().url(), listing.image_url);
@@ -96,6 +96,29 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.equal(await draft.inputValue(), title);
     assert.equal(await button("Publish to Feed").isDisabled(), true);
     assert.equal(await text("Post saved.").count(), 0);
+    if (reopen) {
+      // Simulate closing and reopening the page before the write response arrives.
+      await page.reload();
+      await draft.waitFor();
+      assert.equal(await draft.inputValue(), "");
+      assert.equal(await text("Photo Ready").count(), 0);
+      assert.equal(await button("Find this post").count(), 0);
+      release();
+      // Separate fixture approval; reloading does not approve content.
+      listing = { ...listing, product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
+      await page.getByRole("tab", { name: /Profile$/ }).press("Enter");
+      await page.waitForURL(origin + "/profile");
+      await button("Public Profile").press("Enter");
+      await page.waitForURL(origin + "/seller/" + commerceCreatorId);
+      await text("Your posts").waitFor();
+      await button("Open " + title).press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("heading", { name: title, exact: true }).waitFor();
+      await page.locator(`img[src="${listing.image_url}"]`).filter({ visible: true }).first().evaluate((image) => image.decode());
+      assert.deepEqual({ uploads, insertAttempts, editAttempts, reads, reviews },
+        { uploads: 1, insertAttempts: 1, editAttempts: 0, reads: 0, reviews: 0 });
+      return;
+    }
     const find = button("Find this post");
     if (touch) {
       await page.setViewportSize({ width: 320, height: 360 });

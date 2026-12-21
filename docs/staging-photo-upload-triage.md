@@ -110,3 +110,7 @@ still says the post is unconfirmed. Neither state triggers another
 upload or publish. **Find this post** can retry the lookup when its
 current request finishes, and only a verified match opens the earlier
 post. These responses are synthetic, not current Staging results.
+
+The isolated `studioReopenUnconfirmedPublish` regression holds a publish response,
+reopens Studio, then finds the existing photo from the signed-in creator’s profile.
+It checks that reopening does not replay the upload, post write, or review.
