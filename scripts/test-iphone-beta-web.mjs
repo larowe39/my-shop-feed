@@ -8330,6 +8330,56 @@ test(discoveryPhotoRecovery
       return;
     }
 
+    if (process.env.PENCHANT_SMOKE_DISCOVER_SETUP_DETAIL_RETURN === "1") {
+      const id = "94000000-0000-4000-8000-000000000009";
+      const photoName = "Older photo from the signed-in Discover wall";
+      const actors = [];
+      const button = (name) => page.getByRole("button", { name, exact:true });
+      const gate = page.getByRole("heading", { name: "PENCHANT · Account required", exact:true });
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
+          url.searchParams.get("id") === "eq." + id, async (route) => {
+        assert.equal(route.request().method(), "GET");
+        const header = route.request().headers().authorization ?? "";
+        if (!header || header === "Bearer offline-test-only") {
+          actors.push("public");
+          return route.fulfill({ status:403, json:[] });
+        }
+        const actor = JSON.parse(Buffer.from(header.split(".")[1], "base64url")).sub;
+        actors.push(actor);
+        return route.fulfill({ json:[{
+          id, title:photoName, category:"Fashion", brand:"Fixture Fabric", user_id:sellerId,
+          image_url:"data:image/png;base64," + png.toString("base64"), product_moderation:null,
+        }] });
+      });
+      await page.goto(origin + "/sign-in?listing=" + id + "&fromDiscover=1");
+      await gate.waitFor();
+      await page.reload();
+      await gate.waitFor();
+      assert.deepEqual(actors, [], "the protected photo is never read while signed out");
+      await page.getByPlaceholder("Email", {exact:true}).fill(testerEmail);
+      await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
+      await button("Sign in").press("Enter");
+      await page.waitForURL((url) => url.pathname === "/onboarding");
+      const setup = new URL(page.url()).searchParams;
+      assert.equal(setup.get("listing"), id);
+      assert.equal(setup.get("fromDiscover"), "1");
+      await visibleText("What are you into?").waitFor();
+      for (let i=0; i<3; i++) await page.getByRole("button", {name:/^Select /}).first().press("Enter");
+      await button("Continue to product picks").press("Enter");
+      await button("Select " + fixtureTitle).press("Enter");
+      await button("Select " + otherFixtureTitle).press("Enter");
+      await button("Continue to summary").press("Enter");
+      await button("Enter PENCHANT").press("Enter");
+      await page.waitForURL((url) => url.pathname === "/" + id && url.searchParams.get("fromDiscover") === "1");
+      await page.getByRole("heading", { name:photoName, exact:true }).waitFor();
+      assert.ok(actors.length > 0 && actors.every((actor) => actor === commerceCreatorId),
+        "only the signed-in viewer is used; do not fall back to the public photo API");
+      assert.equal(state.onboardingCompletions,1);
+      assert.equal(state.saveWrites + state.likeWrites,0, "return never performs a photo action");
+      assert.deepEqual(failures,[]);
+      return;
+    }
+
     if (process.env.PENCHANT_SMOKE_PAGED_DETAIL_SWITCH === "1") {
       const id = "94000000-0000-4000-8000-000000000001";
       const oldTitle = "Old account delayed photo";

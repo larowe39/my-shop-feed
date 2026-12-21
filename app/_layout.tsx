@@ -36,7 +36,7 @@ function OnboardingGate() {
     id?: string | string[]; userId?: string | string[]; listing?: string | string[]; seller?: string | string[];
     upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[]; search?: string | string[];
     returnBrand?: string | string[]; returnCategory?: string | string[]; brand?: string | string[]; category?: string | string[];
-    galleryTag?: string | string[]; galleryOrigin?: string | string[];
+    galleryTag?: string | string[]; galleryOrigin?: string | string[]; fromDiscover?: string | string[];
   }>();
   const inOnboarding = segments[0] === "onboarding";
   const target = authReturnTargetForRoute(segments, params);
@@ -44,12 +44,13 @@ function OnboardingGate() {
   const id = target?.id;
   const galleryTag = target?.kind === "listing" ? target.gallery?.tag : undefined;
   const galleryOrigin = target?.kind === "listing" ? target.gallery?.origin : undefined;
+  const fromDiscover = target?.kind === "listing" ? target.fromDiscover : undefined;
   const decision = resolveOnboardingGate({ authLoading, status, inOnboarding });
 
   useEffect(() => {
     const continuation = kind === "upload" || kind === "history" || kind === "following" || kind === "profile" || kind === "search"
       ? { kind } : id && kind === "listing"
-        ? { id, kind, ...(galleryTag ? { gallery: { tag: galleryTag, ...(galleryOrigin ? { origin: galleryOrigin } : {}) } } : {}) }
+        ? { id, kind, ...(galleryTag ? { gallery: { tag: galleryTag, ...(galleryOrigin ? { origin: galleryOrigin } : {}) } } : fromDiscover ? { fromDiscover } : {}) }
         : id && kind ? { id, kind } : null;
     if (decision === "to_onboarding") {
       router.replace(authOnboardingHref(continuation));
@@ -60,7 +61,7 @@ function OnboardingGate() {
       }
       else router.replace(status === "completed" ? afterAuthReturnHref(continuation) : "/");
     }
-  }, [decision, id, kind, galleryTag, galleryOrigin, router, status]);
+  }, [decision, id, kind, galleryTag, galleryOrigin, fromDiscover, router, status]);
 
   if (decision === "loading" && loadUnavailable && !authLoading) {
     return (

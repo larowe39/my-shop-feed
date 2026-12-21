@@ -49,3 +49,22 @@ test("gallery IDs cannot introduce a redirect or alter another intent", () => {
   assert.deepEqual(afterAuthReturnHref(authReturnTarget({ listing: id, galleryTag: tag, galleryOrigin: "/other" })),
     { pathname: "/[id]", params: { id } });
 });
+
+test("a supported older Discover photo resumes its signed-in detail after account setup", () => {
+  const target = { kind: "listing", id, fromDiscover: true };
+  const params = { listing: id, fromDiscover: "1" };
+  assert.deepEqual(authReturnTargetForRoute(["[id]"], { id, fromDiscover: "1" }), target);
+  assert.deepEqual(authReturnTargetForRoute(["sign-in"], params), target);
+  assert.deepEqual(authOnboardingHref(target), { pathname: "/onboarding", params });
+  assert.deepEqual(afterAuthReturnHref(authReturnTargetForRoute(["onboarding"], params)),
+    { pathname: "/[id]", params: { id, fromDiscover: "1" } });
+});
+test("Discover return accepts only its exact flag and does not override an explicit gallery", () => {
+  for (const fromDiscover of [true, "true", ["1"], "", "//external.invalid"]) {
+    assert.deepEqual(authReturnTarget({ listing: id, fromDiscover }), { kind: "listing", id });
+  }
+  assert.deepEqual(authReturnTarget({ search: "1", fromDiscover: "1" }), { kind: "search" });
+  assert.equal(authReturnTarget({ listing: "//external.invalid", fromDiscover: "1" }), null);
+  assert.deepEqual(authReturnTarget({ listing: id, fromDiscover: "1", galleryTag: tag }),
+    { kind: "listing", id, gallery: { tag } });
+});

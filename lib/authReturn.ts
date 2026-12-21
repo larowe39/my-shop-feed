@@ -1,9 +1,9 @@
 import { CATEGORIES } from "../constants/categories.ts";
 import { listingSignInReturnId, listingGalleryReturn, listingGalleryRouteParams, type ListingGalleryReturn } from "./listingSignInReturn.ts";
 
-type ReturnTarget = { kind: "listing"; id: string; gallery?: ListingGalleryReturn } | { kind: "seller" | "brand" | "category"; id: string } | { kind: "upload" | "history" | "following" | "profile" | "search"; id?: never };
+type ReturnTarget = { kind: "listing"; id: string; gallery?: ListingGalleryReturn; fromDiscover?: true } | { kind: "seller" | "brand" | "category"; id: string } | { kind: "upload" | "history" | "following" | "profile" | "search"; id?: never };
 type RouteParams = { listing?: unknown; seller?: unknown; upload?: unknown; history?: unknown; following?: unknown; profile?: unknown; search?: unknown; id?: unknown; userId?: unknown;
-  returnBrand?: unknown; returnCategory?: unknown; brand?: unknown; category?: unknown; galleryTag?: unknown; galleryOrigin?: unknown };
+  returnBrand?: unknown; returnCategory?: unknown; brand?: unknown; category?: unknown; galleryTag?: unknown; galleryOrigin?: unknown; fromDiscover?: unknown };
 
 export const uploadSignInHref = { pathname: "/sign-in", params: { upload: "1" } } as const;
 export const followingSignInHref = { pathname: "/sign-in", params: { following: "1" } } as const;
@@ -43,14 +43,17 @@ export function authReturnTarget(params: RouteParams): ReturnTarget | null {
   const listing = listingSignInReturnId(params.listing);
   const seller = listingSignInReturnId(params.seller);
   const gallery = listing ? listingGalleryReturn(params.galleryTag, params.galleryOrigin) : undefined;
-  return listing ? { kind: "listing", id: listing, ...(gallery ? { gallery } : {}) }
+  return listing ? { kind: "listing", id: listing,
+    ...(gallery ? { gallery } : params.fromDiscover === "1" ? { fromDiscover: true } : {}) }
     : seller ? { kind: "seller", id: seller } : null;
 }
 
 export function authReturnTargetForRoute(segments: readonly string[], params: RouteParams): ReturnTarget | null {
   const [first, second] = segments;
   if (first === "sign-in" || first === "onboarding") return authReturnTarget(params);
-  if (first === "[id]") return authReturnTarget({ listing: params.id, galleryTag: params.galleryTag, galleryOrigin: params.galleryOrigin });
+  if (first === "[id]") return authReturnTarget({
+    listing: params.id, galleryTag: params.galleryTag, galleryOrigin: params.galleryOrigin, fromDiscover: params.fromDiscover,
+  });
   if (first === "seller" && second === "[userId]") return authReturnTarget({ seller: params.userId });
   if (first === "brand" && second === "[brand]") return authReturnTarget({ returnBrand: params.brand });
   if (first === "category" && second === "[category]") return authReturnTarget({ returnCategory: params.category });
@@ -69,6 +72,13 @@ export function sellerSignInHref(value: unknown) {
   return seller ? { pathname: "/sign-in" as const, params: { seller } } : "/sign-in" as const;
 }
 
+function listingContinuationParams(target: Extract<ReturnTarget, { kind: "listing" }>) {
+  if (target.gallery) return listingGalleryRouteParams(target.gallery);
+  // A fixed internal hint preserves the signed-in detail reader. It does
+  // not authorize requests, pass a URL, or carry a mutation across sign-in.
+  return target.fromDiscover === true ? { fromDiscover: "1" as const } : {};
+}
+
 export function authOnboardingHref(target: ReturnTarget | null) {
   if (target?.kind === "search") return { pathname: "/onboarding" as const, params: { search: "1" } };
   if (target?.kind === "upload") return { pathname: "/onboarding" as const, params: { upload: "1" } };
@@ -81,7 +91,7 @@ export function authOnboardingHref(target: ReturnTarget | null) {
       : { pathname: "/onboarding" as const, params: { returnCategory: collection } };
   }
   const id = listingSignInReturnId(target?.id);
-  if (id && target?.kind === "listing") return { pathname: "/onboarding" as const, params: { listing: id, ...listingGalleryRouteParams(target.gallery) } };
+  if (id && target?.kind === "listing") return { pathname: "/onboarding" as const, params: { listing: id, ...listingContinuationParams(target) } };
   if (id && target?.kind === "seller") return { pathname: "/onboarding" as const, params: { seller: id } };
   return "/onboarding" as const;
 }
@@ -98,7 +108,7 @@ export function afterAuthReturnHref(target: ReturnTarget | null) {
       : { pathname: "/category/[category]" as const, params: { category: collection } };
   }
   const id = listingSignInReturnId(target?.id);
-  if (id && target?.kind === "listing") return { pathname: "/[id]" as const, params: { id, ...listingGalleryRouteParams(target.gallery) } };
+  if (id && target?.kind === "listing") return { pathname: "/[id]" as const, params: { id, ...listingContinuationParams(target) } };
   if (id && target?.kind === "seller") return { pathname: "/seller/[userId]" as const, params: { userId: id } };
   return "/" as const;
 }

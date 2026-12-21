@@ -23,7 +23,7 @@ import { afterAuthReturnHref, authReturnTarget } from "../lib/authReturn";
 
 export default function SignInScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[]; search?: string | string[]; returnBrand?: string | string[]; returnCategory?: string | string[]; galleryTag?: string | string[]; galleryOrigin?: string | string[] }>();
+  const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[]; search?: string | string[]; returnBrand?: string | string[]; returnCategory?: string | string[]; galleryTag?: string | string[]; galleryOrigin?: string | string[]; fromDiscover?: string | string[] }>();
   const target = authReturnTarget(params);
   const { signInWithEmail, signUpWithEmail, user } = useAuth();
 
