@@ -71,6 +71,8 @@ const POPULAR_BRANDS = [
   "Lululemon",
 ];
 
+const SOURCE_LINK_VALIDATION_SUMMARY = "Fix or remove the optional source link. Your photo and caption are still here.";
+
 export default function UploadScreen() {
   const router = useRouter();
   const { session, loading } = useAuth();
@@ -315,6 +317,13 @@ function SignedInUpload() {
     }
   };
 
+  const sourceLinkInput = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const updateOptionalSource = (value: string) => {
+    setUrl(value);
+    clearError("url");
+    setSubmitError((current) => current === SOURCE_LINK_VALIDATION_SUMMARY ? null : current);
+  };
+
   const pickListingPhoto = async (source: "library" | "camera", {
     mode = "post", recoveryFocusFrom,
   }: { mode?: "post" | "barcode-label"; recoveryFocusFrom?: HTMLElement } = {}) => {
@@ -526,7 +535,8 @@ function SignedInUpload() {
     if (!listing || !photo) {
       if (errors.brand || errors.price || errors.url) setDetailsExpanded(true);
       fields.requestErrorFocus();
-      setSubmitError("Check the highlighted fields before publishing.");
+      setSubmitError(TAGGED_PHOTO_COMPOSER && Object.keys(errors).length === 1 && errors.url
+        ? SOURCE_LINK_VALIDATION_SUMMARY : "Check the highlighted fields before publishing.");
       return;
     }
     if (!getListingPhotoFormat(photo)) {
@@ -1198,12 +1208,34 @@ function SignedInUpload() {
             {TAGGED_PHOTO_COMPOSER ? (
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>OPTIONAL SOURCE LINK</Text>
-                <TextInput {...fields.input("url", "Where to find it (optional link)")} value={url}
+                <Text nativeID={fields.hintId("url")} style={styles.captionHint}>
+                  Optional. Only add a link if it helps someone find the item.
+                </Text>
+                <TextInput ref={sourceLinkInput}
+                  {...fields.input("url", "Where to find it (optional link)", false, "You can post without this link.")} value={url}
                   placeholder="https://example.com/item" placeholderTextColor="#666"
-                  onChangeText={(value) => { setUrl(value); clearError("url"); }}
+                  onChangeText={updateOptionalSource}
                   autoCapitalize="none" autoCorrect={false} keyboardType="url" editable={!submitting}
                   style={[styles.input, !!formErrors.url && styles.inputError]} />
-                {!!formErrors.url && <Text nativeID={fields.errorId("url")} style={styles.errorText}>{formErrors.url}</Text>}
+                {!!formErrors.url && (
+                  <Text nativeID={fields.errorId("url")} accessibilityRole="alert" style={styles.errorText}>{formErrors.url}</Text>
+                )}
+                {!!url.trim() && (
+                  <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                    disabled={submitting} accessibilityState={{ disabled: submitting }}
+                    accessibilityHint="Keeps your photo, caption, and product details. Does not publish."
+                    onPress={(event) => {
+                      if (submitLock.current) return;
+                      const target = event.target;
+                      if (Platform.OS === "web" && target instanceof HTMLElement &&
+                          target.closest('[role="button"]') === document.activeElement) {
+                        sourceLinkInput.current?.focus();
+                      }
+                      updateOptionalSource("");
+                    }}>
+                    <Text style={styles.reviewLink}>Remove source link</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             ) : <>
             <View style={styles.fieldGroup}>

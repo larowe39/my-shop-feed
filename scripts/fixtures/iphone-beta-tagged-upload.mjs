@@ -27,6 +27,9 @@ const variantCodeProduct = item(audio, "8221", "Fixture Barcode Amplifier", "ele
 
 export async function exerciseTaggedComposer({ page, origin, mode }) {
   const touchRecovery = mode === "photo-barcode-label-retry-size-touch";
+  const sourceRecovery = process.env.PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY;
+  assert.ok(!sourceRecovery || (mode === "unlisted-photo-only-viewer" && ["remove", "correct"].includes(sourceRecovery)));
+  const correctedSource = sourceRecovery === "correct";
   await page.setViewportSize(touchRecovery ? { width: 320, height: 540 } : { width: 390, height: 670 });
   const activate = (control) => touchRecovery ? control.tap() : control.press("Enter");
   const nestedStarter = mode === "nested-starter";
@@ -247,7 +250,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await page.route((url) => url.origin === origin && url.pathname.startsWith("/storage/v1/object/product-images/"), (route) => {
     uploads++;
     assert.equal(route.request().method(), "POST");
-    if (photoLabel || storageRejectsFirst) {
+    if (photoLabel || storageRejectsFirst || sourceRecovery) {
       const replaced = labelRetry && uploads === 2;
       assert.equal(route.request().headers()["content-type"], replaced ? "image/jpeg" : "image/png");
       assert.deepEqual(route.request().postDataBuffer(), replaced ? replacementHero : fixtureAvatarPng,
@@ -838,6 +841,36 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await button("Suggest brand and product from photo").count(), 0, "default pilot has no photo suggestions");
   }
   if (linkedRecovery) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
+  if (sourceRecovery) {
+    const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
+    const removeLink = button("Remove source link");
+    await link.fill("not a valid source link");
+    await button("Publish to Feed").press("Enter");
+    const message = page.getByText("Fix or remove the optional source link. Your photo and caption are still here.", { exact: true });
+    const error = page.getByText("Enter an HTTP(S) store link, like brand.com/product.", { exact: true });
+    await message.waitFor();
+    await error.waitFor();
+    assert.equal(await link.evaluate((node) => node === document.activeElement), true);
+    assert.equal(await link.getAttribute("aria-invalid"), "true");
+    assert.ok((await link.getAttribute("aria-describedby")).split(" ").includes(await error.getAttribute("id")));
+    assert.equal(await link.inputValue(), "not a valid source link");
+    assert.equal(uploads, 0);
+    assert.equal(postBodies.length, 0);
+    if (correctedSource) await link.fill(intendedSource);
+    else {
+      await removeLink.press("Enter");
+      await removeLink.waitFor({ state: "hidden" });
+      assert.equal(await link.inputValue(), "");
+      assert.equal(await link.evaluate((node) => node === document.activeElement), true);
+    }
+    await error.waitFor({ state: "hidden" });
+    await message.waitFor({ state: "hidden" });
+    assert.equal(await link.getAttribute("aria-invalid"), "false");
+    assert.equal(await caption.inputValue(), postText);
+    await postedPhotoNotice.waitFor();
+    assert.equal(uploads, 0, "editing or removing the field does not implicitly upload");
+    assert.equal(postBodies.length, 0, "the creator must deliberately publish");
+  }
   await activate(button("Publish to Feed"));
   if (storageRejectsFirst) {
     await page.getByText(sizeRecovery
@@ -943,7 +976,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(await postedPhotoNotice.count(), 0, "a confirmed publish clears the previous photo preview");
   assert.equal(await referenceNotice.count(), 0, "a confirmed publish clears the private reference notice");
   if (photoOnly) {
-    assert.equal(postBodies[0].url, null);
+    assert.equal(postBodies[0].url, correctedSource ? intendedSource : null);
     assert.equal(optionalCatalogReads, 0, "a photo-only contribution never needs a catalog lookup");
   }
   if (linkedRecovery) {
@@ -1020,7 +1053,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           image.src === uri && image.complete && image.naturalWidth > 0), displayedPhoto);
         assert.ok(publishedPhotoReads > 0, "the viewer read the stored replacement image");
       }
-      assert.equal(await button("Open Link").count(), linkedRecovery ? 1 : 0,
+      assert.equal(await button("Open Link").count(), linkedRecovery || correctedSource ? 1 : 0,
         "catalog recognition cannot invent a source link");
       assert.equal(await page.getByText("012345678905", { exact: true }).count(), 0);
       const [reject] = await Promise.all([page.waitForResponse(incoming), book.press("Enter")]);
@@ -1032,7 +1065,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await page.reload();
       await remove.waitFor();
       await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
-      if (linkedRecovery) {
+      if (linkedRecovery || correctedSource) {
         // Capture the destination in the isolated viewer's browser, without
         // following any real network request or changing the app's click event.
         await page.evaluate(() => {
