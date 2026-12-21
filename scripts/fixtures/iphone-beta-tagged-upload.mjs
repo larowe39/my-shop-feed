@@ -136,7 +136,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
   const attachLater = process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER;
-  assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack"].includes(attachLater)));
+  assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack", "retired"].includes(attachLater)));
   const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer" && !attachLater;
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
   const reportCatalogGap = process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1";
@@ -268,6 +268,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let publishedPhotoReads = 0;
   let captionEdits = 0;
   let attachedTags = 0;
+  let retiredTagRejected = false;
+  const captionAfterTagRetires = "Revised caption for the same workshop photo.";
   let staleTagWrites = 0;
   let lostTagReceipts = 0;
   let categoryEdits = 0;
@@ -499,13 +501,26 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const filters = new URL(request.url()).searchParams;
       assert.equal(filters.get("user_id"), "eq." + commerceCreatorId);
       assert.equal(filters.get("id"), "eq." + taggedPostId);
+      const patch = request.postDataJSON();
+      if (attachLater === "retired" && retiredTagRejected) {
+        assert.equal(filters.get("title"), "eq." + postText);
+        assert.deepEqual(patch, { title: captionAfterTagRetires });
+        savedPost = { ...savedPost, ...patch };
+        captionEdits++;
+        return route.fulfill({ status: 200, json: savedPost });
+      }
       assert.equal(filters.get("catalog_product_id"), "is.null");
       assert.equal(filters.get("catalog_variant_id"), "is.null");
       assert.equal(filters.get("brand"), "eq.");
       assert.equal(filters.get("category"), "eq.uncategorized");
-      const patch = request.postDataJSON();
       assert.deepEqual(patch, { brand: audio.name, category: "electronics",
-        catalog_product_id: audioProduct.id, catalog_variant_id: null });
+        catalog_product_id: audioProduct.id, catalog_variant_id: null,
+        ...(attachLater === "retired" ? { title: captionAfterTagRetires } : {}) });
+      if (attachLater === "retired") {
+        assert.equal(filters.get("title"), "eq." + postText);
+        retiredTagRejected = true;
+        return route.fulfill({ status: 409, json: { code: "23503", constraint: "products_catalog_product_id_fkey" } });
+      }
       savedPost = { ...savedPost, ...patch };
       attachedTags++;
       return attachLater === "lost-ack"
@@ -1658,20 +1673,42 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await authorCaption.inputValue(), postText);
     assert.equal(savedPost.url, intendedSource);
     assert.equal(attachedTags, 0);
+    if (attachLater === "retired") await authorCaption.fill(captionAfterTagRetires);
     await save.press("Enter");
-    if (attachLater === "lost-ack") {
-      await page.getByText("The latest post matches your edits. No need to submit again.", { exact: true }).waitFor();
+    if (attachLater === "retired") {
+      await page.getByText("This product tag is no longer available. Discard the proposed tag to save your other edits.", { exact: true }).waitFor();
+      assert.equal(savedPost.catalog_product_id, null);
+      assert.equal(savedPost.image_url, approvedPhoto);
+      assert.equal(savedPost.url, intendedSource);
+      assert.equal(savedPost.title, postText);
+      assert.equal(await authorCaption.inputValue(), captionAfterTagRetires);
+      await discardPick.press("Enter");
+      await add.waitFor();
+      assert.equal(await authorCaption.inputValue(), captionAfterTagRetires);
+      assert.equal(captionEdits, 0, "discarding a proposal never saves other edits");
+      await save.press("Enter");
+      await page.waitForURL(view);
+      await page.getByRole("heading", { name: captionAfterTagRetires, exact: true }).waitFor();
+      assert.equal(await button("Show tagged product").count(), 0);
+      assert.equal(savedPost.url, intendedSource);
+      assert.equal(savedPost.image_url, approvedPhoto);
+      assert.equal(captionEdits, 1);
+      assert.equal(attachedTags, 0);
+    } else {
+      if (attachLater === "lost-ack") {
+        await page.getByText("The latest post matches your edits. No need to submit again.", { exact: true }).waitFor();
+        assert.equal(attachedTags, 1);
+        await button("Done reviewing").press("Enter");
+      }
+      await page.waitForURL(view);
+      await button("Show tagged product").waitFor();
+      assert.equal(savedPost.catalog_product_id, audioProduct.id);
+      assert.equal(savedPost.category, "electronics");
+      assert.equal(savedPost.title, postText);
+      assert.equal(savedPost.url, intendedSource);
+      assert.equal(savedPost.image_url, approvedPhoto);
       assert.equal(attachedTags, 1);
-      await button("Done reviewing").press("Enter");
     }
-    await page.waitForURL(view);
-    await page.getByText("✓ Verified product", { exact: true }).waitFor();
-    assert.equal(savedPost.catalog_product_id, audioProduct.id);
-    assert.equal(savedPost.category, "electronics");
-    assert.equal(savedPost.title, postText);
-    assert.equal(savedPost.url, intendedSource);
-    assert.equal(savedPost.image_url, approvedPhoto);
-    assert.equal(attachedTags, 1);
   }
   if (unlistedCategoryEdits) {
     const detail = origin + "/" + taggedPostId;
@@ -1701,7 +1738,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   }
   if (touchRecovery) assert.ok(await page.evaluate(() => window.fixtureStudioTouches) >= 6,
     "the creator recovered and published with actual synthetic touch events");
-  const viewerCaption = linkedRecovery && !tagOnlyReceipt ? revisedCaption : postText;
+  const viewerCaption = attachLater === "retired" ? captionAfterTagRetires
+    : linkedRecovery && !tagOnlyReceipt ? revisedCaption : postText;
   if (discovery) {
     if (searchCatalogPartial) viewerCatalogPhase = "missing";
     await page.goto(origin + "/profile");
@@ -1717,7 +1755,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await page.goto(origin + "/search");
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
     const discoveryTerm = detachTag ? tagOnlyReceipt ? postText : correctedBrand
-      : attachLater ? audioProduct.name : photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
+      : attachLater === "retired" ? captionAfterTagRetires
+        : attachLater ? audioProduct.name : photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
     if (searchCatalogPartial) {
       const notice = page.getByText("Some product matches couldn’t be checked.", { exact: true });
       const retry = button("Retry product matches");
@@ -1785,6 +1824,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await button("Open " + viewerCaption).press("Enter");
     await page.waitForURL(origin + "/" + taggedPostId);
     await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
+    if (attachLater === "retired") {
+      assert.equal(await button("Show tagged product").count(), 0);
+      assert.equal(savedPost.image_url, approvedPhoto);
+    }
     if (photoStoryFirst) {
       const ordered = [
         page.getByRole("img", { name: "Post photo: " + viewerCaption, exact: true }),

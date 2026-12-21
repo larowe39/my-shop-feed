@@ -21,7 +21,7 @@ import { StagingListingPhotoReplacement } from "../../components/StagingListingP
 import { useAuth } from "../../hooks/AuthContext";
 import { useListingFieldErrors } from "../../hooks/useListingFieldErrors";
 import { useProducts, type Product } from "../../hooks/ProductsContext";
-import { ownsListing, prepareListingEdit, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
+import { listingInsertLostCatalogTag, ownsListing, prepareListingEdit, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
 import { TAGGED_PHOTO_COMPOSER } from "../../lib/uploadCatalog";
 import { draftExitDecision } from "../../lib/draftExit";
 import { changedTagBrand, listingCatalogTagKey, listingTagAttachment, listingTagRemoval, type CatalogTagChoice } from "../../lib/listingCatalogTag";
@@ -196,8 +196,12 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         }
         return;
       }
-    } catch {
-      if (mounted.current) setSaveError("Couldn’t save those changes. Your edits are still here. Try again.");
+    } catch (error) {
+      if (mounted.current) {
+        setSaveError(tagAttachment.state === "attach" && listingInsertLostCatalogTag(error)
+          ? "This product tag is no longer available. Discard the proposed tag to save your other edits."
+          : "Couldn’t save those changes. Your edits are still here. Try again.");
+      }
       return;
     } finally {
       savingRef.current = false;

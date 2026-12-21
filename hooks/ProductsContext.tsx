@@ -858,7 +858,10 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         update = previous == null ? update.is(field, null) : update.eq(field, previous);
       }
     }
-    const confirmed = await confirmListingEditWrite((signal) => update.abortSignal(signal).select().maybeSingle(), id, owner);
+    const confirmed = await confirmListingEditWrite((signal) => update.abortSignal(signal).select().maybeSingle(), id, owner).catch((error: unknown) => {
+      if (!sameActor()) throw new Error("Listing edit session changed");
+      throw error;
+    });
     if (!sameActor()) throw new Error("Listing edit session changed");
     if (confirmed.outcome !== "saved") return confirmed.outcome;
     const row = confirmed.row as Product;
