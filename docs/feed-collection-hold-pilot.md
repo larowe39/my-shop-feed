@@ -35,3 +35,8 @@ show the photo, the picker cannot remain open. Run the browser check with
 `PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD=1 PENCHANT_SMOKE_PROFILE_COLLECTIONS=1`
 to drill into the Accessories fixture, hold, organize, and find it again in
 Profile Collections. This is not a fashion-demo fixture or an on-device test.
+
+The hold picker displays the selected public photo in a bounded preview over
+the dimmed original screen. If the image later fails to load, its title stays
+visible and list actions still work. A short tap outside this workflow still
+opens the post; adding is a separate tap, not drag-and-drop.

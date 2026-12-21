@@ -4985,6 +4985,14 @@ test(discoveryPhotoRecovery
       await hold();
       assert.equal(new URL(page.url()).pathname, holdRoute,
         "holding does not open the details route");
+      const heldPreview = dialog.getByTestId("collection-held-photo-preview");
+      await heldPreview.waitFor();
+      await page.waitForFunction(({ label, src }) => {
+        const dialog = document.querySelector('[role="dialog"]');
+        const preview = dialog?.querySelector('[data-testid="collection-held-photo-preview"]');
+        const image = preview?.matches("img") ? preview : preview?.querySelector("img");
+        return preview?.getAttribute("aria-label") === label && image?.src === src && image.complete && image.naturalWidth > 0;
+      }, { label: "Photo selected: " + fixtureTitle, src: image });
       await dialog.getByRole("button", { name: "New list for this photo", exact: true }).tap();
       await dialog.getByRole("textbox", { name: "Name for the new private list", exact: true }).fill("Fixture Feed Collection");
       await dialog.getByRole("button", { name: "Create list and add photo", exact: true }).tap();

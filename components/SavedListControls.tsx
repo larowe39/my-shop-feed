@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import type { useSavedPhotoLists } from "../hooks/use-saved-photo-lists";
 import type { Product } from "../hooks/ProductsContext";
 
@@ -109,10 +109,13 @@ export function SavedListControls({ state, onChoose, standalone = false }: {
   );
 }
 
-export function SavedPhotoListPicker({ product, state, onClose, allowCreateList = false }: {
-  product: Product; state: Lists; onClose: () => void; allowCreateList?: boolean;
+export function SavedPhotoListPicker({ product, state, onClose, allowCreateList = false, previewUri }: {
+  product: Product; state: Lists; onClose: () => void; allowCreateList?: boolean; previewUri?: string;
 }) {
   const title = useId();
+  const { height } = useWindowDimensions();
+  const [failedPreview, setFailedPreview] = useState<string | null>(null);
+  const showPreview = previewUri && previewUri !== failedPreview;
   const done = useRef<React.ComponentRef<typeof Pressable>>(null);
   const createButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const listName = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -141,7 +144,10 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList 
         <View accessibilityViewIsModal style={styles.panel}>
           <Text nativeID={title} accessibilityRole="header" style={styles.actionText}>Organize saved photo</Text>
           <ScrollView style={styles.list} contentContainerStyle={styles.listContent} keyboardShouldPersistTaps="handled">
-            <Text style={styles.hint}>{product.title}</Text>
+            {showPreview ? <Image accessibilityLabel={`Photo selected: ${product.title}`} accessible
+              testID="collection-held-photo-preview" resizeMode="contain" source={{ uri: previewUri }}
+              onError={() => setFailedPreview(previewUri)} style={[styles.heldPhoto, { height: Math.min(178, Math.round(height * 0.24)) }]} />
+              : <Text style={styles.hint}>{product.title}</Text>}
             {state.message && <Text accessibilityRole="alert" style={styles.hint}>{state.message}</Text>}
             {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Opening private lists…</Text>}
             {state.phase === "error" && (
@@ -216,6 +222,7 @@ const styles = StyleSheet.create({
   name: { minHeight: 44, paddingHorizontal: 10, borderWidth: 1, color: "#202B24", borderColor: "#819787", borderRadius: 8 },
   overlay: { flex: 1, justifyContent: "center", padding: 16, backgroundColor: "#151B16A8" },
   panel: { borderRadius: 12, width: "100%", maxWidth: 420, alignSelf: "center", maxHeight: "92%", backgroundColor: "#fff", padding: 16, gap: 10 },
+  heldPhoto: { width: "100%", borderRadius: 9, backgroundColor: "#edf1ec" },
   list: { flexGrow: 0, flexShrink: 1 },
   listContent: { gap: 10 },
 });
