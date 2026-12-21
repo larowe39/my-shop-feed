@@ -524,6 +524,10 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  captionAssistToSearch: [
+    "studioCaptionOffersOptionalStarterCategory", "studioJoinedBrandCaptionSuggestion",
+    "studioJoinedBrandCaptionPublish", "studioJoinedBrandCaptionSearchReturn",
+  ],
   stagingResizedPhotoPrivacyReceipts: [
     "stagedBrowserResizedPhotoRetriesAfterStorageRefusal", "resizedStagingPhotoRemainsPrivateAfterApproval",
     "stagingPhotoReceiptExplainsPrivateVisibility", "stagingPhotoRecoveredReceiptExplainsPrivateVisibility",

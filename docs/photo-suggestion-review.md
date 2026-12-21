@@ -330,3 +330,27 @@ and include the approved brand plus a distinct product phrase. A name shown
 only in the app catalog, a partial label, or an alias shared by multiple
 variants does not identify an exact item. These tests exercise the local
 evidence and review handoff only; they do not enable a photo reader.
+
+## Caption text to discovery: offline rehearsal
+
+The optional **From your caption** suggestion matches an explicit maker and
+full product name already typed by the creator. For example, “Redbull Energy
+Drink” can match “Red Bull Energy Drink” in the Food & Drink pilot. A brand
+name by itself doesn’t guess a product, and a match doesn’t change the draft
+until the creator chooses it. This is text matching, not photo recognition.
+
+Use this test group from a clean checkout to cover the spaced and joined
+spellings, deliberate publishing, and a second signed-in account opening the
+same synthetic photo from both Food & Drink and Search. The photo stays local
+until Publish, no retailer link or catalog ID is invented, and going back
+from the photo keeps the Search query.
+
+```powershell
+$revision = git rev-parse HEAD
+$evidence = Join-Path $env:TEMP ("penchant-caption-search-" + [guid]::NewGuid() + ".ndjson")
+node .\scripts\pilot-regressions.mjs --group captionAssistToSearch --evidence $evidence --evidence-for $revision
+```
+
+The public photo shown by this test is synthetic and served from loopback.
+The rehearsal leaves private Staging photos, production, and feature flags
+unchanged. It doesn’t test OCR or an iPhone upload.
