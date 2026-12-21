@@ -27,17 +27,20 @@ const variantCodeProduct = item(audio, "8221", "Fixture Barcode Amplifier", "ele
 
 export async function exerciseTaggedComposer({ page, origin, mode }) {
   const touchRecovery = mode === "photo-barcode-label-retry-size-touch";
+  const touchSource = process.env.PENCHANT_SMOKE_STUDIO_TOUCH_SOURCE === "1";
+  const useTouch = touchRecovery || touchSource;
   const sourceRecovery = process.env.PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY;
   assert.ok(!sourceRecovery || (mode === "unlisted-photo-only-viewer" && ["remove", "correct"].includes(sourceRecovery)));
   const correctedSource = sourceRecovery === "correct";
-  await page.setViewportSize(touchRecovery ? { width: 320, height: 540 } : { width: 390, height: 670 });
-  const activate = (control) => touchRecovery ? control.tap() : control.press("Enter");
+  await page.setViewportSize(useTouch ? { width: 320, height: 540 } : { width: 390, height: 670 });
+  const activate = (control) => useTouch ? control.tap() : control.press("Enter");
   const nestedStarter = mode === "nested-starter";
   const starter = mode === "starter" || nestedStarter;
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
+  assert.ok(!touchSource || (linkedRecovery && !sourceRecovery));
   const editSource = process.env.PENCHANT_SMOKE_STUDIO_EDIT_SOURCE;
   assert.ok(!editSource || (linkedRecovery && ["keep", "remove"].includes(editSource)));
   const removePublishedSource = editSource === "remove";
@@ -296,11 +299,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const filters = new URL(request.url()).searchParams;
       assert.equal(filters.get("user_id"), "eq." + commerceCreatorId);
       assert.equal(filters.get("id"), "eq." + taggedPostId);
-      assert.equal(filters.get("url"), removePublishedSource ? "eq." + intendedSource : null);
+      assert.equal(filters.get("url"), touchSource ? "is.null" : removePublishedSource ? "eq." + intendedSource : null);
       assert.equal(filters.get("price"), null);
       assert.equal(filters.get("brand"), null);
       const patch = request.postDataJSON();
-      assert.deepEqual(patch, { title: revisedCaption, ...(removePublishedSource ? { url: null } : {}) });
+      assert.deepEqual(patch, { title: revisedCaption,
+        ...(touchSource ? { url: intendedSource } : removePublishedSource ? { url: null } : {}) });
       captionEdits++;
       savedPost = { ...savedPost, ...patch };
       return route.fulfill({ status: 200, json: savedPost });
@@ -324,7 +328,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await page.route(at("/functions/v1/moderate-product-image"), (route) =>
     route.fulfill({ status: 200, json: { status: "approved" } }));
   await page.goto(origin + "/upload");
-  if (touchRecovery) await page.evaluate(() => {
+  if (useTouch) await page.evaluate(() => {
     window.fixtureStudioTouches = 0;
     document.addEventListener("pointerdown", (event) => {
       if (event.pointerType === "touch") window.fixtureStudioTouches++;
@@ -845,12 +849,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
     assert.equal(await button("Suggest brand and product from photo").count(), 0, "default pilot has no photo suggestions");
   }
-  if (linkedRecovery) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
-  if (sourceRecovery) {
+  if (linkedRecovery && !touchSource) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
+  if (sourceRecovery || touchSource) {
     const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
     const removeLink = button("Remove source link");
     await link.fill("not a valid source link");
-    await button("Publish to Feed").press("Enter");
+    await activate(button("Publish to Feed"));
     const message = page.getByText("Fix or remove the optional source link. Your photo and caption are still here.", { exact: true });
     const error = page.getByText("Enter an HTTP(S) store link, like brand.com/product.", { exact: true });
     await message.waitFor();
@@ -863,10 +867,20 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(postBodies.length, 0);
     if (correctedSource) await link.fill(intendedSource);
     else {
-      await removeLink.press("Enter");
+      if (touchSource) {
+        const hitArea = await removeLink.boundingBox();
+        assert.ok(hitArea && hitArea.height >= 44 && hitArea.x >= 0 && hitArea.x + hitArea.width <= 321,
+          "the link can be removed using one narrow-screen touch target");
+      }
+      await activate(removeLink);
       await removeLink.waitFor({ state: "hidden" });
       assert.equal(await link.inputValue(), "");
-      assert.equal(await link.evaluate((node) => node === document.activeElement), true);
+      if (!touchSource) assert.equal(await link.evaluate((node) => node === document.activeElement), true);
+      else {
+        assert.ok(await page.evaluate(() => window.fixtureStudioTouches) >= 2);
+        assert.equal(await brand.inputValue(), expectedBrand);
+        await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+      }
     }
     await error.waitFor({ state: "hidden" });
     await message.waitFor({ state: "hidden" });
@@ -953,7 +967,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const [retryFile] = await Promise.all([page.waitForEvent("filechooser"), activate(choose)]);
       await retryFile.setFiles({ name: "replacement-post.jpg", mimeType: "image/jpeg", buffer: replacementHero });
       await choose.waitFor({ state: "hidden" });
-      if (touchRecovery) await button("Change photo").waitFor();
+      if (useTouch) await button("Change photo").waitFor();
       else await button("Change photo").and(page.locator(":focus")).waitFor();
       assert.equal(await caption.inputValue(), postText);
       assert.equal(await brand.inputValue(), expectedBrand);
@@ -985,14 +999,26 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(optionalCatalogReads, 0, "a photo-only contribution never needs a catalog lookup");
   }
   if (linkedRecovery) {
-    assert.equal(postBodies[0].url, intendedSource);
+    assert.equal(postBodies[0].url, touchSource ? null : intendedSource);
     const view = origin + "/" + taggedPostId;
     await page.goto(view);
-    await button("Edit Post").press("Enter");
+    await button("Edit Post").waitFor();
+    if (touchSource) assert.equal(await button("Open Link").count(), 0, "the first published post has no source");
+    await activate(button("Edit Post"));
     await page.waitForURL(origin + "/edit/" + taggedPostId);
     const authorCaption = page.getByRole("textbox", { name: "Caption", exact: true });
     await authorCaption.fill(revisedCaption);
     assert.equal(await page.getByRole("textbox", { name: "Price (optional)", exact: true }).count(), 0);
+    if (touchSource) {
+      const toggle = button("More details (optional)");
+      const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
+      if (await toggle.getAttribute("aria-expanded") === "false") await activate(toggle);
+      await link.waitFor();
+      assert.equal(await link.inputValue(), "");
+      await link.fill(intendedSource);
+      assert.equal(savedPost.url, null, "the drafted link is not yet public");
+      assert.equal(captionEdits, 0);
+    }
     if (editSource) {
       const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
       const authorBrand = page.getByRole("textbox", { name: "Brand (optional)", exact: true });
@@ -1020,7 +1046,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(savedPost.url, intendedSource);
       assert.equal(captionEdits, 0, "link controls must be draft-only");
     }
-    await button("Save changes").press("Enter");
+    await activate(button("Save changes"));
     await page.waitForURL(view);
     await page.getByRole("heading", { name: revisedCaption, exact: true }).waitFor();
     assert.equal(savedPost.url, removePublishedSource ? null : intendedSource);

@@ -36,6 +36,7 @@ const suites = Object.freeze({
   unlistedPhotoOnlyViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioEditKeepCurrentSource: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_STUDIO_EDIT_SOURCE: "keep", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioEditRemoveCurrentSource: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_STUDIO_EDIT_SOURCE: "remove", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioTouchPhotoThenSource: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_STUDIO_TOUCH_SOURCE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   recoveredPhotoSourceLinkLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   touchPostPhotoSizeRecoveryLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-size-touch", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   recoveredPostPhotoSizeViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-size-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
