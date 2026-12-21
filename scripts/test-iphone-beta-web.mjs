@@ -63,6 +63,7 @@ const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN 
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedPrivateListsSmoke = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LISTS === "1";
+const savedListLocalWriteFailure = process.env.PENCHANT_SMOKE_SAVED_LIST_WRITE_FAILURE === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
 const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
 const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHEMA_FALLBACK === "1";
@@ -12436,6 +12437,17 @@ test(discoveryPhotoRecovery
         const create = button("New private list");
         const choose = button("Organize Café Trail Pack into private lists");
         const dialog = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Organize saved photo", exact: true }) });
+        const failNextListWrite = () => page.evaluate(() => {
+          const original = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (key, value) {
+            if (String(key).startsWith("penchant.saved-photo-lists.v1.")) {
+              Storage.prototype.setItem = original;
+              throw new DOMException("Synthetic local storage capacity", "QuotaExceededError");
+            }
+            return original.call(this, key, value);
+          };
+        });
+        const localError = "Couldn’t change your private lists on this device. Try again.";
         let attemptedTransfer = 0;
         await page.route((url) => url.origin === origin && (url.pathname.startsWith("/rest/v1/") ||
           url.pathname.startsWith("/functions/v1/")), (route) => {
@@ -12454,8 +12466,18 @@ test(discoveryPhotoRecovery
         await choose.press("Enter");
         await dialog.waitFor();
         await dialog.getByRole("button", { name: "Done organizing", exact: true }).and(page.locator(":focus")).waitFor();
-        await dialog.getByRole("button", { name: "Add to list: " + localListName, exact: true }).press("Enter");
-        await dialog.getByRole("button", { name: "Remove from list: " + localListName, exact: true }).waitFor();
+        const addToList = dialog.getByRole("button", { name: "Add to list: " + localListName, exact: true });
+        const removeFromList = dialog.getByRole("button", { name: "Remove from list: " + localListName, exact: true });
+        if (savedListLocalWriteFailure) {
+          await failNextListWrite();
+          await addToList.press("Enter");
+          await dialog.getByRole("alert").filter({ hasText: localError }).waitFor();
+          assert.equal(await removeFromList.count(), 0, "an unconfirmed local write must not invent membership");
+          await addToList.waitFor();
+        }
+        await addToList.press("Enter");
+        await removeFromList.waitFor();
+        if (savedListLocalWriteFailure) assert.equal(await dialog.getByRole("alert").count(), 0);
         await button("Done organizing").press("Enter");
         await dialog.waitFor({ state: "hidden" });
         await choose.and(page.locator(":focus")).waitFor();
@@ -12500,7 +12522,16 @@ test(discoveryPhotoRecovery
         await first.waitFor();
         await openList.waitFor();
         await button("Remove this list").press("Enter");
-        await button("Delete private list").press("Enter");
+        const deleteList = button("Delete private list");
+        if (savedListLocalWriteFailure) {
+          await failNextListWrite();
+          await deleteList.press("Enter");
+          await page.getByRole("alert").filter({ hasText: localError }).waitFor();
+          await openList.waitFor();
+          await first.waitFor();
+          assert.equal(await second.count(), 0, "failed deletion must not widen the active list");
+        }
+        await deleteList.press("Enter");
         await openList.waitFor({ state: "hidden" });
         await first.waitFor();
         await second.waitFor();
