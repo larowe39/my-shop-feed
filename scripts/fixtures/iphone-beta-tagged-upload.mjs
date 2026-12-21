@@ -54,6 +54,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
+  const previewDraft = process.env.PENCHANT_SMOKE_STUDIO_PREVIEW_DRAFT === "1";
+  assert.ok(!previewDraft || linkedRecovery);
   assert.ok(!touchSource || (linkedRecovery && !sourceRecovery));
   assert.ok(!detachTag || (linkedRecovery && !touchSource));
   const editSource = process.env.PENCHANT_SMOKE_STUDIO_EDIT_SOURCE;
@@ -388,6 +390,33 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const caption = page.getByRole("textbox", { name: "Caption", exact: true });
   const brand = page.getByRole("textbox", { name: "Brand", exact: true });
+  const rehearsePreview = async (expectedBytes, expectedCaption, closeViaEscape) => {
+    const preview = button("Preview post");
+    const heading = page.getByRole("heading", { name: "Preview your post", exact: true });
+    const dialog = page.getByRole("dialog").filter({ has: heading });
+    const before = [uploads, postBodies.length];
+    await preview.press("Enter");
+    await heading.waitFor();
+    await dialog.getByText(expectedCaption, { exact: true }).waitFor();
+    await dialog.getByText("Nothing has been published from this preview.", { exact: true }).waitFor();
+    assert.equal(await dialog.getByText(codeProduct.name, { exact: false }).count(), 0);
+    assert.equal(await dialog.getByText(intendedSource, { exact: false }).count(), 0);
+    assert.equal(await dialog.getByRole("button", { name: "Publish to Feed", exact: true }).count(), 0);
+    await dialog.getByRole("button", { name: "Back to draft", exact: true }).and(page.locator(":focus")).waitFor();
+    const bytes = await dialog.locator("img").first().evaluate(async (img) => {
+      const local = img.currentSrc || img.src;
+      if (!local.startsWith("blob:") && !local.startsWith("data:")) throw new Error("Preview image was not browser-local");
+      return Array.from(new Uint8Array(await (await fetch(local)).arrayBuffer()));
+    });
+    assert.deepEqual(bytes, Array.from(expectedBytes), "only the selected post photo is previewed");
+    if (closeViaEscape) await page.keyboard.press("Escape");
+    else await dialog.getByRole("button", { name: "Back to draft", exact: true }).press("Enter");
+    await dialog.waitFor({ state: "hidden" });
+    await preview.and(page.locator(":focus")).waitFor();
+    assert.equal(await caption.inputValue(), expectedCaption);
+    assert.deepEqual([uploads, postBodies.length], before, "preview never initiates a storage upload or a post");
+  };
+
   const postedPhotoNotice = page.getByText("This is the photo people can see when you publish. Check it for personal details.", { exact: true });
   const referenceNotice = page.getByText("Use the suggestion control below to check the barcode. This separate photo won’t be shared.", { exact: true });
   const postText = photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
@@ -941,6 +970,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(uploads, 0, "editing or removing the field does not implicitly upload");
     assert.equal(postBodies.length, 0, "the creator must deliberately publish");
   }
+  if (previewDraft) await rehearsePreview(fixtureAvatarPng, postText, true);
   await activate(button("Publish to Feed"));
   if (storageRejectsFirst) {
     await page.getByText(sizeRecovery
@@ -1025,6 +1055,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
       assert.deepEqual([uploads, postBodies.length], [1, 0], "picking another file does not retry the write");
     }
+    if (previewDraft) await rehearsePreview(replacementHero, postText, false);
     await activate(button("Publish to Feed"));
   }
   await page.getByText(fallback || changeBrand || slowCatalog || photoOnly ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();

@@ -25,6 +25,7 @@ import {
 import { CATEGORIES } from "../../constants/categories";
 import { canChooseBarcodeLabelPhoto, supportsPickedPhotoBarcode } from "../../lib/pickedPhotoBarcode";
 import { TaggedUploadFields } from "../../components/TaggedUploadFields";
+import { PostDraftPreview } from "../../components/PostDraftPreview";
 import { DeviceCaptionBackup } from "../../components/DeviceCaptionBackup";
 import { captionBackupFixture, nativeCaptionDraft } from "../../lib/nativeCaptionDraft";
 import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
@@ -158,6 +159,15 @@ function SignedInUpload() {
   const uploadedPhoto = useRef<{ photo: PickedPhoto; ownerId: string; url: string } | null>(null);
   const [titleDraft, setTitleDraft] = useState<PhotoCaptionDraft>({ text: "" });
   const { text: title, suggested: usedPhotoCaption } = titleDraft;
+  const [draftPreview, setDraftPreview] = useState<{ photo: PickedPhoto; ownerId: string; caption: string } | null>(null);
+  const activePreview = draftPreview && draftPreview.ownerId === ownerId && draftPreview.photo === photo &&
+    !needsPublishReview && !pickerPending ? draftPreview : null;
+  const previewLaunch = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const restorePreviewFocus = useRef(false);
+  const closeDraftPreview = () => {
+    restorePreviewFocus.current = true;
+    setDraftPreview(null);
+  };
   const setTitle = (change: string | ((previous: string) => string)) => {
     setTitleDraft((current) => ({ text: typeof change === "function" ? change(current.text) : change }));
   };
@@ -227,6 +237,8 @@ function SignedInUpload() {
     }
     return () => {
       uploadFocused.current = false;
+      restorePreviewFocus.current = false;
+      setDraftPreview(null);
       if (pendingPickerAttempt.current !== null) {
         // The OS or browser can still complete the old gallery operation.
         // Do not let that response change a draft after the creator left.
@@ -245,6 +257,17 @@ function SignedInUpload() {
       control.focus();
     }
   }, [catalogSuggestion, submitting]);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || activePreview || !restorePreviewFocus.current) return;
+    restorePreviewFocus.current = false;
+    const frame = requestAnimationFrame(() => {
+      const node: unknown = previewLaunch.current;
+      const current = document.activeElement;
+      if (uploadFocused.current && node instanceof HTMLElement && node.getClientRects().length &&
+        (current === document.body || !current || !current.isConnected)) node.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [activePreview]);
   const hasListingDraft = Boolean(
     photo || title.trim() || caption.trim() || brand.trim() || selectedCategory !== DEFAULT_CATEGORY ||
     customCategory.trim() || price.trim() || url.trim() || requestCatalogMatch
@@ -500,7 +523,7 @@ function SignedInUpload() {
 
   const onSubmit = async (event: GestureResponderEvent) => {
     // A queued old preview is not approval to publish it while a replacement is being chosen.
-    if (submitLock.current || pendingPickerAttempt.current !== null ||
+    if (submitLock.current || activePreview || pendingPickerAttempt.current !== null ||
         (ownerId && uncertainOwnerRef.current === ownerId)) return;
     if (!session) {
       Alert.alert(
@@ -796,6 +819,8 @@ function SignedInUpload() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
+      {activePreview && <PostDraftPreview photoUri={activePreview.photo.uri}
+        caption={activePreview.caption} onClose={closeDraftPreview} />}
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.select({ ios: "padding", android: undefined })}
@@ -1048,6 +1073,18 @@ function SignedInUpload() {
             {TAGGED_PHOTO_COMPOSER && (
               <>
                 <Text style={styles.postDivider}>Your post is the photo and caption above.</Text>
+                {photo && ownerId && !needsPublishReview && (
+                  <TouchableOpacity ref={previewLaunch} style={styles.reviewButton} accessibilityRole="button"
+                    accessibilityHint="Shows only the photo and caption. Does not publish."
+                    disabled={submitting || pickerPending}
+                    onPress={() => {
+                      if (submitLock.current || pendingPickerAttempt.current !== null || currentOwnerId.current !== ownerId) return;
+                      Keyboard.dismiss();
+                      setDraftPreview({ photo, ownerId, caption: title.trim() });
+                    }}>
+                    <Text style={styles.reviewLink}>Preview post</Text>
+                  </TouchableOpacity>
+                )}
                 {photo && canChooseBarcodeLabelPhoto() && !taggedProduct && !needsPublishReview && (
                   <View>
                     <TouchableOpacity style={styles.reviewButton} accessibilityRole="button"
