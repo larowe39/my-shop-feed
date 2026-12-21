@@ -1041,3 +1041,14 @@ test("the photo pilot feedback rehearsal enables its Ledger surface only for the
     assert.equal(env.PENCHANT_SMOKE_WITHDRAWN_SHARE_LEDGER, name === "withdrawnSharedPhotoPrivateLedger" ? "1" : undefined);
   }
 });
+
+test("the complete photo-first gate proves the opt-in Feed against its existing default", () => {
+  const names = selectChecks(["--group", "photoFirstPilotCombinedRehearsal"]).names;
+  assert.deepEqual(names, ["signedInFeedPinnedWordmark", "feedOptions", "pagedDiscoverWallKeyboardReturn",
+    "withdrawnSharedPhotoPrivateLedger", "touchCollectionWithoutSave", "touchDiscoverDoubleLike"]);
+  const wanted = environmentForCheck({ EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY: "1" }, names[0]);
+  assert.equal(wanted.PENCHANT_SMOKE_FEED_WORDMARK_SCROLL, "1");
+  assert.equal(wanted.PENCHANT_SMOKE_ACCOUNT_GATE, "1");
+  assert.equal(wanted.EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY, undefined);
+  assert.equal(environmentForCheck({ PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1" }, names[1]).PENCHANT_SMOKE_FEED_WORDMARK_SCROLL, undefined);
+});

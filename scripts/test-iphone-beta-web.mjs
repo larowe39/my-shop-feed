@@ -336,6 +336,7 @@ const signupConfirmationSmoke = process.env.PENCHANT_SMOKE_SIGNUP_CONFIRMATION =
 const authAttemptFeedbackSmoke = process.env.PENCHANT_SMOKE_AUTH_ATTEMPT_FEEDBACK === "1";
 const requiredAccountSetupSmoke = process.env.PENCHANT_SMOKE_REQUIRED_ACCOUNT_SETUP === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
+const feedWordmarkScroll = process.env.PENCHANT_SMOKE_FEED_WORDMARK_SCROLL === "1";
 const appAccountHistory = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "history";
 const appAccountGateSmoke = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "1" || appAccountHistory;
 const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
@@ -398,6 +399,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+      ...(feedWordmarkScroll ? { EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY: "1" } : {}),
       ...((appAccountGateSmoke || shareAccountPostSmoke) ? { EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1" } : {}),
       ...(feedCollectionHold ? {
         EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
@@ -5082,6 +5084,75 @@ test(discoveryPhotoRecovery
         assert.equal(state.commerceBuyerSaves, 1);
         assert.equal(state.commerceBuyerShopClicks, 1, "only an attempted outbound open was recorded");
       }
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (feedWordmarkScroll) {
+      await page.setViewportSize({ width: 360, height: 570 });
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
+        !url.searchParams.has("id") && !url.searchParams.has("or"), async (route) => {
+        const original = await route.fetch();
+        const rows = await original.json();
+        const first = Array.isArray(rows) && rows.find((row) => row.id === productId);
+        if (!first) return route.fulfill({ response: original, json: rows });
+        return route.fulfill({ response: original, json: [...rows, ...Array.from({length: 12}, (_, i) => ({
+          ...first, id: "61000000-0000-4000-8000-" + String(i + 1).padStart(12, "0"),
+          title: "Synthetic scrolling feed post " + i, created_at: "2025-06-01T12:00:00Z",
+        }))] });
+      });
+      if (appAccountGateSmoke) {
+        await page.goto(origin);
+        await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+        assert.equal(await page.getByTestId("feed-pinned-wordmark").count(), 0);
+        assert.equal(await page.getByRole("tab").count(), 0);
+        assert.equal(state.catalogReads, 0);
+        await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await page.getByRole("button", { name: "Sign in", exact: true }).click();
+        await page.waitForURL(origin + "/");
+      } else {
+        await signInFromProfile();
+        await page.goto(origin + "/");
+      }
+      const pinned = page.getByTestId("feed-pinned-wordmark");
+      await pinned.getByRole("heading", { name: "PENCHANT", exact: true }).waitFor();
+      const header = page.getByTestId("scrollable-feed-header");
+      const explore = header.getByRole("button", { name: "Explore categories", exact: true });
+      const forYou = header.getByRole("tab", { name: "For You feed", exact: true });
+      await explore.waitFor();
+      await forYou.waitFor();
+      await page.getByTestId(`feed-listing-${productId}`).waitFor();
+      const before = await pinned.boundingBox();
+      assert.ok(before);
+      await header.evaluate((node) => {
+        for (let p = node.parentElement; p; p = p.parentElement) {
+          if (p.scrollHeight > p.clientHeight + 220 && /auto|scroll/.test(getComputedStyle(p).overflowY)) {
+            p.scrollTop = 240;
+            return;
+          }
+        }
+        throw new Error("Expected a real scrollable Feed from the synthetic fixtures.");
+      });
+      await page.waitForFunction(() => {
+        const bar = document.querySelector('[data-testid="feed-pinned-wordmark"]');
+        const details = document.querySelector('[data-testid="scrollable-feed-header"]');
+        return bar && details && details.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom;
+      });
+      const after = await pinned.boundingBox();
+      assert.ok(after && Math.abs(after.y - before.y) <= 2, "the wordmark stays pinned");
+      assert.equal(await page.getByRole("heading", { name: "PENCHANT", exact: true }).count(), 1);
+      const card = page.getByTestId(`feed-listing-${productId}`);
+      const opener = card.getByRole("button", { name: "View details for " + fixtureTitle, exact: true });
+      await opener.scrollIntoViewIfNeeded();
+      await opener.press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/");
+      await opener.and(page.locator(":focus")).waitFor();
+      await forYou.press("End");
+      await header.getByRole("tab", { name: "Following feed", exact: true }).and(page.locator(":focus")).waitFor();
+      assert.equal(state.saveWrites + state.likeWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

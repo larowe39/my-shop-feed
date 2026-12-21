@@ -27,3 +27,12 @@ account-switch dismissal, and keyboard and drag continuity. The offline
 operator receipt counts Photo and Search separately without including
 messages, IDs, search queries or page paths. Nothing is collected until a
 signed-in person explicitly submits feedback.
+
+## Feed and the rest of the photo pilot
+
+The `photoFirstPilotCombinedRehearsal` gate adds the opt-in pinned Feed
+wordmark with the account gate on, then checks the old Feed controls with the
+flag off. It also covers the paged wall, a withdrawn link with private
+feedback, device-local collections without Save, and touch Like. Verify the
+exact receipt before attributing results to a release candidate. None of
+these test flags turns a feature on in a hosted app.
