@@ -8,7 +8,7 @@ import { useFeedRankingClock } from "../../hooks/use-feed-ranking-clock";
 import { useAuth } from "../../hooks/AuthContext";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter, useScrollToTop } from "expo-router";
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -123,6 +123,10 @@ function SearchContent() {
   const canLookUpSellers = sellerQueryLength >= 2;
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
   const allResultTypes = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const searchScroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  // The bar still scrolls away. Reselecting the active Search tab gets it
+  // back without resetting the draft query or the discoveries already read.
+  useScrollToTop(searchScroll);
   const [productOrder, setProductOrder] = useState<ListingSortOrder>("default");
   const browseFocusPrefix = useId();
   const searchFieldId = `${browseFocusPrefix}-search-field`;
@@ -607,7 +611,7 @@ function SearchContent() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+      <ScrollView ref={searchScroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
         onScroll={usePagedDiscover ? onExploreScroll : undefined} scrollEventThrottle={32}>
         <Text style={styles.eyebrow}>PENCHANT</Text>
         <Text {...searchHeading(1)} style={styles.title}>SEARCH & DISCOVER</Text>
