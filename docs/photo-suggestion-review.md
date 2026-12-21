@@ -151,13 +151,12 @@ existing pinned phone retest is a separate workflow.
 ### Finding the brand from a readable product code
 
 With the experimental option on, and before typing a brand, a creator can
-ask for **Suggest brand and product from photo**. Only the recognized
+ask for **Look up a product by barcode**. Only the recognized
 retail number is compared with indexed public product UPC and GTIN fields.
 A unique, fully verified product is offered with its catalog brand. Nothing
 is filled until the creator chooses the suggestion; then the product
 sets its category as normal. The caption and photo are unchanged, and
-there is no destination link added. It does not identify unlabelled
-objects or fill captions.
+there is no destination link added. It does not recognize brand logos, identify unlabelled objects or fill captions.
 
 When an index is unavailable, multiple results disagree, or no direct
 product matches, manual entry and brand-specific lookup remain available.
