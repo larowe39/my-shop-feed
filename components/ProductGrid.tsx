@@ -25,6 +25,8 @@ type ProductGridProps = {
   onOpenFocus?: (activator: unknown, returnId: string) => void;
   canHoldPhoto?: (product: Product) => boolean;
   onHoldPhoto?: (product: Product, touch?: CollectionTouch) => void;
+  canDoubleTapPhoto?: (product: Product) => boolean;
+  onDoubleTapPhoto?: (product: Product) => Promise<boolean>;
   onImpression?: (product: Product) => void;
   // Refreshable screens can keep the same in-memory Set across a grid remount.
   seenImpressionsRef?: React.RefObject<Set<string>>;
@@ -177,6 +179,8 @@ export function ProductGrid({
   onOpenFocus,
   canHoldPhoto,
   onHoldPhoto,
+  canDoubleTapPhoto,
+  onDoubleTapPhoto,
   onImpression,
   seenImpressionsRef,
   renderItemAction,
@@ -191,6 +195,39 @@ export function ProductGrid({
 }: ProductGridProps) {
   const photoFirst = requestedPhotoFirst || TAGGED_PHOTO_COMPOSER;
   const consumedHold = useRef<string | null>(null);
+  const recentTouch = useRef<{ controlId: string; beganAt: number } | null>(null);
+  const listensForQuickTouch = Platform.OS === "web" && Boolean(onDoubleTapPhoto);
+  useEffect(() => {
+    if (!listensForQuickTouch) return;
+    const begin = (event: TouchEvent) => {
+      const node = event.target instanceof Element ? event.target.closest('[role="button"][id]') : null;
+      recentTouch.current = node && event.touches.length === 1 ? { controlId: node.id, beganAt: Date.now() } : null;
+    };
+    const clearTouch = () => { recentTouch.current = null; };
+    document.addEventListener("touchstart", begin, true);
+    document.addEventListener("touchcancel", clearTouch, true);
+    return () => {
+      document.removeEventListener("touchstart", begin, true);
+      document.removeEventListener("touchcancel", clearTouch, true);
+    };
+  }, [listensForQuickTouch]);
+  const pendingTap = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const receiptTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const interactionEpoch = useRef(0);
+  const [likeReceipt, setLikeReceipt] = useState<{ id: string; accepted: boolean } | null>(null);
+  const currentRows = useRef(products);
+  useLayoutEffect(() => { currentRows.current = products; }, [products]);
+  const cancelTap = useCallback(() => {
+    if (pendingTap.current) clearTimeout(pendingTap.current.timer);
+    pendingTap.current = null;
+  }, []);
+  useFocusEffect(useCallback(() => () => {
+    interactionEpoch.current += 1;
+    recentTouch.current = null;
+    cancelTap();
+    if (receiptTimer.current) clearTimeout(receiptTimer.current);
+    setLikeReceipt(null);
+  }, [cancelTap]));
   // Dedupes impressions per mounted grid so scroll/re-render cycles don't spam analytics.
   const localImpressionsRef = useRef<Set<string>>(new Set());
   const impressedIdsRef = seenImpressionsRef ?? localImpressionsRef;
@@ -291,17 +328,22 @@ export function ProductGrid({
                 const photo = buildPhoto(media);
                 const holdEnabled = Boolean(onHoldPhoto && canHoldPhoto?.(item) &&
                   media.phase !== "failed" && relatedPhotoPreview(item));
+                const doubleTapEnabled = Boolean(onDoubleTapPhoto && canDoubleTapPhoto?.(item) &&
+                  media.phase !== "failed" && relatedPhotoPreview(item));
                 return <>
                   {coveredPhoto && photo}
                   <Pressable
                     ref={media.openRef}
                     accessibilityRole="button"
                     accessibilityLabel={openWithDetails}
+                    testID={doubleTapEnabled ? "discover-double-tap-photo" : undefined}
                     {...describedDetails}
-                    nativeID={onOpenFocus ? listingControlId : undefined}
+                    nativeID={onOpenFocus || onDoubleTapPhoto ? listingControlId : undefined}
                     onPressIn={holdEnabled ? () => { consumedHold.current = null; } : undefined}
                     onLongPress={holdEnabled ? (event) => {
                       consumedHold.current = item.id;
+                      recentTouch.current = null;
+                      cancelTap();
                       const originalType = (event.nativeEvent as { type?: string }).type;
                       const source = Platform.OS === "web" && originalType === "touchstart" && event.nativeEvent.touches?.length === 1
                         ? event.nativeEvent.touches[0] : undefined;
@@ -311,14 +353,45 @@ export function ProductGrid({
                         y: source.pageY - window.scrollY,
                       } : undefined);
                     } : undefined}
-                    accessibilityHint={holdEnabled ? "Touch and hold to organize this photo." : undefined}
+                    accessibilityHint={[
+                      doubleTapEnabled && "Double-tap to like this photo.",
+                      holdEnabled && "Touch and hold to organize this photo.",
+                    ].filter(Boolean).join(" ") || undefined}
                     onPress={(event) => {
                       if (holdEnabled && consumedHold.current === item.id) { consumedHold.current = null; return; }
-                      onOpenFocus?.(event.target, listingControlId);
-                      onPressProduct(item);
+                      const activator = event.target;
+                      const open = () => {
+                        if (!currentRows.current.some((row) => row.id === item.id)) return;
+                        onOpenFocus?.(activator, listingControlId);
+                        onPressProduct(item);
+                      };
+                      const touch = recentTouch.current;
+                      recentTouch.current = null;
+                      const clicks = (event.nativeEvent as { detail?: number }).detail;
+                      const isQuickTouch = doubleTapEnabled && clicks !== 0 && touch?.controlId === listingControlId &&
+                        Date.now() - touch.beganAt <= 380;
+                      if (!isQuickTouch) { cancelTap(); open(); return; }
+                      if (pendingTap.current?.id === item.id) {
+                        cancelTap();
+                        const epoch = interactionEpoch.current;
+                        void onDoubleTapPhoto?.(item).then((accepted) => {
+                          if (interactionEpoch.current !== epoch || !currentRows.current.some((row) => row.id === item.id)) return;
+                          if (receiptTimer.current) clearTimeout(receiptTimer.current);
+                          setLikeReceipt({ id: item.id, accepted });
+                          receiptTimer.current = setTimeout(() => setLikeReceipt(null), 1500);
+                        });
+                        return;
+                      }
+                      cancelTap();
+                      pendingTap.current = { id: item.id, timer: setTimeout(() => { pendingTap.current = null; open(); }, 280) };
                     }}
                   >
                     {!coveredPhoto && photo}
+                    {likeReceipt?.id === item.id && <View pointerEvents="none" style={styles.photoLikeReceipt}>
+                      <Text accessibilityLiveRegion="polite" style={styles.photoLikeText}>
+                        {likeReceipt.accepted ? "♥ Liked" : "Like not confirmed"}
+                      </Text>
+                    </View>}
                     {!photoWall && <View style={styles.meta}>
                       {brandLabel && <Text style={styles.brand} numberOfLines={1}>{brandLabel}</Text>}
                       <Text style={styles.title} numberOfLines={2}>
@@ -342,6 +415,9 @@ export function ProductGrid({
 }
 
 const styles = StyleSheet.create({
+  photoLikeReceipt: { position: "absolute", bottom: 5, left: 5, right: 5, borderRadius: 8,
+    paddingVertical: 4, backgroundColor: "#152b21", zIndex: 1 },
+  photoLikeText: { color: "#fff", textAlign: "center", fontSize: 12, fontWeight: "700" },
   content: { paddingBottom: 24 },
   row: { gap: 12 },
   wallRow: { gap: 0 },

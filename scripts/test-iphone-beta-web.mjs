@@ -135,11 +135,12 @@ const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLIS
 const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
+const discoverWebDoubleTap = process.env.PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE === "1";
 const collectionWebDrag = process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG === "1";
 const independentCollections = collectionWebDrag || process.env.PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS === "1";
 const profileCollections = independentCollections || process.env.PENCHANT_SMOKE_PROFILE_COLLECTIONS === "1";
 const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD === "1";
-const discoverCollectionHold = profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
+const discoverCollectionHold = discoverWebDoubleTap || profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
 const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
 const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
 const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
@@ -399,6 +400,7 @@ function exportWeb(dir, origin, tempRoot) {
         EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
       } : {}),
       ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
+      ...(discoverWebDoubleTap ? { EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1" } : {}),
       ...(collectionWebDrag ? { EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG: "1" } : {}),
       ...(independentCollections ? { EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1" } : {}),
       ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
@@ -5003,6 +5005,53 @@ test(discoveryPhotoRecovery
         }
         return point;
       };
+      if (discoverWebDoubleTap) {
+        await photo.click({ trial: true });
+        await photo.and(page.getByTestId("discover-double-tap-photo")).waitFor();
+        const target = await photo.boundingBox();
+        assert.ok(target?.width && target?.height);
+        const x = Math.round(target.x + target.width / 2);
+        const y = Math.round(target.y + target.height / 2);
+        const fastTouch = async () => {
+          await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
+          await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+        };
+        // This fixture deliberately refuses the first Like; a double tap
+        // must report that and wait for a second deliberate gesture.
+        const recoveredLikeRead = page.waitForResponse((response) => response.request().method() === "GET" &&
+          new URL(response.url()).pathname === "/rest/v1/product_likes");
+        await fastTouch();
+        await fastTouch();
+        await page.getByText("Like not confirmed", { exact: true }).waitFor();
+        await recoveredLikeRead;
+        assert.equal(new URL(page.url()).pathname, "/search");
+        assert.equal(state.likeAttempts, 1);
+        assert.equal(state.likeWrites, 0);
+        assert.equal(state.liked, false);
+        await fastTouch();
+        await fastTouch();
+        await page.getByText("♥ Liked", { exact: true }).waitFor();
+        assert.equal(new URL(page.url()).pathname, "/search");
+        assert.equal(state.likeWrites, 1);
+        assert.equal(state.liked, true);
+        await fastTouch();
+        await fastTouch();
+        await page.getByText("♥ Liked", { exact: true }).waitFor();
+        assert.equal(state.likeWrites, 1, "a repeat double tap must not undo a Like");
+        await hold();
+        await dialog.getByRole("button", { name: "Done organizing", exact: true }).tap();
+        await dialog.waitFor({ state: "hidden" });
+        await photo.tap();
+        await page.waitForURL(origin + "/" + productId);
+        await page.goto(origin + "/search");
+        await photo.focus();
+        await page.keyboard.press("Enter");
+        await page.waitForURL(origin + "/" + productId);
+        assert.equal(state.likeWrites, 1);
+        assert.equal(state.saveWrites, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       if (collectionWebDrag) {
         const add = dialog.getByRole("button", { name: "Add to list: Fixture Drag List", exact: true });
         const done = dialog.getByRole("button", { name: "Done organizing", exact: true });

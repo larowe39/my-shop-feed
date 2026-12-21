@@ -50,6 +50,8 @@ import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { takeSearchEntryFocus } from "../../lib/searchEntryFocus";
 
+const DISCOVER_WEB_DOUBLE_TAP_LIKE = Platform.OS === "web" && TAGGED_PHOTO_COMPOSER &&
+  process.env.EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE === "1";
 const DISCOVER_COLLECTION_WEB_DRAG = Platform.OS === "web" &&
   process.env.EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG === "1";
 const DISCOVER_COLLECTION_HOLD = TAGGED_PHOTO_COMPOSER && process.env.EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD === "1";
@@ -103,7 +105,7 @@ function SearchContent() {
   const { canShowSeller, status: blocksStatus } = useSellerBlocks();
   const {
     products: catalogProducts, sellerProfiles, followingIds, followsStatus, toggleFollow, isFollowPending,
-    likedIds, savedIds, savedReadStatus, isSavePending, affinityLookup, loading: productsLoading, error: catalogError, catalogErrorCode, catalogSearchIncomplete, refresh,
+    likedIds, likesReadStatus, isLikePending, setProductLiked, savedIds, savedReadStatus, isSavePending, affinityLookup, loading: productsLoading, error: catalogError, catalogErrorCode, catalogSearchIncomplete, refresh,
   } = useProducts();
   const products = useMemo(() => FOOD_DRINK_DISCOVERY_PILOT
     ? catalogProducts.filter(publicDiscoveryDisplaysPost) : catalogProducts, [catalogProducts]);
@@ -250,6 +252,9 @@ function SearchContent() {
     (INDEPENDENT_PRIVATE_COLLECTIONS ||
       (savedReadStatus === "ready" && savedIds.includes(item.id) && !isSavePending(item.id))) &&
     Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id);
+  const canLikeByTouch = (item: Product) => DISCOVER_WEB_DOUBLE_TAP_LIKE && wallEnabled && !query &&
+    Boolean(viewerId) && blocksStatus === "ready" && !productsLoading && !catalogError &&
+    likesReadStatus === "ready" && Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id);
   const organizingPhoto = organizingId ? discoveryProducts.find((item) =>
     item.id === organizingId && canOrganizePhoto(item)) : undefined;
   useFocusEffect(useCallback(() => dismissOrganization, [dismissOrganization]));
@@ -664,9 +669,14 @@ function SearchContent() {
           <>
             {!catalogPending && !blockedListingsPending && discoveryProducts.length > 0 &&
               <View testID="paged-discover-wall" style={{marginTop:10}}>
-                <ProductGrid photoFirst photoWall products={discoveryProducts.filter((item) => !!item.image_url &&
+                <ProductGrid key={viewerId} photoFirst photoWall products={discoveryProducts.filter((item) => !!item.image_url &&
                   listingMediaPolicy(item.moderation) === "visible" && canShowSeller(item.user_id))}
                   onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
+                  canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_WEB_DOUBLE_TAP_LIKE ? async (item) => {
+                    if (!canLikeByTouch(item) || isLikePending(item.id)) return false;
+                    if (likedIds.includes(item.id)) return true;
+                    return await setProductLiked(item.id) === "updated";
+                  } : undefined}
                   canHoldPhoto={canOrganizePhoto} onHoldPhoto={(item, touch) => {
                     if (canOrganizePhoto(item)) setOrganization({ id: item.id, touch: DISCOVER_COLLECTION_WEB_DRAG ? touch : undefined });
                   }} emptyTitle="No photos yet"

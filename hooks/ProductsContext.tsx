@@ -85,6 +85,7 @@ type ProductsContextType = {
   isSavePending: (id: string) => boolean;
   isFollowPending: (sellerId: string) => boolean;
   toggleLike: (id: string) => Promise<ToggleReactionResult>;
+  setProductLiked: (id: string) => Promise<ToggleReactionResult>;
   toggleSave: (id: string) => Promise<ToggleReactionResult>;
   setProductSaved: (id: string, saved: boolean) => Promise<ToggleReactionResult>;
   toggleFollow: (sellerId: string) => Promise<ToggleReactionResult>;
@@ -720,6 +721,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     [toggleReaction]
   );
 
+  const setProductLiked = useCallback((id: string) => toggleReaction(id, "like", true), [toggleReaction]);
+
   const toggleSave = useCallback(
     (id: string) => toggleReaction(id, "save"),
     [toggleReaction]
@@ -915,6 +918,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       isSavePending: (id: string) => Boolean(viewerId && reactionOwner === viewerId && pendingReactions.save.has(id)),
       isFollowPending: (sellerId: string) => pendingFollows.has(sellerId),
       toggleLike,
+      setProductLiked,
       toggleSave,
       setProductSaved,
       toggleFollow,
@@ -946,6 +950,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       pendingReactions,
       pendingFollows,
       toggleLike,
+      setProductLiked,
       toggleSave,
       setProductSaved,
       toggleFollow,

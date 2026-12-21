@@ -59,3 +59,12 @@ tap/keyboard operable; it does not toggle existing membership on drop.
 Native drag is unchanged, and physical iPhone Safari needs its own check.
 Run `node --test scripts/private-collection-drop.test.mjs` and the isolated
 browser smoke with `PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG=1`.
+
+`EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE=1` is a separate
+touch-only pilot flag on the signed-in Discover photo wall. Two quick taps on
+one eligible photo add a Like, not toggle it. One tap still opens the post
+after a short double-tap window. Keyboard activation remains immediate;
+holding still opens the private list picker when that flag is on. Run
+`PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE=1` on the isolated web smoke to
+exercise repeated double taps, ordinary tap, keyboard, and hold. This does
+not turn the interaction on for native, Search results, or other tabs.
