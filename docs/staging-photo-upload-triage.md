@@ -110,3 +110,9 @@ still says the post is unconfirmed. Neither state triggers another
 upload or publish. **Find this post** can retry the lookup when its
 current request finishes, and only a verified match opens the earlier
 post. These responses are synthetic, not current Staging results.
+
+After a verified match, **Start another post** lets the creator confirm
+clearing only the local draft. **Keep this draft** still cancels that
+action. The isolated touch check confirms this does not publish again,
+re-review, or remove the earlier post: it remains available to open,
+edit and view with its original photo. This is not delete functionality.

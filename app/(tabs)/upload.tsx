@@ -142,6 +142,7 @@ function SignedInUpload() {
   };
   const [confirmDraftDiscard, setConfirmDraftDiscard] = useState(false);
   const needsPublishReview = Boolean(ownerId && publishReview?.ownerId === ownerId);
+  const recoveredEarlierPost = needsPublishReview && receiptReview?.state === "found";
   const currentOwnerId = useRef(ownerId);
   useLayoutEffect(() => {
     currentOwnerId.current = ownerId;
@@ -1448,11 +1449,15 @@ function SignedInUpload() {
               </>)}
               {confirmDraftDiscard ? (
                 <View style={needsPublishReview ? styles.discardReview : styles.discardConfirmation}>
-                  <Text accessibilityRole="header" style={styles.reviewTitle}>Discard the draft on this device?</Text>
+                  <Text accessibilityRole="header" style={styles.reviewTitle}>
+                    {recoveredEarlierPost ? "Start a new photo draft?" : "Discard the draft on this device?"}
+                  </Text>
                   <Text accessibilityLiveRegion="polite" style={styles.reviewHint}>
-                    {needsPublishReview
-                      ? "This clears the draft and selected photo. It won’t delete a post that was already published."
-                      : "This clears the text and any selected photo without publishing anything."}
+                    {recoveredEarlierPost
+                      ? "This clears the draft on this device. Your earlier post stays as it is."
+                      : needsPublishReview
+                        ? "This clears the draft and selected photo. It won’t delete a post that was already published."
+                        : "This clears the text and any selected photo without publishing anything."}
                   </Text>
                   <TouchableOpacity ref={keepDraftButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
                     nextDraftFocus.current = "discard";
@@ -1466,7 +1471,7 @@ function SignedInUpload() {
                     nextDraftFocus.current = "photo";
                     resetListingDraft();
                   }}>
-                    <Text style={styles.discardLink}>Discard draft</Text>
+                    <Text style={styles.discardLink}>{recoveredEarlierPost ? "Start new draft" : "Discard draft"}</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
@@ -1474,7 +1479,7 @@ function SignedInUpload() {
                   nextDraftFocus.current = "keep";
                   setConfirmDraftDiscard(true);
                 }}>
-                  <Text style={styles.reviewLink}>Discard this local draft</Text>
+                  <Text style={styles.reviewLink}>{recoveredEarlierPost ? "Start another post" : "Discard this local draft"}</Text>
                 </TouchableOpacity>
               )}
             </View>

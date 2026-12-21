@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   const title = "Synthetic workbench light";
@@ -129,12 +129,28 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.equal(reviews, 0);
     if (touch) assert.ok(await page.evaluate(() => window.fixtureReceiptTouches) >= (readTrouble ? 5 : 3),
       "the pending receipt path used touches, not just keyboard activation");
+    if (startAnother) {
+      await activate(button("Start another post"));
+      await text("Start a new photo draft?").waitFor();
+      await text("This clears the draft on this device. Your earlier post stays as it is.").waitFor();
+      assert.equal(await draft.inputValue(), title);
+      await activate(button("Keep this draft"));
+      assert.equal(await draft.inputValue(), title);
+      await activate(button("Start another post"));
+      await activate(button("Start new draft"));
+      await button("Photo Library").waitFor();
+      assert.equal(await draft.inputValue(), "");
+      assert.equal(await text("Photo Ready").count(), 0);
+      assert.equal(await button("View earlier post").count(), 0);
+      assert.deepEqual({ uploads, insertAttempts, editAttempts, reviews }, { uploads: 1, insertAttempts: 1, editAttempts: 0, reviews: 0 });
+    }
     if (fullLoop) {
       // Simulate the separate moderation approval in the disposable fixture
       // only. Neither verifying a receipt nor editing the caption approves it.
       listing = { ...listing, product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
       const sourcePhoto = listing.image_url;
-      await button("View earlier post").press("Enter");
+      if (startAnother) await page.goto(origin + "/" + productId);
+      else await button("View earlier post").press("Enter");
       await page.waitForURL(origin + "/" + productId);
       await page.getByRole("heading", { name: title, exact: true }).waitFor();
       await button("Edit Post").press("Enter");
