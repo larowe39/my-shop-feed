@@ -303,7 +303,7 @@ export async function exerciseSellerListing({ page, origin, moderationUnavailabl
     }
     releaseUpload();
     assert.equal((await failedUpload).status(), 400);
-    await visibleText("Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.").waitFor();
+    await visibleText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.").waitFor();
     await assertDraft();
     assert.deepEqual(counts, { uploads: 1, inserts: 0, published: 0, pending: 0, moderate: 0 });
 
