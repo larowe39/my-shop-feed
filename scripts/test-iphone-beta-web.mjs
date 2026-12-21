@@ -5645,6 +5645,8 @@ test(discoveryPhotoRecovery
       await page.setViewportSize({width:350,height:540});
       const typedPhotoWall = process.env.PENCHANT_SMOKE_TYPED_PHOTO_WALL === "1";
       const photo = origin + "/fixture-search-tab-query.png";
+      const mediaBoundary = typedPhotoWall && process.env.PENCHANT_SMOKE_TYPED_PHOTO_MEDIA_BOUNDARY === "1";
+      let withheldReads = 0;
       await page.route(photo, (route) => route.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
       state.collectionAdditions = Array.from({length:18}, (_, i) => ({
         id:"62000000-0000-4000-8000-" + String(i+1).padStart(12,"0"),
@@ -5654,12 +5656,28 @@ test(discoveryPhotoRecovery
         catalog_product_id:null,catalog_variant_id:null,
         product_moderation:{status:"approved",is_hidden:false,is_blurred:false},
       }));
-      await page.goto(origin + "/sign-in");
+      if (mediaBoundary) {
+        const withheldPaths = new Set(["/fixture-withheld-covered.png","/fixture-withheld-hidden.png","/fixture-withheld-pending.png"]);
+        await page.route((u) => u.origin === origin && withheldPaths.has(u.pathname), (route) => {
+          withheldReads++;
+          return route.abort();
+        });
+        for (const [name,n,moderation] of [
+          ["covered",91,{status:"approved",is_hidden:false,is_blurred:true}],
+          ["hidden",92,{status:"hidden",is_hidden:true,is_blurred:false}],
+          ["pending",93,{status:"pending",is_hidden:false,is_blurred:false}],
+        ]) state.collectionAdditions.push({
+          ...state.collectionAdditions[0], id:"62000000-0000-4000-8000-"+String(n).padStart(12,"0"),
+          title:"Toolcase withheld " + name, image_url:origin+"/fixture-withheld-"+name+".png",
+          product_moderation:moderation,
+        });
+      }
+      await page.goto(origin + (mediaBoundary ? "/sign-in?search=1" : "/sign-in"));
       await page.getByPlaceholder("Email", {exact:true}).fill(testerEmail);
       await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
       await page.getByRole("button", {name:"Sign in",exact:true}).press("Enter");
       const tab = page.getByRole("tab", {name:/^Search$/});
-      await tab.press("Enter");
+      if (!mediaBoundary) await tab.press("Enter");
       await page.waitForURL(origin + "/search");
       const search = page.getByPlaceholder("Photos, creators, categories, brands",{exact:true});
       const top = await search.evaluate((input) => input.getBoundingClientRect().top);
@@ -5677,6 +5695,10 @@ test(discoveryPhotoRecovery
         assert.equal(positions[0].y,positions[2].y);
         assert.ok(positions[3].y > positions[0].y);
         assert.equal((await wall.innerText()).trim(),"");
+        if (mediaBoundary) {
+          assert.equal(await page.getByRole("button",{name:/Open Toolcase withheld/}).count(),0);
+          assert.equal(withheldReads,0,"filtered photo discovery never requests withheld media");
+        }
         assert.equal(await page.getByRole("button",{name:"Sort photo results",exact:true}).count(),0);
         await first.press("Enter");
         await page.waitForURL(origin + "/62000000-0000-4000-8000-000000000001");
@@ -5710,6 +5732,7 @@ test(discoveryPhotoRecovery
       assert.equal(await filter.getAttribute("aria-pressed"),"true");
       assert.equal(await first.count(),1);
       assert.equal(state.catalogReads,catalogReads);
+      if (mediaBoundary) assert.equal(withheldReads,0);
       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);
       assert.deepEqual(failures,[]);
       return;
@@ -8713,6 +8736,10 @@ test(discoveryPhotoRecovery
       return;
     }
 
+    // Synthetic paged media follows the same loopback URL contract as
+    // real Discover images. It is never fetched from a remote host.
+    const pagedFixturePhoto = origin + "/fixture-paged-discover-photo.png";
+    await page.route(pagedFixturePhoto, (route) => route.fulfill({contentType:"image/png",body:png}));
     if (process.env.PENCHANT_SMOKE_DISCOVER_WALL_OWNER_AUTOPAGE === "1") {
       const wall = page.getByTestId("paged-discover-wall");
       const oldTitle = "Delayed photo for the former viewer";
@@ -8721,7 +8748,7 @@ test(discoveryPhotoRecovery
       const row = (id, title, visible) => ({
         id, title, category: "Fashion", brand: "Fixture Fabric", user_id: sellerId,
         created_at: "2026-12-21T08:00:00.011112Z",
-        image_url: visible ? "data:image/png;base64," + png.toString("base64") : null,
+        image_url: visible ? pagedFixturePhoto : null,
         product_moderation: visible ? null : { status: "hidden", is_hidden: true, is_blurred: false },
       });
       let announceHeld, releaseHeld, markSettled;
@@ -8792,7 +8819,7 @@ test(discoveryPhotoRecovery
     if (process.env.PENCHANT_SMOKE_PAGED_DISCOVER_SWITCH === "1") {
       const row = (id, title) => ({
         id, title, category:"Fashion",brand:"Fixture Fabric",user_id:sellerId,
-        created_at:"2026-12-21T08:00:00.011112Z",image_url:"data:image/png;base64,"+png.toString("base64"),
+        created_at:"2026-12-21T08:00:00.011112Z",image_url:pagedFixturePhoto,
         product_moderation:null,
       });
       let hold, started, completed;
@@ -8874,7 +8901,7 @@ test(discoveryPhotoRecovery
         }
         return route.fulfill({ json:[{
           id, title:photoName, category:"Fashion", brand:"Fixture Fabric", user_id:sellerId,
-          image_url:"data:image/png;base64," + png.toString("base64"), product_moderation:null,
+          image_url:pagedFixturePhoto, product_moderation:null,
         }] });
       });
       await page.goto(origin + "/sign-in?listing=" + id + "&fromDiscover=1");
@@ -8915,7 +8942,7 @@ test(discoveryPhotoRecovery
           id:"95000000-0000-4000-8000-000000000001", title:laterTitle,
           category:"Fashion", brand:"Fixture Fabric", user_id:sellerId,
           created_at:"2026-12-21T08:00:00.011112Z",
-          image_url:"data:image/png;base64," + png.toString("base64"), product_moderation:null,
+          image_url:pagedFixturePhoto, product_moderation:null,
         };
         let discoveryReads = 0;
         await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
@@ -8944,7 +8971,7 @@ test(discoveryPhotoRecovery
       const newTitle = "New account current photo";
       const photo = (title) => ({
         id, title, category: "Fashion", brand: "Fixture Fabric", user_id: sellerId,
-        image_url: "data:image/png;base64," + png.toString("base64"), product_moderation: null,
+        image_url: pagedFixturePhoto, product_moderation: null,
       });
       let release, started, settled;
       const firstStarted = new Promise((resolve) => { started = resolve; });
@@ -9005,7 +9032,7 @@ test(discoveryPhotoRecovery
       const entries = Array.from({length:361}, (_,i)=>({
         id:"90000000-0000-4000-8000-"+String(800-i).padStart(12,"0"),
         title:"Sparse fixture "+i,category:"Fashion",brand:"Fixture Fabric", user_id:sellerId,
-        created_at:"2026-12-21T08:00:00.011112Z",image_url:"data:image/png;base64,"+png.toString("base64"),
+        created_at:"2026-12-21T08:00:00.011112Z",image_url:pagedFixturePhoto,
         product_moderation:i<360 ? {status:"hidden",is_hidden:true} : null,
       }));
       let pages=0;
@@ -9041,7 +9068,7 @@ test(discoveryPhotoRecovery
       const entries = Array.from({length:121}, (_,i)=>({
         id:"90000000-0000-4000-8000-"+String(800-i).padStart(12,"0"),
         title:"Paged photo "+i,category:"Fashion",brand:"Fixture Fabric", user_id:sellerId,
-        created_at:"2026-12-21T08:00:00.011112Z",image_url:"data:image/png;base64,"+png.toString("base64"),
+        created_at:"2026-12-21T08:00:00.011112Z",image_url:pagedFixturePhoto,
         product_moderation:i===2 ? {status:"hidden",is_hidden:true} : null,
       }));
       const verifyDetail = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL === "1";

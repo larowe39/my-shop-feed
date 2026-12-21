@@ -202,23 +202,25 @@ function SearchContent() {
     return () => clearTimeout(timer);
   }, [normalizedInput]);
 
-  const indexedSearch = useMemo(() => prepareProductSearchGroups(products, {
-    includeApprovedCaptions: PHOTO_POST_CAPTION_ENABLED,
-  }), [products]);
+  const usePagedDiscover = process.env.EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER === "1" && !!viewerId;
+  const wallEnabled = usePagedDiscover && PAGED_DISCOVERY_WALL;
+  const indexedSearch = useMemo(() => prepareProductSearchGroups(
+    wallEnabled ? products.filter((product) => product.moderation?.status !== "pending") : products, {
+      includeApprovedCaptions: PHOTO_POST_CAPTION_ENABLED,
+    }), [products, wallEnabled]);
   const { matches: productResults, partialMatches } = useMemo(() => indexedSearch(catalogPending ? "" : query),
     [catalogPending, indexedSearch, query]);
   const captionExcerpt = PHOTO_POST_CAPTION_ENABLED
     ? (product: Product) => searchPhotoCaptionExcerpt(product, query) : undefined;
   const productResultCount = productResults.length + partialMatches.length;
-  const usePagedDiscover = process.env.EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER === "1" && !!viewerId;
-  const wallEnabled = usePagedDiscover && PAGED_DISCOVERY_WALL;
   const photoResultWall = wallEnabled && resultFilter === "products";
+  const canShowPhotoInWall = useCallback((item: Pick<Product, "image_url" | "moderation" | "user_id">) =>
+    Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id), [canShowSeller]);
   const visiblePhotoMatches = useMemo(() => {
     if (!photoResultWall || blockedListingsPending) return { rows: [], partial: false };
-    const shareable = (item: Product) => Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id);
-    const exact = productResults.filter(shareable);
-    return exact.length ? { rows: exact, partial: false } : { rows: partialMatches.filter(shareable), partial: true };
-  }, [photoResultWall, blockedListingsPending, productResults, partialMatches, canShowSeller]);
+    const exact = productResults.filter(canShowPhotoInWall);
+    return exact.length ? { rows: exact, partial: false } : { rows: partialMatches.filter(canShowPhotoInWall), partial: true };
+  }, [photoResultWall, blockedListingsPending, productResults, partialMatches, canShowPhotoInWall]);
   const canSortProducts = resultFilter === "products" && !photoResultWall && canSortDiscoveryPrices(productResults);
   const orderedProducts = useMemo(() => canSortProducts && productOrder !== "default"
     ? sortListingsByPrice(productResults, productOrder) : productResults, [canSortProducts, productOrder, productResults]);
@@ -237,24 +239,27 @@ function SearchContent() {
   }, [query]);
   // Search Explore takes the first six cards from the same discovery ranker as Home.
   const laterPhotos = useDiscoveryCatalogPages<LaterDiscoveryPhoto>({
-    enabled: usePagedDiscover, ownerId: viewerId, canShow: (photo) =>
-      typeof photo.title === "string" && typeof photo.category === "string" &&
-      typeof photo.image_url === "string" && !!photo.image_url.trim() &&
-      publicDiscoveryDisplaysPost({ category: photo.category, moderation: discoveryPageModeration(photo) }) &&
-      listingMediaPolicy(discoveryPageModeration(photo)) === "visible" &&
-      (!discoveryPageModeration(photo)?.status || discoveryPageModeration(photo)?.status === "approved") && canShowSeller(photo.user_id),
+    enabled: usePagedDiscover, ownerId: viewerId, canShow: (photo) => {
+      const moderation = discoveryPageModeration(photo);
+      if (typeof photo.title !== "string" || typeof photo.category !== "string" ||
+          typeof photo.image_url !== "string" || !photo.image_url.trim() ||
+          !publicDiscoveryDisplaysPost({ category: photo.category, moderation })) return false;
+      return wallEnabled ? canShowPhotoInWall({ ...photo, moderation })
+        : listingMediaPolicy(moderation) === "visible" &&
+          (!moderation?.status || moderation.status === "approved") && canShowSeller(photo.user_id);
+    },
   });
   const discoveryProducts = useMemo(() => {
     const base = rankDiscoveryFeed(products, {
       affinityLookup, likedIds, savedIds, followingIds, currentUserId: viewerId, nowMs: rankingTime,
     });
     if (!usePagedDiscover) return base.slice(0,6);
-    const initialPhotos = wallEnabled ? base.filter((photo) => !!photo.image_url?.trim() && listingMediaPolicy(photo.moderation) === "visible" && canShowSeller(photo.user_id)) : base;
+    const initialPhotos = wallEnabled ? base.filter(canShowPhotoInWall) : base;
     const initial = new Set(initialPhotos.map((photo) => photo.id));
     return [...initialPhotos, ...laterPhotos.rows.filter((photo) => !initial.has(photo.id)).map((photo): Product => ({
       ...photo, price: null, url: null, moderation: discoveryPageModeration(photo),
     }))];
-  }, [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime, usePagedDiscover, wallEnabled, canShowSeller, laterPhotos.rows]);
+  }, [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime, usePagedDiscover, wallEnabled, canShowPhotoInWall, laterPhotos.rows]);
   const [organization, setOrganization] = useState<{ id: string; touch?: CollectionTouch } | null>(null);
   const organizingId = organization?.id;
   const dismissOrganization = useCallback(() => setOrganization(null), []);
@@ -680,8 +685,7 @@ function SearchContent() {
           <>
             {!catalogPending && !blockedListingsPending && discoveryProducts.length > 0 &&
               <View testID="paged-discover-wall" style={{marginTop:10}}>
-                <ProductGrid key={viewerId} photoFirst photoWall products={discoveryProducts.filter((item) => !!item.image_url &&
-                  listingMediaPolicy(item.moderation) === "visible" && canShowSeller(item.user_id))}
+                <ProductGrid key={viewerId} photoFirst photoWall products={discoveryProducts.filter(canShowPhotoInWall)}
                   onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
                   canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_WEB_DOUBLE_TAP_LIKE ? async (item) => {
                     if (!canLikeByTouch(item) || isLikePending(item.id)) return false;
