@@ -48,6 +48,7 @@ const suites = Object.freeze({
   studioTouchPhotoThenSource: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_STUDIO_TOUCH_SOURCE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioPreviewThenTagExistingPhoto: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-category-viewer", PENCHANT_SMOKE_STUDIO_ATTACH_LATER: "direct", PENCHANT_SMOKE_STUDIO_PREVIEW_DRAFT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioPreviewUsesOnlyPostPhoto: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_STUDIO_PREVIEW_DRAFT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  taggedProductDetailsRespectCover: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_TAGGED_PRODUCT_COVER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedProductDetailsOnlyWhenRequested: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   recoveredPhotoSourceLinkLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   touchPostPhotoSizeRecoveryLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-size-touch", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
