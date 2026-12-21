@@ -94,19 +94,43 @@ function boundedCatalogRead<T>(signal: AbortSignal, read: (signal: AbortSignal) 
   });
 }
 
+function verifiedPreview<T>(signal: AbortSignal, receive?: (rows: readonly T[]) => void) {
+  const rows = new Map<string, T>();
+  return (items: readonly T[], getKey: (item: T) => string) => {
+    if (!receive || signal.aborted) return;
+    const before = rows.size;
+    for (const item of items) {
+      const key = getKey(item);
+      if (!rows.has(key)) rows.set(key, item);
+    }
+    if (rows.size > before) receive([...rows.values()]);
+  };
+}
+
 function catalogRowsAvailable(result: { data?: unknown; error?: unknown } | null): boolean {
   return result !== null && !result.error && Array.isArray(result.data);
 }
 
-export async function findUploadBrands(term: string, signal: AbortSignal): Promise<UploadCatalogOptions<UploadBrand>> {
+export async function findUploadBrands(
+  term: string, signal: AbortSignal, onAvailable?: (rows: readonly UploadBrand[]) => void,
+): Promise<UploadCatalogOptions<UploadBrand>> {
   const pattern = lookupPattern(term);
   const normalizedTerm = normalizeCatalogText(term.slice(0, 80));
   if (!pattern || normalizedTerm.length < 2) return { rows: [], complete: true };
   // An indexed slug can match a name typed without accents or with hyphens.
   const slugPrefix = slugPrefixFor(normalizedTerm);
+  const preview = verifiedPreview(signal, onAvailable);
   const [names, aliases, slugs] = await Promise.all([
     boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name").ilike("name", pattern)
-      .order("name").order("id").limit(16).abortSignal(abort)),
+      .order("name").order("id").limit(16).abortSignal(abort)).then((result) => {
+      if (catalogRowsAvailable(result)) {
+        preview((result?.data ?? []).flatMap((row) => {
+          const item = readBrand(row);
+          return item ? [item] : [];
+        }), (item) => item.slug);
+      }
+      return result;
+    }),
     boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select("entity_id").eq("entity_type", "brand")
       .eq("normalized_alias", normalizedTerm).limit(8).abortSignal(abort), 1_000),
     slugPrefix ? boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
@@ -192,7 +216,10 @@ export async function findIndexedPhotoProduct(code: string, signal: AbortSignal)
   return pick ? { state: "match", ...pick } : { state: "missing" };
 }
 
-export async function findUploadProducts(brand: UploadBrand, term: string, signal: AbortSignal, exactBarcodeOnly = false): Promise<UploadCatalogOptions<UploadProduct>> {
+export async function findUploadProducts(
+  brand: UploadBrand, term: string, signal: AbortSignal, exactBarcodeOnly = false,
+  onAvailable?: (rows: readonly UploadProduct[]) => void,
+): Promise<UploadCatalogOptions<UploadProduct>> {
   let id = brand.id;
   if (!id) {
     const match = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
@@ -213,9 +240,33 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
     .eq("brand_id", activeBrand).order("name").order("id").limit(20).abortSignal(abort);
   const pattern = lookupPattern(term);
   const exactAlias = normalizeCatalogText(term.slice(0, 80));
-  const names = exactBarcodeOnly ? Promise.resolve(null) : boundedCatalogRead(signal, (abort) => pattern ? query(abort).ilike("name", pattern) : query(abort), 3_500);
+  const tradeCodes = catalogTradeItemForms(term);
+  const readProduct = (row: Record<string, unknown>): UploadProduct | null => {
+    if (row.brand_id !== activeBrand || typeof row.id !== "string" || !uuid.test(row.id) ||
+        typeof row.name !== "string" || !row.name.trim()) return null;
+    return { id: row.id, key: row.id, name: row.name, model: typeof row.model_number === "string" ? row.model_number : null,
+      category: department(row.catalog_subcategories, row.catalog_product_families) };
+  };
+  // Barcode evidence waits for its exact-code indexes rather than offering an
+  // early text match that could be mistaken for the product number.
+  const preview = verifiedPreview(signal, !exactBarcodeOnly && !tradeCodes.length ? onAvailable : undefined);
+  const previewProducts = (result: { data?: unknown; error?: unknown } | null) => {
+    if (!result || result.error || !Array.isArray(result.data)) return;
+    preview(result.data.flatMap((row) => {
+      const product = row && typeof row === "object" ? readProduct(row) : null;
+      return product ? [product] : [];
+    }), (product) => product.key);
+  };
+  const names = exactBarcodeOnly ? Promise.resolve(null) : boundedCatalogRead(signal, (abort) =>
+    pattern ? query(abort).ilike("name", pattern) : query(abort), 3_500).then((result) => {
+    previewProducts(result);
+    return result;
+  });
   const models = !exactBarcodeOnly && pattern ? boundedCatalogRead(signal, (abort) =>
-    query(abort).ilike("model_number", pattern)) : Promise.resolve(null);
+    query(abort).ilike("model_number", pattern)).then((result) => {
+    previewProducts(result);
+    return result;
+  }) : Promise.resolve(null);
   const aliases = !exactBarcodeOnly && pattern && exactAlias ? (async () => {
     const aliasRows = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_aliases").select("entity_id")
       .eq("entity_type", "product").eq("normalized_alias", exactAlias).limit(8).abortSignal(abort));
@@ -225,7 +276,6 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
     const result = ids.length ? await boundedCatalogRead(signal, (abort) => query(abort).in("id", ids)) : null;
     return { result, complete: catalogRowsAvailable(aliasRows) && (!ids.length || catalogRowsAvailable(result)) };
   })() : Promise.resolve(null);
-  const tradeCodes = catalogTradeItemForms(term);
   // A slug read is optional: older/partial catalogs still use names,
   // models and aliases. The request is always restricted to the chosen brand.
   if (exactBarcodeOnly && !tradeCodes.length) throw new Error("Catalog barcode search is unavailable.");
@@ -267,10 +317,8 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
     result && !result.error && Array.isArray(result.data) ? [result.data] : []);
   const results = new Map<string, UploadProduct>();
   for (const row of reads.flat()) {
-    if (row.brand_id !== activeBrand || typeof row.id !== "string" || !uuid.test(row.id) ||
-      typeof row.name !== "string" || !row.name.trim() || results.has(row.id)) continue;
-    results.set(row.id, { id: row.id, key: row.id, name: row.name, model: row.model_number ?? null,
-      category: department(row.catalog_subcategories, row.catalog_product_families) });
+    const product = readProduct(row);
+    if (product && !results.has(product.key)) results.set(product.key, product);
   }
   // A match can still be used from an available index, but an empty
   // answer requires all applicable indexes to have answered coherently.

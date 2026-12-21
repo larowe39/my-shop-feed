@@ -22,6 +22,7 @@ const suites = Object.freeze({
   taggedComposerFallback: { PENCHANT_SMOKE_TAGGED_COMPOSER: "fallback", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerNestedStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "nested-starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioResponsiveCatalogTextOptions: { PENCHANT_SMOKE_TAGGED_COMPOSER: "lookup", PENCHANT_SMOKE_CATALOG_PROGRESSIVE_OPTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioPartialCatalogWithUsableMatches: { PENCHANT_SMOKE_TAGGED_COMPOSER: "lookup", PENCHANT_SMOKE_CATALOG_PARTIAL_WITH_MATCHES: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerModelAndAlias: { PENCHANT_SMOKE_TAGGED_COMPOSER: "lookup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerChangeBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "brand-change", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

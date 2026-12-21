@@ -7,10 +7,12 @@ import { BARCODE_SIZE_GUIDANCE, photoSuggestionAnnouncement } from "../lib/photo
 import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
 import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, type PhotoCatalogPick, type UploadBrand, type UploadCatalogOptions, type UploadProduct } from "../lib/uploadCatalog";
 
-type Result<T> = { scope: object; rows: readonly T[]; state: "ready" | "partial" | "error" };
+type Result<T> = { scope: object; rows: readonly T[]; state: "ready" | "partial" | "error" | "loading" };
 const noResults: readonly never[] = [];
 
-function useOptions<T>(key: string, fetchRows: (signal: AbortSignal) => Promise<UploadCatalogOptions<T>>) {
+function useOptions<T>(
+  key: string, fetchRows: (signal: AbortSignal, onAvailable: (rows: readonly T[]) => void) => Promise<UploadCatalogOptions<T>>,
+) {
   const [attempt, setAttempt] = useState(0);
   // Each visit to a query gets a separate identity. A → B → A must not
   // flash a completed lookup from the first A while the new read is pending.
@@ -20,17 +22,25 @@ function useOptions<T>(key: string, fetchRows: (signal: AbortSignal) => Promise<
     if (!key) return;
     const controller = new AbortController();
     let active = true;
+    let verifiedRows: readonly T[] = noResults;
+    const finishIncomplete = () => setResult({
+      scope, state: verifiedRows.length ? "partial" : "error", rows: verifiedRows,
+    });
     let deadline: ReturnType<typeof setTimeout> | undefined;
     const debounce = setTimeout(() => {
       deadline = setTimeout(() => {
-        if (active) setResult({ scope, state: "error", rows: [] });
+        if (active) finishIncomplete();
         active = false;
         controller.abort();
       }, 5_000);
-      void fetchRows(controller.signal).then(({ rows, complete }) => {
+      void fetchRows(controller.signal, (rows) => {
+        if (!active) return;
+        verifiedRows = rows;
+        setResult({ scope, state: "loading", rows });
+      }).then(({ rows, complete }) => {
         if (active) setResult({ scope, state: complete ? "ready" : rows.length ? "partial" : "error", rows });
       }).catch(() => {
-        if (active) setResult({ scope, state: "error", rows: [] });
+        if (active) finishIncomplete();
       }).finally(() => { if (deadline) clearTimeout(deadline); });
     }, 230);
     return () => {
@@ -155,12 +165,14 @@ export function TaggedUploadFields({
     }
   }, [disabled, focused, selectedBrand, selectedProduct]);
   const brandTerm = brand.trim();
-  const searchBrands = useCallback((signal: AbortSignal) => findUploadBrands(brandTerm, signal), [brandTerm]);
+  const searchBrands = useCallback((signal: AbortSignal, onAvailable: (rows: readonly UploadBrand[]) => void) =>
+    findUploadBrands(brandTerm, signal, onAvailable), [brandTerm]);
   const brandRead = useOptions(focused && !disabled && !selectedBrand && brandTerm.length >= 2 ? brandTerm : "", searchBrands);
   const brandChoices = useMemo(() => !selectedBrand && brandTerm ? combineUploadBrands(brandTerm, brandRead.rows) : [],
     [brandRead.rows, brandTerm, selectedBrand]);
-  const searchProducts = useCallback((signal: AbortSignal) =>
-    selectedBrand ? findUploadProducts(selectedBrand, productSearch, signal, barcodeDecoded) : Promise.resolve({ rows: [], complete: true }),
+  const searchProducts = useCallback((signal: AbortSignal, onAvailable: (rows: readonly UploadProduct[]) => void) =>
+    selectedBrand ? findUploadProducts(selectedBrand, productSearch, signal, barcodeDecoded, onAvailable)
+      : Promise.resolve({ rows: [], complete: true }),
     [barcodeDecoded, productSearch, selectedBrand]);
   const productRead = useOptions(focused && !disabled && selectedBrand && !selectedProduct
     ? JSON.stringify([selectedBrand.id, selectedBrand.slug, productSearch, barcodeDecoded]) : "", searchProducts);
@@ -391,7 +403,8 @@ export function TaggedUploadFields({
               )}
               {productRead.state === "loading" && !barcodeDecoded && (
                 <Text accessibilityLiveRegion="polite" style={styles.hint}>
-                  {productChoices.length ? "Showing starter products while checking the catalog…" : "Finding products…"}
+                  {productRead.rows.length ? "Showing available products while checking the rest of the catalog…"
+                    : productChoices.length ? "Showing starter products while checking the catalog…" : "Finding products…"}
                 </Text>
               )}
               {productRead.state === "ready" && !productChoices.length && !barcodeDecoded &&

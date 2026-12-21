@@ -56,6 +56,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starter = mode === "starter" || nestedStarter;
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
+  const progressive = process.env.PENCHANT_SMOKE_CATALOG_PROGRESSIVE_OPTIONS === "1";
+  assert.ok(!progressive || lookup);
+  let brandSeen, productSeen, releaseBrand, releaseProduct;
+  const pendingBrand = new Promise((resolve) => { brandSeen = resolve; });
+  const heldBrand = new Promise((resolve) => { releaseBrand = resolve; });
+  const pendingProduct = new Promise((resolve) => { productSeen = resolve; });
+  const heldProduct = new Promise((resolve) => { releaseProduct = resolve; });
   const partialWithMatches = process.env.PENCHANT_SMOKE_CATALOG_PARTIAL_WITH_MATCHES === "1";
   assert.ok(!partialWithMatches || lookup);
   let partialBrandWithMatches = partialWithMatches;
@@ -327,6 +334,11 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await aliasHeld;
       return route.fulfill({ status: 200, json: [] }).catch(() => {});
     }
+    if (progressive && query.get("entity_type") === "eq.brand" && query.get("normalized_alias") === "eq.fixture audio") {
+      brandSeen();
+      await heldBrand;
+      return route.fulfill({ status: 200, json: [] }).catch(() => {});
+    }
     const alias = lookup && query.get("entity_type") === "eq.product" && query.get("normalized_alias") === "eq.bench audio";
     return route.fulfill({ status: fallback ? 503 : 200,
       json: fallback ? { message: "Fixture aliases unavailable" }
@@ -467,6 +479,11 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     if (lookup) {
       if (query.has("name")) {
+        if (progressive && query.get("name").includes("DX-42")) {
+          productSeen();
+          await heldProduct;
+          return route.fulfill({ status: 200, json: [] }).catch(() => {});
+        }
         if (partialWithMatches && !partialProductWithMatches) {
           return route.fulfill({ status: 200, json: query.get("name").includes(lookupProduct.name)
             ? [lookupProduct, motoProduct] : [] });
@@ -1180,6 +1197,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await button("Brand suggestion: " + moto.name).press("Enter");
       await motoEntered;
       await brand.fill(audio.name);
+      if (progressive) {
+        await pendingBrand;
+        await page.getByText("Checking more brands…", { exact: true }).waitFor();
+        assert.equal(await button("Retry brand suggestions").count(), 0);
+        assert.equal(await caption.inputValue(), postText);
+      }
       if (partialWithMatches) {
         const retryBrand = button("Retry brand suggestions");
         await retryBrand.waitFor();
@@ -1193,6 +1216,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         await retryBrand.waitFor({ state: "hidden" });
       }
       await button("Brand suggestion: " + audio.name).press("Enter");
+      releaseBrand();
       const product = button("Product suggestion: " + audioProduct.name + (lookup ? ", DX-42" : ""));
       await product.waitFor();
       releaseMoto();
@@ -1200,7 +1224,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       if (lookup) {
         const filter = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
         await filter.fill("DX-42");
-        await product.waitFor({ state: "hidden" });
+        if (progressive) {
+          await pendingProduct;
+          await page.getByText("Showing available products while checking the rest of the catalog…", { exact: true }).waitFor();
+          assert.equal(await button("Retry product suggestions").count(), 0);
+          assert.equal(await button("Change selected product").count(), 0);
+          assert.equal(await caption.inputValue(), postText);
+          assert.equal(uploads, 0);
+          assert.deepEqual(postBodies, []);
+        } else {
+          await product.waitFor({ state: "hidden" });
+        }
         await product.waitFor();
         assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
         if (partialWithMatches) {
@@ -1220,12 +1254,15 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           await product.waitFor();
           assert.equal(await filter.inputValue(), "DX-42");
         }
-        await filter.fill("Bench Audio");
-        await product.waitFor({ state: "hidden" });
-        await product.waitFor();
+        if (!progressive) {
+          await filter.fill("Bench Audio");
+          await product.waitFor({ state: "hidden" });
+          await product.waitFor();
+        }
         assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
       }
       await product.press("Enter");
+      releaseProduct();
       await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
       assert.equal(await brand.inputValue(), audio.name);
       if (lookup) {
@@ -1239,6 +1276,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         assert.equal(await button("Change selected product").count(), 0);
       }
     } finally {
+      releaseBrand();
+      releaseProduct();
       releaseMoto();
     }
   }
