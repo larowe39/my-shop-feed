@@ -65,7 +65,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
   const attachLater = process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER;
-  assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack"].includes(attachLater)));
+  assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack", "conflict"].includes(attachLater)));
+  const attachConflict = attachLater === "conflict";
+  const revisedUntaggedCaption = "Updated workbench notes after reviewing the product.";
   const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer" && !attachLater;
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
   const viewerDiscovery = codeDiscovery || photoOnly;
@@ -118,6 +120,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let publishedPhotoReads = 0;
   let captionEdits = 0;
   let attachedTags = 0;
+  let staleAttachAttempt = 0;
   let staleTagWrites = 0;
   let lostTagReceipts = 0;
   let categoryEdits = 0;
@@ -207,7 +210,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       return route.fulfill({ status: 200, json: [canonical] }).catch(() => {});
     }
     if (discovery && !id) {
-      const catalogItem = codeDiscovery ? codeProduct : audioProduct;
+      const catalogItem = attachConflict && staleAttachAttempt ? motoProduct : codeDiscovery ? codeProduct : audioProduct;
       assert.equal(query.get("id"), "in.(" + catalogItem.id + ")");
       if (searchCatalogPartial && ["missing", "aliases"].includes(viewerCatalogPhase)) {
         return route.fulfill({ status: 503, json: { message: "Synthetic product names unavailable" } });
@@ -316,6 +319,16 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const filters = new URL(request.url()).searchParams;
       assert.equal(filters.get("user_id"), "eq." + commerceCreatorId);
       assert.equal(filters.get("id"), "eq." + taggedPostId);
+      if (attachConflict && staleAttachAttempt) {
+        assert.equal(captionEdits, 0, "only one deliberate separate caption edit");
+        assert.equal(filters.get("catalog_product_id"), null);
+        assert.equal(filters.get("brand"), null);
+        const captionPatch = request.postDataJSON();
+        assert.deepEqual(captionPatch, { title: revisedUntaggedCaption });
+        savedPost = { ...savedPost, ...captionPatch };
+        captionEdits++;
+        return route.fulfill({ status: 200, json: savedPost });
+      }
       assert.equal(filters.get("catalog_product_id"), "is.null");
       assert.equal(filters.get("catalog_variant_id"), "is.null");
       assert.equal(filters.get("brand"), "eq.");
@@ -323,6 +336,14 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const patch = request.postDataJSON();
       assert.deepEqual(patch, { brand: audio.name, category: "electronics",
         catalog_product_id: audioProduct.id, catalog_variant_id: null });
+      if (attachConflict) {
+        // Another normal tag save already attached a product to the same
+        // synthetic creator's post. The now-stale condition matches no row.
+        savedPost = { ...savedPost, brand: moto.name, category: "automotive",
+          catalog_product_id: motoProduct.id, catalog_variant_id: null };
+        staleAttachAttempt++;
+        return route.fulfill({ status: 200, json: null });
+      }
       savedPost = { ...savedPost, ...patch };
       attachedTags++;
       return attachLater === "lost-ack"
@@ -1237,14 +1258,27 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(attachedTags, 1);
       await button("Done reviewing").press("Enter");
     }
+    if (attachConflict) {
+      await page.getByText("This post already has a different tag. Your proposed tag was not applied.", { exact: true }).waitFor();
+      await button("Keep my edits").press("Enter");
+      await save.press("Enter");
+      await page.getByText("A product tag was added to this post. Discard your proposed tag before saving other edits.", { exact: true }).waitFor();
+      assert.equal(staleAttachAttempt, 1);
+      assert.equal(attachedTags, 0);
+      assert.equal(savedPost.catalog_product_id, motoProduct.id);
+      await discardPick.press("Enter");
+      await authorCaption.fill(revisedUntaggedCaption);
+      await save.press("Enter");
+    }
     await page.waitForURL(view);
     await page.getByText("✓ Verified product", { exact: true }).waitFor();
-    assert.equal(savedPost.catalog_product_id, audioProduct.id);
-    assert.equal(savedPost.category, "electronics");
-    assert.equal(savedPost.title, postText);
+    assert.equal(savedPost.catalog_product_id, attachConflict ? motoProduct.id : audioProduct.id);
+    assert.equal(savedPost.category, attachConflict ? "automotive" : "electronics");
+    assert.equal(savedPost.title, attachConflict ? revisedUntaggedCaption : postText);
     assert.equal(savedPost.url, intendedSource);
     assert.equal(savedPost.image_url, approvedPhoto);
-    assert.equal(attachedTags, 1);
+    assert.equal(attachedTags, attachConflict ? 0 : 1);
+    if (attachConflict) assert.equal(captionEdits, 1);
   }
   if (unlistedCategoryEdits) {
     const detail = origin + "/" + taggedPostId;
@@ -1274,7 +1308,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   }
   if (touchRecovery) assert.ok(await page.evaluate(() => window.fixtureStudioTouches) >= 6,
     "the creator recovered and published with actual synthetic touch events");
-  const viewerCaption = linkedRecovery && !tagOnlyReceipt ? revisedCaption : postText;
+  const viewerCaption = attachConflict ? revisedUntaggedCaption : linkedRecovery && !tagOnlyReceipt ? revisedCaption : postText;
   if (discovery) {
     if (searchCatalogPartial) viewerCatalogPhase = "missing";
     await page.goto(origin + "/profile");
@@ -1290,7 +1324,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await page.goto(origin + "/search");
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
     const discoveryTerm = detachTag ? tagOnlyReceipt ? postText : correctedBrand
-      : attachLater ? audioProduct.name : photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
+      : attachLater ? attachConflict ? motoProduct.name : audioProduct.name : photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
     if (searchCatalogPartial) {
       const notice = page.getByText("Some product matches couldn’t be checked.", { exact: true });
       const retry = button("Retry product matches");
