@@ -146,6 +146,7 @@ const centeredCategorySelection = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_S
 const collectionWebDrag = process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG === "1";
 const independentCollections = collectionWebDrag || process.env.PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS === "1";
 const profileCollections = independentCollections || process.env.PENCHANT_SMOKE_PROFILE_COLLECTIONS === "1";
+const categoryPhotoGestures = process.env.PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES === "1";
 const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD === "1";
 const discoverCollectionHold = discoverWebDoubleTap || profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
 const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
@@ -410,7 +411,8 @@ function exportWeb(dir, origin, tempRoot) {
       } : {}),
       ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
       ...(discoverWebDoubleTap ? { EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1" } : {}),
-      ...(categoryPhotoWall ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
+      ...(categoryPhotoWall || categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
+      ...(categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES: "1" } : {}),
       ...(centeredCategorySelection ? { EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION: "1" } : {}),
       ...(collectionWebDrag ? { EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG: "1" } : {}),
       ...(independentCollections ? { EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1" } : {}),
@@ -5393,7 +5395,18 @@ test(discoveryPhotoRecovery
           } : {}) } : row) });
       });
       await page.setViewportSize({ width: 367, height: 720 });
-      await signInFromProfile();
+      if (categoryPhotoGestures && appAccountGateSmoke) {
+        await page.goto(origin);
+        await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+        assert.equal(await page.getByRole("tab").count(), 0);
+        assert.equal(state.catalogReads, 0);
+        await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/");
+      } else {
+        await signInFromProfile();
+      }
       if (collectionWebDrag) {
         await page.goto(origin + "/profile");
         await page.getByRole("tab", { name: "Collections", exact: true }).tap();
@@ -5408,6 +5421,7 @@ test(discoveryPhotoRecovery
       const photo = page.getByRole("button", {
         name: ((categoryCollectionHold || discoverCollectionHold) ? "Open " : "View details for ") + fixtureTitle, exact: true,
       });
+      if (categoryPhotoGestures) await page.getByTestId("discover-wall-tile").filter({ has: photo }).waitFor();
       const cdp = await context.newCDPSession(page);
       const dialog = page.getByRole("dialog");
       const hold = async (keepTouch = false) => {
@@ -5455,14 +5469,14 @@ test(discoveryPhotoRecovery
         await fastTouch();
         await page.getByText("Like not confirmed", { exact: true }).waitFor();
         await recoveredLikeRead;
-        assert.equal(new URL(page.url()).pathname, "/search");
+        assert.equal(new URL(page.url()).pathname, holdRoute);
         assert.equal(state.likeAttempts, 1);
         assert.equal(state.likeWrites, 0);
         assert.equal(state.liked, false);
         await fastTouch();
         await fastTouch();
         await page.getByText("♥ Liked", { exact: true }).waitFor();
-        assert.equal(new URL(page.url()).pathname, "/search");
+        assert.equal(new URL(page.url()).pathname, holdRoute);
         assert.equal(state.likeWrites, 1);
         assert.equal(state.liked, true);
         await fastTouch();
@@ -5474,7 +5488,7 @@ test(discoveryPhotoRecovery
         await dialog.waitFor({ state: "hidden" });
         await photo.tap();
         await page.waitForURL(origin + "/" + productId);
-        await page.goto(origin + "/search");
+        await page.goto(origin + holdRoute);
         await photo.focus();
         await page.keyboard.press("Enter");
         await page.waitForURL(origin + "/" + productId);
@@ -5529,6 +5543,16 @@ test(discoveryPhotoRecovery
         await page.getByRole("tab", { name: "Collections", exact: true }).tap();
         await page.getByRole("button", { name: "Open private list: Fixture Drag List", exact: true }).tap();
         await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+        if (categoryPhotoGestures && appAccountGateSmoke) {
+          await page.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
+          await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+          const reads = state.catalogReads;
+          await page.goto(origin + holdRoute);
+          await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+          assert.equal(await page.getByTestId("discover-wall-tile").count(), 0);
+          assert.equal(await page.getByText("Fixture Drag List", { exact: true }).count(), 0);
+          assert.equal(state.catalogReads, reads);
+        }
         assert.equal(state.saveWrites + state.likeWrites, 0);
         assert.equal(state.saved, false);
         assert.deepEqual(failures, []);

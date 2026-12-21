@@ -21,12 +21,18 @@ import { BrowseCatalogStatus, BrowsePhotoRefresh } from "../../components/Browse
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
 import { FeedSavedPhotoOrganizer } from "../../components/FeedSavedPhotoOrganizer";
+import type { CollectionTouch } from "../../lib/privateCollectionDrop";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { relatedPhotoPreview } from "../../lib/relatedListings";
 import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
 
 const CATEGORY_PHOTO_WALL = process.env.EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL === "1";
 const CENTERED_CATEGORY_SELECTION = process.env.EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION === "1";
+const CATEGORY_PHOTO_GESTURES = CATEGORY_PHOTO_WALL && TAGGED_PHOTO_COMPOSER &&
+  process.env.EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES === "1";
+const CATEGORY_WEB_GESTURES = Platform.OS === "web" && CATEGORY_PHOTO_GESTURES;
+const CATEGORY_INDEPENDENT_COLLECTIONS = CATEGORY_PHOTO_GESTURES &&
+  process.env.EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS === "1";
 const CATEGORY_COLLECTION_HOLD =
   TAGGED_PHOTO_COMPOSER && process.env.EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD === "1";
 import {
@@ -57,11 +63,12 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
 }) {
   const router = useRouter();
   const navigation = useNavigation();
-  const { products, loading, error, catalogErrorCode, refresh, savedIds, savedReadStatus, isSavePending } = useProducts();
+  const { products, loading, error, catalogErrorCode, refresh, savedIds, savedReadStatus, isSavePending,
+    likedIds, likesReadStatus, isLikePending, setProductLiked } = useProducts();
   const { canShowSeller, status: blocksStatus, retry: retrySellerBlocks } = useSellerBlocks();
   const checkingWallVisibility = CATEGORY_PHOTO_WALL && blocksStatus === "loading";
   const wallVisibilityFailed = CATEGORY_PHOTO_WALL && blocksStatus === "error";
-  const [organizingId, setOrganizingId] = useState<string | null>(null);
+  const [organizing, setOrganizing] = useState<{ id: string; touch?: CollectionTouch } | null>(null);
   const stagingSignInRequired = !loading && stagingCatalogRequiresSignIn(viewerId, catalogErrorCode);
   const [selectedBrand, setSelectedBrand] = useState<string>(initialBrand);
   const categorySearch = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -127,16 +134,20 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   const orderedProducts = useMemo(() => canSort && listingOrder !== "default"
     ? sortListingsByPrice(visibleProducts, listingOrder) : visibleProducts, [canSort, listingOrder, visibleProducts]);
 
-  const canOrganize = (item: Product) => CATEGORY_COLLECTION_HOLD && Boolean(viewerId) &&
-    !loading && !error && !catalogRetry.retrying && blocksStatus === "ready" && savedReadStatus === "ready" &&
-    savedIds.includes(item.id) && !isSavePending(item.id) && canShowSeller(item.user_id) && Boolean(relatedPhotoPreview(item));
-  const organizingPhoto = organizingId
-    ? orderedProducts.find((item) => item.id === organizingId && canOrganize(item))
+  const canGesturePhoto = (item: Product) => Boolean(viewerId) &&
+    !loading && !error && !catalogRetry.retrying && blocksStatus === "ready" &&
+    canShowSeller(item.user_id) && Boolean(relatedPhotoPreview(item));
+  const canOrganize = (item: Product) => (CATEGORY_COLLECTION_HOLD || CATEGORY_INDEPENDENT_COLLECTIONS) &&
+    canGesturePhoto(item) && (CATEGORY_INDEPENDENT_COLLECTIONS ||
+      (savedReadStatus === "ready" && savedIds.includes(item.id) && !isSavePending(item.id)));
+  const canDoubleTap = (item: Product) => CATEGORY_WEB_GESTURES && likesReadStatus === "ready" && canGesturePhoto(item);
+  const organizingPhoto = organizing
+    ? orderedProducts.find((item) => item.id === organizing.id && canOrganize(item))
     : undefined;
-  useFocusEffect(useCallback(() => () => setOrganizingId(null), []));
+  useFocusEffect(useCallback(() => () => setOrganizing(null), []));
   useLayoutEffect(() => {
-    if (organizingId && !organizingPhoto) setOrganizingId(null);
-  }, [organizingId, organizingPhoto]);
+    if (organizing && !organizingPhoto) setOrganizing(null);
+  }, [organizing, organizingPhoto]);
 
   const hasActiveFilters = Boolean(
     selectedBrand.trim() || searchQuery.trim()
@@ -283,7 +294,15 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
               photoWall={CATEGORY_PHOTO_WALL}
               onOpenFocus={rememberListingFocus}
               canHoldPhoto={canOrganize}
-              onHoldPhoto={(item) => { if (canOrganize(item)) setOrganizingId(item.id); }}
+              onHoldPhoto={(item, touch) => {
+                if (canOrganize(item)) setOrganizing({ id: item.id, touch: CATEGORY_INDEPENDENT_COLLECTIONS ? touch : undefined });
+              }}
+              canDoubleTapPhoto={canDoubleTap}
+              onDoubleTapPhoto={CATEGORY_WEB_GESTURES ? async (item) => {
+                if (!canDoubleTap(item) || isLikePending(item.id)) return false;
+                if (likedIds.includes(item.id)) return true;
+                return await setProductLiked(item.id) === "updated";
+              } : undefined}
               photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && query.length >= 3
                 ? (item) => searchPhotoCaptionExcerpt(item, query) : undefined}
               onPressProduct={(product: Product) => {
@@ -317,7 +336,8 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
       </View>
       {viewerId && organizingPhoto && (
         <FeedSavedPhotoOrganizer key={JSON.stringify([viewerId, organizingPhoto.id])}
-          accountId={viewerId} product={organizingPhoto} onClose={() => setOrganizingId(null)} />
+          accountId={viewerId} product={organizingPhoto} independent={CATEGORY_INDEPENDENT_COLLECTIONS}
+          dragStart={organizing?.touch} onClose={() => setOrganizing(null)} />
       )}
     </SafeAreaView>
   );

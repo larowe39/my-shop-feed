@@ -8,6 +8,11 @@ import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 
 const suites = Object.freeze({
   core: {},
+  gatedCategoryPhotoWallPrivateDrop: {
+    PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES: "1",
+    PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1", PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+  },
   gatedFeedToCategoryPhotoWall: {
     PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1",
     PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION: "1", PENCHANT_SMOKE_CATEGORY_PHOTO_WALL: "1",
