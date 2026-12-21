@@ -186,3 +186,18 @@ publish clears a matching backup; an interrupted publish leaves it alone.
 This is optional and does not back up or publish the entire post. The local
 browser rehearsal uses only a fake same-tab store and synthetic data. It does
 not verify real device keychain behavior.
+
+### Offline tagged photo collection rehearsal
+
+On a candidate that includes tagged photo navigation, run:
+
+```sh
+node scripts/pilot-regressions.mjs --group galleryPrivateCollectionRehearsal --keep-going
+```
+
+The browser fixtures check that keyboard navigation focuses the photo that opens and that a guest returns to that same gallery photo after signing
+in, explicitly saves it, and adds only that photo to a private list on a short screen.
+They also check that sign-in suppresses a photo from a blocked creator and that a
+reload and retry during required taste setup preserves the bounded gallery destination.
+The list name remains in that device's storage. These loopback checks do not verify
+a physical iPhone, Staging, or production.

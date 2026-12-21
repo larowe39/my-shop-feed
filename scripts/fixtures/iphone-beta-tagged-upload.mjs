@@ -75,6 +75,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const anotherTagPhotoId = taggedBrowseNextFixtureId;
   const guestTagCollect = process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1";
   assert.ok(!guestTagCollect || guestTagTravel);
+  const blockedTagReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_RETURN_BLOCKED === "1";
+  assert.ok(!blockedTagReturn || guestTagTravel);
+  const onboardingTagReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_ONBOARDING === "1";
+  assert.ok(!onboardingTagReturn || guestTagTravel);
   const anotherTagPhotoName = "Another exact-tag post after the first";
   const sparseTagGallery = process.env.PENCHANT_SMOKE_SPARSE_TAG_GALLERY === "1";
   assert.ok(!sparseTagGallery || browseTaggedPhotos);
@@ -143,7 +147,25 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const fallback = mode === "fallback" || starter;
   const lookupProduct = { ...audioProduct, model_number: "DX-42" };
   const at = (pathname) => (url) => url.origin === origin && url.pathname === pathname;
-  if (tagCreatorBoundary) {
+  let skipAttempts = 0;
+  if (onboardingTagReturn) {
+    const isBuyerRead = (request) => request.method() === "GET" &&
+      new URL(request.url()).searchParams.get("user_id") === "eq." + commerceBuyerId;
+    await page.route(at("/rest/v1/user_profiles"), (route) =>
+      isBuyerRead(route.request()) && new URL(route.request().url()).searchParams.get("select") === "taste_onboarding_version"
+        ? route.fulfill({ status: 200, json: [{ taste_onboarding_version: 1 }] }) : route.fallback());
+    await page.route(at("/rest/v1/user_taste_onboarding"), (route) =>
+      isBuyerRead(route.request()) ? route.fulfill({ status: 200,
+        json: skipAttempts === 2 ? [{ user_id: commerceBuyerId, version: 1, status: "completed" }] : [] })
+        : route.fallback());
+    await page.route(at("/rest/v1/rpc/skip_taste_setup"), (route) => {
+      assert.equal(route.request().method(), "POST");
+      return ++skipAttempts === 1
+        ? route.fulfill({ status: 503, json: { message: "Synthetic skip failure" } })
+        : route.fulfill({ status: 200, json: true });
+    });
+  }
+  if (tagCreatorBoundary || blockedTagReturn) {
     await page.route(at("/rest/v1/seller_blocks"), (route) => {
       const request = route.request();
       if (request.method() !== "GET" || new URL(request.url()).searchParams.get("viewer_id") !== "eq." + commerceBuyerId) {
@@ -486,7 +508,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         ...(tagCreatorBoundary ? [{ ...savedPost, id: makeId("8364"), title: blockedName, url: null,
           user_id: blockedTagCreator, image_url: blockedImage }] : []),
         ...(adjacentTagPhotos ? [{ ...savedPost, id: anotherTagPhotoId, title: anotherTagPhotoName, url: null,
-          created_at: "2026-12-19T14:00:00.000Z" }] : []),
+          created_at: "2026-12-19T14:00:00.000Z",
+          ...(blockedTagReturn ? { user_id: blockedTagCreator, image_url: blockedImage } : {}) }] : []),
         { ...savedPost, id: makeId("8359"), title: differentName, catalog_product_id: motoProduct.id, url: null },
         { ...savedPost, id: makeId("8360"), title: coveredName, url: null,
           product_moderation: [{ status: "approved", is_hidden: false, is_blurred: true }] },
@@ -1791,7 +1814,40 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
               await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
               await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
               await button("Sign in").press("Enter");
+              if (onboardingTagReturn) {
+                const isPhotoSetup = (url) => url.pathname === "/onboarding" &&
+                  url.searchParams.get("listing") === anotherTagPhotoId &&
+                  url.searchParams.get("galleryTag") === codeProduct.id &&
+                  url.searchParams.get("galleryOrigin") === taggedPostId;
+                await page.waitForURL(isPhotoSetup);
+                await page.reload();
+                await page.waitForURL(isPhotoSetup);
+                await page.getByText("What are you into?", { exact: true }).waitFor();
+                const skip = button("Skip taste setup");
+                await skip.press("Enter");
+                await page.getByRole("alert").filter({ hasText: "Couldn’t skip setup. Your picks are still here. Try again." }).waitFor();
+                assert.ok(isPhotoSetup(new URL(page.url())));
+                assert.equal(saveWrites, 0);
+                assert.equal(skipAttempts, 1);
+                await skip.press("Enter");
+              }
               await page.waitForURL((url) => url.pathname === "/" + anotherTagPhotoId);
+              if (blockedTagReturn) {
+                await page.getByText("Photo unavailable", { exact: true }).filter({ visible: true }).waitFor();
+                assert.ok(buyerTagBlockReads > 0, "return is scoped to the signed-in viewer");
+                const photoReadsAfterGuest = blockedPhotoReads;
+                assert.ok(photoReadsAfterGuest > 0, "the same image was visible to the guest");
+                assert.equal(await page.getByRole("heading", { name: anotherTagPhotoName, exact: true }).count(), 0);
+                assert.equal(await button("Save product").count(), 0);
+                assert.equal(await button("Previous photo with this tag").count(), 0);
+                assert.equal(saveWrites, 0);
+                await page.goto(origin + "/tagged/" + codeProduct.id + "?from=" + taggedPostId);
+                await other.waitFor();
+                assert.equal(await button("Open " + anotherTagPhotoName).count(), 0);
+                assert.equal(blockedPhotoReads, photoReadsAfterGuest, "signed-in gallery does not re-read the blocked image");
+                page.off("request", trackWrites);
+                return;
+              }
               await page.getByText("Photo 2 of 2 with this tag", { exact: true }).filter({ visible: true }).waitFor();
               await button("Save product").waitFor();
               assert.equal(saveWrites, 0, "sign-in does not save a photo without a fresh tap");
@@ -1839,6 +1895,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
                 page.off("request", trackWrites);
                 return;
               }
+              if (onboardingTagReturn) assert.equal(skipAttempts, 2);
               page.off("request", trackWrites);
             }
             await previous.press("Enter");
