@@ -9045,6 +9045,18 @@ test(discoveryPhotoRecovery
           const input = [...document.querySelectorAll("input")].find((field) => field.placeholder === label);
           return input && input.getBoundingClientRect().top < top - 30;
         }, { label: "Photos, creators, categories, brands", top: originalFieldTop });
+        if (process.env.PENCHANT_SMOKE_DISCOVER_TAB_RESELECT === "1") {
+          const pageReads = attempts;
+          await page.getByRole("tab", {name:/Search$/}).press("Enter");
+          await page.waitForFunction(({label,top}) => {
+            const field = [...document.querySelectorAll("input")].find((input) => input.placeholder === label);
+            return field && Math.abs(field.getBoundingClientRect().top - top) <= 2;
+          },{label:"Photos, creators, categories, brands",top:originalFieldTop});
+          assert.equal(await searchField.inputValue(),"");
+          assert.equal(attempts,pageReads,"reselecting Search must not restart the discovery cursor");
+          assert.equal(page.url(),origin + "/search");
+          assert.equal(await older.count(),1,"loaded wall tiles remain available");
+        }
         if (verifyDetail) {
           const keyboardRoundTrip = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_KEYBOARD === "1";
           const scrollTop = () => wall.evaluate((node) => {
