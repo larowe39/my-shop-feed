@@ -120,6 +120,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
   const attachLater = process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER;
+  const editPartialCatalog = process.env.PENCHANT_SMOKE_EDIT_PRODUCT_PARTIAL === "1";
+  let holdEditProductNames = false;
+  assert.ok(!editPartialCatalog || attachLater === "direct");
   assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack"].includes(attachLater)));
   const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer" && !attachLater;
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
@@ -284,11 +287,22 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     optionalCatalogReads++;
     const query = new URL(route.request().url()).searchParams;
     const id = query.get("brand_id");
+    if (holdEditProductNames && id === "eq." + audio.id) {
+      if (query.has("name")) return route.fulfill({ status: 503, json: { message: "Synthetic edit product name lookup unavailable" } });
+      return route.fulfill({ status: 200, json: [] });
+    }
     if (productGap && id === "eq." + audio.id) {
       if (partialProductRead && query.has("name")) {
         return route.fulfill({ status: 503, json: { message: "Synthetic product name lookup unavailable" } });
       }
       return route.fulfill({ status: 200, json: [] });
+    }
+    if (attachLater && query.get("id") === "eq." + audioProduct.id) {
+      assert.equal(query.get("select"), "id,name,model_number");
+      assert.equal(query.get("limit"), "1");
+      return route.fulfill({ status: 200, json: [{
+        id: audioProduct.id, name: audioProduct.name, model_number: audioProduct.model_number ?? null,
+      }] });
     }
     if (inspectTaggedProduct && query.get("id") === "eq." + codeProduct.id) {
       assert.equal(query.get("select"), "id,name,model_number");
@@ -1482,7 +1496,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(savedPost.catalog_product_id, null);
       assert.equal(savedPost.catalog_variant_id, null);
       assert.equal(savedPost.category, "electronics");
-      assert.equal(await page.getByText("✓ Verified product", { exact: true }).count(), 0);
+      assert.equal(await button("Show tagged product").count(), 0);
     }
     assert.equal(captionEdits, 1);
   }
@@ -1499,11 +1513,25 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const authorCaption = page.getByRole("textbox", { name: "Caption", exact: true });
     const productScope = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
     const choose = async () => {
+      if (editPartialCatalog) holdEditProductNames = true;
       await add.press("Enter");
       const pickerBrand = page.getByRole("textbox", { name: "Brand", exact: true });
       await pickerBrand.fill(audio.name);
       await button("Brand suggestion: " + audio.name).press("Enter");
       await productScope.waitFor();
+      if (editPartialCatalog) {
+        await productScope.fill(audioProduct.name);
+        const retry = button("Retry product suggestions");
+        await retry.waitFor();
+        assert.equal(await productScope.inputValue(), audioProduct.name);
+        assert.equal(await authorCaption.inputValue(), postText);
+        assert.equal(await confirmPick.count(), 0);
+        assert.equal(attachedTags, 0);
+        assert.equal(savedPost.catalog_product_id, null);
+        assert.equal(savedPost.url, intendedSource);
+        holdEditProductNames = false;
+        await retry.press("Enter");
+      }
       await button("Product suggestion: " + audioProduct.name).waitFor();
       assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0, "another brand's product is not offered");
       await button("Product suggestion: " + audioProduct.name).press("Enter");
@@ -1532,7 +1560,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await button("Done reviewing").press("Enter");
     }
     await page.waitForURL(view);
-    await page.getByText("✓ Verified product", { exact: true }).waitFor();
+    const disclose = button("Show tagged product");
+    await disclose.waitFor();
+    assert.equal(await page.getByRole("heading", { name: audioProduct.name, exact: true }).count(), 0,
+      "the newly attached product still stays optional");
+    await disclose.press("Enter");
+    await page.getByRole("heading", { name: audioProduct.name, exact: true }).waitFor();
     assert.equal(savedPost.catalog_product_id, audioProduct.id);
     assert.equal(savedPost.category, "electronics");
     assert.equal(savedPost.title, postText);
@@ -1669,7 +1702,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) > 0, next),
           "photo, caption, creator, and Save precede optional product navigation and external source");
       }
-      assert.equal(await page.getByText("✓ Verified product", { exact: true }).count(), 0,
+      assert.equal(await button("Show tagged product").count(), 0,
         "an optional tag never makes the main post look like a product listing");
       assert.equal(productDetailReads, 0, "seeing the caption and brand does not look up model details");
       assert.equal(await page.getByTestId("listing-main-price").count(), 0);
