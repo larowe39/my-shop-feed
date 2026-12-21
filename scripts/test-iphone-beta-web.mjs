@@ -212,6 +212,7 @@ const pendingPostEdit = captionEditConflict && process.env.PENCHANT_SMOKE_PENDIN
 const sellerEditSessionSmoke = process.env.PENCHANT_SMOKE_SELLER_EDIT_SESSION === "1";
 const storeShareSmoke = process.env.PENCHANT_SMOKE_STORE_SHARE === "1";
 const discoveryPresentation = process.env.PENCHANT_SMOKE_DISCOVERY_PRESENTATION === "1";
+const photoLedNoLegacyPrice = process.env.PENCHANT_SMOKE_PHOTO_DISCOVERY_PRICE_FREE === "1";
 const outboundIntentSmoke = process.env.PENCHANT_SMOKE_OUTBOUND_INTENT === "1";
 const sourceSessionSmoke = process.env.PENCHANT_SMOKE_SOURCE_SESSION === "1";
 const storeRetrySmoke = outboundIntentSmoke || process.env.PENCHANT_SMOKE_STORE_RETRY === "1";
@@ -355,7 +356,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
-      ...(taggedComposer || taggedReplacement ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
+      ...(taggedComposer || taggedReplacement || photoLedNoLegacyPrice ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
       ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
       ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
@@ -9647,6 +9648,7 @@ test(discoveryPhotoRecovery
       return;
     }
     if (discoveryPresentation) {
+      if (photoLedNoLegacyPrice) state.firstListingPrice = "198.45";
       await page.setViewportSize({ width: 320, height: 580 });
       await page.goto(origin + "/");
       const card = page.getByTestId(`feed-listing-${productId}`);
@@ -9660,6 +9662,10 @@ test(discoveryPhotoRecovery
       };
       await detail.waitFor();
       assert.equal(await website.count(), 0, "the photo card does not display a retailer CTA by default");
+      if (photoLedNoLegacyPrice) {
+        assert.equal(await card.getByText("$198.45", { exact: true }).count(), 0);
+        assert.equal(await detail.getAttribute("aria-describedby"), null);
+      }
       const options = card.getByRole("button", { name: `More options for ${fixtureTitle}`, exact: true });
       await options.press("Enter");
       await website.getByText("Where to find it", { exact: true }).waitFor();
@@ -9673,12 +9679,38 @@ test(discoveryPhotoRecovery
       const outbound = page.getByRole("button", { name: "Open Link", exact: true });
       assert.ok(await vertical(outbound) > await vertical(save),
         "detail reactions should appear before the optional external link");
+      if (photoLedNoLegacyPrice) {
+        assert.equal(await page.getByTestId("listing-main-price").count(), 0);
+        assert.equal(await page.getByText("$198.45", { exact: true }).count(), 0);
+      }
       const [popup] = await Promise.all([page.waitForEvent("popup"), outbound.press("Enter")]);
       try {
         await popup.waitForURL(origin + storePath);
         await popup.getByRole("heading", { name: "Fixture Store", exact: true }).waitFor();
       } finally {
         await popup.close();
+      }
+      if (photoLedNoLegacyPrice) {
+        const gridImage = page.getByRole("button", { name: "Open " + fixtureTitle, exact: true });
+        const assertNotPriceLed = async (name) => {
+          await gridImage.waitFor();
+          assert.equal(await page.getByRole("button", { name: new RegExp(name) }).count(), 0);
+          assert.equal(await page.getByText("$198.45", { exact: true }).count(), 0);
+        };
+        await page.goto(origin + "/search");
+        const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+        await search.fill(fixtureTitle);
+        await page.getByRole("button", { name: "Filter results to photos", exact: true }).press("Enter");
+        await assertNotPriceLed("^Sort photo results");
+        await page.goto(origin + "/category/accessories");
+        await assertNotPriceLed("^Sort category listings");
+        await page.goto(origin + "/brand/" + encodeURIComponent(sellerName));
+        await assertNotPriceLed("^Sort brand listings");
+        await page.goto(origin + "/seller/" + sellerId);
+        await assertNotPriceLed("^Sort creator posts");
+        await page.goto(origin + "/" + productId);
+        await save.waitFor();
+        assert.equal(state.firstListingPrice, "198.45", "displaying a photo never rewrites stored legacy prices");
       }
       state.firstListingUrl = "mailto:fixture@example.invalid";
       state.firstListingPrice = " ";
@@ -9695,6 +9727,14 @@ test(discoveryPhotoRecovery
       assert.equal(await card.getByText("Price not listed", { exact: true }).count(), 0);
       assert.equal(await detail.getAttribute("aria-describedby"), null);
       assert.equal(state.shopClicks, 0, "guest browsing should not create signed-in metrics");
+      if (photoLedNoLegacyPrice) {
+        state.firstListingPrice = "198.45";
+        state.saved = true;
+        await signInFromProfile();
+        await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+        assert.equal(await page.getByText("$198.45", { exact: true }).count(), 0);
+        assert.equal(await page.getByRole("button", { name: /^Sort Saved/ }).count(), 0);
+      }
       assert.deepEqual(failures, []);
       return;
     }

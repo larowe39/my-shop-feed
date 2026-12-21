@@ -15,7 +15,8 @@ import { useAuth } from "../../hooks/AuthContext";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
-import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+import { sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+import { canSortDiscoveryPrices } from "../../lib/discoveryPricePresentation";
 import { approvedCollectionCaptionWords, collectionCaptionContainsWords, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
 import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 
@@ -85,7 +86,7 @@ function BrandProductsContent({ brandName }: { brandName: string }) {
   const catalogReady = !loading && !error;
   const canBrowseElsewhere = products.length > 0 && brandProducts.length === 0;
   const showSearch = catalogReady && (brandProducts.length > 1 || (brandProducts.length > 0 && !!search));
-  const canSort = catalogReady && hasSortableListingPrices(brandProducts);
+  const canSort = catalogReady && canSortDiscoveryPrices(brandProducts);
   const orderedProducts = useMemo(() => canSort && listingOrder !== "default"
     ? sortListingsByPrice(matches, listingOrder) : matches, [canSort, listingOrder, matches]);
 

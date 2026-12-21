@@ -6,7 +6,7 @@ import { resolveUploadCatalogDepartment } from "./uploadCatalogDepartment";
 import seeds from "./uploadCatalogBrands.json";
 import starterProducts from "./uploadCatalogProducts.json";
 
-export const TAGGED_PHOTO_COMPOSER = process.env.EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER === "1";
+export { TAGGED_PHOTO_COMPOSER } from "./taggedComposerMode";
 export type UploadBrand = { id: string | null; slug: string; name: string };
 export type UploadProduct = { id: string | null; key: string; name: string; model: string | null; category: string | null };
 

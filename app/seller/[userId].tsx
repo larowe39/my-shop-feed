@@ -35,7 +35,8 @@ import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { createImpressionTracker, trackEvent } from "../../lib/analytics";
 import { approvedCollectionCaptionWords, collectionCaptionContainsWords, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
 import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
-import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+import { sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+import { canSortDiscoveryPrices } from "../../lib/discoveryPricePresentation";
 import { supabase } from "../../lib/supabase";
 import { optionalCreatorCount } from "../../lib/optionalCreatorCount";
 import { catalogReadWithDeadline } from "../../lib/catalogReadDeadline";
@@ -143,7 +144,7 @@ function SellerProfileContent({ sellerId }: { sellerId: string }) {
       collectionCaptionContainsWords(caption, words))
       .map(({ product }) => product);
   }, [listingQuery, searchablePosts, visibleProducts]);
-  const canSortCreatorPostsByPrice = hasSortableListingPrices(visibleProducts);
+  const canSortCreatorPostsByPrice = canSortDiscoveryPrices(visibleProducts);
   const filteredProducts = !canSortCreatorPostsByPrice || listingOrder === "default"
     ? matchedProducts : sortListingsByPrice(matchedProducts, listingOrder);
 

@@ -2,7 +2,7 @@ import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
 import { feedPhotoAttempt, feedPhotoCachePolicy, feedPhotoScope, type FeedPhotoRetry } from "../lib/feedPhotoRetry";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { PHOTO_POST_CAPTION_ENABLED, publicPhotoPostCaption } from "../lib/photoPostCaption";
-import { displayListingPrice } from "../lib/listingPrice";
+import { discoveryPriceLabel } from "../lib/discoveryPricePresentation";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
@@ -156,7 +156,7 @@ export function ProductFeedCard({
   const sellerName = creatorDisplayName || (product.user_id ? "Creator" : "Catalog listing");
   const sellerAvatarUri = avatarImageUrl(sellerProfile?.avatar_url);
   const storeLink = resolveStoreLink(product.url);
-  const priceLabel = displayListingPrice(product.price);
+  const priceLabel = discoveryPriceLabel(product.price);
   // Feed is a public-facing view even for the author. Preview only a story
   // attached to an approved, visible photo, never a pending or covered one.
   const captionPreview = PHOTO_POST_CAPTION_ENABLED

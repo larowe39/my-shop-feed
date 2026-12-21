@@ -21,7 +21,8 @@ import {
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
 import { type Product, type SellerProfile, useProducts } from "../../hooks/ProductsContext";
-import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+import { sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+import { canSortDiscoveryPrices } from "../../lib/discoveryPricePresentation";
 import { stagingCatalogRequiresSignIn } from "../../lib/stagingEnvironment";
 import { searchSignInHref, sellerSignInHref } from "../../lib/authReturn";
 import { trackEvent } from "../../lib/analytics";
@@ -178,7 +179,7 @@ function SearchContent() {
   const captionExcerpt = PHOTO_POST_CAPTION_ENABLED
     ? (product: Product) => searchPhotoCaptionExcerpt(product, query) : undefined;
   const productResultCount = productResults.length + partialMatches.length;
-  const canSortProducts = resultFilter === "products" && hasSortableListingPrices(productResults);
+  const canSortProducts = resultFilter === "products" && canSortDiscoveryPrices(productResults);
   const orderedProducts = useMemo(() => canSortProducts && productOrder !== "default"
     ? sortListingsByPrice(productResults, productOrder) : productResults, [canSortProducts, productOrder, productResults]);
   const catalogBrands = useMemo(() => visibleBrandNames(products), [products]);

@@ -1,6 +1,8 @@
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
-import { displayListingPrice, missingListingPriceLabel } from "../lib/listingPrice";
+import { missingListingPriceLabel } from "../lib/listingPrice";
+import { discoveryPriceLabel } from "../lib/discoveryPricePresentation";
+import { TAGGED_PHOTO_COMPOSER } from "../lib/taggedComposerMode";
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { isAppForeground, subscribeAppForeground } from "../hooks/foregroundVisibility";
@@ -162,7 +164,7 @@ function GridPhotoAttempt({ enabled, title, children }: {
 
 export function ProductGrid({
   products,
-  photoFirst = false,
+  photoFirst: requestedPhotoFirst = false,
   photoCaptionExcerpt,
   onPressProduct,
   focusIdPrefix,
@@ -179,6 +181,7 @@ export function ProductGrid({
   emptyCheckRef,
   onEmptyCheck,
 }: ProductGridProps) {
+  const photoFirst = requestedPhotoFirst || TAGGED_PHOTO_COMPOSER;
   // Dedupes impressions per mounted grid so scroll/re-render cycles don't spam analytics.
   const localImpressionsRef = useRef<Set<string>>(new Set());
   const impressedIdsRef = seenImpressionsRef ?? localImpressionsRef;
@@ -229,7 +232,7 @@ export function ProductGrid({
       contentContainerStyle={styles.content}
       renderItem={({ item }) => {
         const imageUri = safeImageUri(item.image_url);
-        const priceLabel = displayListingPrice(item.price);
+        const priceLabel = discoveryPriceLabel(item.price);
         const priceDescription = priceLabel ?? (photoFirst ? null : missingListingPriceLabel);
         const brandLabel = item.brand?.trim() || (photoFirst ? null : "PENCHANT");
         const listingControlId = `${focusIdPrefix ?? gridId}-open-${item.id}`;

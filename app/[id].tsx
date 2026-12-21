@@ -2,7 +2,7 @@ import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
 import { PHOTO_POST_CAPTION_ENABLED, photoPostCaption, publicPhotoPostCaption } from "../lib/photoPostCaption";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ReactionReadNotice } from "../components/ReactionReadNotice";
-import { displayListingPrice } from "../lib/listingPrice";
+import { discoveryPriceLabel } from "../lib/discoveryPricePresentation";
 import { authorPhotoReviewNotice, listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { listingSignInHref } from "../lib/listingSignInReturn";
 import { stagingCatalogRequiresSignIn } from "../lib/stagingEnvironment";
@@ -323,7 +323,7 @@ export default function ProductDetailsScreen() {
   };
   const destinationHost = storeLink?.host;
   const storeDescription = Platform.OS === "web" && destinationHost ? { "aria-describedby": storeDestinationId } : {};
-  const priceLabel = displayListingPrice(product.price);
+  const priceLabel = discoveryPriceLabel(product.price);
   const liked = likedIds.includes(product.id);
   const saved = savedIds.includes(product.id);
   const isOwner = ownsListing(product.user_id, user?.id);
@@ -646,7 +646,7 @@ function RelatedListingLink({ item, targetId, onOpen, completedRefresh }: {
 }) {
   const priceId = React.useId();
   const storyId = React.useId();
-  const price = displayListingPrice(item.price);
+  const price = discoveryPriceLabel(item.price);
   const thumbnail = relatedPhotoPreview(item);
   const story = relatedPhotoStory(item, PHOTO_POST_CAPTION_ENABLED);
   const label = `Open related listing: ${item.title}`;

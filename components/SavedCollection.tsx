@@ -7,7 +7,7 @@ import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState }
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Product, SavedReadStatus } from "../hooks/ProductsContext";
 import type { SellerBlockStatus } from "../lib/sellerListingVisibility";
-import { hasSortableListingPrices } from "../lib/listingPrice";
+import { canSortDiscoveryPrices } from "../lib/discoveryPricePresentation";
 import { normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../lib/searchRanking";
 import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
 import { ALL_SAVED_CATEGORIES, prepareSavedCollectionFilter, savedCollectionCategories, sortSavedMatches, type SavedSort } from "../lib/savedCollection";
@@ -53,7 +53,7 @@ export function SavedCollection({
   const seenImpressions = useRef(new Set<string>());
   const savedHeading = useRef<React.ComponentRef<typeof Text>>(null);
   const [preferredSort, setSort] = useState<SavedSort>("recent");
-  const canSortPrices = hasSortableListingPrices(listProducts);
+  const canSortPrices = canSortDiscoveryPrices(listProducts);
   const sort = canSortPrices ? preferredSort : "recent";
   const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean; unconfirmed?: boolean }>();
   const [pendingAction, setPendingAction] = useState<"remove" | "undo" | null>(null);

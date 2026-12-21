@@ -31,7 +31,8 @@ import { type Product, useProducts } from "../../hooks/ProductsContext";
 import { trackEvent } from "../../lib/analytics";
 import { approvedCollectionCaptionWords, collectionCaptionContainsWords, normalizeSearchQuery, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
 import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
-import { hasSortableListingPrices, sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+import { sortListingsByPrice, type ListingSortOrder } from "../../lib/listingPrice";
+import { canSortDiscoveryPrices } from "../../lib/discoveryPricePresentation";
 
 export default function CategoryProductsScreen() {
   const params = useLocalSearchParams<{ category?: string; brand?: string }>();
@@ -109,7 +110,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
     ).map(({ product }) => product);
   }, [categorySearchRows, selectedBrand, query]);
 
-  const canSort = !loading && !error && hasSortableListingPrices(visibleProducts);
+  const canSort = !loading && !error && canSortDiscoveryPrices(visibleProducts);
   const orderedProducts = useMemo(() => canSort && listingOrder !== "default"
     ? sortListingsByPrice(visibleProducts, listingOrder) : visibleProducts, [canSort, listingOrder, visibleProducts]);
 
