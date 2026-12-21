@@ -212,6 +212,8 @@ function SignedInUpload() {
   const [brand, setBrand] = useState("");
   const [taggedBrand, setTaggedBrand] = useState<UploadBrand | null>(null);
   const [taggedProduct, setTaggedProduct] = useState<UploadProduct | null>(null);
+  const [starterUpgrade, setStarterUpgrade] = useState<{ productId: string; starter: UploadProduct } | null>(null);
+  const recoverStarter = starterUpgrade?.productId === taggedProduct?.id ? starterUpgrade?.starter : null;
   const [unavailableTag, setUnavailableTag] = useState<{ photo: PickedPhoto; productId: string } | null>(null);
   const canRemoveUnavailableTag = !!photo && unavailableTag?.photo === photo &&
     unavailableTag.productId === taggedProduct?.id;
@@ -612,6 +614,7 @@ function SignedInUpload() {
     setBrand("");
     setTaggedBrand(null);
     setTaggedProduct(null);
+    setStarterUpgrade(null);
     setUnavailableTag(null);
     setPhotoCaptionOffer(null);
     setSelectedCategory(DEFAULT_CATEGORY);
@@ -1290,25 +1293,30 @@ function SignedInUpload() {
                     setBrand(value);
                     setTaggedBrand(null);
                     setTaggedProduct(null);
+                    setStarterUpgrade(null);
                     offerCatalogCaption("", null);
                   }}
                   onBrand={(choice) => {
                     setBrand(choice.name);
                     setTaggedBrand(choice);
                     setTaggedProduct(null);
+                    setStarterUpgrade(null);
                     offerCatalogCaption("", null);
                   }}
                   onMatchedCatalogPick={(nextBrand, nextProduct) => {
                     setBrand(nextBrand.name);
                     setTaggedBrand(nextBrand);
                     setTaggedProduct(nextProduct);
+                    setStarterUpgrade(null);
                     offerCatalogCaption(nextBrand.name, nextProduct);
                     clearError("category");
                   }}
-                  onProduct={(choice, photoDerived) => {
+                  onProduct={(choice, photoDerived, previousStarter) => {
                     // A catalog department controls the linked product, but
                     // does not overwrite the creator's manual fallback choice.
                     setTaggedProduct(choice);
+                    setStarterUpgrade(choice?.id && previousStarter && !previousStarter.id
+                      ? { productId: choice.id, starter: previousStarter } : null);
                     offerCatalogCaption(taggedBrand?.name ?? "", photoDerived ? choice : null);
                     clearError("category");
                   }} />
@@ -1638,13 +1646,16 @@ function SignedInUpload() {
                   accessibilityHint="Keeps the photo, caption and source link. Does not publish."
                   onPress={() => {
                     if (!canRemoveUnavailableTag || submitLock.current) return;
-                    setTaggedProduct(null);
+                    setTaggedProduct(recoverStarter ?? null);
+                    setStarterUpgrade(null);
                     setUnavailableTag(null);
                     setPhotoCaptionOffer(null);
                     setSubmitError(null);
-                    setPickerNotice({ text: "Tag removed from the draft. Nothing was posted." });
+                    setPickerNotice({ text: recoverStarter
+                      ? "Starter category kept. Nothing was posted."
+                      : "Tag removed from the draft. Nothing was posted." });
                   }}>
-                  <Text style={styles.reviewLink}>Remove unavailable product tag</Text>
+                  <Text style={styles.reviewLink}>{recoverStarter ? "Keep starter category without the tag" : "Remove unavailable product tag"}</Text>
                 </TouchableOpacity>
               )}
 

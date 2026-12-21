@@ -57,6 +57,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const nestedStarter = mode === "nested-starter";
   const captionTag = mode === "caption-tag";
   const starterReview = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CATALOG_REVIEW === "1";
+  const starterRetirement = process.env.PENCHANT_SMOKE_STUDIO_STARTER_RETIREMENT === "1";
+  assert.ok(!starterRetirement || starterReview);
   let starterIndex = "partial";
   assert.ok(!starterReview || captionTag);
   const starter = mode === "starter" || nestedStarter || captionTag;
@@ -194,7 +196,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const verifyDefinitiveMarker = process.env.PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER === "1";
   const publishMarker = "penchant.publish-review.v1." + commerceCreatorId;
   assert.ok(!verifyDefinitiveMarker || rejectedTag === "retired");
-  assert.ok(!rejectedTag || (mode === "catalog" && ["retired", "other"].includes(rejectedTag)));
+  assert.ok(!rejectedTag || (mode === "catalog" && ["retired", "other"].includes(rejectedTag)) ||
+    (starterRetirement && rejectedTag === "retired"));
   assert.ok(!retiredTagViewerFlow || rejectedTag === "retired");
 
   const storageRejectsFirst = mode === "discovery-retry" || reportRejectedPhoto || labelRetry;
@@ -673,7 +676,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       if (verifyDefinitiveMarker) {
         assert.match(await page.evaluate((key) => sessionStorage.getItem(key) ?? "", publishMarker), /^\d+:\d+$/);
       }
-      assert.equal(body.catalog_product_id, audioProduct.id);
+      assert.equal(body.catalog_product_id, starterRetirement ? nikeProduct.id : audioProduct.id);
       const constraint = rejectedTag === "retired" ? "products_catalog_product_id_fkey" : "products_user_id_fkey";
       return route.fulfill({ status: 409, json: { code: "23503",
         message: 'insert or update on table "products" violates foreign key constraint "' + constraint + '"',
@@ -1548,7 +1551,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   }
   if (rejectedTag) {
     const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
-    const remove = button("Remove unavailable product tag");
+    const remove = button(starterRetirement ? "Keep starter category without the tag" : "Remove unavailable product tag");
+    const expectedRejectedBrand = starterRetirement ? nike.name : audio.name;
     await link.fill(intendedSource);
     await button("Publish to Feed").press("Enter");
     const rejection = rejectedTag === "retired" ? "The selected product tag is no longer available. Your photo and draft are still here."
@@ -1564,7 +1568,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     assert.equal(await page.getByText(/Synthetic internal diagnostic|products_catalog_product_id_fkey/).count(), 0);
     assert.equal(await caption.inputValue(), postText);
-    assert.equal(await brand.inputValue(), audio.name);
+    assert.equal(await brand.inputValue(), expectedRejectedBrand);
     assert.equal(await link.inputValue(), intendedSource);
     assert.equal(await button("Change selected product").count(), 1, "failure cannot silently remove a chosen tag");
     if (rejectedTag === "other") {
@@ -1572,11 +1576,15 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       return;
     }
     await remove.press("Enter");
-    await page.getByText("Tag removed from the draft. Nothing was posted.", { exact: true }).waitFor();
+    await page.getByText(starterRetirement ? "Starter category kept. Nothing was posted." : "Tag removed from the draft. Nothing was posted.", { exact: true }).waitFor();
     await page.getByText("Photo Ready", { exact: true }).waitFor();
-    assert.equal(await button("Change selected product").count(), 0);
+    assert.equal(await button("Change selected product").count(), starterRetirement ? 1 : 0);
+    if (starterRetirement) {
+      await page.getByText("Shoes · Filled from the product", { exact: true }).waitFor();
+      await page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true }).waitFor();
+    }
     assert.equal(await caption.inputValue(), postText);
-    assert.equal(await brand.inputValue(), audio.name);
+    assert.equal(await brand.inputValue(), expectedRejectedBrand);
     assert.equal(await link.inputValue(), intendedSource);
     assert.equal(uploads, 1);
     assert.equal(postBodies.length, 1, "removing the tag does not issue another post");
@@ -1588,8 +1596,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(postBodies[1].catalog_variant_id, null);
     assert.equal(postBodies[1].image_url, postBodies[0].image_url);
     assert.equal(postBodies[1].title, postText);
-    assert.equal(postBodies[1].brand, audio.name);
+    assert.equal(postBodies[1].brand, expectedRejectedBrand);
     assert.equal(postBodies[1].url, intendedSource);
+    if (starterRetirement) assert.equal(postBodies[1].category, "shoes");
     if (verifyDefinitiveMarker) {
       await page.waitForFunction((key) => sessionStorage.getItem(key) === null, publishMarker);
       await page.reload();

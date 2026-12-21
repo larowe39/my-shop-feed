@@ -108,7 +108,7 @@ type Props = {
   offerStarterCatalogReview?: boolean;
   onBrandText: (text: string) => void;
   onBrand: (item: UploadBrand) => void;
-  onProduct: (item: UploadProduct | null, photoDerived?: boolean) => void;
+  onProduct: (item: UploadProduct | null, photoDerived?: boolean, previousStarter?: UploadProduct) => void;
   onMatchedCatalogPick: (brand: UploadBrand, product: UploadProduct) => void;
 };
 
@@ -416,7 +416,7 @@ export function TaggedUploadFields({
                         if (disabled || requestedStarterScope !== starterScope) return;
                         if (ownsWebFocus(event)) focusAfterChoice.current = "change-product";
                         setRequestedStarterScope(undefined);
-                        onProduct(starterReview.product);
+                        onProduct(starterReview.product, false, selectedProduct);
                       }}>
                       <Text style={styles.optionText}>Use catalog match: {starterReview.product.name}</Text>
                     </Pressable>
