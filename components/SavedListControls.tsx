@@ -1,0 +1,147 @@
+import React, { useId, useRef, useState } from "react";
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import type { useSavedPhotoLists } from "../hooks/use-saved-photo-lists";
+import type { Product } from "../hooks/ProductsContext";
+
+type Lists = ReturnType<typeof useSavedPhotoLists>;
+
+export function SavedListControls({ state, onChoose }: { state: Lists; onChoose: (id: number | null) => void }) {
+  const [name, setName] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [confirming, setConfirming] = useState<number | null>(null);
+  const active = state.activeList;
+  return (
+    <View style={styles.frame}>
+      <Pressable style={styles.action} accessibilityRole="button" accessibilityState={{ expanded: state.expanded }}
+        onPress={state.toggle}>
+        <Text style={styles.actionText}>Private lists</Text>
+      </Pressable>
+      {active && <Text style={styles.hint}>Showing list: {active.name}</Text>}
+      {state.expanded && <View style={styles.section}>
+        <Text style={styles.hint}>Just for your saved photos. Lists stay on this device and don’t sync.</Text>
+        {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Opening private lists…</Text>}
+        {state.message && <Text accessibilityRole="alert" style={styles.hint}>{state.message}</Text>}
+        {state.phase === "error" && (
+          <Pressable accessibilityRole="button" style={styles.action} onPress={() => void state.load()}>
+            <Text style={styles.actionText}>Retry private lists</Text>
+          </Pressable>
+        )}
+        {state.phase === "ready" && <>
+          {!!state.lists.length && (
+            <View style={styles.choices}>
+              <Pressable accessibilityRole="button" accessibilityState={{ selected: !active }} aria-pressed={!active}
+                style={[styles.pill, !active && styles.selected]} onPress={() => { onChoose(null); setConfirming(null); }}>
+                <Text style={styles.actionText}>All saved photos</Text>
+              </Pressable>
+              {state.lists.map((list) => (
+                <Pressable key={list.id} accessibilityRole="button" accessibilityLabel={`Open private list: ${list.name}`}
+                  accessibilityState={{ selected: active?.id === list.id }} aria-pressed={active?.id === list.id}
+                  style={[styles.pill, active?.id === list.id && styles.selected]}
+                  onPress={() => { onChoose(list.id); setConfirming(null); }}>
+                  <Text style={styles.actionText}>{list.name}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+          {creating ? (
+            <View style={styles.section}>
+              <TextInput accessibilityLabel="Private list name" value={name} onChangeText={setName} editable={!state.pending}
+                maxLength={72} placeholder="For example, Workshop ideas" placeholderTextColor="#666" style={styles.name} />
+              <View style={styles.choices}>
+                <Pressable accessibilityRole="button" disabled={!name.trim() || state.pending} style={styles.action}
+                  onPress={async () => {
+                    if (await state.change({ kind: "create", name })) { setCreating(false); setName(""); }
+                  }}>
+                  <Text style={styles.actionText}>Create list</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action}
+                  onPress={() => { setCreating(false); setName(""); }}>
+                  <Text style={styles.actionText}>Cancel new list</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : (
+            <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={() => setCreating(true)}>
+              <Text style={styles.actionText}>New private list</Text>
+            </Pressable>
+          )}
+          {!!active && (confirming === active.id ? (
+            <View>
+              <Text style={styles.hint}>Remove this list? Your photos will stay in Saved.</Text>
+              <View style={styles.choices}>
+                <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action}
+                  onPress={async () => {
+                    if (await state.change({ kind: "delete", listId: active.id })) { setConfirming(null); onChoose(null); }
+                  }}>
+                  <Text style={styles.actionText}>Delete private list</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={() => setConfirming(null)}>
+                  <Text style={styles.actionText}>Keep private list</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : (
+            <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={() => setConfirming(active.id)}>
+              <Text style={styles.actionText}>Remove this list</Text>
+            </Pressable>
+          ))}
+        </>}
+      </View>}
+    </View>
+  );
+}
+
+export function SavedPhotoListPicker({ product, state, onClose }: { product: Product; state: Lists; onClose: () => void }) {
+  const title = useId();
+  const done = useRef<React.ComponentRef<typeof Pressable>>(null);
+  return (
+    <Modal transparent visible onRequestClose={onClose} animationType="none"
+      {...(Platform.OS === "web" ? { "aria-labelledby": title } : {})}
+      onShow={() => {
+        if (Platform.OS === "web") requestAnimationFrame(() => {
+          const node: unknown = done.current;
+          if (node instanceof HTMLElement && node.isConnected) node.focus({ preventScroll: true });
+        });
+      }}>
+      <View style={styles.overlay}>
+        <View accessibilityViewIsModal style={styles.panel}>
+          <Text nativeID={title} accessibilityRole="header" style={styles.actionText}>Organize saved photo</Text>
+          <Text style={styles.hint}>{product.title}</Text>
+          {state.message && <Text accessibilityRole="alert" style={styles.hint}>{state.message}</Text>}
+          <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+            {state.lists.map((list) => {
+              const included = list.photoIds.includes(product.id);
+              return (
+                <Pressable key={list.id} accessibilityRole="button" disabled={state.pending}
+                  accessibilityLabel={`${included ? "Remove from" : "Add to"} list: ${list.name}`}
+                  accessibilityState={{ selected: included, disabled: state.pending }}
+                  style={[styles.pill, included && styles.selected]}
+                  onPress={() => void state.change({ kind: "membership", listId: list.id, photoId: product.id, included: !included })}>
+                  <Text style={styles.actionText}>{list.name}{included ? " · Added" : ""}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+          <Pressable ref={done} accessibilityRole="button" style={styles.action} onPress={onClose}>
+            <Text style={styles.actionText}>Done organizing</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  frame: { borderWidth: 1, borderColor: "#E2E9E3", borderRadius: 10, paddingHorizontal: 10, paddingBottom: 2 },
+  section: { gap: 6, marginBottom: 6 },
+  choices: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  action: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4, alignSelf: "flex-start" },
+  actionText: { color: "#244A39", fontWeight: "700" },
+  pill: { minHeight: 44, paddingHorizontal: 10, justifyContent: "center", borderRadius: 8, borderWidth: 1, borderColor: "#D6E2D8" },
+  selected: { backgroundColor: "#DCEDE1", borderColor: "#567E66" },
+  hint: { color: "#46584D", lineHeight: 20 },
+  name: { minHeight: 44, paddingHorizontal: 10, borderWidth: 1, color: "#202B24", borderColor: "#819787", borderRadius: 8 },
+  overlay: { flex: 1, justifyContent: "center", padding: 16, backgroundColor: "#151B16A8" },
+  panel: { borderRadius: 12, width: "100%", maxWidth: 420, alignSelf: "center", maxHeight: "92%", backgroundColor: "#fff", padding: 16, gap: 10 },
+  list: { flexGrow: 0, flexShrink: 1 },
+});

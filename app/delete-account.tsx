@@ -6,6 +6,7 @@ import { useAuth } from "../hooks/AuthContext";
 import { accountDeletionEnabled, isAccountDeletionConfirmed, isAccountDeletionSuccess } from "../lib/accountDeletion";
 import { recentlyViewed } from "../lib/recentlyViewed";
 import { recentSearchesStore } from "../lib/recentSearches";
+import { savedPhotoLists } from "../lib/savedPhotoLists";
 import { supabase } from "../lib/supabase";
 
 type Phase = "confirm" | "unconfirmed" | "deleted" | "cleanup_failed";
@@ -78,6 +79,7 @@ export default function DeleteAccountScreen() {
       await Promise.allSettled([
         recentlyViewed.removeForDeletedAccount(user.id),
         recentSearchesStore.clear(user.id),
+        savedPhotoLists.clear(user.id),
       ]);
       await clearLocalSession();
     } finally {

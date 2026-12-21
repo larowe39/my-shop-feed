@@ -134,6 +134,7 @@ const suites = Object.freeze({
   bookmarkLostReceiptProfileRemove: { PENCHANT_SMOKE_BOOKMARK_LOST_RECEIPT: "profile-remove", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   reactionReadGuard: { PENCHANT_SMOKE_REACTION_READ_GUARD: "1" },
   savedRetry: { PENCHANT_SMOKE_SAVED_READ_RETRY: "1" },
+  savedPrivateLists: { PENCHANT_SMOKE_SAVED_COLLECTION: "1", PENCHANT_SMOKE_SAVED_PRIVATE_LISTS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   savedActions: { PENCHANT_SMOKE_SAVED_ACTIONS: "1" },
   savedOrder: { PENCHANT_SMOKE_SAVED_ORDER: "1" },
   stagingGuestListing: { PENCHANT_SMOKE_STAGING_GUEST_LISTING: "1" },

@@ -273,6 +273,7 @@ export default function ProfileScreen() {
         </TouchableOpacity>
         <SavedCollection
           key={user.id}
+          accountId={user.id}
           products={savedProducts}
           hasUnavailableSaves={savedIds.length > savedProducts.length}
           loading={productsLoading}

@@ -13,9 +13,12 @@ import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
 import { ALL_SAVED_CATEGORIES, prepareSavedCollectionFilter, savedCollectionCategories, sortSavedMatches, type SavedSort } from "../lib/savedCollection";
 import { BrowsePhotoRefresh } from "./BrowseCatalogStatus";
 import { ListingPriceSort } from "./ListingPriceSort";
+import { useSavedPhotoLists } from "../hooks/use-saved-photo-lists";
+import { SavedListControls, SavedPhotoListPicker } from "./SavedListControls";
 import { ProductGrid } from "./ProductGrid";
 
 type Props = {
+  accountId: string;
   products: Product[];
   loading: boolean;
   hasUnavailableSaves: boolean;
@@ -32,16 +35,25 @@ type Props = {
 
 
 export function SavedCollection({
-  products, hasUnavailableSaves, loading, listingStatus, catalogError, savedReadStatus, onRetry, onRefresh, onBrowseFeed, onOpen, onImpression, onSetSaved,
+  accountId, products, hasUnavailableSaves, loading, listingStatus, catalogError, savedReadStatus, onRetry, onRefresh, onBrowseFeed, onOpen, onImpression, onSetSaved,
 }: Props) {
   const [query, setQuery] = useState("");
+  const lists = useSavedPhotoLists(accountId);
+  const [organizingId, setOrganizingId] = useState<string | null>(null);
+  const organizerSource = useRef<HTMLElement | null>(null);
+  const activePhotoIds = lists.activeList?.photoIds;
+  const listProducts = useMemo(() => {
+    if (!activePhotoIds) return products;
+    const included = new Set(activePhotoIds);
+    return products.filter((p) => included.has(p.id));
+  }, [activePhotoIds, products]);
   const savedSearch = useRef<React.ComponentRef<typeof TextInput>>(null);
   const savedRefresh = useRef<React.ComponentRef<typeof Pressable>>(null);
   const savedRetryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const seenImpressions = useRef(new Set<string>());
   const savedHeading = useRef<React.ComponentRef<typeof Text>>(null);
   const [preferredSort, setSort] = useState<SavedSort>("recent");
-  const canSortPrices = hasSortableListingPrices(products);
+  const canSortPrices = hasSortableListingPrices(listProducts);
   const sort = canSortPrices ? preferredSort : "recent";
   const [notice, setNotice] = useState<{ message: string; undoId?: string; error?: boolean; unconfirmed?: boolean }>();
   const [pendingAction, setPendingAction] = useState<"remove" | "undo" | null>(null);
@@ -54,7 +66,7 @@ export function SavedCollection({
   const removeIdPrefix = useId();
   const focusAfterSave = useRef<{ source: HTMLElement; target: "undo" | "notice" | "remove"; id: string; session: number }>(null);
   useFocusEffect(useCallback(() => {
-    return () => { focusSession.current += 1; };
+    return () => { focusSession.current += 1; setOrganizingId(null); };
   }, []));
   useLayoutEffect(() => {
     const focus = focusAfterSave.current;
@@ -99,14 +111,14 @@ export function SavedCollection({
     }
   };
   const [selectedCategory, setSelectedCategory] = useState(ALL_SAVED_CATEGORIES);
-  const rememberListingFocus = useListingReturnFocus(JSON.stringify([query, selectedCategory, sort, listingStatus]));
+  const rememberListingFocus = useListingReturnFocus(JSON.stringify([query, selectedCategory, sort, listingStatus, lists.selected]));
   // An empty selected category is still a filter. Removing its final item
   // should not silently display another category, and Undo should stay here.
-  const categories = useMemo(() => savedCollectionCategories(products, selectedCategory), [products, selectedCategory]);
+  const categories = useMemo(() => savedCollectionCategories(listProducts, selectedCategory), [listProducts, selectedCategory]);
   const category = selectedCategory;
-  const filter = useMemo(() => prepareSavedCollectionFilter(products, category, {
+  const filter = useMemo(() => prepareSavedCollectionFilter(listProducts, category, {
     includeApprovedCaptions: PHOTO_POST_CAPTION_ENABLED,
-  }), [products, category]);
+  }), [listProducts, category]);
   const matches = useMemo(() => sortSavedMatches(filter(query), sort), [filter, query, sort]);
   const savedUnavailable = savedReadStatus === "error";
   const readsPending = loading || listingStatus === "loading" || (!catalogError && savedReadStatus === "loading");
@@ -114,14 +126,14 @@ export function SavedCollection({
     loading: readsPending, failed: !!catalogError || savedUnavailable || listingStatus === "error",
     refresh: onRetry, primary: savedSearch, fallback: savedHeading,
     successAction: savedRefresh, failureFallback: savedRetryButton,
-    scope: JSON.stringify([query, selectedCategory, sort]),
+    scope: JSON.stringify([query, selectedCategory, sort, lists.selected]),
   });
   const waiting = readsPending || savedRetry.retrying;
   const confirmedUnavailable = hasUnavailableSaves && !waiting && !catalogError &&
     savedReadStatus === "ready" && listingStatus === "ready";
   const allUnavailable = confirmedUnavailable && products.length === 0;
   const hasSearch = !!normalizeSearchQuery(query);
-  const filtersActive = hasSearch || category !== ALL_SAVED_CATEGORIES;
+  const filtersActive = hasSearch || category !== ALL_SAVED_CATEGORIES || !!lists.activeList;
   const showControls = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready" &&
     (products.length > 0 || filtersActive);
   const hasFilters = showControls && filtersActive;
@@ -144,6 +156,24 @@ export function SavedCollection({
     focusAfterClear(products.length === 0);
     setQuery("");
     setSelectedCategory(ALL_SAVED_CATEGORIES);
+    lists.setSelected(null);
+  };
+  const openList = (id: number | null) => {
+    setSelectedCategory(ALL_SAVED_CATEGORIES);
+    lists.setSelected(id);
+  };
+  const organizingPhoto = !waiting && !catalogError && !savedUnavailable && listingStatus === "ready"
+    ? products.find((p) => p.id === organizingId) : undefined;
+  const closeOrganizer = () => {
+    const initialFocus = organizerSource.current;
+    organizerSource.current = null;
+    setOrganizingId(null);
+    if (Platform.OS === "web" && initialFocus) requestAnimationFrame(() => {
+      const current = document.activeElement;
+      if (current !== document.body && current?.isConnected) return;
+      const target: unknown = initialFocus.isConnected ? initialFocus : savedHeading.current;
+      if (target instanceof HTMLElement && target.getClientRects().length) target.focus({ preventScroll: true });
+    });
   };
   const changeCategory = (id: string) => {
     if (id === ALL_SAVED_CATEGORIES && products.length === 0 && !hasSearch) {
@@ -168,6 +198,9 @@ export function SavedCollection({
           </Text>
         )}
       </View>
+      {!waiting && !catalogError && !savedUnavailable && listingStatus === "ready" &&
+        <SavedListControls state={lists} onChoose={openList} />}
+      {organizingPhoto && <SavedPhotoListPicker product={organizingPhoto} state={lists} onClose={closeOrganizer} />}
       {confirmedUnavailable && !allUnavailable && (
         <Text accessibilityLiveRegion="polite" style={styles.muted}>Some saved photos aren’t available.</Text>
       )}
@@ -265,7 +298,7 @@ export function SavedCollection({
       ) : listingStatus === "error" && products.length === 0 ? null : (
         <ProductGrid
           photoFirst={sort === "recent"}
-          products={showControls ? matches : products}
+          products={showControls ? matches : listProducts}
           photoCaptionExcerpt={PHOTO_POST_CAPTION_ENABLED && showControls && hasSearch
             ? (item) => searchPhotoCaptionExcerpt(item, query) : undefined}
           onPressProduct={onOpen}
@@ -273,17 +306,32 @@ export function SavedCollection({
           onImpression={onImpression}
           seenImpressionsRef={seenImpressions}
           renderItemAction={listingStatus === "ready" ? (product) => (
-            <Pressable nativeID={`${removeIdPrefix}-remove-${product.id}`} accessibilityRole="button"
-              accessibilityLabel={`Remove ${product.title} from Saved`}
-              disabled={busy} onPress={(event) => void setItemSaved(product.id, false, event.target)} style={styles.remove}>
-              <Ionicons name="bookmark-outline" size={15} color="#555" accessible={false} />
-              <Text style={styles.removeText}>Remove</Text>
-            </Pressable>
+            <View>
+              {lists.expanded && lists.phase === "ready" && !!lists.lists.length && !savedUnavailable && !catalogError && (
+                <Pressable accessibilityRole="button" accessibilityLabel={`Organize ${product.title} into private lists`}
+                  style={styles.remove} disabled={busy} onPress={(event) => {
+                    const node = event.target;
+                    const source = Platform.OS === "web" && node instanceof HTMLElement
+                      ? node.closest<HTMLElement>('[role="button"]') : null;
+                    organizerSource.current = source === (Platform.OS === "web" ? document.activeElement : null) ? source : null;
+                    setOrganizingId(product.id);
+                  }}>
+                  <Text style={styles.removeText}>Organize</Text>
+                </Pressable>
+              )}
+              <Pressable nativeID={`${removeIdPrefix}-remove-${product.id}`} accessibilityRole="button"
+                accessibilityLabel={`Remove ${product.title} from Saved`}
+                disabled={busy} onPress={(event) => void setItemSaved(product.id, false, event.target)} style={styles.remove}>
+                <Ionicons name="bookmark-outline" size={15} color="#555" accessible={false} />
+                <Text style={styles.removeText}>Remove</Text>
+              </Pressable>
+            </View>
           ) : undefined}
-          emptyTitle={allUnavailable ? "Your saved photos aren’t available" : hasFilters ? "No matches in Saved" : "No saved photos yet"}
+          emptyTitle={allUnavailable ? "Your saved photos aren’t available" : hasFilters ? lists.activeList && !hasSearch && category === ALL_SAVED_CATEGORIES ? "No photos in this list yet" : "No matches in Saved" : "No saved photos yet"}
           emptyDescription={allUnavailable
             ? "This doesn’t remove anything from your collection."
-            : hasFilters ? "Try a different search or category."
+            : hasFilters ? lists.activeList && !hasSearch && category === ALL_SAVED_CATEGORIES
+              ? "Choose a photo in All saved photos, then tap Organize." : "Try a different search, category, or list."
             : "Tap ☆ Save on a photo to keep it here."}
           emptyActionLabel={listingStatus === "ready"
             ? (hasFilters ? "Clear saved filters" : "Browse Feed") : undefined}

@@ -62,6 +62,7 @@ const searchMissingReturnSmoke = searchMissingActionSmoke || process.env.PENCHAN
 const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN === "1";
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
+const savedPrivateListsSmoke = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LISTS === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
 const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
 const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHEMA_FALLBACK === "1";
@@ -930,7 +931,7 @@ test(discoveryPhotoRecovery
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -12425,6 +12426,91 @@ test(discoveryPhotoRecovery
       await first.waitFor();
       await second.waitFor();
       assert.equal(await unsaved.count(), 0);
+      if (savedPrivateListsSmoke) {
+        await page.setViewportSize({ width: 320, height: 640 });
+        const localListName = "Weekend gear";
+        const button = (name) => page.getByRole("button", { name, exact: true });
+        const toggle = button("Private lists");
+        const openList = button("Open private list: " + localListName);
+        const all = button("All saved photos");
+        const create = button("New private list");
+        const choose = button("Organize Café Trail Pack into private lists");
+        const dialog = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Organize saved photo", exact: true }) });
+        let attemptedTransfer = 0;
+        await page.route((url) => url.origin === origin && (url.pathname.startsWith("/rest/v1/") ||
+          url.pathname.startsWith("/functions/v1/")), (route) => {
+          if ((route.request().postData() ?? "").includes(localListName) || route.request().url().includes("Weekend%20gear")) attemptedTransfer++;
+          return route.fallback();
+        });
+        await toggle.press("Enter");
+        await create.press("Enter");
+        await page.getByRole("textbox", { name: "Private list name", exact: true }).fill(localListName);
+        await button("Create list").press("Enter");
+        await openList.waitFor();
+        await visibleText("No photos in this list yet").waitFor();
+        assert.equal(await first.count(), 0);
+        assert.equal(await second.count(), 0);
+        await all.press("Enter");
+        await choose.press("Enter");
+        await dialog.waitFor();
+        await dialog.getByRole("button", { name: "Done organizing", exact: true }).and(page.locator(":focus")).waitFor();
+        await dialog.getByRole("button", { name: "Add to list: " + localListName, exact: true }).press("Enter");
+        await dialog.getByRole("button", { name: "Remove from list: " + localListName, exact: true }).waitFor();
+        await button("Done organizing").press("Enter");
+        await dialog.waitFor({ state: "hidden" });
+        await choose.and(page.locator(":focus")).waitFor();
+        await openList.press("Enter");
+        await first.waitFor();
+        await second.waitFor({ state: "hidden" });
+        await search.fill("reading lamp");
+        await visibleText("No matches in Saved").waitFor();
+        assert.equal(await first.count(), 0);
+        assert.equal(await second.count(), 0);
+        await button("Clear saved filters").press("Enter");
+        await first.waitFor();
+        await second.waitFor();
+        await page.reload();
+        await toggle.press("Enter");
+        await openList.press("Enter");
+        await first.waitFor();
+        await second.waitFor({ state: "hidden" });
+        assert.equal(await openList.getAttribute("aria-pressed"), "true");
+        const signOut = button("Sign Out");
+        const signIn = async (email) => {
+          await button("Sign In").press("Enter");
+          await page.getByPlaceholder("Email", { exact: true }).fill(email);
+          await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+          await button("Sign in").press("Enter");
+          await page.waitForURL(origin + "/profile");
+          await toggle.press("Enter");
+          await create.waitFor();
+        };
+        await signOut.press("Enter");
+        await signIn(commerceBuyerEmail);
+        assert.equal(await openList.count(), 0);
+        assert.equal(await visibleText("Showing list: " + localListName).count(), 0);
+        await signOut.press("Enter");
+        await signIn(testerEmail);
+        await openList.press("Enter");
+        await first.waitFor();
+        await second.waitFor({ state: "hidden" });
+        await button("Remove this list").press("Enter");
+        await visibleText("Remove this list? Your photos will stay in Saved.").waitFor();
+        await button("Keep private list").press("Enter");
+        await first.waitFor();
+        await openList.waitFor();
+        await button("Remove this list").press("Enter");
+        await button("Delete private list").press("Enter");
+        await openList.waitFor({ state: "hidden" });
+        await first.waitFor();
+        await second.waitFor();
+        assert.equal(await unsaved.count(), 0);
+        assert.equal(attemptedTransfer, 0);
+        assert.equal(state.saveWrites, 0);
+        assert.equal(state.savedDeleteAttempts ?? 0, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       if (savedActionsSmoke) {
         const holdMutation = async (method, run, during) => {
           let resolveGate;
