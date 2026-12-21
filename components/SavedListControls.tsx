@@ -5,8 +5,8 @@ import type { Product } from "../hooks/ProductsContext";
 
 type Lists = ReturnType<typeof useSavedPhotoLists>;
 
-export function SavedListControls({ state, onChoose, standalone = false }: {
-  state: Lists; onChoose: (id: number | null) => void; standalone?: boolean;
+export function SavedListControls({ state, onChoose, standalone = false, independent = false }: {
+  state: Lists; onChoose: (id: number | null) => void; standalone?: boolean; independent?: boolean;
 }) {
   const [name, setName] = useState("");
   const [editor, setEditor] = useState<{ listId: number | null } | null>(null);
@@ -26,7 +26,7 @@ export function SavedListControls({ state, onChoose, standalone = false }: {
       </Pressable>}
       {active && <Text style={styles.hint}>Showing list: {active.name}</Text>}
       {(standalone || state.expanded) && <View style={styles.section}>
-        <Text style={styles.hint}>Just for your saved photos. Lists stay on this device and don’t sync.</Text>
+        <Text style={styles.hint}>{independent ? "Private collections stay on this device and don’t sync." : "Just for your saved photos. Lists stay on this device and don’t sync."}</Text>
         {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Opening private lists…</Text>}
         {state.message && <Text accessibilityRole="alert" style={styles.hint}>{state.message}</Text>}
         {state.phase === "error" && (
@@ -109,8 +109,8 @@ export function SavedListControls({ state, onChoose, standalone = false }: {
   );
 }
 
-export function SavedPhotoListPicker({ product, state, onClose, allowCreateList = false, previewUri }: {
-  product: Product; state: Lists; onClose: () => void; allowCreateList?: boolean; previewUri?: string;
+export function SavedPhotoListPicker({ product, state, onClose, allowCreateList = false, previewUri, independent = false }: {
+  product: Product; state: Lists; onClose: () => void; allowCreateList?: boolean; previewUri?: string; independent?: boolean;
 }) {
   const title = useId();
   const { height } = useWindowDimensions();
@@ -142,7 +142,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList 
       }}>
       <KeyboardAvoidingView style={styles.overlay} enabled={Platform.OS === "ios"} behavior="padding">
         <View accessibilityViewIsModal style={styles.panel}>
-          <Text nativeID={title} accessibilityRole="header" style={styles.actionText}>Organize saved photo</Text>
+          <Text nativeID={title} accessibilityRole="header" style={styles.actionText}>{independent ? "Organize photo" : "Organize saved photo"}</Text>
           <ScrollView style={styles.list} contentContainerStyle={styles.listContent} keyboardShouldPersistTaps="handled">
             {showPreview ? <Image accessibilityLabel={`Photo selected: ${product.title}`} accessible
               testID="collection-held-photo-preview" resizeMode="contain" source={{ uri: previewUri }}
@@ -157,7 +157,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList 
             )}
             {allowCreateList && state.phase === "ready" && (
               <View style={styles.section}>
-                <Text style={styles.hint}>Lists stay on this device. Your existing Save stays unchanged.</Text>
+                <Text style={styles.hint}>{independent ? "Collections stay on this device and don’t change Saved." : "Lists stay on this device. Your existing Save stays unchanged."}</Text>
                 {!!createdName && <Text accessibilityLiveRegion="polite" style={styles.hint}>Added to {createdName}.</Text>}
                 {creating ? (
                   <View style={styles.section}>

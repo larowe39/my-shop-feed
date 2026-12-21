@@ -40,3 +40,12 @@ The hold picker displays the selected public photo in a bounded preview over
 the dimmed original screen. If the image later fails to load, its title stays
 visible and list actions still work. A short tap outside this workflow still
 opens the post; adding is a separate tap, not drag-and-drop.
+
+`EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS=1` (with the Profile
+Collections and Discover hold flags) lets a signed-in viewer collect a visible,
+public Discover photo without saving or liking it. Profile resolves only
+currently visible or independently rechecked public members. The local list
+continues to store only titles and IDs; it never caches private media. Feed and
+Category still require a confirmed Save. Run the browser test with
+`PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS=1`. It verifies an unsaved synthetic
+photo appears in its collection after reload and remains absent from Saved.

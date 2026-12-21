@@ -42,6 +42,8 @@ import { sellerSearchRpc } from "../../lib/sellerSearchMode";
 import { supabase } from "../../lib/supabase";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
+import { INDEPENDENT_PRIVATE_COLLECTIONS } from "../../lib/privateCollectionPilot";
+import { relatedPhotoPreview } from "../../lib/relatedListings";
 import { FeedSavedPhotoOrganizer } from "../../components/FeedSavedPhotoOrganizer";
 import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
@@ -239,8 +241,10 @@ function SearchContent() {
   }, [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime, usePagedDiscover, wallEnabled, canShowSeller, laterPhotos.rows]);
   const [organizingId, setOrganizingId] = useState<string | null>(null);
   const canOrganizePhoto = (item: Product) => DISCOVER_COLLECTION_HOLD && wallEnabled && !query &&
-    Boolean(viewerId) && savedReadStatus === "ready" && savedIds.includes(item.id) && !isSavePending(item.id) &&
-    Boolean(item.image_url) && listingMediaPolicy(item.moderation) === "visible" && canShowSeller(item.user_id);
+    Boolean(viewerId) && blocksStatus === "ready" && !productsLoading && !catalogError &&
+    (INDEPENDENT_PRIVATE_COLLECTIONS ||
+      (savedReadStatus === "ready" && savedIds.includes(item.id) && !isSavePending(item.id))) &&
+    Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id);
   const organizingPhoto = organizingId ? discoveryProducts.find((item) =>
     item.id === organizingId && canOrganizePhoto(item)) : undefined;
   useFocusEffect(useCallback(() => () => setOrganizingId(null), []));
@@ -813,7 +817,8 @@ function SearchContent() {
       </ScrollView>
       {organizingPhoto && viewerId && (
         <FeedSavedPhotoOrganizer key={JSON.stringify([viewerId, organizingPhoto.id])}
-          accountId={viewerId} product={organizingPhoto} onClose={() => setOrganizingId(null)} />
+          accountId={viewerId} product={organizingPhoto} independent={INDEPENDENT_PRIVATE_COLLECTIONS}
+          onClose={() => setOrganizingId(null)} />
       )}
     </SafeAreaView>
   );

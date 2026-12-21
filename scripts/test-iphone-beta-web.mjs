@@ -135,7 +135,8 @@ const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLIS
 const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
-const profileCollections = process.env.PENCHANT_SMOKE_PROFILE_COLLECTIONS === "1";
+const independentCollections = process.env.PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS === "1";
+const profileCollections = independentCollections || process.env.PENCHANT_SMOKE_PROFILE_COLLECTIONS === "1";
 const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD === "1";
 const discoverCollectionHold = profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
 const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
@@ -397,6 +398,7 @@ function exportWeb(dir, origin, tempRoot) {
         EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
       } : {}),
       ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
+      ...(independentCollections ? { EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1" } : {}),
       ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
       ...(discoverCollectionHold ? {
         EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1",
@@ -4937,17 +4939,23 @@ test(discoveryPhotoRecovery
     }
 
     if (feedCollectionHold) {
-      state.saved = true;
+      state.saved = !independentCollections;
       if (feedCollectionOwnerSwitch) state.commerceBuyerSaved = true;
+      let withdrawFromDiscovery = false;
+      let withdrawnPhotoRechecks = 0;
       const image = origin + "/feed-hold-fixture.png";
       await page.route(image, (route) => route.fulfill({ contentType: "image/png", body: png }));
       await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/products", async (route) => {
         if (route.request().method() !== "GET") return route.fallback();
+        const itemFilter = new URL(route.request().url()).searchParams.get("id") ?? "";
+        if (withdrawFromDiscovery && itemFilter.includes(productId)) withdrawnPhotoRechecks += 1;
         const response = await route.fetch();
         const rows = await response.json();
         if (!Array.isArray(rows)) return route.fulfill({ response, json: rows });
         return route.fulfill({ response, json: rows.map((row) => row.id === productId
-          ? { ...row, image_url: image } : row) });
+          ? { ...row, image_url: image, ...(withdrawFromDiscovery && !itemFilter ? {
+            product_moderation: { product_id: productId, status: "removed", is_hidden: true, is_blurred: false },
+          } : {}) } : row) });
       });
       await page.setViewportSize({ width: 367, height: 720 });
       await signInFromProfile();
@@ -4979,7 +4987,7 @@ test(discoveryPhotoRecovery
         });
         assert.ok(point, "the collection hold must reach the test photo, not an overlay");
         await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [point]});
-        try { await dialog.getByText("Organize saved photo", { exact: true }).waitFor({ timeout: 4500 }); }
+        try { await dialog.getByText(independentCollections ? "Organize photo" : "Organize saved photo", { exact: true }).waitFor({ timeout: 4500 }); }
         finally { await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []}); }
       };
       await hold();
@@ -5033,10 +5041,12 @@ test(discoveryPhotoRecovery
       await dialog.waitFor({ state: "hidden" });
       await photo.tap();
       await page.waitForURL(origin + "/" + productId);
-      await page.getByRole("button", { name: "Organize in private lists", exact: true }).tap();
-      await page.getByRole("dialog").getByRole("button", { name: "Remove from list: Fixture Feed Collection", exact: true }).waitFor();
+      if (!independentCollections) {
+        await page.getByRole("button", { name: "Organize in private lists", exact: true }).tap();
+        await page.getByRole("dialog").getByRole("button", { name: "Remove from list: Fixture Feed Collection", exact: true }).waitFor();
+      }
       if (profileCollections) {
-        await dialog.getByRole("button", { name: "Done organizing", exact: true }).tap();
+        if (!independentCollections) await dialog.getByRole("button", { name: "Done organizing", exact: true }).tap();
         await page.goto(origin + "/profile");
         const savedTab = page.getByRole("tab", { name: "Saved", exact: true });
         const collectionsTab = page.getByRole("tab", { name: "Collections", exact: true });
@@ -5063,6 +5073,17 @@ test(discoveryPhotoRecovery
         await thumbnail.waitFor();
         await savedTab.tap();
         await page.getByRole("heading", { name: "Saved", exact: true }).waitFor();
+        if (independentCollections) {
+          assert.equal(state.saved, false);
+          await page.getByText("No saved photos yet", { exact: true }).waitFor();
+          withdrawFromDiscovery = true;
+          await page.reload();
+          await collectionsTab.tap();
+          await openList(newName).tap();
+          await page.getByText("No available photos in this collection", { exact: true }).waitFor();
+          assert.equal(await thumbnail.count(), 0);
+          assert.equal(withdrawnPhotoRechecks, 0, "a known removed post never enters older public rechecks");
+        }
       }
       assert.equal(state.saveWrites + state.likeWrites, 0, "a hold and collection change do not write a Save or Like");
       assert.deepEqual(failures, []);

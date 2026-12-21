@@ -17,6 +17,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { INDEPENDENT_PRIVATE_COLLECTIONS } from "../../lib/privateCollectionPilot";
 import { ProfileCollections } from "../../components/ProfileCollections";
 import { SavedCollection } from "../../components/SavedCollection";
 import { useAuth } from "../../hooks/AuthContext";
@@ -293,9 +294,14 @@ export default function ProfileScreen() {
             ))}
           </View>
         )}
-        {showCollections ? <ProfileCollections key={user.id} accountId={user.id} products={savedProducts}
-          photosReady={!productsLoading && !error && blocksStatus === "ready" && savedDisplayStatus === "ready"}
-          photosFailed={Boolean(error || blocksStatus === "error" || savedDisplayStatus === "error")}
+        {showCollections ? <ProfileCollections key={user.id} accountId={user.id}
+          products={INDEPENDENT_PRIVATE_COLLECTIONS ? products : savedProducts}
+          independent={INDEPENDENT_PRIVATE_COLLECTIONS} canShowSeller={canShowSeller}
+          moderatedAway={moderationHiddenProductIds}
+          photosReady={!productsLoading && !error && blocksStatus === "ready" &&
+            (INDEPENDENT_PRIVATE_COLLECTIONS || savedDisplayStatus === "ready")}
+          photosFailed={Boolean(error || blocksStatus === "error" ||
+            (!INDEPENDENT_PRIVATE_COLLECTIONS && savedDisplayStatus === "error"))}
           onOpen={(photo) => router.push(`/${encodeURIComponent(photo.id)}`)} />
         : <SavedCollection
           key={user.id}
