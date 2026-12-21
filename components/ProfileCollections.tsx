@@ -1,5 +1,5 @@
 import { useFocusEffect } from "expo-router";
-import React, { useCallback, useLayoutEffect, useMemo, useRef } from "react";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useOlderSavedPublicPhotos } from "../hooks/useOlderPublicPhoto";
 import type { Product } from "../hooks/ProductsContext";
@@ -18,14 +18,21 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
   const lists = useSavedPhotoLists(accountId);
   const load = useRef(lists.load);
   useLayoutEffect(() => { load.current = lists.load; }, [lists.load]);
-  useFocusEffect(useCallback(() => { void load.current(); }, []));
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(useCallback(() => {
+    setFocused(true);
+    void load.current();
+    return () => setFocused(false);
+  }, []));
   const photoIds = lists.activeList?.photoIds;
   const missing = useMemo(() => {
     if (!independent || !photosReady || !photoIds) return [];
     const known = new Set(products.map((item) => item.id));
     return photoIds.filter((id) => !known.has(id) && !withheld.has(id));
   }, [independent, photoIds, photosReady, products, withheld]);
-  const older = useOlderSavedPublicPhotos(missing, independent && photosReady, accountId);
+  // A verified older photo may have been withdrawn while its detail was open.
+  // Stop the read on blur and start a fresh check when this collection returns.
+  const older = useOlderSavedPublicPhotos(missing, independent && photosReady && focused, accountId);
   const photos = useMemo(() => {
     if (!photosReady || !photoIds) return [];
     const members = new Set(photoIds);

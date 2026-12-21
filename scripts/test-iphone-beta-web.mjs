@@ -1861,6 +1861,8 @@ test(discoveryPhotoRecovery
 
         if (exerciseRecovery) {
           let olderReads = 0;
+          const withdrawOnReturn = process.env.PENCHANT_SMOKE_COLLECTION_OLDER_WITHDRAW_ON_RETURN === "1";
+          let withdrewDuringDetail = false;
           let releaseOlder;
           const held = new Promise((resolve) => { releaseOlder = resolve; });
           state.collectionAdditions = [seed];
@@ -1875,7 +1877,7 @@ test(discoveryPhotoRecovery
               await held;
               await route.fulfill({ status: 503, json: { code: "synthetic-outage" } });
             } else {
-              await route.fulfill({ status: 200, json: [approved] });
+              await route.fulfill({ status: 200, json: withdrewDuringDetail ? [] : [approved] });
             }
           });
           try {
@@ -1910,12 +1912,26 @@ test(discoveryPhotoRecovery
               await page.waitForURL(origin + "/" + postId);
               await page.getByRole("heading", { name: newTitle, exact: true }).waitFor();
               assert.equal(await button("Open Link").count(), 0);
+              withdrewDuringDetail = withdrawOnReturn;
+              const beforeReturn = olderReads;
+              const returnRead = withdrawOnReturn ? page.waitForResponse((response) => {
+                const url = new URL(response.url());
+                return url.pathname === "/rest/v1/products" && (url.searchParams.get("id") ?? "").includes(postId) &&
+                  response.request().method() === "GET" && response.ok();
+              }) : null;
               await button("Back from listing").press("Enter");
               await page.waitForURL(origin + "/profile");
               await collections.waitFor();
               if (await collections.getAttribute("aria-selected") !== "true") await collections.press("Enter");
-              if (!(await newCard.isVisible())) await ownerList.press("Enter");
-              await newCard.waitFor();
+              await ownerList.waitFor();
+              if (await ownerList.getAttribute("aria-pressed") !== "true") await ownerList.press("Enter");
+              if (returnRead) {
+                assert.deepEqual(await (await returnRead).json(), []);
+                assert.ok(olderReads > beforeReturn, "return checks that the older photo is still public");
+                await visibleText("Checking older collection photos…").waitFor({ state: "hidden" });
+                assert.equal(await newCard.count(), 0, "the withdrawn older member cannot reappear in the collection");
+                await button(`Open ${seedTitle}`).waitFor();
+              } else await newCard.waitFor();
               await button("Sign Out").waitFor();
               await signOut();
               const afterOwnerReads = olderReads;
@@ -1926,6 +1942,7 @@ test(discoveryPhotoRecovery
               assert.equal(await newCard.count(), 0, "a different account cannot see the old member photo");
               assert.equal(olderReads, afterOwnerReads, "opening the second account's collections never re-queries the first account's member");
               await signOut();
+              withdrewDuringDetail = false;
               await signInAs(commerceBuyerEmail);
               await collections.press("Enter");
               await ownerList.press("Enter");
