@@ -6041,6 +6041,53 @@ test(discoveryPhotoRecovery
           assert.equal(await brand.inputValue(), "");
           assert.equal(await proposal.count(), 0);
         }
+        if (captionAfterUnreadableBarcode && process.env.PENCHANT_SMOKE_PUBLISH_AFTER_UNREADABLE_BARCODE === "1") {
+          // Even a valid optional caption suggestion may be skipped. A photo
+          // with an unreadable code can be shared without a product or link.
+          await caption.fill(postTitle);
+          await proposal.waitFor();
+          assert.equal(await brand.inputValue(), "");
+          const requests = { image:0, post:0 };
+          let imageLocator;
+          await page.route((u) => u.origin === origin && u.pathname.startsWith("/storage/v1/object/product-images/"),
+            (route) => {
+              const request = route.request();
+              if (request.method() !== "POST") return route.fallback();
+              assert.equal(request.headers()["content-type"], "image/png");
+              assert.deepEqual(request.postDataBuffer(), fixtureAvatarPng);
+              const key = new URL(request.url()).pathname.split("/object/")[1];
+              assert.match(key, /^product-images\/.+[.]png$/);
+              imageLocator = origin + "/storage/v1/object/public/" + key;
+              requests.image++;
+              return route.fulfill({ status:200, json:{ Key:key } });
+            });
+          await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/products", (route) => {
+            if (route.request().method() !== "POST") return route.fallback();
+            const row = route.request().postDataJSON();
+            assert.equal(row.user_id, commerceCreatorId);
+            assert.equal(row.title, postTitle);
+            assert.equal(row.image_url, imageLocator);
+            assert.equal(row.category, "uncategorized");
+            assert.equal(row.brand, "");
+            for (const field of ["url", "price", "catalog_product_id", "catalog_variant_id"]) {
+              assert.equal(row[field] ?? null, null);
+            }
+            requests.post++;
+            return route.fulfill({status:201,json:{id:publishedSellerListingId,catalog_product_id:null,catalog_variant_id:null}});
+          });
+          await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/product_moderation",
+            (route) => route.request().method() === "POST" ? route.fulfill({status:201,body:""}) : route.fallback());
+          await page.route((u) => u.origin === origin && u.pathname === "/functions/v1/moderate-product-image",
+            (route) => route.fulfill({json:{synthetic:true}}));
+          assert.deepEqual(requests,{image:0,post:0});
+          await page.getByRole("button", {name:"Publish to Feed",exact:true}).press("Enter");
+          await visibleText("Post saved.").waitFor();
+          await page.getByRole("button", {name:"View your post",exact:true}).waitFor();
+          assert.deepEqual(requests,{image:1,post:1});
+          assert.equal(publishWrites,0);
+          assert.deepEqual(failures,[]);
+          return;
+        }
         await caption.fill("Redbull");
         assert.equal(await proposal.count(), 0, "brand-only captions do not guess an exact product");
         if (captionAfterUnreadableBarcode) {
