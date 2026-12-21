@@ -318,6 +318,7 @@ const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
 const signupConfirmationSmoke = process.env.PENCHANT_SMOKE_SIGNUP_CONFIRMATION === "1";
 const authAttemptFeedbackSmoke = process.env.PENCHANT_SMOKE_AUTH_ATTEMPT_FEEDBACK === "1";
+const requiredAccountSetupSmoke = process.env.PENCHANT_SMOKE_REQUIRED_ACCOUNT_SETUP === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
 const appAccountHistory = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "history";
 const appAccountGateSmoke = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "1" || appAccountHistory;
@@ -7048,6 +7049,40 @@ test(discoveryPhotoRecovery
       await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
       assert.equal(state.onboardingCompletions, 1);
       assert.equal(state.onboardingCompletionAttempts, 2);
+      assert.equal(state.signIns, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (requiredAccountSetupSmoke) {
+      const route = (pathname) => (url) => url.origin === origin && url.pathname === pathname;
+      const next = (label) => page.getByRole("button", { name: label, exact: true });
+      await page.goto(origin + "/upload");
+      await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+      await page.waitForURL(route("/sign-in"), { waitUntil: "domcontentloaded" });
+      assert.equal(state.catalogReads, 0);
+      state.failEligibilityRead = true;
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await next("Sign in").click();
+      const setupError = page.getByRole("alert").filter({ hasText: "Couldn’t check your setup status." });
+      await setupError.waitFor();
+      assert.equal(state.signIns, 1, "this is a setup error after sign-in, not a login failure");
+      assert.equal(state.onboardingCompletions, 0);
+      state.failEligibilityRead = false;
+      await next("Retry setup check").click();
+      await page.waitForURL(route("/onboarding"));
+      await setupError.waitFor({ state: "hidden" });
+      await visibleText("What are you into?").waitFor();
+      for (let i=0; i<3; i++) await page.getByRole("button", { name: /^Select / }).first().click();
+      await next("Continue to product picks").click();
+      await next(`Select ${fixtureTitle}`).click();
+      await next(`Select ${otherFixtureTitle}`).click();
+      await next("Continue to summary").click();
+      await next("Enter PENCHANT").click();
+      await page.getByRole("tab", { name: /Feed$/ }).waitFor();
+      assert.equal(state.onboardingCompletions, 1);
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
