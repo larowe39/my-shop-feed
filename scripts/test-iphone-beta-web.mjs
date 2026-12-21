@@ -19,7 +19,7 @@ import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
-import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoReplacementAfterFailure, exerciseStudioPhotoStorageDeadline, exerciseStudioPublishReceiptDeadline } from "./fixtures/studio-publish-receipt-deadline.mjs";
+import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoReplacementAfterFailure, exerciseStudioPhotoStorageDeadline, exerciseStudioPublishReceiptDeadline, studioKeyboardReceiptFixtureId } from "./fixtures/studio-publish-receipt-deadline.mjs";
 import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, exerciseTaggedCaptionEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
@@ -302,6 +302,10 @@ const returnOtherPhotoCaption = "My new worktable fits beside the window.";
 const returnNextPhotoTitle = "Fixture Workshop Clamp Rack";
 const returnOtherPhotoTitle = "Fixture Another Creator’s Worktable";
 const routes = new Set(["/" + returnNextPhotoId, "/" + returnOtherPhotoId, `/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/edit-profile", "/seller-follows", "/seller-followers", "/seller-following", "/shoe-brands", "/category/shoes", "/sign-in", "/search", "/categories", "/category/accessories", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+if (process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1") {
+  routes.add(`/${studioKeyboardReceiptFixtureId}`);
+  routes.add(`/edit/${studioKeyboardReceiptFixtureId}`);
+}
 if (["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/${taggedPhotoDiscoveryFixtureId}`);
 if (["photo-barcode-label-retry-source", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/edit/${taggedPhotoDiscoveryFixtureId}`);
 if (brandEncodingSmoke) {
@@ -4736,7 +4740,7 @@ test(discoveryPhotoRecovery
 
     if (process.env.PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE === "1") {
       await signInFromProfile();
-      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1", touch: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT === "1", readTrouble: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE === "1", startAnother: process.env.PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT === "1" });
+      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1", touch: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT === "1", readTrouble: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE === "1", startAnother: process.env.PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT === "1", focusRecovery: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1" });
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites + state.followWrites + state.shopClicks, 0);
       assert.deepEqual(failures, []);

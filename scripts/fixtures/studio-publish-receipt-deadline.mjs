@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false } = {}) {
+export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
+
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
+  const receiptListingId = focusRecovery ? studioKeyboardReceiptFixtureId : productId;
   const title = "Synthetic workbench light";
   const revised = "Warm lamp above the vise";
   const button = (name) => page.getByRole("button", { name, exact: true });
@@ -38,14 +41,14 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.equal(submitted.title, title);
       assert.equal(submitted.user_id, commerceCreatorId);
       assert.equal(submitted.image_url, origin + "/storage/v1/object/public/product-images/" + objectPath);
-      listing = { ...submitted, id: productId, created_at: "2026-01-01T00:00:00Z", product_moderation: null };
+      listing = { ...submitted, id: receiptListingId, created_at: "2026-01-01T00:00:00Z", product_moderation: null };
       await held;
-      return route.fulfill({ status: 201, json: { id: productId, catalog_product_id: null, catalog_variant_id: null } }).catch(() => {});
+      return route.fulfill({ status: 201, json: { id: receiptListingId, catalog_product_id: null, catalog_variant_id: null } }).catch(() => {});
     }
     if (request.method() === "PATCH") {
       assert.equal(fullLoop, true);
       assert.equal(++editAttempts, 1);
-      assert.equal(query.get("id"), "eq." + productId);
+      assert.equal(query.get("id"), "eq." + receiptListingId);
       assert.equal(query.get("user_id"), "eq." + commerceCreatorId);
       assert.equal(query.get("title"), "eq." + title);
       assert.deepEqual(request.postDataJSON(), { title: revised });
@@ -106,20 +109,25 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     await activate(find);
     if (readTrouble) {
       await find.and(page.locator('[aria-disabled="true"]')).waitFor();
+      const profileCheck = button("Check my posts");
+      if (focusRecovery) await profileCheck.focus();
       releaseFirstRead();
       await text("Couldn’t check this post. Your draft is still here.").waitFor();
+      if (focusRecovery) await profileCheck.and(page.locator(":focus")).waitFor();
       assert.equal(await text("Still unconfirmed. Not finding it does not mean it wasn’t published.").count(), 0);
       assert.equal(await draft.inputValue(), title);
       assert.equal(await button("Publish to Feed").isDisabled(), true);
       assert.deepEqual({ uploads, insertAttempts, reads }, { uploads: 1, insertAttempts: 1, reads: 1 });
       await activate(find);
       await text("Still unconfirmed. Not finding it does not mean it wasn’t published.").waitFor();
+      if (focusRecovery) await find.and(page.locator(":focus")).waitFor();
       assert.equal(await text("Couldn’t check this post. Your draft is still here.").count(), 0);
       assert.equal(await button("Publish to Feed").isDisabled(), true);
       assert.deepEqual({ uploads, insertAttempts, reads }, { uploads: 1, insertAttempts: 1, reads: 2 });
       await activate(find);
     }
     await text("Found your earlier post. Nothing was posted again.").waitFor();
+    if (focusRecovery) await button("View earlier post").and(page.locator(":focus")).waitFor();
     release();
     assert.equal(await button("Publish to Feed").isDisabled(), true);
     assert.equal(await draft.inputValue(), title);
@@ -137,7 +145,15 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await activate(button("Keep this draft"));
       assert.equal(await draft.inputValue(), title);
       await activate(button("Start another post"));
+      // Only the fixture's independent moderation system approves the post.
+      listing = { ...listing, product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
+      const refreshed = focusRecovery ? page.waitForRequest((request) => {
+        const url = new URL(request.url());
+        return request.method() === "GET" && url.pathname === "/rest/v1/products" &&
+          !url.searchParams.has("id") && !url.searchParams.has("user_id");
+      }) : null;
       await activate(button("Start new draft"));
+      if (refreshed) await refreshed;
       await button("Photo Library").waitFor();
       assert.equal(await draft.inputValue(), "");
       assert.equal(await text("Photo Ready").count(), 0);
@@ -149,18 +165,24 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       // only. Neither verifying a receipt nor editing the caption approves it.
       listing = { ...listing, product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
       const sourcePhoto = listing.image_url;
-      if (startAnother) await page.goto(origin + "/" + productId);
+      if (focusRecovery && startAnother) {
+        await page.getByRole("tab", { name: /Profile$/ }).press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await button("Public Profile").press("Enter");
+        await page.waitForURL(origin + "/seller/" + commerceCreatorId);
+        await button("Open " + title).press("Enter");
+      } else if (startAnother) await page.goto(origin + "/" + receiptListingId);
       else await button("View earlier post").press("Enter");
-      await page.waitForURL(origin + "/" + productId);
+      await page.waitForURL(origin + "/" + receiptListingId);
       await page.getByRole("heading", { name: title, exact: true }).waitFor();
       await button("Edit Post").press("Enter");
-      await page.waitForURL(origin + "/edit/" + productId);
+      await page.waitForURL(origin + "/edit/" + receiptListingId);
       await page.getByPlaceholder("Caption", { exact: true }).fill(revised);
       await button("Save changes").press("Enter");
       await text("The latest post matches your edits. No need to submit again.").waitFor();
       assert.equal(await button("Save changes").isDisabled(), true);
       await button("Done reviewing").press("Enter");
-      await page.waitForURL(origin + "/" + productId);
+      await page.waitForURL(origin + "/" + receiptListingId);
       await page.getByRole("heading", { name: revised, exact: true }).waitFor();
 
       await page.goto(origin + "/profile");
@@ -171,7 +193,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await query.fill("warm lamp");
       await button("Filter results to photos").press("Enter");
       await button("Open " + revised).press("Enter");
-      await page.waitForURL(origin + "/" + productId);
+      await page.waitForURL(origin + "/" + receiptListingId);
       await page.getByRole("heading", { name: revised, exact: true }).waitFor();
       await page.locator(`img[src="${sourcePhoto}"]`).filter({ visible: true }).first().evaluate((image) => image.decode());
       assert.equal(await button("Edit Post").count(), 0);

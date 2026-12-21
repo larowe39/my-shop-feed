@@ -129,6 +129,9 @@ function SignedInUpload() {
   const [publishReview, setPublishReview] = useState<{ ownerId: string; canFind: boolean } | null>(null);
   const uncertainPhoto = useRef<{ ownerId: string; url: string } | null>(null);
   const activeReceiptRead = useRef<symbol | null>(null);
+  const receiptFindControl = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const receiptViewControl = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
+  const receiptFocusSource = useRef<HTMLElement | null>(null);
   const openingRecoveredPost = useRef(false);
   const [receiptReview, setReceiptReview] = useState<
     { state: "checking" | "missing" | "failed" } | { state: "found"; id: string } | null
@@ -137,6 +140,7 @@ function SignedInUpload() {
     uncertainOwnerRef.current = null;
     uncertainPhoto.current = null;
     activeReceiptRead.current = null;
+    receiptFocusSource.current = null;
     setPublishReview(null);
     setReceiptReview(null);
   };
@@ -247,6 +251,18 @@ function SignedInUpload() {
   const fields = useListingFieldErrors(formErrors);
   const reviewButton = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const reviewFocusSource = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || !receiptReview || receiptReview.state === "checking") return;
+    const source = receiptFocusSource.current;
+    receiptFocusSource.current = null;
+    // Disabling the active web button during a read can blur it. Only
+    // recover focus if the creator hasn't already moved somewhere else.
+    if (!source || !uploadFocused.current ||
+        (document.activeElement !== source && document.activeElement !== document.body)) return;
+    const control: unknown = (receiptReview.state === "found" ? receiptViewControl : receiptFindControl).current;
+    if (control instanceof HTMLElement && control.getClientRects().length &&
+        !control.closest('[aria-hidden="true"], [inert]')) control.focus();
+  }, [receiptReview]);
   useLayoutEffect(() => {
     if (Platform.OS !== "web" || !needsPublishReview) return;
     const source = reviewFocusSource.current;
@@ -442,6 +458,9 @@ function SignedInUpload() {
     if (!ownerId || !attempt || attempt.ownerId !== ownerId || activeReceiptRead.current) return;
     const request = Symbol();
     activeReceiptRead.current = request;
+    const control: unknown = receiptFindControl.current;
+    receiptFocusSource.current = Platform.OS === "web" && control instanceof HTMLElement &&
+      document.activeElement === control ? control : null;
     const current = () => activeReceiptRead.current === request && currentOwnerId.current === attempt.ownerId &&
       uncertainPhoto.current === attempt;
     setReceiptReview({ state: "checking" });
@@ -1397,7 +1416,7 @@ function SignedInUpload() {
                       If the post is there, don’t publish it again. If it’s missing, the first attempt still might go through.
                     </Text>
                     {publishReview?.canFind && (
-                      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Find this post"
+                      <TouchableOpacity ref={receiptFindControl} accessibilityRole="button" accessibilityLabel="Find this post"
                         disabled={receiptReview?.state === "checking"}
                         accessibilityState={{ busy: receiptReview?.state === "checking", disabled: receiptReview?.state === "checking" }}
                         style={styles.reviewButton} onPress={() => void checkEarlierPost()}>
@@ -1430,7 +1449,7 @@ function SignedInUpload() {
                       Found your earlier post. Nothing was posted again.
                     </Text>
                     <Text style={styles.reviewHint}>This doesn’t confirm who can see the photo.</Text>
-                    <TouchableOpacity accessibilityRole="button" style={styles.reviewButton} onPress={async () => {
+                    <TouchableOpacity ref={receiptViewControl} accessibilityRole="button" style={styles.reviewButton} onPress={async () => {
                       const attempt = uncertainPhoto.current;
                       if (!attempt || openingRecoveredPost.current) return;
                       openingRecoveredPost.current = true;
@@ -1470,6 +1489,9 @@ function SignedInUpload() {
                     setSubmitError(null);
                     nextDraftFocus.current = "photo";
                     resetListingDraft();
+                    // The write may have committed before its confirmation arrived.
+                    // Refresh the existing catalog without delaying this new draft.
+                    if (recoveredEarlierPost) void refresh().catch(() => {});
                   }}>
                     <Text style={styles.discardLink}>{recoveredEarlierPost ? "Start new draft" : "Discard draft"}</Text>
                   </TouchableOpacity>

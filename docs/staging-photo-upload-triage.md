@@ -116,3 +116,11 @@ clearing only the local draft. **Keep this draft** still cancels that
 action. The isolated touch check confirms this does not publish again,
 re-review, or remove the earlier post: it remains available to open,
 edit and view with its original photo. This is not delete functionality.
+
+The isolated keyboard recovery journey checks unavailable and empty lookups,
+restored focus, a fresh local draft, and rediscovery of the earlier post from
+the creator’s profile before a caption edit becomes visible to a guest.
+
+After the creator confirms a fresh local draft, Studio refreshes the catalog
+in the background. The existing post can then reopen for editing from the
+creator’s profile even when public share links are not configured.
