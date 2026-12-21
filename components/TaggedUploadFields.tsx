@@ -189,6 +189,7 @@ export function TaggedUploadFields({
   const starterScope = useMemo(() => ({ disabled, focused, selectedBrand, selectedProduct, viewerId: user?.id }),
     [disabled, focused, selectedBrand, selectedProduct, user?.id]);
   const [requestedStarterScope, setRequestedStarterScope] = useState<object>();
+  const starterCheckControl = useRef<React.ComponentRef<typeof Pressable>>(null);
   const canCheckStarter = !!(offerStarterCatalogReview && user && focused && !disabled &&
     selectedBrand && selectedProduct && !selectedProduct.id);
   const starterCheckActive = canCheckStarter && requestedStarterScope === starterScope;
@@ -200,6 +201,11 @@ export function TaggedUploadFields({
   const starterReview = useMemo(() => selectedProduct && starterRead.state === "ready"
     ? reviewStarterCatalogRows(selectedProduct, starterRead.rows, true) : null,
   [selectedProduct, starterRead.rows, starterRead.state]);
+  const checkingStarter = starterCheckActive && starterRead.state === "loading";
+  const starterCheckNeedsRetry = starterCheckActive && (starterRead.state === "error" || starterRead.state === "partial");
+  const starterControlLabel = checkingStarter ? "Checking the catalog…"
+    : starterCheckNeedsRetry ? "Couldn’t check all matches. Retry catalog check."
+    : starterCheckActive ? "Check for an exact catalog match again" : "Check for an exact catalog match";
 
   // React Native's live-region prop does not announce these iOS status
   // changes. Say only the current, finished result; never the extracted
@@ -388,9 +394,17 @@ export function TaggedUploadFields({
               {!selectedProduct.id && (
                 <Text style={styles.hint}>This starter suggestion fills the category but doesn’t link a catalog product.</Text>
               )}
-              {canCheckStarter && !starterCheckActive && (
-                <Pressable accessibilityRole="button" style={styles.option} onPress={() => setRequestedStarterScope(starterScope)}>
-                  <Text style={styles.optionText}>Check for an exact catalog match</Text>
+              {canCheckStarter && (
+                <Pressable ref={starterCheckControl} accessibilityRole="button" accessibilityLabel={starterControlLabel}
+                  accessibilityState={{ busy: checkingStarter, disabled: checkingStarter }}
+                  style={styles.option} onPress={() => {
+                    // Keep the initiating control mounted and focused while
+                    // a result settles. A second press cannot start a read.
+                    if (checkingStarter || disabled) return;
+                    if (starterCheckActive) starterRead.retry();
+                    else setRequestedStarterScope(starterScope);
+                  }}>
+                  <Text style={styles.optionText}>{starterControlLabel}</Text>
                 </Pressable>
               )}
               {starterCheckActive && (
@@ -398,10 +412,8 @@ export function TaggedUploadFields({
                   {starterRead.state === "loading" && (
                     <Text accessibilityLiveRegion="polite" style={styles.hint}>Checking the catalog. Your starter category is still selected.</Text>
                   )}
-                  {(starterRead.state === "error" || starterRead.state === "partial") && (
-                    <Pressable accessibilityRole="button" style={styles.option} onPress={starterRead.retry}>
-                      <Text style={styles.optionText}>Couldn’t check all matches. Retry catalog check.</Text>
-                    </Pressable>
+                  {starterCheckNeedsRetry && (
+                    <Text accessibilityLiveRegion="polite" style={styles.hint}>The starter category is still selected.</Text>
                   )}
                   {starterReview?.state === "missing" && (
                     <Text accessibilityLiveRegion="polite" style={styles.hint}>No exact catalog match was found. You can keep the starter category.</Text>
@@ -421,7 +433,11 @@ export function TaggedUploadFields({
                       <Text style={styles.optionText}>Use catalog match: {starterReview.product.name}</Text>
                     </Pressable>
                   )}
-                  <Pressable accessibilityRole="button" style={styles.option} onPress={() => setRequestedStarterScope(undefined)}>
+                  <Pressable accessibilityRole="button" style={styles.option} onPress={(event) => {
+                    const trigger = starterCheckControl.current;
+                    if (ownsWebFocus(event) && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+                    setRequestedStarterScope(undefined);
+                  }}>
                     <Text style={styles.optionText}>Keep starter category</Text>
                   </Pressable>
                 </>

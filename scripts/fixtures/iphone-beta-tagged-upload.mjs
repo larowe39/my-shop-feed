@@ -58,6 +58,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const captionTag = mode === "caption-tag";
   const starterReview = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CATALOG_REVIEW === "1";
   const starterRetirement = process.env.PENCHANT_SMOKE_STUDIO_STARTER_RETIREMENT === "1";
+  const starterReviewFocus = process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_FOCUS === "1";
+  assert.ok(!starterReviewFocus || starterReview);
   assert.ok(!starterRetirement || starterReview);
   let starterIndex = "partial";
   assert.ok(!starterReview || captionTag);
@@ -1275,6 +1277,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(optionalCatalogReads, 0, "the local suggestion did not send any lookup");
       await check.press("Enter");
       await retry.waitFor();
+      if (starterReviewFocus) await retry.and(page.locator(":focus")).waitFor();
       assert.equal(await choose.count(), 0);
       await hint.waitFor();
       assert.equal(await caption.inputValue(), postText);
@@ -1283,8 +1286,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await retry.press("Enter");
       await page.getByText("More than one exact match was found. Change the product to choose one, or keep the starter category.", { exact: true }).waitFor();
       assert.equal(await choose.count(), 0);
+      if (starterReviewFocus) await button("Check for an exact catalog match again").and(page.locator(":focus")).waitFor();
       await keep.press("Enter");
       await check.waitFor();
+      if (starterReviewFocus) await check.and(page.locator(":focus")).waitFor();
       await hint.waitFor();
       assert.equal(await caption.inputValue(), postText);
       assert.deepEqual(postBodies, []);
@@ -1293,11 +1298,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await check.press("Enter");
       await choose.waitFor();
       await hint.waitFor();
+      if (starterReviewFocus) await button("Check for an exact catalog match again").and(page.locator(":focus")).waitFor();
       assert.equal(uploads, 0);
       assert.deepEqual(postBodies, []);
       await choose.press("Enter");
       await hint.waitFor({ state: "hidden" });
       await shoes.waitFor();
+      if (starterReviewFocus) await button("Change selected product").and(page.locator(":focus")).waitFor();
       assert.equal(await caption.inputValue(), postText);
     }
   } else if (starter) {
