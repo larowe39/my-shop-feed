@@ -54,6 +54,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
+  const inspectTaggedProduct = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE === "1";
+  assert.ok(!inspectTaggedProduct || linkedRecovery);
+  let productDetailReads = 0;
+  let detailEntered, releaseDetail;
+  const awaitingDetail = new Promise((resolve) => { detailEntered = resolve; });
+  const heldDetail = new Promise((resolve) => { releaseDetail = resolve; });
   const previewDraft = process.env.PENCHANT_SMOKE_STUDIO_PREVIEW_DRAFT === "1";
   assert.ok(!previewDraft || linkedRecovery || (mode === "unlisted-photo-category-viewer" && process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER === "direct"));
   assert.ok(!touchSource || (linkedRecovery && !sourceRecovery));
@@ -187,6 +193,18 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     optionalCatalogReads++;
     const query = new URL(route.request().url()).searchParams;
     const id = query.get("brand_id");
+    if (inspectTaggedProduct && query.get("id") === "eq." + codeProduct.id) {
+      assert.equal(query.get("select"), "id,name,model_number");
+      assert.equal(query.get("limit"), "1");
+      assert.equal(query.has("brand_id"), false);
+      productDetailReads++;
+      if (productDetailReads === 1) {
+        return route.fulfill({ status: 200, json: [{ id: motoProduct.id, name: "Unrelated fixture label", model_number: "Wrong model" }] });
+      }
+      if (productDetailReads === 2) { detailEntered(); await heldDetail; }
+      return route.fulfill({ status: 200, json: [{ id: codeProduct.id, name: codeProduct.name,
+        model_number: productDetailReads === 2 ? "Late Label" : "S-42" }] }).catch(() => {});
+    }
     if (photoBrand && !id && (query.has("gtin") || query.has("upc"))) {
       const index = query.has("gtin") ? "gtin" : "upc";
       assert.match(query.get(index) ?? "", /^in\.\(012345678905,00012345678905,0012345678905\)$/);
@@ -1394,6 +1412,34 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await button("Open " + viewerCaption).press("Enter");
     await page.waitForURL(origin + "/" + taggedPostId);
     await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
+    if (inspectTaggedProduct) {
+      const show = button("Show tagged product");
+      const hide = button("Hide tagged product");
+      const retry = button("Retry tagged product");
+      const detailHeading = page.getByRole("heading", { name: codeProduct.name, exact: true });
+      assert.equal(productDetailReads, 0, "tag product details must not fetch before an explicit request");
+      assert.equal(await detailHeading.count(), 0);
+      await show.press("Enter");
+      await page.getByText("Couldn’t check the tagged product.", { exact: true }).waitFor();
+      assert.equal(await page.getByText("Unrelated fixture label", { exact: true }).count(), 0);
+      await retry.press("Enter");
+      try {
+        await awaitingDetail;
+        await page.getByText("Checking the tagged product…", { exact: true }).waitFor();
+        await hide.press("Enter");
+        await show.waitFor();
+      } finally { releaseDetail(); }
+      assert.equal(await detailHeading.count(), 0);
+      await show.press("Enter");
+      await detailHeading.waitFor();
+      await page.getByText("Model: S-42", { exact: true }).waitFor();
+      assert.equal(await page.getByText("Model: Late Label", { exact: true }).count(), 0);
+      assert.equal(productDetailReads, 3);
+      assert.equal(await button("Open Link").count(), 1, "the separate source link is unchanged");
+      await hide.press("Enter");
+      await detailHeading.waitFor({ state: "hidden" });
+      assert.equal(await show.evaluate((node) => node === document.activeElement), true);
+    }
     if (viewerDiscovery) {
       const book = button("Save product");
       const remove = button("Remove saved product");

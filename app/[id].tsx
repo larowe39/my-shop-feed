@@ -44,6 +44,9 @@ import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 import { requestSearchEntryFocus } from "../lib/searchEntryFocus";
 import { finishPublicPhotoAttempt, type PublicPhotoAttempt } from "../lib/publicPhotoAttempt";
 import { usePublicPhotoDeadline } from "../hooks/use-public-photo-deadline";
+import { TAGGED_PHOTO_COMPOSER } from "../lib/taggedComposerMode";
+import { TaggedProductDetails } from "../components/TaggedProductDetails";
+import { validCatalogTagId } from "../lib/taggedProductLabel";
 
 export default function ProductDetailsScreen() {
   const router = useRouter();
@@ -550,6 +553,12 @@ export default function ProductDetailsScreen() {
               {mutationMessage.message}
             </Text>
           )}
+          {TAGGED_PHOTO_COMPOSER && validCatalogTagId(product.catalog_product_id) &&
+            !productsLoading && !catalogError && (blocksStatus === "ready" || blocksStatus === "signed_out") &&
+            listingMediaPolicy(product.moderation) === "visible" && (
+              <TaggedProductDetails key={JSON.stringify([viewerId, product.id, product.catalog_product_id])}
+                tagId={product.catalog_product_id} />
+            )}
           {suggestions.length > 0 && (
             <View style={styles.related}>
               <Text accessibilityRole="header" style={styles.relatedHeading}>Related posts</Text>
