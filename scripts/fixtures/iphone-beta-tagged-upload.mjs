@@ -57,7 +57,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const progressive = process.env.PENCHANT_SMOKE_CATALOG_PROGRESSIVE_OPTIONS === "1";
+  const switchProgressiveBrand = process.env.PENCHANT_SMOKE_CATALOG_SWITCH_PENDING_BRAND === "1";
   assert.ok(!progressive || lookup);
+  assert.ok(!switchProgressiveBrand || progressive);
   let brandSeen, productSeen, releaseBrand, releaseProduct;
   const pendingBrand = new Promise((resolve) => { brandSeen = resolve; });
   const heldBrand = new Promise((resolve) => { releaseBrand = resolve; });
@@ -482,7 +484,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         if (progressive && query.get("name").includes("DX-42")) {
           productSeen();
           await heldProduct;
-          return route.fulfill({ status: 200, json: [] }).catch(() => {});
+          const rows = switchProgressiveBrand ? [lookupProduct] : [];
+          return route.fulfill({ status: 200, json: rows }).catch(() => {});
         }
         if (partialWithMatches && !partialProductWithMatches) {
           return route.fulfill({ status: 200, json: query.get("name").includes(lookupProduct.name)
@@ -762,7 +765,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await retry.press("Enter");
     await button("Brand suggestion: " + audio.name).waitFor();
   }
-  const expectedBrand = photoOnly ? "" : accentBrand ? accented.name
+  const expectedBrand = switchProgressiveBrand ? moto.name : photoOnly ? "" : accentBrand ? accented.name
     : starter || slowCatalog ? starterBrand : fallback || changeBrand ? "An Unlisted Fixture Brand" : audio.name;
   if (photoOnly) {
     await caption.fill(postText);
@@ -1261,11 +1264,34 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         }
         assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
       }
-      await product.press("Enter");
-      releaseProduct();
-      await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
-      assert.equal(await brand.inputValue(), audio.name);
-      if (lookup) {
+      if (switchProgressiveBrand) {
+        await product.waitFor();
+        await brand.fill(moto.name);
+        await product.waitFor({ state: "hidden" });
+        assert.equal(await button("Change selected product").count(), 0);
+        await button("Brand suggestion: " + moto.name).press("Enter");
+        const next = button("Product suggestion: " + motoProduct.name);
+        await next.waitFor();
+        releaseProduct();
+        await next.press("Enter");
+        await page.getByText("Automotive · Filled from the product", { exact: true }).waitFor();
+        assert.equal(await page.getByText("Electronics · Filled from the product", { exact: true }).count(), 0);
+        assert.equal(await product.count(), 0);
+        assert.equal(await brand.inputValue(), moto.name);
+        assert.equal(await caption.inputValue(), postText);
+        assert.equal(uploads, 0);
+        assert.deepEqual(postBodies, []);
+      } else {
+        await product.press("Enter");
+        releaseProduct();
+        await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+        assert.equal(await brand.inputValue(), audio.name);
+      }
+      if (switchProgressiveBrand) {
+        assert.equal(productReads[0], "eq." + moto.id);
+        assert.equal(productReads.at(-1), "eq." + moto.id);
+        assert.ok(productReads.slice(1, -1).every((id) => id === "eq." + audio.id));
+      } else if (lookup) {
         assert.equal(productReads[0], "eq." + moto.id);
         assert.ok(productReads.slice(1).every((id) => id === "eq." + audio.id));
       } else assert.deepEqual(productReads, ["eq." + moto.id, "eq." + audio.id]);
@@ -1598,8 +1624,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(postBodies[0].title, postText);
   assert.equal(postBodies[0].brand, expectedBrand);
   assert.equal(postBodies[0].price, null);
-  assert.equal(postBodies[0].category, manualCategory ? "home" : starter || slowCatalog ? "shoes" : fallback || changeBrand || photoOnly ? "uncategorized" : "electronics");
-  assert.equal(postBodies[0].catalog_product_id, fallback || changeBrand || slowCatalog || photoOnly
+  assert.equal(postBodies[0].category, switchProgressiveBrand ? "automotive" : manualCategory ? "home" : starter || slowCatalog ? "shoes" : fallback || changeBrand || photoOnly ? "uncategorized" : "electronics");
+  assert.equal(postBodies[0].catalog_product_id, switchProgressiveBrand ? motoProduct.id : fallback || changeBrand || slowCatalog || photoOnly
     ? null : manualCategory ? unclassifiedProduct.id : barcodeLookup ? variantCodeProduct.id : photoBrand ? codeProduct.id
     : accentBrand ? accentedProduct.id : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
