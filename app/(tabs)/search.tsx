@@ -42,6 +42,7 @@ import { sellerSearchRpc } from "../../lib/sellerSearchMode";
 import { supabase } from "../../lib/supabase";
 import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
+import type { CollectionTouch } from "../../lib/privateCollectionDrop";
 import { INDEPENDENT_PRIVATE_COLLECTIONS } from "../../lib/privateCollectionPilot";
 import { relatedPhotoPreview } from "../../lib/relatedListings";
 import { FeedSavedPhotoOrganizer } from "../../components/FeedSavedPhotoOrganizer";
@@ -49,6 +50,8 @@ import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { takeSearchEntryFocus } from "../../lib/searchEntryFocus";
 
+const DISCOVER_COLLECTION_WEB_DRAG = Platform.OS === "web" &&
+  process.env.EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG === "1";
 const DISCOVER_COLLECTION_HOLD = TAGGED_PHOTO_COMPOSER && process.env.EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD === "1";
 
 const RESULT_FILTERS = [
@@ -239,7 +242,9 @@ function SearchContent() {
       ...photo, price: null, url: null, moderation: discoveryPageModeration(photo),
     }))];
   }, [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime, usePagedDiscover, wallEnabled, canShowSeller, laterPhotos.rows]);
-  const [organizingId, setOrganizingId] = useState<string | null>(null);
+  const [organization, setOrganization] = useState<{ id: string; touch?: CollectionTouch } | null>(null);
+  const organizingId = organization?.id;
+  const dismissOrganization = useCallback(() => setOrganization(null), []);
   const canOrganizePhoto = (item: Product) => DISCOVER_COLLECTION_HOLD && wallEnabled && !query &&
     Boolean(viewerId) && blocksStatus === "ready" && !productsLoading && !catalogError &&
     (INDEPENDENT_PRIVATE_COLLECTIONS ||
@@ -247,10 +252,10 @@ function SearchContent() {
     Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id);
   const organizingPhoto = organizingId ? discoveryProducts.find((item) =>
     item.id === organizingId && canOrganizePhoto(item)) : undefined;
-  useFocusEffect(useCallback(() => () => setOrganizingId(null), []));
+  useFocusEffect(useCallback(() => dismissOrganization, [dismissOrganization]));
   useLayoutEffect(() => {
-    if (organizingId && !organizingPhoto) setOrganizingId(null);
-  }, [organizingId, organizingPhoto]);
+    if (organizingId && !organizingPhoto) dismissOrganization();
+  }, [organizingId, organizingPhoto, dismissOrganization]);
 
   // A fully filtered catalog can have many valid cursor pages with no
   // visible photos. Try a bounded amount before asking for more interaction.
@@ -662,8 +667,8 @@ function SearchContent() {
                 <ProductGrid photoFirst photoWall products={discoveryProducts.filter((item) => !!item.image_url &&
                   listingMediaPolicy(item.moderation) === "visible" && canShowSeller(item.user_id))}
                   onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
-                  canHoldPhoto={canOrganizePhoto} onHoldPhoto={(item) => {
-                    if (canOrganizePhoto(item)) setOrganizingId(item.id);
+                  canHoldPhoto={canOrganizePhoto} onHoldPhoto={(item, touch) => {
+                    if (canOrganizePhoto(item)) setOrganization({ id: item.id, touch: DISCOVER_COLLECTION_WEB_DRAG ? touch : undefined });
                   }} emptyTitle="No photos yet"
                   emptyDescription="Photos will appear when people post them." />
               </View>}
@@ -818,7 +823,7 @@ function SearchContent() {
       {organizingPhoto && viewerId && (
         <FeedSavedPhotoOrganizer key={JSON.stringify([viewerId, organizingPhoto.id])}
           accountId={viewerId} product={organizingPhoto} independent={INDEPENDENT_PRIVATE_COLLECTIONS}
-          onClose={() => setOrganizingId(null)} />
+          dragStart={organization?.touch} onClose={dismissOrganization} />
       )}
     </SafeAreaView>
   );

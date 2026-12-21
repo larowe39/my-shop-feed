@@ -135,7 +135,8 @@ const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLIS
 const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
-const independentCollections = process.env.PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS === "1";
+const collectionWebDrag = process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG === "1";
+const independentCollections = collectionWebDrag || process.env.PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS === "1";
 const profileCollections = independentCollections || process.env.PENCHANT_SMOKE_PROFILE_COLLECTIONS === "1";
 const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD === "1";
 const discoverCollectionHold = profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
@@ -398,6 +399,7 @@ function exportWeb(dir, origin, tempRoot) {
         EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
       } : {}),
       ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
+      ...(collectionWebDrag ? { EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG: "1" } : {}),
       ...(independentCollections ? { EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1" } : {}),
       ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
       ...(discoverCollectionHold ? {
@@ -4959,6 +4961,14 @@ test(discoveryPhotoRecovery
       });
       await page.setViewportSize({ width: 367, height: 720 });
       await signInFromProfile();
+      if (collectionWebDrag) {
+        await page.goto(origin + "/profile");
+        await page.getByRole("tab", { name: "Collections", exact: true }).tap();
+        await page.getByRole("button", { name: "New private list", exact: true }).tap();
+        await page.getByRole("textbox", { name: "Private list name", exact: true }).fill("Fixture Drag List");
+        await page.getByRole("button", { name: "Create list", exact: true }).tap();
+        await page.getByRole("button", { name: "Open private list: Fixture Drag List", exact: true }).waitFor();
+      }
       const holdRoute = categoryCollectionHold ? "/category/accessories" : discoverCollectionHold ? "/search" : "/";
       if (categoryCollectionHold || discoverCollectionHold) await page.goto(origin + holdRoute);
       else await page.getByRole("tab", { name: /Feed$/ }).tap();
@@ -4967,7 +4977,7 @@ test(discoveryPhotoRecovery
       });
       const cdp = await context.newCDPSession(page);
       const dialog = page.getByRole("dialog");
-      const hold = async () => {
+      const hold = async (keepTouch = false) => {
         await photo.waitFor();
         await page.waitForFunction((src) => [...document.images].some((im) =>
           im.src === src && im.complete && im.naturalWidth > 0), image);
@@ -4986,10 +4996,64 @@ test(discoveryPhotoRecovery
           return null;
         });
         assert.ok(point, "the collection hold must reach the test photo, not an overlay");
-        await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [point]});
+        await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [collectionWebDrag ? { ...point, id: 137 } : point]});
         try { await dialog.getByText(independentCollections ? "Organize photo" : "Organize saved photo", { exact: true }).waitFor({ timeout: 4500 }); }
-        finally { await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []}); }
+        finally {
+          if (!keepTouch) await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+        }
+        return point;
       };
+      if (collectionWebDrag) {
+        const add = dialog.getByRole("button", { name: "Add to list: Fixture Drag List", exact: true });
+        const done = dialog.getByRole("button", { name: "Done organizing", exact: true });
+        const moveToList = async () => {
+          const target = await add.boundingBox();
+          assert.ok(target?.width && target?.height);
+          await cdp.send("Input.dispatchTouchEvent", {type: "touchMove",
+            touchPoints: [{x: Math.round(target.x + target.width / 2), y: Math.round(target.y + target.height / 2), id: 137}]});
+          await dialog.getByTestId("collection-drag-ghost").waitFor();
+        };
+        await hold(true);
+        await moveToList();
+        await cdp.send("Input.dispatchTouchEvent", {type: "touchCancel", touchPoints: []});
+        await add.waitFor();
+        assert.equal(await dialog.getByText("Added to Fixture Drag List.", { exact: true }).count(), 0);
+        await done.tap();
+        await dialog.waitFor({ state: "hidden" });
+        const heldPoint = await hold(true);
+        const outside = await page.evaluate(({ x, y }) => {
+          const positions = [[12, 12], [innerWidth - 12, 12], [12, innerHeight - 12],
+            [innerWidth - 12, innerHeight - 12]];
+          const next = positions.find(([left, top]) => Math.hypot(left - x, top - y) > 60 &&
+            !document.elementFromPoint(left, top)?.closest('[id^="collection-drop-"]'));
+          return next ? { x: next[0], y: next[1] } : null;
+        }, heldPoint);
+        assert.ok(outside, "an outside drop must not hit a list");
+        await cdp.send("Input.dispatchTouchEvent", {type: "touchMove", touchPoints: [{...outside, id: 137}]});
+        await dialog.getByTestId("collection-drag-ghost").waitFor();
+        await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+        await add.waitFor();
+        assert.equal(await dialog.getByText("Added to Fixture Drag List.", { exact: true }).count(), 0);
+        await done.tap();
+        await dialog.waitFor({ state: "hidden" });
+        await hold(true);
+        await moveToList();
+        await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+        await dialog.getByRole("button", { name: "Remove from list: Fixture Drag List", exact: true }).waitFor();
+        await dialog.getByText("Added to Fixture Drag List.", { exact: true }).waitFor();
+        await done.tap();
+        await dialog.waitFor({ state: "hidden" });
+        await photo.tap();
+        await page.waitForURL(origin + "/" + productId);
+        await page.goto(origin + "/profile");
+        await page.getByRole("tab", { name: "Collections", exact: true }).tap();
+        await page.getByRole("button", { name: "Open private list: Fixture Drag List", exact: true }).tap();
+        await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+        assert.equal(state.saveWrites + state.likeWrites, 0);
+        assert.equal(state.saved, false);
+        assert.deepEqual(failures, []);
+        return;
+      }
       await hold();
       assert.equal(new URL(page.url()).pathname, holdRoute,
         "holding does not open the details route");

@@ -1,6 +1,8 @@
-import React, { useId, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 import type { useSavedPhotoLists } from "../hooks/use-saved-photo-lists";
+import { CollectedPhotoDragGhost, useCollectionWebDrag } from "./CollectionWebDrag";
+import type { CollectionTouch } from "../lib/privateCollectionDrop";
 import type { Product } from "../hooks/ProductsContext";
 
 type Lists = ReturnType<typeof useSavedPhotoLists>;
@@ -109,8 +111,8 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
   );
 }
 
-export function SavedPhotoListPicker({ product, state, onClose, allowCreateList = false, previewUri, independent = false }: {
-  product: Product; state: Lists; onClose: () => void; allowCreateList?: boolean; previewUri?: string; independent?: boolean;
+export function SavedPhotoListPicker({ product, state, onClose, allowCreateList = false, previewUri, independent = false, dragStart }: {
+  product: Product; state: Lists; onClose: () => void; allowCreateList?: boolean; previewUri?: string; independent?: boolean; dragStart?: CollectionTouch;
 }) {
   const title = useId();
   const { height } = useWindowDimensions();
@@ -122,6 +124,19 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList 
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [createdName, setCreatedName] = useState<string | null>(null);
+  const panel = useRef<React.ComponentRef<typeof View>>(null);
+  const actions = useRef(state);
+  useLayoutEffect(() => { actions.current = state; }, [state]);
+  const mounted = useRef(false);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const drag = useCollectionWebDrag(dragStart, panel, (id) => {
+    const current = actions.current;
+    const list = current.lists.find((choice) => choice.id === id);
+    if (!mounted.current || !list || current.phase !== "ready" || current.pending || list.photoIds.includes(product.id)) return;
+    void current.change({ kind: "membership", listId: id, photoId: product.id, included: true }).then((ok) => {
+      if (ok && mounted.current) setCreatedName(list.name);
+    });
+  });
   const closeEditor = () => {
     setCreating(false);
     setName("");
@@ -141,8 +156,9 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList 
         });
       }}>
       <KeyboardAvoidingView style={styles.overlay} enabled={Platform.OS === "ios"} behavior="padding">
-        <View accessibilityViewIsModal style={styles.panel}>
+        <View ref={panel} accessibilityViewIsModal style={styles.panel}>
           <Text nativeID={title} accessibilityRole="header" style={styles.actionText}>{independent ? "Organize photo" : "Organize saved photo"}</Text>
+          {dragStart && <Text style={styles.hint}>Drag to a list, or lift your finger and tap one.</Text>}
           <ScrollView style={styles.list} contentContainerStyle={styles.listContent} keyboardShouldPersistTaps="handled">
             {showPreview ? <Image accessibilityLabel={`Photo selected: ${product.title}`} accessible
               testID="collection-held-photo-preview" resizeMode="contain" source={{ uri: previewUri }}
@@ -192,9 +208,10 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList 
               const included = list.photoIds.includes(product.id);
               return (
                 <Pressable key={list.id} accessibilityRole="button" disabled={state.pending}
+                  nativeID={dragStart && !included && !state.pending ? `collection-drop-${list.id}` : undefined}
                   accessibilityLabel={`${included ? "Remove from" : "Add to"} list: ${list.name}`}
                   accessibilityState={{ selected: included, disabled: state.pending }}
-                  style={[styles.pill, included && styles.selected]}
+                  style={[styles.pill, (included || drag?.overId === list.id) && styles.selected]}
                   onPress={() => void state.change({ kind: "membership", listId: list.id, photoId: product.id, included: !included })}>
                   <Text style={styles.actionText}>{list.name}{included ? " · Added" : ""}</Text>
                 </Pressable>
@@ -205,6 +222,7 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList 
             <Text style={styles.actionText}>Done organizing</Text>
           </Pressable>
         </View>
+        {showPreview && drag && <CollectedPhotoDragGhost point={drag.current} uri={previewUri} />}
       </KeyboardAvoidingView>
     </Modal>
   );

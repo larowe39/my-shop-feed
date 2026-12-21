@@ -1,3 +1,4 @@
+import type { CollectionTouch } from "../lib/privateCollectionDrop";
 import { relatedPhotoPreview } from "../lib/relatedListings";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
@@ -23,7 +24,7 @@ type ProductGridProps = {
   focusIdPrefix?: string;
   onOpenFocus?: (activator: unknown, returnId: string) => void;
   canHoldPhoto?: (product: Product) => boolean;
-  onHoldPhoto?: (product: Product) => void;
+  onHoldPhoto?: (product: Product, touch?: CollectionTouch) => void;
   onImpression?: (product: Product) => void;
   // Refreshable screens can keep the same in-memory Set across a grid remount.
   seenImpressionsRef?: React.RefObject<Set<string>>;
@@ -299,8 +300,18 @@ export function ProductGrid({
                     {...describedDetails}
                     nativeID={onOpenFocus ? listingControlId : undefined}
                     onPressIn={holdEnabled ? () => { consumedHold.current = null; } : undefined}
-                    onLongPress={holdEnabled ? () => { consumedHold.current = item.id; onHoldPhoto?.(item); } : undefined}
-                    accessibilityHint={holdEnabled ? "Touch and hold to organize this saved photo." : undefined}
+                    onLongPress={holdEnabled ? (event) => {
+                      consumedHold.current = item.id;
+                      const originalType = (event.nativeEvent as { type?: string }).type;
+                      const source = Platform.OS === "web" && originalType === "touchstart" && event.nativeEvent.touches?.length === 1
+                        ? event.nativeEvent.touches[0] : undefined;
+                      onHoldPhoto?.(item, source ? {
+                        identifier: source.identifier,
+                        x: source.pageX - window.scrollX,
+                        y: source.pageY - window.scrollY,
+                      } : undefined);
+                    } : undefined}
+                    accessibilityHint={holdEnabled ? "Touch and hold to organize this photo." : undefined}
                     onPress={(event) => {
                       if (holdEnabled && consumedHold.current === item.id) { consumedHold.current = null; return; }
                       onOpenFocus?.(event.target, listingControlId);

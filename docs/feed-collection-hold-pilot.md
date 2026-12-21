@@ -49,3 +49,13 @@ continues to store only titles and IDs; it never caches private media. Feed and
 Category still require a confirmed Save. Run the browser test with
 `PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS=1`. It verifies an unsaved synthetic
 photo appears in its collection after reload and remains absent from Saved.
+
+`EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG=1` is an experimental
+Discover **web touch** option layered on the hold picker. Start on the photo,
+keep the same finger down, then drag to an existing unselected list and
+release. The photo follows the finger. A stationary hold, an interrupted
+gesture, and release outside a list are not writes. The picker remains
+tap/keyboard operable; it does not toggle existing membership on drop.
+Native drag is unchanged, and physical iPhone Safari needs its own check.
+Run `node --test scripts/private-collection-drop.test.mjs` and the isolated
+browser smoke with `PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG=1`.
