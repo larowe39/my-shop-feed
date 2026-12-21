@@ -34,6 +34,7 @@ import { resolveStoreLink } from "../lib/storeLink";
 import { useListingStoreLaunch } from "../hooks/use-listing-store-launch";
 import { ownsListing } from "../lib/listingDraft";
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
+import { PostPhotoFrame } from "../components/PostPhotoFrame";
 import { ReportProductModal } from "../components/ReportProductModal";
 import { SharePublicPost } from "../components/SharePublicPost";
 import { SellerListingStatus } from "../components/SellerListingStatus";
@@ -389,29 +390,29 @@ export default function ProductDetailsScreen() {
       </Pressable>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.imageWrap}>
-          {product.image_url ? (
-            <ModeratedProductImage
-              key={historyPhotoKey ?? "unrecorded"}
-              uri={product.image_url}
-              style={styles.image}
-              moderation={product.moderation}
-              productId={product.id}
-              sellerId={product.user_id}
-              allowPrivateRetry={isOwner && Boolean(catalogProduct)}
-              allowPublicRetry
-              publicAccessibilityLabel={eligibleHistoryPhoto
-                ? `Post photo: ${Array.from(product.title.trim().replace(/\s+/g, " ")).slice(0, 100).join("")}`
-                : undefined}
-              onReportPublicImageProblem={viewerId && ledger ? ledger.open : undefined}
-              onLoad={historyPhotoToken ? () => setLoadedHistoryPhoto(historyPhotoToken) : undefined}
-            />
-          ) : (
+        {product.image_url ? (
+          <PostPhotoFrame
+            key={JSON.stringify([viewerId, product.id, product.image_url, eligibleHistoryPhoto])}
+            uri={product.image_url}
+            moderation={product.moderation}
+            productId={product.id}
+            sellerId={product.user_id}
+            allowPrivateRetry={isOwner && Boolean(catalogProduct)}
+            allowPublicRetry
+            allowFullFrame={TAGGED_PHOTO_COMPOSER && !!eligibleHistoryPhoto}
+            publicAccessibilityLabel={eligibleHistoryPhoto
+              ? `Post photo: ${Array.from(product.title.trim().replace(/\s+/g, " ")).slice(0, 100).join("")}`
+              : undefined}
+            onReportPublicImageProblem={viewerId && ledger ? ledger.open : undefined}
+            onLoad={historyPhotoToken ? () => setLoadedHistoryPhoto(historyPhotoToken) : undefined}
+          />
+        ) : (
+          <View style={styles.imageWrap}>
             <View style={styles.imagePlaceholder}>
               <Text style={styles.imagePlaceholderText}>No Image</Text>
             </View>
-          )}
-        </View>
+          </View>
+        )}
 
         <View style={styles.content}>
           {!!product.user_id && (
@@ -747,7 +748,6 @@ const styles = StyleSheet.create({
     aspectRatio: 4 / 3,
     backgroundColor: "#eee",
   },
-  image: { width: "100%", height: "100%" },
   imagePlaceholder: { flex: 1, alignItems: "center", justifyContent: "center" },
   imagePlaceholderText: { color: "#777", fontWeight: "600" },
 

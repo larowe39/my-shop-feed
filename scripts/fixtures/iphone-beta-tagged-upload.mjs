@@ -58,6 +58,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
   const inspectTaggedProduct = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE === "1";
   assert.ok(!inspectTaggedProduct || linkedRecovery);
+  const fullPhotoFrame = process.env.PENCHANT_SMOKE_FULL_POST_PHOTO === "1";
+  assert.ok(!fullPhotoFrame || linkedRecovery);
   const browseTaggedPhotos = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1";
   assert.ok(!browseTaggedPhotos || inspectTaggedProduct);
   const siblingName = "Another creator’s exact tagged photo";
@@ -1435,6 +1437,42 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await button("Open " + viewerCaption).press("Enter");
     await page.waitForURL(origin + "/" + taggedPostId);
     await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
+    if (fullPhotoFrame) {
+      const full = button("Show full photo");
+      const cropped = button("Use cropped view");
+      const photo = page.getByRole("img", { name: "Post photo: " + viewerCaption, exact: true });
+      const photoFit = () => photo.evaluate((wrapper) => [...wrapper.querySelectorAll("div")].map((node) =>
+        getComputedStyle(node)).find(({ backgroundImage }) => backgroundImage !== "none")?.backgroundSize);
+      await full.waitFor();
+      const originalHeight = (await photo.boundingBox()).height;
+      assert.equal(await photoFit(), "cover");
+      assert.equal(await full.getAttribute("aria-expanded"), "false");
+      await full.press("Enter");
+      await cropped.and(page.locator(":focus")).waitFor();
+      assert.equal(await cropped.getAttribute("aria-expanded"), "true");
+      assert.equal(await photoFit(), "contain");
+      assert.ok((await photo.boundingBox()).height > originalHeight + 100);
+      await cropped.press("Enter");
+      await full.and(page.locator(":focus")).waitFor();
+      assert.equal(await photoFit(), "cover");
+      await full.press("Enter");
+      await cropped.waitFor();
+      const refresh = button("Check optional source link");
+      savedPost = { ...savedPost, product_moderation: [{ status: "approved", is_hidden: false, is_blurred: true }] };
+      await refresh.press("Enter");
+      const covered = button("View anyway");
+      await covered.waitFor();
+      assert.equal(await full.count(), 0);
+      assert.equal(await cropped.count(), 0, "cover invalidates the expanded view");
+      await covered.press("Enter");
+      assert.equal(await full.count(), 0, "temporary reveal cannot enable the framing tool");
+      savedPost = { ...savedPost, product_moderation: [{ status: "approved", is_hidden: false, is_blurred: false }] };
+      await refresh.press("Enter");
+      await full.waitFor();
+      assert.equal(await cropped.count(), 0, "the cleared photo does not inherit expanded state");
+      assert.equal(await photoFit(), "cover");
+      assert.equal(await button("Open Link").count(), 1);
+    }
     if (inspectTaggedProduct) {
       const show = button("Show tagged product");
       const hide = button("Hide tagged product");
