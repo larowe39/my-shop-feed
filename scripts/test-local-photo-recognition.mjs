@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { reviewRecognizedDevicePhoto as review } from "../lib/localPhotoRecognition.ts";
+import { reviewRecognizedDevicePhoto as review, reviewRecognizedLabelReference as reference } from "../lib/localPhotoRecognition.ts";
 
 const scope = { photoRevision: 1, accountRevision: 2, requestRevision: 3 };
 const brands = [{ key: "fixture-brand", name: "Fixture Workshop" }];
@@ -112,4 +112,60 @@ test("recognized printed labels continue to obey request scope and barcode confl
     return { labels };
   } });
   assert.deepEqual(stale, { state: "stale" });
+});
+
+const referenceScope = { ...scope, referenceRevision: 5 };
+const draftPhotoUri = "file:///synthetic/original-post-photo.png";
+const referenceUri = "file:///synthetic/picked-label-closeup.png";
+const referenceCall = (extra) => reference({
+  explicitlyRequested: true, draftPhotoUri, referenceUri,
+  requested: referenceScope, current: () => referenceScope,
+  readOnDevice: async () => ({}), brands, products, ...extra,
+});
+
+test("a close-up reads only the separate photo, and returns neither URI nor raw observations", async () => {
+  const reads = [];
+  const result = await referenceCall({
+    requested: { ...referenceScope, ignoredPhoto: draftPhotoUri },
+    readOnDevice: async (uri) => {
+      reads.push(uri);
+      return { labels: [{ text: "Irrelevant raw workshop note", confidence: 0.97 }], printedCodes: ["012345678905"] };
+    },
+  });
+  assert.deepEqual(reads, [referenceUri]);
+  assert.equal(result.state, "ready");
+  assert.deepEqual(result.scope, scope);
+  assert.equal(result.evidence.suggestion.brand, "Fixture Workshop");
+  assert.doesNotMatch(JSON.stringify(result), /original-post-photo|picked-label-closeup|raw workshop note|012345678905/);
+});
+
+test("no consent, unsafe paths and the same normalized photo do not scan or fall back", async () => {
+  let calls = 0;
+  const readOnDevice = async () => { calls++ };
+  for (const input of [
+    { explicitlyRequested: false },
+    { referenceUri: "https://example.invalid/label.png" },
+    { referenceUri: draftPhotoUri },
+    { referenceUri: "file:///synthetic/sub/../original-post-photo.png" },
+    { requested: { ...referenceScope, referenceRevision: Infinity } },
+  ]) assert.deepEqual(await referenceCall({ ...input, readOnDevice }), { state: "unavailable" });
+  assert.equal(calls, 0);
+});
+
+test("replacing just the close-up invalidates a late result, even with the same post photo", async () => {
+  let current = referenceScope;
+  const result = await referenceCall({ current: () => current, readOnDevice: async () => {
+    current = { ...current, referenceRevision: 6 };
+    return { printedCodes: ["012345678905"] };
+  } });
+  assert.deepEqual(result, { state: "stale" });
+});
+
+test("an unrecognized close-up stays empty rather than scanning the main photo as a fallback", async () => {
+  const reads = [];
+  assert.deepEqual(await referenceCall({ readOnDevice: async (uri) => {
+    reads.push(uri);
+    return { labels: [{ text: "Unidentified print", confidence: 1 }] };
+  } }), { state: "empty" });
+  assert.deepEqual(reads, [referenceUri]);
 });

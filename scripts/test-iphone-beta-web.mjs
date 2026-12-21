@@ -3012,7 +3012,16 @@ test(discoveryPhotoRecovery
           guest.setDefaultTimeout(12_000);
           guest.on("pageerror", (error) => failures.push(error.message));
           await guest.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
-          if (accountSharedPost === "withdrawn") state.hiddenCatalog = true;
+          const alternateTitle = "Fixture Bench Organizer";
+          if (accountSharedPost === "withdrawn") {
+            await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
+              const original = await route.fetch();
+              const rows = await original.json();
+              return route.fulfill({ response: original, json: Array.isArray(rows) ? rows.map((row) =>
+                row.id === productId ? { ...row, product_moderation: { status: "hidden", is_hidden: true, is_blurred: false } } :
+                  row.id === otherProductId ? { ...row, title: alternateTitle, image_url: publicImage } : row) : rows });
+            });
+          }
           const catalogReadsBeforeGuest = state.catalogReads;
           await guest.goto(origin + invite.pathname + invite.search);
           await guest.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
@@ -3026,6 +3035,17 @@ test(discoveryPhotoRecovery
           if (accountSharedPost === "withdrawn") {
             await guest.getByText("Photo unavailable", { exact: true }).waitFor();
             assert.equal(await guest.getByRole("heading", { name: fixtureTitle, exact: true }).count(), 0);
+            await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
+            await guest.waitForURL(origin + "/search");
+            const finder = guest.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
+            await finder.waitFor();
+            await finder.and(guest.locator(":focus")).waitFor();
+            await finder.fill(alternateTitle);
+            const alternate = guest.getByRole("button", { name: "Open " + alternateTitle, exact: true });
+            await alternate.waitFor();
+            await alternate.press("Enter");
+            await guest.waitForURL(origin + "/" + otherProductId);
+            await guest.getByRole("heading", { name: alternateTitle, exact: true }).waitFor();
           } else {
             await guest.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
           }
@@ -7757,6 +7777,8 @@ test(discoveryPhotoRecovery
         assert.equal(box[0].y,box[2].y);
         assert.ok(box[3].y>box[0].y);
         assert.equal((await wall.innerText()).trim(),"");
+        const searchField = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
+        const originalFieldTop = await searchField.evaluate((element) => element.getBoundingClientRect().top);
         await wall.evaluate((node)=>{
           let p=node.parentElement;
           while(p && !(p.scrollHeight>p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY))) p=p.parentElement;
@@ -7765,6 +7787,10 @@ test(discoveryPhotoRecovery
         });
         const older = page.getByRole("button",{name:"Open Paged photo 120",exact:true});
         await older.waitFor();
+        await page.waitForFunction(({ label, top }) => {
+          const input = [...document.querySelectorAll("input")].find((field) => field.placeholder === label);
+          return input && input.getBoundingClientRect().top < top - 30;
+        }, { label: "Photos, creators, categories, brands", top: originalFieldTop });
         if (verifyDetail) {
           const keyboardRoundTrip = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_KEYBOARD === "1";
           const scrollTop = () => wall.evaluate((node) => {
@@ -7802,10 +7828,23 @@ test(discoveryPhotoRecovery
           assert.equal(await page.getByText("Newly hidden fixture",{exact:true}).count(),0);
         }
       } else {
+        // A busy button can disappear before the asynchronous page request
+        // reaches the backend; require the continuation receipt, not just CSS.
+        const continuation = page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return url.origin === origin && url.pathname === "/rest/v1/products" &&
+            url.searchParams.get("order") === "created_at.desc,id.desc" &&
+            url.searchParams.has("or") && response.request().method() === "GET";
+        });
         await more.click();
+        const response = await continuation;
+        assert.equal(response.ok(), true);
+        await response.finished();
         await more.waitFor({state:"hidden"});
       }
+      assert.equal(nextPaths.length, 1, "there should be one continuation request");
       assert.match(nextPaths[0], /created_at\.lt\.2026-12-21T08:00:00\.011112Z/);
+      assert.ok(nextPaths[0].includes("id.lt." + entries[119].id), "same-timestamp rows retain a stable UUID tie-break");
       assert.equal(attempts,3);
       assert.equal(state.saveWrites,0);
       assert.deepEqual(failures,[]);

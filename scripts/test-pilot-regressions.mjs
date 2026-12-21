@@ -1010,3 +1010,18 @@ test("required sign-in share rehearsal isolates healthy, withdrawn and guest pat
   assert.equal(legacy.PENCHANT_SMOKE_SHARE_PUBLIC_POST, "1");
   assert.equal(legacy.PENCHANT_SMOKE_ACCOUNT_SHARED_POST, undefined);
 });
+
+test("one photo pilot rehearsal keeps sharing, browsing and gestures isolated", () => {
+  const names = selectChecks(["--group", "integratedPhotoPilotReleaseRehearsal"]).names;
+  assert.deepEqual(names, [
+    "sharedPhotoAfterRequiredSignIn", "withdrawnShareAfterRequiredSignIn",
+    "pagedDiscoverRetriesAndContinues", "pagedDiscoverWallKeyboardReturn",
+    "touchCollectionWithoutSave", "touchDiscoverCollectionDrop", "touchDiscoverDoubleLike",
+  ]);
+  for (const [index, name] of names.entries()) {
+    const env = environmentForCheck({ EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_ACCOUNT_SHARED_POST: "withdrawn" }, name);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+    assert.equal(env.PENCHANT_SMOKE_ACCOUNT_SHARED_POST, index === 0 ? "1" : index === 1 ? "withdrawn" : undefined);
+    assert.equal(env.PENCHANT_SMOKE_PAGED_DISCOVER_KEYBOARD, index === 3 ? "1" : undefined);
+  }
+});

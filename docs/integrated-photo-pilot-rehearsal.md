@@ -1,0 +1,20 @@
+# Integrated photo-pilot rehearsal
+
+This candidate combines share links in an account-required app, recovery when
+a shared photo was removed, Discover next-page behavior, and private
+collection gestures. A local close-up review contract is independently
+tested. It does not include a scanner.
+
+Run these synthetic checks from a clean candidate revision:
+
+```sh
+node --test scripts/test-pilot-regressions.mjs scripts/test-share-public-post.mjs \
+  scripts/test-local-photo-recognition.mjs scripts/test-local-photo-review-evidence.mjs
+node scripts/pilot-regressions.mjs --group integratedPhotoPilotReleaseRehearsal \
+  --evidence /tmp/penchant-integrated-photo-pilot.ndjson --evidence-for "$(git rev-parse HEAD)"
+```
+
+This is separate from the pinned buyer build. These tests do not deploy or
+enable a preview. An iPhone must still verify vertical swipes, native
+gestures and setup. Synthetic account, catalog and storage fixtures are not
+evidence of hosted availability.

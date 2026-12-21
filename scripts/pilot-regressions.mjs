@@ -18,6 +18,9 @@ const suites = Object.freeze({
   touchDiscoverDoubleLike: { PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   accountGateBlocksAppRoutesUntilSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pagedDiscoverRetriesAndContinues: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  pagedDiscoverWallKeyboardReturn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+    PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL: "1",
+    PENCHANT_SMOKE_PAGED_DISCOVER_KEYBOARD: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   accountGateKeepsBackAndReloadSignedOut: { PENCHANT_SMOKE_ACCOUNT_GATE: "history", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   accountAuthFeedbackRecoversToSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_AUTH_ATTEMPT_FEEDBACK: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   accountOnlySlowSignInStaysSingle: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_SLOW_SIGNIN: "1", PENCHANT_SMOKE_SIGN_IN_REQUIRED: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -420,6 +423,11 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  integratedPhotoPilotReleaseRehearsal: [
+    "sharedPhotoAfterRequiredSignIn", "withdrawnShareAfterRequiredSignIn",
+    "pagedDiscoverRetriesAndContinues", "pagedDiscoverWallKeyboardReturn",
+    "touchCollectionWithoutSave", "touchDiscoverCollectionDrop", "touchDiscoverDoubleLike",
+  ],
   protectedPhotoShareRehearsal: [
     "accountGateKeepsBackAndReloadSignedOut", "sharedPhotoAfterRequiredSignIn",
     "withdrawnShareAfterRequiredSignIn", "guestPhotoShareCompatibility",
