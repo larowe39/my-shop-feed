@@ -22,7 +22,7 @@ import { ListingPriceSort } from "../../components/ListingPriceSort";
 import { ProductGrid } from "../../components/ProductGrid";
 import {
   getCategoryInfo,
-  matchProductCategory,
+  categoryDisplaysPost,
 } from "../../constants/categories";
 import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
 import { useAuth } from "../../hooks/AuthContext";
@@ -76,7 +76,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   // Filter products for this category case-insensitively using keyword & alias mapping
   const categoryProducts = useMemo(() => {
     return products.filter((p) =>
-      matchProductCategory(p.category, categoryParam)
+      categoryDisplaysPost(p, categoryParam)
     );
   }, [products, categoryParam]);
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CATEGORIES, matchProductCategory, resolveListingDepartment } from "../constants/categories.ts";
+import { CATEGORIES, categoryDisplaysPost, getCategoryProductCount, matchProductCategory, resolveListingDepartment } from "../constants/categories.ts";
 import { CURATED_DISCOVERY_CATEGORY_SLUGS, isDiscoveryCategoryVisible } from "../lib/discoveryTaxonomy.ts";
 import { getOnboardingCategories, normalizeOnboardingCategoryIds } from "../lib/tasteOnboarding.ts";
 
@@ -14,4 +14,20 @@ test("Food & Drink is an opt-in browse department but never changes the server-b
   assert.equal(matchProductCategory("Drinkware", "food-drink"), false);
   assert.deepEqual(getOnboardingCategories().map(c => c.id).sort(), [...CURATED_DISCOVERY_CATEGORY_SLUGS].sort());
   assert.deepEqual(normalizeOnboardingCategoryIds(["food-drink", "Home"]), ["home"]);
+});
+
+test("pilot Food & Drink filters and counts agree on what viewers can browse", () => {
+  const enabled = process.env.EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY === "1";
+  const rows = [
+    { category: "food-drink", moderation: { status: "approved" } },
+    { category: "food-drink", moderation: { status: "approved", is_blurred: true } },
+    { category: "food-drink", moderation: { status: "pending" } },
+    { category: "food-drink", moderation: null },
+    { category: "home", moderation: null },
+  ];
+  const visible = rows.filter(row => categoryDisplaysPost(row, "food-drink"));
+  assert.deepEqual(visible, enabled ? [rows[0]] : rows.slice(0, 4));
+  assert.equal(getCategoryProductCount(rows, "food-drink"), visible.length);
+  assert.equal(categoryDisplaysPost(rows[2], "all"), !enabled);
+  assert.equal(categoryDisplaysPost(rows[4], "home"), true);
 });

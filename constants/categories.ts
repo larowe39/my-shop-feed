@@ -1,5 +1,6 @@
 import type { Product } from "../hooks/ProductsContext";
 import { FOOD_DRINK_DEPARTMENT, FOOD_DRINK_DISCOVERY_PILOT, isDiscoveryCategoryVisible } from "../lib/discoveryTaxonomy.ts";
+import { listingMediaPolicy } from "../lib/listingMediaPolicy.ts";
 
 export type CategoryItem = {
   id: string;
@@ -296,9 +297,19 @@ export function getCategoryInfo(slugOrName: string): CategoryItem {
   };
 }
 
+export function categoryDisplaysPost(post: Pick<Product, "category" | "moderation">, categoryId: string): boolean {
+  if (!matchProductCategory(post.category, categoryId)) return false;
+  // Keep the browse pilot limited to approved photos, including when opened
+  // through View All. This does not remove pending posts from the owner's profile.
+  if (FOOD_DRINK_DISCOVERY_PILOT && matchProductCategory(post.category, FOOD_DRINK_DEPARTMENT)) {
+    return post.moderation?.status === "approved" && listingMediaPolicy(post.moderation) === "visible";
+  }
+  return true;
+}
+
 export function getCategoryProductCount(
   products: Product[],
   categoryId: string
 ): number {
-  return products.filter((p) => matchProductCategory(p.category, categoryId)).length;
+  return products.filter((p) => categoryDisplaysPost(p, categoryId)).length;
 }
