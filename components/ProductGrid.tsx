@@ -8,6 +8,8 @@ import { FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-nat
 import type { Product } from "../hooks/ProductsContext";
 import { ModeratedProductImage } from "./ModeratedProductImage";
 import { PhotoRetryNotice } from "./PhotoRetryNotice";
+import { usePublicPhotoDeadline } from "../hooks/use-public-photo-deadline";
+import { finishPublicPhotoAttempt, MAX_PUBLIC_PHOTO_RETRIES, retryPublicPhotoAttempt, type PublicPhotoAttempt } from "../lib/publicPhotoAttempt";
 
 type ProductGridProps = {
   products: Product[];
@@ -100,8 +102,7 @@ function ProductGridCell({ id, onSeen, children }: { id: string; onSeen?: () => 
   return <View ref={target} style={styles.card}>{children}</View>;
 }
 
-type PhotoAttempt = { attempt: number; phase: "initial" | "loading" | "failed" | "loaded" };
-type PhotoControls = PhotoAttempt & {
+type PhotoControls = PublicPhotoAttempt & {
   openRef: React.RefObject<React.ComponentRef<typeof Pressable> | null>;
   onError: () => void;
   onLoad: () => void;
@@ -110,14 +111,14 @@ type PhotoControls = PhotoAttempt & {
 function GridPhotoAttempt({ enabled, title, children }: {
   enabled: boolean; title: string; children: (state: PhotoControls) => React.ReactNode;
 }) {
-  const [photo, setPhoto] = useState<PhotoAttempt>({ attempt: 0, phase: "initial" });
+  const [photo, setPhoto] = useState<PublicPhotoAttempt>({ attempt: 0, phase: "loading" });
+  usePublicPhotoDeadline(photo, setPhoto, enabled);
   const openRef = useRef<React.ComponentRef<typeof Pressable>>(null);
   const retryRef = useRef<React.ComponentRef<typeof Pressable>>(null);
-  const attemptRef = useRef(0);
-  const pending = useRef(false);
   const transferFrom = useRef<HTMLElement | null>(null);
-  const canRetry = photo.attempt < 2;
-  const showRetry = enabled && (photo.phase === "loading" || (photo.phase === "failed" && canRetry));
+  const canRetry = photo.attempt < MAX_PUBLIC_PHOTO_RETRIES;
+  const retrying = photo.attempt > 0 && photo.phase === "loading";
+  const showRetry = enabled && (retrying || (photo.phase === "failed" && canRetry));
   useLayoutEffect(() => {
     if (showRetry || !transferFrom.current) return;
     const origin = transferFrom.current;
@@ -130,23 +131,19 @@ function GridPhotoAttempt({ enabled, title, children }: {
   }, [showRetry]);
 
   const settle = (phase: "failed" | "loaded") => {
-    if (!enabled || attemptRef.current !== photo.attempt) return;
-    pending.current = false;
-    setPhoto((current) => current.attempt === photo.attempt && current.phase !== phase ? { ...current, phase } : current);
+    if (enabled) setPhoto((current) => finishPublicPhotoAttempt(current, photo.attempt, phase));
   };
   const retry = () => {
-    if (!enabled || photo.phase !== "failed" || !canRetry || pending.current) return;
+    if (!enabled || photo.phase !== "failed" || !canRetry) return;
     const button: unknown = retryRef.current;
     transferFrom.current = Platform.OS === "web" && button instanceof HTMLElement && button === document.activeElement
       ? button : null;
-    pending.current = true;
-    const attempt = ++attemptRef.current;
-    setPhoto({ attempt, phase: "loading" });
+    setPhoto(retryPublicPhotoAttempt);
   };
   return (
     <>
       {children({ ...photo, openRef, onError: () => settle("failed"), onLoad: () => settle("loaded") })}
-      {enabled && <PhotoRetryNotice retrying={photo.phase === "loading"} />}
+      {enabled && <PhotoRetryNotice retrying={retrying} />}
       {showRetry && (
         <Pressable ref={retryRef} style={styles.gridPhotoRetry} accessibilityRole="button"
           accessibilityLabel={`Retry photo for ${title}`}
@@ -260,7 +257,7 @@ export function ProductGrid({
         ) : (
           <View style={[styles.image, styles.imagePlaceholder]}>
             <Text accessibilityLiveRegion="polite" style={styles.imagePlaceholderText}>
-              {!imageUri ? "No Image" : media.attempt >= 2 ? "This photo is unavailable." : "Couldn’t load this photo."}
+              {!imageUri ? "No Image" : media.attempt >= MAX_PUBLIC_PHOTO_RETRIES ? "This photo is unavailable." : "Couldn’t load this photo."}
             </Text>
           </View>
         );

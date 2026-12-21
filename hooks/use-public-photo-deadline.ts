@@ -6,11 +6,12 @@ import { finishPublicPhotoAttempt, PUBLIC_PHOTO_WAIT_MS, type PublicPhotoAttempt
 export function usePublicPhotoDeadline(
   { attempt, phase }: PublicPhotoAttempt,
   setState: Dispatch<SetStateAction<PublicPhotoAttempt>>,
+  enabled = true,
 ) {
   useEffect(() => {
-    if (phase !== "loading") return;
+    if (!enabled || phase !== "loading") return;
     const timer = setTimeout(() => setState((current) =>
       finishPublicPhotoAttempt(current, attempt, "failed")), PUBLIC_PHOTO_WAIT_MS);
     return () => clearTimeout(timer);
-  }, [attempt, phase, setState]);
+  }, [attempt, enabled, phase, setState]);
 }

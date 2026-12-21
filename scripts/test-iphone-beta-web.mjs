@@ -63,6 +63,7 @@ const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
 const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
+const savedPhotoDeadlineSmoke = savedPhotoRetrySmoke && process.env.PENCHANT_SMOKE_SAVED_PHOTO_DEADLINE === "1";
 const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHEMA_FALLBACK === "1";
 const savedCollectionSmoke = savedCaptionSchemaFallback || savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
@@ -273,6 +274,8 @@ const photoImagePrivateFeedback = listingPhotoRetrySmoke && process.env.PENCHANT
 const listingPhotoRetryFocus = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY_FOCUS === "1";
 const listingPhotoDeadline = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_LISTING_PHOTO_DEADLINE === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
+const feedPhotoDeadlineSmoke = photoRetrySmoke && process.env.PENCHANT_SMOKE_FEED_PHOTO_DEADLINE === "1";
+const discoveryPhotoDeadlineJourney = feedPhotoDeadlineSmoke && process.env.PENCHANT_SMOKE_DISCOVERY_PHOTO_DEADLINE === "1";
 const listingRetryKeyboardFocus = process.env.PENCHANT_SMOKE_LISTING_RETRY_KEYBOARD_FOCUS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const photoPrivateReadFeedback = listingRecoverySmoke ? process.env.PENCHANT_SMOKE_PHOTO_PRIVATE_READ_FEEDBACK : undefined;
@@ -546,6 +549,8 @@ test(discoveryPhotoRecovery
   ? "Saved displays products in bookmark order rather than listing order"
   : savedUnavailableSmoke
   ? "prior Saves are not called empty when photos are hidden, and do not expose unavailable content"
+  : savedPhotoDeadlineSmoke
+  ? "a stalled Saved thumbnail offers Retry without disturbing the existing bookmark"
   : savedPhotoRetrySmoke
   ? "Saved retries a failed public photo without changing the existing bookmark"
   : savedCollectionSmoke
@@ -766,6 +771,10 @@ test(discoveryPhotoRecovery
   ? "keyboard photo retry restores focus to the loaded image or private next step without stealing focus"
   : listingPhotoRetrySmoke
   ? "listing details retry only the failed public photo and stop after two attempts"
+  : discoveryPhotoDeadlineJourney
+  ? "a recovered Home photo can be saved deliberately and recovered again in Saved without duplicate writes"
+  : feedPhotoDeadlineSmoke
+  ? "a stalled Home photo can be retried without leaving the feed or acting on the post"
   : photoRetrySmoke
   ? "a broken Feed photo can retry without leaving the listing card"
   : authorReviewAccountBoundary
@@ -10875,12 +10884,36 @@ test(discoveryPhotoRecovery
       return;
     }
     if (photoRetrySmoke) {
+      if (discoveryPhotoDeadlineJourney) await signInFromProfile();
       state.retryPhotoEnabled = true;
       state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
-      await page.goto(origin);
       const card = page.getByRole("button", { name: `View details for ${fixtureTitle}`, exact: true });
-      await card.waitFor();
       const retry = page.getByRole("button", { name: "Retry image", exact: true });
+      if (feedPhotoDeadlineSmoke) {
+        const match = (url) => url.origin === origin && url.pathname === "/fixture-image-retry.png";
+        const started = page.waitForRequest((request) => match(new URL(request.url())));
+        let releaseInitial;
+        const gate = new Promise((resolve) => { releaseInitial = resolve; });
+        const holdInitial = async (route) => {
+          await gate;
+          await route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }).catch(() => {});
+        };
+        await page.route(match, holdInitial);
+        try {
+          await page.goto(origin, { waitUntil: "domcontentloaded" });
+          await started;
+          await retry.waitFor({ timeout: 19_000 });
+          assert.equal(state.retryPhotoReads, 0, "the card recovers from a stall without a server reply");
+        } finally {
+          releaseInitial();
+          await page.unroute(match, holdInitial);
+        }
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await retry.waitFor();
+      } else {
+        await page.goto(origin);
+      }
+      await card.waitFor();
       await retry.waitFor();
       await card.getByText("Couldn’t load this photo", { exact: true }).waitFor();
       assert.equal(await card.getByRole("button", { name: "Retry image", exact: true }).count(), 0);
@@ -10907,9 +10940,10 @@ test(discoveryPhotoRecovery
           await page.unroute(photoPath, holdPhoto);
         }
       };
-      assert.ok(state.retryPhotoReads > 0, "the initial image should have failed to load");
+      if (!feedPhotoDeadlineSmoke) assert.ok(state.retryPhotoReads > 0, "the initial image should have failed to load");
       await tryRetry(503);
       await retry.waitFor();
+      if (discoveryPhotoDeadlineJourney) await retry.and(page.locator(":focus")).waitFor();
       state.retryPhotoFailures = state.retryPhotoReads;
       await tryRetry(200);
       await retry.waitFor({ state: "hidden" });
@@ -10920,8 +10954,52 @@ test(discoveryPhotoRecovery
       assert.equal(await card.count(), 1);
       assert.equal(await card.getByText("Couldn’t load this photo", { exact: true }).count(), 0);
       assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0, "an image retry does not act on the post");
-      await card.click();
+      if (discoveryPhotoDeadlineJourney) {
+        await card.and(page.locator(":focus")).waitFor();
+        await card.press("Enter");
+      } else {
+        await card.click();
+      }
       await page.waitForURL(origin + "/" + productId);
+      if (discoveryPhotoDeadlineJourney) {
+        const save = page.getByRole("button", { name: "Save product", exact: true });
+        const saved = page.getByRole("button", { name: "Remove saved product", exact: true });
+        const saveResponse = page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/product_saves" &&
+          response.request().method() === "POST");
+        await save.press("Enter");
+        assert.equal((await saveResponse).status(), 201);
+        await saved.waitFor();
+        const gridCard = page.getByRole("button", { name: `Open ${fixtureTitle}`, exact: true });
+        const gridRetry = page.getByRole("button", { name: `Retry photo for ${fixtureTitle}`, exact: true });
+        const localPhoto = (url) => url.origin === origin && photoPath(url);
+        let releaseSaved;
+        const hold = new Promise((resolve) => { releaseSaved = resolve; });
+        const readBefore = state.retryPhotoReads;
+        const firstSaved = page.waitForRequest((request) => localPhoto(new URL(request.url())));
+        const holdSaved = async (route) => {
+          await hold;
+          await route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }).catch(() => {});
+        };
+        await page.route(localPhoto, holdSaved);
+        try {
+          await page.goto(origin + "/profile", { waitUntil: "domcontentloaded" });
+          await firstSaved;
+          await gridCard.waitFor();
+          await gridRetry.waitFor({ timeout: 19_000 });
+          assert.equal(state.retryPhotoReads, readBefore, "Saved offers recovery even before a server reply");
+        } finally {
+          releaseSaved();
+          await page.unroute(localPhoto, holdSaved);
+        }
+        await gridRetry.press("Enter");
+        await gridCard.locator('img[src$="/fixture-image-retry.png"]').evaluate((image) => image.decode());
+        await gridRetry.waitFor({ state: "hidden" });
+        await gridCard.and(page.locator(":focus")).waitFor();
+        await page.reload();
+        await gridCard.waitFor();
+        assert.equal(state.saveWrites, 1);
+        assert.equal(state.likeWrites + state.shopClicks, 0);
+      }
       assert.deepEqual(failures, []);
       return;
     }
@@ -12342,9 +12420,30 @@ test(discoveryPhotoRecovery
     if (savedPhotoRetrySmoke) {
       state.retryPhotoEnabled = true;
       state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
-      await page.goto(origin + "/profile");
       const card = page.getByRole("button", { name: "Open Café Trail Pack", exact: true });
       const retry = page.getByRole("button", { name: "Retry photo for Café Trail Pack", exact: true });
+      const savedPhotoPath = (url) => url.origin === origin && url.pathname === "/fixture-image-retry.png";
+      if (savedPhotoDeadlineSmoke) {
+        const imageStarted = page.waitForRequest((request) => savedPhotoPath(new URL(request.url())));
+        let releaseInitialPhoto;
+        const holdSavedPhoto = new Promise((resolve) => { releaseInitialPhoto = resolve; });
+        const holdSavedPhotoRoute = async (route) => {
+          await holdSavedPhoto;
+          await route.fallback().catch(() => {});
+        };
+        await page.route(savedPhotoPath, holdSavedPhotoRoute);
+        try {
+          await page.goto(origin + "/profile", { waitUntil: "domcontentloaded" });
+          await imageStarted;
+          await retry.waitFor({ timeout: 19_000 });
+          assert.equal(state.retryPhotoReads, 0, "a stalled Saved image enters Retry without a server reply");
+        } finally {
+          releaseInitialPhoto();
+          await page.unroute(savedPhotoPath, holdSavedPhotoRoute);
+        }
+      } else {
+        await page.goto(origin + "/profile");
+      }
       await card.getByText("Couldn’t load this photo.", { exact: true }).waitFor();
       await retry.waitFor();
       assert.equal(await card.getByRole("button", { name: "Retry photo for Café Trail Pack", exact: true }).count(), 0,

@@ -1,11 +1,13 @@
 import { BOOKMARK_UNCONFIRMED } from "../lib/bookmarkReceipt";
 import { feedPhotoAttempt, feedPhotoCachePolicy, feedPhotoScope, type FeedPhotoRetry } from "../lib/feedPhotoRetry";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
+import { PUBLIC_PHOTO_WAIT_MS } from "../lib/publicPhotoAttempt";
+import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
 import { PHOTO_POST_CAPTION_ENABLED, publicPhotoPostCaption } from "../lib/photoPostCaption";
 import { displayListingPrice } from "../lib/listingPrice";
 import { avatarImageUrl } from "../lib/avatarImageUrl";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useId, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -70,9 +72,8 @@ export function ProductFeedCard({
   detailFocusId,
   onProductPress,
 }: ProductFeedCardProps) {
-  const [failedPhotoKey, setFailedPhotoKey] = useState<string | null>(null);
+  const [photoResult, setPhotoResult] = useState<{ token: symbol; phase: "loaded" | "failed" } | null>(null);
   const [photoRetry, setPhotoRetry] = useState<FeedPhotoRetry | null>(null);
-  const [retryingPhotoKey, setRetryingPhotoKey] = useState<string | null>(null);
   const [reactionMessage, setReactionMessage] = useState<string | null>(null);
   const [showOptions, setShowOptions] = useState(false);
   const [showReport, setShowReport] = useState(false);
@@ -109,23 +110,61 @@ export function ProductFeedCard({
   const mediaVisibility = listingMediaPolicy(product.moderation);
   const photoScope = feedPhotoScope(product.id, rawImageUri, mediaVisibility);
   const photoAttempt = feedPhotoAttempt(photoScope, photoRetry);
-  const imageKey = (attempt: number) => JSON.stringify([photoScope, attempt]);
-  const photoKey = imageKey(photoAttempt);
-  const activePhotoKey = useRef(photoKey);
+  const photoKey = JSON.stringify([photoScope, photoAttempt]);
+  const photoToken = useMemo(() => Symbol(), [photoKey]);
+  const activePhoto = useRef(photoToken);
+  const photoDetails = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const photoRetryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const retryFocus = useRef<{ scope: string; origin: HTMLElement } | null>(null);
   useLayoutEffect(() => {
-    activePhotoKey.current = photoKey;
+    activePhoto.current = photoToken;
     setPhotoRetry((current) => current && current.scope !== photoScope ? null : current);
-  }, [photoKey, photoScope]);
-  const imageError = rawImageUri !== null && failedPhotoKey === photoKey;
+  }, [photoScope, photoToken]);
+  const photoPhase = photoResult?.token === photoToken ? photoResult.phase : "loading";
+  const imageError = rawImageUri !== null && photoPhase === "failed";
   const coveredPhoto = rawImageUri !== null && !imageError && mediaVisibility === "covered";
-  const retryInProgress = mediaVisibility === "visible" && retryingPhotoKey === photoKey && !imageError;
-  const finishPhotoRetry = () => setRetryingPhotoKey((current) => current === photoKey ? null : current);
+  const retryInProgress = mediaVisibility === "visible" && photoAttempt > 0 && photoPhase === "loading";
+  const publicPhoto = !!rawImageUri && mediaVisibility === "visible" && !isPrivateStagingListingPhoto(rawImageUri);
+  useEffect(() => {
+    if (!publicPhoto || photoPhase !== "loading") return;
+    const timeout = setTimeout(() => {
+      if (activePhoto.current !== photoToken) return;
+      setPhotoResult((current) => current?.token === photoToken ? current : { token: photoToken, phase: "failed" });
+    }, PUBLIC_PHOTO_WAIT_MS);
+    return () => clearTimeout(timeout);
+  }, [photoPhase, photoToken, publicPhoto]);
+  const settlePhoto = (phase: "loaded" | "failed") => {
+    if (activePhoto.current !== photoToken) return;
+    setPhotoResult((current) => current?.token === photoToken ? current : { token: photoToken, phase });
+  };
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || !retryFocus.current) return;
+    const recovery = retryFocus.current;
+    if (!publicPhoto || recovery.scope !== photoScope) {
+      retryFocus.current = null;
+      return;
+    }
+    if (photoPhase === "loading") {
+      const cancel = () => { retryFocus.current = null; };
+      document.addEventListener("keydown", cancel, true);
+      document.addEventListener("pointerdown", cancel, true);
+      return () => {
+        document.removeEventListener("keydown", cancel, true);
+        document.removeEventListener("pointerdown", cancel, true);
+      };
+    }
+    retryFocus.current = null;
+    const target: unknown = photoPhase === "loaded" ? photoDetails.current : photoRetryButton.current;
+    if ((document.activeElement === recovery.origin || document.activeElement === document.body) &&
+        target instanceof HTMLElement && target.getClientRects().length &&
+        !target.closest('[aria-hidden="true"], [inert]')) target.focus({ preventScroll: true });
+  }, [photoPhase, photoScope, publicPhoto]);
   const retryPhoto = () => {
-    const next = photoAttempt + 1;
-    // A covered photo still requires disclosure. Don't show a retry spinner
-    // for a request that has not started.
-    if (mediaVisibility === "visible") setRetryingPhotoKey(imageKey(next));
-    setPhotoRetry({ scope: photoScope, attempt: next });
+    if (!imageError) return;
+    const control: unknown = photoRetryButton.current;
+    if (publicPhoto && Platform.OS === "web" && control instanceof HTMLElement &&
+        document.activeElement === control) retryFocus.current = { scope: photoScope, origin: control };
+    setPhotoRetry({ scope: photoScope, attempt: photoAttempt + 1 });
   };
   const photo = rawImageUri && !imageError ? (
     <ModeratedProductImage
@@ -136,12 +175,8 @@ export function ProductFeedCard({
       moderation={product.moderation}
       productId={product.id}
       sellerId={product.user_id}
-      onLoad={finishPhotoRetry}
-      onError={() => {
-        if (activePhotoKey.current !== photoKey) return;
-        setFailedPhotoKey(photoKey);
-        finishPhotoRetry();
-      }}
+      onLoad={() => settlePhoto("loaded")}
+      onError={() => settlePhoto("failed")}
     />
   ) : (
     <View style={styles.imagePlaceholder}>
@@ -281,6 +316,7 @@ export function ProductFeedCard({
         {/* Keep disclosure separate from navigation. The title still opens details. */}
         {coveredPhoto ? photo : (
           <Pressable
+            ref={photoDetails}
             nativeID={photoDetailsId}
             onPress={(event) => onProductPress(event.target, photoDetailsId)}
             style={styles.imageDetails}
@@ -293,6 +329,7 @@ export function ProductFeedCard({
         <PhotoRetryNotice retrying={retryInProgress} />
         {imageError && (
           <Pressable
+            ref={photoRetryButton}
             accessibilityRole="button"
             style={styles.photoRetry}
             onPress={retryPhoto}
