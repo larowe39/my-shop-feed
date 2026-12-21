@@ -1782,6 +1782,24 @@ test(discoveryPhotoRecovery
         await visibleText(newCaption).waitFor();
         await page.waitForFunction((src) => [...document.images].some((image) =>
           image.src === src && image.complete && image.naturalWidth === 320), post.image_url);
+        if (process.env.PENCHANT_SMOKE_CATEGORY_WALL_WITHDRAWAL === "1") {
+          await button("Back from listing").press("Enter");
+          await page.waitForURL(origin + path);
+          await newCard.and(page.locator(":focus")).waitFor();
+          const beforeWithdrawal = idsSeen.filter((id) => id === postId).length;
+          state.collectionAdditions = [seed, {
+            ...approved, product_moderation: { status: "hidden", is_hidden: true, is_blurred: false },
+          }];
+          const withdrawnRead = page.waitForResponse((response) => new URL(response.url()).pathname === "/rest/v1/products" &&
+            response.request().method() === "GET" && response.ok());
+          await refresh.press("Enter");
+          await withdrawnRead;
+          await newCard.waitFor({ state: "hidden" });
+          await button(`Open ${seedTitle}`).waitFor();
+          assert.equal(await field.inputValue(), topic);
+          assert.equal(idsSeen.filter((id) => id === postId).length, beforeWithdrawal);
+          assert.equal(await wall.getByTestId("discover-wall-tile").filter({ has: newCard }).count(), 0);
+        }
         assert.equal(state.commerceBuyerSaveAttempts, 0);
         assert.deepEqual(failures, []);
         return;
