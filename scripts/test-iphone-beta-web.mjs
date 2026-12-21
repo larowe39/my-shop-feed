@@ -6104,6 +6104,20 @@ test(discoveryPhotoRecovery
               assert.equal(rows.length,1);
               assert.deepEqual([rows[0].surface,rows[0].kind,rows[0].body],["post","blocked",note]);
               await assert.rejects(asLedgerViewer(db,commerceBuyerId,"select body from public.feedback_ledger"),/permission denied/i);
+              if (process.env.PENCHANT_SMOKE_BARCODE_LEDGER_OPERATOR_BRIEF === "1") {
+                const receipts = rows.map((row) => ({ ...row, created_at:new Date(row.created_at).toISOString() }));
+                const digest = summarizeLedger(receipts,{expected:1});
+                assert.deepEqual(digest.sectionTopicMentions.map(({surface,topic,count}) => [surface,topic,count]),
+                  [["post","post-barcode-not-visible",1]]);
+                const cli = fileURLToPath(new URL("./summarize-feedback-ledger.mjs",import.meta.url));
+                const out = spawnSync(process.execPath,[cli,"--expected","1","--format","markdown"],
+                  {input:JSON.stringify(receipts),encoding:"utf8"});
+                assert.equal(out.status,0,out.stderr);
+                assert.match(out.stdout,/No visible barcode in the photo: .*optional product details/i);
+                assert.doesNotMatch(out.stdout,/Private local fixture caption|Barcode catalog check unavailable|No readable barcode/);
+                assert.ok(!out.stdout.includes(note));
+                assert.ok(!out.stdout.includes(rows[0].id));
+              }
               assert.equal(feedbackCalls,1);
               assert.equal(ledgerWrites,0);
               await page.getByRole("button", {name:"Close",exact:true}).press("Enter");

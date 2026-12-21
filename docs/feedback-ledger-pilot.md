@@ -302,3 +302,20 @@ period, pass the current export on standard input and add
 `--previous-export private-prior.json` to the count-only command. Both
 inputs must use the same selected format. Choose a regular prior-export
 file, not a link or folder. There is no need to combine the raw files.
+
+### Follow up after a photo has no visible barcode
+
+The signed-in barcode feedback shortcut opens the existing blank private form
+under **Posting and editing**. It does not include the photo, caption or detected
+code. Only the creator’s explicit Send records their typed feedback.
+
+An explicit report that the pictured side has no visible barcode is counted
+separately from an unreadable barcode or unavailable catalog. The count-only
+operator brief suggests explaining how to add a separate barcode reference or
+continue without a product tag. It does not repeat the typed message or include
+its receipt ID.
+
+`node scripts/pilot-regressions.mjs --suite studioBarcodePrivateFeedbackOperatorBrief`
+rehearses the form, actual migration in a disposable local database, and the
+count-only report, using only synthetic feedback. It does not collect any
+hosted feedback or verify reporting from a physical phone.
