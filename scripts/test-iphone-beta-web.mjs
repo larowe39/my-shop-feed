@@ -135,6 +135,8 @@ const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLIS
 const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
+const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
+const foodDrinkPostId = "9e000000-0000-4000-8000-000000000001";
 const starterCappedViewerSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_VIEWER === "1";
 const starterLedgerSessionSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_LEDGER_SESSION === "1";
 const withdrawCappedSourceSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_WITHDRAW_SOURCE === "1";
@@ -338,6 +340,7 @@ if (process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1" || studioReceiptRetu
   routes.add(`/edit/${studioKeyboardReceiptFixtureId}`);
 }
 if (taggedComposer === "food-drink-pilot") routes.add("/category/food-drink");
+if (foodDrinkPublish) routes.add("/" + foodDrinkPostId);
 if (starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/${taggedPhotoDiscoveryFixtureId}`);
 if (withdrawCappedSourceSmoke || ["photo-barcode-label-retry-source", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/edit/${taggedPhotoDiscoveryFixtureId}`);
 if (process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1") {
@@ -4947,6 +4950,54 @@ test(discoveryPhotoRecovery
         await page.getByText("Can’t find it? Keep what you typed. You can still post without a product.", { exact: true }).waitFor();
         assert.equal(await pick.count(), 0);
       }
+      const postTitle = "Fixture workbench break";
+      let uploads = 0;
+      let saves = 0;
+      let storedLocator;
+      if (foodDrinkPublish) {
+        assert.equal(publishWrites, 0, "selecting metadata never publishes");
+        await page.route((u) => u.origin === origin && u.pathname.startsWith("/storage/v1/object/"),
+          (route) => {
+            const req = route.request();
+            const path = new URL(req.url()).pathname;
+            if (req.method() === "GET" && req.url() === storedLocator) {
+              return route.fulfill({ contentType: "image/jpeg", body: replacementJpeg });
+            }
+            assert.equal(req.method(), "POST");
+            assert.match(path, new RegExp("^/storage/v1/object/product-images/" + commerceCreatorId + "/.+[.]jpg$"));
+            assert.deepEqual(req.postDataBuffer(), replacementJpeg);
+            uploads++;
+            storedLocator = origin + path.replace("/object/", "/object/public/");
+            return route.fulfill({ json: { Key: path.split("/object/")[1] } });
+          });
+        await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/products", (route) => {
+          if (route.request().method() !== "POST") return route.fallback();
+          const row = route.request().postDataJSON();
+          assert.equal(row.user_id, commerceCreatorId);
+          assert.equal(row.title, postTitle);
+          assert.equal(row.brand, "Red Bull");
+          assert.equal(row.category, "food-drink");
+          assert.equal(row.image_url, storedLocator);
+          for (const field of ["url", "price", "catalog_product_id", "catalog_variant_id"]) {
+            assert.equal(row[field] ?? null, null, "starter suggestion never invents " + field);
+          }
+          saves++;
+          state.collectionAdditions = [{ ...row, id: foodDrinkPostId, created_at: "2026-12-21T08:00:00Z",
+            product_moderation: { status: "approved", is_hidden: false, is_blurred: false } }];
+          return route.fulfill({status: 201, json: {id: foodDrinkPostId, catalog_product_id: null, catalog_variant_id: null}});
+        });
+        await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/product_moderation",
+          (route) => route.request().method() === "POST" ? route.fulfill({ status: 201, body: "" }) : route.fallback());
+        await page.route((u) => u.origin === origin && u.pathname === "/functions/v1/moderate-product-image",
+          (route) => route.fulfill({ json: { synthetic: true } }));
+        await page.getByPlaceholder("e.g. The lamp over my workbench", { exact: true }).fill(postTitle);
+        const [chooser] = await Promise.all([page.waitForEvent("filechooser"),
+          page.getByRole("button", { name: "Photo Library", exact: true }).click()]);
+        await chooser.setFiles({ name: "fixture.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
+        await page.getByRole("button", { name: "Publish to Feed", exact: true }).click();
+        await page.getByText("Post saved.", { exact: true }).waitFor();
+        assert.deepEqual([uploads, saves], [1, 1]);
+      }
       await page.getByRole("tab", { name: /^Categories$/ }).click();
       await page.getByPlaceholder("Search categories & departments...", { exact: true }).fill("Food");
       const food = page.getByRole("button", { name: "Browse Food & Drink category", exact: true });
@@ -4954,6 +5005,18 @@ test(discoveryPhotoRecovery
         await food.click();
         await page.waitForURL(origin + "/category/food-drink");
         await page.getByRole("heading", { name: /food & drink/i }).first().waitFor();
+        if (foodDrinkPublish) {
+          const tile = page.getByRole("button", { name: "Open " + postTitle, exact: true });
+          await tile.waitFor();
+          assert.equal(await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).count(), 0);
+          await tile.click();
+          await page.waitForURL(origin + "/" + foodDrinkPostId);
+          await page.getByText(postTitle, { exact: true }).filter({ visible: true }).first().waitFor();
+          await page.getByText("Category: Food & Drink", { exact: true }).filter({ visible: true }).waitFor();
+          await page.getByText("Private photo unavailable", { exact: true }).filter({ visible: true }).first().waitFor();
+          assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
+          assert.deepEqual([uploads, saves], [1, 1], "browsing never republishes");
+        }
       } else {
         await page.getByText("No categories match “Food”", { exact: true }).waitFor();
         assert.equal(await food.count(), 0);

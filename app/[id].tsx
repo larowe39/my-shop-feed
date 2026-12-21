@@ -470,7 +470,7 @@ export default function ProductDetailsScreen() {
           rememberDetailFocus(event.target, departmentFocusId);
           router.push({ pathname: "/category/[category]", params: { category: department.id } });
         }}>
-        <Text style={styles.departmentLabel}>Category: {categoryLabel}</Text>
+        <Text style={styles.departmentLabel}>Category: {categoryLabel?.toLowerCase() === department.id ? department.name : categoryLabel}</Text>
         <Text accessible={false} style={styles.brandChevron}>›</Text>
       </Pressable>
     ) : <Text style={styles.meta}>Category: {categoryLabel}</Text>)
