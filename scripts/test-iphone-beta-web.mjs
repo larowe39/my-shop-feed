@@ -4870,7 +4870,7 @@ test(discoveryPhotoRecovery
       if (["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) {
         assert.equal(state.commerceBuyerSignIns, 1);
         const galleryCollection = process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1";
-        const blockedGalleryReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_RETURN_BLOCKED === "1";
+        const blockedGalleryReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_RETURN_BLOCKED === "1" || Boolean(process.env.PENCHANT_SMOKE_GUEST_TAG_SOURCE);
         assert.equal(state.commerceBuyerSaveAttempts, galleryCollection || blockedGalleryReturn ? 0 : 2);
         assert.equal(state.commerceBuyerSaves, galleryCollection || blockedGalleryReturn ? 0 : 1);
         if (galleryCollection || blockedGalleryReturn) {
