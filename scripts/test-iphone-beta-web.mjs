@@ -4740,7 +4740,7 @@ test(discoveryPhotoRecovery
 
     if (process.env.PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE === "1") {
       await signInFromProfile();
-      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1", touch: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT === "1", readTrouble: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE === "1", startAnother: process.env.PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT === "1", focusRecovery: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1" });
+      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1", touch: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT === "1", readTrouble: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE === "1", startAnother: process.env.PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT === "1", focusRecovery: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1", refreshTrouble: process.env.PENCHANT_SMOKE_STUDIO_FRESH_CATALOG_FAILURE === "1" });
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites + state.followWrites + state.shopClicks, 0);
       assert.deepEqual(failures, []);

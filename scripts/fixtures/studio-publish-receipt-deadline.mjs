@@ -4,15 +4,18 @@ import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-ba
 
 export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, refreshTrouble = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
-  const receiptListingId = focusRecovery ? studioKeyboardReceiptFixtureId : productId;
+  const receiptListingId = focusRecovery || refreshTrouble ? studioKeyboardReceiptFixtureId : productId;
   const title = "Synthetic workbench light";
   const revised = "Warm lamp above the vise";
   const button = (name) => page.getByRole("button", { name, exact: true });
   const text = (name) => page.getByText(name, { exact: true }).filter({ visible: true });
-  let release, releaseFirstRead;
+  let release, releaseFirstRead, finishCatalog, reportCatalogStarted;
+  let watchCatalog = false;
+  const catalogStarted = refreshTrouble ? new Promise(resolve => { reportCatalogStarted = resolve; }) : null;
+  const catalogRelease = refreshTrouble ? new Promise(resolve => { finishCatalog = resolve; }) : null;
   const heldRead = readTrouble ? new Promise((resolve) => { releaseFirstRead = resolve; }) : null;
   const held = new Promise((resolve) => { release = resolve; });
   let uploads = 0, insertAttempts = 0, editAttempts = 0, reads = 0, reviews = 0;
@@ -66,6 +69,12 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       if (readTrouble && reads === 2) return route.fulfill({ status: 200, json: [] });
       assert.equal(reads, readTrouble ? 3 : 1);
       return route.fulfill({ status: 200, json: [{ id: listing.id, user_id: listing.user_id, image_url: listing.image_url }] });
+    }
+    if (watchCatalog && request.method() === "GET" && !query.has("id") && !query.has("user_id")) {
+      watchCatalog = false;
+      reportCatalogStarted();
+      await catalogRelease;
+      return route.fulfill({ status: 503, json: { message: "Synthetic catalog unavailable after recovered post" } });
     }
     if (listing) return route.fulfill({ status: 200, json: [listing] });
     return route.fallback();
@@ -152,13 +161,32 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
         return request.method() === "GET" && url.pathname === "/rest/v1/products" &&
           !url.searchParams.has("id") && !url.searchParams.has("user_id");
       }) : null;
+      watchCatalog = refreshTrouble;
       await activate(button("Start new draft"));
+      if (catalogStarted) await catalogStarted;
       if (refreshed) await refreshed;
       await button("Photo Library").waitFor();
       assert.equal(await draft.inputValue(), "");
       assert.equal(await text("Photo Ready").count(), 0);
       assert.equal(await button("View earlier post").count(), 0);
       assert.deepEqual({ uploads, insertAttempts, editAttempts, reviews }, { uploads: 1, insertAttempts: 1, editAttempts: 0, reviews: 0 });
+      if (refreshTrouble) {
+        // New drafting is independent of a stalled system read. Returning
+        // the failure must neither replace the new draft nor replay the post.
+        await draft.fill("Next fixture photo");
+        assert.equal(await draft.inputValue(), "Next fixture photo");
+        const readFailed = page.waitForResponse(response => response.status() === 503 &&
+          new URL(response.url()).pathname === "/rest/v1/products");
+        finishCatalog();
+        await readFailed;
+        await page.clock.runFor(400);
+        assert.equal(await draft.inputValue(), "Next fixture photo");
+        assert.equal(await text("Photo Ready").count(), 0);
+        assert.equal(await button("Find this post").count(), 0);
+        assert.deepEqual({ uploads, insertAttempts, editAttempts, reviews },
+          { uploads: 1, insertAttempts: 1, editAttempts: 0, reviews: 0 });
+        return;
+      }
     }
     if (fullLoop) {
       // Simulate the separate moderation approval in the disposable fixture
@@ -202,6 +230,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.equal(listing.image_url, sourcePhoto);
     }
   } finally {
+    finishCatalog?.();
     releaseFirstRead?.();
     release();
   }
