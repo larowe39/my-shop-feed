@@ -105,15 +105,39 @@ export function summarizePilotEvidence(files, { requiredRevision, requiredSuites
     ...(required === undefined ? {} : { gate: { passed: required.every(({ status }) => status === "passed"), required } }) };
 }
 
+// Plan only. Do not guess whether an unfinished receipt has a live runner,
+// write to an old receipt, or accept evidence from a different revision.
+export function planPilotEvidenceResume(files, { requiredRevision, requiredSuites } = {}) {
+  if (!requiredRevision || !requiredSuites?.length) throw new Error("A resume plan needs an exact revision and selected checks.");
+  const summary = summarizePilotEvidence(files, { requiredRevision, requiredSuites });
+  const retry = summary.gate.required.filter(({ status }) => status !== "passed");
+  return {
+    scope: "same-revision local browser resume plan only",
+    sourceSha: summary.sourceSha,
+    browserChecksComplete: summary.gate.passed,
+    verified: summary.gate.required.filter(({ status }) => status === "passed").map(({ suite }) => suite),
+    remaining: retry,
+    confirmOldRunnerStopped: retry.some(({ status }) => status === "unfinished"),
+    runnerArgs: retry.length ? [
+      ...retry.flatMap(({ suite }) => ["--suite", suite]),
+      "--keep-going", "--evidence-for", summary.sourceSha,
+    ] : [],
+    newEvidenceFileRequired: retry.length > 0,
+  };
+}
+
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   try {
     const args = process.argv.slice(2);
     let requiredRevision;
+    let resumePlan = false;
     const selection = [];
     const files = [];
     while (args.length) {
       const token = args.shift();
-      if (token === "--require-revision") {
+      if (token === "--resume-plan" && !resumePlan) {
+        resumePlan = true;
+      } else if (token === "--require-revision") {
         if (requiredRevision !== undefined || !SHA.test(args[0] ?? "")) throw new Error("Invalid required revision.");
         requiredRevision = args.shift();
       } else if (token === "--require-group" || token === "--require-suite") {
@@ -127,8 +151,9 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
       }
     }
     const requiredSuites = selection.length ? selectChecks(selection).names : undefined;
-    const summary = summarizePilotEvidence(files.map((path) => readFileSync(path, "utf8")),
-      { requiredRevision, requiredSuites });
+    const receipts = files.map((path) => readFileSync(path, "utf8"));
+    const options = { requiredRevision, requiredSuites };
+    const summary = resumePlan ? planPilotEvidenceResume(receipts, options) : summarizePilotEvidence(receipts, options);
     process.stdout.write(JSON.stringify(summary, null, 2) + "\n");
     // Distinguish incomplete, valid evidence from invalid input (which emits no report).
     if (summary.gate && !summary.gate.passed) process.exitCode = 2;

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { summarizePilotEvidence } from "./summarize-pilot-evidence.mjs";
+import { planPilotEvidenceResume, summarizePilotEvidence } from "./summarize-pilot-evidence.mjs";
 
 const clock = (second) => `2026-12-20T06:20:${String(second).padStart(2, "0")}.000Z`;
 const start = (suite, second) => ({ suite, event: "started", at: clock(second) });
@@ -128,6 +128,60 @@ test("Studio release gate is missing until every exact case has passed", () => {
     const unknownSuite = run("--require-revision", sha, "--require-suite", "unknown");
     assert.equal(unknownSuite.status, 1);
     assert.equal(unknownSuite.stdout, "");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+test("resume plans keep latest exact passes and only propose missing, failed, or unfinished checks", () => {
+  const sha = "a".repeat(40);
+  const header = { event: "source", sourceSha: sha };
+  const before = rows(header, start("one", 0), finish("one", 1, 1000),
+    start("two", 3), finish("two", 4, 1000), start("three", 5), finish("three", 6, 1000, "failed"));
+  const later = rows(header, start("two", 9));
+  const options = { requiredRevision: sha, requiredSuites: ["one", "two", "three", "four"] };
+  assert.deepEqual(planPilotEvidenceResume([before, later], options), {
+    scope: "same-revision local browser resume plan only", sourceSha: sha, browserChecksComplete: false,
+    verified: ["one"], remaining: [
+      { suite: "two", status: "unfinished" }, { suite: "three", status: "failed" }, { suite: "four", status: "missing" },
+    ],
+    confirmOldRunnerStopped: true,
+    runnerArgs: ["--suite", "two", "--suite", "three", "--suite", "four", "--keep-going", "--evidence-for", sha],
+    newEvidenceFileRequired: true,
+  });
+  assert.throws(() => planPilotEvidenceResume([before], { ...options, requiredRevision: "b".repeat(40) }));
+  assert.throws(() => planPilotEvidenceResume([before], { requiredRevision: sha }));
+  assert.throws(() => planPilotEvidenceResume([before, rows(header, start("two", 3), finish("two", 9, 6000, "failed"))], options));
+  const done = planPilotEvidenceResume([before], { requiredRevision: sha, requiredSuites: ["one", "two"] });
+  assert.equal(done.browserChecksComplete, true);
+  assert.equal(done.newEvidenceFileRequired, false);
+  assert.equal(done.confirmOldRunnerStopped, false);
+  assert.deepEqual(done.runnerArgs, []);
+});
+
+test("the CLI resume plan is read-only, accepts a group and does not report malformed data", () => {
+  const dir = mkdtempSync(join(tmpdir(), "penchant-resume-plan-"));
+  try {
+    const file = join(dir, "progress.ndjson");
+    const sha = "a".repeat(40);
+    const source = { event: "source", sourceSha: sha };
+    const script = new URL("./summarize-pilot-evidence.mjs", import.meta.url);
+    const run = (...args) => spawnSync(process.execPath, [script.pathname, ...args, file], { encoding: "utf8" });
+    writeFileSync(file, rows(source, start("studioLocalPhotoReadDeadline", 0), finish("studioLocalPhotoReadDeadline", 2, 2000)));
+    const plan = run("--resume-plan", "--require-revision", sha, "--require-group", "studioPublishRecoveryGate");
+    assert.equal(plan.status, 0);
+    const parsed = JSON.parse(plan.stdout);
+    assert.deepEqual(parsed.verified, ["studioLocalPhotoReadDeadline"]);
+    assert.equal(parsed.browserChecksComplete, false);
+    assert.equal(parsed.remaining.length, 4);
+    assert.equal(parsed.newEvidenceFileRequired, true);
+    const wrongRevision = run("--resume-plan", "--require-revision", "b".repeat(40), "--require-group", "studioPublishRecoveryGate");
+    assert.equal(wrongRevision.status, 1);
+    assert.equal(wrongRevision.stdout, "");
+    const missingSelection = run("--resume-plan", "--require-revision", sha);
+    assert.equal(missingSelection.status, 1);
+    assert.equal(missingSelection.stdout, "");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

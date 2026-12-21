@@ -203,3 +203,20 @@ Run `node --experimental-strip-types --test scripts/test-staging-heic-upload.mjs
 to also drive the iPhone preparation boundary with synthetic bytes and a fake
 converter. These tests do not exercise the physical iPhone converter or
 connect to Staging or production.
+
+### Resume an interrupted offline browser rehearsal
+
+Keep the exact checkout and earlier receipts. To see only the cases without a
+latest passing receipt, generate a read-only plan:
+
+```sh
+node scripts/summarize-pilot-evidence.mjs --resume-plan --require-revision FULL_GIT_SHA --require-group studioPhotoPreparationRehearsal RECEIPTS.ndjson
+```
+
+Use a group present in that same checkout. If an attempt is unfinished, first
+check that its old runner stopped. No command is executed by the planner.
+Pass the returned `runnerArgs` to `node scripts/pilot-regressions.mjs`, adding
+`--evidence NEW_RECEIPT.ndjson`. Never overwrite earlier receipts. After the
+recheck, pass both old and new receipts to the existing exact-revision summary
+without `--resume-plan`. This only restores browser coverage; native exports and
+a physical iPhone check remain separate.
