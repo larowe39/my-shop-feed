@@ -38,6 +38,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
+  const editSource = process.env.PENCHANT_SMOKE_STUDIO_EDIT_SOURCE;
+  assert.ok(!editSource || (linkedRecovery && ["keep", "remove"].includes(editSource)));
+  const removePublishedSource = editSource === "remove";
   const sizeRecovery = mode === "photo-barcode-label-retry-size-viewer" || touchRecovery;
   const recoveredViewer = mode === "photo-barcode-label-retry-viewer" || linkedRecovery || sizeRecovery;
   const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
@@ -293,11 +296,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const filters = new URL(request.url()).searchParams;
       assert.equal(filters.get("user_id"), "eq." + commerceCreatorId);
       assert.equal(filters.get("id"), "eq." + taggedPostId);
-      assert.equal(filters.get("url"), null);
+      assert.equal(filters.get("url"), removePublishedSource ? "eq." + intendedSource : null);
       assert.equal(filters.get("price"), null);
-      assert.deepEqual(request.postDataJSON(), { title: revisedCaption });
+      assert.equal(filters.get("brand"), null);
+      const patch = request.postDataJSON();
+      assert.deepEqual(patch, { title: revisedCaption, ...(removePublishedSource ? { url: null } : {}) });
       captionEdits++;
-      savedPost = { ...savedPost, title: revisedCaption };
+      savedPost = { ...savedPost, ...patch };
       return route.fulfill({ status: 200, json: savedPost });
     }
     if (request.method() !== "POST") {
@@ -988,10 +993,38 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const authorCaption = page.getByRole("textbox", { name: "Caption", exact: true });
     await authorCaption.fill(revisedCaption);
     assert.equal(await page.getByRole("textbox", { name: "Price (optional)", exact: true }).count(), 0);
+    if (editSource) {
+      const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
+      const authorBrand = page.getByRole("textbox", { name: "Brand (optional)", exact: true });
+      assert.equal(await link.inputValue(), intendedSource);
+      await link.fill("not a valid source link");
+      await button("Save changes").press("Enter");
+      const error = page.getByText("Enter an HTTP(S) store link, like brand.com/product.", { exact: true });
+      await error.waitFor();
+      assert.equal(await link.evaluate((node) => node === document.activeElement), true);
+      assert.equal(captionEdits, 0, "attempting to save invalid fields does not change the existing post");
+      await button("Keep current link").press("Enter");
+      await error.waitFor({ state: "hidden" });
+      assert.equal(await link.inputValue(), intendedSource);
+      assert.equal(await link.evaluate((node) => node === document.activeElement), true);
+      await button("Remove source link").press("Enter");
+      await page.getByText("Link cleared in this draft. Save changes to update your post.", { exact: true }).waitFor();
+      assert.equal(await link.inputValue(), "");
+      assert.equal(await link.evaluate((node) => node === document.activeElement), true);
+      if (!removePublishedSource) {
+        await button("Keep current link").press("Enter");
+        assert.equal(await link.inputValue(), intendedSource);
+      }
+      assert.equal(await authorCaption.inputValue(), revisedCaption);
+      assert.equal(await authorBrand.inputValue(), expectedBrand);
+      assert.equal(savedPost.url, intendedSource);
+      assert.equal(captionEdits, 0, "link controls must be draft-only");
+    }
     await button("Save changes").press("Enter");
     await page.waitForURL(view);
     await page.getByRole("heading", { name: revisedCaption, exact: true }).waitFor();
-    assert.equal(savedPost.url, intendedSource);
+    assert.equal(savedPost.url, removePublishedSource ? null : intendedSource);
+    assert.equal(savedPost.brand, expectedBrand);
     assert.equal(captionEdits, 1);
   }
   if (unlistedCategoryEdits) {
@@ -1053,7 +1086,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           image.src === uri && image.complete && image.naturalWidth > 0), displayedPhoto);
         assert.ok(publishedPhotoReads > 0, "the viewer read the stored replacement image");
       }
-      assert.equal(await button("Open Link").count(), linkedRecovery || correctedSource ? 1 : 0,
+      assert.equal(await button("Open Link").count(), (linkedRecovery && !removePublishedSource) || correctedSource ? 1 : 0,
         "catalog recognition cannot invent a source link");
       assert.equal(await page.getByText("012345678905", { exact: true }).count(), 0);
       const [reject] = await Promise.all([page.waitForResponse(incoming), book.press("Enter")]);
@@ -1065,7 +1098,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await page.reload();
       await remove.waitFor();
       await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
-      if (linkedRecovery || correctedSource) {
+      if ((linkedRecovery && !removePublishedSource) || correctedSource) {
         // Capture the destination in the isolated viewer's browser, without
         // following any real network request or changing the app's click event.
         await page.evaluate(() => {

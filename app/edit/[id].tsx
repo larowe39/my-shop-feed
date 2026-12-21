@@ -4,6 +4,7 @@ import { useFocusEffect, useLocalSearchParams, useNavigation, usePreventRemove, 
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  type GestureResponderEvent,
   BackHandler,
   Keyboard,
   KeyboardAvoidingView,
@@ -313,6 +314,27 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
         : "Brand, price, and link cleared in this draft. Save changes to update your post.");
   };
 
+  const changeSourceDraft = (restore: boolean, event: GestureResponderEvent) => {
+    if (optionalDraftBusy || savingRef.current || refreshingRef.current) return;
+    const value = restore ? current.url : "";
+    setEdits((previous) => {
+      const next = { ...previous };
+      if (value === current.url) delete next.url;
+      else next.url = value;
+      return next;
+    });
+    setClearedDetails(null);
+    setErrors((previous) => ({ ...previous, url: "" }));
+    setSaveError(null);
+    setSaveNotice(restore ? "The current post link is kept. Other edits are still in your draft."
+      : "Link cleared in this draft. Save changes to update your post.");
+    const target = event.target;
+    if (Platform.OS === "web" && target instanceof HTMLElement &&
+        target.closest('[role="button"]') === document.activeElement) {
+      document.getElementById(fieldErrors.controlId("url"))?.focus();
+    }
+  };
+
   const renderField = ({ name, placeholder }: typeof fields[number]) => (
     <View key={name} style={styles.field}>
       {name === "caption" && <Text nativeID={fieldErrors.hintId(name)} style={styles.note}>{PHOTO_POST_CAPTION_VISIBILITY}</Text>}
@@ -343,6 +365,25 @@ function EditOwnedListing({ product, onFinish, onRefresh, listingCheck }: {
       {errors[name] ? (
         <Text nativeID={fieldErrors.errorId(name)} accessibilityRole="alert" style={styles.error}>{errors[name]}</Text>
       ) : null}
+      {name === "url" && TAGGED_PHOTO_COMPOSER && (
+        <>
+          {!!draft.url.trim() && (
+            <Pressable accessibilityRole="button" style={styles.refreshAction}
+              accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy}
+              accessibilityHint="Changes only the link in this draft, not the live post."
+              onPress={(event) => changeSourceDraft(false, event)}>
+              <Text style={styles.refreshText}>Remove source link</Text>
+            </Pressable>
+          )}
+          {!!current.url.trim() && draft.url !== current.url && (
+            <Pressable accessibilityRole="button" style={styles.refreshAction}
+              accessibilityState={{ disabled: optionalDraftBusy }} disabled={optionalDraftBusy}
+              onPress={(event) => changeSourceDraft(true, event)}>
+              <Text style={styles.refreshText}>Keep current link</Text>
+            </Pressable>
+          )}
+        </>
+      )}
     </View>
   );
 

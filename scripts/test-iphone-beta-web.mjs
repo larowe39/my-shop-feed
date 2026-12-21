@@ -4839,7 +4839,8 @@ test(discoveryPhotoRecovery
         assert.equal(state.commerceBuyerSignIns, 1);
         assert.equal(state.commerceBuyerSaveAttempts, 2);
         assert.equal(state.commerceBuyerSaves, 1);
-        assert.equal(state.commerceBuyerShopClicks, taggedComposer === "photo-barcode-label-retry-source" ||
+        assert.equal(state.commerceBuyerShopClicks, (taggedComposer === "photo-barcode-label-retry-source" &&
+          process.env.PENCHANT_SMOKE_STUDIO_EDIT_SOURCE !== "remove") ||
           process.env.PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY === "correct" ? 1 : 0);
       }
       assert.equal(state.signIns, 1);
