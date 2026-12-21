@@ -38,3 +38,13 @@ test("a pending or accepted image does not restart and only two retries are allo
   const final = finishPublicPhotoAttempt(state, 2, "failed");
   assert.equal(retryPublicPhotoAttempt(final), final);
 });
+
+test("an earlier attempt’s deadline cannot replace a loaded photo or interrupt a newer try", () => {
+  const loaded = finishPublicPhotoAttempt(first, 0, "loaded");
+  assert.equal(finishPublicPhotoAttempt(loaded, 0, "failed"), loaded);
+  const expired = finishPublicPhotoAttempt(first, 0, "failed");
+  const retry = retryPublicPhotoAttempt(expired);
+  assert.equal(finishPublicPhotoAttempt(retry, 0, "failed"), retry);
+  const recovered = finishPublicPhotoAttempt(retry, 1, "loaded");
+  assert.equal(finishPublicPhotoAttempt(recovered, 1, "failed"), recovered);
+});

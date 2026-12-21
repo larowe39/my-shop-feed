@@ -271,6 +271,7 @@ const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
 const photoImagePrivateFeedback = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_PHOTO_IMAGE_PRIVATE_FEEDBACK === "1";
 const listingPhotoRetryFocus = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY_FOCUS === "1";
+const listingPhotoDeadline = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_LISTING_PHOTO_DEADLINE === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRetryKeyboardFocus = process.env.PENCHANT_SMOKE_LISTING_RETRY_KEYBOARD_FOCUS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
@@ -756,6 +757,8 @@ test(discoveryPhotoRecovery
   ? "Feed records a listing impression only after that listing is in view"
   : gridImpressionSmoke
   ? "Search records a discovery impression only in the foreground and only once"
+  : listingPhotoDeadline
+  ? "stalled public photo offers Retry without accepting the expired image or changing the post"
   : listingPhotoRetryFocus
   ? "keyboard photo retry restores focus to the loaded image or private next step without stealing focus"
   : listingPhotoRetrySmoke
@@ -10746,9 +10749,32 @@ test(discoveryPhotoRecovery
       const retry = page.getByRole("button", { name: "Retry photo", exact: true });
       const photoPath = (url) => url.pathname === "/fixture-image-retry.png";
       const retryNotice = visibleText("Retrying photo…");
-      state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
-      await page.goto(listingUrl);
-      await retry.waitFor();
+      state.retryPhotoFailures = listingPhotoDeadline ? 0 : Number.MAX_SAFE_INTEGER;
+      if (listingPhotoDeadline) {
+        const stalled = page.waitForRequest((request) => photoPath(new URL(request.url())));
+        let releaseInitial;
+        const initialHold = new Promise((resolve) => { releaseInitial = resolve; });
+        const holdInitial = async (route) => {
+          await initialHold;
+          // The old Image may already be unmounted after its deadline.
+          await route.fallback().catch(() => {});
+        };
+        await page.route(photoPath, holdInitial);
+        try {
+          await page.goto(listingUrl);
+          await stalled;
+          await retry.waitFor({ timeout: 19_000 });
+          assert.equal(state.retryPhotoReads, 0, "Retry became available without an HTTP reply");
+        } finally {
+          releaseInitial();
+          await page.unroute(photoPath, holdInitial);
+        }
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await retry.waitFor();
+      } else {
+        await page.goto(listingUrl);
+        await retry.waitFor();
+      }
       const loadedPhoto = page.getByRole("img", { name: `Post photo: ${fixtureTitle}`, exact: true });
       if (listingPhotoRetryFocus) assert.equal(await loadedPhoto.count(), 0);
       const catalogReads = state.catalogReads;

@@ -4,7 +4,7 @@ import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native
 import { trackEvent } from "../lib/analytics";
 import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
 import { PhotoRetryNotice } from "./PhotoRetryNotice";
-import { finishPublicPhotoAttempt, MAX_PUBLIC_PHOTO_RETRIES, retryPublicPhotoAttempt, type PublicPhotoAttempt } from "../lib/publicPhotoAttempt";
+import { finishPublicPhotoAttempt, MAX_PUBLIC_PHOTO_RETRIES, PUBLIC_PHOTO_WAIT_MS, retryPublicPhotoAttempt, type PublicPhotoAttempt } from "../lib/publicPhotoAttempt";
 import { StagingListingPhoto } from "./StagingListingPhoto";
 import type { ProductModeration } from "../lib/moderation";
 
@@ -117,6 +117,14 @@ function RetryablePublicListingImage({ uri, style, resizeMode, onLoad, onReportP
         return;
       }
     }
+  }, [attempt, phase]);
+  useEffect(() => {
+    if (phase !== "loading") return;
+    // A stalled public image must still reach the existing Retry path.
+    // Events from a retired native/browser image cannot settle a new attempt.
+    const timer = setTimeout(() => setState((current) =>
+      finishPublicPhotoAttempt(current, attempt, "failed")), PUBLIC_PHOTO_WAIT_MS);
+    return () => clearTimeout(timer);
   }, [attempt, phase]);
   const settle = (result: "loaded" | "failed") =>
     setState((current) => finishPublicPhotoAttempt(current, attempt, result, onLoad));
