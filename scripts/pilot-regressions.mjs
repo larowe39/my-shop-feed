@@ -9,6 +9,7 @@ import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 const suites = Object.freeze({
   core: {},
   accountGateBlocksAppRoutesUntilSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  pagedDiscoverRetriesAndContinues: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   accountGateKeepsBackAndReloadSignedOut: { PENCHANT_SMOKE_ACCOUNT_GATE: "history", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   accountAuthFeedbackRecoversToSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_AUTH_ATTEMPT_FEEDBACK: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   accountOnlySlowSignInStaysSingle: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_SLOW_SIGNIN: "1", PENCHANT_SMOKE_SIGN_IN_REQUIRED: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

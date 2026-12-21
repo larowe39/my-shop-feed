@@ -14,6 +14,8 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   StyleSheet,
   Text,
   TextInput,
@@ -30,6 +32,9 @@ import { PHOTO_POST_CAPTION_ENABLED } from "../../lib/photoPostCaption";
 import { recentSearchesStore } from "../../lib/recentSearches";
 import { normalizeSearchQuery, prepareProductSearchGroups, rankSearchSellers, searchPhotoCaptionExcerpt } from "../../lib/searchRanking";
 import { rankDiscoveryFeed } from "../../lib/discoveryFeed";
+import { useDiscoveryCatalogPages } from "../../hooks/useDiscoveryCatalogPages";
+import { listingMediaPolicy } from "../../lib/listingMediaPolicy";
+import type { ProductModeration } from "../../lib/moderation";
 import { suggestUnfollowedSellers, visibleBrandNames } from "../../lib/searchSuggestions";
 import { sellerSearchRpc } from "../../lib/sellerSearchMode";
 import { supabase } from "../../lib/supabase";
@@ -53,6 +58,12 @@ const searchHeading = (level: 1 | 2) => ({
 });
 
 type ResultFilter = typeof RESULT_FILTERS[number]["id"];
+type LaterDiscoveryPhoto = Pick<Product, "id" | "title" | "category" | "brand" | "image_url" | "user_id" | "created_at"> & {
+  product_moderation?: ProductModeration | ProductModeration[] | null;
+};
+function discoveryPageModeration(row: LaterDiscoveryPhoto) {
+  return Array.isArray(row.product_moderation) ? row.product_moderation[0] ?? null : row.product_moderation ?? null;
+}
 type SearchRetryKind = "products" | "sellers";
 type SearchPressEvent = Parameters<NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>>[0];
 
@@ -196,12 +207,30 @@ function SearchContent() {
     );
   }, [query]);
   // Search Explore takes the first six cards from the same discovery ranker as Home.
-  const discoveryProducts = useMemo(
-    () => rankDiscoveryFeed(products, {
+  const usePagedDiscover = process.env.EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER === "1" && !!viewerId;
+  const laterPhotos = useDiscoveryCatalogPages<LaterDiscoveryPhoto>({
+    enabled: usePagedDiscover, ownerId: viewerId, canShow: (photo) =>
+      typeof photo.title === "string" && typeof photo.category === "string" &&
+      typeof photo.image_url === "string" && !!photo.image_url.trim() &&
+      listingMediaPolicy(discoveryPageModeration(photo)) === "visible" &&
+      (!discoveryPageModeration(photo)?.status || discoveryPageModeration(photo)?.status === "approved") && canShowSeller(photo.user_id),
+  });
+  const discoveryProducts = useMemo(() => {
+    const base = rankDiscoveryFeed(products, {
       affinityLookup, likedIds, savedIds, followingIds, currentUserId: viewerId, nowMs: rankingTime,
-    }).slice(0, 6),
-    [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime]
-  );
+    });
+    if (!usePagedDiscover) return base.slice(0,6);
+    const initial = new Set(base.map((photo) => photo.id));
+    return [...base, ...laterPhotos.rows.filter((photo) => !initial.has(photo.id)).map((photo): Product => ({
+      ...photo, price: null, url: null, moderation: discoveryPageModeration(photo),
+    }))];
+  }, [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime, usePagedDiscover, laterPhotos.rows]);
+  const onExploreScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!usePagedDiscover || query || inputIsAhead || catalogPending || !laterPhotos.more ||
+        laterPhotos.loading || laterPhotos.unavailable) return;
+    const {contentOffset,contentSize,layoutMeasurement} = event.nativeEvent;
+    if (contentSize.height-contentOffset.y-layoutMeasurement.height < 400) void laterPhotos.loadMore();
+  };
   const suggestedBrands = catalogBrands.slice(0, 6);
   const sellerSuggestionsPending = Boolean(viewerId && followsStatus !== "ready");
   const suggestedSellers = useMemo(() => sellerSuggestionsPending ? []
@@ -528,7 +557,8 @@ function SearchContent() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
+        onScroll={usePagedDiscover ? onExploreScroll : undefined} scrollEventThrottle={32}>
         <Text style={styles.eyebrow}>PENCHANT</Text>
         <Text {...searchHeading(1)} style={styles.title}>SEARCH & DISCOVER</Text>
         <View style={styles.searchBox}>
@@ -613,6 +643,11 @@ function SearchContent() {
               </View>
             )}
             {!catalogPending && (!blockedListingsPending || discoveryProducts.length > 0) && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>EXPLORE</Text><Text style={styles.sectionTitle}>A considered edit of what is here now.</Text><ProductGrid photoFirst products={discoveryProducts} onPressProduct={openProduct} onOpenFocus={rememberListingFocus} onImpression={(product) => trackEvent({ eventType: "product_impression", productId: product.id, sellerId: product.user_id ?? null, category: product.category, metadata: { source: "search_discover" } })} emptyTitle="Nothing to explore yet" emptyDescription="Photos will appear here as people post them." /></View>}
+            {usePagedDiscover && !catalogPending && laterPhotos.more && <Pressable accessibilityRole="button"
+              disabled={laterPhotos.loading} style={styles.emptySecondaryButton} onPress={() => void laterPhotos.loadMore()}>
+              <Text style={styles.emptySecondaryText}>{laterPhotos.loading ? "Loading more photos…" :
+                laterPhotos.unavailable ? "Retry more photos" : "Load more discoveries"}</Text>
+            </Pressable>}
             {!catalogPending && !!suggestedBrands.length && <View style={styles.section}><Text {...searchHeading(2)} style={styles.sectionLabel}>BRANDS TO KNOW</Text><View style={styles.chips}>{suggestedBrands.map((brand) => <Pressable style={styles.chip} key={brand} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brand}`} {...browseResultPress("brand", brand)}><Text style={styles.chipText}>{brand}</Text></Pressable>)}</View></View>}
             {suggestionConfirmation && followingIds.includes(suggestionConfirmation.sellerId) &&
               <View nativeID={suggestionConfirmationId} accessibilityLiveRegion="polite"

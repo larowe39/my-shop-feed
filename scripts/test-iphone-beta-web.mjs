@@ -380,6 +380,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(appAccountGateSmoke ? { EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1" } : {}),
+      ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1" } : {}),
       ...(taggedComposer || taggedReplacement || photoLedNoLegacyPrice || detailPrivateListsSmoke ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
       ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
       ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
@@ -7052,6 +7053,45 @@ test(discoveryPhotoRecovery
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (process.env.PENCHANT_SMOKE_PAGED_DISCOVER === "1") {
+      const entries = Array.from({length:121}, (_,i)=>({
+        id:"90000000-0000-4000-8000-"+String(800-i).padStart(12,"0"),
+        title:"Paged photo "+i,category:"Fashion",brand:"Fixture Fabric", user_id:sellerId,
+        created_at:"2026-12-21T08:00:00.011112Z",image_url:"data:image/png;base64,"+png.toString("base64"),
+        product_moderation:i===2 ? {status:"hidden",is_hidden:true} : null,
+      }));
+      let attempts=0;
+      const nextPaths=[];
+      await page.route((u)=>u.origin===origin && u.pathname==="/rest/v1/products" &&
+        u.searchParams.get("order")==="created_at.desc,id.desc", async (route) => {
+        assert.equal(route.request().method(),"GET");
+        const u=new URL(route.request().url());
+        assert.equal(u.searchParams.get("limit"),"121");
+        attempts++;
+        if(attempts===1) return route.fulfill({status:503,json:{message:"synthetic outage"}});
+        if(attempts===2) return route.fulfill({json:entries});
+        nextPaths.push(u.searchParams.get("or"));
+        return route.fulfill({json:[entries[120]]});
+      });
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", {exact:true}).fill(testerEmail);
+      await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
+      await page.getByRole("button", {name:"Sign in",exact:true}).click();
+      await page.getByRole("tab", {name:/Search$/}).click();
+      const more=page.getByRole("button",{name:"Load more discoveries",exact:true});
+      await more.click();
+      await page.getByRole("button",{name:"Retry more photos",exact:true}).click();
+      await page.getByRole("button",{name:"Open Paged photo 0",exact:true}).waitFor();
+      assert.equal(await page.getByRole("button",{name:"Open Paged photo 2",exact:true}).count(),0);
+      await more.click();
+      await more.waitFor({state:"hidden"});
+      assert.match(nextPaths[0], /created_at\.lt\.2026-12-21T08:00:00\.011112Z/);
+      assert.equal(attempts,3);
+      assert.equal(state.saveWrites,0);
+      assert.deepEqual(failures,[]);
       return;
     }
 
