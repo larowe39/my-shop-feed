@@ -4,6 +4,7 @@ import { AccessibilityInfo, AppState, Platform, Pressable, StyleSheet, Text, Tex
 import { useAuth } from "../hooks/AuthContext";
 import { useLedgerEntry } from "../hooks/LedgerEntryContext";
 import { BARCODE_SIZE_GUIDANCE, photoSuggestionAnnouncement } from "../lib/photoSuggestionAnnouncement";
+import { reviewStarterCatalogRows } from "../lib/starterCatalogReview";
 import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
 import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, starterCatalogPickFromCaption, type PhotoCatalogPick, type UploadBrand, type UploadCatalogOptions, type UploadProduct } from "../lib/uploadCatalog";
 
@@ -104,6 +105,7 @@ type Props = {
   disabled: boolean;
   barcodePhoto?: PickedBarcodePhoto | null;
   captionForTag?: string;
+  offerStarterCatalogReview?: boolean;
   onBrandText: (text: string) => void;
   onBrand: (item: UploadBrand) => void;
   onProduct: (item: UploadProduct | null, photoDerived?: boolean) => void;
@@ -111,7 +113,7 @@ type Props = {
 };
 
 export function TaggedUploadFields({
-  brand, selectedBrand, selectedProduct, disabled, barcodePhoto, captionForTag, onBrandText, onBrand, onProduct, onMatchedCatalogPick,
+  brand, selectedBrand, selectedProduct, disabled, barcodePhoto, captionForTag, offerStarterCatalogReview, onBrandText, onBrand, onProduct, onMatchedCatalogPick,
 }: Props) {
   const { user } = useAuth();
   const ledger = useLedgerEntry();
@@ -184,6 +186,20 @@ export function TaggedUploadFields({
   const productChoices = useMemo(() => selectedBrand && productRead.state !== "idle"
     ? barcodeDecoded ? productRead.rows : combineUploadProducts(selectedBrand, productSearch, productRead.rows)
     : [], [barcodeDecoded, productRead.rows, productRead.state, productSearch, selectedBrand]);
+  const starterScope = useMemo(() => ({ disabled, focused, selectedBrand, selectedProduct, viewerId: user?.id }),
+    [disabled, focused, selectedBrand, selectedProduct, user?.id]);
+  const [requestedStarterScope, setRequestedStarterScope] = useState<object>();
+  const canCheckStarter = !!(offerStarterCatalogReview && user && focused && !disabled &&
+    selectedBrand && selectedProduct && !selectedProduct.id);
+  const starterCheckActive = canCheckStarter && requestedStarterScope === starterScope;
+  const checkStarter = useCallback((signal: AbortSignal) => selectedBrand && selectedProduct
+    ? findUploadProducts(selectedBrand, selectedProduct.name, signal)
+    : Promise.resolve({ rows: [], complete: false }), [selectedBrand, selectedProduct]);
+  const starterRead = useOptions(starterCheckActive && selectedBrand && selectedProduct
+    ? JSON.stringify([selectedBrand.slug, selectedProduct.key, user?.id]) : "", checkStarter);
+  const starterReview = useMemo(() => selectedProduct && starterRead.state === "ready"
+    ? reviewStarterCatalogRows(selectedProduct, starterRead.rows, true) : null,
+  [selectedProduct, starterRead.rows, starterRead.state]);
 
   // React Native's live-region prop does not announce these iOS status
   // changes. Say only the current, finished result; never the extracted
@@ -371,6 +387,44 @@ export function TaggedUploadFields({
               </Pressable>
               {!selectedProduct.id && (
                 <Text style={styles.hint}>This starter suggestion fills the category but doesn’t link a catalog product.</Text>
+              )}
+              {canCheckStarter && !starterCheckActive && (
+                <Pressable accessibilityRole="button" style={styles.option} onPress={() => setRequestedStarterScope(starterScope)}>
+                  <Text style={styles.optionText}>Check for an exact catalog match</Text>
+                </Pressable>
+              )}
+              {starterCheckActive && (
+                <>
+                  {starterRead.state === "loading" && (
+                    <Text accessibilityLiveRegion="polite" style={styles.hint}>Checking the catalog. Your starter category is still selected.</Text>
+                  )}
+                  {(starterRead.state === "error" || starterRead.state === "partial") && (
+                    <Pressable accessibilityRole="button" style={styles.option} onPress={starterRead.retry}>
+                      <Text style={styles.optionText}>Couldn’t check all matches. Retry catalog check.</Text>
+                    </Pressable>
+                  )}
+                  {starterReview?.state === "missing" && (
+                    <Text accessibilityLiveRegion="polite" style={styles.hint}>No exact catalog match was found. You can keep the starter category.</Text>
+                  )}
+                  {starterReview?.state === "multiple" && (
+                    <Text accessibilityLiveRegion="polite" style={styles.hint}>More than one exact match was found. Change the product to choose one, or keep the starter category.</Text>
+                  )}
+                  {starterReview?.state === "match" && (
+                    <Pressable accessibilityRole="button" style={styles.option}
+                      accessibilityLabel={`Use catalog match: ${starterReview.product.name}`}
+                      onPress={(event) => {
+                        if (disabled || requestedStarterScope !== starterScope) return;
+                        if (ownsWebFocus(event)) focusAfterChoice.current = "change-product";
+                        setRequestedStarterScope(undefined);
+                        onProduct(starterReview.product);
+                      }}>
+                      <Text style={styles.optionText}>Use catalog match: {starterReview.product.name}</Text>
+                    </Pressable>
+                  )}
+                  <Pressable accessibilityRole="button" style={styles.option} onPress={() => setRequestedStarterScope(undefined)}>
+                    <Text style={styles.optionText}>Keep starter category</Text>
+                  </Pressable>
+                </>
               )}
             </>
           ) : (

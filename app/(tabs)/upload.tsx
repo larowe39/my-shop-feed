@@ -1285,7 +1285,7 @@ function SignedInUpload() {
                   </View>
                 )}
                 <TaggedUploadFields brand={brand} selectedBrand={taggedBrand} selectedProduct={taggedProduct}
-                  barcodePhoto={pickerPending ? null : currentBarcodeLabel ?? photo} captionForTag={title} disabled={submitting}
+                  barcodePhoto={pickerPending ? null : currentBarcodeLabel ?? photo} captionForTag={title} offerStarterCatalogReview disabled={submitting}
                   onBrandText={(value) => {
                     setBrand(value);
                     setTaggedBrand(null);
