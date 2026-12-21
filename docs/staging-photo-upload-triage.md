@@ -124,3 +124,30 @@ the creator’s profile before a caption edit becomes visible to a guest.
 After the creator confirms a fresh local draft, Studio refreshes the catalog
 in the background. The existing post can then reopen for editing from the
 creator’s profile even when public share links are not configured.
+
+### Keep the physical retest and newer recovery rehearsal separate
+
+The original phone retest is still pinned to
+`6f206b48b2309bef522efab4751a15305b0e4aa2` (photo transport).
+That checkout predates the launcher’s `--expect-revision` option. For that
+retest, stop the prior Expo server, compare the full clean Git checkout
+first, run the original `--check`, and then match the phone’s Staging badge
+to `6f206b48b230` if it is displayed. A local check or QR alone is not a
+phone pass. If the project, revision or disposable test account differs,
+stop; do not try to diagnose the wrong build.
+
+The later receipt-recovery work is available for an **offline rehearsal**.
+From a clean checkout of this newer candidate, use the full assigned SHA:
+
+```powershell
+node .\scripts\verify-iphone-photo-recovery-candidate.mjs --expect-revision FULL_GIT_SHA --plan
+node .\scripts\verify-iphone-photo-recovery-candidate.mjs --expect-revision FULL_GIT_SHA --evidence "$env:TEMP\penchant-photo-recovery.ndjson"
+```
+
+Choose a new evidence filename for every run and keep it outside the
+checkout. This covers replacement, leaving the picker, a lost Storage reply,
+keyboard and touch receipt recovery, and a guest seeing the edited caption.
+It does not launch Expo or check actual Staging access. If the phone reports
+an unconfirmed **post** rather than a rejected **upload**, check the existing
+post before any retry. Leave moderation, private preview and production
+settings alone.
