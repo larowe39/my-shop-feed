@@ -1891,6 +1891,49 @@ test(discoveryPhotoRecovery
             await button("Retry older collection photos").press("Enter");
             await newCard.waitFor();
             assert.equal(olderReads, 2);
+            if (process.env.PENCHANT_SMOKE_COLLECTION_OLDER_ACCOUNT_RETURN === "1") {
+              const collections = page.getByRole("tab", { name: "Collections", exact: true });
+              const ownerList = button("Open private list: " + collectionName);
+              const signInAs = async (email) => {
+                await page.goto(origin + "/sign-in?profile=1");
+                await page.getByPlaceholder("Email", { exact: true }).fill(email);
+                await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+                await button("Sign in").press("Enter");
+                await page.waitForURL(origin + "/profile");
+                await button("Sign Out").waitFor();
+              };
+              const signOut = async () => {
+                await button("Sign Out").press("Enter");
+                await button("Sign Out").waitFor({ state: "hidden" });
+              };
+              await newCard.press("Enter");
+              await page.waitForURL(origin + "/" + postId);
+              await page.getByRole("heading", { name: newTitle, exact: true }).waitFor();
+              assert.equal(await button("Open Link").count(), 0);
+              await button("Back from listing").press("Enter");
+              await page.waitForURL(origin + "/profile");
+              await collections.waitFor();
+              if (await collections.getAttribute("aria-selected") !== "true") await collections.press("Enter");
+              if (!(await newCard.isVisible())) await ownerList.press("Enter");
+              await newCard.waitFor();
+              await button("Sign Out").waitFor();
+              await signOut();
+              const afterOwnerReads = olderReads;
+              await signInAs(testerEmail);
+              await collections.press("Enter");
+              await visibleText("Hold a photo to add it to a private collection.").waitFor();
+              assert.equal(await ownerList.count(), 0, "a different account cannot see the private list name");
+              assert.equal(await newCard.count(), 0, "a different account cannot see the old member photo");
+              assert.equal(olderReads, afterOwnerReads, "opening the second account's collections never re-queries the first account's member");
+              await signOut();
+              await signInAs(commerceBuyerEmail);
+              await collections.press("Enter");
+              await ownerList.press("Enter");
+              await newCard.waitFor();
+              await button(`Open ${seedTitle}`).waitFor();
+              assert.ok(olderReads > afterOwnerReads, "the returning owner verifies the older photo again");
+              assert.equal(state.commerceBuyerSaveAttempts, 0, "collecting and reopening never change global Saved");
+            }
           } finally {
             releaseOlder();
           }
