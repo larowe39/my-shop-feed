@@ -66,6 +66,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterReviewCap = process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_CAP === "1";
   const cappedReviewViewer = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_VIEWER === "1";
   assert.ok(!cappedReviewViewer || starterReviewCap);
+  const cappedOptionalSource = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_SOURCE === "1";
+  assert.ok(!cappedOptionalSource || cappedReviewViewer);
   let starterIndex = starterReviewCap ? "capped" : "partial";
   assert.ok(!starterReviewCap || starterReview);
   assert.ok(!starterReview || captionTag);
@@ -1467,7 +1469,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
     assert.equal(await button("Suggest brand and product from photo").count(), 0, "default pilot has no photo suggestions");
   }
-  if ((linkedRecovery && !touchSource) || attachLater) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
+  if ((linkedRecovery && !touchSource) || attachLater || cappedOptionalSource) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
   if (sourceRecovery || touchSource) {
     const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
     const removeLink = button("Remove source link");
@@ -1804,7 +1806,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(await referenceNotice.count(), 0, "a confirmed publish clears the private reference notice");
   if (cappedReviewViewer) {
     assert.equal(postBodies[0].catalog_variant_id, null);
-    assert.equal(postBodies[0].url, null);
+    assert.equal(postBodies[0].url, cappedOptionalSource ? intendedSource : null);
     assert.ok(optionalCatalogReads >= 2, "the creator tried the incomplete index before choosing to publish");
     await page.goto(origin + "/" + taggedPostId);
     await page.getByRole("heading", { name: postText, exact: true }).waitFor();
@@ -2660,7 +2662,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           image.src === uri && image.complete && image.naturalWidth > 0), displayedPhoto);
         assert.ok(publishedPhotoReads > 0, "the viewer read the stored replacement image");
       }
-      assert.equal(await button("Open Link").count(), (linkedRecovery && !removePublishedSource) || correctedSource || attachLater ? 1 : 0,
+      assert.equal(await button("Open Link").count(), (linkedRecovery && !removePublishedSource) || correctedSource || attachLater || cappedOptionalSource ? 1 : 0,
         "catalog recognition cannot invent a source link");
       assert.equal(await page.getByText("012345678905", { exact: true }).count(), 0);
       const [reject] = await Promise.all([page.waitForResponse(incoming), book.press("Enter")]);
@@ -2672,7 +2674,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await page.reload();
       await remove.waitFor();
       await page.getByRole("heading", { name: viewerCaption, exact: true }).waitFor();
-      if ((linkedRecovery && !removePublishedSource) || correctedSource || attachLater) {
+      if ((linkedRecovery && !removePublishedSource) || correctedSource || attachLater || cappedOptionalSource) {
         // Capture the destination in the isolated viewer's browser, without
         // following any real network request or changing the app's click event.
         await page.evaluate(() => {
@@ -2684,7 +2686,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           const request = res.request();
           const url = new URL(request.url());
           return url.pathname === "/rest/v1/user_events" && request.method() === "POST" &&
-            JSON.stringify(request.postDataJSON()).includes('"shop_click"');
+            request.postDataJSON()?.event_type === "shop_click" &&
+            (!cappedOptionalSource || (request.postDataJSON().product_id === taggedPostId &&
+              request.postDataJSON().user_id === commerceBuyerId));
         });
         await button("Open Link").press("Enter");
         await clickReceipt;
