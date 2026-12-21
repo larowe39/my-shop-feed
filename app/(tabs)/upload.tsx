@@ -133,6 +133,7 @@ function SignedInUpload() {
   const receiptViewControl = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const receiptFocusSource = useRef<HTMLElement | null>(null);
   const openingRecoveredPost = useRef(false);
+  const [captionBackupRevision, setCaptionBackupRevision] = useState(0);
   const [receiptReview, setReceiptReview] = useState<
     { state: "checking" | "missing" | "failed" } | { state: "found"; id: string } | null
   >(null);
@@ -1008,7 +1009,7 @@ function SignedInUpload() {
                 </TouchableOpacity>
               )}
               {CAPTION_BACKUP_STORE && ownerId && (
-                <DeviceCaptionBackup owner={ownerId} caption={title} publishedId={publishedListingId} store={CAPTION_BACKUP_STORE}
+                <DeviceCaptionBackup key={captionBackupRevision} owner={ownerId} caption={title} publishedId={publishedListingId} store={CAPTION_BACKUP_STORE}
                   disabled={submitting || needsPublishReview}
                   onRestore={(restored) => {
                     if (currentOwnerId.current === ownerId && !submitLock.current && !uncertainOwnerRef.current) {
@@ -1489,9 +1490,17 @@ function SignedInUpload() {
                     setSubmitError(null);
                     nextDraftFocus.current = "photo";
                     resetListingDraft();
-                    // The write may have committed before its confirmation arrived.
-                    // Refresh the existing catalog without delaying this new draft.
-                    if (recoveredEarlierPost) void refresh().catch(() => {});
+                    if (recoveredEarlierPost) {
+                      if (CAPTION_BACKUP_STORE && ownerId && currentOwnerId.current === ownerId) {
+                        // The store serializes this comparison with its next read.
+                        // Preserve a different local caption saved by this owner.
+                        void CAPTION_BACKUP_STORE.clearIfPublished(ownerId, title).catch(() => {});
+                        setCaptionBackupRevision((revision) => revision + 1);
+                      }
+                      // The write may have committed before confirmation arrived.
+                      // Refresh the existing catalog without delaying this draft.
+                      void refresh().catch(() => {});
+                    }
                   }}>
                     <Text style={styles.discardLink}>{recoveredEarlierPost ? "Start new draft" : "Discard draft"}</Text>
                   </TouchableOpacity>
