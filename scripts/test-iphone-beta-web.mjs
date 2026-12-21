@@ -270,6 +270,7 @@ const authorPhotoReviewSmoke = authorReviewAccountBoundary || authorReviewRefres
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
 const photoImagePrivateFeedback = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_PHOTO_IMAGE_PRIVATE_FEEDBACK === "1";
+const listingPhotoRetryFocus = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY_FOCUS === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRetryKeyboardFocus = process.env.PENCHANT_SMOKE_LISTING_RETRY_KEYBOARD_FOCUS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
@@ -755,6 +756,8 @@ test(discoveryPhotoRecovery
   ? "Feed records a listing impression only after that listing is in view"
   : gridImpressionSmoke
   ? "Search records a discovery impression only in the foreground and only once"
+  : listingPhotoRetryFocus
+  ? "keyboard photo retry restores focus to the loaded image or private next step without stealing focus"
   : listingPhotoRetrySmoke
   ? "listing details retry only the failed public photo and stop after two attempts"
   : photoRetrySmoke
@@ -10746,6 +10749,8 @@ test(discoveryPhotoRecovery
       state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
       await page.goto(listingUrl);
       await retry.waitFor();
+      const loadedPhoto = page.getByRole("img", { name: `Post photo: ${fixtureTitle}`, exact: true });
+      if (listingPhotoRetryFocus) assert.equal(await loadedPhoto.count(), 0);
       const catalogReads = state.catalogReads;
       state.retryPhotoFailures = state.retryPhotoReads;
       let release;
@@ -10753,14 +10758,17 @@ test(discoveryPhotoRecovery
       const holdPhoto = async (route) => { await hold; await route.fallback(); };
       await page.route(photoPath, holdPhoto);
       try {
-        await retry.click();
+        if (listingPhotoRetryFocus) await retry.press("Enter");
+        else await retry.click();
         await retryNotice.waitFor();
+        if (listingPhotoRetryFocus) assert.equal(await loadedPhoto.count(), 0, "no named photo without a successful load");
         const recovered = page.waitForResponse((response) => photoPath(new URL(response.url())) && response.ok());
         release();
         assert.equal((await recovered).status(), 200);
         await retryNotice.waitFor({ state: "hidden" });
         await retry.waitFor({ state: "hidden" });
         await page.locator('img[src$="/fixture-image-retry.png"]').first().evaluate((image) => image.decode());
+        if (listingPhotoRetryFocus) await loadedPhoto.and(page.locator(":focus")).waitFor();
       } finally {
         release();
         await page.unroute(photoPath, holdPhoto);
@@ -10774,8 +10782,12 @@ test(discoveryPhotoRecovery
       const nextPage = await context.newPage();
       try {
         let deniedRequests = 0;
-        await nextPage.route((url) => url.pathname === "/fixture-image-retry.png", (route) => {
+        let releaseFirstRetry;
+        const firstRetryHold = new Promise((resolve) => { releaseFirstRetry = resolve; });
+        testContext.after(releaseFirstRetry);
+        await nextPage.route((url) => url.pathname === "/fixture-image-retry.png", async (route) => {
           deniedRequests += 1;
+          if (listingPhotoRetryFocus && deniedRequests === 2) await firstRetryHold;
           return route.fulfill({ status: 503, headers: { "Cache-Control": "no-store" }, body: "" });
         });
         await nextPage.goto(listingUrl);
@@ -10786,15 +10798,32 @@ test(discoveryPhotoRecovery
         for (let attempt = 0; attempt < 2; attempt++) {
           await pending.waitFor();
           const before = deniedRequests;
-          await Promise.all([
-            nextPage.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-image-retry.png"),
-            pending.click(),
-          ]);
+          const denied = nextPage.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-image-retry.png");
+          if (listingPhotoRetryFocus) {
+            await pending.press("Enter");
+            if (attempt === 0) {
+              const back = nextPage.getByRole("button", { name: "Back from listing", exact: true });
+              try {
+                await nextPage.getByText("Retrying photo…", { exact: true }).waitFor();
+                await back.focus();
+              } finally {
+                releaseFirstRetry();
+              }
+              await denied;
+              await pending.waitFor();
+              await back.and(nextPage.locator(":focus")).waitFor();
+            } else {
+              await denied;
+            }
+          } else {
+            await Promise.all([denied, pending.click()]);
+          }
           assert.ok(deniedRequests > before, "each available retry attempts another public read");
         }
         await nextPage.getByText("This photo is unavailable.", { exact: true }).waitFor();
         if (photoImagePrivateFeedback) {
           await reportImage.waitFor();
+          if (listingPhotoRetryFocus) await reportImage.and(nextPage.locator(":focus")).waitFor();
           const before = deniedRequests;
           await reportPhotoImageProblem(nextPage, { origin, viewerId: commerceCreatorId });
           assert.equal(deniedRequests, before, "reporting does not start another image retry");
