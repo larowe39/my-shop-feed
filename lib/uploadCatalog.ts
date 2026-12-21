@@ -4,8 +4,15 @@ import { catalogTradeItemForms } from "./catalogTradeItemCode";
 import { normalizeCatalogText } from "./catalogMatching";
 import { supabase } from "./supabase";
 import { resolveUploadCatalogDepartment } from "./uploadCatalogDepartment";
-import seeds from "./uploadCatalogBrands.json";
-import starterProducts from "./uploadCatalogProducts.json";
+import catalogBrands from "./uploadCatalogBrands.json";
+import catalogProducts from "./uploadCatalogProducts.json";
+import { FOOD_DRINK_DEPARTMENT, FOOD_DRINK_DISCOVERY_PILOT } from "./discoveryTaxonomy";
+
+const seeds = FOOD_DRINK_DISCOVERY_PILOT
+  ? [...catalogBrands, { slug: "red-bull", name: "Red Bull" }] : catalogBrands;
+const starterProducts = FOOD_DRINK_DISCOVERY_PILOT
+  ? [...catalogProducts, { brand: "red-bull", slug: "red-bull-energy-drink",
+    name: "Red Bull Energy Drink", model: null, category: FOOD_DRINK_DEPARTMENT }] : catalogProducts;
 
 export { TAGGED_PHOTO_COMPOSER } from "./taggedComposerMode";
 export type UploadBrand = { id: string | null; slug: string; name: string };

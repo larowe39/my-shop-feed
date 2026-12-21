@@ -337,6 +337,7 @@ if (process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1" || studioReceiptRetu
   routes.add(`/${studioKeyboardReceiptFixtureId}`);
   routes.add(`/edit/${studioKeyboardReceiptFixtureId}`);
 }
+if (taggedComposer === "food-drink-pilot") routes.add("/category/food-drink");
 if (starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/${taggedPhotoDiscoveryFixtureId}`);
 if (withdrawCappedSourceSmoke || ["photo-barcode-label-retry-source", "unlisted-photo-category-viewer"].includes(taggedComposer)) routes.add(`/edit/${taggedPhotoDiscoveryFixtureId}`);
 if (process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1") {
@@ -380,6 +381,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(appAccountGateSmoke ? { EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1" } : {}),
+      ...(taggedComposer === "food-drink-pilot" ? { EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER_WALL === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL: "1" } : {}),
       ...(taggedComposer || taggedReplacement || photoLedNoLegacyPrice || detailPrivateListsSmoke ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
@@ -1161,7 +1163,7 @@ test(discoveryPhotoRecovery
         }
       }
       // Screenshot tiles are synthetic here. No requests leave the test host.
-      if ((phoneTabSymbols || categoryCoverFallback || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || taggedGallerySetupSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke) && url.origin === "https://images.unsplash.com" &&
+      if ((phoneTabSymbols || categoryCoverFallback || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || taggedGallerySetupSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke || taggedComposer === "food-drink-pilot" || taggedComposer === "food-drink-pilot-off") && url.origin === "https://images.unsplash.com" &&
           route.request().resourceType() === "image") {
         if (categoryCoverFallback && url.pathname === "/photo-1548036328-c9fa89d128fa") {
           // A decorative failure must not turn into missing posts or a broken route.
@@ -4909,6 +4911,55 @@ test(discoveryPhotoRecovery
         assert.equal(state.commerceBuyerSaves, 1);
         assert.equal(state.commerceBuyerShopClicks, 1, "only an attempted outbound open was recorded");
       }
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (taggedComposer === "food-drink-pilot" || taggedComposer === "food-drink-pilot-off") {
+      const enabled = taggedComposer === "food-drink-pilot";
+      await page.route((u) => u.origin === origin && u.pathname.startsWith("/rest/v1/catalog_"),
+        (route) => route.fulfill({ json: [] }));
+      let publishWrites = 0;
+      await page.route((u) => u.origin === origin && (u.pathname === "/rest/v1/products" ||
+        u.pathname.startsWith("/storage/v1/object/")), (route) => {
+        if (["POST", "PUT", "PATCH", "DELETE"].includes(route.request().method())) {
+          publishWrites++;
+          return route.fulfill({ status: 403, json: {} });
+        }
+        return route.fallback();
+      });
+      await signInFromProfile();
+      await page.getByRole("tab", { name: /Upload$/ }).click();
+      const brand = page.getByRole("textbox", { name: "Brand", exact: true });
+      await brand.fill("Redbull");
+      const pick = page.getByRole("button", { name: "Brand suggestion: Red Bull", exact: true });
+      if (enabled) {
+        await pick.waitFor();
+        await brand.fill("Red Bull");
+        await pick.click();
+        const suggest = page.getByRole("button", { name: /^Product suggestion:/ });
+        await page.getByRole("button", { name: "Product suggestion: Red Bull Energy Drink", exact: true }).waitFor();
+        assert.equal(await suggest.count(), 1);
+        await suggest.first().click();
+        await page.getByText("Food & Drink · Filled from the product", { exact: true }).waitFor();
+        await page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true }).waitFor();
+      } else {
+        await page.getByText("Can’t find it? Keep what you typed. You can still post without a product.", { exact: true }).waitFor();
+        assert.equal(await pick.count(), 0);
+      }
+      await page.getByRole("tab", { name: /^Categories$/ }).click();
+      await page.getByPlaceholder("Search categories & departments...", { exact: true }).fill("Food");
+      const food = page.getByRole("button", { name: "Browse Food & Drink category", exact: true });
+      if (enabled) {
+        await food.click();
+        await page.waitForURL(origin + "/category/food-drink");
+        await page.getByRole("heading", { name: /food & drink/i }).first().waitFor();
+      } else {
+        await page.getByText("No categories match “Food”", { exact: true }).waitFor();
+        assert.equal(await food.count(), 0);
+      }
+      assert.equal(publishWrites, 0, "catalog suggestions do not post");
+      assert.equal(state.shopClicks, 0, "catalog suggestions do not create retailer links");
       assert.deepEqual(failures, []);
       return;
     }

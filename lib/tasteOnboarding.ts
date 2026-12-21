@@ -24,7 +24,7 @@ import { isPrivateStagingListingPhoto } from "./stagingListingPhotos.ts";
 
 import { CATEGORIES, matchProductCategory } from "../constants/categories.ts";
 import type { CategoryItem } from "../constants/categories.ts";
-import { isDiscoveryCategoryVisible } from "./discoveryTaxonomy.ts";
+import { isCuratedTasteCategory } from "./discoveryTaxonomy.ts";
 
 // ---------------------------------------------------------------------------
 // Versioning + thresholds
@@ -63,11 +63,11 @@ export function isUuid(value: unknown): value is string {
 // that pass the existing visibility rules — never internal canonical
 // taxonomy nodes.
 export function getOnboardingCategories(): CategoryItem[] {
-  return CATEGORIES.filter((c) => isDiscoveryCategoryVisible(c.id));
+  return CATEGORIES.filter((c) => isCuratedTasteCategory(c.id));
 }
 
 export function isValidOnboardingCategoryId(id: unknown): id is string {
-  return typeof id === "string" && isDiscoveryCategoryVisible(id);
+  return typeof id === "string" && isCuratedTasteCategory(id);
 }
 
 // Normalize a raw selection list to the canonical stored form: curated ids
@@ -79,7 +79,7 @@ export function normalizeOnboardingCategoryIds(input: unknown): string[] {
   for (const raw of input) {
     if (typeof raw !== "string") continue;
     const id = raw.trim().toLowerCase();
-    if (!id || !isDiscoveryCategoryVisible(id)) continue;
+    if (!id || !isCuratedTasteCategory(id)) continue;
     out.add(id);
   }
   return [...out].sort();

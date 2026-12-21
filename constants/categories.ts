@@ -1,5 +1,5 @@
 import type { Product } from "../hooks/ProductsContext";
-import { isDiscoveryCategoryVisible } from "../lib/discoveryTaxonomy.ts";
+import { FOOD_DRINK_DEPARTMENT, FOOD_DRINK_DISCOVERY_PILOT, isDiscoveryCategoryVisible } from "../lib/discoveryTaxonomy.ts";
 
 export type CategoryItem = {
   id: string;
@@ -224,6 +224,13 @@ export const CATEGORIES: CategoryItem[] = [
       "belts",
     ],
   },
+  ...(FOOD_DRINK_DISCOVERY_PILOT ? [{
+    id: FOOD_DRINK_DEPARTMENT,
+    name: "Food & Drink",
+    subtitle: "Pantry finds, snacks & drinks",
+    imageUrl: "",
+    keywords: ["food and drink", "beverage", "beverages", "energy drink", "energy drinks"],
+  }] : []),
 ];
 
 function normalizeCategoryLabel(value: string | null | undefined): string {

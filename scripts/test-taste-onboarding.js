@@ -54,7 +54,6 @@ async function proveStagePhotoPicks() {
 async function main() {
   await proveStagePhotoPicks();
   const onboarding = await import("../lib/tasteOnboarding.ts");
-  const categoriesModule = await import("../constants/categories.ts");
   const taxonomy = await import("../lib/discoveryTaxonomy.ts");
 
   const {
@@ -244,7 +243,7 @@ async function main() {
   // Category selection
   // -----------------------------------------------------------------------
 
-  // 9. Onboarding categories are exactly the curated visible set.
+  // 9. Onboarding categories stay aligned with the server allowlist, not optional browse pilots.
   {
     const visible = getOnboardingCategories();
     assert.ok(visible.length > 0);
@@ -252,7 +251,7 @@ async function main() {
     for (const c of visible) {
       assert.ok(slugs.has(c.id), `${c.id} must be a curated discovery category`);
     }
-    assert.strictEqual(visible.length, categoriesModule.CATEGORIES.length);
+    assert.strictEqual(visible.length, slugs.size);
     const expected = [
       "fashion", "shoes", "watches", "automotive", "home",
       "electronics", "outdoors", "beauty", "fitness", "accessories",
