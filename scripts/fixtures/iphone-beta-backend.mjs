@@ -365,7 +365,10 @@ export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBro
             title: "Fixture Related Without Price",
             price: null,
             image_url: state.relatedBrokenThumbnailUri ?? null,
-            caption: null,
+            caption: state.previouslyFailedRelatedNowCovered ? "Withheld previously public story fixture." : null,
+            ...(state.previouslyFailedRelatedNowCovered ? {
+              product_moderation: { status: "approved", is_hidden: false, is_blurred: true },
+            } : {}),
           });
           if (state.relatedProtectedThumbnailUri) products.push({
             ...products[1],

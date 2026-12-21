@@ -1,6 +1,6 @@
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
-import React, { useEffect, useRef, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { trackEvent } from "../lib/analytics";
 import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
 import { PhotoRetryNotice } from "./PhotoRetryNotice";
@@ -18,6 +18,7 @@ type Props = {
   allowPrivateRetry?: boolean;
   allowPublicRetry?: boolean;
   publicCachePolicy?: "reload";
+  publicAccessibilityLabel?: string;
   resizeMode?: "cover" | "contain" | "stretch" | "repeat" | "center";
   onError?: () => void;
   onLoad?: () => void;
@@ -43,6 +44,7 @@ function ListingImageSurface({
   allowPrivateRetry = false,
   allowPublicRetry = false,
   publicCachePolicy,
+  publicAccessibilityLabel,
   resizeMode = "cover",
   onError,
   onLoad,
@@ -80,15 +82,42 @@ function ListingImageSurface({
     return <StagingListingPhoto uri={uri} sellerId={sellerId} style={style} resizeMode={resizeMode} allowRetry={allowPrivateRetry} />;
   }
   if (allowPublicRetry) return <RetryablePublicListingImage uri={uri} style={style} resizeMode={resizeMode} onLoad={onLoad}
+    publicAccessibilityLabel={concealed ? undefined : publicAccessibilityLabel}
     onReportPublicImageProblem={concealed ? undefined : onReportPublicImageProblem} />;
   return <Image source={{ uri, cache: publicCachePolicy }} style={style} resizeMode={resizeMode} onError={onError} onLoad={onLoad} />;
 }
 
-function RetryablePublicListingImage({ uri, style, resizeMode, onLoad, onReportPublicImageProblem }:
-  Pick<Props, "style" | "resizeMode" | "onLoad" | "onReportPublicImageProblem"> & { uri: string }) {
+function RetryablePublicListingImage({ uri, style, resizeMode, onLoad, onReportPublicImageProblem, publicAccessibilityLabel }:
+  Pick<Props, "style" | "resizeMode" | "onLoad" | "onReportPublicImageProblem" | "publicAccessibilityLabel"> & { uri: string }) {
   const [{ attempt, phase, afterLoad }, setState] = useState<PublicPhotoAttempt>({ attempt: 0, phase: "loading" });
   const notifiedAttempt = useRef<number | null>(null);
   const reportButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const retryButton = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const resultTarget = useRef<React.ComponentRef<typeof View>>(null);
+  const focusOrigin = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web" || !focusOrigin.current) return;
+    if (phase === "loading") {
+      // Don't take focus back after the viewer continues with another action.
+      const cancel = () => { focusOrigin.current = null; };
+      document.addEventListener("keydown", cancel, true);
+      document.addEventListener("pointerdown", cancel, true);
+      return () => {
+        document.removeEventListener("keydown", cancel, true);
+        document.removeEventListener("pointerdown", cancel, true);
+      };
+    }
+    const origin = focusOrigin.current;
+    focusOrigin.current = null;
+    if (document.activeElement !== document.body && document.activeElement !== origin) return;
+    for (const control of [retryButton.current, reportButton.current, resultTarget.current]) {
+      if (control instanceof HTMLElement && control.getClientRects().length &&
+          !control.closest('[aria-hidden="true"], [inert]')) {
+        control.focus({ preventScroll: true });
+        return;
+      }
+    }
+  }, [attempt, phase]);
   const settle = (result: "loaded" | "failed") =>
     setState((current) => finishPublicPhotoAttempt(current, attempt, result, onLoad));
   useEffect(() => {
@@ -102,12 +131,18 @@ function RetryablePublicListingImage({ uri, style, resizeMode, onLoad, onReportP
   return (
     <View style={style}>
       {phase === "failed" ? (
-        <View style={styles.publicPlaceholder}>
+        <View ref={resultTarget} {...(Platform.OS === "web" && !canRetry && !onReportPublicImageProblem
+          ? { tabIndex: -1 as const } : {})} style={styles.publicPlaceholder}>
           <Text accessibilityLiveRegion="polite" style={styles.publicNotice}>
             {canRetry ? "Couldn’t load this photo." : "This photo is unavailable."}
           </Text>
           {canRetry && (
-            <Pressable accessibilityRole="button" onPress={() => setState(retryPublicPhotoAttempt)} style={styles.publicRetry}>
+            <Pressable ref={retryButton} accessibilityRole="button" onPress={() => {
+              const control: unknown = retryButton.current;
+              if (Platform.OS === "web" && control instanceof HTMLElement &&
+                  document.activeElement === control) focusOrigin.current = control;
+              setState(retryPublicPhotoAttempt);
+            }} style={styles.publicRetry}>
               <Text style={styles.publicRetryText}>Retry photo</Text>
             </Pressable>
           )}
@@ -120,9 +155,16 @@ function RetryablePublicListingImage({ uri, style, resizeMode, onLoad, onReportP
           )}
         </View>
       ) : (
-        <Image key={attempt} source={{ uri, cache: attempt ? "reload" : "default" }}
-          style={styles.publicPhoto} resizeMode={resizeMode}
-          onLoad={() => settle("loaded")} onError={() => settle("failed")} />
+        <View ref={resultTarget} style={styles.publicPhoto}
+          {...(Platform.OS === "web" && phase === "loaded" ? { tabIndex: -1 as const } : {})}
+          accessible={phase === "loaded" && !!publicAccessibilityLabel}
+          accessibilityRole={phase === "loaded" && publicAccessibilityLabel ? "image" : undefined}
+          accessibilityLabel={phase === "loaded" ? publicAccessibilityLabel : undefined}>
+          <Image key={attempt} source={{ uri, cache: attempt ? "reload" : "default" }}
+            accessible={false} accessibilityElementsHidden importantForAccessibility="no"
+            style={styles.publicPhoto} resizeMode={resizeMode}
+            onLoad={() => settle("loaded")} onError={() => settle("failed")} />
+        </View>
       )}
       <PhotoRetryNotice retrying={attempt > 0 && phase === "loading"} />
     </View>

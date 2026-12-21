@@ -395,6 +395,9 @@ export default function ProductDetailsScreen() {
               sellerId={product.user_id}
               allowPrivateRetry={isOwner && Boolean(catalogProduct)}
               allowPublicRetry
+              publicAccessibilityLabel={eligibleHistoryPhoto
+                ? `Post photo: ${Array.from(product.title.trim().replace(/\s+/g, " ")).slice(0, 100).join("")}`
+                : undefined}
               onReportPublicImageProblem={viewerId && ledger ? ledger.open : undefined}
               onLoad={historyPhotoToken ? () => setLoadedHistoryPhoto(historyPhotoToken) : undefined}
             />

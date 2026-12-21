@@ -270,6 +270,7 @@ const authorPhotoReviewSmoke = authorReviewAccountBoundary || authorReviewRefres
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
 const photoImagePrivateFeedback = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_PHOTO_IMAGE_PRIVATE_FEEDBACK === "1";
+const listingPhotoRetryFocus = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY_FOCUS === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRetryKeyboardFocus = process.env.PENCHANT_SMOKE_LISTING_RETRY_KEYBOARD_FOCUS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
@@ -279,6 +280,7 @@ const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const relatedCaptionPreview = listingMobileSmoke && process.env.PENCHANT_SMOKE_RELATED_CAPTION_PREVIEW === "1";
 const relatedThumbRecovery = listingMobileSmoke && process.env.PENCHANT_SMOKE_RELATED_THUMB_RECOVERY === "1";
+const photoRecoveryJourney = relatedThumbRecovery && process.env.PENCHANT_SMOKE_PHOTO_RECOVERY_JOURNEY === "1";
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
@@ -756,6 +758,8 @@ test(discoveryPhotoRecovery
   ? "Feed records a listing impression only after that listing is in view"
   : gridImpressionSmoke
   ? "Search records a discovery impression only in the foreground and only once"
+  : listingPhotoRetryFocus
+  ? "keyboard photo retry restores focus to the loaded image or private next step without stealing focus"
   : listingPhotoRetrySmoke
   ? "listing details retry only the failed public photo and stop after two attempts"
   : photoRetrySmoke
@@ -808,6 +812,8 @@ test(discoveryPhotoRecovery
   ? "the staging Feed offers sign-in for a real guest permission denial"
   : stagingIndicatorSmoke
   ? "Feed and Sign In label the exact staging test environment"
+  : photoRecoveryJourney
+  ? "a buyer recovers a post, browses relevant photos, and reopens their intentional Save after reload"
   : relatedThumbRecovery
   ? "explicit photo details refresh retries only a failed public related thumbnail"
   : relatedCaptionPreview
@@ -10749,6 +10755,8 @@ test(discoveryPhotoRecovery
       state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
       await page.goto(listingUrl);
       await retry.waitFor();
+      const loadedPhoto = page.getByRole("img", { name: `Post photo: ${fixtureTitle}`, exact: true });
+      if (listingPhotoRetryFocus) assert.equal(await loadedPhoto.count(), 0);
       const catalogReads = state.catalogReads;
       state.retryPhotoFailures = state.retryPhotoReads;
       let release;
@@ -10756,14 +10764,17 @@ test(discoveryPhotoRecovery
       const holdPhoto = async (route) => { await hold; await route.fallback(); };
       await page.route(photoPath, holdPhoto);
       try {
-        await retry.click();
+        if (listingPhotoRetryFocus) await retry.press("Enter");
+        else await retry.click();
         await retryNotice.waitFor();
+        if (listingPhotoRetryFocus) assert.equal(await loadedPhoto.count(), 0, "no named photo without a successful load");
         const recovered = page.waitForResponse((response) => photoPath(new URL(response.url())) && response.ok());
         release();
         assert.equal((await recovered).status(), 200);
         await retryNotice.waitFor({ state: "hidden" });
         await retry.waitFor({ state: "hidden" });
         await page.locator('img[src$="/fixture-image-retry.png"]').first().evaluate((image) => image.decode());
+        if (listingPhotoRetryFocus) await loadedPhoto.and(page.locator(":focus")).waitFor();
       } finally {
         release();
         await page.unroute(photoPath, holdPhoto);
@@ -10777,8 +10788,12 @@ test(discoveryPhotoRecovery
       const nextPage = await context.newPage();
       try {
         let deniedRequests = 0;
-        await nextPage.route((url) => url.pathname === "/fixture-image-retry.png", (route) => {
+        let releaseFirstRetry;
+        const firstRetryHold = new Promise((resolve) => { releaseFirstRetry = resolve; });
+        testContext.after(releaseFirstRetry);
+        await nextPage.route((url) => url.pathname === "/fixture-image-retry.png", async (route) => {
           deniedRequests += 1;
+          if (listingPhotoRetryFocus && deniedRequests === 2) await firstRetryHold;
           return route.fulfill({ status: 503, headers: { "Cache-Control": "no-store" }, body: "" });
         });
         await nextPage.goto(listingUrl);
@@ -10789,15 +10804,32 @@ test(discoveryPhotoRecovery
         for (let attempt = 0; attempt < 2; attempt++) {
           await pending.waitFor();
           const before = deniedRequests;
-          await Promise.all([
-            nextPage.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-image-retry.png"),
-            pending.click(),
-          ]);
+          const denied = nextPage.waitForResponse((response) => new URL(response.url()).pathname === "/fixture-image-retry.png");
+          if (listingPhotoRetryFocus) {
+            await pending.press("Enter");
+            if (attempt === 0) {
+              const back = nextPage.getByRole("button", { name: "Back from listing", exact: true });
+              try {
+                await nextPage.getByText("Retrying photo…", { exact: true }).waitFor();
+                await back.focus();
+              } finally {
+                releaseFirstRetry();
+              }
+              await denied;
+              await pending.waitFor();
+              await back.and(nextPage.locator(":focus")).waitFor();
+            } else {
+              await denied;
+            }
+          } else {
+            await Promise.all([denied, pending.click()]);
+          }
           assert.ok(deniedRequests > before, "each available retry attempts another public read");
         }
         await nextPage.getByText("This photo is unavailable.", { exact: true }).waitFor();
         if (photoImagePrivateFeedback) {
           await reportImage.waitFor();
+          if (listingPhotoRetryFocus) await reportImage.and(nextPage.locator(":focus")).waitFor();
           const before = deniedRequests;
           await reportPhotoImageProblem(nextPage, { origin, viewerId: commerceCreatorId });
           assert.equal(deniedRequests, before, "reporting does not start another image retry");
@@ -11606,6 +11638,11 @@ test(discoveryPhotoRecovery
       state.relatedThumbnailUri = origin + [...commercePhotos.keys()][0];
       state.relatedBrokenThumbnailUri = origin + "/fixture-related-missing.png";
       state.relatedProtectedThumbnailUri = stage + "/storage/v1/object/public/product-images/synthetic/synthetic.png";
+      if (photoRecoveryJourney) {
+        await signInFromProfile();
+        state.retryPhotoEnabled = true;
+        state.retryPhotoFailures = Number.MAX_SAFE_INTEGER;
+      }
       let thumbnailRecovered = false;
       let brokenThumbnailRequests = 0;
       let protectedThumbnailRequests = 0;
@@ -11659,6 +11696,15 @@ test(discoveryPhotoRecovery
       assert.equal(await unpriced.getByText("Price not listed", { exact: true }).count(), 0);
       assert.equal(await unpriced.getAttribute("aria-describedby"), null);
       assert.equal(await unpriced.getByText(/\$/).count(), 0);
+      if (photoRecoveryJourney) {
+        const retry = page.getByRole("button", { name: "Retry photo", exact: true });
+        await retry.waitFor();
+        state.retryPhotoFailures = state.retryPhotoReads;
+        await retry.press("Enter");
+        const primaryPhoto = page.getByRole("img", { name: `Post photo: ${fixtureTitle}`, exact: true });
+        await primaryPhoto.and(page.locator(":focus")).waitFor();
+        assert.equal(brokenThumbnailRequests, 1, "recovering the main photo does not re-fetch a failed related thumbnail");
+      }
       if (relatedThumbRecovery) {
         // Continue using the existing details action; no extra request is
         // made before the viewer asks to refresh, or for a healthy sibling.
@@ -11684,6 +11730,36 @@ test(discoveryPhotoRecovery
         assert.equal(protectedThumbnailRequests, 0, "refresh never requests the protected photo");
         assert.equal(state.shopClicks, 0);
         assert.equal(state.saveWrites, 0);
+        if (photoRecoveryJourney) {
+          // A newly covered photo must drop out on the next catalog read,
+          // without another read of its previously public thumbnail.
+          state.previouslyFailedRelatedNowCovered = true;
+          await check.press("Enter");
+          await unpriced.waitFor({ state: "hidden" });
+          assert.equal(brokenThumbnailRequests, 3);
+          assert.equal(await visibleText("Withheld previously public story fixture.").count(), 0);
+          const relatedId = await related.getAttribute("id");
+          assert.ok(relatedId);
+          await related.press("Enter");
+          await page.waitForURL(origin + "/" + otherProductId);
+          await page.getByRole("heading", { name: otherFixtureTitle, exact: true }).waitFor();
+          await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+          await related.and(page.locator(":focus")).waitFor();
+          assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0);
+          const response = page.waitForResponse((reply) => new URL(reply.url()).pathname === "/rest/v1/product_saves" &&
+            reply.request().method() === "POST");
+          await save.press("Enter");
+          assert.equal((await response).status(), 201);
+          const saved = page.getByRole("button", { name: "Remove saved product", exact: true });
+          await saved.waitFor();
+          await page.reload();
+          await saved.waitFor();
+          assert.equal(state.saveWrites, 1);
+          assert.equal(state.likeWrites + state.shopClicks, 0);
+          assert.equal(protectedThumbnailRequests, 0);
+          assert.deepEqual(failures, []);
+          return;
+        }
       }
       await related.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
       const relatedBefore = await related.boundingBox();
