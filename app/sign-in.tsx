@@ -1,3 +1,4 @@
+import { authAttemptFeedback } from "../lib/authAttemptFeedback";
 import { REQUIRE_APP_ACCOUNT } from "../lib/requireAppAccount";
 import { StagingEnvironmentNotice } from "../components/StagingEnvironmentNotice";
 // app/sign-in.tsx
@@ -103,10 +104,8 @@ export default function SignInScreen() {
       }
 
       finishSignIn();
-    } catch {
-      setAuthError(mode === "signin"
-        ? "Couldn’t sign in. Check your email and password, then try again."
-        : "Couldn’t create your account. Check your information and try again.");
+    } catch (error) {
+      setAuthError(authAttemptFeedback(mode, error));
     } finally {
       submitInFlight.current = false;
       setBusy(false);

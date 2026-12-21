@@ -317,6 +317,7 @@ const brandEncodingSmoke = process.env.PENCHANT_SMOKE_BRAND_ENCODING === "1";
 const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
 const signupConfirmationSmoke = process.env.PENCHANT_SMOKE_SIGNUP_CONFIRMATION === "1";
+const authAttemptFeedbackSmoke = process.env.PENCHANT_SMOKE_AUTH_ATTEMPT_FEEDBACK === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
 const appAccountHistory = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "history";
 const appAccountGateSmoke = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "1" || appAccountHistory;
@@ -7002,7 +7003,7 @@ test(discoveryPhotoRecovery
       await email.fill(testerEmail);
       await password.fill(testerPassword);
       await signup.click();
-      await page.getByRole("alert").filter({ hasText: "Couldn’t create your account." }).waitFor();
+      await page.getByRole("alert").filter({ hasText: "couldn’t reach the sign-in service" }).waitFor();
       assert.equal(await email.inputValue(), testerEmail);
       assert.equal(await notice.count(), 0);
       await signup.click();
@@ -7049,6 +7050,48 @@ test(discoveryPhotoRecovery
       assert.equal(state.onboardingCompletionAttempts, 2);
       assert.equal(state.signIns, 1);
       assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (authAttemptFeedbackSmoke) {
+      let signupRequests = 0;
+      let tokenRequests = 0;
+      await page.route((url) => url.origin === origin && url.pathname === "/auth/v1/signup", async (route) => {
+        signupRequests++;
+        return route.fulfill({ status: 422, json: { error_code: "signup_disabled", msg: "Synthetic signup failure detail" } });
+      });
+      await page.route((url) => url.origin === origin && url.pathname === "/auth/v1/token", async (route) => {
+        tokenRequests++;
+        if (tokenRequests === 1) return route.fulfill({ status: 429, json: { error_code: "over_request_rate_limit", msg: "Synthetic retry detail" } });
+        if (tokenRequests === 2) return route.fulfill({ status: 400, json: { error_code: "invalid_credentials", msg: "Synthetic credentials detail" } });
+        return route.fallback();
+      });
+      await page.goto(origin + "/sign-in");
+      await visibleText("Need an account? Sign up").click();
+      const email = page.getByPlaceholder("Email", { exact: true });
+      const password = page.getByPlaceholder("Password", { exact: true });
+      const alert = page.getByRole("alert");
+      await email.fill(testerEmail);
+      await password.fill(testerPassword);
+      await page.getByRole("button", { name: "Sign up", exact: true }).click();
+      await alert.filter({ hasText: "Sign in with an existing account" }).waitFor();
+      await visibleText("Have an account? Sign in").click();
+      assert.equal(await email.inputValue(), testerEmail);
+      assert.equal(await password.inputValue(), "");
+      await password.fill(testerPassword);
+      const signIn = page.getByRole("button", { name: "Sign in", exact: true });
+      await signIn.click();
+      await alert.filter({ hasText: "Too many attempts" }).waitFor();
+      await signIn.click();
+      await alert.filter({ hasText: "Check your email and password" }).waitFor();
+      assert.equal(await page.getByRole("tab").count(), 0);
+      assert.equal(await page.getByText(/Synthetic .* detail/).count(), 0);
+      await signIn.click();
+      await page.getByRole("tab", { name: /Feed$/ }).waitFor();
+      assert.equal(signupRequests, 1);
+      assert.equal(tokenRequests, 3);
+      assert.equal(state.signIns, 1);
       assert.deepEqual(failures, []);
       return;
     }
