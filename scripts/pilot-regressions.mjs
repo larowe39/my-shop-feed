@@ -7,6 +7,10 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 
 const suites = Object.freeze({
+  studioJoinedBrandCaptionPublish: { PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot",
+    PENCHANT_SMOKE_JOINED_BRAND_CAPTION: "1", PENCHANT_SMOKE_FOOD_DRINK_PUBLISH: "1",
+    PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioJoinedBrandCaptionSuggestion: { PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot",
     PENCHANT_SMOKE_JOINED_BRAND_CAPTION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   core: {},

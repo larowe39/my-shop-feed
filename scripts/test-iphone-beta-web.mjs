@@ -6024,41 +6024,44 @@ test(discoveryPhotoRecovery
       await signInFromProfile();
       await page.getByRole("tab", { name: /Upload$/ }).click();
       const brand = page.getByRole("textbox", { name: "Brand", exact: true });
-      if (process.env.PENCHANT_SMOKE_JOINED_BRAND_CAPTION === "1") {
+      const joinedBrandCaption = process.env.PENCHANT_SMOKE_JOINED_BRAND_CAPTION === "1";
+      const postTitle = joinedBrandCaption ? "Redbull Energy Drink on the workbench." : "Fixture workbench break";
+      if (joinedBrandCaption) {
         const caption = page.getByPlaceholder("e.g. The lamp over my workbench", {exact:true});
         const proposal = page.getByRole("button", {name:"Use caption suggestion: Red Bull, Red Bull Energy Drink", exact:true});
         await caption.fill("Redbull");
         assert.equal(await proposal.count(), 0, "brand-only captions do not guess an exact product");
-        const story = "Redbull Energy Drink on the workbench.";
-        await caption.fill(story);
+        await caption.fill(postTitle);
         await proposal.waitFor();
         assert.equal(await brand.inputValue(), "", "a suggestion does not silently modify the draft");
         await proposal.press("Enter");
         assert.equal(await brand.inputValue(), "Red Bull");
-        assert.equal(await caption.inputValue(), story);
+        assert.equal(await caption.inputValue(), postTitle);
         await visibleText("Food & Drink · Filled from the product").waitFor();
         await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
         assert.equal(publishWrites, 0);
-        assert.deepEqual(failures, []);
-        return;
-      }
-      await brand.fill("Redbull");
-      const pick = page.getByRole("button", { name: "Brand suggestion: Red Bull", exact: true });
-      if (enabled) {
-        await pick.waitFor();
-        await brand.fill("Red Bull");
-        await pick.click();
-        const suggest = page.getByRole("button", { name: /^Product suggestion:/ });
-        await page.getByRole("button", { name: "Product suggestion: Red Bull Energy Drink", exact: true }).waitFor();
-        assert.equal(await suggest.count(), 1);
-        await suggest.first().click();
-        await page.getByText("Food & Drink · Filled from the product", { exact: true }).waitFor();
-        await page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true }).waitFor();
+        if (!foodDrinkPublish) {
+          assert.deepEqual(failures, []);
+          return;
+        }
       } else {
-        await page.getByText("Can’t find it? Keep what you typed. You can still post without a product.", { exact: true }).waitFor();
-        assert.equal(await pick.count(), 0);
+        await brand.fill("Redbull");
+        const pick = page.getByRole("button", { name: "Brand suggestion: Red Bull", exact: true });
+        if (enabled) {
+          await pick.waitFor();
+          await brand.fill("Red Bull");
+          await pick.click();
+          const suggest = page.getByRole("button", { name: /^Product suggestion:/ });
+          await page.getByRole("button", { name: "Product suggestion: Red Bull Energy Drink", exact: true }).waitFor();
+          assert.equal(await suggest.count(), 1);
+          await suggest.first().click();
+          await page.getByText("Food & Drink · Filled from the product", { exact: true }).waitFor();
+          await page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true }).waitFor();
+        } else {
+          await page.getByText("Can’t find it? Keep what you typed. You can still post without a product.", { exact: true }).waitFor();
+          assert.equal(await pick.count(), 0);
+        }
       }
-      const postTitle = "Fixture workbench break";
       let uploads = 0;
       let saves = 0;
       let storedLocator;
@@ -6102,6 +6105,8 @@ test(discoveryPhotoRecovery
         const [chooser] = await Promise.all([page.waitForEvent("filechooser"),
           page.getByRole("button", { name: "Photo Library", exact: true }).click()]);
         await chooser.setFiles({ name: "fixture.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
+        await visibleText("Photo Ready").waitFor();
+        assert.deepEqual([uploads, saves], [0, 0], "the photo is still local before explicit publish");
         await page.getByRole("button", { name: "Publish to Feed", exact: true }).click();
         await page.getByText("Post saved.", { exact: true }).waitFor();
         assert.deepEqual([uploads, saves], [1, 1]);
@@ -6152,7 +6157,16 @@ test(discoveryPhotoRecovery
           await page.waitForURL(origin + "/" + foodDrinkPostId);
           await page.getByText(postTitle, { exact: true }).filter({ visible: true }).first().waitFor();
           await page.getByText("Category: Food & Drink", { exact: true }).filter({ visible: true }).waitFor();
-          await page.getByText("Private photo unavailable", { exact: true }).filter({ visible: true }).first().waitFor();
+          if (joinedBrandCaption) {
+            assert.equal(new URL(storedLocator).hostname, "127.0.0.1",
+              "only the deliberately public synthetic local fixture is used in this path");
+            await page.waitForFunction((uri) =>
+              [...document.images].some((img) => img.src === uri && img.complete && img.naturalWidth > 0),
+              storedLocator);
+            assert.equal(await page.getByRole("button", {name:"Edit Post",exact:true}).count(), 0);
+          } else {
+            await page.getByText("Private photo unavailable", { exact: true }).filter({ visible: true }).first().waitFor();
+          }
           assert.equal(await page.getByRole("button", { name: "Open Link", exact: true }).count(), 0);
           assert.deepEqual([uploads, saves], [1, 1], "browsing never republishes");
           if (returningFoodViewer && process.env.PENCHANT_SMOKE_FOOD_DRINK_DISCOVERY_BOUNDARY === "1") {
