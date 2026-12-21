@@ -86,3 +86,25 @@ remain useful. Clear only completed local export folders or choose a roomier
 temporary location, then retry the missing checks from the same clean revision.
 The preflight is advisory on filesystems that do not report capacity; passing
 it does not guarantee a concurrent build cannot exhaust the same disk.
+
+
+## Photo-led creator and returning-buyer rehearsal
+
+List the isolated browser cases with:
+
+```sh
+node scripts/pilot-regressions.mjs --group studioPhotoLedCreatorBuyerRehearsal --plan
+```
+
+Remove `--plan` to run the group. It covers posting a photo without making
+a product choice, explicitly applying an optional caption-derived category
+on a small touch layout, and a tagged post with a lost initial reply that a
+different signed-in fixture buyer finds, saves, reloads and opens at its original
+optional source. The tests use a local fixture. The last step captures an
+attempted open and does not contact a retailer, count a billable visit, or
+test payment. The caption suggestion uses local catalog labels, not image
+recognition, and does not attach an exact catalog item.
+
+Offline native exports check bundle/source compatibility only. This group
+neither runs on a physical iPhone nor changes hosted staging, production, or
+release candidate settings.

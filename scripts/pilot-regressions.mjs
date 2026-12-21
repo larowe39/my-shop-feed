@@ -21,6 +21,9 @@ const suites = Object.freeze({
   postWithoutRetiredTagStillDiscoverable: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_STUDIO_REJECTED_TAG: "retired", PENCHANT_SMOKE_STUDIO_RETIRED_TAG_VIEWER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioOtherConstraintKeepsTag: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_STUDIO_REJECTED_TAG: "other", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerFallback: { PENCHANT_SMOKE_TAGGED_COMPOSER: "fallback", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioCaptionOffersOptionalStarterCategory: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-tag", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  touchStudioCaptionCategoryPreservesManualFallback: { PENCHANT_SMOKE_TAGGED_COMPOSER: "caption-tag", PENCHANT_SMOKE_STUDIO_TOUCH_CAPTION_TAG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioAmbiguousCaptionCanStillSharePhoto: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_STUDIO_AMBIGUOUS_CAPTION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerNestedStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "nested-starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioResponsiveCatalogTextOptions: { PENCHANT_SMOKE_TAGGED_COMPOSER: "lookup", PENCHANT_SMOKE_CATALOG_PROGRESSIVE_OPTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -462,6 +465,11 @@ const groups = Object.freeze({
   communityReview: [
     "coldStartPilot", "creatorReturnFeedCaption", "shareNewCreatorPhoto",
     "inviteGuestFindAnotherPhoto", "searchMissingAction", "feedbackLedger",
+  ],
+  studioPhotoLedCreatorBuyerRehearsal: [
+    "studioAmbiguousCaptionCanStillSharePhoto",
+    "touchStudioCaptionCategoryPreservesManualFallback",
+    "studioRestartedTaggedPhotoToReturningBuyer",
   ],
   studioPublishRestartRehearsal: [
     "studioUnconfirmedAttemptSurvivesReload",

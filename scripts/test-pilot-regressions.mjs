@@ -956,3 +956,11 @@ test("the Studio restart group separates ambiguous writes, definite rejections, 
     assert.equal(env.PENCHANT_SMOKE_ACCOUNT_DELETION, "off");
   }
 });
+
+test("photo-led Studio proof includes the photo-only route, touch category choice, and returning buyer", () => {
+  assert.deepEqual(selectChecks(["--group", "studioPhotoLedCreatorBuyerRehearsal", "--plan"]).names, [
+    "studioAmbiguousCaptionCanStillSharePhoto",
+    "touchStudioCaptionCategoryPreservesManualFallback",
+    "studioRestartedTaggedPhotoToReturningBuyer",
+  ]);
+});

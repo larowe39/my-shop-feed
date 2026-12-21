@@ -1285,7 +1285,7 @@ function SignedInUpload() {
                   </View>
                 )}
                 <TaggedUploadFields brand={brand} selectedBrand={taggedBrand} selectedProduct={taggedProduct}
-                  barcodePhoto={pickerPending ? null : currentBarcodeLabel ?? photo} disabled={submitting}
+                  barcodePhoto={pickerPending ? null : currentBarcodeLabel ?? photo} captionForTag={title} disabled={submitting}
                   onBrandText={(value) => {
                     setBrand(value);
                     setTaggedBrand(null);
@@ -1298,7 +1298,7 @@ function SignedInUpload() {
                     setTaggedProduct(null);
                     offerCatalogCaption("", null);
                   }}
-                  onPhotoCatalogPick={(nextBrand, nextProduct) => {
+                  onMatchedCatalogPick={(nextBrand, nextProduct) => {
                     setBrand(nextBrand.name);
                     setTaggedBrand(nextBrand);
                     setTaggedProduct(nextProduct);

@@ -5,7 +5,7 @@ import { useAuth } from "../hooks/AuthContext";
 import { useLedgerEntry } from "../hooks/LedgerEntryContext";
 import { BARCODE_SIZE_GUIDANCE, photoSuggestionAnnouncement } from "../lib/photoSuggestionAnnouncement";
 import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
-import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, type PhotoCatalogPick, type UploadBrand, type UploadCatalogOptions, type UploadProduct } from "../lib/uploadCatalog";
+import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, starterCatalogPickFromCaption, type PhotoCatalogPick, type UploadBrand, type UploadCatalogOptions, type UploadProduct } from "../lib/uploadCatalog";
 
 type Result<T> = { scope: object; rows: readonly T[]; state: "ready" | "partial" | "error" | "loading" };
 const noResults: readonly never[] = [];
@@ -103,14 +103,15 @@ type Props = {
   selectedProduct: UploadProduct | null;
   disabled: boolean;
   barcodePhoto?: PickedBarcodePhoto | null;
+  captionForTag?: string;
   onBrandText: (text: string) => void;
   onBrand: (item: UploadBrand) => void;
   onProduct: (item: UploadProduct | null, photoDerived?: boolean) => void;
-  onPhotoCatalogPick: (brand: UploadBrand, product: UploadProduct) => void;
+  onMatchedCatalogPick: (brand: UploadBrand, product: UploadProduct) => void;
 };
 
 export function TaggedUploadFields({
-  brand, selectedBrand, selectedProduct, disabled, barcodePhoto, onBrandText, onBrand, onProduct, onPhotoCatalogPick,
+  brand, selectedBrand, selectedProduct, disabled, barcodePhoto, captionForTag, onBrandText, onBrand, onProduct, onMatchedCatalogPick,
 }: Props) {
   const { user } = useAuth();
   const ledger = useLedgerEntry();
@@ -167,6 +168,8 @@ export function TaggedUploadFields({
     }
   }, [disabled, focused, selectedBrand, selectedProduct]);
   const brandTerm = brand.trim();
+  const starterCaptionPick = useMemo(() => !brandTerm && !selectedBrand && !selectedProduct && captionForTag
+    ? starterCatalogPickFromCaption(captionForTag) : null, [brandTerm, captionForTag, selectedBrand, selectedProduct]);
   const searchBrands = useCallback((signal: AbortSignal, onAvailable: (rows: readonly UploadBrand[]) => void) =>
     findUploadBrands(brandTerm, signal, onAvailable), [brandTerm]);
   const brandRead = useOptions(focused && !disabled && !selectedBrand && brandTerm.length >= 2 ? brandTerm : "", searchBrands);
@@ -261,6 +264,24 @@ export function TaggedUploadFields({
           setManualProductSearch("");
           onBrandText(value);
         }} />
+      {!disabled && starterCaptionPick && (
+        <>
+          <Pressable accessibilityRole="button"
+            accessibilityLabel={`Use caption suggestion: ${starterCaptionPick.brand.name}, ${starterCaptionPick.product.name}`}
+            style={styles.option} onPress={(event) => {
+              if (disabled) return;
+              cancelBarcode();
+              brandKeys.reset();
+              productKeys.reset();
+              setManualProductSearch("");
+              if (ownsWebFocus(event)) focusAfterChoice.current = "change-product";
+              onMatchedCatalogPick(starterCaptionPick.brand, starterCaptionPick.product);
+            }}>
+            <Text style={styles.optionText}>From your caption: {starterCaptionPick.brand.name} · {starterCaptionPick.product.name}</Text>
+          </Pressable>
+          <Text style={styles.hint}>Uses your text, not the photo. Adds a category, not a catalog link.</Text>
+        </>
+      )}
       {!selectedBrand && !brandTerm && supportsPickedPhotoBarcode(barcodePhoto) && (
         <>
           <Pressable accessibilityRole="button" accessibilityLabel="Suggest brand and product from photo"
@@ -291,7 +312,7 @@ export function TaggedUploadFields({
                   cancelBarcode();
                   setManualProductSearch("");
                   if (ownsWebFocus(event)) focusAfterChoice.current = "change-product";
-                  onPhotoCatalogPick(indexedPhotoPick.brand, indexedPhotoPick.product);
+                  onMatchedCatalogPick(indexedPhotoPick.brand, indexedPhotoPick.product);
                 }}>
                 <Text style={styles.optionText}>{indexedPhotoPick.brand.name} · {indexedPhotoPick.product.name} · Use suggestion</Text>
               </Pressable>

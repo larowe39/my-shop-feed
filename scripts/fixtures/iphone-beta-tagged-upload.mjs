@@ -46,14 +46,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const joinedDiscovery = detachTag && searchCatalogPartial;
   const knownAlias = joinedDiscovery ? "Echo Fluxstone" : "Workshop Echo";
   const stillTaggedCaption = "Another approved workshop photo";
-  const useTouch = touchRecovery || touchSource;
+  const touchCaption = process.env.PENCHANT_SMOKE_STUDIO_TOUCH_CAPTION_TAG === "1";
+  assert.ok(!touchCaption || mode === "caption-tag");
+  const useTouch = touchRecovery || touchSource || touchCaption;
   const sourceRecovery = process.env.PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY;
   assert.ok(!sourceRecovery || (mode === "unlisted-photo-only-viewer" && ["remove", "correct"].includes(sourceRecovery)));
   const correctedSource = sourceRecovery === "correct";
   await page.setViewportSize(useTouch ? { width: 320, height: 540 } : { width: 390, height: 670 });
   const activate = (control) => useTouch ? control.tap() : control.press("Enter");
   const nestedStarter = mode === "nested-starter";
-  const starter = mode === "starter" || nestedStarter;
+  const captionTag = mode === "caption-tag";
+  const starter = mode === "starter" || nestedStarter || captionTag;
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const progressive = process.env.PENCHANT_SMOKE_CATALOG_PROGRESSIVE_OPTIONS === "1";
@@ -157,6 +160,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack", "retired"].includes(attachLater)));
   const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer" && !attachLater;
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
+  const ambiguousCaption = process.env.PENCHANT_SMOKE_STUDIO_AMBIGUOUS_CAPTION === "1";
+  assert.ok(!ambiguousCaption || photoOnly);
   const reportCatalogGap = process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1";
   assert.ok(!reportCatalogGap || mode === "unlisted-photo-only-viewer");
   const retiredTagViewerFlow = process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_VIEWER === "1";
@@ -707,7 +712,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
 
   const postedPhotoNotice = page.getByText("This is the photo people can see when you publish. Check it for personal details.", { exact: true });
   const referenceNotice = page.getByText("Use the suggestion control below to check the barcode. This separate photo won’t be shared.", { exact: true });
-  const postText = attachLater ? "The new finish looks great on my workbench." : photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
+  const postText = captionTag ? "My Nike Air Max 1 by the door." : attachLater ? "The new finish looks great on my workbench." : photoOnly ? ambiguousCaption ? "Nike Air Max 1 and adidas Samba OG by the door." : "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
   if (mode === "caption-backup") {
     const save = button("Save caption on this phone");
     const restore = button("Restore saved caption");
@@ -778,6 +783,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await brand.inputValue(), "");
     assert.equal(await postedPhotoNotice.count(), 0, "do not describe an unselected post photo");
     assert.equal(optionalCatalogReads, 0);
+    if (ambiguousCaption) {
+      const anyCaptionSuggestion = page.getByRole("button", { name: /^Use caption suggestion:/ });
+      assert.equal(await anyCaptionSuggestion.count(), 0);
+      await caption.fill("Nike Air Max 1.5 by the door");
+      assert.equal(await anyCaptionSuggestion.count(), 0);
+      await caption.fill("See https://fixture.example/Nike-Air-Max-1");
+      assert.equal(await anyCaptionSuggestion.count(), 0);
+      await caption.fill(postText);
+      assert.equal(await anyCaptionSuggestion.count(), 0);
+      assert.deepEqual(postBodies, []);
+    }
   } else if (mode === "keyboard") {
     const product = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
     const brandChoice = button("Brand suggestion: " + audio.name);
@@ -1187,6 +1203,50 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.ok(barcodeReads.includes("brand-scoped resolution"));
     await derivative.press("Enter");
     await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
+  } else if (captionTag) {
+    const suggestion = button("Use caption suggestion: Nike, Air Max 1");
+    const shoes = page.getByText("Shoes · Filled from the product", { exact: true });
+    const home = button("Category: Home");
+    await suggestion.waitFor();
+    if (touchCaption) {
+      await activate(home);
+      assert.equal(await home.getAttribute("aria-pressed"), "true");
+      await suggestion.scrollIntoViewIfNeeded();
+      const initial = await suggestion.boundingBox();
+      assert.ok(initial && initial.width >= 44 && initial.height >= 44);
+      assert.ok(initial.x >= 0 && initial.x + initial.width <= 321, "the optional suggestion fits a 320px viewport");
+    }
+    assert.equal(await brand.inputValue(), "", "a caption does not auto-apply a brand");
+    assert.equal(await button("Change selected product").count(), 0);
+    await caption.fill("Nike Air Max 1 and adidas Samba OG both on my shelf");
+    await suggestion.waitFor({ state: "hidden" });
+    await caption.fill("My Nike Air Max 100 by the door");
+    assert.equal(await suggestion.count(), 0, "do not match the prefix of another model");
+    await caption.fill(postText);
+    await suggestion.waitFor();
+    await page.getByText("Uses your text, not the photo. Adds a category, not a catalog link.", { exact: true }).waitFor();
+    assert.equal(await brand.inputValue(), "");
+    assert.equal(productReads.length, 0);
+    assert.equal(uploads, 0);
+    assert.deepEqual(postBodies, []);
+    await activate(suggestion);
+    await shoes.waitFor();
+    if (touchCaption) {
+      await activate(button("Change selected product"));
+      await shoes.waitFor({ state: "hidden" });
+      assert.equal(await home.getAttribute("aria-pressed"), "true", "clearing an optional pick keeps the earlier manual category");
+      assert.equal(await caption.inputValue(), postText);
+      await brand.fill("");
+      await suggestion.waitFor();
+      await activate(suggestion);
+      await shoes.waitFor();
+      assert.ok(await page.evaluate(() => window.fixtureStudioTouches) >= 4);
+    }
+    await page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true }).waitFor();
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(await brand.inputValue(), "Nike");
+    assert.equal(productReads.length, 0);
+    assert.deepEqual(postBodies, []);
   } else if (starter) {
     await brand.fill(expectedBrand);
     await button("Retry brand suggestions").waitFor();
