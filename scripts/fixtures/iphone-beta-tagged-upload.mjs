@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
-import { commerceBuyerEmail, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
+import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
 
 const makeId = (suffix) => "00000000-0000-4000-8000-" + suffix.padStart(12, "0");
 export const taggedPhotoDiscoveryFixtureId = makeId("8301");
@@ -66,6 +66,15 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.ok(!fullPhotoFrame || linkedRecovery);
   const browseTaggedPhotos = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1";
   assert.ok(!browseTaggedPhotos || inspectTaggedProduct);
+  const tagCreatorBoundary = process.env.PENCHANT_SMOKE_TAGGED_CREATOR_BOUNDARY === "1";
+  assert.ok(!tagCreatorBoundary || browseTaggedPhotos);
+  const secondTagCreator = makeId("8380");
+  const blockedTagCreator = makeId("8381");
+  const blockedName = "A same-tag photo from a blocked creator";
+  const blockedImage = origin + "/fixture-tagged-blocked-creator.png";
+  let tagBlockLookupFails = false;
+  let buyerTagBlockReads = 0;
+  let blockedPhotoReads = 0;
   const siblingName = "Another creator’s exact tagged photo";
   const differentName = "Similar caption with a different tag";
   const coveredName = "Tagged photo held for review";
@@ -115,6 +124,22 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const fallback = mode === "fallback" || starter;
   const lookupProduct = { ...audioProduct, model_number: "DX-42" };
   const at = (pathname) => (url) => url.origin === origin && url.pathname === pathname;
+  if (tagCreatorBoundary) {
+    await page.route(at("/rest/v1/seller_blocks"), (route) => {
+      const request = route.request();
+      if (request.method() !== "GET" || new URL(request.url()).searchParams.get("viewer_id") !== "eq." + commerceBuyerId) {
+        return route.fallback();
+      }
+      buyerTagBlockReads++;
+      return tagBlockLookupFails
+        ? route.fulfill({ status: 503, json: { message: "Synthetic viewer block check unavailable" } })
+        : route.fulfill({ status: 200, json: [{ seller_id: blockedTagCreator }] });
+    });
+    await page.route(blockedImage, (route) => {
+      blockedPhotoReads++;
+      return route.fulfill({ status: 200, body: fixtureAvatarPng, contentType: "image/png" });
+    });
+  }
   let motoRequested, releaseMoto;
   const motoEntered = new Promise((resolve) => { motoRequested = resolve; });
   const motoHeld = new Promise((resolve) => { releaseMoto = resolve; });
@@ -432,7 +457,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         ? [{ ...savedPost, id: makeId("8353"), title: stillTaggedCaption, brand: audio.name,
           catalog_product_id: codeProduct.id, catalog_variant_id: null, url: null }] : [];
       const browsingPhotos = browseTaggedPhotos ? [
-        { ...savedPost, id: taggedBrowseSiblingFixtureId, title: siblingName, url: null },
+        { ...savedPost, id: taggedBrowseSiblingFixtureId, title: siblingName, url: null,
+          ...(tagCreatorBoundary ? { user_id: secondTagCreator } : {}) },
+        ...(tagCreatorBoundary ? [{ ...savedPost, id: makeId("8364"), title: blockedName, url: null,
+          user_id: blockedTagCreator, image_url: blockedImage }] : []),
         { ...savedPost, id: makeId("8359"), title: differentName, catalog_product_id: motoProduct.id, url: null },
         { ...savedPost, id: makeId("8360"), title: coveredName, url: null,
           product_moderation: [{ status: "approved", is_hidden: false, is_blurred: true }] },
@@ -1571,14 +1599,64 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         assert.equal(await button("Open " + differentName).count(), 0);
         assert.equal(await button("Open " + viewerCaption).count(), 0);
         assert.equal(await button("Open Link").count(), 0, "a tag collection is not a store");
+        if (tagCreatorBoundary) {
+          const blocked = button("Open " + blockedName);
+          assert.equal(await blocked.count(), 0, "the same exact tag cannot restore a blocked creator’s photo");
+          assert.ok(buyerTagBlockReads >= 1);
+          assert.equal(blockedPhotoReads, 0);
+          const beforeRead = buyerTagBlockReads;
+          tagBlockLookupFails = true;
+          await page.reload();
+          const retryBlocks = button("Retry block check");
+          await retryBlocks.waitFor();
+          assert.ok(buyerTagBlockReads > beforeRead);
+          assert.equal(await other.count(), 0, "other creators stay hidden while block visibility is unknown");
+          assert.equal(await blocked.count(), 0);
+          assert.equal(blockedPhotoReads, 0);
+          if (process.env.PENCHANT_SMOKE_TAGGED_CREATOR_KEYBOARD === "1") {
+            const nextRejectedRead = page.waitForResponse((response) => {
+              const url = new URL(response.url());
+              return url.pathname === "/rest/v1/seller_blocks" && response.request().method() === "GET" &&
+                url.searchParams.get("viewer_id") === "eq." + commerceBuyerId && response.status() === 503;
+            });
+            await Promise.all([nextRejectedRead, retryBlocks.press("Enter")]);
+            await retryBlocks.and(page.locator(":focus")).waitFor();
+            assert.equal(await other.count(), 0);
+          }
+          tagBlockLookupFails = false;
+          await retryBlocks.press("Enter");
+          await other.waitFor();
+          if (process.env.PENCHANT_SMOKE_TAGGED_CREATOR_KEYBOARD === "1") {
+            await page.getByRole("heading", { name: "Photos with this tag", exact: true })
+              .and(page.locator(":focus")).waitFor();
+          }
+          assert.equal(await blocked.count(), 0);
+          assert.equal(blockedPhotoReads, 0);
+        }
         await other.press("Enter");
         await page.waitForURL(origin + "/" + taggedBrowseSiblingFixtureId);
         await page.getByRole("heading", { name: siblingName, exact: true }).waitFor();
+        if (tagCreatorBoundary) {
+          await button("View creator profile").press("Enter");
+          await page.waitForURL((url) => url.pathname === "/seller/" + secondTagCreator);
+          await page.goBack();
+          await page.waitForURL(origin + "/" + taggedBrowseSiblingFixtureId);
+        }
         await page.goBack();
         await other.and(page.locator(":focus")).waitFor();
         await button("Back from tagged photos").press("Enter");
-        await page.waitForURL(origin + "/" + taggedPostId);
-        await show.and(page.locator(":focus")).waitFor();
+        if (tagCreatorBoundary) {
+          // A full reload did not preserve the in-app route stack. Back uses the safe Search fallback.
+          await page.waitForURL(origin + "/search");
+          await search.fill(discoveryTerm);
+          await button("Filter results to photos").press("Enter");
+          await button("Open " + viewerCaption).press("Enter");
+          await page.waitForURL(origin + "/" + taggedPostId);
+          await show.waitFor();
+        } else {
+          await page.waitForURL(origin + "/" + taggedPostId);
+          await show.and(page.locator(":focus")).waitFor();
+        }
         assert.equal(productDetailReads, 3, "visiting more photos does not reopen or re-fetch a hidden disclosure");
       } else {
         await hide.press("Enter");

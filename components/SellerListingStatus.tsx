@@ -2,7 +2,13 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 
-export function SellerListingStatus() {
+type RetryButton = React.ComponentRef<typeof Pressable>;
+type RetryHandler = NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>;
+
+export function SellerListingStatus({ retryControl, onRetry }: {
+  retryControl?: React.Ref<RetryButton>;
+  onRetry?: RetryHandler;
+} = {}) {
   const { status, retry } = useSellerBlocks();
   if (status !== "loading" && status !== "error") return null;
   return (
@@ -13,7 +19,7 @@ export function SellerListingStatus() {
           : "Couldn’t check who you’ve blocked. Other creators’ posts are paused."}
       </Text>
       {status === "error" && (
-        <Pressable accessibilityRole="button" onPress={retry} style={styles.action}>
+        <Pressable ref={retryControl} accessibilityRole="button" onPress={onRetry ?? retry} style={styles.action}>
           <Text style={styles.retry}>Retry block check</Text>
         </Pressable>
       )}

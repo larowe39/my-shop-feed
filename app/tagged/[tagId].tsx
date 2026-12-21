@@ -22,7 +22,7 @@ export default function TaggedPhotosScreen() {
   const from = validCatalogTagId(params.from) ? params.from : undefined;
   const { user } = useAuth();
   const { products, loading, error, refresh } = useProducts();
-  const { canShowSeller, status } = useSellerBlocks();
+  const { canShowSeller, status, retry: retrySellerVisibility } = useSellerBlocks();
   const available = TAGGED_PHOTO_COMPOSER && !!tagId;
   const canRead = status === "ready" || status === "signed_out";
   const matches = useMemo(() => available && canRead ? exactTaggedPhotos(products, tagId, from).filter((photo) =>
@@ -31,11 +31,17 @@ export default function TaggedPhotosScreen() {
   const backId = useId();
   const title = useRef<React.ComponentRef<typeof Text>>(null);
   const retryControl = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const blockRetryControl = useRef<React.ComponentRef<typeof Pressable>>(null);
   const refreshControl = useRef<React.ComponentRef<typeof Pressable>>(null);
   const scope = JSON.stringify([user?.id, tagId, from]);
   const retry = useBrowseCatalogRetry({
     loading, failed: Boolean(error), refresh, primary: title, fallback: title,
     successAction: refreshControl, failureFallback: retryControl, scope,
+  });
+  const blockRetry = useBrowseCatalogRetry({
+    loading: status === "loading", failed: status === "error",
+    refresh: async () => retrySellerVisibility(), primary: title,
+    failureFallback: blockRetryControl, scope,
   });
   const rememberFocus = useListingReturnFocus(scope, 0, backId);
   const browse = () => router.navigate("/search");
@@ -58,7 +64,7 @@ export default function TaggedPhotosScreen() {
           </View>
         ) : <>
           <Text style={styles.hint}>Other public photos tagged with the same product.</Text>
-          <SellerListingStatus />
+          <SellerListingStatus retryControl={blockRetryControl} onRetry={blockRetry.retry} />
           {(loading || error || retry.retrying) ? (
             <BrowseCatalogStatus loading={loading} retrying={retry.retrying}
               retryRef={retryControl} onRetry={retry.retry} />
