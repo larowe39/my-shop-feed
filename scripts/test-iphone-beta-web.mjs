@@ -3080,15 +3080,45 @@ test(discoveryPhotoRecovery
                 await assert.rejects(asLedgerViewer(db, null, "select count(*) from public.feedback_ledger"), { code: "42501" });
                 await guest.getByRole("button", { name: "Close", exact: true }).press("Enter");
                 await report.and(guest.locator(":focus")).waitFor();
+                await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
+                await guest.waitForURL(origin + "/search");
+                const search = guest.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
+                const lookup = "Synthetic private search wording";
+                await search.fill(lookup);
+                await guest.getByRole("button", { name: "Ledger", exact: true }).press("Enter");
+                await guest.getByText("Feedback about: Search", { exact: true }).waitFor();
+                await feedback.waitFor();
+                assert.equal(await feedback.inputValue(), "");
+                await guest.getByRole("button", { name: "I didn’t like something", exact: true }).press("Enter");
+                const searchFeedback = "The search results felt mixed.";
+                await feedback.fill(searchFeedback);
+                await guest.getByRole("button", { name: "Send privately", exact: true }).press("Enter");
+                await guest.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
+                assert.equal(reports.length, 2);
+                assert.equal(reports[1].p_body, searchFeedback);
+                assert.equal(reports[1].p_surface, "search");
+                assert.equal(reports[1].p_kind, "disliked");
+                assert.ok(!JSON.stringify(reports[1]).includes(lookup));
+                const allRows = (await readOperatorLedger(db)).map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
+                const totals = summarizeLedger(allRows, { expected: 2 });
+                assert.deepEqual(totals.groups, [
+                  { surface: "photo", kind: "blocked", count: 1 },
+                  { surface: "search", kind: "disliked", count: 1 },
+                ]);
+                for (const row of allRows) {
+                  assert.ok(!JSON.stringify(totals).includes(row.id) && !JSON.stringify(totals).includes(row.body));
+                }
+                await guest.getByRole("button", { name: "Close", exact: true }).press("Enter");
+                await guest.getByRole("heading", { name: "PENCHANT Ledger", exact: true }).waitFor({ state: "hidden" });
               } finally { await db.close(); }
             } else {
               assert.equal(await report.count(), 0);
+              await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
             }
-            await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
             await guest.waitForURL(origin + "/search");
             const finder = guest.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
             await finder.waitFor();
-            await finder.and(guest.locator(":focus")).waitFor();
+            if (!withdrawnShareLedger) await finder.and(guest.locator(":focus")).waitFor();
             await finder.fill(alternateTitle);
             const alternate = guest.getByRole("button", { name: "Open " + alternateTitle, exact: true });
             await alternate.waitFor();

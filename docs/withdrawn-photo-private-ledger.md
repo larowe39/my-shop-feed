@@ -15,3 +15,8 @@ send feedback to a hosted service.
 PENCHANT_SMOKE_ACCOUNT_SHARED_POST=withdrawn PENCHANT_SMOKE_WITHDRAWN_SHARE_LEDGER=1 \
   node --test scripts/test-iphone-beta-web.mjs
 ```
+
+The follow-up rehearsal sends one blocked-photo note and then one disliked
+Search note in the same test. It verifies that the operator's count report
+separates them by section, no note or entry ID appears in the count report,
+and Search's typed query is not part of the submission.
