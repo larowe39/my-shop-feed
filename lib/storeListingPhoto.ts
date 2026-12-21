@@ -58,7 +58,16 @@ export async function storeListingPhoto(
         onProgress?.("preparing");
         const { convertIphoneListingPhotoToJpeg } = await import("./iphoneHeicConverter");
         return convertIphoneListingPhotoToJpeg(uri);
-      }, requireTimelyReceipt ? POST_PHOTO_CONVERSION_DEADLINE_MS : undefined)
+      }, requireTimelyReceipt ? POST_PHOTO_CONVERSION_DEADLINE_MS : undefined,
+      Platform.OS === "web" && process.env.EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DERIVATIVE === "1"
+        ? async (bytes, signal) => {
+          if (!isCurrentOwner() || signal.aborted) throw new Error("Photo preparation cancelled");
+          onProgress?.("preparing");
+          const { webJpegDerivative } = await import("./webJpegDerivative");
+          const copy = await webJpegDerivative(new Blob([Uint8Array.from(bytes)], { type: "image/jpeg" }), signal);
+          if (!isCurrentOwner() || signal.aborted) throw new Error("Photo preparation cancelled");
+          return new Uint8Array(await copy.blob.arrayBuffer());
+        } : undefined)
     : { bytes: raw, format: getListingPhotoFormat(selected, contentType) };
   const { bytes: fileData, format } = prepared;
   if (!format) throw new Error("Unsupported photo format");

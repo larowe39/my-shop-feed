@@ -1052,3 +1052,16 @@ test("the complete photo-first gate proves the opt-in Feed against its existing 
   assert.equal(wanted.EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY, undefined);
   assert.equal(environmentForCheck({ PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1" }, names[1]).PENCHANT_SMOKE_FEED_WORDMARK_SCROLL, undefined);
 });
+
+test("photo publish rehearsal isolates the opt-in derivative and keeps live settings out", () => {
+  const names = selectChecks(["--group", "creatorPhotoPublishResilience"]).names;
+  assert.deepEqual(names, ["stagedBrowserJpegDerivative", "stageBrowserHeicDraftRecovery",
+    "studioPhotoStorageDeadline", "studioPublishEditViewerReceipts"]);
+  for (const name of names) {
+    const env = environmentForCheck({ EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DERIVATIVE: "1",
+      PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE: "1", EXPO_PUBLIC_SUPABASE_URL: "not-a-fixture" }, name);
+    assert.equal(env.EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DERIVATIVE, undefined);
+    assert.equal(env.EXPO_PUBLIC_SUPABASE_URL, undefined);
+    assert.equal(env.PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE, name === "stagedBrowserJpegDerivative" ? "1" : undefined);
+  }
+});

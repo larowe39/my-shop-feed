@@ -349,6 +349,8 @@ const suites = Object.freeze({
   uploadValidation: { PENCHANT_SMOKE_UPLOAD_VALIDATION: "1" },
   stageAuthorPendingText: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1", PENCHANT_SMOKE_STAGE_AUTHOR_PENDING_TEXT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stageBrowserHeicDraftRecovery: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  stagedBrowserJpegDerivative: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1",
+    PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   captionEditPendingPrivateLedger: { PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT: "1", PENCHANT_SMOKE_PENDING_POST_EDIT: "ledger", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   captionEditPending: { PENCHANT_SMOKE_CAPTION_EDIT_CONFLICT: "1", PENCHANT_SMOKE_PENDING_POST_EDIT: "status", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   postEditWriteDeadline: { PENCHANT_SMOKE_POST_EDIT_LOST_RECEIPT: "held", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -426,6 +428,10 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  creatorPhotoPublishResilience: [
+    "stagedBrowserJpegDerivative", "stageBrowserHeicDraftRecovery",
+    "studioPhotoStorageDeadline", "studioPublishEditViewerReceipts",
+  ],
   photoFirstPilotCombinedRehearsal: [
     "signedInFeedPinnedWordmark", "feedOptions", "pagedDiscoverWallKeyboardReturn",
     "withdrawnSharedPhotoPrivateLedger", "touchCollectionWithoutSave", "touchDiscoverDoubleLike",

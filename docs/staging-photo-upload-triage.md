@@ -158,3 +158,30 @@ clears the device caption backup only if it matches that post. Keeping the
 draft does not clear its backup, and a different saved caption stays
 restorable without restoring a photo or changing either post. The offline
 fixture uses disposable browser storage instead of an actual device backup.
+
+## Optional browser JPEG preparation
+
+`EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DERIVATIVE=1` is an opt-in test
+candidate, off by default. On the exact Staging project, a browser that can
+decode the selected oversized JPEG can prepare a bounded copy locally when
+Publish is tapped. Only that derivative can be sent to Storage. Selecting
+a photo alone still makes no upload, and errors leave the draft intact.
+Other encodings, including browser HEIC, keep their previous behavior.
+
+The browser fixture uses an artificially enlarged local JPEG and observes a
+single resized upload and a single listing confirmation. It does not verify
+Safari on a physical iPhone or authorize enabling the flag on a hosted host.
+
+### Publish resilience on the shared photo-first candidate
+
+The isolated `creatorPhotoPublishResilience` group checks the opt-in local
+JPEG derivative, the original manual recovery route, a Storage timeout, and
+separate receipt verification for publish and edit. No real iPhone, account,
+Storage bucket or environment flag is changed. A successful fixture does not
+diagnose the live HTTP 400 or authorize a Staging deployment.
+
+```sh
+node --test scripts/test-staging-heic-upload.mjs scripts/test-pilot-regressions.mjs
+node scripts/pilot-regressions.mjs --group creatorPhotoPublishResilience \
+  --evidence /tmp/penchant-publish-proof.ndjson --evidence-for "$(git rev-parse HEAD)"
+```

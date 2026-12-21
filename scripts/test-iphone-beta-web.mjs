@@ -52,6 +52,7 @@ const otherOwner = "dce1f651-5498-47e9-8fae-f6c342ba3ec2";
 const photoName = "1797623000000-a1.png";
 const stagingPath = (uid) => `${stage}/storage/v1/object/public/product-images/${uid}/${photoName}`;
 const stageBrowserHeicDraft = process.env.PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT === "1";
+const stagedWebJpegDerivative = stageBrowserHeicDraft && process.env.PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE === "1";
 const stageAuthorPendingText = stageBrowserHeicDraft && process.env.PENCHANT_SMOKE_STAGE_AUTHOR_PENDING_TEXT === "1";
 const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
 const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
@@ -421,6 +422,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
       ...(studioReceiptRestartReview || studioReceiptFreshReview || studioRestartDuringWrite || process.env.PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER === "1" ? { EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE: "1" } : {}),
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
+      ...(stagedWebJpegDerivative ? { EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DERIVATIVE: "1" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
       ...(withdrawnShareLedger || taggedComposer === "discovery-retry-ledger" || process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1" || Boolean(process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER) || studioReminderLedger || process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_FEEDBACK === "1" || process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER === "1" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || privateViewerDigest || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
@@ -1461,9 +1463,18 @@ test(discoveryPhotoRecovery
         assert.equal(request.method(), "POST");
         assert.match(new URL(request.url()).pathname, /[0-9]+-[a-f0-9]+[.]jpg$/);
         assert.equal(request.headers()["content-type"], "image/jpeg");
-        assert.deepEqual(request.postDataBuffer(), replacementJpeg);
+        const uploadBytes = request.postDataBuffer();
+        if (stagedWebJpegDerivative) {
+          assert.ok(uploadBytes.length > 6 && uploadBytes.length < 5 * 1024 * 1024);
+          assert.deepEqual([...uploadBytes.subarray(0, 3)], [255, 216, 255]);
+          assert.notDeepEqual(uploadBytes, replacementJpeg, "the published bytes came from the canvas derivative");
+        } else assert.deepEqual(uploadBytes, replacementJpeg);
         requests.jpeg++;
         const path = new URL(request.url()).pathname.split("/product-images/")[1];
+        if (stagedWebJpegDerivative) {
+          finalLocator = origin + "/storage/v1/object/public/product-images/" + path;
+          return route.fulfill({ status: 200, json: { Key: "product-images/" + path } });
+        }
         if (requests.jpeg === 1) return route.fulfill({ status: 400, json: {
           statusCode: "400", error: "SyntheticStorageCode", message: "Private synthetic backend diagnostic",
         } });
@@ -1551,6 +1562,12 @@ test(discoveryPhotoRecovery
       await choose({ name: "large-web.jpg", mimeType: "image/jpeg", buffer: largeWebJpeg }, "Change photo");
       await visibleText("Photo Ready").waitFor();
       await publish.click();
+      if (stagedWebJpegDerivative) {
+        await visibleText("Post saved.").waitFor();
+        assert.deepEqual([requests.jpeg, requests.posts], [1, 1], "one resized copy and one confirmed post");
+        assert.deepEqual(failures, []);
+        return;
+      }
       await visibleText("The photo wasn’t uploaded. Choose a photo under 5 MB. Your draft is still here.").waitFor();
       await page.getByText(/Choose a photo under 5 MB\.$/).filter({ visible: true }).waitFor();
       await retainedDraft();

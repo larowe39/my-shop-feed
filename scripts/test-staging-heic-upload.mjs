@@ -119,3 +119,27 @@ test("ordinary compatible uploads do not start or wait for a converter", async (
   const ready = await prepareStagingListingPhoto(iphone, jpeg, "ios", noConversion, 1);
   assert.equal(ready.bytes, jpeg);
 });
+
+test("the optional browser JPEG path only returns a bounded fresh derivative", async () => {
+  const large = Buffer.alloc(STAGING_PHOTO_BUCKET_BYTES + 16);
+  large.set(jpeg);
+  const picked = { ...iphone, uri: "blob:https://fixture.invalid/photo", fileName: "mislabeled.heic" };
+  const convert = async (input, signal) => {
+    assert.equal(input, large);
+    assert.equal(signal.aborted, false);
+    return jpeg;
+  };
+  await assert.rejects(prepareStagingListingPhoto(picked, large, "web", noConversion), /under 5 MB/);
+  const ready = await prepareStagingListingPhoto(picked, large, "web", noConversion, 50, convert);
+  assert.equal(ready.bytes, jpeg);
+  assert.equal(ready.format.contentType, "image/jpeg");
+  await assert.rejects(prepareStagingListingPhoto({ ...picked, width: 0 }, large, "web", noConversion, 50, noConversion), /smaller/);
+  await assert.rejects(prepareStagingListingPhoto(picked, fileType, "web", noConversion, 50, noConversion), /use the iPhone app/);
+  await assert.rejects(prepareStagingListingPhoto(picked, large, "web", noConversion, 50, async () => large), /smaller JPEG/);
+  let converterSignal;
+  await assert.rejects(prepareStagingListingPhoto(picked, large, "web", noConversion, 1, (_input, signal) => {
+    converterSignal = signal;
+    return new Promise(() => {});
+  }), /too long/);
+  assert.ok(converterSignal.aborted);
+});
