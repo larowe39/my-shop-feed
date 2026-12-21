@@ -69,6 +69,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const siblingName = "Another creator’s exact tagged photo";
   const differentName = "Similar caption with a different tag";
   const coveredName = "Tagged photo held for review";
+  const pendingName = "Tagged photo pending approval";
+  const protectedName = "Tagged photo in protected preview";
   let productDetailReads = 0;
   let detailEntered, releaseDetail;
   const awaitingDetail = new Promise((resolve) => { detailEntered = resolve; });
@@ -434,6 +436,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         { ...savedPost, id: makeId("8359"), title: differentName, catalog_product_id: motoProduct.id, url: null },
         { ...savedPost, id: makeId("8360"), title: coveredName, url: null,
           product_moderation: [{ status: "approved", is_hidden: false, is_blurred: true }] },
+        { ...savedPost, id: makeId("8361"), title: pendingName, url: null,
+          product_moderation: [{ status: "pending", is_hidden: false, is_blurred: false }] },
+        { ...savedPost, id: makeId("8362"), title: protectedName, url: null,
+          image_url: "https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/synthetic/synthetic.png" },
       ] : [];
       return route.fulfill({ response: original, json: [...rows, savedPost, ...stillTagged, ...browsingPhotos] });
     }
@@ -1524,7 +1530,15 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(productDetailReads, 3);
       assert.equal(await button("Open Link").count(), 1, "the separate source link is unchanged");
       if (coverTaggedPhoto) {
-        const refresh = button("Check optional source link");
+        const refresh = button("Check optional source link").and(page.locator('[aria-busy="false"]:not([aria-disabled="true"])'));
+        await refresh.waitFor();
+        savedPost = { ...savedPost, product_moderation: [{ status: "pending", is_hidden: false, is_blurred: false }] };
+        await refresh.press("Enter");
+        await detailHeading.waitFor({ state: "hidden" });
+        assert.equal(await show.count(), 0, "a pending public-looking row cannot open a product disclosure");
+        assert.equal(productDetailReads, 3);
+        // The tag control can disappear before the whole refresh retires its lock.
+        await refresh.waitFor();
         savedPost = { ...savedPost, product_moderation: [{ status: "approved", is_hidden: false, is_blurred: true }] };
         await refresh.press("Enter");
         const covered = button("View anyway");
@@ -1535,6 +1549,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         assert.equal(productDetailReads, 3, "covering a photo never asks for a name or model");
         await covered.press("Enter");
         assert.equal(await show.count(), 0, "temporary reveal doesn't restore product metadata");
+        await refresh.waitFor();
         savedPost = { ...savedPost, product_moderation: [{ status: "approved", is_hidden: false, is_blurred: false }] };
         await refresh.press("Enter");
         await show.waitFor();
@@ -1551,6 +1566,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         const other = button("Open " + siblingName);
         await other.waitFor();
         assert.equal(await button("Open " + coveredName).count(), 0);
+        assert.equal(await button("Open " + pendingName).count(), 0);
+        assert.equal(await button("Open " + protectedName).count(), 0);
         assert.equal(await button("Open " + differentName).count(), 0);
         assert.equal(await button("Open " + viewerCaption).count(), 0);
         assert.equal(await button("Open Link").count(), 0, "a tag collection is not a store");

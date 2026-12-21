@@ -10,7 +10,7 @@ import { useProducts } from "../../hooks/ProductsContext";
 import { useSellerBlocks } from "../../hooks/SellerBlocksContext";
 import { useBrowseCatalogRetry } from "../../hooks/use-browse-catalog-retry";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
-import { listingMediaPolicy } from "../../lib/listingMediaPolicy";
+import { relatedPhotoPreview } from "../../lib/relatedListings";
 import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
 import { exactTaggedPhotos } from "../../lib/taggedPhotoCollection";
 import { validCatalogTagId } from "../../lib/taggedProductLabel";
@@ -26,7 +26,7 @@ export default function TaggedPhotosScreen() {
   const available = TAGGED_PHOTO_COMPOSER && !!tagId;
   const canRead = status === "ready" || status === "signed_out";
   const matches = useMemo(() => available && canRead ? exactTaggedPhotos(products, tagId, from).filter((photo) =>
-    !!photo.image_url?.trim() && listingMediaPolicy(photo.moderation) === "visible" && canShowSeller(photo.user_id)
+    Boolean(relatedPhotoPreview(photo)) && canShowSeller(photo.user_id)
   ) : [], [available, canRead, products, tagId, from, canShowSeller]);
   const backId = useId();
   const title = useRef<React.ComponentRef<typeof Text>>(null);

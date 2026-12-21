@@ -572,9 +572,8 @@ export default function ProductDetailsScreen() {
               {categoryNavigation}
             </View>
           )}
-          {TAGGED_PHOTO_COMPOSER && validCatalogTagId(product.catalog_product_id) &&
-            !productsLoading && !catalogError && (blocksStatus === "ready" || blocksStatus === "signed_out") &&
-            listingMediaPolicy(product.moderation) === "visible" && (
+          {TAGGED_PHOTO_COMPOSER && validCatalogTagId(product.catalog_product_id) && eligibleHistoryPhoto &&
+            !productsLoading && !catalogError && (blocksStatus === "ready" || blocksStatus === "signed_out") && (
               <TaggedProductDetails key={JSON.stringify([viewerId, product.id, product.catalog_product_id])}
                 tagId={product.catalog_product_id} focusId={`${detailFocusPrefix}-tag-details`}
                 onBrowse={(event) => {
