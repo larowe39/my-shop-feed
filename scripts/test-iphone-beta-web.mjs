@@ -63,6 +63,7 @@ const searchBrowseReturnSmoke = process.env.PENCHANT_SMOKE_SEARCH_BROWSE_RETURN 
 const searchBrowseSmoke = sellerAccentSmoke || process.env.PENCHANT_SMOKE_SEARCH_BROWSE === "1";
 const savedActionsSmoke = process.env.PENCHANT_SMOKE_SAVED_ACTIONS === "1";
 const savedPrivateListsSmoke = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LISTS === "1";
+const savedListUndoScope = process.env.PENCHANT_SMOKE_SAVED_PRIVATE_LIST_UNDO_SCOPE === "1";
 const savedUnavailableSmoke = process.env.PENCHANT_SMOKE_SAVED_UNAVAILABLE === "1";
 const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1";
 const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHEMA_FALLBACK === "1";
@@ -12462,6 +12463,41 @@ test(discoveryPhotoRecovery
         await openList.press("Enter");
         await first.waitFor();
         await second.waitFor({ state: "hidden" });
+        if (savedListUndoScope) {
+          const savedGroup = () => page.evaluate(() => {
+            const data = Object.keys(sessionStorage).find((key) => key.startsWith("penchant.saved-photo-lists.v1."));
+            return data ? sessionStorage.getItem(data) : null;
+          });
+          const before = await savedGroup();
+          assert.ok(before);
+          const remove = button("Remove Café Trail Pack from Saved");
+          await remove.press("Enter");
+          await visibleText("Couldn’t remove that item from Saved. Try again.").waitFor();
+          await first.waitFor();
+          assert.equal(await savedGroup(), before);
+          await remove.press("Enter");
+          await visibleText("No photos in this list yet").waitFor();
+          await first.waitFor({ state: "hidden" });
+          assert.equal(await second.count(), 0, "unbookmarking the final item never widens the private list");
+          assert.equal(await openList.getAttribute("aria-pressed"), "true");
+          assert.equal(await savedGroup(), before, "list membership must survive temporary removal from Saved");
+          const undo = button("Undo");
+          state.failNextSave = true;
+          await undo.press("Enter");
+          await visibleText("Couldn’t undo the removal. Try again.").waitFor();
+          assert.equal(await first.count(), 0);
+          await undo.press("Enter");
+          await first.waitFor();
+          await visibleText("Added back to Saved.").waitFor();
+          assert.equal(await openList.getAttribute("aria-pressed"), "true");
+          assert.equal(await second.count(), 0);
+          assert.equal(await savedGroup(), before);
+          assert.equal(attemptedTransfer, 0);
+          assert.equal(state.savedDeletes, 1);
+          assert.equal(state.restores, 1);
+          assert.deepEqual(failures, []);
+          return;
+        }
         await search.fill("reading lamp");
         await visibleText("No matches in Saved").waitFor();
         assert.equal(await first.count(), 0);
