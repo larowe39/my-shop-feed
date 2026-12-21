@@ -103,3 +103,10 @@ Publish remains disabled until the receipt is reviewed. The creator
 can use **Find this post** to confirm the existing write without sending
 a second upload or post. This is separate from upload-error recovery
 and is not a physical-phone or native keyboard test.
+
+The joined touch rehearsal switches between two distinct failures. For
+the rejected original image it offers another photo. For the later lost
+post receipt it offers **Find this post** instead of another upload.
+The creator reviews and edits the earlier post once, and a separate
+guest sees the same replacement photo. The two upload attempts yield
+exactly one stored post in the synthetic fixture.

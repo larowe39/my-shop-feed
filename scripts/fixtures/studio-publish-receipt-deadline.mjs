@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, replaceFirst = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   const title = "Synthetic workbench light";
@@ -16,8 +16,13 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
   const storage = "/storage/v1/object/product-images/";
   await page.route((url) => url.origin === origin && url.pathname.startsWith(storage), (route) => {
     assert.equal(route.request().method(), "POST");
-    assert.deepEqual(route.request().postDataBuffer(), fixtureAvatarPng);
-    assert.equal(++uploads, 1);
+    uploads++;
+    if (replaceFirst && uploads === 1) {
+      assert.deepEqual(route.request().postDataBuffer(), fixtureAvatarPng);
+      return route.fulfill({ status: 413, json: { error: "FixturePayloadTooLarge" } });
+    }
+    assert.equal(uploads, replaceFirst ? 2 : 1);
+    assert.deepEqual(route.request().postDataBuffer(), replaceFirst ? replacementJpeg : fixtureAvatarPng);
     objectPath = new URL(route.request().url()).pathname.slice(storage.length);
     assert.ok(objectPath.startsWith(commerceCreatorId + "/"));
     return route.fulfill({ status: 200, json: { Key: "product-images/" + objectPath } });
@@ -26,7 +31,8 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     await page.route((url) => url.origin === origin && url.pathname.startsWith("/storage/v1/object/public/product-images/"), (route) => {
       assert.equal(route.request().method(), "GET");
       assert.equal(route.request().url(), listing.image_url);
-      return route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng });
+      return route.fulfill({ status: 200, contentType: replaceFirst ? "image/jpeg" : "image/png",
+        body: replaceFirst ? replacementJpeg : fixtureAvatarPng });
     });
   }
   await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products", async (route) => {
@@ -79,6 +85,22 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     const [picker] = await Promise.all([page.waitForEvent("filechooser"), activate(button("Photo Library"))]);
     await picker.setFiles({ name: "synthetic-workbench.png", mimeType: "image/png", buffer: fixtureAvatarPng });
     await text("Photo Ready").waitFor();
+    if (replaceFirst) {
+      await activate(button("Publish to Feed"));
+      await text("This post photo is too large to upload. No post was saved. Your draft is still here.").waitFor();
+      assert.equal(insertAttempts, 0);
+      assert.equal(await button("Find this post").count(), 0);
+      assert.equal(await draft.inputValue(), title);
+      const choose = button("Choose a different photo");
+      await page.setViewportSize({ width: 320, height: 360 });
+      const [replacement] = await Promise.all([page.waitForEvent("filechooser"), activate(choose)]);
+      await replacement.setFiles({ name: "smaller-workbench.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
+      await choose.waitFor({ state: "hidden" });
+      await text("Photo Ready").waitFor();
+      assert.equal(uploads, 1);
+      assert.equal(insertAttempts, 0);
+      assert.equal(await draft.inputValue(), title);
+    }
     await page.clock.install();
     const started = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/rest/v1/products");
     await activate(button("Publish to Feed"));
@@ -89,6 +111,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.equal(await draft.inputValue(), title);
     assert.equal(await button("Publish to Feed").isDisabled(), true);
     assert.equal(await text("Post saved.").count(), 0);
+    if (replaceFirst) assert.equal(await button("Choose a different photo").count(), 0);
     const find = button("Find this post");
     if (touch) {
       await page.setViewportSize({ width: 320, height: 360 });
@@ -101,18 +124,18 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     release();
     assert.equal(await button("Publish to Feed").isDisabled(), true);
     assert.equal(await draft.inputValue(), title);
-    assert.equal(uploads, 1);
+    assert.equal(uploads, replaceFirst ? 2 : 1);
     assert.equal(insertAttempts, 1);
     assert.equal(reads, 1);
     assert.equal(reviews, 0);
-    if (touch) assert.ok(await page.evaluate(() => window.fixtureReceiptTouches) >= 3,
+    if (touch) assert.ok(await page.evaluate(() => window.fixtureReceiptTouches) >= (replaceFirst ? 5 : 3),
       "the pending receipt path used touches, not just keyboard activation");
     if (fullLoop) {
       // Simulate the separate moderation approval in the disposable fixture
       // only. Neither verifying a receipt nor editing the caption approves it.
       listing = { ...listing, product_moderation: { status: "approved", is_hidden: false, is_blurred: false } };
       const sourcePhoto = listing.image_url;
-      await button("View earlier post").press("Enter");
+      await activate(button("View earlier post"));
       await page.waitForURL(origin + "/" + productId);
       await page.getByRole("heading", { name: title, exact: true }).waitFor();
       await button("Edit Post").press("Enter");
@@ -138,7 +161,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await page.locator(`img[src="${sourcePhoto}"]`).filter({ visible: true }).first().evaluate((image) => image.decode());
       assert.equal(await button("Edit Post").count(), 0);
       assert.equal(await button("Open Link").count(), 0);
-      assert.deepEqual({ uploads, insertAttempts, editAttempts }, { uploads: 1, insertAttempts: 1, editAttempts: 1 });
+      assert.deepEqual({ uploads, insertAttempts, editAttempts }, { uploads: replaceFirst ? 2 : 1, insertAttempts: 1, editAttempts: 1 });
       assert.equal(listing.image_url, sourcePhoto);
     }
   } finally {
