@@ -931,7 +931,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       releaseNike();
     }
   } else if (photoLabel) {
-    const scan = button("Suggest brand and product from photo");
+    const scan = button("Look up a product by barcode");
     const reference = button("Choose a separate barcode photo");
     await caption.fill(postText);
     assert.equal(await reference.count(), 0, "a label photo is optional and belongs to a selected post photo");
@@ -967,6 +967,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await button("Use post photo for barcode").waitFor();
     await referenceNotice.waitFor();
     await postedPhotoNotice.waitFor();
+    await page.getByText("Reads a visible barcode on your device, not the brand logo. This check doesn’t upload the photo.", { exact: true }).waitFor();
     assert.equal(await caption.inputValue(), postText);
     assert.deepEqual([uploads, postBodies.length, unscopedReads.length], [0, 0, 0],
       "choosing a reference photo never uploads, publishes or looks up a code");
@@ -980,7 +981,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await caption.inputValue(), postText);
     assert.equal(uploads, 0);
   } else if (photoBrand) {
-    const scan = button("Suggest brand and product from photo");
+    const scan = button("Look up a product by barcode");
     const use = button(`Use suggested product: ${audio.name}, ${codeProduct.name}`);
     assert.equal(await scan.count(), 0);
     const [picker] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
@@ -1533,7 +1534,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await postedPhotoNotice.waitFor();
   if (!photoBarcode && !photoBrand) {
     assert.equal(await button("Read product barcode from photo").count(), 0, "default pilot has no photo scanner");
-    assert.equal(await button("Suggest brand and product from photo").count(), 0, "default pilot has no photo suggestions");
+    assert.equal(await button("Look up a product by barcode").count(), 0, "default pilot has no photo suggestions");
   }
   if ((linkedRecovery && !touchSource) || attachLater || cappedOptionalSource) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
   if (sourceRecovery || touchSource) {

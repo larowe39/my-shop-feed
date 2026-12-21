@@ -307,13 +307,13 @@ export function TaggedUploadFields({
       )}
       {!selectedBrand && !brandTerm && supportsPickedPhotoBarcode(barcodePhoto) && (
         <>
-          <Pressable accessibilityRole="button" accessibilityLabel="Suggest brand and product from photo"
+          <Pressable accessibilityRole="button" accessibilityLabel="Look up a product by barcode"
             accessibilityState={{ busy: barcodePending, disabled: disabled || barcodePending }}
             disabled={disabled || barcodePending} onPress={() => void lookForBarcode()} style={styles.option}>
             <Text style={styles.optionText}>{currentBarcode?.outcome === "index-read" ? "Checking the product catalog…"
-              : barcodePending ? "Checking barcode…" : "Suggest brand and product from photo"}</Text>
+              : barcodePending ? "Checking barcode…" : "Look up a product by barcode"}</Text>
           </Pressable>
-          <Text style={styles.hint}>Reads the printed product number, if visible. It doesn’t upload the photo.</Text>
+          <Text style={styles.hint}>Reads a visible barcode on your device, not the brand logo. This check doesn’t upload the photo.</Text>
           {currentBarcode?.outcome === "too-large" &&
             <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>{BARCODE_SIZE_GUIDANCE}</Text>}
           {currentBarcode?.outcome === "unreadable" &&

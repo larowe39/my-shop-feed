@@ -8,6 +8,14 @@ import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 
 const suites = Object.freeze({
   core: {},
+  signedInFeedToCenteredCategory: {
+    PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1",
+    PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+  },
+  stageUploadDetailsPrivateLedger: {
+    PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1", PENCHANT_SMOKE_STAGE_UPLOAD_DETAILS_LEDGER: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+  },
   signedInFeedPinnedWordmark: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   sharedPhotoAfterRequiredSignIn: { PENCHANT_SMOKE_ACCOUNT_SHARED_POST: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   withdrawnShareAfterRequiredSignIn: { PENCHANT_SMOKE_ACCOUNT_SHARED_POST: "withdrawn", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -428,6 +436,11 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  photoPilotCohesion: [
+    "signedInFeedToCenteredCategory", "pagedDiscoverWallKeyboardReturn",
+    "pickedPhotoSuggestBrand", "stageUploadDetailsPrivateLedger",
+    "stagedBrowserJpegDerivative", "ledgerNetworkDeadline",
+  ],
   creatorPhotoPublishResilience: [
     "stagedBrowserJpegDerivative", "stageBrowserHeicDraftRecovery",
     "studioPhotoStorageDeadline", "studioPublishEditViewerReceipts",
