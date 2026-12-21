@@ -101,7 +101,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer" && !attachLater;
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
   const reportCatalogGap = process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1";
-  assert.ok(!reportCatalogGap || mode === "unlisted-photo-only-viewer");
+  const catalogueWithoutLedger = process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER_OFF === "1";
+  assert.ok(!(reportCatalogGap && catalogueWithoutLedger));
+  assert.ok(!(reportCatalogGap || catalogueWithoutLedger) || mode === "unlisted-photo-only-viewer");
   let brandGapUnavailable = reportCatalogGap;
   let productGap = false;
   const viewerDiscovery = codeDiscovery || photoOnly;
@@ -1155,6 +1157,35 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await brand.fill("");
     productGap = false;
   }
+  if (catalogueWithoutLedger) {
+    const typedBrand = "Fixture Unlisted Workshop Maker";
+    const missingBrand = button("Report missing brand suggestion privately");
+    const missingProduct = button("Report missing product suggestion privately");
+    const result = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
+    for (const procedure of ["new_ledger_request_id", "accept_ledger_feedback"]) {
+      await page.route(at("/rest/v1/rpc/" + procedure), () => assert.fail("Ledger is disabled; no receipt or submission is allowed"));
+    }
+    const brandResponse = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return url.pathname === "/rest/v1/catalog_brands" && url.searchParams.get("name")?.includes("Unlisted Workshop") &&
+        response.status() === 200;
+    });
+    await Promise.all([brandResponse, brand.fill(typedBrand)]);
+    await page.getByText("Can’t find it? Keep what you typed. You can still post without a product.", { exact: true }).waitFor();
+    assert.equal(await missingBrand.count(), 0);
+    await brand.fill(audio.name);
+    await button("Brand suggestion: " + audio.name).press("Enter");
+    productGap = true;
+    await result.fill("Fixture Unlisted Model");
+    await page.getByText("No matching products for " + audio.name + ". You can still post.", { exact: true }).waitFor();
+    assert.equal(await missingProduct.count(), 0);
+    assert.equal(await button("Ledger").count(), 0);
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(uploads, 0);
+    assert.equal(postBodies.length, 0);
+    await brand.fill("");
+    productGap = false;
+  }
   await activate(button("Publish to Feed"));
   if (storageRejectsFirst) {
     await page.getByText(sizeRecovery
@@ -1262,7 +1293,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(await referenceNotice.count(), 0, "a confirmed publish clears the private reference notice");
   if (photoOnly) {
     assert.equal(postBodies[0].url, correctedSource || attachLater ? intendedSource : null);
-    if (reportCatalogGap) assert.ok(optionalCatalogReads > 0, "the optional catalogue check did not prevent publishing");
+    if (reportCatalogGap || catalogueWithoutLedger) assert.ok(optionalCatalogReads > 0, "the optional catalogue check did not prevent publishing");
     else assert.equal(optionalCatalogReads, 0, "a photo-only contribution never needs a catalog lookup");
   }
   if (linkedRecovery) {
