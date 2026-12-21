@@ -80,7 +80,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const onboardingTagReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_ONBOARDING === "1";
   assert.ok(!onboardingTagReturn || guestTagTravel);
   const sourceTagReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_SOURCE;
-  assert.ok(!sourceTagReturn || (guestTagTravel && ["changed", "removed"].includes(sourceTagReturn)));
+  assert.ok(!sourceTagReturn || (guestTagTravel && ["changed", "removed", "guest"].includes(sourceTagReturn)));
   const oldGallerySource = "https://old-gallery-source.example.invalid/item?variant=a";
   const newGallerySource = "https://new-gallery-source.example.invalid/item?variant=b";
   let gallerySource = sourceTagReturn ? oldGallerySource : null;
@@ -1827,6 +1827,16 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
                 await page.getByText("External site: old-gallery-source.example.invalid", { exact: true }).waitFor();
                 assert.equal(await button("Open Link").count(), 1);
                 assert.deepEqual(await page.evaluate(() => window.galleryOpenedUrls), []);
+                if (sourceTagReturn === "guest") {
+                  const openedFrom = page.url();
+                  await button("Open Link").press("Enter");
+                  await page.waitForFunction(() => window.galleryOpenedUrls.length === 1);
+                  assert.deepEqual(await page.evaluate(() => window.galleryOpenedUrls), [oldGallerySource]);
+                  assert.equal(page.url(), openedFrom, "the photo remains the in-app destination");
+                  assert.equal(sourceAttemptCount, 0, "a signed-out source tap does not create an analytics event");
+                  assert.equal(await button("Save product").count(), 1);
+                  return;
+                }
               }
               let saveWrites = 0;
               const trackWrites = (request) => {
