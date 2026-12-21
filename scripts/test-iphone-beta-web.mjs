@@ -5641,6 +5641,59 @@ test(discoveryPhotoRecovery
       return;
     }
 
+    if (process.env.PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY === "1") {
+      await page.setViewportSize({width:350,height:540});
+      const photo = origin + "/fixture-search-tab-query.png";
+      await page.route(photo, (route) => route.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+      state.collectionAdditions = Array.from({length:18}, (_, i) => ({
+        id:"62000000-0000-4000-8000-" + String(i+1).padStart(12,"0"),
+        title:"Toolcase fixture " + i, brand:"Fixture Workshop", category:"tools", price:null, url:null,
+        image_url:photo, user_id:sellerId, created_at:"2026-12-21T07:00:00Z",
+        catalog_product_id:null,catalog_variant_id:null,
+        product_moderation:{status:"approved",is_hidden:false,is_blurred:false},
+      }));
+      await page.goto(origin + "/sign-in");
+      await page.getByPlaceholder("Email", {exact:true}).fill(testerEmail);
+      await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
+      await page.getByRole("button", {name:"Sign in",exact:true}).press("Enter");
+      const tab = page.getByRole("tab", {name:/^Search$/});
+      await tab.press("Enter");
+      await page.waitForURL(origin + "/search");
+      const search = page.getByPlaceholder("Photos, creators, categories, brands",{exact:true});
+      const top = await search.evaluate((input) => input.getBoundingClientRect().top);
+      await search.fill("Toolcase");
+      const filter = page.getByRole("button",{name:"Filter results to photos",exact:true});
+      await filter.press("Enter");
+      const first = page.getByRole("button",{name:"Open Toolcase fixture 0",exact:true});
+      await first.waitFor();
+      await first.evaluate((node) => {
+        for(let p=node.parentElement;p;p=p.parentElement) {
+          if(p.scrollHeight > p.clientHeight + 150 && /auto|scroll/.test(getComputedStyle(p).overflowY)) {
+            p.scrollTop = 240;
+            return;
+          }
+        }
+        throw new Error("Expected a scrollable filtered photo grid.");
+      });
+      await page.waitForFunction(({label,top}) => {
+        const field = [...document.querySelectorAll("input")].find(input=>input.placeholder===label);
+        return field && field.getBoundingClientRect().top < top - 30;
+      },{label:"Photos, creators, categories, brands",top});
+      const catalogReads = state.catalogReads;
+      await tab.press("Enter");
+      await page.waitForFunction(({label,top}) => {
+        const field = [...document.querySelectorAll("input")].find(input=>input.placeholder===label);
+        return field && Math.abs(field.getBoundingClientRect().top-top)<=2;
+      },{label:"Photos, creators, categories, brands",top});
+      assert.equal(await search.inputValue(),"Toolcase");
+      assert.equal(await filter.getAttribute("aria-pressed"),"true");
+      assert.equal(await first.count(),1);
+      assert.equal(state.catalogReads,catalogReads);
+      assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);
+      assert.deepEqual(failures,[]);
+      return;
+    }
+
     if (feedWordmarkScroll) {
       await page.setViewportSize({ width: 360, height: 570 });
       const pinnedFeedStatus = process.env.PENCHANT_SMOKE_PINNED_FEED_STATUS === "1";
