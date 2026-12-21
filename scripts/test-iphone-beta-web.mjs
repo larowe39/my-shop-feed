@@ -22,7 +22,7 @@ import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId 
 import { reportBookmarkConfirmationProblem, reportPhotoPageReadProblem, reportPhotoImageProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoReplacementAfterFailure, exerciseStudioPhotoStorageDeadline, exerciseStudioPublishReceiptDeadline, studioKeyboardReceiptFixtureId } from "./fixtures/studio-publish-receipt-deadline.mjs";
-import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId, taggedBrowseProductFixtureId, taggedBrowseSiblingFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
+import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId, taggedBrowseProductFixtureId, taggedBrowseSiblingFixtureId, taggedBrowseNextFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
 import { exerciseCaptionEditConflict, exerciseSellerEdit, exerciseTaggedCaptionEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
 import {
   commerceBuyerEmail, commerceBuyerId, commerceCreatorId,
@@ -327,6 +327,7 @@ if (["photo-barcode-label-retry-source", "unlisted-photo-category-viewer"].inclu
 if (process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1") {
   routes.add(`/tagged/${taggedBrowseProductFixtureId}`);
   routes.add(`/${taggedBrowseSiblingFixtureId}`);
+  if (process.env.PENCHANT_SMOKE_ADJACENT_TAG_PHOTOS === "1") routes.add(`/${taggedBrowseNextFixtureId}`);
 }
 if (brandEncodingSmoke) {
   for (const b of literalBrandFixtures) {
@@ -940,7 +941,7 @@ test(discoveryPhotoRecovery
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn || detailPrivateListsSmoke, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn || detailPrivateListsSmoke, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1" ? taggedBrowseNextFixtureId : savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -4867,9 +4868,14 @@ test(discoveryPhotoRecovery
       }
       if (["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(taggedComposer)) {
         assert.equal(state.commerceBuyerSignIns, 1);
-        assert.equal(state.commerceBuyerSaveAttempts, 2);
-        assert.equal(state.commerceBuyerSaves, 1);
-        assert.equal(state.commerceBuyerShopClicks, (taggedComposer === "photo-barcode-label-retry-source" &&
+        const galleryCollection = process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1";
+        const blockedGalleryReturn = process.env.PENCHANT_SMOKE_GUEST_TAG_RETURN_BLOCKED === "1";
+        assert.equal(state.commerceBuyerSaveAttempts, galleryCollection || blockedGalleryReturn ? 0 : 2);
+        assert.equal(state.commerceBuyerSaves, galleryCollection || blockedGalleryReturn ? 0 : 1);
+        if (galleryCollection || blockedGalleryReturn) {
+          assert.equal(state.additionalBuyerSaveWrites, galleryCollection ? 1 : 0);
+          assert.equal(state.commerceBuyerShopClicks, 0);
+        } else assert.equal(state.commerceBuyerShopClicks, (taggedComposer === "photo-barcode-label-retry-source" &&
           process.env.PENCHANT_SMOKE_STUDIO_EDIT_SOURCE !== "remove") ||
           process.env.PENCHANT_SMOKE_STUDIO_SOURCE_RECOVERY === "correct" ||
           !!process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER ? 1 : 0);

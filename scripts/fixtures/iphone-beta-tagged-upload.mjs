@@ -26,6 +26,7 @@ const codeProduct = item(audio, "8220", "Fixture Barcode Speakers", "electronics
 const variantCodeProduct = item(audio, "8221", "Fixture Barcode Amplifier", "electronics", "Electronics");
 export const taggedBrowseProductFixtureId = codeProduct.id;
 export const taggedBrowseSiblingFixtureId = makeId("8358");
+export const taggedBrowseNextFixtureId = makeId("8365");
 
 export async function exerciseTaggedComposer({ page, origin, mode }) {
   const touchRecovery = mode === "photo-barcode-label-retry-size-touch";
@@ -69,7 +70,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.ok(!adjacentTagPhotos || browseTaggedPhotos);
   const guestTagTravel = process.env.PENCHANT_SMOKE_GUEST_TAG_RETURN === "1";
   assert.ok(!guestTagTravel || adjacentTagPhotos);
-  const anotherTagPhotoId = makeId("8365");
+  const anotherTagPhotoId = taggedBrowseNextFixtureId;
+  const guestTagCollect = process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1";
+  assert.ok(!guestTagCollect || guestTagTravel);
   const anotherTagPhotoName = "Another exact-tag post after the first";
   const sparseTagGallery = process.env.PENCHANT_SMOKE_SPARSE_TAG_GALLERY === "1";
   assert.ok(!sparseTagGallery || browseTaggedPhotos);
@@ -1788,6 +1791,50 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
               await page.getByText("Photo 2 of 2 with this tag", { exact: true }).filter({ visible: true }).waitFor();
               await button("Save product").waitFor();
               assert.equal(saveWrites, 0, "sign-in does not save a photo without a fresh tap");
+              if (guestTagCollect) {
+                const save = button("Save product");
+                const receipt = page.waitForResponse((response) => {
+                  const request = response.request();
+                  return new URL(request.url()).pathname === "/rest/v1/product_saves" &&
+                    request.method() === "POST" && request.postDataJSON().product_id === anotherTagPhotoId;
+                });
+                await save.press("Enter");
+                assert.equal((await receipt).status(), 201);
+                await button("Remove saved product").waitFor();
+                await page.reload();
+                await page.getByRole("heading", { name: anotherTagPhotoName, exact: true }).waitFor();
+                await button("Remove saved product").waitFor();
+                assert.equal(saveWrites, 1, "the returned photo was saved only by the fresh tap");
+                const listLabel = "Fixture second gallery photo only";
+                let listNameWrites = 0;
+                const watchPrivateText = (request) => {
+                  if (request.url().includes(encodeURIComponent(listLabel)) || request.postData()?.includes(listLabel)) listNameWrites++;
+                };
+                page.on("request", watchPrivateText);
+                await page.setViewportSize({ width: 320, height: 350 });
+                await button("Organize in private lists").press("Enter");
+                const sheet = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: "Organize saved photo", exact: true }) });
+                await sheet.getByRole("button", { name: "New list for this photo", exact: true }).press("Enter");
+                const field = sheet.getByRole("textbox", { name: "Name for the new private list", exact: true });
+                await field.fill(listLabel);
+                await sheet.getByRole("button", { name: "Create list and add photo", exact: true }).press("Enter");
+                await sheet.getByText("Added to " + listLabel + ".", { exact: true }).waitFor();
+                await button("Done organizing").press("Enter");
+                await sheet.waitFor({ state: "hidden" });
+                await page.goto(origin + "/profile");
+                await button("Private lists").press("Enter");
+                await button("Open private list: " + listLabel).press("Enter");
+                await button("Open " + anotherTagPhotoName).waitFor();
+                assert.equal(await button("Open " + viewerCaption).count(), 0,
+                  "the launch photo is not added to the return photo's list");
+                assert.equal(await button("Open " + siblingName).count(), 0);
+                assert.equal(saveWrites, 1, "organizing the photo never issues another Save");
+                assert.equal(listNameWrites, 0, "the private list title stays in device storage");
+                assert.equal(postBodies.length, 1, "the viewer did not republish");
+                page.off("request", watchPrivateText);
+                page.off("request", trackWrites);
+                return;
+              }
               page.off("request", trackWrites);
             }
             await previous.press("Enter");
