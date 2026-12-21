@@ -1519,6 +1519,7 @@ test(discoveryPhotoRecovery
       await visibleText("The photo wasn’t uploaded. To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy. Your draft is still here.").waitFor();
       await page.getByText(/To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy\.$/).filter({ visible: true }).waitFor();
       await retainedDraft();
+      assert.equal(await visibleText("Photo preview isn’t available for this account in Staging.").count(), 0);
       assert.deepEqual(requests, { jpeg: 0, posts: 0, pending: 0, review: 0 });
 
       const largeWebJpeg = Buffer.alloc(5 * 1024 * 1024 + 16);
@@ -1554,6 +1555,7 @@ test(discoveryPhotoRecovery
       ]);
       await reviewResponse.finished();
       await visibleText("Post saved.").waitFor();
+      await visibleText("Photo preview isn’t available for this account in Staging.").waitFor();
       await page.getByRole("button", { name: "View your post", exact: true }).waitFor();
       assert.equal(await browse.inputValue(), "", "clear only after the post receipt");
       assert.deepEqual(requests, { jpeg: 3, posts: 1, pending: 1, review: 1 });

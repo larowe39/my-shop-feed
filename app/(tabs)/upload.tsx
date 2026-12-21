@@ -44,6 +44,7 @@ import { trackEvent } from "../../lib/analytics";
 import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
 import { supabase } from "../../lib/supabase";
 import { isStagingPhotoUpload, StagingHeicUploadError } from "../../lib/stagingHeicUpload";
+import { stagingPreviewUnavailableAfterPublish } from "../../lib/stagingListingPhotos";
 import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
 import { canMakeSmallerPostJpeg, makeSmallerPostJpeg } from "../../lib/smallerPostJpeg";
 import { photoUploadNextStep, PhotoUploadTransferError } from "../../lib/photoUploadTransport";
@@ -249,7 +250,7 @@ function SignedInUpload() {
   const [photoFailureHint, setPhotoFailureHint] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState<{
     message: string; listingId: string | null;
-    receipt?: symbol; review?: AuthorReviewOutcome;
+    receipt?: symbol; review?: AuthorReviewOutcome; previewUnavailable?: boolean;
   } | null>(null);
   const publishedListingId = submitSuccess?.listingId;
   const pendingAuthorReview = submitSuccess?.review ? null : submitSuccess?.receipt;
@@ -916,7 +917,11 @@ function SignedInUpload() {
       }
       resetListingDraft();
       const receipt = Symbol("publish receipt");
-      setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId, receipt });
+      setSubmitSuccess({
+        message: savedMessage, listingId: confirmedListingId, receipt,
+        previewUnavailable: stagingPreviewUnavailableAfterPublish(publicUrl, session.user.id,
+          process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS),
+      });
 
       // A confirmed insert is success even if later services fail.
       // Do not prompt a duplicate publish because refresh or moderation failed.
@@ -944,7 +949,11 @@ function SignedInUpload() {
       if (__DEV__) console.warn("Listing publish interrupted", photoPublishDiagnostic(step, error));
       if (step === "saved") {
         if (currentOwnerId.current === session.user.id) {
-          setSubmitSuccess({ message: "Post saved.", listingId: confirmedListingId, review: "unconfirmed" });
+          setSubmitSuccess({
+            message: "Post saved.", listingId: confirmedListingId, review: "unconfirmed",
+            previewUnavailable: stagingPreviewUnavailableAfterPublish(attemptImageUrl, session.user.id,
+              process.env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS),
+          });
         }
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
         if (currentOwnerId.current !== session.user.id) return;
@@ -1841,6 +1850,9 @@ function SignedInUpload() {
                     ? "Checking photo review…"
                     : "Photo visibility can change after review."}
               </Text>
+              {publishedListingId && submitSuccess.previewUnavailable && (
+                <Text style={styles.reviewHint}>Photo preview isn’t available for this account in Staging.</Text>
+              )}
               {publishedListingId && (
                 <TouchableOpacity nativeID={receiptActionId} accessibilityRole="button" style={styles.reviewButton}
                   onPress={(event) => {

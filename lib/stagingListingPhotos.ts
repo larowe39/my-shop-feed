@@ -41,6 +41,15 @@ export function stagingListingPhotoRequest(
   return gateway;
 }
 
+// Explain a known viewer limitation, never a possible network outage.
+export function stagingPreviewUnavailableAfterPublish(
+  locator: string | null | undefined, ownerId: string, projectUrl: string | undefined, enabled: string | undefined,
+): boolean {
+  if (!locator || !ownerId || ![STAGING_LISTING_PHOTO_ORIGIN, STAGING_LISTING_PHOTO_ORIGIN + "/"].includes(projectUrl ?? "") ||
+      !isPrivateStagingListingPhoto(locator)) return false;
+  return stagingListingPhotoRequest(locator, ownerId, ownerId, projectUrl, enabled) === null;
+}
+
 export async function readStagingListingPhoto(response: Response) {
   const mime = response.headers.get("content-type")?.split(";")[0];
   if (response.status !== 200 || !mime || !types.has(mime) ||
