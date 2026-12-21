@@ -1,3 +1,5 @@
+import { CatalogReadDeadlineError, catalogReadWithDeadline } from "./catalogReadDeadline.ts";
+
 type PhotoAsset = {
   uri: string;
   fileName?: string | null;
@@ -11,6 +13,7 @@ export const MAX_SDK_HEIC_INPUT_BYTES = 20 * 1024 * 1024;
 export const MAX_SDK_HEIC_PIXELS = 50_000_000;
 export const STAGING_PHOTO_MAX_SIDE = 1920;
 export const STAGING_PHOTO_BUCKET_BYTES = 5 * 1024 * 1024;
+export const POST_PHOTO_CONVERSION_DEADLINE_MS = 15_000;
 const stillHevcBrands = new Set(["heic", "heix"]);
 const excludedBrands = new Set(["msf1", "hevc", "hevx", "avif", "avis"]);
 const jpeg = { extension: "jpg", contentType: "image/jpeg" } as const;
@@ -65,6 +68,7 @@ function portablePhotoFormat(bytes: Uint8Array) {
 export async function prepareStagingListingPhoto(
   asset: PhotoAsset, bytes: Uint8Array, platform: string,
   convertOnIphone: (uri: string) => Promise<Uint8Array>,
+  conversionDeadlineMs?: number,
 ) {
   if (bytes.length > MAX_SDK_HEIC_INPUT_BYTES) {
     throw new StagingHeicUploadError("This photo is too large. Choose a smaller copy.");
@@ -88,10 +92,17 @@ export async function prepareStagingListingPhoto(
     throw new StagingHeicUploadError("Choose a smaller copy of this photo, or export it as JPEG.");
   }
   try {
-    const converted = await convertOnIphone(asset.uri);
+    // Native conversion may finish after the local wait ends. A late result
+    // belongs to the abandoned attempt and must never reach Storage.
+    const converted = conversionDeadlineMs === undefined
+      ? await convertOnIphone(asset.uri)
+      : await catalogReadWithDeadline(() => convertOnIphone(asset.uri), conversionDeadlineMs);
     if (!looksLikeJpeg(converted) || converted.length > STAGING_PHOTO_BUCKET_BYTES) throw new Error("Invalid JPEG");
     return { bytes: converted, format: jpeg };
-  } catch {
+  } catch (error) {
+    if (error instanceof CatalogReadDeadlineError) {
+      throw new StagingHeicUploadError("Preparing this photo took too long. Try again or choose a smaller JPEG.");
+    }
     // Don't leak local URI/system errors, and never upload the unconverted original.
     if (format === jpeg) throw new StagingHeicUploadError("Couldn’t make a smaller copy of this iPhone photo. Choose a copy under 5 MB.");
     throw new StagingHeicUploadError("Couldn’t convert this iPhone photo. Choose a JPEG or PNG copy.");
