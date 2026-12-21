@@ -125,8 +125,11 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
   const reportCatalogGap = process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1";
   assert.ok(!reportCatalogGap || mode === "unlisted-photo-only-viewer");
-  const partialCatalogGap = reportCatalogGap && process.env.PENCHANT_SMOKE_CATALOG_GAP_PARTIAL === "1";
-  let brandGapUnavailable = reportCatalogGap;
+  const postWithManualBrand = process.env.PENCHANT_SMOKE_KEEP_MANUAL_BRAND === "1";
+  assert.ok(!postWithManualBrand || (photoOnly && !reportCatalogGap && !attachLater));
+  const manualBrandLabel = "Fixture Workshop Foundry";
+  const partialCatalogGap = postWithManualBrand || (reportCatalogGap && process.env.PENCHANT_SMOKE_CATALOG_GAP_PARTIAL === "1");
+  let brandGapUnavailable = reportCatalogGap || postWithManualBrand;
   let partialProductRead = false;
   let productGap = false;
   const viewerDiscovery = codeDiscovery || photoOnly;
@@ -636,13 +639,23 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     return Boolean(first && next && (first.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING));
   });
   assert.equal(sameOrder, true);
-  const expectedBrand = photoOnly ? "" : accentBrand ? accented.name
+  const expectedBrand = photoOnly ? postWithManualBrand ? manualBrandLabel : "" : accentBrand ? accented.name
     : starter || slowCatalog ? starterBrand : fallback || changeBrand ? "An Unlisted Fixture Brand" : audio.name;
   if (photoOnly) {
     await caption.fill(postText);
     assert.equal(await brand.inputValue(), "");
     assert.equal(await postedPhotoNotice.count(), 0, "do not describe an unselected post photo");
     assert.equal(optionalCatalogReads, 0);
+    if (postWithManualBrand) {
+      await brand.fill(manualBrandLabel);
+      await button("Retry brand suggestions").waitFor();
+      assert.equal(await brand.inputValue(), manualBrandLabel);
+      assert.equal(await caption.inputValue(), postText);
+      assert.equal(await button("Report missing brand suggestion privately").count(), 0);
+      assert.equal(await button("Change selected product").count(), 0);
+      assert.equal(uploads, 0);
+      assert.equal(postBodies.length, 0);
+    }
   } else if (mode === "keyboard") {
     const product = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
     const brandChoice = button("Brand suggestion: " + audio.name);
@@ -1362,7 +1375,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(await referenceNotice.count(), 0, "a confirmed publish clears the private reference notice");
   if (photoOnly) {
     assert.equal(postBodies[0].url, correctedSource || attachLater ? intendedSource : null);
-    if (reportCatalogGap) assert.ok(optionalCatalogReads > 0, "the optional catalogue check did not prevent publishing");
+    if (reportCatalogGap || postWithManualBrand) assert.ok(optionalCatalogReads > 0, "the optional catalogue check did not prevent publishing");
     else assert.equal(optionalCatalogReads, 0, "a photo-only contribution never needs a catalog lookup");
   }
   if (linkedRecovery) {
@@ -1584,7 +1597,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await page.goto(origin + "/search");
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
     const discoveryTerm = detachTag ? tagOnlyReceipt ? postText : correctedBrand
-      : attachLater ? audioProduct.name : photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
+      : attachLater ? audioProduct.name : photoOnly ? postWithManualBrand ? manualBrandLabel : postText : codeDiscovery ? codeProduct.name : audioProduct.name;
+    if (postWithManualBrand) assert.ok(!viewerCaption.toLowerCase().includes(manualBrandLabel.toLowerCase()),
+      "viewer match must come from the optional typed brand, not the caption");
     if (searchCatalogPartial) {
       const notice = page.getByText("Some product matches couldn’t be checked.", { exact: true });
       const retry = button("Retry product matches");
