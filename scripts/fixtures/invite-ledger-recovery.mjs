@@ -120,6 +120,16 @@ export function reportUnavailableProposedProductTag(page, context) {
   });
 }
 
+export function reportPartialCatalogProblem(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "post", section: "Posting and editing",
+    text: "Some product results couldn’t be checked. The product choices were incomplete.",
+    family: "post-product-results-", topic: "post-product-results-partial",
+    nextCheck: /Posting and editing \/ Some product results not checked: Retry product search within the selected brand/,
+    excluded: /Missing product suggestion|Barcode read but no catalog match|Publication awaiting confirmation/i,
+  });
+}
+
 async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false, operatorFixture }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded, trigger = "Ledger",
 }) {

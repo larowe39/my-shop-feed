@@ -129,6 +129,11 @@ The brief suggests checking earlier posts before any retry and does not
 infer whether a post saved from a device reminder or optional tag error.
 The checks are fixed prompts; no message, link, or receipt ID is copied.
 
+The brief also distinguishes an explicitly incomplete brand or product lookup
+from a report that a completed search returned no suggestion. A partial
+lookup can still return a useful match. It is not a reason to clear a draft,
+repost a photo, or conclude catalog coverage is missing.
+
 Closing a populated Ledger form asks whether to keep editing or discard
 the local draft. Keeping it retains the feedback type, text, and any
 pending receipt for a retry. Discarding clears the local text without

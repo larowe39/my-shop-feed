@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { summarizeLedger } from "../summarize-feedback-ledger.mjs";
+import { reportPartialCatalogProblem } from "./invite-ledger-recovery.mjs";
 import { reportUnavailableProposedProductTag } from "./invite-ledger-recovery.mjs";
 import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
 
@@ -58,6 +59,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const lookup = mode === "lookup";
   const partialWithMatches = process.env.PENCHANT_SMOKE_CATALOG_PARTIAL_WITH_MATCHES === "1";
   assert.ok(!partialWithMatches || lookup);
+  const reportPartialMatches = process.env.PENCHANT_SMOKE_PARTIAL_CATALOG_LEDGER === "1";
+  assert.ok(!reportPartialMatches || partialWithMatches);
   let partialBrandWithMatches = partialWithMatches;
   let partialProductWithMatches = partialWithMatches;
   const photoBarcode = mode === "photo-barcode";
@@ -1214,6 +1217,16 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           assert.equal(await button("Report missing product suggestion privately").count(), 0);
           assert.equal(uploads, 0);
           assert.deepEqual(postBodies, []);
+          if (reportPartialMatches) {
+            await reportPartialCatalogProblem(page, { origin, viewerId: commerceCreatorId });
+            assert.equal(await filter.inputValue(), "DX-42");
+            assert.equal(await caption.inputValue(), postText);
+            assert.equal(await brand.inputValue(), audio.name);
+            await product.waitFor();
+            await retryProduct.waitFor();
+            assert.equal(uploads, 0);
+            assert.deepEqual(postBodies, []);
+          }
           partialProductWithMatches = false;
           await retryProduct.press("Enter");
           await retryProduct.waitFor({ state: "hidden" });

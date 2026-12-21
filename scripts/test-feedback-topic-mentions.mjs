@@ -33,6 +33,11 @@ test("fixed aggregate topics never emit untrusted user text or equate overlappin
 
 test("Studio feedback distinguishes transfer, receipt, and product identification failures", () => {
   const cases = [
+    ["post", "Some brand results couldn’t be checked. I kept the typed brand.", ["post-brand-results-partial"]],
+    ["post", "Some product results couldn’t be checked. I still saw one match.", ["post-product-results-partial"]],
+    ["post", "Barcode read. Some catalog matches couldn’t be checked. Review a match or retry.", ["post-product-results-partial"]],
+    ["post", "The product check finished and I found no matching products.", []],
+    ["search", "Some brand results couldn’t be checked.", []],
     ["post", "The brand was missing from catalog suggestions.", ["post-missing-brand-suggestion"]],
     ["post", "No matching products appeared when I typed the model.", ["post-missing-product-suggestion"]],
     ["post", "The brand and product search wouldn’t load.", []],
