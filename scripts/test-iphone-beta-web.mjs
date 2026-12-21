@@ -6174,10 +6174,23 @@ test(discoveryPhotoRecovery
             await page.getByText(postTitle, { exact: true }).filter({ visible: true }).first().waitFor();
             assert.equal(await page.getByText(/^(Pending|Hidden) fixture break$/).filter({ visible: true }).count(), 0);
             await page.getByRole("tab", { name: /Search$/ }).click();
-            await page.getByPlaceholder("Photos, creators, categories, brands", { exact: true }).fill("break");
+            const query = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
+            const queryText = joinedBrandCaption ? "workbench" : "break";
+            await query.fill(queryText);
             await page.getByRole("button", { name: "Filter results to photos", exact: true }).click();
             await tile.waitFor();
             assert.equal(await page.getByRole("button", { name: /^Open (Pending|Hidden) fixture break$/ }).count(), 0);
+            if (joinedBrandCaption) {
+              await tile.press("Enter");
+              await page.waitForURL(origin + "/" + foodDrinkPostId);
+              await page.getByRole("heading", { name:postTitle, exact:true }).waitFor();
+              assert.equal(await page.getByRole("button", {name:"Open Link",exact:true}).count(),0);
+              await page.getByRole("button", {name:"Back from listing",exact:true}).press("Enter");
+              await page.waitForURL(origin + "/search");
+              assert.equal(await query.inputValue(), queryText);
+              await tile.waitFor();
+              assert.deepEqual([uploads, saves, state.commerceBuyerSaves, state.shopClicks], [1,1,0,0]);
+            }
           }
         }
       } else {
