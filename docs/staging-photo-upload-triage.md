@@ -125,6 +125,35 @@ After the creator confirms a fresh local draft, Studio refreshes the catalog
 in the background. The existing post can then reopen for editing from the
 creator’s profile even when public share links are not configured.
 
+### Rehearse resized photos and private receipts offline
+
+In a clean checkout of this candidate, run the isolated browser group with a
+new evidence filename outside the repository:
+
+```powershell
+$revision = git rev-parse HEAD
+$evidence = Join-Path $env:TEMP ("penchant-resized-privacy-" + [guid]::NewGuid() + ".ndjson")
+node .\scripts\pilot-regressions.mjs --group stagingResizedPhotoPrivacyReceipts --evidence $evidence --evidence-for $revision
+```
+
+The four synthetic checks cover:
+
+- A Storage refusal leaves the caption and thumbnail in the draft. An explicit
+  retry sends the same bounded JPEG and creates only one post.
+- Simulated approval does not make a private Staging photo public. Another account
+  cannot find its picture in the photo wall or fetch it through its direct post URL;
+  the private caption is not shown.
+- A confirmed save tells the author that the Staging photo remains private, even
+  if a separate moderation request isn’t confirmed.
+- If the insert reply is lost, **Find this post** checks the exact earlier save
+  before offering the same privacy notice. It neither uploads again nor creates
+  another post.
+
+The group uses synthetic data and intercepts the Staging requests in an isolated
+browser. It doesn’t read live Storage, turn on private photo preview, or verify
+a real iPhone. A passing run does not establish the cause of a real 400, and neither
+a saved post nor a moderation approval means another account can view its image.
+
 ### Keep the physical retest and newer recovery rehearsal separate
 
 The original phone retest is still pinned to

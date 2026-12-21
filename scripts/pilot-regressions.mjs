@@ -514,6 +514,10 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  stagingResizedPhotoPrivacyReceipts: [
+    "stagedBrowserResizedPhotoRetriesAfterStorageRefusal", "resizedStagingPhotoRemainsPrivateAfterApproval",
+    "stagingPhotoReceiptExplainsPrivateVisibility", "stagingPhotoRecoveredReceiptExplainsPrivateVisibility",
+  ],
   photoPilotCohesion: [
     "signedInFeedToCenteredCategory", "pagedDiscoverWallKeyboardReturn",
     "pickedPhotoSuggestBrand", "stageUploadDetailsPrivateLedger",
