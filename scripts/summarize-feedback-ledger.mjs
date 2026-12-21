@@ -7,6 +7,7 @@ import { ledgerTopicMentions } from "../lib/feedbackTopics.mjs";
 import { parseLedgerCsv } from "../lib/feedbackLedgerCsv.mjs";
 import { LEDGER_KINDS, LEDGER_MAX_LENGTH, LEDGER_SURFACES, ledgerSectionLabel } from "../lib/feedbackLedger.ts";
 
+const EXPORT_COLUMNS = new Set(["id", "surface", "kind", "body", "created_at"]);
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.(\d{1,6}))?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
 function epochMicros(value, label) {
@@ -41,7 +42,9 @@ export function summarizeLedger(rows, { from, until, expected, includeText = fal
   let unclassified = 0;
   let total = 0;
   for (const row of rows) {
-    if (!row || !LEDGER_SURFACES.includes(row.surface) || !LEDGER_KINDS.includes(row.kind) ||
+    if (!row || typeof row !== "object" || Array.isArray(row) ||
+      Object.keys(row).some((key) => !EXPORT_COLUMNS.has(key)) ||
+      !LEDGER_SURFACES.includes(row.surface) || !LEDGER_KINDS.includes(row.kind) ||
       typeof row.body !== "string" || !row.body.trim() || row.body.length > LEDGER_MAX_LENGTH) {
       throw new Error("Invalid Ledger record; no partial summary produced.");
     }

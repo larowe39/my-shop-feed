@@ -57,4 +57,14 @@ export function verifyDisposableViewerComparison(current) {
     assert.ok(!mismatch.stderr.includes(row.body) && !mismatch.stderr.includes(row.id));
   }
   assert.doesNotMatch(text.stdout + mismatch.stderr, /Private comparison fixture/);
+
+  // A verified count is not enough if the source included a broader projection.
+  // Even an extra field on a receipt outside the requested window is rejected.
+  const wide = [{ ...prior[0], account_id: "out-of-scope synthetic column" }, ...prior.slice(1), ...current];
+  const rejected = spawnSync(process.execPath, [cli, ...args, "--expected-previous", "2"], {
+    input: JSON.stringify(wide), encoding: "utf8",
+  });
+  assert.equal(rejected.status, 1);
+  assert.equal(rejected.stdout, "");
+  assert.doesNotMatch(rejected.stderr, /out-of-scope synthetic column|Private comparison fixture|account_id/);
 }

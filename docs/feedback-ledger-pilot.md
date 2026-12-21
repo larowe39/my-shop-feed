@@ -267,3 +267,8 @@ multiline CSV export result in the same counts-only brief, that a mismatched
 prior count prints no brief, and that a prior-only image problem stays out
 of current priorities. No earlier complaint is marked fixed just because it
 wasn’t reported again.
+
+The combined operator rehearsal also attempts a JSON export with a redundant
+account field on the prior-window receipt. The count may still match, but
+the brief must refuse the export without showing any content. Start over
+with only the five allowed columns rather than editing individual complaints.
