@@ -234,3 +234,13 @@ failed optional link privately without retrying it automatically. It also checks
 that sign-out closes an unsent feedback draft. The fixtures send only fabricated
 feedback to a local test handler; this does not enable Ledger, verify an
 external website, or validate a real iPhone. The original pinned retest remains separate.
+
+### Rehearse catalog interruptions without losing the photo
+
+The isolated `creatorPartialCatalogToPrivateSourceFeedback` case starts with a
+partial brand lookup, keeps the creator’s photo and caption, then verifies
+the creator can recover and deliberately tag the post. A separate synthetic
+viewer later reports a failed optional link privately. The partial lookup is
+not treated as a missing brand and no feedback is sent automatically. Run this
+with `studioEditTagAfterPartialCatalog` to check the same fallback from Edit.
+These are loopback rehearsals, not reachability checks against real indexes.
