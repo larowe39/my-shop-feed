@@ -72,3 +72,38 @@ for post details. On native, the focused photo offers the **Organize photo**
 accessibility action. No new controls are drawn over the wall, and the action
 is unavailable when the existing hold cannot be used. The keyboard rehearsal
 checks the browser path only; physical screen readers still need verification.
+### Add-only double-tap on Feed photos
+
+The separate main Feed pilot uses two quick touches on a visible photo to
+add a Like without opening the post. Another double-tap leaves the Like in
+place. A single touch still opens the post, and Enter and mouse activation
+open immediately. The existing Like button remains available. An interrupted
+or unavailable Like is not described as complete. The hold gesture for saved
+photos is unchanged.
+
+Run `node scripts/pilot-regressions.mjs --suite touchMainFeedDoubleLike` for
+mock-browser proof of refusal then retry, the add-only behavior, hold, and
+normal post opening. The pilot is off by default; physical-device verification
+is still required.
+
+### Hold a Feed photo and add it directly to a private collection
+
+When the existing independent-collections option and the Feed hold pilot are
+both enabled, a visible eligible photo can be collected without bookmarking
+it. The additional Feed drag flag lets a web rehearsal drag the held photo into
+a list. Lifting after an interruption or outside the tray does not add it;
+the list button is still available as a simpler alternative. Collection
+membership stays local and separate from the Save and Like controls.
+
+`node scripts/pilot-regressions.mjs --suite touchFeedCollectionDrop` exercises
+cancel, outside drop, completed drop, and returning to the private list using
+synthetic photos. This is not a physical-device or hosting test.
+
+
+For the combined Feed rehearsal, run
+`node scripts/pilot-regressions.mjs --suite touchMainFeedLikesAndCollectsSamePhoto`.
+It likes an eligible photo after retry, leaves the Like intact on repeat,
+cancels or drops outside a private list without adding, completes one private
+drop for the same photo, and checks the collection after reopening Profile.
+No Save or link is required. Feed and Discover pilots remain off unless their
+existing and new opt-in flags are set deliberately.
