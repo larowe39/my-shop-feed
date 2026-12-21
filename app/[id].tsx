@@ -166,7 +166,7 @@ export default function ProductDetailsScreen() {
   const sourceRead = React.useRef<{ scope: symbol; token: symbol } | null>(null);
   const sourceCheckControl = React.useRef<React.ComponentRef<typeof Pressable>>(null);
   const [checkedSource, setCheckedSource] = React.useState<{
-    scope: symbol; previousHref: string | null;
+    scope: symbol; previousHref: string | null; token: symbol;
   } | null>(null);
   const sourceCheck = useBrowseCatalogRetry({
     loading: productsLoading, failed: !!catalogError, refresh, scope: recoveryKey,
@@ -296,20 +296,25 @@ export default function ProductDetailsScreen() {
     );
   }
 
-  const sourceNotice = checkedSource?.scope === sourceScope && !sourceCheck.retrying && !productsLoading && !catalogError
-    ? !checkedSource.previousHref
+  const completedPhotoRefresh = checkedSource?.scope === sourceScope &&
+    !sourceCheck.retrying && !productsLoading && !catalogError ? checkedSource : null;
+  const sourceNotice = completedPhotoRefresh
+    ? !completedPhotoRefresh.previousHref
       ? storeLink ? "An optional source link was added." : "Photo details refreshed."
       : !storeLink ? "This photo no longer has an external link."
-        : checkedSource.previousHref !== storeLink.href ? "The source link changed. Review it before opening."
+        : completedPhotoRefresh.previousHref !== storeLink.href ? "The source link changed. Review it before opening."
           : "Source link refreshed. The external site wasn’t opened."
     : null;
   const checkPhotoDetails = async (event: GestureResponderEvent) => {
     if (sourceCheck.retrying || productsLoading || sourceRead.current?.scope === sourceScope) return;
     const token = Symbol();
     sourceRead.current = { scope: sourceScope, token };
-    setCheckedSource({ scope: sourceScope, previousHref: storeLink?.href ?? null });
+    setCheckedSource(null);
     try {
       await sourceCheck.retry(event);
+      if (sourceRead.current?.token === token) {
+        setCheckedSource({ scope: sourceScope, previousHref: storeLink?.href ?? null, token });
+      }
     } finally {
       if (sourceRead.current?.token === token) sourceRead.current = null;
     }
@@ -545,7 +550,8 @@ export default function ProductDetailsScreen() {
               <Text accessibilityRole="header" style={styles.relatedHeading}>Related posts</Text>
               {suggestions.map((item) => {
                 const targetId = `${detailFocusPrefix}-related-${item.id}`;
-                return <RelatedListingLink key={item.id} item={item} targetId={targetId}
+                return <RelatedListingLink key={JSON.stringify([viewerId, id, item.id])} item={item} targetId={targetId}
+                  completedRefresh={completedPhotoRefresh?.token ?? null}
                   onOpen={(event) => {
                     rememberDetailFocus(event.target, targetId);
                     router.push(`/${encodeURIComponent(item.id)}`);
@@ -627,9 +633,10 @@ export default function ProductDetailsScreen() {
   );
 }
 
-function RelatedListingLink({ item, targetId, onOpen }: {
+function RelatedListingLink({ item, targetId, onOpen, completedRefresh }: {
   item: ReturnType<typeof relatedListings>[number];
   targetId: string;
+  completedRefresh: symbol | null;
   onOpen: NonNullable<React.ComponentProps<typeof Pressable>["onPress"]>;
 }) {
   const priceId = React.useId();
@@ -645,7 +652,7 @@ function RelatedListingLink({ item, targetId, onOpen }: {
     <Pressable nativeID={targetId} accessibilityRole="button"
       accessibilityLabel={Platform.OS === "web" ? label : nativeLabel}
       {...describedInfo} style={styles.relatedRow} onPress={onOpen}>
-      {thumbnail && <RelatedPhotoPreview key={thumbnail} uri={thumbnail} />}
+      {thumbnail && <RelatedPhotoPreview key={thumbnail} uri={thumbnail} completedRefresh={completedRefresh} />}
       <View style={styles.relatedCopy}>
         <Text style={styles.relatedTitle}>{item.title}</Text>
         {!!item.brand && <Text style={styles.relatedBrand}>{item.brand}</Text>}
@@ -657,13 +664,23 @@ function RelatedListingLink({ item, targetId, onOpen }: {
   );
 }
 
-function RelatedPhotoPreview({ uri }: { uri: string }) {
-  const [unavailable, setUnavailable] = React.useState(false);
-  if (unavailable) return null;
+function RelatedPhotoPreview({ uri, completedRefresh }: { uri: string; completedRefresh: symbol | null }) {
+  const lastRefresh = React.useRef(completedRefresh);
+  const [state, setState] = React.useState({ attempt: 0, failed: false });
+  React.useEffect(() => {
+    if (!completedRefresh || lastRefresh.current === completedRefresh) return;
+    lastRefresh.current = completedRefresh;
+    // Only a deliberate, successful details refresh restarts a failed
+    // public thumbnail. Healthy and still-loading previews stay mounted.
+    setState((current) => current.failed ? { attempt: current.attempt + 1, failed: false } : current);
+  }, [completedRefresh]);
+  if (state.failed) return null;
   return (
     <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <ModeratedProductImage uri={uri} style={styles.relatedThumb} allowReveal={false}
-        onError={() => setUnavailable(true)} />
+      <ModeratedProductImage key={state.attempt} uri={uri} style={styles.relatedThumb} allowReveal={false}
+        publicCachePolicy={state.attempt ? "reload" : undefined}
+        onError={() => setState((current) =>
+          current.attempt === state.attempt ? { ...current, failed: true } : current)} />
     </View>
   );
 }

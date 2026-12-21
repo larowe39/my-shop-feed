@@ -278,6 +278,7 @@ const privateViewerDigest = process.env.PENCHANT_SMOKE_PRIVATE_VIEWER_DIGEST ===
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const relatedCaptionPreview = listingMobileSmoke && process.env.PENCHANT_SMOKE_RELATED_CAPTION_PREVIEW === "1";
+const relatedThumbRecovery = listingMobileSmoke && process.env.PENCHANT_SMOKE_RELATED_THUMB_RECOVERY === "1";
 const missingListingId = "00000000-0000-4000-8000-000000000099";
 const photoReplacementSmoke = process.env.PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT === "1";
 const combinedPhotoSmoke = photoReplacementSmoke && privatePhotoSmoke;
@@ -807,6 +808,8 @@ test(discoveryPhotoRecovery
   ? "the staging Feed offers sign-in for a real guest permission denial"
   : stagingIndicatorSmoke
   ? "Feed and Sign In label the exact staging test environment"
+  : relatedThumbRecovery
+  ? "explicit photo details refresh retries only a failed public related thumbnail"
   : relatedCaptionPreview
   ? "related photo cards show only bounded public stories and communicate price separately"
   : listingMobileSmoke
@@ -11603,8 +11606,18 @@ test(discoveryPhotoRecovery
       state.relatedThumbnailUri = origin + [...commercePhotos.keys()][0];
       state.relatedBrokenThumbnailUri = origin + "/fixture-related-missing.png";
       state.relatedProtectedThumbnailUri = stage + "/storage/v1/object/public/product-images/synthetic/synthetic.png";
-      await page.route((url) => url.href === state.relatedBrokenThumbnailUri,
-        (route) => route.fulfill({ status: 404, body: "" }));
+      let thumbnailRecovered = false;
+      let brokenThumbnailRequests = 0;
+      let protectedThumbnailRequests = 0;
+      page.on("request", (request) => {
+        if (request.url() === state.relatedProtectedThumbnailUri) protectedThumbnailRequests++;
+      });
+      await page.route((url) => url.href === state.relatedBrokenThumbnailUri, (route) => {
+        brokenThumbnailRequests++;
+        return route.fulfill(thumbnailRecovered
+          ? { status: 200, contentType: "image/png", body: commercePhotos.get([...commercePhotos.keys()][1]) }
+          : { status: 404, body: "", headers: { "cache-control": "no-store" } });
+      });
       const brokenThumbnail = page.waitForResponse((reply) => reply.url() === state.relatedBrokenThumbnailUri);
       await page.setViewportSize({ width: 320, height: 320 });
       const save = page.getByRole("button", { name: "Save product", exact: true });
@@ -11646,6 +11659,32 @@ test(discoveryPhotoRecovery
       assert.equal(await unpriced.getByText("Price not listed", { exact: true }).count(), 0);
       assert.equal(await unpriced.getAttribute("aria-describedby"), null);
       assert.equal(await unpriced.getByText(/\$/).count(), 0);
+      if (relatedThumbRecovery) {
+        // Continue using the existing details action; no extra request is
+        // made before the viewer asks to refresh, or for a healthy sibling.
+        assert.equal(brokenThumbnailRequests, 1);
+        const healthyImage = await related.locator("img").elementHandle();
+        const check = page.getByRole("button", { name: "Check optional source link", exact: true });
+        const waitForThumbnail = () => page.waitForResponse((reply) => reply.url() === state.relatedBrokenThumbnailUri);
+        const [retryFailed] = await Promise.all([waitForThumbnail(), check.press("Enter")]);
+        assert.equal(retryFailed.status(), 404);
+        await unpriced.locator("img").waitFor({ state: "hidden" });
+        assert.equal(brokenThumbnailRequests, 2, "one retry even when the thumbnail still fails");
+        thumbnailRecovered = true;
+        const [retryRecovered] = await Promise.all([waitForThumbnail(), check.press("Enter")]);
+        assert.equal(retryRecovered.status(), 200);
+        await page.waitForFunction((src) => [...document.images].some((image) =>
+          image.src === src && image.complete && image.naturalWidth > 0), state.relatedBrokenThumbnailUri);
+        await visibleText("Source link refreshed. The external site wasn’t opened.").waitFor();
+        await check.and(page.locator(":focus")).waitFor();
+        assert.equal(await related.locator("img").evaluate((node, original) => node === original, healthyImage), true);
+        await check.press("Enter");
+        await check.and(page.locator(":focus")).waitFor();
+        assert.equal(brokenThumbnailRequests, 3, "an already recovered thumbnail is not retried again");
+        assert.equal(protectedThumbnailRequests, 0, "refresh never requests the protected photo");
+        assert.equal(state.shopClicks, 0);
+        assert.equal(state.saveWrites, 0);
+      }
       await related.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
       const relatedBefore = await related.boundingBox();
       const previousRelatedId = await related.getAttribute("id");
