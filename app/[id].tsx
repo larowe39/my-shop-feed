@@ -61,6 +61,7 @@ export default function ProductDetailsScreen() {
   const { user } = useAuth();
   const ledger = useLedgerEntry();
   const reportPhotoReadFailure = React.useRef<React.ComponentRef<typeof Pressable>>(null);
+  const reportSourceFailure = React.useRef<React.ComponentRef<typeof Pressable>>(null);
   const { status: blocksStatus, canShowSeller } = useSellerBlocks();
   const {
     products,
@@ -716,9 +717,19 @@ export default function ProductDetailsScreen() {
             </View>
           )}
           {storeLink && !sourceCheck.retrying && storeLaunchFailed && (
-            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
-              Couldn’t open the store link. Try again.
-            </Text>
+            <>
+              <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
+                Couldn’t open the store link. Try again.
+              </Text>
+              {viewerId && ledger && (
+                <Pressable ref={reportSourceFailure} style={styles.sourceCheck} accessibilityRole="button"
+                  accessibilityLabel="Report source link problem privately"
+                  accessibilityHint="Opens a blank private feedback form. No link or photo details are attached."
+                  onPress={() => ledger.open(reportSourceFailure.current)}>
+                  <Text style={styles.sourceCheckText}>Report link problem privately</Text>
+                </Pressable>
+              )}
+            </>
           )}
           {!sourceCheck.retrying && shareFeedback?.scope === sourceScope && shareFeedback.listingId === product.id && shareFeedback.href === storeLink?.href && (
             <>
