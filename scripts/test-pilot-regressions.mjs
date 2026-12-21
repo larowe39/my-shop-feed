@@ -17,6 +17,30 @@ test("picks an explicit deduplicated group in a stable order", () => {
   assert.throws(() => selectChecks(["--group"]), /Unknown group/);
 });
 
+test("the photo discovery pilot gate uses mock data only and never inherits live settings", () => {
+  const { names } = selectChecks(["--group", "photoDiscoveryPilotAcceptance", "--plan"]);
+  assert.deepEqual(names, [
+    "foodDrinkOffByDefault", "stageBrowserHeicDraftRecovery", "foodDrinkAuthorToBuyer", "discoverPhotoWallKeyboardRecovery",
+  ]);
+  const inherited = {
+    SUPABASE_SERVICE_ROLE_KEY: "not-for-tests",
+    EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1",
+    EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1",
+    PENCHANT_SMOKE_FOOD_DRINK_PUBLISH: "1",
+  };
+  for (const suite of names) {
+    const env = environmentForCheck(inherited, suite);
+    assert.equal(env.SUPABASE_SERVICE_ROLE_KEY, undefined);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS, undefined);
+    assert.equal(env.EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY, undefined);
+    assert.equal(env.EXPO_OFFLINE, "1");
+    assert.equal(env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH, suite === "foodDrinkAuthorToBuyer" ? "1" : undefined);
+  }
+  const author = environmentForCheck({}, "foodDrinkAuthorToBuyer");
+  assert.equal(author.PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER, "1");
+  assert.equal(author.PENCHANT_SMOKE_FOOD_DRINK_DISCOVERY_BOUNDARY, "1");
+  assert.equal(author.PENCHANT_SMOKE_FOOD_DRINK_DIRECT_REVIEW, "1");
+});
 test("buyer browsing groups the isolated Search, category, brand, Saved, and history checks", () => {
   const options = selectChecks(["--group", "buyerBrowse", "--suite", "browsePriceOrder"]);
   assert.deepEqual(options, {

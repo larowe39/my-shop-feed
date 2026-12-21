@@ -8,6 +8,21 @@ import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 
 const suites = Object.freeze({
   core: {},
+  foodDrinkOffByDefault: {
+    PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot-off", PENCHANT_SMOKE_STAGING_INDICATOR: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+  },
+  foodDrinkAuthorToBuyer: {
+    PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot", PENCHANT_SMOKE_STAGING_INDICATOR: "1",
+    PENCHANT_SMOKE_FOOD_DRINK_PUBLISH: "1", PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER: "1",
+    PENCHANT_SMOKE_FOOD_DRINK_DISCOVERY_BOUNDARY: "1", PENCHANT_SMOKE_FOOD_DRINK_DIRECT_REVIEW: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+  },
+  discoverPhotoWallKeyboardRecovery: {
+    PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1",
+    PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL: "1", PENCHANT_SMOKE_PAGED_DISCOVER_KEYBOARD: "1",
+    PENCHANT_SMOKE_STAGING_INDICATOR: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+  },
   accountGateBlocksAppRoutesUntilSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pagedDiscoverRetriesAndContinues: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   accountGateKeepsBackAndReloadSignedOut: { PENCHANT_SMOKE_ACCOUNT_GATE: "history", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -581,6 +596,9 @@ const groups = Object.freeze({
     "postEditLostReceiptViewer", "postEditLostReceiptNotApplied",
   ],
   sellerStudio: ["uploadValidation", "sellerPublish", "sellerFirstListing", "sellerEdit", "studio", "signOutRetry"],
+  photoDiscoveryPilotAcceptance: [
+    "foodDrinkOffByDefault", "stageBrowserHeicDraftRecovery", "foodDrinkAuthorToBuyer", "discoverPhotoWallKeyboardRecovery",
+  ],
   mobileCreatorRelease: ["stagingIndicator", "taggedComposerCaptionBackup", "stageBrowserHeicDraftRecovery",
     "studioPublishProgress", "taggedComposerRecoveredProductDiscovery", "sellerReceiptAccountSwitch", "mockPrivatePhoto"],
   creatorControlsContinuity: ["taggedComposerKeyboard", "taggedComposerAccentedBrand", "taggedComposerManualCategory",
