@@ -324,3 +324,10 @@ Studio now labels the selected post photo where the creator can still
 review it for personal details. A separate barcode reference has its
 own notice that it will not be shared. These are plain-language cues,
 not a scan for sensitive content or a change to post visibility.
+
+An independently verified printed-name alias can identify a product with no
+numeric model. The entire high-confidence observed line must equal that alias
+and include the approved brand plus a distinct product phrase. A name shown
+only in the app catalog, a partial label, or an alias shared by multiple
+variants does not identify an exact item. These tests exercise the local
+evidence and review handoff only; they do not enable a photo reader.

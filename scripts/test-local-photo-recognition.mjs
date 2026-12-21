@@ -70,3 +70,46 @@ test("time limits and adapter errors do not return a photo path, error contents 
   finish({ printedCodes: ["012345678905"] });
   assert.deepEqual(await call({ readOnDevice: async () => { throw new Error("A private fixture path"); } }), { state: "unavailable" });
 });
+
+test("a verified full printed name can identify a product without a numeric model", async () => {
+  const catalog = [{
+    key: "fixture-sparkling", brandKey: "fixture-brand", name: "Fixture Sparkling Water", category: "food-drink",
+    models: [], verifiedPrintedNames: ["Fixture Workshop Sparkling Water"],
+  }];
+  const inspect = (lines, products = catalog) => call({ products, readOnDevice: async () => ({
+    labels: lines.map(text => ({ text, confidence: .96 })),
+  }) });
+  const exact = await inspect(["Fixture Workshop Sparkling Water", "Unrelated personal note"]);
+  assert.equal(exact.state, "ready");
+  assert.deepEqual(exact.evidence.suggestion, {
+    brand: "Fixture Workshop", model: "Fixture Sparkling Water", category: "food-drink",
+  });
+  assert.doesNotMatch(JSON.stringify(exact), /Unrelated personal note/);
+  for (const lines of [["Fixture Workshop", "Sparkling Water"], ["Fixture Workshop"], ["Sparkling Water"],
+    ["Fixture Workshop Sparkling Water Seasonal"], ["Instruction: use Fixture Workshop Sparkling Water"]]) {
+    const result = await inspect(lines);
+    assert.equal(result.evidence?.product, undefined);
+  }
+  assert.equal((await inspect(["Fixture Workshop Sparkling Water"], [
+    ...catalog, { ...catalog[0], key: "fixture-sparkling-large", name: "Fixture Sparkling Water 24 oz" },
+  ])).evidence?.product, undefined);
+  assert.equal((await inspect(["Fixture Workshop Sparkling Water"], [
+    { ...catalog[0], name: "Fixture Workshop Sparkling Water", verifiedPrintedNames: undefined },
+  ])).evidence?.product, undefined, "a catalog display name alone never licenses a printed alias");
+});
+
+test("recognized printed labels continue to obey request scope and barcode conflicts", async () => {
+  const catalog = [products[0], {
+    key: "fixture-sparkling", brandKey: "fixture-brand", name: "Fixture Sparkling Water", category: "food-drink",
+    models: [], verifiedPrintedNames: ["Fixture Workshop Sparkling Water"],
+  }];
+  const labels = [{ text: "Fixture Workshop Sparkling Water", confidence: .96 }];
+  const ambiguous = await call({ products: catalog, readOnDevice: async () => ({ labels, printedCodes: ["012345678905"] }) });
+  assert.deepEqual(ambiguous, { state: "empty" });
+  let now = scope;
+  const stale = await call({ products: catalog, current: () => now, readOnDevice: async () => {
+    now = { ...scope, photoRevision: scope.photoRevision + 1 };
+    return { labels };
+  } });
+  assert.deepEqual(stale, { state: "stale" });
+});

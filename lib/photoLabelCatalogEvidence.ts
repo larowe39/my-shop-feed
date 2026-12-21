@@ -4,6 +4,8 @@ export type LabelObservation = Readonly<{ text: string; confidence: number }>;
 export type LabelBrand = Readonly<{ key: string; name: string; aliases?: readonly string[] }>;
 export type LabelProduct = Readonly<{
   key: string; brandKey: string; name: string; category: string; models: readonly string[];
+  /** An independently verified, complete brand + product phrase on the physical label. */
+  verifiedPrintedNames?: readonly string[];
 }>;
 
 export type PhotoLabelEvidence = Readonly<{
@@ -39,8 +41,17 @@ export function photoLabelCatalogEvidence(
       if (product.brandKey !== brand.key) continue;
       const models = product.models.slice(0, 8).map(label)
         .filter((value) => value.length >= 4 && /\p{N}/u.test(value));
-      if (!models.some((model) => (hasBrandLine && lines.has(model)) ||
-        names.some((name) => lines.has(name + " " + model)))) continue;
+      const matchedModel = models.some((model) => (hasBrandLine && lines.has(model)) ||
+        names.some((name) => lines.has(name + " " + model)));
+      // Only trusted catalog aliases qualify. A generic product phrase, partial
+      // label, or nearby line is not enough without the full brand and label.
+      const matchedPrintedName = (product.verifiedPrintedNames ?? []).slice(0, 8)
+        .map(label).some((full) => lines.has(full) && names.some((name) => {
+          if (!full.startsWith(name + " ")) return false;
+          const descriptor = full.slice(name.length + 1);
+          return descriptor.length >= 6 && descriptor.split(" ").length >= 2;
+        }));
+      if (!matchedModel && !matchedPrintedName) continue;
       brandMatches.set(brand.key, brand);
       const matches = productsForBrand.get(brand.key) ?? new Map();
       matches.set(product.key, product);
