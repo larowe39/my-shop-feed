@@ -34,6 +34,7 @@ import { resolveStoreLink } from "../lib/storeLink";
 import { useListingStoreLaunch } from "../hooks/use-listing-store-launch";
 import { ownsListing } from "../lib/listingDraft";
 import { ModeratedProductImage } from "../components/ModeratedProductImage";
+import { PostPhotoFrame } from "../components/PostPhotoFrame";
 import { ReportProductModal } from "../components/ReportProductModal";
 import { SharePublicPost } from "../components/SharePublicPost";
 import { SellerListingStatus } from "../components/SellerListingStatus";
@@ -376,6 +377,38 @@ export default function ProductDetailsScreen() {
   const creatorCredit = product.user_id ? sellerProfiles[product.user_id]?.display_name?.trim() : null;
   const creditId = `${detailFocusPrefix}-creator-credit`;
 
+  const brandNavigation = (
+    !!brandName && (
+      <Pressable nativeID={brandFocusId} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brandName}`}
+        style={styles.brandLink} onPress={(event) => {
+          rememberDetailFocus(event.target, brandFocusId);
+          router.push(`/brand/${encodeURIComponent(brandName)}`);
+        }}>
+        <Text style={styles.brand}>{brandName}</Text>
+        <Text accessible={false} style={styles.brandChevron}>›</Text>
+      </Pressable>
+    )
+  );
+  const categoryNavigation = (
+    !!categoryLabel && (department ? (
+      <Pressable nativeID={departmentFocusId} accessibilityRole="button"
+        accessibilityLabel={`Browse category: ${department.name}`}
+        style={styles.departmentLink}
+        onPress={(event) => {
+          rememberDetailFocus(event.target, departmentFocusId);
+          router.push({ pathname: "/category/[category]", params: { category: department.id } });
+        }}>
+        <Text style={styles.departmentLabel}>Category: {categoryLabel}</Text>
+        <Text accessible={false} style={styles.brandChevron}>›</Text>
+      </Pressable>
+    ) : <Text style={styles.meta}>Category: {categoryLabel}</Text>)
+  );
+  const heading = (<>
+    <Text ref={detailTitle} accessibilityRole="header"
+      {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})} style={styles.title}>{product.title}</Text>
+    {caption && <Text style={styles.postCaption}>{caption}</Text>}
+  </>);
+
   const requireAuth = () => {
     if (user) return true;
     router.navigate(listingSignInHref(product.id));
@@ -389,31 +422,32 @@ export default function ProductDetailsScreen() {
       </Pressable>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.imageWrap}>
-          {product.image_url ? (
-            <ModeratedProductImage
-              key={historyPhotoKey ?? "unrecorded"}
-              uri={product.image_url}
-              style={styles.image}
-              moderation={product.moderation}
-              productId={product.id}
-              sellerId={product.user_id}
-              allowPrivateRetry={isOwner && Boolean(catalogProduct)}
-              allowPublicRetry
-              publicAccessibilityLabel={eligibleHistoryPhoto
-                ? `Post photo: ${Array.from(product.title.trim().replace(/\s+/g, " ")).slice(0, 100).join("")}`
-                : undefined}
-              onReportPublicImageProblem={viewerId && ledger ? ledger.open : undefined}
-              onLoad={historyPhotoToken ? () => setLoadedHistoryPhoto(historyPhotoToken) : undefined}
-            />
-          ) : (
+        {product.image_url ? (
+          <PostPhotoFrame
+            key={JSON.stringify([viewerId, product.id, product.image_url, eligibleHistoryPhoto])}
+            uri={product.image_url}
+            moderation={product.moderation}
+            productId={product.id}
+            sellerId={product.user_id}
+            allowPrivateRetry={isOwner && Boolean(catalogProduct)}
+            allowPublicRetry
+            allowFullFrame={TAGGED_PHOTO_COMPOSER && !!eligibleHistoryPhoto}
+            publicAccessibilityLabel={eligibleHistoryPhoto
+              ? `Post photo: ${Array.from(product.title.trim().replace(/\s+/g, " ")).slice(0, 100).join("")}`
+              : undefined}
+            onReportPublicImageProblem={viewerId && ledger ? ledger.open : undefined}
+            onLoad={historyPhotoToken ? () => setLoadedHistoryPhoto(historyPhotoToken) : undefined}
+          />
+        ) : (
+          <View style={styles.imageWrap}>
             <View style={styles.imagePlaceholder}>
               <Text style={styles.imagePlaceholderText}>No Image</Text>
             </View>
-          )}
-        </View>
+          </View>
+        )}
 
         <View style={styles.content}>
+          {TAGGED_PHOTO_COMPOSER && heading}
           {!!product.user_id && (
             <Pressable nativeID={sellerFocusId} style={styles.backBtn} accessibilityRole="button"
               accessibilityLabel="View creator profile"
@@ -428,34 +462,13 @@ export default function ProductDetailsScreen() {
               </Text>
             </Pressable>
           )}
-          {!!brandName && (
-            <Pressable nativeID={brandFocusId} accessibilityRole="button" accessibilityLabel={`Browse brand: ${brandName}`}
-              style={styles.brandLink} onPress={(event) => {
-                rememberDetailFocus(event.target, brandFocusId);
-                router.push(`/brand/${encodeURIComponent(brandName)}`);
-              }}>
-              <Text style={styles.brand}>{brandName}</Text>
-              <Text accessible={false} style={styles.brandChevron}>›</Text>
-            </Pressable>
-          )}
-          <Text ref={detailTitle} accessibilityRole="header"
-            {...(Platform.OS === "web" ? { tabIndex: -1 as const } : {})} style={styles.title}>{product.title}</Text>
-          {caption && <Text style={styles.postCaption}>{caption}</Text>}
+          {!TAGGED_PHOTO_COMPOSER && <>
+            {brandNavigation}
+            {heading}
+            {categoryNavigation}
+          </>}
 
-          {!!categoryLabel && (department ? (
-            <Pressable nativeID={departmentFocusId} accessibilityRole="button"
-              accessibilityLabel={`Browse category: ${department.name}`}
-              style={styles.departmentLink}
-              onPress={(event) => {
-                rememberDetailFocus(event.target, departmentFocusId);
-                router.push({ pathname: "/category/[category]", params: { category: department.id } });
-              }}>
-              <Text style={styles.departmentLabel}>Category: {categoryLabel}</Text>
-              <Text accessible={false} style={styles.brandChevron}>›</Text>
-            </Pressable>
-          ) : <Text style={styles.meta}>Category: {categoryLabel}</Text>)}
-
-          {!!product.catalog_product_id && (
+          {!TAGGED_PHOTO_COMPOSER && !!product.catalog_product_id && (
             <View style={styles.catalogBadge}>
               <Text style={styles.catalogBadgeText}>✓ Verified product</Text>
             </View>
@@ -552,6 +565,12 @@ export default function ProductDetailsScreen() {
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.reactionError}>
               {mutationMessage.message}
             </Text>
+          )}
+          {TAGGED_PHOTO_COMPOSER && (!!brandName || !!categoryLabel) && (
+            <View style={styles.photoTagNavigation}>
+              {brandNavigation}
+              {categoryNavigation}
+            </View>
           )}
           {TAGGED_PHOTO_COMPOSER && validCatalogTagId(product.catalog_product_id) &&
             !productsLoading && !catalogError && (blocksStatus === "ready" || blocksStatus === "signed_out") &&
@@ -747,11 +766,11 @@ const styles = StyleSheet.create({
     aspectRatio: 4 / 3,
     backgroundColor: "#eee",
   },
-  image: { width: "100%", height: "100%" },
   imagePlaceholder: { flex: 1, alignItems: "center", justifyContent: "center" },
   imagePlaceholderText: { color: "#777", fontWeight: "600" },
 
   content: { paddingHorizontal: 16, paddingTop: 14 },
+  photoTagNavigation: { marginTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#dce2dc", paddingTop: 6 },
   brandLink: {
     minWidth: 44, minHeight: 44, alignSelf: "flex-start", maxWidth: "100%",
     flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6,
