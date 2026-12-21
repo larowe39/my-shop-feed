@@ -16,6 +16,7 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
+import { verifyDisposableViewerComparison } from "./fixtures/private-viewer-window-proof.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
 import { reportBookmarkConfirmationProblem, reportPhotoPageReadProblem, reportPhotoImageProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
@@ -11232,6 +11233,7 @@ test(discoveryPhotoRecovery
           assert.ok(!JSON.stringify(report).includes(row.id) && !JSON.stringify(report).includes(row.body));
         }
         assert.ok(!brief.stdout.includes(origin) && !brief.stdout.includes(productId) && !brief.stdout.includes(sellerId));
+        verifyDisposableViewerComparison(rows);
         assert.equal(state.signIns, 1);
         assert.deepEqual(failures, []);
       } finally {

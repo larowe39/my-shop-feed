@@ -260,3 +260,10 @@ and page recovery leaves Saved unchanged. The one disposable operator ledger
 must contain exactly three receipts and recommend separate next checks, with
 no comments, receipt IDs, paths, or other identifying details in the brief.
 This uses the loopback fixture only and does not export or collect live reports.
+
+The same disposable rehearsal can compare the three current browser receipts
+with a wholly synthetic prior window. It checks that JSON and a quoted,
+multiline CSV export result in the same counts-only brief, that a mismatched
+prior count prints no brief, and that a prior-only image problem stays out
+of current priorities. No earlier complaint is marked fixed just because it
+wasn’t reported again.
