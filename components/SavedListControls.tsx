@@ -107,7 +107,9 @@ export function SavedListControls({ state, onChoose }: { state: Lists; onChoose:
   );
 }
 
-export function SavedPhotoListPicker({ product, state, onClose }: { product: Product; state: Lists; onClose: () => void }) {
+export function SavedPhotoListPicker({ product, state, onClose, emptyHint }: {
+  product: Product; state: Lists; onClose: () => void; emptyHint?: string;
+}) {
   const title = useId();
   const done = useRef<React.ComponentRef<typeof Pressable>>(null);
   return (
@@ -124,8 +126,15 @@ export function SavedPhotoListPicker({ product, state, onClose }: { product: Pro
           <Text nativeID={title} accessibilityRole="header" style={styles.actionText}>Organize saved photo</Text>
           <Text style={styles.hint}>{product.title}</Text>
           {state.message && <Text accessibilityRole="alert" style={styles.hint}>{state.message}</Text>}
+          {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Opening private lists…</Text>}
+          {state.phase === "error" && (
+            <Pressable accessibilityRole="button" style={styles.action} onPress={() => void state.load()}>
+              <Text style={styles.actionText}>Retry private lists</Text>
+            </Pressable>
+          )}
+          {state.phase === "ready" && !state.lists.length && emptyHint && <Text style={styles.hint}>{emptyHint}</Text>}
           <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
-            {state.lists.map((list) => {
+            {state.phase === "ready" && state.lists.map((list) => {
               const included = list.photoIds.includes(product.id);
               return (
                 <Pressable key={list.id} accessibilityRole="button" disabled={state.pending}

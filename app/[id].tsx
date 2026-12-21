@@ -37,6 +37,7 @@ import { ModeratedProductImage } from "../components/ModeratedProductImage";
 import { PostPhotoFrame } from "../components/PostPhotoFrame";
 import { ReportProductModal } from "../components/ReportProductModal";
 import { SharePublicPost } from "../components/SharePublicPost";
+import { SavedPhotoDetailOrganizer } from "../components/SavedPhotoDetailOrganizer";
 import { SellerListingStatus } from "../components/SellerListingStatus";
 import { useBrowseCatalogRetry } from "../hooks/use-browse-catalog-retry";
 import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
@@ -557,6 +558,9 @@ export default function ProductDetailsScreen() {
             <Text accessibilityRole="status" accessibilityLiveRegion="polite" style={styles.saveStatus}>
               {pendingSaveLabel}…
             </Text>
+          )}
+          {TAGGED_PHOTO_COMPOSER && viewerId && eligibleHistoryPhoto && saved && !savePending && savedReadStatus === "ready" && (
+            <SavedPhotoDetailOrganizer key={JSON.stringify([viewerId, product.id])} accountId={viewerId} product={product} />
           )}
           <SharePublicPost key={JSON.stringify([viewerId, product.id, product.image_url, product.moderation?.status,
             product.moderation?.is_hidden, product.moderation?.is_blurred])} post={product} />

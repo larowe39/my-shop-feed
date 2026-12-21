@@ -39,6 +39,8 @@ export function SavedCollection({
 }: Props) {
   const [query, setQuery] = useState("");
   const lists = useSavedPhotoLists(accountId);
+  const currentLists = useRef(lists);
+  useLayoutEffect(() => { currentLists.current = lists; }, [lists]);
   const [organizingId, setOrganizingId] = useState<string | null>(null);
   const organizerSource = useRef<HTMLElement | null>(null);
   const activePhotoIds = lists.activeList?.photoIds;
@@ -66,6 +68,10 @@ export function SavedCollection({
   const removeIdPrefix = useId();
   const focusAfterSave = useRef<{ source: HTMLElement; target: "undo" | "notice" | "remove"; id: string; session: number }>(null);
   useFocusEffect(useCallback(() => {
+    // Lists can have changed from a saved photo's detail while this tab
+    // was offscreen. Keep the selected list but reload its memberships.
+    const state = currentLists.current;
+    if (state.phase === "ready") void state.load();
     return () => { focusSession.current += 1; setOrganizingId(null); };
   }, []));
   useLayoutEffect(() => {
