@@ -110,6 +110,12 @@ specific person. Prior-only issues, suggestions, and unmatched receipts do
 not create a topic action. Keep using the private operator review to read a
 specific unmatched complaint.
 
+An unavailable local Publish reminder, an unavailable selected product tag,
+and a publication without a confirmed receipt are separate Studio topics.
+The brief suggests checking earlier posts before any retry and does not
+infer whether a post saved from a device reminder or optional tag error.
+The checks are fixed prompts; no message, link, or receipt ID is copied.
+
 Closing a populated Ledger form asks whether to keep editing or discard
 the local draft. Keeping it retains the feedback type, text, and any
 pending receipt for a retry. Discarding clears the local text without

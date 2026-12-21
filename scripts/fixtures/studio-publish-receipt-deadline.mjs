@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
+import { reportPublishReminderProblem } from "./invite-ledger-recovery.mjs";
 import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerEmail, testerPassword } from "./iphone-beta-backend.mjs";
 
 export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false, freshReview = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false, freshReview = false, reminderLedger = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   assert.ok(!returningViewer || (fullLoop && !startAnother));
+  assert.ok(!reminderLedger || freshReview);
   const receiptListingId = focusRecovery || returningViewer ? studioKeyboardReceiptFixtureId : productId;
   const optionalSource = "https://fixture-lamp-store.example.invalid/fixture-lamp?finish=warm&mount=bench";
   const title = "Synthetic workbench light";
@@ -127,6 +129,18 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await availablePublish.waitFor();
       assert.equal(await restored.count(), 0, "a storage read failure is not a confirmed past attempt");
       assert.equal(await button("Allow another publish attempt").count(), 0);
+      if (reminderLedger) {
+        const unshared = "Private synthetic caption, not a feedback message.";
+        await draft.fill(unshared);
+        const [chooser] = await Promise.all([page.waitForEvent("filechooser"), activate(button("Photo Library"))]);
+        await chooser.setFiles({ name: "private-test-draft.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+        await text("Photo Ready").waitFor();
+        await reportPublishReminderProblem(page, { origin, viewerId: commerceCreatorId });
+        assert.equal(await draft.inputValue(), unshared);
+        await text("Photo Ready").waitFor();
+        await warning.waitFor();
+        assert.deepEqual({ uploads, insertAttempts, reads, reviews }, { uploads: 0, insertAttempts: 0, reads: 0, reviews: 0 });
+      }
       await ownPosts.press("Enter");
       await page.waitForURL(origin + "/seller/" + commerceCreatorId);
       assert.deepEqual({ uploads, insertAttempts, reads, reviews }, { uploads: 0, insertAttempts: 0, reads: 0, reviews: 0 });

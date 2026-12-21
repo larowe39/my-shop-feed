@@ -506,6 +506,32 @@ test("Studio brief prioritizes the relevant investigation without showing raw re
   assert.doesNotMatch(out.stdout, /private\.example|Only I should see|my bike|Improve lighting|79797979/);
 });
 
+test("the private brief separates a local reminder fault from a refused product tag or an unclear publication", () => {
+  const rows = [
+    { ...entry(51, "blocked", 2, "post"), body: "Couldn’t check or save the publish reminder. synthetic-reminder-contact@example.invalid" },
+    { ...entry(52, "blocked", 2, "post"), body: "The selected product tag is no longer available. synthetic-tag-contact@example.invalid" },
+    { ...entry(53, "blocked", 2, "post"), body: "Couldn’t confirm whether my post was published. synthetic-receipt-contact@example.invalid" },
+    { ...entry(54, "suggestion", 2, "post"), body: "The publish reminder loaded and I dismissed it." },
+    { ...entry(55, "disliked", 2, "photo"), body: "The selected product tag is no longer available. synthetic-other-surface@example.invalid" },
+  ];
+  const report = summarizeLedger(rows, { expected: rows.length });
+  const symptoms = report.sectionTopicMentions.filter(({ topic }) =>
+    ["post-publish-reminder-unavailable", "post-product-tag-unavailable", "post-publish-unconfirmed"].includes(topic));
+  assert.equal(symptoms.length, 3);
+  assert.ok(symptoms.every(({ count, blocked, surface }) => count === 1 && blocked === 1 && surface === "post"));
+  assert.equal(report.total, rows.length);
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const result = spawnSync(process.execPath, [cli.pathname, "--expected", String(rows.length), "--format", "markdown"], {
+    input: JSON.stringify(rows), encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const actions = result.stdout.split("## Suggested first checks")[1].split("\n## ")[0];
+  assert.match(actions, /Publish reminder unavailable: .*does not say what the server saved/);
+  assert.match(actions, /Selected product tag unavailable: .*photo, caption, and source link stay/);
+  assert.match(actions, /Publication awaiting confirmation: .*before retrying/);
+  assert.doesNotMatch(result.stdout, /example\.invalid|synthetic-[a-z]+-contact|f0f0f0f0/);
+});
+
 test("creator stalls are counted without excluding real empty profiles or leaking private detail", () => {
   const held = { ...entry(17, "blocked", 2, "creator"), body: "The creator profile timed out when I opened it. Private fixture." };
   const empty = { ...entry(18, "disliked", 2, "creator"), body: "The creator page loaded and said no posts yet." };

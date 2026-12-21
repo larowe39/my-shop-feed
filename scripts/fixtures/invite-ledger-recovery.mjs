@@ -100,6 +100,16 @@ export function reportBookmarkConfirmationProblem(page, context) {
   });
 }
 
+export function reportPublishReminderProblem(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "post", section: "Posting and editing",
+    text: "Couldn’t check or save the publish reminder on this device.",
+    family: "post-publish-", topic: "post-publish-reminder-unavailable",
+    nextCheck: /Posting and editing \/ Publish reminder unavailable: With a disposable creator, check whether the local reminder can be read/,
+    excluded: /Publication awaiting confirmation|Selected product tag unavailable|Photo upload rejected/i,
+  });
+}
+
 async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false, operatorFixture }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded, trigger = "Ledger",
 }) {
