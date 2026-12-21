@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { photoCanBeShared, publicPostShareHref, startGuestPostShareCheck, verifyGuestPostShare } from "../lib/sharePublicPost.ts";
+import { accountPostShareHref, photoCanBeShared, publicPostShareHref, startGuestPostShareCheck, verifyGuestPostShare } from "../lib/sharePublicPost.ts";
 
 const id = "aaaaaaaa-0000-4000-8000-000000000001";
 const owner = "aaaaaaaa-0000-4000-8000-000000000002";
@@ -19,6 +19,17 @@ test("a post share uses only the configured HTTPS origin and UUID", () => {
     "https://example.invalid/#x", "https://example.invalid:9321"]) {
     assert.equal(publicPostShareHref(value, id), null, value);
   }
+});
+
+test("an account-only share keeps one valid post ID and no other query parameters", () => {
+  const target = new URL(accountPostShareHref(shareOrigin, id.toUpperCase()));
+  assert.equal(target.origin, shareOrigin);
+  assert.equal(target.pathname, "/sign-in");
+  assert.deepEqual([...target.searchParams.entries()], [["listing", id]]);
+  assert.equal(target.hash, "");
+  assert.equal(accountPostShareHref(shareOrigin, id + "?next=/upload"), null);
+  assert.equal(accountPostShareHref(shareOrigin + "/?next=ignored", id), null);
+  assert.equal(accountPostShareHref("http://example.invalid", id), null);
 });
 
 test("only a public owned photo with explicit approval is eligible", () => {

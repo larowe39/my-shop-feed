@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
-import { photoCanBeShared, publicPostShareHref, startGuestPostShareCheck, type PublicPostShareRow } from "../lib/sharePublicPost";
+import { REQUIRE_APP_ACCOUNT } from "../lib/requireAppAccount";
+import { accountPostShareHref, photoCanBeShared, publicPostShareHref, startGuestPostShareCheck, type PublicPostShareRow } from "../lib/sharePublicPost";
 
 const publicOrigin = process.env.EXPO_PUBLIC_POST_SHARE_ORIGIN;
 const backend = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
@@ -9,7 +10,7 @@ const publicKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
 type ShareState = "checking" | "ready" | "not_public" | "timed_out" | "copied" | "manual";
 
 export function SharePublicPost({ post }: { post: PublicPostShareRow & { title: string } }) {
-  const href = publicPostShareHref(publicOrigin, post.id);
+  const href = (REQUIRE_APP_ACCOUNT ? accountPostShareHref : publicPostShareHref)(publicOrigin, post.id);
   const [state, setState] = useState<ShareState | null>(null);
   const request = useRef<ReturnType<typeof startGuestPostShareCheck> | null>(null);
   const sharing = useRef(false);
@@ -79,12 +80,15 @@ export function SharePublicPost({ post }: { post: PublicPostShareRow & { title: 
         Checking this photo took too long. Try Share post again.
       </Text>}
       {state === "not_public" && <Text accessibilityRole="alert" style={styles.copy}>
-        We couldn’t confirm that someone without an account can open this post.
+        {REQUIRE_APP_ACCOUNT ? "We couldn’t confirm this post can be shared right now." :
+          "We couldn’t confirm that someone without an account can open this post."}
       </Text>}
       {verifiedLink && (
         <>
           <Text accessibilityLiveRegion="polite" style={styles.copy}>
-            {state === "copied" ? "PENCHANT post link copied." : "This link opens the PENCHANT photo, not the product’s store."}
+            {state === "copied" ? "PENCHANT post link copied." : REQUIRE_APP_ACCOUNT
+              ? "Anyone with the link needs to sign in to see this PENCHANT photo."
+              : "This link opens the PENCHANT photo, not the product’s store."}
           </Text>
           <Pressable style={styles.button} accessibilityRole="button" onPress={() => void share()}>
             <Text style={styles.buttonText}>{Platform.OS === "web" ? "Copy or share post link" : "Open share options"}</Text>

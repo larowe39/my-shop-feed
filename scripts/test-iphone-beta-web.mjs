@@ -71,7 +71,9 @@ const savedPhotoRetrySmoke = process.env.PENCHANT_SMOKE_SAVED_PHOTO_RETRY === "1
 const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHEMA_FALLBACK === "1";
 const savedCollectionSmoke = savedCaptionSchemaFallback || savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
-const sharePublicPostSmoke = process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
+const accountSharedPost = process.env.PENCHANT_SMOKE_ACCOUNT_SHARED_POST;
+const shareAccountPostSmoke = accountSharedPost === "1" || accountSharedPost === "withdrawn";
+const sharePublicPostSmoke = shareAccountPostSmoke || process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const olderDirectPhoto = process.env.PENCHANT_SMOKE_OLDER_DIRECT_PHOTO;
 const sharePublicPostImageProbe = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_IMAGE_PROBE === "1";
 const sharePublicPostDeadline = sharePublicPostSmoke && process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE === "1";
@@ -395,7 +397,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
-      ...(appAccountGateSmoke ? { EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1" } : {}),
+      ...((appAccountGateSmoke || shareAccountPostSmoke) ? { EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1" } : {}),
       ...(feedCollectionHold ? {
         EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
       } : {}),
@@ -2953,7 +2955,7 @@ test(discoveryPhotoRecovery
         }
       }
       await postShare.click();
-      await page.getByRole("alert").filter({ hasText: "without an account" }).waitFor();
+      await page.getByRole("alert").filter({ hasText: shareAccountPostSmoke ? "can be shared right now" : "without an account" }).waitFor();
       assert.equal(await copyPost.count(), 0);
       allowGuest = true;
       await postShare.click();
@@ -2987,9 +2989,52 @@ test(discoveryPhotoRecovery
         allowGuest = true;
         await postShare.click();
       }
+      if (shareAccountPostSmoke) await visibleText("Anyone with the link needs to sign in to see this PENCHANT photo.").waitFor();
       await copyPost.click();
       await visibleText("PENCHANT post link copied.").waitFor();
       const copied = await page.evaluate(() => window.fixtureCopiedPublicPost);
+      if (shareAccountPostSmoke) {
+        assert.equal(copied, "https://penchant-share-test.example.invalid/sign-in?listing=" + productId);
+        assert.equal(guestChecks, 2);
+        assert.equal(guestImageChecks, 1);
+        const invite = new URL(copied);
+        await page.goto(origin + invite.pathname + invite.search);
+        await page.waitForURL(origin + listingPath);
+        await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+        assert.equal(state.signIns, 1, "a signed-in recipient should not be asked for their password again");
+        const recipient = await browser.newContext({ serviceWorkers: "block", viewport: { width: 320, height: 640 } });
+        try {
+          await recipient.route((url) => url.origin !== origin, (route) => {
+            failures.push("Unexpected account share origin");
+            return route.abort();
+          });
+          const guest = await recipient.newPage();
+          guest.setDefaultTimeout(12_000);
+          guest.on("pageerror", (error) => failures.push(error.message));
+          await guest.route(publicImage, (route) => route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+          if (accountSharedPost === "withdrawn") state.hiddenCatalog = true;
+          const catalogReadsBeforeGuest = state.catalogReads;
+          await guest.goto(origin + invite.pathname + invite.search);
+          await guest.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+          await guest.getByText("After signing in, you’ll return to this listing.", { exact: true }).waitFor();
+          assert.equal(await guest.getByRole("tab").count(), 0);
+          assert.equal(state.catalogReads, catalogReadsBeforeGuest);
+          await guest.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+          await guest.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+          await guest.getByRole("button", { name: "Sign in", exact: true }).click();
+          await guest.waitForURL(origin + listingPath);
+          if (accountSharedPost === "withdrawn") {
+            await guest.getByText("Photo unavailable", { exact: true }).waitFor();
+            assert.equal(await guest.getByRole("heading", { name: fixtureTitle, exact: true }).count(), 0);
+          } else {
+            await guest.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+          }
+          assert.equal(state.signIns, 2);
+          assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0);
+          assert.deepEqual(failures, []);
+        } finally { await recipient.close(); }
+        return;
+      }
       assert.equal(copied, "https://penchant-share-test.example.invalid" + listingPath);
       assert.equal(guestChecks, sharePublicPostDeadline ? 5 : sharePublicPostImageProbe ? 3 : 2);
       assert.equal(guestImageChecks, sharePublicPostDeadline || sharePublicPostImageProbe ? 2 : 1);

@@ -24,6 +24,17 @@ export function publicPostShareHref(config: string | undefined, id: string): str
   }
 }
 
+// A protected app cannot preserve a cold direct route after redirecting to
+// sign-in. Carry only the verified post ID through the existing sign-in path.
+// This builds a route; availability must still be checked before sharing.
+export function accountPostShareHref(config: string | undefined, id: string): string | null {
+  const publicHref = publicPostShareHref(config, id);
+  if (!publicHref) return null;
+  const target = new URL("/sign-in", publicHref);
+  target.searchParams.set("listing", id.toLowerCase());
+  return target.href;
+}
+
 function guestPhotoUrl(row: PublicPostShareRow, backend: string): string | null {
   const { id, user_id: owner, image_url: image, moderation } = row;
   if (!UUID.test(id) || !owner || !UUID.test(owner) || !image ||
