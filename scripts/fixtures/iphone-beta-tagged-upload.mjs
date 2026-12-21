@@ -141,7 +141,11 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
   const reportCatalogGap = process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1";
   assert.ok(!reportCatalogGap || mode === "unlisted-photo-only-viewer");
-  let brandGapUnavailable = reportCatalogGap;
+  const retiredTagViewerFlow = process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_VIEWER === "1";
+  const partialCatalogGap = retiredTagViewerFlow ||
+    (reportCatalogGap && process.env.PENCHANT_SMOKE_CATALOG_GAP_PARTIAL === "1");
+  let brandGapUnavailable = reportCatalogGap || retiredTagViewerFlow;
+  let partialProductRead = false;
   let productGap = false;
   const viewerDiscovery = codeDiscovery || photoOnly;
   const separateLabelBoundary = mode === "separate-label-session-boundary";
@@ -162,9 +166,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const reportRejectedPhoto = mode === "discovery-retry-ledger";
   const rejectedTag = process.env.PENCHANT_SMOKE_STUDIO_REJECTED_TAG;
   assert.ok(!rejectedTag || (mode === "catalog" && ["retired", "other"].includes(rejectedTag)));
+  assert.ok(!retiredTagViewerFlow || rejectedTag === "retired");
 
   const storageRejectsFirst = mode === "discovery-retry" || reportRejectedPhoto || labelRetry;
-  const discovery = mode === "discovery" || (storageRejectsFirst && !labelRetry) || viewerDiscovery;
+  const discovery = mode === "discovery" || (storageRejectsFirst && !labelRetry) || viewerDiscovery || retiredTagViewerFlow;
   const taggedPostId = discovery ? taggedPhotoDiscoveryFixtureId : productId;
   const approvedPhoto = origin + "/fixture-tagged-catalog-photo.png";
   const fallback = mode === "fallback" || starter;
@@ -294,7 +299,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   });
   await page.route(at("/rest/v1/catalog_aliases"), async (route) => {
     const query = new URL(route.request().url()).searchParams;
-    if (brandGapUnavailable && query.get("entity_type") === "eq.brand") {
+    if (brandGapUnavailable && !partialCatalogGap && query.get("entity_type") === "eq.brand") {
       return route.fulfill({ status: 503, json: { message: "Synthetic brand alias lookup unavailable" } });
     }
     if (searchCatalogPartial && viewerCatalogPhase !== "creator" &&
@@ -334,7 +339,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     optionalCatalogReads++;
     const query = new URL(route.request().url()).searchParams;
     const id = query.get("brand_id");
-    if (productGap && id === "eq." + audio.id) return route.fulfill({ status: 200, json: [] });
+    if (productGap && id === "eq." + audio.id) {
+      if (partialProductRead && query.has("name")) {
+        return route.fulfill({ status: 503, json: { message: "Synthetic product name lookup unavailable" } });
+      }
+      return route.fulfill({ status: 200, json: [] });
+    }
     if (inspectTaggedProduct && query.get("id") === "eq." + codeProduct.id) {
       assert.equal(query.get("select"), "id,name,model_number");
       assert.equal(query.get("limit"), "1");
@@ -688,6 +698,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     return Boolean(first && next && (first.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING));
   });
   assert.equal(sameOrder, true);
+  if (retiredTagViewerFlow) {
+    const retry = button("Retry brand suggestions");
+    await brand.fill(audio.name);
+    await retry.waitFor();
+    assert.equal(await brand.inputValue(), audio.name);
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(uploads + postBodies.length, 0);
+    brandGapUnavailable = false;
+    await retry.press("Enter");
+    await button("Brand suggestion: " + audio.name).waitFor();
+  }
   const expectedBrand = photoOnly ? "" : accentBrand ? accented.name
     : starter || slowCatalog ? starterBrand : fallback || changeBrand ? "An Unlisted Fixture Brand" : audio.name;
   if (photoOnly) {
@@ -1255,7 +1276,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await brand.fill(audio.name);
     await button("Brand suggestion: " + audio.name).press("Enter");
     productGap = true;
+    partialProductRead = partialCatalogGap;
     await product.fill(typedProduct);
+    if (partialCatalogGap) {
+      const retryProduct = button("Retry product suggestions");
+      await retryProduct.waitFor();
+      assert.equal(await missingProduct.count(), 0, "empty results from the available indexes do not prove an item is missing");
+      assert.equal(await product.inputValue(), typedProduct);
+      assert.equal(await caption.inputValue(), postText);
+      partialProductRead = false;
+      await retryProduct.press("Enter");
+    }
     await missingProduct.press("Enter");
     await ledger.waitFor();
     assert.equal(await editor.inputValue(), "");
@@ -1311,6 +1342,24 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(postBodies[1].title, postText);
     assert.equal(postBodies[1].brand, audio.name);
     assert.equal(postBodies[1].url, intendedSource);
+    if (retiredTagViewerFlow) {
+      await page.goto(origin + "/profile");
+      await button("Sign Out").press("Enter");
+      await button("Sign In").waitFor();
+      await page.goto(origin + "/search");
+      assert.ok(!postText.toLowerCase().includes(audio.name.toLowerCase()));
+      await page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true }).fill(audio.name);
+      await button("Filter results to photos").press("Enter");
+      await button("Open " + postText).press("Enter");
+      await page.waitForURL(origin + "/" + taggedPostId);
+      await page.getByRole("heading", { name: postText, exact: true }).waitFor();
+      await page.locator(`img[src="${approvedPhoto}"]`).filter({ visible: true }).first().waitFor();
+      assert.equal(await button("Show tagged product").count(), 0, "no retired product label is displayed");
+      await page.getByText("External site: studio-fixture-source.example.invalid", { exact: true }).waitFor();
+      assert.equal(await button("Save product").count(), 1);
+      assert.equal(uploads, 1);
+      assert.equal(postBodies.length, 2);
+    }
     return;
   }
   await activate(button("Publish to Feed"));
