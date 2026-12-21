@@ -6068,6 +6068,49 @@ test(discoveryPhotoRecovery
             assert.equal(await caption.inputValue(),"Private local fixture caption");
             await visibleText("Photo Ready").waitFor();
             assert.equal(ledgerWrites,0);
+            if (process.env.PENCHANT_SMOKE_BARCODE_LEDGER_SEND === "1") {
+              const db = await openFeedbackLedgerFixture();
+              testContext.after(() => db.close());
+              const note = "The front label did not have a barcode.";
+              let receiptId;
+              let feedbackCalls = 0;
+              await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/rpc/new_ledger_request_id", async (route) => {
+                assert.equal(route.request().method(),"POST");
+                const {rows} = await asLedgerViewer(db, commerceCreatorId, "select public.new_ledger_request_id() as id");
+                receiptId = rows[0].id;
+                return route.fulfill({json:receiptId});
+              });
+              await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/rpc/accept_ledger_feedback", async (route) => {
+                assert.equal(route.request().method(),"POST");
+                assert.ok(receiptId);
+                const body = route.request().postDataJSON();
+                assert.deepEqual(body,{p_request_id:receiptId,p_surface:"post",p_kind:"blocked",p_body:note});
+                feedbackCalls++;
+                const {rows} = await asLedgerViewer(db, commerceCreatorId,
+                  "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",
+                  [body.p_request_id,body.p_surface,body.p_kind,body.p_body]);
+                return route.fulfill({json:rows[0].accepted});
+              });
+              await report.press("Enter");
+              await dialog.waitFor();
+              assert.equal(await feedback.inputValue(),"");
+              await page.getByRole("button", {name:"I got stuck",exact:true}).press("Enter");
+              await feedback.fill(note);
+              assert.equal(receiptId,undefined);
+              assert.equal((await readOperatorLedger(db)).length,0);
+              await page.getByRole("button", {name:"Send privately",exact:true}).press("Enter");
+              await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
+              const rows = await readOperatorLedger(db);
+              assert.equal(rows.length,1);
+              assert.deepEqual([rows[0].surface,rows[0].kind,rows[0].body],["post","blocked",note]);
+              await assert.rejects(asLedgerViewer(db,commerceBuyerId,"select body from public.feedback_ledger"),/permission denied/i);
+              assert.equal(feedbackCalls,1);
+              assert.equal(ledgerWrites,0);
+              await page.getByRole("button", {name:"Close",exact:true}).press("Enter");
+              await dialog.waitFor({state:"hidden"});
+              await report.and(page.locator(":focus")).waitFor();
+              assert.equal(await caption.inputValue(),"Private local fixture caption");
+            }
           }
         }
         if (captionAfterUnreadableBarcode && process.env.PENCHANT_SMOKE_PUBLISH_AFTER_UNREADABLE_BARCODE === "1") {
