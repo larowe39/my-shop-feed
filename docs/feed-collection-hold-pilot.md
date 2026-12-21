@@ -88,3 +88,13 @@ a physical Safari pass or rollout approval. Before enabling web gestures,
 check real iPhone Safari with a short tap, quick double tap, an ordinary swipe,
 and hold/cancel/outside/destination releases. Keep the native and current
 private preview release choices separate.
+
+To check a saved receipt against that same exact revision and reject partial or
+failed files, run:
+
+```sh
+node scripts/inspect-pilot-receipt.mjs \
+  "$(git rev-parse HEAD)" photoWallTouchRehearsal /tmp/penchant-touch-rehearsal.ndjson
+```
+
+This checks local receipt consistency; it does not authenticate the file.
