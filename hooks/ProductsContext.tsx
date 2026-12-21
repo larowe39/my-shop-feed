@@ -1,3 +1,4 @@
+import { REQUIRE_APP_ACCOUNT } from "../lib/requireAppAccount";
 import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
 import { confirmListingEditWrite } from "../lib/listingEditWrite";
@@ -526,6 +527,14 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       affinityLoadRequestIdRef.current += 1;
       setAffinityLookup(null);
       setAffinitySnapshotAt(null);
+      if (REQUIRE_APP_ACCOUNT) {
+        setProducts([]);
+        setSellerProfiles({});
+        setModerationHiddenProductIds(new Set());
+        setCatalogSearchIncomplete(false);
+        setLoading(false);
+        return;
+      }
     }
 
     try {

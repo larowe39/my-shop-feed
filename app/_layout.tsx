@@ -1,3 +1,4 @@
+import { REQUIRE_APP_ACCOUNT } from "../lib/requireAppAccount";
 // app/_layout.tsx
 import React, { useEffect } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
@@ -90,6 +91,43 @@ function OnboardingGate() {
   return null;
 }
 
+function AppNavigation({ ledgerEnabled }: { ledgerEnabled: boolean }) {
+  const { user, loading } = useAuth();
+  if (!REQUIRE_APP_ACCOUNT) return <>
+    {ledgerEnabled && <FeedbackLedger />}
+    <Stack screenOptions={{ headerShown: false }} />
+    <OnboardingGate />
+  </>;
+  if (loading) return <View style={styles.veil} accessibilityLabel="Checking account">
+    <ActivityIndicator color="#111" />
+  </View>;
+  return <>
+    {ledgerEnabled && user && <FeedbackLedger />}
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="sign-in" />
+      <Stack.Protected guard={!!user}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="[id]" />
+        <Stack.Screen name="brand/[brand]" />
+        <Stack.Screen name="category/[category]" />
+        <Stack.Screen name="delete-account" />
+        <Stack.Screen name="edit-profile" />
+        <Stack.Screen name="edit/[id]" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="recently-viewed" />
+        <Stack.Screen name="seller-followers" />
+        <Stack.Screen name="seller-following" />
+        <Stack.Screen name="seller-follows" />
+        <Stack.Screen name="seller/[userId]" />
+        <Stack.Screen name="shoe-brands" />
+        <Stack.Screen name="shoe-products" />
+        <Stack.Screen name="tagged/[tagId]" />
+      </Stack.Protected>
+    </Stack>
+    {user && <OnboardingGate />}
+  </>;
+}
+
 export default function RootLayout() {
   const ledgerEnabled = process.env.EXPO_PUBLIC_ENABLE_LEDGER === "1";
   return (
@@ -98,9 +136,7 @@ export default function RootLayout() {
         <ProductsProvider>
           <TasteOnboardingProvider>
             <LedgerEntryProvider enabled={ledgerEnabled}>
-              {ledgerEnabled && <FeedbackLedger />}
-              <Stack screenOptions={{ headerShown: false }} />
-              <OnboardingGate />
+              <AppNavigation ledgerEnabled={ledgerEnabled} />
             </LedgerEntryProvider>
           </TasteOnboardingProvider>
         </ProductsProvider>

@@ -1,3 +1,4 @@
+import { REQUIRE_APP_ACCOUNT } from "../lib/requireAppAccount";
 import { StagingEnvironmentNotice } from "../components/StagingEnvironmentNotice";
 // app/sign-in.tsx
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -23,7 +24,7 @@ export default function SignInScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ listing?: string | string[]; seller?: string | string[]; upload?: string | string[]; history?: string | string[]; following?: string | string[]; profile?: string | string[]; search?: string | string[]; returnBrand?: string | string[]; returnCategory?: string | string[]; galleryTag?: string | string[]; galleryOrigin?: string | string[] }>();
   const target = authReturnTarget(params);
-  const { signInWithEmail, signUpWithEmail } = useAuth();
+  const { signInWithEmail, signUpWithEmail, user } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,6 +55,11 @@ export default function SignInScreen() {
     if (target?.kind === "upload" || target?.kind === "history" || target?.kind === "profile" || target?.kind === "search" || target?.kind === "brand" || target?.kind === "category" || (target?.kind === "listing" && target.gallery)) router.dismissTo(afterAuthReturnHref(target));
     else router.replace(afterAuthReturnHref(target));
   };
+
+  const accountDestination = afterAuthReturnHref(target);
+  useEffect(() => {
+    if (REQUIRE_APP_ACCOUNT && user && !busy) router.replace(accountDestination);
+  }, [accountDestination, busy, router, user]);
 
   const leaveSignIn = () => {
     if (submitInFlight.current) return;
@@ -112,10 +118,12 @@ export default function SignInScreen() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>
+            {(!REQUIRE_APP_ACCOUNT || user) ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Back from sign-in"
               accessibilityState={{ disabled: busy }} disabled={busy} onPress={leaveSignIn} style={styles.back}>
               <Text style={styles.link}>Back</Text>
             </Pressable>
+            ) : <Text accessibilityRole="header" style={styles.hint}>PENCHANT · Account required</Text>}
             <Text style={styles.title}>
               {mode === "signin" ? "Sign in" : "Create account"}
             </Text>

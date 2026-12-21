@@ -318,6 +318,7 @@ const searchFollowSmoke = process.env.PENCHANT_SMOKE_SEARCH_FOLLOW === "1";
 const authShortViewportSmoke = process.env.PENCHANT_SMOKE_AUTH_SHORT_VIEWPORT === "1";
 const signupConfirmationSmoke = process.env.PENCHANT_SMOKE_SIGNUP_CONFIRMATION === "1";
 const signInRequiredSmoke = process.env.PENCHANT_SMOKE_SIGN_IN_REQUIRED === "1";
+const appAccountGateSmoke = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "1";
 const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
 const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
 const repo = fileURLToPath(new URL("..", import.meta.url));
@@ -375,6 +376,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_NO_DOTENV: "1",
       EXPO_PUBLIC_SUPABASE_URL: origin,
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
+      ...(appAccountGateSmoke ? { EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1" } : {}),
       ...(taggedComposer || taggedReplacement || photoLedNoLegacyPrice || detailPrivateListsSmoke ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
       ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
       ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
@@ -7045,6 +7047,35 @@ test(discoveryPhotoRecovery
       assert.equal(state.onboardingCompletions, 1);
       assert.equal(state.onboardingCompletionAttempts, 2);
       assert.equal(state.signIns, 1);
+      assert.equal(state.saveWrites, 0);
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (appAccountGateSmoke) {
+      const isAccountEntry = (url) => url.origin === origin && url.pathname === "/sign-in";
+      const required = page.getByRole("heading", { name: "PENCHANT · Account required", exact: true });
+      for (const path of ["/", "/upload", "/search", "/" + productId]) {
+        await page.goto(origin + path);
+        await required.waitFor();
+        await page.waitForURL(isAccountEntry, { waitUntil: "domcontentloaded" });
+        assert.equal(await page.getByRole("tab").count(), 0);
+      }
+      assert.equal(state.catalogReads, 0, "signed-out routes must not read private catalogue data");
+      await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+      await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+      await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+      await page.getByRole("tab", { name: /Feed$/ }).waitFor();
+      assert.equal(state.signIns, 1);
+      await page.goto(origin + "/profile");
+      await page.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
+      await required.waitFor();
+      await page.waitForURL(isAccountEntry, { waitUntil: "domcontentloaded" });
+      assert.equal(await page.getByRole("tab").count(), 0);
+      const reads = state.catalogReads;
+      await page.goto(origin + "/upload");
+      await required.waitFor();
+      assert.equal(state.catalogReads, reads);
       assert.equal(state.saveWrites, 0);
       assert.deepEqual(failures, []);
       return;
