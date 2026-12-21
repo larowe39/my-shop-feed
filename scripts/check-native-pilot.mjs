@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
 import { verifyNativeExportSources } from "./verify-native-export-sources.mjs";
+import { nativePilotReceipt, nativeReceiptDestination, readNativePilotIdentity, writeNativePilotReceipt } from "./native-pilot-receipt.mjs";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 
@@ -31,7 +32,7 @@ export async function checkNativePilot(paths, {
   retailBarcodeFixture = false,
   run = spawnSync,
 } = {}) {
-  if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs [--caption-fixture] [--tagged-composer-fixture] [--retail-barcode-fixture] SOURCE_PATH [SOURCE_PATH...]");
+  if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs [--caption-fixture] [--tagged-composer-fixture] [--retail-barcode-fixture] [--receipt FILE --evidence-for REVISION] SOURCE_PATH [SOURCE_PATH...]");
   for (const path of paths) {
     if (path.includes("\\") || path.includes(":") ||
         path.split("/").some((part) => !part || part === "." || part === "..")) {
@@ -74,21 +75,37 @@ export function parseNativePilotArgs(args) {
   let taggedComposerFixture = false;
   let retailBarcodeFixture = false;
   const paths = [];
-  for (const arg of args) {
+  let receipt, evidenceFor;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
     if (arg === "--caption-fixture" && !captionFixture) captionFixture = true;
     else if (arg === "--tagged-composer-fixture" && !taggedComposerFixture) taggedComposerFixture = true;
     else if (arg === "--retail-barcode-fixture" && !retailBarcodeFixture) retailBarcodeFixture = true;
-    else if (arg.startsWith("-")) throw new Error("Unknown or repeated offline native check option.");
+    else if ((arg === "--receipt" && !receipt) || (arg === "--evidence-for" && !evidenceFor)) {
+      const value = args[++i];
+      if (!value || value.startsWith("-")) throw new Error("Native receipt options require a value.");
+      if (arg === "--receipt") receipt = value;
+      else evidenceFor = value;
+    } else if (arg.startsWith("-")) throw new Error("Unknown or repeated offline native check option.");
     else paths.push(arg);
   }
+  if (Boolean(receipt) !== Boolean(evidenceFor)) throw new Error("--receipt and --evidence-for must be used together.");
   return { paths, captionFixture, ...(taggedComposerFixture ? { taggedComposerFixture } : {}),
-    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}) };
+    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(receipt ? { receipt, evidenceFor } : {}) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   Promise.resolve().then(async () => {
-    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture } = parseNativePilotArgs(process.argv.slice(2));
-    const verified = await checkNativePilot(paths, { captionFixture, taggedComposerFixture, retailBarcodeFixture });
+    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
+    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture };
+    const destination = receipt ? await nativeReceiptDestination(repo, receipt) : null;
+    const before = destination ? readNativePilotIdentity(repo, evidenceFor, paths) : null;
+    const verified = await checkNativePilot(paths, fixtures);
+    if (destination) {
+      const after = readNativePilotIdentity(repo, evidenceFor, paths);
+      await writeNativePilotReceipt(destination, nativePilotReceipt({ before, after, paths, verified, fixtures }));
+      console.log("Saved a clean-source offline native receipt.");
+    }
     console.log(`Both offline native bundles match ${verified.length} requested source file(s).`);
     if (captionFixture) console.log("Caption fixture enabled for loopback export only. No hosted flag changed.");
     if (retailBarcodeFixture) console.log("iOS contains the retail decoder sources; Android does not.");
