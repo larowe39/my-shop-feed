@@ -47,8 +47,9 @@ export function nativePilotReceipt({ before, after, paths, verified, fixtures = 
     matchedSources: [...paths].sort(),
     fixtures: {
       caption: fixtures.captionFixture === true,
-      taggedComposer: fixtures.taggedComposerFixture === true || fixtures.retailBarcodeFixture === true,
+      taggedComposer: fixtures.taggedComposerFixture === true || fixtures.retailBarcodeFixture === true || fixtures.photoGesturesFixture === true,
       retailBarcode: fixtures.retailBarcodeFixture === true,
+      ...(fixtures.photoGesturesFixture === true ? { photoGestures: true } : {}),
     },
     physicalDeviceTested: false,
     hostedServicesTested: false,

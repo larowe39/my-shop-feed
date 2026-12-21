@@ -11,7 +11,7 @@ import { nativePilotReceipt, nativeReceiptDestination, readNativePilotIdentity, 
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
 
-export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false } = {}) {
+export function offlineNativeEnvironment(base, temp, { captionFixture = false, taggedComposerFixture = false, retailBarcodeFixture = false, photoGesturesFixture = false } = {}) {
   const filtered = offlineFixtureParentEnvironment(base, { isolateTemp: true });
   return {
     ...filtered,
@@ -20,8 +20,20 @@ export function offlineNativeEnvironment(base, temp, { captionFixture = false, t
     EXPO_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
     EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
     ...(captionFixture ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-    ...(taggedComposerFixture || retailBarcodeFixture ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
+    ...(taggedComposerFixture || retailBarcodeFixture || photoGesturesFixture ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
     ...(retailBarcodeFixture ? { EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE: "1" } : {}),
+    ...(photoGesturesFixture ? {
+      EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1",
+      EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL: "1",
+      EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1",
+      EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES: "1",
+      EXPO_PUBLIC_PENCHANT_FEED_DOUBLE_TAP_LIKE: "1",
+      EXPO_PUBLIC_PENCHANT_FEED_COLLECTION_HOLD: "1",
+      EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1",
+      EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1",
+      EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1",
+      EXPO_PUBLIC_PENCHANT_NATIVE_GRID_DOUBLE_TAP_LIKE: "1",
+    } : {}),
   };
 }
 
@@ -31,10 +43,11 @@ export async function checkNativePilot(paths, {
   captionFixture = false,
   taggedComposerFixture = false,
   retailBarcodeFixture = false,
+  photoGesturesFixture = false,
   run = spawnSync,
   scratch = requireOfflineScratch,
 } = {}) {
-  if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs [--caption-fixture] [--tagged-composer-fixture] [--retail-barcode-fixture] [--receipt FILE --evidence-for REVISION] SOURCE_PATH [SOURCE_PATH...]");
+  if (!paths.length) throw new Error("Usage: node scripts/check-native-pilot.mjs [--caption-fixture] [--tagged-composer-fixture] [--retail-barcode-fixture] [--photo-gestures-fixture] [--receipt FILE --evidence-for REVISION] SOURCE_PATH [SOURCE_PATH...]");
   for (const path of paths) {
     if (path.includes("\\") || path.includes(":") ||
         path.split("/").some((part) => !part || part === "." || part === "..")) {
@@ -56,7 +69,7 @@ export async function checkNativePilot(paths, {
       join(root, "node_modules", "expo", "bin", "cli"),
       "export", "--clear", "--dump-sourcemap", "--platform", "ios", "--platform", "android",
       "--output-dir", output, "--max-workers", baseEnv.PENCHANT_METRO_WORKERS === "1" ? "1" : "2",
-    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture }), stdio: "inherit" });
+    ], { cwd: root, env: offlineNativeEnvironment(baseEnv, temp, { captionFixture, taggedComposerFixture, retailBarcodeFixture, photoGesturesFixture }), stdio: "inherit" });
     if (result.error) throw result.error;
     if (result.status !== 0) {
       throw new Error(result.signal ? `Expo export interrupted: ${result.signal}` : `Expo export failed: ${result.status}`);
@@ -77,6 +90,7 @@ export function parseNativePilotArgs(args) {
   let captionFixture = false;
   let taggedComposerFixture = false;
   let retailBarcodeFixture = false;
+  let photoGesturesFixture = false;
   const paths = [];
   let receipt, evidenceFor;
   for (let i = 0; i < args.length; i++) {
@@ -84,6 +98,7 @@ export function parseNativePilotArgs(args) {
     if (arg === "--caption-fixture" && !captionFixture) captionFixture = true;
     else if (arg === "--tagged-composer-fixture" && !taggedComposerFixture) taggedComposerFixture = true;
     else if (arg === "--retail-barcode-fixture" && !retailBarcodeFixture) retailBarcodeFixture = true;
+    else if (arg === "--photo-gestures-fixture" && !photoGesturesFixture) photoGesturesFixture = true;
     else if ((arg === "--receipt" && !receipt) || (arg === "--evidence-for" && !evidenceFor)) {
       const value = args[++i];
       if (!value || value.startsWith("-")) throw new Error("Native receipt options require a value.");
@@ -94,13 +109,14 @@ export function parseNativePilotArgs(args) {
   }
   if (Boolean(receipt) !== Boolean(evidenceFor)) throw new Error("--receipt and --evidence-for must be used together.");
   return { paths, captionFixture, ...(taggedComposerFixture ? { taggedComposerFixture } : {}),
-    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}), ...(receipt ? { receipt, evidenceFor } : {}) };
+    ...(retailBarcodeFixture ? { retailBarcodeFixture } : {}),
+    ...(photoGesturesFixture ? { photoGesturesFixture } : {}), ...(receipt ? { receipt, evidenceFor } : {}) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   Promise.resolve().then(async () => {
-    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
-    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture };
+    const { paths, captionFixture, taggedComposerFixture, retailBarcodeFixture, photoGesturesFixture, receipt, evidenceFor } = parseNativePilotArgs(process.argv.slice(2));
+    const fixtures = { captionFixture, taggedComposerFixture, retailBarcodeFixture, photoGesturesFixture };
     const destination = receipt ? await nativeReceiptDestination(repo, receipt) : null;
     const before = destination ? readNativePilotIdentity(repo, evidenceFor, paths) : null;
     const verified = await checkNativePilot(paths, fixtures);

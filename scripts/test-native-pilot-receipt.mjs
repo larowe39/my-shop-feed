@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { parseNativePilotArgs } from "./check-native-pilot.mjs";
+import { offlineNativeEnvironment, parseNativePilotArgs } from "./check-native-pilot.mjs";
 import { nativePilotReceipt, nativeReceiptDestination, readNativePilotIdentity, writeNativePilotReceipt } from "./native-pilot-receipt.mjs";
 
 const clean = { sourceSha: "a".repeat(40), sourceTree: "b".repeat(40) };
@@ -68,4 +68,21 @@ test("a native receipt requires a clean checkout and a new destination outside G
     await writeFile(join(repo, path), "const value = 2;\n");
     assert.throws(() => readNativePilotIdentity(repo, revision, [path]), /clean checkout/);
   } finally { await rm(work, { recursive: true, force: true }); }
+});
+
+test("the photo gesture fixture opts in only for an offline paired export", () => {
+  const ordinary = offlineNativeEnvironment({ EXPO_PUBLIC_PENCHANT_NATIVE_GRID_DOUBLE_TAP_LIKE: "1" }, "/tmp/pilot");
+  const photo = offlineNativeEnvironment({}, "/tmp/pilot", { photoGesturesFixture: true });
+  assert.equal(ordinary.EXPO_PUBLIC_PENCHANT_NATIVE_GRID_DOUBLE_TAP_LIKE, undefined);
+  assert.equal(photo.EXPO_PUBLIC_PENCHANT_NATIVE_GRID_DOUBLE_TAP_LIKE, "1");
+  assert.equal(photo.EXPO_PUBLIC_PENCHANT_FEED_DOUBLE_TAP_LIKE, "1");
+  assert.equal(photo.EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER,"1");
+  assert.equal(photo.EXPO_PUBLIC_SUPABASE_URL,"http://127.0.0.1:54321");
+  assert.deepEqual(parseNativePilotArgs(["--photo-gestures-fixture", path]),
+    { paths:[path], captionFixture:false, photoGesturesFixture:true });
+  const n = nativePilotReceipt({before:clean,after:clean,paths:[path],verified:[path],fixtures:{photoGesturesFixture:true}});
+  assert.equal(n.fixtures.photoGestures,true);
+  assert.equal(n.fixtures.taggedComposer,true);
+  assert.equal(n.physicalDeviceTested,false);
+  assert.equal(n.hostedServicesTested,false);
 });
