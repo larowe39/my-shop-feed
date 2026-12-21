@@ -1312,6 +1312,55 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await choose.count(), 0);
       await hint.waitFor();
       assert.equal(await caption.inputValue(), postText);
+      if (process.env.PENCHANT_SMOKE_STUDIO_STARTER_LEDGER_SESSION === "1") {
+        assert.equal(starterReviewFeedback, true);
+        const draft = "Private creator note that must never reach a different account";
+        const editor = page.getByRole("textbox", { name: "Your feedback", exact: true });
+        const ledger = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+        let privateWrites = 0;
+        const observe = (request) => {
+          const path = new URL(request.url()).pathname;
+          if (path.endsWith("/new_ledger_request_id") || path.endsWith("/accept_ledger_feedback")) privateWrites++;
+        };
+        page.context().on("request", observe);
+        try {
+          await button("Report catalog check problem privately").press("Enter");
+          await ledger.waitFor();
+          await button("I got stuck").press("Enter");
+          await editor.fill(draft);
+          assert.equal(await editor.inputValue(), draft);
+          const control = await page.context().newPage();
+          const other = (label) => control.getByRole("button", { name: label, exact: true });
+          try {
+            await control.goto(origin + "/profile");
+            await other("Sign Out").waitFor();
+            await other("Sign Out").press("Enter");
+            await other("Sign In").waitFor();
+            await ledger.waitFor({ state: "hidden" });
+            assert.equal(await editor.count(), 0);
+            assert.equal(privateWrites, 0);
+            await other("Sign In").press("Enter");
+            await control.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+            await control.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+            await other("Sign in").press("Enter");
+            await control.getByText(commerceBuyerEmail, { exact: true }).waitFor();
+            await page.goto(origin + "/upload");
+            await caption.waitFor();
+            assert.equal(await caption.inputValue(), "");
+            assert.equal(await brand.inputValue(), "");
+            assert.equal(await button("Report catalog check problem privately").count(), 0);
+            assert.equal(await page.getByText(draft, { exact: true }).count(), 0);
+            await button("Ledger").press("Enter");
+            await ledger.waitFor();
+            assert.equal(await editor.inputValue(), "", "the new account receives no old feedback draft");
+            await button("Close").press("Enter");
+            await ledger.waitFor({ state: "hidden" });
+          } finally { await control.close(); }
+          assert.equal(privateWrites, 0);
+          assert.deepEqual([uploads, postBodies.length], [0, 0]);
+        } finally { page.context().off("request", observe); }
+        return;
+      }
       if (starterReviewFeedback) {
         await reportStarterCatalogCheckProblem(page, { origin, viewerId: commerceCreatorId,
           draftRoundTrip: process.env.PENCHANT_SMOKE_STUDIO_STARTER_LEDGER_DRAFT === "1" });
