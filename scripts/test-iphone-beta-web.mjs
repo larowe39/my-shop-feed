@@ -7131,7 +7131,7 @@ test(discoveryPhotoRecovery
       return;
     }
 
-    if (appAccountGateSmoke) {
+    if (appAccountGateSmoke && process.env.PENCHANT_SMOKE_ACCOUNT_SLOW_SIGNIN !== "1") {
       const isAccountEntry = (url) => url.origin === origin && url.pathname === "/sign-in";
       const required = page.getByRole("heading", { name: "PENCHANT · Account required", exact: true });
       for (const path of ["/", "/upload", "/search", "/" + productId]) {
@@ -7215,6 +7215,12 @@ test(discoveryPhotoRecovery
         await password.press("Enter");
         assert.equal(requests, 1, "Pressing Go again must not send a second sign-in request");
         assert.equal(state.signIns, 0, "The simulated request is still pending");
+        if (process.env.PENCHANT_SMOKE_ACCOUNT_SLOW_SIGNIN === "1") {
+          await page.getByRole("status").filter({ hasText: "Still waiting to sign in" }).waitFor({ timeout: 10_000 });
+          assert.equal(await signIn.isDisabled(), true);
+          assert.equal(await page.getByRole("tab").count(), 0);
+          assert.equal(requests, 1);
+        }
       } finally {
         releaseToken();
       }
