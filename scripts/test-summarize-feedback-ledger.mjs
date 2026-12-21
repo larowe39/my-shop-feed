@@ -550,3 +550,29 @@ test("a Photo page read is a distinct symptom, not a missing photo or a Saved ch
   assert.match(out.stdout, /Photo page not loading: .*retry the photo page before treating it as unavailable/);
   assert.doesNotMatch(out.stdout, /Private test words/);
 });
+
+test("a wider JSON projection fails before printing even an otherwise valid count", () => {
+  const start = "2026-10-02T00:00:00Z";
+  const until = "2026-10-03T00:00:00Z";
+  const current = { ...entry(81, "blocked", 2, "photo"), body: "Synthetic protected body marker." };
+  const earlier = { ...entry(82, "blocked", 1, "feed"), body: "Another protected body marker." };
+  const wrong = [
+    [current, { ...earlier, account_id: "Protected extra account marker" }],
+    [{ ...current, raw_url: "Protected extra URL marker" }],
+    [{ ...current, creator_id: null }],
+  ];
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  for (const rows of wrong) {
+    const opts = ["--from", start, "--until", until, "--expected", "1"];
+    for (const mode of [["--format", "markdown"], ["--include-text"], ["--expected-previous", "1"]]) {
+      const result = spawnSync(process.execPath, [cli.pathname, ...opts, ...mode], {
+        input: JSON.stringify(rows), encoding: "utf8",
+      });
+      assert.equal(result.status, 1);
+      assert.equal(result.stdout, "");
+      assert.match(result.stderr, /No entries were printed/);
+      assert.doesNotMatch(result.stderr, /protected|raw_url|account_id|creator_id/i);
+    }
+  }
+  assert.equal(summarizeLedger([current, earlier], { from: start, until, expected: 1 }).total, 1);
+});

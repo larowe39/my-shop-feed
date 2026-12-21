@@ -25,7 +25,10 @@ the category section. Unrecognized screen names fall under Other, not Feed.
 - Export every page from one fixed reporting window, ordered by timestamp and ID,
   with only `id`, `surface`, `kind`, `body` and `created_at`. Obtain the matching
   eligible-row count using the same inclusive start and exclusive end. Keep the
-  export private and do not send a report if the count disagrees or pages overlap.
+  export private and do not send a report if the count disagrees or pages overlap. Both JSON and CSV
+  also refuse extra columns, even in rows outside the requested window.
+  If a broad export contains account data or other IDs, create a new private
+  export with only the specified five columns before retrying.
   Example (replace the timestamps and count with the actual closed window):
   `node scripts/summarize-feedback-ledger.mjs --from 2026-10-01T00:00:00Z --until 2026-10-08T00:00:00Z --expected 12 < private-export.json`.
 - The default output is counts only, with blockers first; it never prints IDs
