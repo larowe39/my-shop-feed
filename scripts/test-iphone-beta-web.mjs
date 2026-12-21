@@ -140,6 +140,7 @@ const foodDrinkPostId = "9e000000-0000-4000-8000-000000000001";
 const returningFoodViewer = foodDrinkPublish && process.env.PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER === "1";
 const foodDrinkDirectReview = returningFoodViewer && process.env.PENCHANT_SMOKE_FOOD_DRINK_DIRECT_REVIEW === "1";
 const foodDrinkPendingId = "9e000000-0000-4000-8000-000000000002";
+const foodDrinkTouch = returningFoodViewer && process.env.PENCHANT_SMOKE_FOOD_DRINK_TOUCH === "1";
 const starterCappedViewerSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_VIEWER === "1";
 const starterLedgerSessionSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_LEDGER_SESSION === "1";
 const withdrawCappedSourceSmoke = process.env.PENCHANT_SMOKE_STUDIO_STARTER_WITHDRAW_SOURCE === "1";
@@ -4924,6 +4925,17 @@ test(discoveryPhotoRecovery
 
     if (taggedComposer === "food-drink-pilot" || taggedComposer === "food-drink-pilot-off") {
       const enabled = taggedComposer === "food-drink-pilot";
+      let touchContacts = 0;
+      const activate = (control) => foodDrinkTouch ? control.tap() : control.click();
+      if (foodDrinkTouch) {
+        await page.setViewportSize({ width: 320, height: 550 });
+        await page.exposeFunction("trackFixtureTouchContact", () => { touchContacts++; });
+        await page.addInitScript(() => {
+          document.addEventListener("pointerdown", (event) => {
+            if (event.pointerType === "touch" && event.isTrusted) void window.trackFixtureTouchContact();
+          }, true);
+        });
+      }
       await page.route((u) => u.origin === origin && u.pathname.startsWith("/rest/v1/catalog_"),
         (route) => route.fulfill({ json: [] }));
       let publishWrites = 0;
@@ -4936,18 +4948,18 @@ test(discoveryPhotoRecovery
         return route.fallback();
       });
       await signInFromProfile();
-      await page.getByRole("tab", { name: /Upload$/ }).click();
+      await activate(page.getByRole("tab", { name: /Upload$/ }));
       const brand = page.getByRole("textbox", { name: "Brand", exact: true });
       await brand.fill("Redbull");
       const pick = page.getByRole("button", { name: "Brand suggestion: Red Bull", exact: true });
       if (enabled) {
         await pick.waitFor();
         await brand.fill("Red Bull");
-        await pick.click();
+        await activate(pick);
         const suggest = page.getByRole("button", { name: /^Product suggestion:/ });
         await page.getByRole("button", { name: "Product suggestion: Red Bull Energy Drink", exact: true }).waitFor();
         assert.equal(await suggest.count(), 1);
-        await suggest.first().click();
+        await activate(suggest.first());
         await page.getByText("Food & Drink · Filled from the product", { exact: true }).waitFor();
         await page.getByText("This starter suggestion fills the category but doesn’t link a catalog product.", { exact: true }).waitFor();
       } else {
@@ -4996,9 +5008,9 @@ test(discoveryPhotoRecovery
           (route) => route.fulfill({ json: { synthetic: true } }));
         await page.getByPlaceholder("e.g. The lamp over my workbench", { exact: true }).fill(postTitle);
         const [chooser] = await Promise.all([page.waitForEvent("filechooser"),
-          page.getByRole("button", { name: "Photo Library", exact: true }).click()]);
+          activate(page.getByRole("button", { name: "Photo Library", exact: true }))]);
         await chooser.setFiles({ name: "fixture.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
-        await page.getByRole("button", { name: "Publish to Feed", exact: true }).click();
+        await activate(page.getByRole("button", { name: "Publish to Feed", exact: true }));
         await page.getByText("Post saved.", { exact: true }).waitFor();
         assert.deepEqual([uploads, saves], [1, 1]);
       }
@@ -5020,20 +5032,20 @@ test(discoveryPhotoRecovery
           await page.getByText("Pending fixture break", { exact: true }).filter({ visible: true }).first().waitFor();
           await page.goto(origin + "/profile");
         } else {
-          await page.getByRole("tab", { name: /Profile$/ }).click();
+          await activate(page.getByRole("tab", { name: /Profile$/ }));
         }
-        await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+        await activate(page.getByRole("button", { name: "Sign Out", exact: true }));
         await page.goto(origin + "/sign-in");
         await page.getByPlaceholder("Email", {exact: true}).fill(commerceBuyerEmail);
         await page.getByPlaceholder("Password", {exact: true}).fill(testerPassword);
-        await page.getByRole("button", {name: "Sign in", exact: true}).click();
+        await activate(page.getByRole("button", {name: "Sign in", exact: true}));
         await page.getByRole("tab", { name: /Feed$/ }).waitFor();
       }
-      await page.getByRole("tab", { name: /^Categories$/ }).click();
+      await activate(page.getByRole("tab", { name: /^Categories$/ }));
       await page.getByPlaceholder("Search categories & departments...", { exact: true }).fill("Food");
       const food = page.getByRole("button", { name: "Browse Food & Drink category", exact: true });
       if (enabled) {
-        await food.click();
+        await activate(food);
         await page.waitForURL(origin + "/category/food-drink");
         await page.getByRole("heading", { name: /food & drink/i }).first().waitFor();
         if (foodDrinkPublish) {
@@ -5044,7 +5056,7 @@ test(discoveryPhotoRecovery
             assert.equal(await page.getByRole("button", { name: /^Open (Pending|Hidden) fixture break$/ }).count(), 0);
           }
           assert.equal(await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).count(), 0);
-          await tile.click();
+          await activate(tile);
           await page.waitForURL(origin + "/" + foodDrinkPostId);
           await page.getByText(postTitle, { exact: true }).filter({ visible: true }).first().waitFor();
           await page.getByText("Category: Food & Drink", { exact: true }).filter({ visible: true }).waitFor();
@@ -5055,9 +5067,9 @@ test(discoveryPhotoRecovery
             await page.goto(origin + "/");
             await page.getByText(postTitle, { exact: true }).filter({ visible: true }).first().waitFor();
             assert.equal(await page.getByText(/^(Pending|Hidden) fixture break$/).filter({ visible: true }).count(), 0);
-            await page.getByRole("tab", { name: /Search$/ }).click();
+            await activate(page.getByRole("tab", { name: /Search$/ }));
             await page.getByPlaceholder("Photos, creators, categories, brands", { exact: true }).fill("break");
-            await page.getByRole("button", { name: "Filter results to photos", exact: true }).click();
+            await activate(page.getByRole("button", { name: "Filter results to photos", exact: true }));
             await tile.waitFor();
             assert.equal(await page.getByRole("button", { name: /^Open (Pending|Hidden) fixture break$/ }).count(), 0);
           }
@@ -5071,6 +5083,7 @@ test(discoveryPhotoRecovery
         await page.getByText("Photo unavailable", { exact: true }).filter({ visible: true }).waitFor();
         assert.equal(await page.getByText("Pending fixture break", { exact: true }).filter({ visible: true }).count(), 0);
       }
+      if (foodDrinkTouch) assert.ok(touchContacts >= 8, "confirmed actual simulated touch contacts");
       assert.equal(publishWrites, 0, "catalog suggestions do not post");
       assert.equal(state.shopClicks, 0, "catalog suggestions do not create retailer links");
       assert.deepEqual(failures, []);
