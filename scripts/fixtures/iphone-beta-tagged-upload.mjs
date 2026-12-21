@@ -57,7 +57,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const progressive = process.env.PENCHANT_SMOKE_CATALOG_PROGRESSIVE_OPTIONS === "1";
+  const progressiveKeyboard = process.env.PENCHANT_SMOKE_CATALOG_PROGRESSIVE_KEYBOARD === "1";
   assert.ok(!progressive || lookup);
+  assert.ok(!progressiveKeyboard || progressive);
   let brandSeen, productSeen, releaseBrand, releaseProduct;
   const pendingBrand = new Promise((resolve) => { brandSeen = resolve; });
   const heldBrand = new Promise((resolve) => { releaseBrand = resolve; });
@@ -190,6 +192,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const approvedPhoto = origin + "/fixture-tagged-catalog-photo.png";
   const fallback = mode === "fallback" || starter;
   const lookupProduct = { ...audioProduct, model_number: "DX-42" };
+  const laterProduct = { ...lookupProduct, id: makeId("8236"), name: "Fixture Audio Companion" };
   const at = (pathname) => (url) => url.origin === origin && url.pathname === pathname;
   if (sourceLedger) {
     await page.route(at("/rest/v1/rpc/new_ledger_request_id"), (route) => {
@@ -482,7 +485,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         if (progressive && query.get("name").includes("DX-42")) {
           productSeen();
           await heldProduct;
-          return route.fulfill({ status: 200, json: [] }).catch(() => {});
+          return route.fulfill({ status: 200, json: progressiveKeyboard ? [laterProduct] : [] }).catch(() => {});
         }
         if (partialWithMatches && !partialProductWithMatches) {
           return route.fulfill({ status: 200, json: query.get("name").includes(lookupProduct.name)
@@ -1260,8 +1263,19 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           await product.waitFor();
         }
         assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
+        if (progressiveKeyboard) {
+          await filter.press("ArrowDown");
+          await page.getByText("Product suggestion 1 of 1: " + lookupProduct.name, { exact: true }).waitFor();
+          releaseProduct();
+          await button("Product suggestion: " + laterProduct.name + ", DX-42").waitFor();
+          await page.getByText("Product suggestion 2 of 2: " + lookupProduct.name, { exact: true }).waitFor();
+          assert.equal(await button("Change selected product").count(), 0);
+          assert.deepEqual(postBodies, []);
+          await filter.press("Enter");
+          await button("Change selected product").and(page.locator(":focus")).waitFor();
+        }
       }
-      await product.press("Enter");
+      if (!progressiveKeyboard) await product.press("Enter");
       releaseProduct();
       await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
       assert.equal(await brand.inputValue(), audio.name);

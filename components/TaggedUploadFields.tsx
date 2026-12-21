@@ -60,11 +60,13 @@ function useOptions<T>(
 
 type InputKey = Parameters<NonNullable<React.ComponentProps<typeof TextInput>["onKeyPress"]>>[0];
 
-function useSuggestionKeys<T>(scope: string, rows: readonly T[], select: (row: T) => void) {
-  const [cursor, setCursor] = useState<{ scope: string; index: number; row: T }>();
+function useSuggestionKeys<T>(scope: string, rows: readonly T[], keyFor: (row: T) => string, select: (row: T) => void) {
+  const [cursor, setCursor] = useState<{ scope: string; key: string }>();
   const [closedScope, setClosedScope] = useState<string>();
-  const active = cursor?.scope === scope && rows[cursor.index] === cursor.row && closedScope !== scope
-    ? cursor.index : -1;
+  // Later catalog indexes can rebuild or reorder the list. Keep the
+  // highlighted identity, never the row that lands in its old position.
+  const active = cursor?.scope === scope && closedScope !== scope
+    ? rows.findIndex((row) => keyFor(row) === cursor.key) : -1;
   const reset = () => { setCursor(undefined); setClosedScope(undefined); };
   const onKeyPress = (event: InputKey) => {
     if (Platform.OS !== "web" || !rows.length ||
@@ -79,7 +81,7 @@ function useSuggestionKeys<T>(scope: string, rows: readonly T[], select: (row: T
       const index = active < 0 ? key === "ArrowDown" ? 0 : rows.length - 1
         : (active + (key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length;
       setClosedScope(undefined);
-      setCursor({ scope, index, row: rows[index] });
+      setCursor({ scope, key: keyFor(rows[index]) });
     } else if (key === "Enter" && active >= 0) {
       event.preventDefault();
       select(rows[active]);
@@ -215,9 +217,9 @@ export function TaggedUploadFields({
     onProduct(item, barcodeDecoded);
   };
   const brandKeys = useSuggestionKeys(brandTerm, !selectedBrand && !disabled ? brandChoices : [],
-    (entry) => chooseBrand(entry, true));
-  const productKeys = useSuggestionKeys(JSON.stringify([selectedBrand?.id, selectedBrand?.slug, productSearch]),
-    !selectedProduct && !disabled ? productChoices : [], (entry) => chooseProduct(entry, true));
+    (entry) => JSON.stringify([entry.slug, entry.id]), (entry) => chooseBrand(entry, true));
+  const productKeys = useSuggestionKeys(JSON.stringify([selectedBrand?.id, selectedBrand?.slug, productSearch, barcodeDecoded]),
+    !selectedProduct && !disabled ? productChoices : [], (entry) => entry.key, (entry) => chooseProduct(entry, true));
   const lookForBarcode = async () => {
     if (activeBarcode.current || !barcodePhoto || (!selectedBrand && brandTerm) || selectedProduct || disabled || !focused) return;
     if (Platform.OS === "ios" && AppState.currentState && AppState.currentState !== "active") return;
