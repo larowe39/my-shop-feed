@@ -14,9 +14,14 @@ export function indexStarterCaptionTags(brands: readonly Brand[], products: read
     const brand = makers.get(product.brand);
     const maker = brand && words(brand.name);
     if (!brand || !maker) return [];
-    const phrases = [...new Set([product.name, product.model ?? ""].map(words)
+    const spaced = [product.name, product.model ?? ""].map(words)
       .filter((model) => model.length >= 4 && (model.includes(" ") || /\d/.test(model)) && model !== maker)
-      .map((model) => model.startsWith(maker + " ") ? model : maker + " " + model))];
+      .map((model) => model.startsWith(maker + " ") ? model : maker + " " + model);
+    // A joined maker is still an exact whole token, followed by the same
+    // full product phrase. It is not fuzzy matching or a brand-only match.
+    const joinedMaker = maker.replace(/ /g, "");
+    const phrases = [...new Set([...spaced, ...(joinedMaker !== maker && joinedMaker.length >= 5
+      ? spaced.map((phrase) => joinedMaker + phrase.slice(maker.length)) : [])])];
     return phrases.length ? [{ brand, product, phrases }] : [];
   });
 }

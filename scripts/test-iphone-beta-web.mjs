@@ -6024,6 +6024,24 @@ test(discoveryPhotoRecovery
       await signInFromProfile();
       await page.getByRole("tab", { name: /Upload$/ }).click();
       const brand = page.getByRole("textbox", { name: "Brand", exact: true });
+      if (process.env.PENCHANT_SMOKE_JOINED_BRAND_CAPTION === "1") {
+        const caption = page.getByPlaceholder("e.g. The lamp over my workbench", {exact:true});
+        const proposal = page.getByRole("button", {name:"Use caption suggestion: Red Bull, Red Bull Energy Drink", exact:true});
+        await caption.fill("Redbull");
+        assert.equal(await proposal.count(), 0, "brand-only captions do not guess an exact product");
+        const story = "Redbull Energy Drink on the workbench.";
+        await caption.fill(story);
+        await proposal.waitFor();
+        assert.equal(await brand.inputValue(), "", "a suggestion does not silently modify the draft");
+        await proposal.press("Enter");
+        assert.equal(await brand.inputValue(), "Red Bull");
+        assert.equal(await caption.inputValue(), story);
+        await visibleText("Food & Drink · Filled from the product").waitFor();
+        await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+        assert.equal(publishWrites, 0);
+        assert.deepEqual(failures, []);
+        return;
+      }
       await brand.fill("Redbull");
       const pick = page.getByRole("button", { name: "Brand suggestion: Red Bull", exact: true });
       if (enabled) {

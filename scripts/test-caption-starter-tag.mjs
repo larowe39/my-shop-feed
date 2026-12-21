@@ -33,3 +33,17 @@ test("does not mistake a URL or fractional model prefix for explicit caption tex
   assert.equal(findStarterCaptionTag("Fixture Nike Air Max 1.5", index), null);
   assert.deepEqual(findStarterCaptionTag("My Fixture Nike Air Max 1. https://example.invalid/item", index), { brand: a, product: shoe });
 });
+
+test("allows an exact joined maker only with its full recognizable product label", () => {
+  const maker = { name: "Red Bull", slug: "red-bull" };
+  const product = { brand: maker.slug, slug: "energy-drink", name: "Red Bull Energy Drink",
+    model: null, category: "food-drink" };
+  const joined = indexStarterCaptionTags([a, maker], [shoe, product]);
+  assert.deepEqual(findStarterCaptionTag("My Redbull Energy Drink is on the bench.", joined), { brand: maker, product });
+  assert.deepEqual(findStarterCaptionTag("Red Bull Energy Drink", joined), { brand: maker, product });
+  for (const caption of ["Redbull", "Redbull Energy", "SuperRedbull Energy Drink", "Redbul Energy Drink",
+    "Redbull on the bench; an energy drink", "www.example.invalid/Redbull-Energy-Drink",
+    "Redbull Energy Drink and Fixture Nike Air Max 1"]) {
+    assert.equal(findStarterCaptionTag(caption, joined), null, caption);
+  }
+});
