@@ -185,3 +185,10 @@ node --test scripts/test-staging-heic-upload.mjs scripts/test-pilot-regressions.
 node scripts/pilot-regressions.mjs --group creatorPhotoPublishResilience \
   --evidence /tmp/penchant-publish-proof.ndjson --evidence-for "$(git rev-parse HEAD)"
 ```
+
+After a confirmed HTTP rejection from Staging Storage, creators can expand
+**Show upload details**. It shows only the stage, status, approximate UTC
+minute, and whether this attempt reached post creation. It never includes
+the image, caption, object key, raw error message, account or any credential.
+Local preparation errors and uncertain receipts do not use this disclosure.
+The details are initially collapsed and are reset on a new attempt.

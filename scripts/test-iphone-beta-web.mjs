@@ -1554,6 +1554,8 @@ test(discoveryPhotoRecovery
       await publish.click();
       await visibleText("The photo wasn’t uploaded. To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy. Your draft is still here.").waitFor();
       await page.getByText(/To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy\.$/).filter({ visible: true }).waitFor();
+      assert.equal(await page.getByRole("button", { name: "Show upload details", exact: true }).count(), 0,
+        "local preparation failures are not Storage rejections");
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 0, posts: 0, pending: 0, review: 0 });
 
@@ -1582,10 +1584,20 @@ test(discoveryPhotoRecovery
       await visibleText("Photo storage rejected the upload (400). No post was saved. Your draft is still here.").waitFor();
       await visibleText("Keep this draft. Note the error number and approximate time so Staging can be checked.").waitFor();
       assert.equal(await page.getByText("Private synthetic backend diagnostic").count(), 0);
+      const diagnostic = page.getByTestId("staging-storage-diagnostic");
+      assert.equal(await diagnostic.count(), 0);
+      await page.getByRole("button", { name: "Show upload details", exact: true }).press("Enter");
+      await diagnostic.waitFor();
+      assert.match(await diagnostic.innerText(), /^Staging photo upload · HTTP 400 · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · No post attempted$/);
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
       await publish.click();
       await visibleText("Photo storage rejected the upload (503). No post was saved. Your draft is still here.").waitFor();
+      assert.equal(await diagnostic.count(), 0, "retrying removes the previous explanation");
+      await page.getByRole("button", { name: "Show upload details", exact: true }).press("Enter");
+      assert.match(await diagnostic.innerText(), /HTTP 503/);
+      await page.getByRole("button", { name: "Hide upload details", exact: true }).press("Enter");
+      await diagnostic.waitFor({ state: "hidden" });
       await visibleText("Try again later with this same draft. You don't need to choose the photo again.").waitFor();
       await retainedDraft();
       assert.deepEqual(requests, { jpeg: 2, posts: 0, pending: 0, review: 0 });

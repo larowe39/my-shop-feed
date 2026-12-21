@@ -247,6 +247,11 @@ function SignedInUpload() {
   const copyAbort = useRef<AbortController | null>(null);
   useEffect(() => () => copyAbort.current?.abort(), []);
   const [photoFailureHint, setPhotoFailureHint] = useState<string | null>(null);
+  const [storageDetails, setStorageDetails] = useState<{
+    ownerId: string; photo: PickedPhoto; status: number; utcMinute: string; expanded: boolean;
+  } | null>(null);
+  const shownStorageDetails = storageDetails?.ownerId === ownerId && storageDetails?.photo === photo &&
+    photoFailed && !submitting ? storageDetails : null;
   const [submitSuccess, setSubmitSuccess] = useState<{
     message: string; listingId: string | null;
     receipt?: symbol; review?: AuthorReviewOutcome;
@@ -696,6 +701,7 @@ function SignedInUpload() {
     setUnavailableTag(null);
     setPhotoFailed(false);
     setPhotoFailureHint(null);
+    setStorageDetails(null);
     setSizeCopyCandidate(null);
     setSubmitSuccess(null);
     if (!listing || !photo) {
@@ -963,7 +969,14 @@ function SignedInUpload() {
           setSubmitError("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
         }
       } else if (step === "photo") {
+        if (currentOwnerId.current !== session.user.id) return;
         setPhotoFailed(true);
+        if (isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL) &&
+            error instanceof PhotoUploadTransferError && error.phase === "storage" && !error.confirmationUnknown &&
+            typeof error.status === "number" && Number.isInteger(error.status) && error.status >= 400 && error.status <= 599) {
+          setStorageDetails({ ownerId: session.user.id, photo, status: error.status,
+            utcMinute: new Date().toISOString().slice(0, 16).replace("T", " "), expanded: false });
+        }
         const refusedSize = (error instanceof PhotoUploadTransferError && error.status === 413) ||
           (error instanceof StagingHeicUploadError &&
             (error.reason === "bucket-size-limit" || error.reason === "input-too-large"));
@@ -1641,6 +1654,22 @@ function SignedInUpload() {
             <View>
               <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
               {photoFailureHint ? <Text accessibilityLiveRegion="polite" style={styles.captionHint}>{photoFailureHint}</Text> : null}
+              {shownStorageDetails && (
+                <View>
+                  <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                    accessibilityState={{ expanded: shownStorageDetails.expanded }}
+                    onPress={() => setStorageDetails((current) => current === shownStorageDetails
+                      ? { ...current, expanded: !current.expanded } : current)}>
+                    <Text style={styles.reviewLink}>{shownStorageDetails.expanded
+                      ? "Hide upload details" : "Show upload details"}</Text>
+                  </TouchableOpacity>
+                  {shownStorageDetails.expanded && (
+                    <Text selectable testID="staging-storage-diagnostic" style={styles.captionHint}>
+                      {`Staging photo upload · HTTP ${shownStorageDetails.status} · ${shownStorageDetails.utcMinute} UTC · No post attempted`}
+                    </Text>
+                  )}
+                </View>
+              )}
               {canRemoveUnavailableTag && !submitting && !needsPublishReview && !pickerPending && (
                 <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
                   accessibilityHint="Keeps the photo, caption and source link. Does not publish."
