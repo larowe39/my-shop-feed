@@ -5643,12 +5643,14 @@ test(discoveryPhotoRecovery
 
     if (process.env.PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY === "1") {
       await page.setViewportSize({width:350,height:540});
+      const typedPhotoWall = process.env.PENCHANT_SMOKE_TYPED_PHOTO_WALL === "1";
       const photo = origin + "/fixture-search-tab-query.png";
       await page.route(photo, (route) => route.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
       state.collectionAdditions = Array.from({length:18}, (_, i) => ({
         id:"62000000-0000-4000-8000-" + String(i+1).padStart(12,"0"),
-        title:"Toolcase fixture " + i, brand:"Fixture Workshop", category:"tools", price:null, url:null,
-        image_url:photo, user_id:sellerId, created_at:"2026-12-21T07:00:00Z",
+        title:"Toolcase fixture " + i, brand:"Fixture Workshop", category:"tools",
+        price:typedPhotoWall ? "47.95" : null, url:null,
+        image_url:typedPhotoWall && i === 17 ? null : photo, user_id:sellerId, created_at:"2026-12-21T07:00:00Z",
         catalog_product_id:null,catalog_variant_id:null,
         product_moderation:{status:"approved",is_hidden:false,is_blurred:false},
       }));
@@ -5666,6 +5668,25 @@ test(discoveryPhotoRecovery
       await filter.press("Enter");
       const first = page.getByRole("button",{name:"Open Toolcase fixture 0",exact:true});
       await first.waitFor();
+      if (typedPhotoWall) {
+        const wall = page.getByTestId("search-photo-result-wall");
+        await wall.waitFor();
+        const tiles = wall.getByTestId("discover-wall-tile");
+        assert.equal(await tiles.count(),17,"no-image entries must not produce photo tiles");
+        const positions = await Promise.all([0,1,2,3].map(i=>tiles.nth(i).boundingBox()));
+        assert.equal(positions[0].y,positions[2].y);
+        assert.ok(positions[3].y > positions[0].y);
+        assert.equal((await wall.innerText()).trim(),"");
+        assert.equal(await page.getByRole("button",{name:"Sort photo results",exact:true}).count(),0);
+        await first.press("Enter");
+        await page.waitForURL(origin + "/62000000-0000-4000-8000-000000000001");
+        await page.getByRole("heading",{name:"Toolcase fixture 0",exact:true}).waitFor();
+        await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");
+        await page.waitForURL(origin + "/search");
+        await first.and(page.locator(":focus")).waitFor();
+        assert.equal(await search.inputValue(),"Toolcase");
+        assert.equal(await filter.getAttribute("aria-pressed"),"true");
+      }
       await first.evaluate((node) => {
         for(let p=node.parentElement;p;p=p.parentElement) {
           if(p.scrollHeight > p.clientHeight + 150 && /auto|scroll/.test(getComputedStyle(p).overflowY)) {

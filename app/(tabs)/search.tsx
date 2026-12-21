@@ -210,7 +210,16 @@ function SearchContent() {
   const captionExcerpt = PHOTO_POST_CAPTION_ENABLED
     ? (product: Product) => searchPhotoCaptionExcerpt(product, query) : undefined;
   const productResultCount = productResults.length + partialMatches.length;
-  const canSortProducts = resultFilter === "products" && canSortDiscoveryPrices(productResults);
+  const usePagedDiscover = process.env.EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER === "1" && !!viewerId;
+  const wallEnabled = usePagedDiscover && PAGED_DISCOVERY_WALL;
+  const photoResultWall = wallEnabled && resultFilter === "products";
+  const visiblePhotoMatches = useMemo(() => {
+    if (!photoResultWall || blockedListingsPending) return { rows: [], partial: false };
+    const shareable = (item: Product) => Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id);
+    const exact = productResults.filter(shareable);
+    return exact.length ? { rows: exact, partial: false } : { rows: partialMatches.filter(shareable), partial: true };
+  }, [photoResultWall, blockedListingsPending, productResults, partialMatches, canShowSeller]);
+  const canSortProducts = resultFilter === "products" && !photoResultWall && canSortDiscoveryPrices(productResults);
   const orderedProducts = useMemo(() => canSortProducts && productOrder !== "default"
     ? sortListingsByPrice(productResults, productOrder) : productResults, [canSortProducts, productOrder, productResults]);
   const catalogBrands = useMemo(() => visibleBrandNames(products), [products]);
@@ -227,8 +236,6 @@ function SearchContent() {
     );
   }, [query]);
   // Search Explore takes the first six cards from the same discovery ranker as Home.
-  const usePagedDiscover = process.env.EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER === "1" && !!viewerId;
-  const wallEnabled = usePagedDiscover && PAGED_DISCOVERY_WALL;
   const laterPhotos = useDiscoveryCatalogPages<LaterDiscoveryPhoto>({
     enabled: usePagedDiscover, ownerId: viewerId, canShow: (photo) =>
       typeof photo.title === "string" && typeof photo.category === "string" &&
@@ -515,7 +522,7 @@ function SearchContent() {
     categories: categoryResults.length,
     brands: brandResults.length,
     sellers: visibleSellers.length,
-    products: productResultCount,
+    products: photoResultWall ? visiblePhotoMatches.rows.length : productResultCount,
   };
   const shows = (type: Exclude<ResultFilter, "all">) => resultFilter === "all" || resultFilter === type;
   const waitingForResults = (shows("sellers") && sellerLoading) ||
@@ -754,7 +761,7 @@ function SearchContent() {
                 );
               })}
             </View>
-            {shows("products") && productResultCount > 0 && !catalogPending && !retryingCatalog &&
+            {!photoResultWall && shows("products") && productResultCount > 0 && !catalogPending && !retryingCatalog &&
               !blockedListingsPending && !stagingSignInRequired && (
                 <Pressable accessibilityRole="button" style={styles.emptySecondaryButton}
                   onPress={(event) => void retryCatalogSearch(event)}>
@@ -762,7 +769,15 @@ function SearchContent() {
                 </Pressable>
               )}
             {waitingForResults && <ActivityIndicator color="#111" style={styles.loader} />}
-            {shows("products") && !!productResults.length && <View style={styles.section}>
+            {photoResultWall && visiblePhotoMatches.rows.length > 0 && (
+              <View testID="search-photo-result-wall" style={styles.section}>
+                {visiblePhotoMatches.partial && <Text style={styles.emptyText}>Some parts of your search match these photos.</Text>}
+                <ProductGrid photoFirst photoWall products={visiblePhotoMatches.rows} onPressProduct={openProduct}
+                  onOpenFocus={rememberListingFocus} onImpression={trackSearchImpression}
+                  emptyTitle="No photos" emptyDescription="" />
+              </View>
+            )}
+            {!photoResultWall && shows("products") && !!productResults.length && <View style={styles.section}>
               <Text {...searchHeading(2)} style={styles.sectionLabel}>PHOTOS</Text>
               {canSortProducts && (
                 <ListingPriceSort label="Sort photo results" defaultLabel="Relevance" order={productOrder} onChange={setProductOrder} />
@@ -770,7 +785,7 @@ function SearchContent() {
               <ProductGrid photoFirst={!canSortProducts || productOrder === "default"} products={orderedProducts} photoCaptionExcerpt={captionExcerpt} onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
                 onImpression={trackSearchImpression} emptyTitle="No photos" emptyDescription="" />
             </View>}
-            {shows("products") && partialMatches.length > 0 && (
+            {!photoResultWall && shows("products") && partialMatches.length > 0 && (
               <View style={styles.section}>
                 <Text {...searchHeading(2)} style={styles.sectionLabel}>PARTIAL MATCHES</Text>
                 <Text style={styles.emptyText}>These match only part of your search and are shown by relevance.</Text>
