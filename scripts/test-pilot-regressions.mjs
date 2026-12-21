@@ -1025,3 +1025,19 @@ test("one photo pilot rehearsal keeps sharing, browsing and gestures isolated", 
     assert.equal(env.PENCHANT_SMOKE_PAGED_DISCOVER_KEYBOARD, index === 3 ? "1" : undefined);
   }
 });
+
+test("the photo pilot feedback rehearsal enables its Ledger surface only for the intended fixture", () => {
+  const names = selectChecks(["--group", "photoPilotPrivateFeedbackRehearsal"]).names;
+  assert.deepEqual(names, [
+    "accountGateKeepsBackAndReloadSignedOut", "sharedPhotoAfterRequiredSignIn",
+    "withdrawnSharedPhotoPrivateLedger", "ledgerSessionBoundary",
+    "pagedDiscoverWallKeyboardReturn", "touchDiscoverCollectionDrop",
+  ]);
+  for (const name of names) {
+    const env = environmentForCheck({ EXPO_PUBLIC_ENABLE_LEDGER: "1", PENCHANT_SMOKE_WITHDRAWN_SHARE_LEDGER: "1",
+      SUPABASE_ACCESS_TOKEN: "not-for-tests" }, name);
+    assert.equal(env.EXPO_PUBLIC_ENABLE_LEDGER, undefined);
+    assert.equal(env.SUPABASE_ACCESS_TOKEN, undefined);
+    assert.equal(env.PENCHANT_SMOKE_WITHDRAWN_SHARE_LEDGER, name === "withdrawnSharedPhotoPrivateLedger" ? "1" : undefined);
+  }
+});

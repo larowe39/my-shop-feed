@@ -18,3 +18,12 @@ This is separate from the pinned buyer build. These tests do not deploy or
 enable a preview. An iPhone must still verify vertical swipes, native
 gestures and setup. Synthetic account, catalog and storage fixtures are not
 evidence of hosted availability.
+
+## Private feedback in the same candidate
+
+`photoPilotPrivateFeedbackRehearsal` checks a signed-out return link, current
+and unavailable shared photos, deliberate feedback in two separate sections,
+account-switch dismissal, and keyboard and drag continuity. The offline
+operator receipt counts Photo and Search separately without including
+messages, IDs, search queries or page paths. Nothing is collected until a
+signed-in person explicitly submits feedback.

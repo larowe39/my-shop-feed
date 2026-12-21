@@ -72,6 +72,7 @@ const savedCaptionSchemaFallback = process.env.PENCHANT_SMOKE_SAVED_CAPTION_SCHE
 const savedCollectionSmoke = savedCaptionSchemaFallback || savedPhotoRetrySmoke || savedActionsSmoke || savedUnavailableSmoke || process.env.PENCHANT_SMOKE_SAVED_COLLECTION === "1";
 const shareNewCreatorPhoto = process.env.PENCHANT_SMOKE_SHARE_NEW_CREATOR_PHOTO === "1";
 const accountSharedPost = process.env.PENCHANT_SMOKE_ACCOUNT_SHARED_POST;
+const withdrawnShareLedger = accountSharedPost === "withdrawn" && process.env.PENCHANT_SMOKE_WITHDRAWN_SHARE_LEDGER === "1";
 const shareAccountPostSmoke = accountSharedPost === "1" || accountSharedPost === "withdrawn";
 const sharePublicPostSmoke = shareAccountPostSmoke || process.env.PENCHANT_SMOKE_SHARE_PUBLIC_POST === "1";
 const olderDirectPhoto = process.env.PENCHANT_SMOKE_OLDER_DIRECT_PHOTO;
@@ -420,7 +421,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1" || Boolean(process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER) || studioReminderLedger || process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_FEEDBACK === "1" || process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER === "1" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || privateViewerDigest || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(withdrawnShareLedger || taggedComposer === "discovery-retry-ledger" || process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1" || Boolean(process.env.PENCHANT_SMOKE_GALLERY_SOURCE_LEDGER) || studioReminderLedger || process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_FEEDBACK === "1" || process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER === "1" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || privateViewerDigest || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -3027,6 +3028,7 @@ test(discoveryPhotoRecovery
           await guest.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
           await guest.getByText("After signing in, you’ll return to this listing.", { exact: true }).waitFor();
           assert.equal(await guest.getByRole("tab").count(), 0);
+          if (withdrawnShareLedger) assert.equal(await guest.getByRole("button", { name: "Ledger", exact: true }).count(), 0);
           assert.equal(state.catalogReads, catalogReadsBeforeGuest);
           await guest.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
           await guest.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
@@ -3035,11 +3037,88 @@ test(discoveryPhotoRecovery
           if (accountSharedPost === "withdrawn") {
             await guest.getByText("Photo unavailable", { exact: true }).waitFor();
             assert.equal(await guest.getByRole("heading", { name: fixtureTitle, exact: true }).count(), 0);
-            await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
+            const report = guest.getByRole("button", { name: "Report photo problem privately", exact: true });
+            if (withdrawnShareLedger) {
+              const db = await openFeedbackLedgerFixture();
+              try {
+                const reports = [];
+                let mints = 0;
+                const feedbackText = "The link did not open the photo.";
+                await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/new_ledger_request_id", async (route) => {
+                  mints += 1;
+                  const { rows } = await asLedgerViewer(db, commerceCreatorId, "select public.new_ledger_request_id() as id");
+                  return route.fulfill({ json: rows[0].id });
+                });
+                await guest.route((url) => url.origin === origin && url.pathname === "/rest/v1/rpc/accept_ledger_feedback", async (route) => {
+                  const body = route.request().postDataJSON();
+                  reports.push(body);
+                  const { rows } = await asLedgerViewer(db, commerceCreatorId,
+                    "select public.accept_ledger_feedback($1,$2,$3,$4) as accepted",
+                    [body.p_request_id, body.p_surface, body.p_kind, body.p_body]);
+                  return route.fulfill({ json: rows[0].accepted });
+                });
+                await report.press("Enter");
+                await guest.getByText("Feedback about: Photo", { exact: true }).waitFor();
+                const feedback = guest.getByRole("textbox", { name: "Your feedback", exact: true });
+                assert.equal(await feedback.inputValue(), "");
+                assert.equal(mints + reports.length, 0);
+                await guest.getByRole("button", { name: "I got stuck", exact: true }).press("Enter");
+                await feedback.fill(feedbackText);
+                await guest.getByRole("button", { name: "Send privately", exact: true }).press("Enter");
+                await guest.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
+                assert.equal(mints, 1);
+                assert.equal(reports.length, 1);
+                assert.deepEqual(Object.keys(reports[0]).sort(), ["p_body", "p_kind", "p_request_id", "p_surface"]);
+                assert.equal(reports[0].p_surface, "photo");
+                assert.equal(reports[0].p_kind, "blocked");
+                assert.equal(reports[0].p_body, feedbackText);
+                assert.doesNotMatch(JSON.stringify(reports[0]), new RegExp(productId));
+                const operatorRows = await readOperatorLedger(db);
+                assert.equal(operatorRows.length, 1);
+                assert.equal(operatorRows[0].body, feedbackText);
+                await assert.rejects(asLedgerViewer(db, commerceCreatorId, "select count(*) from public.feedback_ledger"), { code: "42501" });
+                await assert.rejects(asLedgerViewer(db, null, "select count(*) from public.feedback_ledger"), { code: "42501" });
+                await guest.getByRole("button", { name: "Close", exact: true }).press("Enter");
+                await report.and(guest.locator(":focus")).waitFor();
+                await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
+                await guest.waitForURL(origin + "/search");
+                const search = guest.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
+                const lookup = "Synthetic private search wording";
+                await search.fill(lookup);
+                await guest.getByRole("button", { name: "Ledger", exact: true }).press("Enter");
+                await guest.getByText("Feedback about: Search", { exact: true }).waitFor();
+                await feedback.waitFor();
+                assert.equal(await feedback.inputValue(), "");
+                await guest.getByRole("button", { name: "I didn’t like something", exact: true }).press("Enter");
+                const searchFeedback = "The search results felt mixed.";
+                await feedback.fill(searchFeedback);
+                await guest.getByRole("button", { name: "Send privately", exact: true }).press("Enter");
+                await guest.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
+                assert.equal(reports.length, 2);
+                assert.equal(reports[1].p_body, searchFeedback);
+                assert.equal(reports[1].p_surface, "search");
+                assert.equal(reports[1].p_kind, "disliked");
+                assert.ok(!JSON.stringify(reports[1]).includes(lookup));
+                const allRows = (await readOperatorLedger(db)).map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
+                const totals = summarizeLedger(allRows, { expected: 2 });
+                assert.deepEqual(totals.groups, [
+                  { surface: "photo", kind: "blocked", count: 1 },
+                  { surface: "search", kind: "disliked", count: 1 },
+                ]);
+                for (const row of allRows) {
+                  assert.ok(!JSON.stringify(totals).includes(row.id) && !JSON.stringify(totals).includes(row.body));
+                }
+                await guest.getByRole("button", { name: "Close", exact: true }).press("Enter");
+                await guest.getByRole("heading", { name: "PENCHANT Ledger", exact: true }).waitFor({ state: "hidden" });
+              } finally { await db.close(); }
+            } else {
+              assert.equal(await report.count(), 0);
+              await guest.getByRole("button", { name: "Find another photo", exact: true }).press("Enter");
+            }
             await guest.waitForURL(origin + "/search");
             const finder = guest.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
             await finder.waitFor();
-            await finder.and(guest.locator(":focus")).waitFor();
+            if (!withdrawnShareLedger) await finder.and(guest.locator(":focus")).waitFor();
             await finder.fill(alternateTitle);
             const alternate = guest.getByRole("button", { name: "Open " + alternateTitle, exact: true });
             await alternate.waitFor();

@@ -369,6 +369,13 @@ export default function ProductDetailsScreen() {
                 }}>
                 <Text style={styles.btnText}>Find another photo</Text>
               </Pressable>
+              {viewerId && ledger && (
+                <Pressable ref={reportPhotoReadFailure} accessibilityRole="button" style={styles.backBtn}
+                  accessibilityHint="Opens a blank private feedback form. No photo or creator details are attached."
+                  onPress={() => ledger.open(reportPhotoReadFailure.current)}>
+                  <Text style={styles.backText}>Report photo problem privately</Text>
+                </Pressable>
+              )}
             </View>
           )}
         <Pressable ref={detailBackButton} nativeID={backFocusId} style={styles.backBtn} accessibilityRole="button" accessibilityLabel="Back from listing" onPress={leaveListing}>

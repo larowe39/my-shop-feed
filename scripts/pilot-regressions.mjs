@@ -10,6 +10,8 @@ const suites = Object.freeze({
   core: {},
   sharedPhotoAfterRequiredSignIn: { PENCHANT_SMOKE_ACCOUNT_SHARED_POST: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   withdrawnShareAfterRequiredSignIn: { PENCHANT_SMOKE_ACCOUNT_SHARED_POST: "withdrawn", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  withdrawnSharedPhotoPrivateLedger: { PENCHANT_SMOKE_ACCOUNT_SHARED_POST: "withdrawn",
+    PENCHANT_SMOKE_WITHDRAWN_SHARE_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   guestPhotoShareCompatibility: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   touchCollectionAccountBoundary: { PENCHANT_SMOKE_FEED_COLLECTION_HOLD: "1", PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   touchCategoryToProfileCollection: { PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1", PENCHANT_SMOKE_PROFILE_COLLECTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -423,6 +425,11 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  photoPilotPrivateFeedbackRehearsal: [
+    "accountGateKeepsBackAndReloadSignedOut", "sharedPhotoAfterRequiredSignIn",
+    "withdrawnSharedPhotoPrivateLedger", "ledgerSessionBoundary",
+    "pagedDiscoverWallKeyboardReturn", "touchDiscoverCollectionDrop",
+  ],
   integratedPhotoPilotReleaseRehearsal: [
     "sharedPhotoAfterRequiredSignIn", "withdrawnShareAfterRequiredSignIn",
     "pagedDiscoverRetriesAndContinues", "pagedDiscoverWallKeyboardReturn",
