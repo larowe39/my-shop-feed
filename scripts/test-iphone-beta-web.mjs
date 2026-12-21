@@ -141,6 +141,7 @@ const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHAN
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
 const discoverWebDoubleTap = process.env.PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE === "1";
+const categoryPhotoWall = process.env.PENCHANT_SMOKE_CATEGORY_PHOTO_WALL === "1";
 const centeredCategorySelection = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION === "1";
 const collectionWebDrag = process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG === "1";
 const independentCollections = collectionWebDrag || process.env.PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS === "1";
@@ -409,6 +410,7 @@ function exportWeb(dir, origin, tempRoot) {
       } : {}),
       ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
       ...(discoverWebDoubleTap ? { EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1" } : {}),
+      ...(categoryPhotoWall ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
       ...(centeredCategorySelection ? { EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION: "1" } : {}),
       ...(collectionWebDrag ? { EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG: "1" } : {}),
       ...(independentCollections ? { EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1" } : {}),
@@ -5137,6 +5139,89 @@ test(discoveryPhotoRecovery
         assert.equal(state.commerceBuyerSaves, 1);
         assert.equal(state.commerceBuyerShopClicks, 1, "only an attempted outbound open was recorded");
       }
+      assert.deepEqual(failures, []);
+      return;
+    }
+
+    if (categoryPhotoWall) {
+      await page.setViewportSize({ width: 360, height: 600 });
+      const photoPath = "/isolated-category-wall.png";
+      await page.route((url) => url.origin === origin && url.pathname === photoPath, (route) =>
+        route.fulfill({ status: 200, contentType: "image/png", body: png }));
+      await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
+          !url.searchParams.has("id"), async (route) => {
+        const response = await route.fetch();
+        const data = await response.json();
+        const first = Array.isArray(data) && data.find((row) => row.id === productId);
+        if (!first) return route.fulfill({ response, json: data });
+        const fixtureRows = Array.from({ length: 12 }, (_, i) => ({
+          ...first, id: "63000000-0000-4000-8000-" + String(i + 1).padStart(12, "0"),
+          title: "Fixture wall frame " + i, created_at: "2025-06-01T12:00:00Z",
+          image_url: i === 9 ? null : origin + photoPath,
+          product_moderation: i === 10 ? { status: "pending" } : i === 11 ? { status: "blurred", is_blurred: true } : null,
+        }));
+        return route.fulfill({ response, json: [
+          ...data.map((row) => ({ ...row, image_url: origin + photoPath, product_moderation: null })), ...fixtureRows,
+        ] });
+      });
+      let anonymousCatalogReads;
+      if (appAccountGateSmoke && feedWordmarkScroll) {
+        await page.goto(origin);
+        await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+        assert.equal(await page.getByRole("tab").count(), 0);
+        assert.equal(state.catalogReads, 0);
+        await page.getByPlaceholder("Email", { exact: true }).fill(testerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/");
+        await page.getByTestId("feed-pinned-wordmark").getByRole("heading", { name: "PENCHANT", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Explore categories", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/categories");
+        await page.getByRole("button", { name: "Browse all photos", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/category/all");
+      } else {
+        await signInFromProfile();
+        await page.goto(origin + "/category/all");
+      }
+      const chip = page.getByRole("button", { name: "Filter by brand " + sellerName, exact: true });
+      const tile = (title) => page.getByRole("button", { name: "Open " + title, exact: true });
+      await tile(fixtureTitle).waitFor();
+      await tile("Fixture Trail Hat").waitFor();
+      await chip.press("Enter");
+      await page.getByTestId("centered-category-selection").getByRole("heading", { name: sellerName, exact: true }).waitFor();
+      await tile("Fixture Trail Hat").waitFor({ state: "hidden" });
+      const tiles = page.getByTestId("discover-wall-tile");
+      assert.equal(await tiles.count(), 10);
+      for (const i of [9, 10, 11]) assert.equal(await tile("Fixture wall frame " + i).count(), 0);
+      const firstRow = await Promise.all([0, 1, 2, 3].map((i) => tiles.nth(i).boundingBox()));
+      assert.ok(firstRow.every(Boolean));
+      assert.ok(Math.abs(firstRow[0].y - firstRow[1].y) <= 2 && Math.abs(firstRow[0].y - firstRow[2].y) <= 2);
+      assert.ok(firstRow[0].x < firstRow[1].x && firstRow[1].x < firstRow[2].x && firstRow[3].y > firstRow[0].y);
+      const categorySurface = page.getByTestId("category-photos-screen");
+      assert.equal(await categorySurface.getByRole("button", { name: /^Sort category listings:/ }).count(), 0);
+      assert.equal(await categorySurface.getByText("$29.00", { exact: true }).count(), 0);
+      assert.equal(await tile(fixtureTitle).getAttribute("aria-describedby"), null);
+      await tile(fixtureTitle).locator(`img[src$="${photoPath}"]`).evaluate((image) => image.decode());
+      await tile(fixtureTitle).press("Enter");
+      await page.waitForURL(origin + "/" + productId);
+      await page.getByRole("button", { name: "Back from listing", exact: true }).press("Enter");
+      await page.waitForURL(origin + "/category/all");
+      await tile(fixtureTitle).and(page.locator(":focus")).waitFor();
+      await page.getByRole("button", { name: "All brands", exact: true }).press("Enter");
+      await tile("Fixture Trail Hat").waitFor();
+      if (appAccountGateSmoke && feedWordmarkScroll) {
+        await page.getByRole("button", { name: "Back from category", exact: true }).press("Enter");
+        await page.waitForURL(origin + "/categories");
+        await page.getByRole("tab", { name: /Profile$/ }).press("Enter");
+        await page.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
+        await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+        anonymousCatalogReads = state.catalogReads;
+        await page.goto(origin + "/category/all");
+        await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
+        assert.equal(await tiles.count(), 0);
+        assert.equal(state.catalogReads, anonymousCatalogReads);
+      }
+      assert.equal(state.saveWrites + state.likeWrites, 0);
       assert.deepEqual(failures, []);
       return;
     }

@@ -10,3 +10,9 @@ This is the ordinary category route, not a new Fashion hierarchy, and does
 not seed the hosted catalog. Default builds are unchanged. The browser
 fixture uses synthetic posts and checks keyboard selection, live heading
 changes, filtering and ordinary scroll position.
+
+The separate opt-in `EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL=1` presents
+a three-wide wall beneath the selection. Only visible, approved-or-legacy
+posts with a usable photo are counted. Filters refresh the pictures,
+and the photo opens details. Prices and price sorting are out of the wall.
+The default view and the app's hosted configuration do not change.
