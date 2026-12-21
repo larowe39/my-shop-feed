@@ -273,6 +273,7 @@ const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRetryKeyboardFocus = process.env.PENCHANT_SMOKE_LISTING_RETRY_KEYBOARD_FOCUS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
 const photoPrivateReadFeedback = listingRecoverySmoke ? process.env.PENCHANT_SMOKE_PHOTO_PRIVATE_READ_FEEDBACK : undefined;
+const privateViewerDigest = process.env.PENCHANT_SMOKE_PRIVATE_VIEWER_DIGEST === "1";
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const relatedCaptionPreview = listingMobileSmoke && process.env.PENCHANT_SMOKE_RELATED_CAPTION_PREVIEW === "1";
@@ -351,7 +352,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || privateViewerDigest || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -11168,6 +11169,75 @@ test(discoveryPhotoRecovery
       } finally {
         release();
         await page.unroute(productPath, stall);
+      }
+      return;
+    }
+
+    if (privateViewerDigest) {
+      const db = await openFeedbackLedgerFixture();
+      const viewer = { origin, viewerId: commerceCreatorId, operatorFixture: db };
+      const alert = (name) => page.getByRole("alert").filter({ hasText: name });
+      const button = (name) => page.getByRole("button", { name, exact: true });
+      try {
+        await page.setViewportSize({ width: 320, height: 600 });
+        await signInFromProfile();
+        state.failCatalog = true;
+        await page.goto(origin + "/");
+        await alert("Unable to load feed").waitFor();
+        await reportForYouReadProblem(page, viewer);
+        state.failCatalog = false;
+        await button("Try again").press("Enter");
+        await page.getByTestId(`feed-listing-${productId}`).waitFor();
+        assert.equal(await button("Report feed problem privately").count(), 0);
+
+        state.failSellerProfile = true;
+        await page.goto(origin + "/seller/" + sellerId);
+        await alert("Couldn’t load this creator").waitFor();
+        await reportCreatorPageReadProblem(page, viewer);
+        state.failSellerProfile = false;
+        await button("Retry creator").press("Enter");
+        await button("Open " + fixtureTitle).waitFor();
+        assert.equal(await button("Report creator page problem privately").count(), 0);
+
+        state.failCatalog = true;
+        await page.goto(origin + "/" + productId);
+        await alert("Couldn’t load this listing right now.").waitFor();
+        await reportPhotoPageReadProblem(page, viewer);
+        state.failCatalog = false;
+        await button("Retry listing").press("Enter");
+        await page.getByRole("heading", { name: fixtureTitle, exact: true }).waitFor();
+        assert.equal(await button("Report photo page problem privately").count(), 0);
+        await button("Save product").waitFor();
+        assert.equal(state.saveWrites + state.likeWrites + state.shopClicks, 0);
+
+        const rows = (await readOperatorLedger(db)).map((row) => ({
+          ...row, created_at: new Date(row.created_at).toISOString(),
+        }));
+        const report = summarizeLedger(rows, { expected: 3 });
+        assert.equal(report.exportCountVerified, true);
+        assert.deepEqual(report.groups.map((row) => [row.surface, row.kind, row.count]).sort(), [
+          ["creator", "blocked", 1], ["feed", "blocked", 1], ["photo", "blocked", 1],
+        ]);
+        const cli = fileURLToPath(new URL("./summarize-feedback-ledger.mjs", import.meta.url));
+        const brief = spawnSync(process.execPath, [cli, "--expected", "3", "--format", "markdown"], {
+          input: JSON.stringify(rows), encoding: "utf8",
+        });
+        assert.equal(brief.status, 0, brief.stderr);
+        const nextChecks = brief.stdout.split("## Suggested first checks")[1];
+        assert.match(nextChecks, /Feed \/ For You feed not loading:/);
+        assert.match(nextChecks, /Creator \/ Creator page not loading:/);
+        assert.match(nextChecks, /Photo \/ Photo page not loading:/);
+        for (const row of rows) {
+          assert.ok(!brief.stdout.includes(row.id) && !brief.stdout.includes(row.body));
+          assert.ok(!JSON.stringify(report).includes(row.id) && !JSON.stringify(report).includes(row.body));
+        }
+        assert.ok(!brief.stdout.includes(origin) && !brief.stdout.includes(productId) && !brief.stdout.includes(sellerId));
+        assert.equal(state.signIns, 1);
+        assert.deepEqual(failures, []);
+      } finally {
+        state.failCatalog = false;
+        state.failSellerProfile = false;
+        await db.close();
       }
       return;
     }

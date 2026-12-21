@@ -100,10 +100,11 @@ export function reportBookmarkConfirmationProblem(page, context) {
   });
 }
 
-async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false }, {
+async function reportPrivateOperationProblem(page, { origin, viewerId, touch = false, operatorFixture }, {
   surface, section, text: feedbackText, family, topic, nextCheck, excluded, trigger = "Ledger",
 }) {
-  const db = await openFeedbackLedgerFixture();
+  const db = operatorFixture ?? await openFeedbackLedgerFixture();
+  const prior = await readOperatorLedger(db);
   const button = (name) => page.getByRole("button", { name, exact: true });
   const exact = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
   const activate = async (name) => {
@@ -166,7 +167,7 @@ async function reportPrivateOperationProblem(page, { origin, viewerId, touch = f
     await activate("Send privately");
     await page.getByRole("alert").filter({ hasText: "Couldn’t confirm that your feedback was sent." }).waitFor({ timeout: 11_000 });
     assert.equal(await form.inputValue(), feedbackText);
-    assert.equal((await readOperatorLedger(db)).length, 1);
+    assert.equal((await readOperatorLedger(db)).length, prior.length + 1);
     await activate("Retry sending privately");
     await exact("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
     await activate("Close");
@@ -176,7 +177,11 @@ async function reportPrivateOperationProblem(page, { origin, viewerId, touch = f
     await receiptEnded;
     assert.equal(await page.evaluate(() => performance.timeOrigin), startDocument);
     assert.equal(requests.length, 2);
-    const rows = (await readOperatorLedger(db)).map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
+    const all = await readOperatorLedger(db);
+    assert.equal(all.length, prior.length + 1, "a retried receipt does not add another report");
+    for (const row of prior) assert.deepEqual(all.find((entry) => entry.id === row.id), row);
+    const rows = all.filter((row) => row.id === id)
+      .map((row) => ({ ...row, created_at: new Date(row.created_at).toISOString() }));
     const report = summarizeLedger(rows, { expected: 1 });
     assert.deepEqual(report.groups, [{ surface, kind: "blocked", count: 1 }]);
     assert.equal(report.exportCountVerified, true);
@@ -203,6 +208,6 @@ async function reportPrivateOperationProblem(page, { origin, viewerId, touch = f
     releaseReceipt();
     await page.unroute(mintPath, mint);
     await page.unroute(acceptPath, accept);
-    await db.close();
+    if (!operatorFixture) await db.close();
   }
 }

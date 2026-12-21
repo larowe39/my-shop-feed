@@ -249,3 +249,14 @@ retries, an eligible viewer may report the image separately. This does not
 retry the image again or attach it to the report. Covered and private images
 do not get this shortcut. The operator summary labels an explicitly
 described image failure separately from a page-read outage.
+
+### Rehearse the private viewer digest
+
+Run `node scripts/pilot-regressions.mjs --suite privateViewerFeedbackDigest`
+from the exact candidate checkout. A disposable viewer reports three separate
+read failures from Feed, Creator, and Photo. Each form starts blank, each
+simulated missing acknowledgement can retry without creating a second report,
+and page recovery leaves Saved unchanged. The one disposable operator ledger
+must contain exactly three receipts and recommend separate next checks, with
+no comments, receipt IDs, paths, or other identifying details in the brief.
+This uses the loopback fixture only and does not export or collect live reports.
