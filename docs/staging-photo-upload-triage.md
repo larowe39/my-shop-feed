@@ -124,3 +124,7 @@ the creator’s profile before a caption edit becomes visible to a guest.
 After the creator confirms a fresh local draft, Studio refreshes the catalog
 in the background. The existing post can then reopen for editing from the
 creator’s profile even when public share links are not configured.
+
+The distinct-photo regression finishes the two-post journey: after recovering
+the first receipt, intentionally publish a second JPEG and caption. Both
+fixture objects and rows differ, and only the second post requests review.
