@@ -7,6 +7,10 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
 import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
 
 const suites = Object.freeze({
+  studioUnreadableBarcodePhotoOnlyViewer: { PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot",
+    PENCHANT_SMOKE_JOINED_BRAND_CAPTION: "1", PENCHANT_SMOKE_CAPTION_AFTER_UNREADABLE_BARCODE: "1",
+    PENCHANT_SMOKE_PUBLISH_AFTER_UNREADABLE_BARCODE: "1", PENCHANT_SMOKE_UNREADABLE_PHOTO_ONLY_VIEWER: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioUnreadableBarcodePhotoOnlyPublish: { PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot",
     PENCHANT_SMOKE_JOINED_BRAND_CAPTION: "1", PENCHANT_SMOKE_CAPTION_AFTER_UNREADABLE_BARCODE: "1",
     PENCHANT_SMOKE_PUBLISH_AFTER_UNREADABLE_BARCODE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

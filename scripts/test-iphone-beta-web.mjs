@@ -154,6 +154,8 @@ const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || p
 const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
 const captionAfterUnreadableBarcode = taggedComposer === "food-drink-pilot" &&
   process.env.PENCHANT_SMOKE_CAPTION_AFTER_UNREADABLE_BARCODE === "1";
+const unreadablePhotoOnlyViewer = captionAfterUnreadableBarcode &&
+  process.env.PENCHANT_SMOKE_UNREADABLE_PHOTO_ONLY_VIEWER === "1";
 const foodDrinkPublish = taggedComposer === "food-drink-pilot" && process.env.PENCHANT_SMOKE_FOOD_DRINK_PUBLISH === "1";
 const foodDrinkPostId = "9e000000-0000-4000-8000-000000000001";
 const returningFoodViewer = foodDrinkPublish && process.env.PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER === "1";
@@ -1008,7 +1010,7 @@ test(discoveryPhotoRecovery
   } : null;
   const { state, handle } = makeBetaBackend(privatePhotoSmoke || photoReplacementSmoke ? {
     privatePhoto: photoFixture,
-  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn || detailPrivateListsSmoke, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: feedCollectionOwnerSwitch ? productId : studioReceiptReturningViewer || studioReceiptRestartReview || studioPartialTagReturningViewer ? studioKeyboardReceiptFixtureId : starterLedgerSessionSmoke || starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff || process.env.PENCHANT_SMOKE_RESIZED_WEB_JPEG_VIEWER === "1" ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || studioStorageAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke || process.env.PENCHANT_SMOKE_PAGED_DISCOVER_SWITCH === "1" || process.env.PENCHANT_SMOKE_DISCOVER_WALL_OWNER_AUTOPAGE === "1" || process.env.PENCHANT_SMOKE_PAGED_DETAIL_SWITCH === "1" || returningFoodViewer) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1" ? taggedBrowseNextFixtureId : savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
+  } : { historyPhotos: recentlyViewedSmoke || stageReturningPhotoHistory || historyBlockReturn || detailPrivateListsSmoke, searchBrowse: sellerMissingActionSmoke || searchBrowseReturnSmoke || searchBrowseSmoke || searchFollowSmoke || sellerSearchRetrySmoke || followStatusGuardSmoke || searchMetadataSmoke, sellerAccent: sellerAccentSmoke, sellerIndexTrial: sellerIndexTrialSmoke, guestOnboarding: guestOnboardingReturnSmoke || signupConfirmationSmoke || sellerFirstListing, commerceListingId: feedCollectionOwnerSwitch ? productId : studioReceiptReturningViewer || studioReceiptRestartReview || studioPartialTagReturningViewer ? studioKeyboardReceiptFixtureId : starterLedgerSessionSmoke || starterCappedViewerSmoke || ["photo-barcode-viewer", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "unlisted-photo-only-viewer", "unlisted-photo-category-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? taggedPhotoDiscoveryFixtureId : postEditLostReceipt === "returning-viewer" ? ownedEditListingId : commerceJourney || clearOptionalDetailsSmoke || workshopCategoryHandoff || unreadablePhotoOnlyViewer || process.env.PENCHANT_SMOKE_RESIZED_WEB_JPEG_VIEWER === "1" ? publishedSellerListingId : sharedPostGuestSave ? (sharedPostFindAnother ? otherProductId : productId) : (draftAccountBoundary || historyAccountSwitchSmoke || sellerReceiptAccountSwitchSmoke || studioReviewAccountSwitch || studioStorageAccountSwitch || authorReviewAccountBoundary || searchFreshAccountBoundary || editProfileAccountBoundary || savedPrivateListsSmoke || process.env.PENCHANT_SMOKE_PAGED_DISCOVER_SWITCH === "1" || process.env.PENCHANT_SMOKE_DISCOVER_WALL_OWNER_AUTOPAGE === "1" || process.env.PENCHANT_SMOKE_PAGED_DETAIL_SWITCH === "1" || returningFoodViewer) ? otherProductId : null, commercePhotoPaths: clearOptionalDetailsSmoke || collectionFreshPhotos || collectionCaptionSearch || workshopCategoryHandoff || sparseRelatedEscape || listingMobileSmoke ? [] : [...commercePhotos.keys()], approvedSetupPhotos: mockStagingHost, photoOnlySetup: stagePhotoOnlySetup || stageCategoryPhotoLedger, photoPilotLedger, stageCategoryLedger, commerceSocialPilot: socialCommunityPilot, communitySafetyPilot, secondWorkshopCreator: creatorPublishReturnSmoke, setupAccountBoundary: stagingSetupAccountBoundary, additionalBuyerSaveId: process.env.PENCHANT_SMOKE_GUEST_TAG_COLLECT === "1" ? taggedBrowseNextFixtureId : savedCaptionWorkshop ? returnNextPhotoId : creatorSavedReturnSmoke ? returnOtherPhotoId : null, savedCollection: savedCollectionSmoke, savedActions: savedActionsSmoke, brandEncoding: brandEncodingSmoke, savedOrder: savedOrderSmoke, discoveryRanking: discoveryRankingSmoke });
   const replacementRpc = "/rest/v1/rpc/replace_staging_listing_photo";
   const replacementUpload = "/storage/v1/object/product-images/";
   const replacementCounts = { uploads: 0, requests: 0, commits: 0 };
@@ -6049,6 +6051,13 @@ test(discoveryPhotoRecovery
           assert.equal(await brand.inputValue(), "");
           const requests = { image:0, post:0 };
           let imageLocator;
+          let viewImageReads = 0;
+          if (unreadablePhotoOnlyViewer) await page.route((url) => url.href === imageLocator &&
+            url.origin === origin && url.hostname === "127.0.0.1", (route) => {
+              assert.equal(route.request().method(), "GET");
+              viewImageReads++;
+              return route.fulfill({contentType:"image/png",body:fixtureAvatarPng});
+            });
           await page.route((u) => u.origin === origin && u.pathname.startsWith("/storage/v1/object/product-images/"),
             (route) => {
               const request = route.request();
@@ -6073,6 +6082,10 @@ test(discoveryPhotoRecovery
               assert.equal(row[field] ?? null, null);
             }
             requests.post++;
+            if (unreadablePhotoOnlyViewer) {
+              state.collectionAdditions = [{ ...row, id:publishedSellerListingId,
+                created_at:"2026-12-21T08:00:00Z",product_moderation:{ status:"approved",is_hidden:false,is_blurred:false } }];
+            }
             return route.fulfill({status:201,json:{id:publishedSellerListingId,catalog_product_id:null,catalog_variant_id:null}});
           });
           await page.route((u) => u.origin === origin && u.pathname === "/rest/v1/product_moderation",
@@ -6085,6 +6098,28 @@ test(discoveryPhotoRecovery
           await page.getByRole("button", {name:"View your post",exact:true}).waitFor();
           assert.deepEqual(requests,{image:1,post:1});
           assert.equal(publishWrites,0);
+          if (unreadablePhotoOnlyViewer) {
+            await page.getByRole("tab", {name:/Profile$/}).click();
+            await page.getByRole("button", {name:"Sign Out",exact:true}).click();
+            await page.goto(origin + "/sign-in");
+            await page.getByPlaceholder("Email", {exact:true}).fill(commerceBuyerEmail);
+            await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
+            await page.getByRole("button", {name:"Sign in",exact:true}).click();
+            await page.getByRole("tab", {name:/Search$/}).click();
+            await page.getByPlaceholder("Photos, creators, categories, brands", {exact:true}).fill("workbench");
+            const searched = page.getByRole("button", {name:"Open " + postTitle,exact:true});
+            await searched.press("Enter");
+            await page.waitForURL(origin + "/" + publishedSellerListingId);
+            await page.getByRole("heading", {name:postTitle,exact:true}).waitFor();
+            await page.waitForFunction((uri) => [...document.images].some((img) =>
+              img.src === uri && img.complete && img.naturalWidth > 0),imageLocator);
+            for (const name of ["Show tagged product","Open Link","Edit Post"]) {
+              assert.equal(await page.getByRole("button", {name,exact:true}).count(),0);
+            }
+            assert.equal(state.commerceBuyerSignIns,1);
+            assert.ok(viewImageReads > 0, "the viewer loaded the exact published fixture photo");
+            assert.deepEqual(requests,{image:1,post:1});
+          }
           assert.deepEqual(failures,[]);
           return;
         }
