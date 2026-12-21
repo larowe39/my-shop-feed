@@ -1731,6 +1731,24 @@ test(discoveryPhotoRecovery
       await page.getByRole("button", { name: "Show upload details", exact: true }).press("Enter");
       await diagnostic.waitFor();
       assert.match(await diagnostic.innerText(), /^Staging photo upload · HTTP 400 · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · No post attempted$/);
+      const retiredUploadCopy = process.env.PENCHANT_SMOKE_STAGE_COPY_RETIRED_UPLOAD_DETAILS === "1";
+      const firstUploadDetails = retiredUploadCopy ? await diagnostic.innerText() : null;
+      if (retiredUploadCopy) {
+        await page.evaluate(() => {
+          const writes = [];
+          let release;
+          Object.defineProperty(navigator,"clipboard",{ configurable:true, value:{writeText(value) {
+            writes.push(value);
+            return writes.length === 1 ? new Promise((resolve) => { release = resolve; }) : Promise.resolve();
+          } } });
+          window.__fixtureUploadDetailsClipboard = { writes, finish: () => release?.() };
+        });
+        await page.getByRole("button",{name:"Copy upload details",exact:true}).press("Enter");
+        await page.waitForFunction(() => window.__fixtureUploadDetailsClipboard.writes.length === 1);
+        assert.deepEqual(await page.evaluate(() => window.__fixtureUploadDetailsClipboard.writes),[firstUploadDetails]);
+        assert.equal(await visibleText("Upload details copied. Nothing was sent.").count(),0);
+        assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
+      }
       if (process.env.PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS === "1") {
         const copy = page.getByRole("button",{name:"Copy upload details",exact:true});
         await context.grantPermissions(["clipboard-read","clipboard-write"],{origin});
@@ -1775,6 +1793,21 @@ test(discoveryPhotoRecovery
       assert.equal(await diagnostic.count(), 0, "retrying removes the previous explanation");
       await page.getByRole("button", { name: "Show upload details", exact: true }).press("Enter");
       assert.match(await diagnostic.innerText(), /HTTP 503/);
+      if (retiredUploadCopy) {
+        const currentUploadDetails = await diagnostic.innerText();
+        await page.evaluate(async () => {
+          window.__fixtureUploadDetailsClipboard.finish();
+          await new Promise(requestAnimationFrame);
+        });
+        assert.equal(await visibleText("Upload details copied. Nothing was sent.").count(),0,
+          "late success from the first error must not confirm copying the new error");
+        assert.equal(await diagnostic.innerText(),currentUploadDetails);
+        assert.deepEqual(requests, { jpeg: 2, posts: 0, pending: 0, review: 0 });
+        await page.getByRole("button",{name:"Copy upload details",exact:true}).press("Enter");
+        await visibleText("Upload details copied. Nothing was sent.").waitFor();
+        assert.deepEqual(await page.evaluate(() => window.__fixtureUploadDetailsClipboard.writes),
+          [firstUploadDetails,currentUploadDetails]);
+      }
       await page.getByRole("button", { name: "Hide upload details", exact: true }).press("Enter");
       await diagnostic.waitFor({ state: "hidden" });
       await visibleText("Try again later with this same draft. You don't need to choose the photo again.").waitFor();
