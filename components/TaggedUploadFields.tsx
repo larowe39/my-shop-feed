@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { AccessibilityInfo, AppState, Platform, Pressable, StyleSheet, Text, TextInput, View, type GestureResponderEvent } from "react-native";
+import { useAuth } from "../hooks/AuthContext";
+import { useLedgerEntry } from "../hooks/LedgerEntryContext";
 import { BARCODE_SIZE_GUIDANCE, photoSuggestionAnnouncement } from "../lib/photoSuggestionAnnouncement";
 import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
 import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, type PhotoCatalogPick, type UploadBrand, type UploadProduct } from "../lib/uploadCatalog";
@@ -98,6 +100,10 @@ type Props = {
 export function TaggedUploadFields({
   brand, selectedBrand, selectedProduct, disabled, barcodePhoto, onBrandText, onBrand, onProduct, onPhotoCatalogPick,
 }: Props) {
+  const { user } = useAuth();
+  const ledger = useLedgerEntry();
+  const brandFeedback = useRef<React.ComponentRef<typeof Pressable>>(null);
+  const productFeedback = useRef<React.ComponentRef<typeof Pressable>>(null);
   const [focused, setFocused] = useState(false);
   useFocusEffect(useCallback(() => {
     setFocused(true);
@@ -306,6 +312,13 @@ export function TaggedUploadFields({
       )}
       {!selectedBrand && !!brandTerm && brandRead.state !== "loading" &&
         <Text style={styles.hint}>Can’t find it? Keep what you typed. You can still post without a product.</Text>}
+      {user && ledger && !disabled && !selectedBrand && brandRead.state === "ready" && brandChoices.length === 0 && (
+        <Pressable ref={brandFeedback} accessibilityRole="button" style={styles.option}
+          accessibilityHint="Opens a blank private feedback form. Your photo, caption, and search are not included."
+          onPress={() => ledger.open(brandFeedback.current)}>
+          <Text style={styles.optionText}>Report missing brand suggestion privately</Text>
+        </Pressable>
+      )}
       {selectedBrand && (
         <>
           <Text style={styles.label}>Product</Text>
@@ -381,6 +394,14 @@ export function TaggedUploadFields({
               )}
               {productRead.state === "ready" && !productChoices.length && !barcodeDecoded &&
                 <Text style={styles.hint}>No matching products for {selectedBrand.name}. You can still post.</Text>}
+              {user && ledger && !disabled && productRead.state === "ready" && productChoices.length === 0 &&
+                !barcodeDecoded && productSearch.trim().length >= 2 && (
+                  <Pressable ref={productFeedback} accessibilityRole="button" style={styles.option}
+                    accessibilityHint="Opens a blank private feedback form. Your photo, caption, and search are not included."
+                    onPress={() => ledger.open(productFeedback.current)}>
+                    <Text style={styles.optionText}>Report missing product suggestion privately</Text>
+                  </Pressable>
+                )}
               {productRead.state === "error" && (
                 <Pressable accessibilityRole="button" accessibilityLabel="Retry product suggestions" style={styles.option} onPress={productRead.retry}>
                   <Text style={styles.optionText}>More products are unavailable. Retry</Text>
