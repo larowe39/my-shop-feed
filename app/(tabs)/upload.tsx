@@ -48,7 +48,7 @@ import { AUTHOR_REVIEW_NOTICE_DEADLINE_MS, applyAuthorReviewOutcome, expireAutho
   runAuthorPhotoReview, type AuthorReviewOutcome } from "../../lib/authorReviewReceipt";
 import { catalogReadWithDeadline } from "../../lib/catalogReadDeadline";
 import { boundedEarlierPostLookup } from "../../lib/earlierPostLookup";
-import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
+import { getListingPhotoFormat, listingInsertLostCatalogTag, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
 
@@ -176,6 +176,10 @@ function SignedInUpload() {
   const [brand, setBrand] = useState("");
   const [taggedBrand, setTaggedBrand] = useState<UploadBrand | null>(null);
   const [taggedProduct, setTaggedProduct] = useState<UploadProduct | null>(null);
+  const [unavailableTag, setUnavailableTag] = useState<{ photo: PickedPhoto; productId: string } | null>(null);
+  const canRemoveUnavailableTag = !!photo && unavailableTag?.photo === photo &&
+    unavailableTag.productId === taggedProduct?.id;
+
   const [photoCaptionOffer, setPhotoCaptionOffer] =
     useState<{ photo: PickedPhoto; productKey: string; label: string } | null>(null);
   const suggestedPhotoCaption = photoCaptionOffer && photoCaptionOffer.photo === photo &&
@@ -546,6 +550,7 @@ function SignedInUpload() {
     setBrand("");
     setTaggedBrand(null);
     setTaggedProduct(null);
+    setUnavailableTag(null);
     setPhotoCaptionOffer(null);
     setSelectedCategory(DEFAULT_CATEGORY);
     setCustomCategory("");
@@ -622,6 +627,7 @@ function SignedInUpload() {
     }
     setFormErrors(errors);
     setSubmitError(null);
+    setUnavailableTag(null);
     setPhotoFailed(false);
     setPhotoFailureHint(null);
     setSizeCopyCandidate(null);
@@ -855,7 +861,13 @@ function SignedInUpload() {
         setPublishReview({ ownerId: session.user.id, canFind: !!attemptImageUrl });
         setSubmitError("Couldn’t confirm whether your post was published. Check your profile before posting again.");
       } else if (step === "insert") {
-        setSubmitError("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
+        if (currentOwnerId.current !== session.user.id) return;
+        if (TAGGED_PHOTO_COMPOSER && taggedProduct?.id && listingInsertLostCatalogTag(error)) {
+          setUnavailableTag({ photo, productId: taggedProduct.id });
+          setSubmitError("The selected product tag is no longer available. Your photo and draft are still here.");
+        } else {
+          setSubmitError("The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.");
+        }
       } else if (step === "photo") {
         setPhotoFailed(true);
         const refusedSize = (error instanceof PhotoUploadTransferError && error.status === 413) ||
@@ -1530,6 +1542,21 @@ function SignedInUpload() {
             <View>
               <Text accessibilityRole="alert" style={styles.publishError}>{submitError}</Text>
               {photoFailureHint ? <Text accessibilityLiveRegion="polite" style={styles.captionHint}>{photoFailureHint}</Text> : null}
+              {canRemoveUnavailableTag && !submitting && !needsPublishReview && !pickerPending && (
+                <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                  accessibilityHint="Keeps the photo, caption and source link. Does not publish."
+                  onPress={() => {
+                    if (!canRemoveUnavailableTag || submitLock.current) return;
+                    setTaggedProduct(null);
+                    setUnavailableTag(null);
+                    setPhotoCaptionOffer(null);
+                    setSubmitError(null);
+                    setPickerNotice({ text: "Tag removed from the draft. Nothing was posted." });
+                  }}>
+                  <Text style={styles.reviewLink}>Remove unavailable product tag</Text>
+                </TouchableOpacity>
+              )}
+
               {canPrepareSizeCopy && !needsPublishReview && !submitting ? (
                 <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
                   disabled={pickerPending} accessibilityState={{ disabled: pickerPending }}

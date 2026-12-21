@@ -160,6 +160,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const slowCatalog = mode === "slow-catalog";
   const manualCategory = mode === "manual-category";
   const reportRejectedPhoto = mode === "discovery-retry-ledger";
+  const rejectedTag = process.env.PENCHANT_SMOKE_STUDIO_REJECTED_TAG;
+  assert.ok(!rejectedTag || (mode === "catalog" && ["retired", "other"].includes(rejectedTag)));
+
   const storageRejectsFirst = mode === "discovery-retry" || reportRejectedPhoto || labelRetry;
   const discovery = mode === "discovery" || (storageRejectsFirst && !labelRetry) || viewerDiscovery;
   const taggedPostId = discovery ? taggedPhotoDiscoveryFixtureId : productId;
@@ -576,6 +579,13 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     const body = route.request().postDataJSON();
     postBodies.push(body);
+    if (rejectedTag && postBodies.length === 1) {
+      assert.equal(body.catalog_product_id, audioProduct.id);
+      const constraint = rejectedTag === "retired" ? "products_catalog_product_id_fkey" : "products_user_id_fkey";
+      return route.fulfill({ status: 409, json: { code: "23503",
+        message: 'insert or update on table "products" violates foreign key constraint "' + constraint + '"',
+        details: "Synthetic internal diagnostic that must not appear in the UI" } });
+    }
     if (discovery) savedPost = { ...body, id: taggedPostId, image_url: recoveredViewer ? body.image_url : approvedPhoto,
       created_at: "2026-12-20T16:00:00.000Z",
       product_moderation: [{ status: "approved", is_hidden: false, is_blurred: false }] };
@@ -1261,6 +1271,47 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await postedPhotoNotice.waitFor();
     await brand.fill("");
     productGap = false;
+  }
+  if (rejectedTag) {
+    const link = page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true });
+    const remove = button("Remove unavailable product tag");
+    await link.fill(intendedSource);
+    await button("Publish to Feed").press("Enter");
+    const rejection = rejectedTag === "retired" ? "The selected product tag is no longer available. Your photo and draft are still here."
+      : "The post wasn’t saved. Your draft and uploaded photo are still here. You can try publishing again.";
+    await page.getByRole("alert").filter({ hasText: rejection }).waitFor();
+    assert.equal(uploads, 1);
+    assert.equal(postBodies.length, 1);
+    assert.equal(await button("Find this post").count(), 0, "a proven rejection is not ambiguous");
+    assert.equal(await page.getByText(/Synthetic internal diagnostic|products_catalog_product_id_fkey/).count(), 0);
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(await brand.inputValue(), audio.name);
+    assert.equal(await link.inputValue(), intendedSource);
+    assert.equal(await button("Change selected product").count(), 1, "failure cannot silently remove a chosen tag");
+    if (rejectedTag === "other") {
+      assert.equal(await remove.count(), 0, "unrelated constraints do not blame the optional product tag");
+      return;
+    }
+    await remove.press("Enter");
+    await page.getByText("Tag removed from the draft. Nothing was posted.", { exact: true }).waitFor();
+    await page.getByText("Photo Ready", { exact: true }).waitFor();
+    assert.equal(await button("Change selected product").count(), 0);
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(await brand.inputValue(), audio.name);
+    assert.equal(await link.inputValue(), intendedSource);
+    assert.equal(uploads, 1);
+    assert.equal(postBodies.length, 1, "removing the tag does not issue another post");
+    await button("Publish to Feed").press("Enter");
+    await page.getByText("Post saved.", { exact: true }).waitFor();
+    assert.equal(uploads, 1, "the already uploaded photo did not need a second transfer");
+    assert.equal(postBodies.length, 2);
+    assert.equal(postBodies[1].catalog_product_id, null);
+    assert.equal(postBodies[1].catalog_variant_id, null);
+    assert.equal(postBodies[1].image_url, postBodies[0].image_url);
+    assert.equal(postBodies[1].title, postText);
+    assert.equal(postBodies[1].brand, audio.name);
+    assert.equal(postBodies[1].url, intendedSource);
+    return;
   }
   await activate(button("Publish to Feed"));
   if (storageRejectsFirst) {

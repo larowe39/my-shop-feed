@@ -139,6 +139,18 @@ export function listingInsertWasRejected(error: unknown): boolean {
 }
 
 
+// Only a confirmed rejection from the known optional product-link
+// constraints is safe to describe as a stale tag. Never display DB text.
+export function listingInsertLostCatalogTag(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const { code, constraint, message } = error as { code?: unknown; constraint?: unknown; message?: unknown };
+  if (code !== "23503") return false;
+  const names = ["products_catalog_product_id_fkey", "products_catalog_variant_id_fkey"];
+  if (typeof constraint === "string") return names.includes(constraint);
+  return typeof message === "string" && names.some((name) =>
+    message.startsWith('insert or update on table "products" violates foreign key constraint "' + name + '"'));
+}
+
 export function listingPhotoPermissionRecovery(source: "camera" | "library", canAskAgain: boolean, hasPhoto: boolean) {
   const permission = source === "camera" ? "Camera" : "Photo library";
   const nextStep = canAskAgain ? "You can try again." : "To enable access, open this app’s settings.";

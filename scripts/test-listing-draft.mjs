@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getListingPhotoFormat, listingInsertWasRejected, listingPhotoPermissionRecovery, ownsListing, prepareListingDraft, prepareListingFields, prepareListingEdit } from "../lib/listingDraft.ts";
+import { getListingPhotoFormat, listingInsertLostCatalogTag, listingInsertWasRejected, listingPhotoPermissionRecovery, ownsListing, prepareListingDraft, prepareListingFields, prepareListingEdit } from "../lib/listingDraft.ts";
 
 const draft = {
   hasPhoto: true, title: "  Wood Desk Lamp  ", brand: "  Example Brand   ",
@@ -172,4 +172,16 @@ test("the photo editor lets a creator remove a category without rewriting unrela
     { errors: {}, patch: { title: "New caption" } });
   assert.equal(prepareListingEdit(current, { ...current, category: "" }).errors.category,
     "Please choose or specify a category.");
+});
+
+test("only a known optional catalog constraint identifies a tag that can be removed", () => {
+  for (const name of ["products_catalog_product_id_fkey", "products_catalog_variant_id_fkey"]) {
+    const e = { code: "23503", message: `insert or update on table "products" violates foreign key constraint "${name}"` };
+    assert.equal(listingInsertLostCatalogTag(e), true);
+    assert.equal(listingInsertLostCatalogTag({ code: "23503", constraint: name }), true);
+    assert.equal(listingInsertLostCatalogTag({ ...e, code: "PGRST003" }), false);
+  }
+  assert.equal(listingInsertLostCatalogTag({ code: "23503", constraint: "products_user_id_fkey" }), false);
+  assert.equal(listingInsertLostCatalogTag({ code: "23503", message: "An unexpected reference failed" }), false);
+  assert.equal(listingInsertLostCatalogTag(null), false);
 });

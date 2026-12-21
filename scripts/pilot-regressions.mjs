@@ -15,6 +15,8 @@ const suites = Object.freeze({
   taggedComposerAccentedProduct: { PENCHANT_SMOKE_TAGGED_COMPOSER: "accented-product", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerAccentedBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "accented-brand", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerCatalog: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioRemoveRejectedCatalogTag: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_STUDIO_REJECTED_TAG: "retired", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioOtherConstraintKeepsTag: { PENCHANT_SMOKE_TAGGED_COMPOSER: "catalog", PENCHANT_SMOKE_STUDIO_REJECTED_TAG: "other", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerFallback: { PENCHANT_SMOKE_TAGGED_COMPOSER: "fallback", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   taggedComposerNestedStarter: { PENCHANT_SMOKE_TAGGED_COMPOSER: "nested-starter", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
