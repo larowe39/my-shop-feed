@@ -50,8 +50,9 @@ import { TAGGED_PHOTO_COMPOSER } from "../../lib/taggedComposerMode";
 import { useListingReturnFocus } from "../../hooks/use-listing-return-focus";
 import { takeSearchEntryFocus } from "../../lib/searchEntryFocus";
 
-const DISCOVER_WEB_DOUBLE_TAP_LIKE = Platform.OS === "web" && TAGGED_PHOTO_COMPOSER &&
-  process.env.EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE === "1";
+const DISCOVER_DOUBLE_TAP_LIKE = TAGGED_PHOTO_COMPOSER && (Platform.OS === "web"
+  ? process.env.EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE === "1"
+  : process.env.EXPO_PUBLIC_PENCHANT_NATIVE_GRID_DOUBLE_TAP_LIKE === "1");
 const DISCOVER_COLLECTION_WEB_DRAG = Platform.OS === "web" &&
   process.env.EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG === "1";
 const DISCOVER_COLLECTION_HOLD = TAGGED_PHOTO_COMPOSER && process.env.EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD === "1";
@@ -269,7 +270,7 @@ function SearchContent() {
     (INDEPENDENT_PRIVATE_COLLECTIONS ||
       (savedReadStatus === "ready" && savedIds.includes(item.id) && !isSavePending(item.id))) &&
     Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id);
-  const canLikeByTouch = (item: Product) => DISCOVER_WEB_DOUBLE_TAP_LIKE && canUseWallGestures &&
+  const canLikeByTouch = (item: Product) => DISCOVER_DOUBLE_TAP_LIKE && canUseWallGestures &&
     Boolean(viewerId) && blocksStatus === "ready" && !productsLoading && !catalogError &&
     likesReadStatus === "ready" && Boolean(relatedPhotoPreview(item)) && canShowSeller(item.user_id);
   const gestureRows = query ? visiblePhotoMatches.rows : discoveryProducts;
@@ -697,7 +698,7 @@ function SearchContent() {
               <View testID="paged-discover-wall" style={{marginTop:10}}>
                 <ProductGrid key={viewerId} photoFirst photoWall products={discoveryProducts.filter(canShowPhotoInWall)}
                   onPressProduct={openProduct} onOpenFocus={rememberListingFocus}
-                  canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_WEB_DOUBLE_TAP_LIKE ? likeWallPhoto : undefined}
+                  canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_DOUBLE_TAP_LIKE ? likeWallPhoto : undefined}
                   canHoldPhoto={canOrganizePhoto} onHoldPhoto={holdWallPhoto} photoOrganizerActions emptyTitle="No photos yet"
                   emptyDescription="Photos will appear when people post them." />
               </View>}
@@ -782,7 +783,7 @@ function SearchContent() {
                 {visiblePhotoMatches.partial && <Text style={styles.emptyText}>Some parts of your search match these photos.</Text>}
                 <ProductGrid photoFirst photoWall products={visiblePhotoMatches.rows} onPressProduct={openProduct}
                   onOpenFocus={rememberListingFocus} onImpression={trackSearchImpression}
-                  canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_WEB_DOUBLE_TAP_LIKE ? likeWallPhoto : undefined}
+                  canDoubleTapPhoto={canLikeByTouch} onDoubleTapPhoto={DISCOVER_DOUBLE_TAP_LIKE ? likeWallPhoto : undefined}
                   canHoldPhoto={canOrganizePhoto} onHoldPhoto={holdWallPhoto} photoOrganizerActions
                   emptyTitle="No photos" emptyDescription="" />
               </View>

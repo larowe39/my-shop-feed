@@ -30,7 +30,8 @@ const CATEGORY_PHOTO_WALL = process.env.EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL
 const CENTERED_CATEGORY_SELECTION = process.env.EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION === "1";
 const CATEGORY_PHOTO_GESTURES = CATEGORY_PHOTO_WALL && TAGGED_PHOTO_COMPOSER &&
   process.env.EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES === "1";
-const CATEGORY_WEB_GESTURES = Platform.OS === "web" && CATEGORY_PHOTO_GESTURES;
+const CATEGORY_DOUBLE_TAP_LIKE = CATEGORY_PHOTO_GESTURES && (Platform.OS === "web" ||
+  process.env.EXPO_PUBLIC_PENCHANT_NATIVE_GRID_DOUBLE_TAP_LIKE === "1");
 const CATEGORY_INDEPENDENT_COLLECTIONS = CATEGORY_PHOTO_GESTURES &&
   process.env.EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS === "1";
 const CATEGORY_COLLECTION_HOLD =
@@ -140,7 +141,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
   const canOrganize = (item: Product) => (CATEGORY_COLLECTION_HOLD || CATEGORY_INDEPENDENT_COLLECTIONS) &&
     canGesturePhoto(item) && (CATEGORY_INDEPENDENT_COLLECTIONS ||
       (savedReadStatus === "ready" && savedIds.includes(item.id) && !isSavePending(item.id)));
-  const canDoubleTap = (item: Product) => CATEGORY_WEB_GESTURES && likesReadStatus === "ready" && canGesturePhoto(item);
+  const canDoubleTap = (item: Product) => CATEGORY_DOUBLE_TAP_LIKE && likesReadStatus === "ready" && canGesturePhoto(item);
   const organizingPhoto = organizing
     ? orderedProducts.find((item) => item.id === organizing.id && canOrganize(item))
     : undefined;
@@ -298,7 +299,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId }: {
                 if (canOrganize(item)) setOrganizing({ id: item.id, touch: CATEGORY_INDEPENDENT_COLLECTIONS ? touch : undefined });
               }}
               canDoubleTapPhoto={canDoubleTap}
-              onDoubleTapPhoto={CATEGORY_WEB_GESTURES ? async (item) => {
+              onDoubleTapPhoto={CATEGORY_DOUBLE_TAP_LIKE ? async (item) => {
                 if (!canDoubleTap(item) || isLikePending(item.id)) return false;
                 if (likedIds.includes(item.id)) return true;
                 return await setProductLiked(item.id) === "updated";

@@ -1,3 +1,4 @@
+import { isQuickPhotoGridTouch, nativePhotoGridContact, type PhotoGridContact } from "../lib/photoGridTap";
 import type { CollectionTouch } from "../lib/privateCollectionDrop";
 import { relatedPhotoPreview } from "../lib/relatedListings";
 import { listingMediaPolicy } from "../lib/listingMediaPolicy";
@@ -197,7 +198,7 @@ export function ProductGrid({
 }: ProductGridProps) {
   const photoFirst = requestedPhotoFirst || TAGGED_PHOTO_COMPOSER;
   const consumedHold = useRef<string | null>(null);
-  const recentTouch = useRef<{ controlId: string; beganAt: number } | null>(null);
+  const recentTouch = useRef<PhotoGridContact | null>(null);
   const listensForQuickTouch = Platform.OS === "web" && Boolean(onDoubleTapPhoto);
   useEffect(() => {
     if (!listensForQuickTouch) return;
@@ -223,6 +224,14 @@ export function ProductGrid({
     if (pendingTap.current) clearTimeout(pendingTap.current.timer);
     pendingTap.current = null;
   }, []);
+  useEffect(() => {
+    if (!onDoubleTapPhoto) return;
+    return subscribeAppForeground((active) => {
+      if (active) return;
+      recentTouch.current = null;
+      cancelTap();
+    });
+  }, [cancelTap, Boolean(onDoubleTapPhoto)]);
   useFocusEffect(useCallback(() => () => {
     interactionEpoch.current += 1;
     recentTouch.current = null;
@@ -368,7 +377,16 @@ export function ProductGrid({
                       if (event.nativeEvent.actionName === "organizePhoto") openOrganizerWithoutTouch();
                     } : undefined}
                     nativeID={onOpenFocus || onDoubleTapPhoto ? listingControlId : undefined}
-                    onPressIn={holdEnabled ? () => { consumedHold.current = null; } : undefined}
+                    onPressIn={holdEnabled || doubleTapEnabled ? (event) => {
+                      consumedHold.current = null;
+                      if (Platform.OS === "web" || !doubleTapEnabled) return;
+                      if (pendingTap.current && pendingTap.current.id !== item.id) cancelTap();
+                      recentTouch.current = nativePhotoGridContact(listingControlId, event.nativeEvent.touches?.length, Date.now());
+                    } : undefined}
+                    onTouchCancel={doubleTapEnabled && Platform.OS !== "web" ? () => {
+                      recentTouch.current = null;
+                      cancelTap();
+                    } : undefined}
                     onLongPress={holdEnabled ? (event) => {
                       consumedHold.current = item.id;
                       recentTouch.current = null;
@@ -399,8 +417,8 @@ export function ProductGrid({
                       const touch = recentTouch.current;
                       recentTouch.current = null;
                       const clicks = (event.nativeEvent as { detail?: number }).detail;
-                      const isQuickTouch = doubleTapEnabled && clicks !== 0 && touch?.controlId === listingControlId &&
-                        Date.now() - touch.beganAt <= 380;
+                      const isQuickTouch = doubleTapEnabled && isQuickPhotoGridTouch(touch, listingControlId, Date.now(),
+                        Platform.OS === "web" ? clicks : undefined);
                       if (!isQuickTouch) { cancelTap(); open(); return; }
                       if (pendingTap.current?.id === item.id) {
                         cancelTap();
@@ -414,7 +432,7 @@ export function ProductGrid({
                         return;
                       }
                       cancelTap();
-                      pendingTap.current = { id: item.id, timer: setTimeout(() => { pendingTap.current = null; open(); }, 280) };
+                      pendingTap.current = { id: item.id, timer: setTimeout(() => { pendingTap.current = null; if (isAppForeground()) open(); }, 280) };
                     }}
                   >
                     {!coveredPhoto && photo}
