@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
 import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, focusRecovery = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   const title = "Synthetic workbench light";
@@ -106,20 +106,25 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     await activate(find);
     if (readTrouble) {
       await find.and(page.locator('[aria-disabled="true"]')).waitFor();
+      const profileCheck = button("Check my posts");
+      if (focusRecovery) await profileCheck.focus();
       releaseFirstRead();
       await text("Couldn’t check this post. Your draft is still here.").waitFor();
+      if (focusRecovery) await profileCheck.and(page.locator(":focus")).waitFor();
       assert.equal(await text("Still unconfirmed. Not finding it does not mean it wasn’t published.").count(), 0);
       assert.equal(await draft.inputValue(), title);
       assert.equal(await button("Publish to Feed").isDisabled(), true);
       assert.deepEqual({ uploads, insertAttempts, reads }, { uploads: 1, insertAttempts: 1, reads: 1 });
       await activate(find);
       await text("Still unconfirmed. Not finding it does not mean it wasn’t published.").waitFor();
+      if (focusRecovery) await find.and(page.locator(":focus")).waitFor();
       assert.equal(await text("Couldn’t check this post. Your draft is still here.").count(), 0);
       assert.equal(await button("Publish to Feed").isDisabled(), true);
       assert.deepEqual({ uploads, insertAttempts, reads }, { uploads: 1, insertAttempts: 1, reads: 2 });
       await activate(find);
     }
     await text("Found your earlier post. Nothing was posted again.").waitFor();
+    if (focusRecovery) await button("View earlier post").and(page.locator(":focus")).waitFor();
     release();
     assert.equal(await button("Publish to Feed").isDisabled(), true);
     assert.equal(await draft.inputValue(), title);

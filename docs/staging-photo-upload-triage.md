@@ -110,3 +110,9 @@ still says the post is unconfirmed. Neither state triggers another
 upload or publish. **Find this post** can retry the lookup when its
 current request finishes, and only a verified match opens the earlier
 post. These responses are synthetic, not current Staging results.
+
+The isolated keyboard check preserves a creator's chosen focus if
+they move on while a receipt lookup is pending. Otherwise focus
+returns to **Find this post** when a check remains unconfirmed, or
+advances to **View earlier post** after a verified match. These are
+browser keyboard checks, not proof of native VoiceOver behavior.
