@@ -243,3 +243,9 @@ When viewing history is explicitly enabled on the device, reporting a photo
 page failure does not record a view. Only the current successfully loaded
 image does. Recently Viewed stays separate from Saved: checking or clearing
 local history does not look up older photo IDs or resend a bookmark.
+
+If a public photo page opens but the image itself still fails after its two
+retries, an eligible viewer may report the image separately. This does not
+retry the image again or attach it to the report. Covered and private images
+do not get this shortcut. The operator summary labels an explicitly
+described image failure separately from a page-read outage.

@@ -17,7 +17,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
-import { reportBookmarkConfirmationProblem, reportPhotoPageReadProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
+import { reportBookmarkConfirmationProblem, reportPhotoPageReadProblem, reportPhotoImageProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoReplacementAfterFailure, exerciseStudioPhotoStorageDeadline, exerciseStudioPublishReceiptDeadline, studioKeyboardReceiptFixtureId } from "./fixtures/studio-publish-receipt-deadline.mjs";
 import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
@@ -268,6 +268,7 @@ const authorReviewRefreshSmoke = process.env.PENCHANT_SMOKE_AUTHOR_REVIEW_REFRES
 const authorPhotoReviewSmoke = authorReviewAccountBoundary || authorReviewRefreshSmoke || process.env.PENCHANT_SMOKE_AUTHOR_PHOTO_REVIEW === "1";
 const moderatedPhotoSmoke = process.env.PENCHANT_SMOKE_MODERATED_PHOTO === "1";
 const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY === "1";
+const photoImagePrivateFeedback = listingPhotoRetrySmoke && process.env.PENCHANT_SMOKE_PHOTO_IMAGE_PRIVATE_FEEDBACK === "1";
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRetryKeyboardFocus = process.env.PENCHANT_SMOKE_LISTING_RETRY_KEYBOARD_FOCUS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
@@ -350,7 +351,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || photoImagePrivateFeedback || ["retry-ledger", "retry-ledger-history"].includes(olderDirectPhoto ?? "") || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -10764,6 +10765,9 @@ test(discoveryPhotoRecovery
       }
       assert.equal(state.catalogReads, catalogReads, "retry must not reload the listing");
       assert.equal(page.url(), listingUrl);
+      const reportLabel = "Report photo image problem privately";
+      assert.equal(await page.getByRole("button", { name: reportLabel, exact: true }).count(), 0);
+      if (photoImagePrivateFeedback) await signInFromProfile();
 
       const nextPage = await context.newPage();
       try {
@@ -10774,6 +10778,9 @@ test(discoveryPhotoRecovery
         });
         await nextPage.goto(listingUrl);
         const pending = nextPage.getByRole("button", { name: "Retry photo", exact: true });
+        const reportImage = nextPage.getByRole("button", { name: reportLabel, exact: true });
+        await pending.waitFor();
+        assert.equal(await reportImage.count(), 0, "offer ordinary Retry first");
         for (let attempt = 0; attempt < 2; attempt++) {
           await pending.waitFor();
           const before = deniedRequests;
@@ -10784,6 +10791,14 @@ test(discoveryPhotoRecovery
           assert.ok(deniedRequests > before, "each available retry attempts another public read");
         }
         await nextPage.getByText("This photo is unavailable.", { exact: true }).waitFor();
+        if (photoImagePrivateFeedback) {
+          await reportImage.waitFor();
+          const before = deniedRequests;
+          await reportPhotoImageProblem(nextPage, { origin, viewerId: commerceCreatorId });
+          assert.equal(deniedRequests, before, "reporting does not start another image retry");
+        } else {
+          assert.equal(await reportImage.count(), 0);
+        }
         assert.equal(await pending.count(), 0, "two retries is the limit");
         assert.equal(await nextPage.getByText("Retrying photo…", { exact: true }).count(), 0);
         assert.ok(deniedRequests >= 3);

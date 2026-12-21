@@ -21,6 +21,7 @@ type Props = {
   resizeMode?: "cover" | "contain" | "stretch" | "repeat" | "center";
   onError?: () => void;
   onLoad?: () => void;
+  onReportPublicImageProblem?: (trigger: unknown) => void;
 };
 
 export function ModeratedProductImage(props: Props) {
@@ -45,6 +46,7 @@ function ListingImageSurface({
   resizeMode = "cover",
   onError,
   onLoad,
+  onReportPublicImageProblem,
   hidden,
   concealed,
 }: Props & { hidden: boolean; concealed: boolean }) {
@@ -77,13 +79,16 @@ function ListingImageSurface({
   if (isPrivateStagingListingPhoto(uri)) {
     return <StagingListingPhoto uri={uri} sellerId={sellerId} style={style} resizeMode={resizeMode} allowRetry={allowPrivateRetry} />;
   }
-  if (allowPublicRetry) return <RetryablePublicListingImage uri={uri} style={style} resizeMode={resizeMode} onLoad={onLoad} />;
+  if (allowPublicRetry) return <RetryablePublicListingImage uri={uri} style={style} resizeMode={resizeMode} onLoad={onLoad}
+    onReportPublicImageProblem={concealed ? undefined : onReportPublicImageProblem} />;
   return <Image source={{ uri, cache: publicCachePolicy }} style={style} resizeMode={resizeMode} onError={onError} onLoad={onLoad} />;
 }
 
-function RetryablePublicListingImage({ uri, style, resizeMode, onLoad }: Pick<Props, "style" | "resizeMode" | "onLoad"> & { uri: string }) {
+function RetryablePublicListingImage({ uri, style, resizeMode, onLoad, onReportPublicImageProblem }:
+  Pick<Props, "style" | "resizeMode" | "onLoad" | "onReportPublicImageProblem"> & { uri: string }) {
   const [{ attempt, phase, afterLoad }, setState] = useState<PublicPhotoAttempt>({ attempt: 0, phase: "loading" });
   const notifiedAttempt = useRef<number | null>(null);
+  const reportButton = useRef<React.ComponentRef<typeof Pressable>>(null);
   const settle = (result: "loaded" | "failed") =>
     setState((current) => finishPublicPhotoAttempt(current, attempt, result, onLoad));
   useEffect(() => {
@@ -104,6 +109,13 @@ function RetryablePublicListingImage({ uri, style, resizeMode, onLoad }: Pick<Pr
           {canRetry && (
             <Pressable accessibilityRole="button" onPress={() => setState(retryPublicPhotoAttempt)} style={styles.publicRetry}>
               <Text style={styles.publicRetryText}>Retry photo</Text>
+            </Pressable>
+          )}
+          {!canRetry && onReportPublicImageProblem && (
+            <Pressable ref={reportButton} accessibilityRole="button" style={styles.publicRetry}
+              accessibilityHint="Opens a blank private feedback form. No image or link is attached."
+              onPress={() => onReportPublicImageProblem(reportButton.current)}>
+              <Text style={styles.publicRetryText}>Report photo image problem privately</Text>
             </Pressable>
           )}
         </View>

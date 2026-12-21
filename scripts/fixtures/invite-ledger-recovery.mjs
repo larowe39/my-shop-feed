@@ -54,6 +54,16 @@ export function reportPhotoPageReadProblem(page, context) {
   });
 }
 
+export function reportPhotoImageProblem(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "photo", section: "Photo", text: "The photo image never loaded after retrying.",
+    family: "photo-image-", topic: "photo-image-load-failed",
+    nextCheck: /Photo \/ Photo image not loading: With a disposable viewer, retry only the image/,
+    excluded: /Photo page not loading|Saved change awaiting confirmation/i,
+    trigger: "Report photo image problem privately",
+  });
+}
+
 export function reportProfileEditorReadProblem(page, context) {
   return reportPrivateOperationProblem(page, context, {
     surface: "account", section: "Account", text: "Edit Profile kept loading before I could edit anything.",

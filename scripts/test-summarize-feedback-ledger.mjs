@@ -539,6 +539,8 @@ test("a Photo page read is a distinct symptom, not a missing photo or a Saved ch
   assert.equal(report.total, rows.length);
   assert.doesNotMatch(JSON.stringify(report), /Private test words/);
   assert.ok(!ledgerTopicMentions("The thumbnail never loaded.", { surface: "photo" }).includes("photo-page-read-stalled"));
+  assert.ok(ledgerTopicMentions("The thumbnail never loaded.", { surface: "photo" }).includes("photo-image-load-failed"));
+  assert.ok(!ledgerTopicMentions("The photo page never loaded.", { surface: "photo" }).includes("photo-image-load-failed"));
   assert.ok(ledgerTopicMentions("The bookmark change is still waiting for confirmation.", { surface: "photo" })
     .includes("bookmark-confirmation-unavailable"));
   const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);

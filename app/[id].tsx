@@ -390,6 +390,7 @@ export default function ProductDetailsScreen() {
               sellerId={product.user_id}
               allowPrivateRetry={isOwner && Boolean(catalogProduct)}
               allowPublicRetry
+              onReportPublicImageProblem={viewerId && ledger ? ledger.open : undefined}
               onLoad={historyPhotoToken ? () => setLoadedHistoryPhoto(historyPhotoToken) : undefined}
             />
           ) : (
