@@ -84,6 +84,7 @@ export default function FeedScreen() {
   };
   const feedControlsId = useId();
   const rememberListingFocus = useListingReturnFocus(`${userId ?? "guest"}:${activeFeedMode}`);
+  const feedList = useRef<FlatList<Product>>(null);
   const forYouTab = useRef<React.ComponentRef<typeof Pressable>>(null);
   const followingTab = useRef<React.ComponentRef<typeof Pressable>>(null);
   const retryCatalogButton = useRef<React.ComponentRef<typeof Pressable>>(null);
@@ -467,11 +468,24 @@ export default function FeedScreen() {
     );
   };
 
-  const renderPinnedWordmark = () => (
+  const renderPinnedWordmark = (canReturnToTop = false) => (
     <View testID="feed-pinned-wordmark" style={styles.pinnedWordmark}>
       <View style={styles.headerContent}>
         <Text accessibilityRole="header" style={styles.brandTitle}>PENCHANT</Text>
       </View>
+      {canReturnToTop && (
+        <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Back to top of Feed"
+          onPress={() => {
+            const list = feedList.current;
+            if (!list) return;
+            list.scrollToOffset({offset: 0, animated: false});
+            if (Platform.OS === "web") requestAnimationFrame(() => {
+              if (feedList.current !== list) return;
+              const tab: unknown = (activeFeedMode === "following" ? followingTab : forYouTab).current;
+              if (tab instanceof HTMLElement && tab.isConnected) tab.focus({preventScroll:true});
+            });
+          }} />
+      )}
     </View>
   );
 
@@ -620,12 +634,13 @@ export default function FeedScreen() {
     <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
-      {FEED_WORDMARK_ONLY ? renderPinnedWordmark() : renderHeader()}
+      {FEED_WORDMARK_ONLY ? renderPinnedWordmark(true) : renderHeader()}
 
       <View nativeID={feedPanelId} {...(!FEED_WORDMARK_ONLY ? feedPanel : {})} style={styles.panel}>
         {!FEED_WORDMARK_ONLY && <ReactionReadNotice />}
 
         <FlatList
+          ref={feedList}
           data={displayedProducts}
           keyExtractor={(item) => String(item.id)}
           showsVerticalScrollIndicator={false}

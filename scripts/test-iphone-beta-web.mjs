@@ -5772,6 +5772,25 @@ test(discoveryPhotoRecovery
           node.getBoundingClientRect().bottom <
           document.querySelector('[data-testid="feed-pinned-wordmark"]').getBoundingClientRect().bottom));
       }
+      if (process.env.PENCHANT_SMOKE_PINNED_FEED_RETURN_TO_TOP === "1") {
+        const backToTop = page.getByRole("button", {name:"Back to top of Feed",exact:true});
+        const readCount = state.catalogReads;
+        await backToTop.press("Enter");
+        await forYou.and(page.locator(":focus")).waitFor();
+        await page.waitForFunction(() => {
+          const header = document.querySelector('[data-testid="scrollable-feed-header"]');
+          if (!header) return false;
+          for (let p = header.parentElement; p; p = p.parentElement) {
+            if (p.scrollHeight > p.clientHeight + 220 && /auto|scroll/.test(getComputedStyle(p).overflowY)) {
+              return p.scrollTop < 2;
+            }
+          }
+          return false;
+        });
+        assert.equal(state.catalogReads,readCount,"return to top does not reload the catalog");
+        assert.equal(await forYou.getAttribute("aria-selected"),"true");
+        assert.equal(await page.getByRole("heading", {name:"PENCHANT",exact:true}).count(),1);
+      }
       const opener = card.getByRole("button", { name: "View details for " + fixtureTitle, exact: true });
       await opener.scrollIntoViewIfNeeded();
       await opener.press("Enter");
