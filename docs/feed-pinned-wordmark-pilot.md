@@ -47,3 +47,20 @@ node .\scripts\pilot-regressions.mjs --group browsePhotoFirstRehearsal --evidenc
 
 These checks use synthetic loopback photos. They do not seed or change the
 hosted Feed and do not test a physical phone.
+
+### Touch interactions in the filtered Photos wall
+
+Where the Discover gesture and private-collection pilots are enabled, a double
+tap likes a visible eligible photo without opening it or toggling off an
+existing Like. A hold opens the private collection picker. With the drag pilot
+enabled, lift the photo over a collection to add it there without making a Save
+or disclosing the list to another user. These actions stay bound to the signed-in
+viewer and the current eligible results.
+
+Run `node scripts/pilot-regressions.mjs --group typedPhotoGestureRehearsal` for
+viewport touch simulation, private-list reload, no-image boundary and preserved
+typed Search query. This is local browser evidence, not a physical iPhone test.
+
+The same visible-photo rule applies to the starting Discover page, later pages
+and filtered results. The rehearsal expects withheld synthetic images to stay
+out of the wall without an image request; it does not verify live policies.

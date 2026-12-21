@@ -418,10 +418,15 @@ function exportWeb(dir, origin, tempRoot) {
       } : {}),
       ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
       ...(discoverWebDoubleTap ? { EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1" } : {}),
+      ...(process.env.PENCHANT_SMOKE_TYPED_WALL_GESTURES === "1" ? {
+        EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
+        EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1",
+        EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1",
+      } : {}),
       ...(categoryPhotoWall || categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
       ...(categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_GESTURES: "1" } : {}),
       ...(centeredCategorySelection ? { EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION: "1" } : {}),
-      ...(collectionWebDrag ? { EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG: "1" } : {}),
+      ...(collectionWebDrag || process.env.PENCHANT_SMOKE_TYPED_WALL_DRAG === "1" ? { EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG: "1" } : {}),
       ...(independentCollections ? { EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1" } : {}),
       ...(profileCollections ? { EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1" } : {}),
       ...(discoverCollectionHold ? {
@@ -5645,7 +5650,10 @@ test(discoveryPhotoRecovery
       await page.setViewportSize({width:350,height:540});
       const typedPhotoWall = process.env.PENCHANT_SMOKE_TYPED_PHOTO_WALL === "1";
       const typedPhotosEmpty = typedPhotoWall && process.env.PENCHANT_SMOKE_TYPED_PHOTOS_EMPTY === "1";
+      const dragToList = process.env.PENCHANT_SMOKE_TYPED_WALL_DRAG === "1";
       const photo = origin + "/fixture-search-tab-query.png";
+      const mediaBoundary = typedPhotoWall && process.env.PENCHANT_SMOKE_TYPED_PHOTO_MEDIA_BOUNDARY === "1";
+      let withheldReads = 0;
       await page.route(photo, (route) => route.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
       state.collectionAdditions = Array.from({length:18}, (_, i) => ({
         id:"62000000-0000-4000-8000-" + String(i+1).padStart(12,"0"),
@@ -5659,12 +5667,36 @@ test(discoveryPhotoRecovery
         ...state.collectionAdditions[0],
         id:"62000000-0000-4000-8000-000000000099", title:"Unpicturedwidget", image_url:null,
       });
-      await page.goto(origin + "/sign-in");
+      if (mediaBoundary) {
+        const withheldPaths = new Set(["/fixture-withheld-covered.png","/fixture-withheld-hidden.png","/fixture-withheld-pending.png"]);
+        await page.route((u) => u.origin === origin && withheldPaths.has(u.pathname), (route) => {
+          withheldReads++;
+          return route.abort();
+        });
+        for (const [name,n,moderation] of [
+          ["covered",91,{status:"approved",is_hidden:false,is_blurred:true}],
+          ["hidden",92,{status:"hidden",is_hidden:true,is_blurred:false}],
+          ["pending",93,{status:"pending",is_hidden:false,is_blurred:false}],
+        ]) state.collectionAdditions.push({
+          ...state.collectionAdditions[0], id:"62000000-0000-4000-8000-"+String(n).padStart(12,"0"),
+          title:"Toolcase withheld " + name, image_url:origin+"/fixture-withheld-"+name+".png",
+          product_moderation:moderation,
+        });
+      }
+      await page.goto(origin + (mediaBoundary ? "/sign-in?search=1" : "/sign-in"));
       await page.getByPlaceholder("Email", {exact:true}).fill(testerEmail);
       await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
       await page.getByRole("button", {name:"Sign in",exact:true}).press("Enter");
+      if (dragToList) {
+        await page.getByRole("tab",{name:/Profile$/}).press("Enter");
+        await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"New private list",exact:true}).press("Enter");
+        await page.getByRole("textbox",{name:"Private list name",exact:true}).fill("Fixture Search List");
+        await page.getByRole("button",{name:"Create list",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).waitFor();
+      }
       const tab = page.getByRole("tab", {name:/^Search$/});
-      await tab.press("Enter");
+      if (!mediaBoundary) await tab.press("Enter");
       await page.waitForURL(origin + "/search");
       const search = page.getByPlaceholder("Photos, creators, categories, brands",{exact:true});
       const top = await search.evaluate((input) => input.getBoundingClientRect().top);
@@ -5682,7 +5714,55 @@ test(discoveryPhotoRecovery
         assert.equal(positions[0].y,positions[2].y);
         assert.ok(positions[3].y > positions[0].y);
         assert.equal((await wall.innerText()).trim(),"");
+        if (mediaBoundary) {
+          assert.equal(await page.getByRole("button",{name:/Open Toolcase withheld/}).count(),0);
+          assert.equal(withheldReads,0,"filtered photo discovery never requests withheld media");
+        }
         assert.equal(await page.getByRole("button",{name:"Sort photo results",exact:true}).count(),0);
+        if (process.env.PENCHANT_SMOKE_TYPED_WALL_GESTURES === "1") {
+          const targetId = "62000000-0000-4000-8000-000000000001";
+          let likes = 0;
+          await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/product_likes", (route) => {
+            if (route.request().method() !== "POST") return route.fallback();
+            assert.deepEqual(route.request().postDataJSON(),{user_id:commerceCreatorId,product_id:targetId});
+            likes++;
+            return route.fulfill({status:201,body:""});
+          });
+          await first.and(page.getByTestId("discover-double-tap-photo")).waitFor();
+          await first.scrollIntoViewIfNeeded();
+          const box = await first.boundingBox();
+          assert.ok(box && box.width && box.height);
+          const point = {x:Math.round(box.x+box.width/2),y:Math.round(box.y+box.height/2)};
+          const cdp = await context.newCDPSession(page);
+          const tap = async () => {
+            await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+            await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+          };
+          await tap();
+          await tap();
+          await visibleText("♥ Liked").waitFor();
+          assert.equal(likes,1);
+          assert.equal(page.url(),origin + "/search");
+          await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[dragToList ? {...point,id:147} : point]});
+          try {
+            await visibleText("Organize photo").waitFor({timeout:5500});
+            if (dragToList) {
+              const add = page.getByRole("button",{name:"Add to list: Fixture Search List",exact:true});
+              await add.waitFor();
+              const target = await add.boundingBox();
+              assert.ok(target);
+              await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{
+                x:Math.round(target.x+target.width/2),y:Math.round(target.y+target.height/2),id:147,
+              }]});
+              await page.getByTestId("collection-drag-ghost").waitFor();
+            }
+          } finally { await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]}); }
+          if (dragToList) await visibleText("Added to Fixture Search List.").waitFor();
+          await page.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");
+          assert.equal(await search.inputValue(),"Toolcase");
+          assert.equal(likes,1);
+          assert.equal(state.saveWrites,0);
+        }
         await first.press("Enter");
         await page.waitForURL(origin + "/62000000-0000-4000-8000-000000000001");
         await page.getByRole("heading",{name:"Toolcase fixture 0",exact:true}).waitFor();
@@ -5724,6 +5804,15 @@ test(discoveryPhotoRecovery
         await page.getByRole("button",{name:"Open Unpicturedwidget",exact:true}).waitFor();
         assert.equal(await search.inputValue(),"Unpicturedwidget");
       }
+      if (dragToList) {
+        // Reload only the Profile route so the retained Search tab cannot
+        // satisfy the selector for the stored private collection item.
+        await page.goto(origin + "/profile");
+        await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"Open private list: Fixture Search List",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"Open Toolcase fixture 0",exact:true}).waitFor();
+      }
+      if (mediaBoundary) assert.equal(withheldReads,0);
       assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);
       assert.deepEqual(failures,[]);
       return;
@@ -8746,6 +8835,10 @@ test(discoveryPhotoRecovery
       return;
     }
 
+    // Synthetic paged media follows the same loopback URL contract as
+    // real Discover images. It is never fetched from a remote host.
+    const pagedFixturePhoto = origin + "/fixture-paged-discover-photo.png";
+    await page.route(pagedFixturePhoto, (route) => route.fulfill({contentType:"image/png",body:png}));
     if (process.env.PENCHANT_SMOKE_DISCOVER_WALL_OWNER_AUTOPAGE === "1") {
       const wall = page.getByTestId("paged-discover-wall");
       const oldTitle = "Delayed photo for the former viewer";
@@ -8754,7 +8847,7 @@ test(discoveryPhotoRecovery
       const row = (id, title, visible) => ({
         id, title, category: "Fashion", brand: "Fixture Fabric", user_id: sellerId,
         created_at: "2026-12-21T08:00:00.011112Z",
-        image_url: visible ? "data:image/png;base64," + png.toString("base64") : null,
+        image_url: visible ? pagedFixturePhoto : null,
         product_moderation: visible ? null : { status: "hidden", is_hidden: true, is_blurred: false },
       });
       let announceHeld, releaseHeld, markSettled;
@@ -8825,7 +8918,7 @@ test(discoveryPhotoRecovery
     if (process.env.PENCHANT_SMOKE_PAGED_DISCOVER_SWITCH === "1") {
       const row = (id, title) => ({
         id, title, category:"Fashion",brand:"Fixture Fabric",user_id:sellerId,
-        created_at:"2026-12-21T08:00:00.011112Z",image_url:"data:image/png;base64,"+png.toString("base64"),
+        created_at:"2026-12-21T08:00:00.011112Z",image_url:pagedFixturePhoto,
         product_moderation:null,
       });
       let hold, started, completed;
@@ -8907,7 +9000,7 @@ test(discoveryPhotoRecovery
         }
         return route.fulfill({ json:[{
           id, title:photoName, category:"Fashion", brand:"Fixture Fabric", user_id:sellerId,
-          image_url:"data:image/png;base64," + png.toString("base64"), product_moderation:null,
+          image_url:pagedFixturePhoto, product_moderation:null,
         }] });
       });
       await page.goto(origin + "/sign-in?listing=" + id + "&fromDiscover=1");
@@ -8948,7 +9041,7 @@ test(discoveryPhotoRecovery
           id:"95000000-0000-4000-8000-000000000001", title:laterTitle,
           category:"Fashion", brand:"Fixture Fabric", user_id:sellerId,
           created_at:"2026-12-21T08:00:00.011112Z",
-          image_url:"data:image/png;base64," + png.toString("base64"), product_moderation:null,
+          image_url:pagedFixturePhoto, product_moderation:null,
         };
         let discoveryReads = 0;
         await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
@@ -8977,7 +9070,7 @@ test(discoveryPhotoRecovery
       const newTitle = "New account current photo";
       const photo = (title) => ({
         id, title, category: "Fashion", brand: "Fixture Fabric", user_id: sellerId,
-        image_url: "data:image/png;base64," + png.toString("base64"), product_moderation: null,
+        image_url: pagedFixturePhoto, product_moderation: null,
       });
       let release, started, settled;
       const firstStarted = new Promise((resolve) => { started = resolve; });
@@ -9038,7 +9131,7 @@ test(discoveryPhotoRecovery
       const entries = Array.from({length:361}, (_,i)=>({
         id:"90000000-0000-4000-8000-"+String(800-i).padStart(12,"0"),
         title:"Sparse fixture "+i,category:"Fashion",brand:"Fixture Fabric", user_id:sellerId,
-        created_at:"2026-12-21T08:00:00.011112Z",image_url:"data:image/png;base64,"+png.toString("base64"),
+        created_at:"2026-12-21T08:00:00.011112Z",image_url:pagedFixturePhoto,
         product_moderation:i<360 ? {status:"hidden",is_hidden:true} : null,
       }));
       let pages=0;
@@ -9074,7 +9167,7 @@ test(discoveryPhotoRecovery
       const entries = Array.from({length:121}, (_,i)=>({
         id:"90000000-0000-4000-8000-"+String(800-i).padStart(12,"0"),
         title:"Paged photo "+i,category:"Fashion",brand:"Fixture Fabric", user_id:sellerId,
-        created_at:"2026-12-21T08:00:00.011112Z",image_url:"data:image/png;base64,"+png.toString("base64"),
+        created_at:"2026-12-21T08:00:00.011112Z",image_url:pagedFixturePhoto,
         product_moderation:i===2 ? {status:"hidden",is_hidden:true} : null,
       }));
       const verifyDetail = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL === "1";

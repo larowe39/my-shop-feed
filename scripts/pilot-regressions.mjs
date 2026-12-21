@@ -127,6 +127,18 @@ const suites = Object.freeze({
     PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1",
     PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1", PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1",
     PENCHANT_SMOKE_TYPED_PHOTOS_EMPTY: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  typedPhotoSearchDragToPrivateCollection: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+    PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+    PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1", PENCHANT_SMOKE_TYPED_WALL_DRAG: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  typedPhotoSearchGestures: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+    PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+    PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_WALL_GESTURES: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  typedPhotoSearchMediaBoundary: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
+    PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
+    PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_TYPED_PHOTO_MEDIA_BOUNDARY: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   typedPhotoSearchUsesThreeColumnWall: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1",
     PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_SEARCH_TAB_WITH_QUERY: "1",
     PENCHANT_SMOKE_TYPED_PHOTO_WALL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -575,6 +587,10 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  typedPhotoGestureRehearsal: [
+    "typedPhotoSearchGestures", "typedPhotoSearchDragToPrivateCollection", "typedPhotoSearchMediaBoundary",
+    "typedPhotoSearchDistinguishesUnpicturedResults", "searchTabReselectPreservesTypedQuery",
+  ],
   browsePhotoFirstRehearsal: [
     "signedInFeedPinnedWordmarkReturnToTop", "pagedDiscoverSearchTabReturnsToTop",
     "typedPhotoSearchUsesThreeColumnWall", "typedPhotoSearchDistinguishesUnpicturedResults",
