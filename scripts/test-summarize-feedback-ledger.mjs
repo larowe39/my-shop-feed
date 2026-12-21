@@ -532,6 +532,31 @@ test("the private brief separates a local reminder fault from a refused product 
   assert.doesNotMatch(result.stdout, /example\.invalid|synthetic-[a-z]+-contact|f0f0f0f0/);
 });
 
+test("a partial studio index is not reported as a missing item or an unconfirmed publication", () => {
+  const rows = [
+    { ...entry(56, "blocked", 2, "post"), body: "Some brand results couldn’t be checked. fixture-partial-brand@example.invalid" },
+    { ...entry(57, "blocked", 2, "post"), body: "Barcode read. Some catalog matches couldn’t be checked. fixture-partial-barcode@example.invalid" },
+    { ...entry(58, "disliked", 2, "post"), body: "No matching products appeared. fixture-missing-model@example.invalid" },
+    { ...entry(59, "disliked", 2, "search"), body: "Some brand results couldn’t be checked. fixture-other-surface@example.invalid" },
+  ];
+  const report = summarizeLedger(rows, { expected: rows.length });
+  const checked = report.sectionTopicMentions.filter(({ topic }) => topic.endsWith("results-partial"));
+  assert.deepEqual(checked.map(({ surface, topic, blocked }) => [surface, topic, blocked]), [
+    ["post", "post-brand-results-partial", 1], ["post", "post-product-results-partial", 1],
+  ]);
+  assert.equal(report.sectionTopicMentions.find(({ topic }) => topic === "post-missing-product-suggestion")?.count, 1);
+  assert.ok(!report.topicMentions.some(({ topic }) => ["post-barcode-no-match", "post-publish-unconfirmed"].includes(topic)));
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const result = spawnSync(process.execPath, [cli.pathname, "--expected", String(rows.length), "--format", "markdown"], {
+    input: JSON.stringify(rows), encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const checks = result.stdout.split("## Suggested first checks")[1].split("\n## ")[0];
+  assert.match(checks, /Some brand results not checked: .*typed brand and any found suggestions remain usable/);
+  assert.match(checks, /Some product results not checked: .*incomplete lookup is not a verified no-match/);
+  assert.doesNotMatch(result.stdout, /example\.invalid|fixture-partial|f0f0f0f0/);
+});
+
 test("creator stalls are counted without excluding real empty profiles or leaking private detail", () => {
   const held = { ...entry(17, "blocked", 2, "creator"), body: "The creator profile timed out when I opened it. Private fixture." };
   const empty = { ...entry(18, "disliked", 2, "creator"), body: "The creator page loaded and said no posts yet." };
