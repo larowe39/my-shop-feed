@@ -5,13 +5,46 @@ import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPn
 
 export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false, freshReview = false, reminderLedger = false, touchReviewPrompt = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false, freshReview = false, reminderLedger = false, touchReviewPrompt = false, restartDuringWrite = false, partialTag = false, taggedViewerAfterRestart = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   assert.ok(!returningViewer || (fullLoop && !startAnother));
   assert.ok(!reminderLedger || freshReview);
   assert.ok(!touchReviewPrompt || (touch && startAnother));
-  const receiptListingId = focusRecovery || returningViewer ? studioKeyboardReceiptFixtureId : productId;
+  assert.ok(!partialTag || restartDuringWrite);
+  assert.ok(!taggedViewerAfterRestart || partialTag);
+  const brandFixture = { id: "00000000-0000-4000-8000-000000001071", slug: "workbench-signal", name: "Workbench Signal" };
+  const productFixture = {
+    id: "00000000-0000-4000-8000-000000001072", brand_id: brandFixture.id,
+    name: "Bench Monitor", model_number: "WS-7",
+    catalog_subcategories: { catalog_categories: { slug: "electronics", name: "Electronics" } },
+    catalog_product_families: null,
+  };
+  let unavailableNameRead = false;
+  let validModelRead = false;
+  if (partialTag) {
+    await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/catalog_brands",
+      (route) => route.fulfill({ status: 200, json: [brandFixture] }));
+    await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/catalog_aliases",
+      (route) => route.fulfill({ status: 200, json: [] }));
+    await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/catalog_products", (route) => {
+      const params = new URL(route.request().url()).searchParams;
+      assert.equal(route.request().method(), "GET");
+      if (params.get("select") === "id,name,model_number" && params.get("id") === "in.(" + productFixture.id + ")") {
+        const { id, name, model_number } = productFixture;
+        return route.fulfill({ status: 200, json: [{ id, name, model_number }] });
+      }
+      if (params.get("brand_id") !== "eq." + brandFixture.id) return route.fallback();
+      if (params.has("name")) {
+        unavailableNameRead = true;
+        return route.fulfill({ status: 503, json: { message: "Synthetic name index unavailable" } });
+      }
+      const match = params.get("model_number")?.includes("WS-7");
+      validModelRead ||= !!match;
+      return route.fulfill({ status: 200, json: match ? [productFixture] : [] });
+    });
+  }
+  const receiptListingId = focusRecovery || returningViewer || taggedViewerAfterRestart ? studioKeyboardReceiptFixtureId : productId;
   const optionalSource = "https://fixture-lamp-store.example.invalid/fixture-lamp?finish=warm&mount=bench";
   const title = "Synthetic workbench light";
   const revised = "Warm lamp above the vise";
@@ -31,7 +64,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.ok(objectPath.startsWith(commerceCreatorId + "/"));
     return route.fulfill({ status: 200, json: { Key: "product-images/" + objectPath } });
   });
-  if (fullLoop || touchReviewPrompt) {
+  if (fullLoop || touchReviewPrompt || partialTag) {
     await page.route((url) => url.origin === origin && url.pathname.startsWith("/storage/v1/object/public/product-images/"), (route) => {
       assert.equal(route.request().method(), "GET");
       assert.equal(route.request().url(), listing.image_url);
@@ -44,12 +77,17 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.equal(++insertAttempts, 1);
       const submitted = request.postDataJSON();
       assert.equal(submitted.title, title);
-      if (returningViewer) assert.equal(submitted.url, optionalSource);
+      if (returningViewer || partialTag) assert.equal(submitted.url, optionalSource);
+      if (partialTag) {
+        assert.equal(submitted.catalog_product_id, productFixture.id);
+        assert.equal(submitted.catalog_variant_id, null);
+        assert.equal(submitted.category, "electronics");
+      }
       assert.equal(submitted.user_id, commerceCreatorId);
       assert.equal(submitted.image_url, origin + "/storage/v1/object/public/product-images/" + objectPath);
       listing = { ...submitted, id: receiptListingId, created_at: "2026-01-01T00:00:00Z", product_moderation: null };
       if (!freshReview) await held;
-      return route.fulfill({ status: 201, json: { id: receiptListingId, catalog_product_id: null, catalog_variant_id: null } }).catch(() => {});
+      return route.fulfill({ status: 201, json: { id: receiptListingId, catalog_product_id: partialTag ? productFixture.id : null, catalog_variant_id: null } }).catch(() => {});
     }
     if (request.method() === "PATCH") {
       assert.equal(fullLoop, true);
@@ -158,7 +196,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await text("Caption saved on this phone.").waitFor();
     }
     await draft.fill(title);
-    if (returningViewer) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(optionalSource);
+    if (returningViewer || partialTag) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(optionalSource);
     const [picker] = await Promise.all([page.waitForEvent("filechooser"), activate(button("Photo Library"))]);
     await picker.setFiles({ name: "synthetic-workbench.png", mimeType: "image/png", buffer: fixtureAvatarPng });
     await text("Photo Ready").waitFor();
@@ -166,7 +204,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await activate(availablePublish);
       await text("Post saved.").waitFor();
       await text("Photo visibility can change after review.").waitFor();
-      assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), reviewSlot), null);
+      await page.waitForFunction((key) => sessionStorage.getItem(key) === null, reviewSlot);
       await page.reload();
       await availablePublish.waitFor();
       assert.equal(await button("Check my posts").count(), 0);
@@ -174,11 +212,89 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       assert.deepEqual({ uploads, insertAttempts, reads, reviews }, { uploads: 1, insertAttempts: 1, reads: 0, reviews: 2 });
       return;
     }
+    if (partialTag) {
+      const brand = page.getByRole("textbox", { name: "Brand", exact: true });
+      await brand.fill(brandFixture.name);
+      await activate(button("Brand suggestion: " + brandFixture.name));
+      const search = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
+      await search.fill("WS-7");
+      await text("Some product results couldn’t be checked. Retry").waitFor();
+      await activate(button("Product suggestion: Bench Monitor, WS-7"));
+      await text("Electronics · Filled from the product").waitFor();
+      assert.equal(await draft.inputValue(), title);
+      assert.equal(await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).inputValue(), optionalSource);
+      assert.equal(unavailableNameRead && validModelRead, true);
+      assert.deepEqual({ uploads, insertAttempts }, { uploads: 0, insertAttempts: 0 });
+    }
     await page.clock.install();
     const started = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname === "/rest/v1/products");
     await activate(button("Publish to Feed"));
     await started;
     await text("Photo uploaded. Saving your post…").waitFor();
+    if (restartDuringWrite) {
+      await page.waitForFunction((key) => /^\d+:\d+$/.test(sessionStorage.getItem(key) ?? ""), reviewSlot);
+      assert.equal(await text("Couldn’t confirm whether your post was published. Check your profile before posting again.").count(), 0);
+      assert.equal(await text("Post saved.").count(), 0);
+      await page.reload();
+      await text("An earlier publish on this device was not confirmed. Check your posts before trying again.").waitFor();
+      await button("Check my posts").waitFor();
+      assert.equal(await button("Find this post").count(), 0, "no photo locator was held on this device");
+      assert.equal(await draft.inputValue(), "");
+      assert.equal(await text("Photo Ready").count(), 0);
+      assert.equal(await button("Publish to Feed").isDisabled(), true);
+      if (partialTag) {
+        await activate(button("Check my posts"));
+        await page.waitForURL(origin + "/seller/" + commerceCreatorId);
+        await text(title).first().waitFor();
+        assert.equal(listing.catalog_product_id, productFixture.id);
+        assert.equal(listing.url, optionalSource);
+      }
+      release();
+      if (taggedViewerAfterRestart) {
+        await page.goto(origin + "/profile");
+        await button("Sign Out").press("Enter");
+        await text("You’re not signed in.").waitFor();
+        await button("Sign In").press("Enter");
+        await page.getByPlaceholder("Email", { exact: true }).fill(commerceBuyerEmail);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await button("Sign in").press("Enter");
+        await page.waitForURL(origin + "/profile");
+        await page.goto(origin + "/search");
+        const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
+        assert.ok(!title.includes("WS-7"), "the buyer discovers from the catalog tag, not a copied model in the caption");
+        await search.fill("WS-7");
+        await button("Filter results to photos").press("Enter");
+        await button("Open " + title).press("Enter");
+        await page.waitForURL(origin + "/" + receiptListingId);
+        await page.getByRole("heading", { name: title, exact: true }).waitFor();
+        await page.locator(`img[src="${listing.image_url}"]`).filter({ visible: true }).first().evaluate((image) => image.decode());
+        assert.equal(await button("Edit Post").count(), 0);
+        for (const status of [503, 201]) {
+          const receipt = page.waitForResponse((response) =>
+            response.request().method() === "POST" &&
+            new URL(response.url()).pathname === "/rest/v1/product_saves");
+          await button("Save product").and(page.locator(':not([aria-disabled="true"])')).press("Enter");
+          assert.equal((await receipt).status(), status);
+        }
+        await button("Remove saved product").waitFor();
+        await page.reload();
+        await button("Remove saved product").waitFor();
+        await page.getByRole("heading", { name: title, exact: true }).waitFor();
+        await page.evaluate(() => {
+          window.fixtureSourceAttempts = [];
+          window.open = (url) => { window.fixtureSourceAttempts.push(String(url)); return null; };
+        });
+        const attempt = page.waitForResponse((response) =>
+          response.request().method() === "POST" &&
+          new URL(response.url()).pathname === "/rest/v1/user_events" &&
+          response.request().postDataJSON().event_type === "shop_click");
+        await button("Open Link").press("Enter");
+        await attempt;
+        assert.deepEqual(await page.evaluate(() => window.fixtureSourceAttempts), [optionalSource]);
+      }
+      assert.deepEqual({ uploads, insertAttempts, reads, reviews }, { uploads: 1, insertAttempts: 1, reads: 0, reviews: 0 });
+      return;
+    }
     await page.clock.runFor(8_250);
     await text("Couldn’t confirm whether your post was published. Check your profile before posting again.").waitFor();
     assert.equal(await draft.inputValue(), title);
@@ -202,7 +318,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
         await button("Sign Out").press("Enter");
         await text("You’re not signed in.").waitFor();
       };
-      await page.waitForFunction((slot) => /^\d+$/.test(window.sessionStorage.getItem(slot) ?? ""), key);
+      await page.waitForFunction((slot) => /^\d+(?::\d+)?$/.test(window.sessionStorage.getItem(slot) ?? ""), key);
       assert.equal(await page.evaluate(() =>
         Object.keys(window.sessionStorage).filter(k => k.startsWith("penchant.publish-review.v1.")).length), 1);
       release();
