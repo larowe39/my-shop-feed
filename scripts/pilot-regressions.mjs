@@ -69,6 +69,7 @@ const suites = Object.freeze({
   taggedProductDetailsOnlyWhenRequested: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   recoveredPhotoSourceLinkLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   touchPostPhotoSizeRecoveryLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-size-touch", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioSmallerWebJpegViewer: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-size-viewer", PENCHANT_SMOKE_STUDIO_SMALLER_LOCAL_JPEG: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   recoveredPostPhotoSizeViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-size-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   recoveredBarcodePhotoViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedBarcodeLabelUploadRecovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -217,6 +218,8 @@ const suites = Object.freeze({
   studioLocalPhotoReadDeadline: { PENCHANT_SMOKE_STUDIO_LOCAL_PHOTO_READ_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "read-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioRepickAfterFailure: { PENCHANT_SMOKE_STUDIO_REPICK_AFTER_FAILURE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "failure-repick", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioPhotoStorageDeadline: { PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "storage-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioStorageSuccessAfterAccountSwitch: { PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "storage-deadline", PENCHANT_SMOKE_STUDIO_STORAGE_ACCOUNT_SWITCH: "accept", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  studioStorageRefusalAfterAccountSwitch: { PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "storage-deadline", PENCHANT_SMOKE_STUDIO_STORAGE_ACCOUNT_SWITCH: "reject", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioPublishEditViewerReceipts: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   touchStudioFreshDraftAfterReceipt: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   studioClearsRecoveredCaptionBackup: { PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE: "1", PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT: "1", PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP: "matching", PENCHANT_SMOKE_TAGGED_COMPOSER: "publish-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -364,9 +367,14 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  creatorPhotoToPrivateCollectionRehearsal: [
+    "studioSmallerWebJpegViewer", "guestKeyboardGalleryToPrivateList", "guestTagReturnSurvivesRequiredSetup",
+    "studioStorageSuccessAfterAccountSwitch", "studioStorageRefusalAfterAccountSwitch",
+  ],
   galleryPrivateCollectionRehearsal: [
     "guestKeyboardGalleryToPrivateList", "guestTagReturnChecksViewerBlocks", "guestTagReturnSurvivesRequiredSetup",
   ],
+  studioPhotoPreparationRehearsal: ["studioSmallerWebJpegViewer", "stageBrowserHeicDraftRecovery", "studioLocalPhotoReadDeadline", "studioPhotoStorageDeadline"],
   quick: ["core"],
   discoveryIdentityGate: ["discoveryPhotoRecovery", "creatorDisplayNameChoice", "core"],
   deviceRehearsalGate: ["phoneTabSymbols", "studioPublishEditViewerReceipts", "core"],

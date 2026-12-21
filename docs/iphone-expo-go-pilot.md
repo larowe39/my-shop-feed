@@ -201,3 +201,27 @@ They also check that sign-in suppresses a photo from a blocked creator and that 
 reload and retry during required taste setup preserves the bounded gallery destination.
 The list name remains in that device's storage. These loopback checks do not verify
 a physical iPhone, Staging, or production.
+### Offline Studio photo preparation rehearsal
+
+Run `node scripts/pilot-regressions.mjs --group studioPhotoPreparationRehearsal --keep-going`
+against a candidate to check the following with isolated fixture data:
+
+- A rejected JPEG can be made into a smaller browser copy without uploading it
+  during preparation. Undo restores the original; only Publish sends the chosen copy.
+- Where HEIC preparation is unsupported, the draft stays available for a
+  deliberate new pick.
+- A delayed file read must not start an upload later, and a delayed upload
+  acknowledgement must not be shown as a confirmed post.
+
+Run `node --experimental-strip-types --test scripts/test-staging-heic-upload.mjs`
+to also drive the iPhone preparation boundary with synthetic bytes and a fake
+converter. These tests do not exercise the physical iPhone converter or
+connect to Staging or production.
+
+### Connected creator and viewer rehearsal
+
+`node scripts/pilot-regressions.mjs --group creatorPhotoToPrivateCollectionRehearsal --keep-going`
+runs the same offline candidate through Studio photo recovery, keyboard gallery
+navigation to a private collection, required setup recovery, and both possible
+late upload responses across an account switch. These are isolated mock cases;
+a passing result does not replace the real-device check or change the pinned pilot.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
-import { commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
+import { commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId } from "./iphone-beta-backend.mjs";
 
 export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
 
@@ -226,8 +226,9 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
   }
 }
 
-export async function exerciseStudioPhotoStorageDeadline(page, origin) {
+export async function exerciseStudioPhotoStorageDeadline(page, origin, { switchOwner = null, rejectOldStorage = false } = {}) {
   const title = "Synthetic lamp storage test";
+  const newTitle = "Different author and a new photo";
   const button = (name) => page.getByRole("button", { name, exact: true });
   let release;
   const held = new Promise((resolve) => { release = resolve; });
@@ -236,11 +237,16 @@ export async function exerciseStudioPhotoStorageDeadline(page, origin) {
   const storage = "/storage/v1/object/product-images/";
   await page.route((url) => url.origin === origin && url.pathname.startsWith(storage), async (route) => {
     assert.equal(route.request().method(), "POST");
-    assert.deepEqual(route.request().postDataBuffer(), fixtureAvatarPng);
+    const newAccount = Boolean(switchOwner && paths.length === 1);
+    assert.deepEqual(route.request().postDataBuffer(), newAccount ? replacementJpeg : fixtureAvatarPng);
     assert.equal(route.request().headers()["x-upsert"], "false");
     const file = new URL(route.request().url()).pathname.slice(storage.length);
+    assert.ok(file.startsWith((newAccount ? commerceBuyerId : commerceCreatorId) + "/"));
     paths.push(file);
-    if (paths.length === 1) await held;
+    if (paths.length === 1) {
+      await held;
+      if (rejectOldStorage) return route.fulfill({ status: 400, json: { message: "Synthetic delayed Storage refusal" } });
+    }
     if (paths.length === 2) assert.notEqual(paths[0], paths[1], "explicit retry must not overwrite an earlier upload");
     return route.fulfill({ status: 200, json: { Key: "product-images/" + file } }).catch(() => {});
   });
@@ -248,8 +254,8 @@ export async function exerciseStudioPhotoStorageDeadline(page, origin) {
     if (route.request().method() !== "POST") return route.fallback();
     assert.equal(++posts, 1);
     const body = route.request().postDataJSON();
-    assert.equal(body.title, title);
-    assert.equal(body.user_id, commerceCreatorId);
+    assert.equal(body.title, switchOwner ? newTitle : title);
+    assert.equal(body.user_id, switchOwner ? commerceBuyerId : commerceCreatorId);
     assert.equal(body.image_url, origin + "/storage/v1/object/public/product-images/" + paths[1]);
     return route.fulfill({ status: 201, json: { id: productId, catalog_product_id: null, catalog_variant_id: null } });
   });
@@ -264,10 +270,34 @@ export async function exerciseStudioPhotoStorageDeadline(page, origin) {
     await picker.setFiles({ name: "fixture-storage.png", mimeType: "image/png", buffer: fixtureAvatarPng });
     const ready = page.getByText("Photo Ready", { exact: true });
     await ready.waitFor();
-    await page.clock.install();
+    if (!switchOwner) await page.clock.install();
     const started = page.waitForRequest((request) => request.method() === "POST" && new URL(request.url()).pathname.startsWith(storage));
     await button("Publish to Feed").press("Enter");
     await started;
+    if (switchOwner) {
+      await switchOwner();
+      await draft.waitFor();
+      assert.equal(await draft.inputValue(), "", "the new account starts with an empty caption");
+      assert.equal(await ready.count(), 0, "the old photo must not appear in the new draft");
+      await draft.fill(newTitle);
+      const oldReceipt = page.waitForResponse((response) => new URL(response.url()).pathname === storage + paths[0]);
+      release();
+      await oldReceipt;
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.equal(posts, 0, "a receipt for the old author cannot insert a post after changing accounts");
+      assert.equal(paths.length, 1, "changing accounts cannot automatically retry the old upload");
+      assert.equal(await draft.inputValue(), newTitle);
+      assert.equal(await page.getByText("Post saved.", { exact: true }).count(), 0);
+      assert.equal(await page.getByText(/Photo storage rejected|Your sign-in changed|Couldn’t confirm the photo upload/).count(), 0);
+      const [newPicker] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+      await newPicker.setFiles({ name: "fixture-new-account.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
+      await ready.waitFor();
+      await button("Publish to Feed").press("Enter");
+      await page.getByText("Post saved.", { exact: true }).waitFor();
+      assert.equal(posts, 1);
+      assert.equal(paths.length, 2);
+      return;
+    }
     await page.clock.runFor(25_300);
     await page.getByText("Couldn’t confirm the photo upload. No post was attempted. Your draft is still here.", { exact: true }).waitFor();
     await ready.waitFor();

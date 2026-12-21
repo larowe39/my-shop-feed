@@ -92,3 +92,30 @@ test("only an eligible large iPhone JPEG is converted, with a smaller verified d
   Buffer.from("89504e470d0a1a0a0000000d494844520000000100000001", "hex").copy(largePng);
   await assert.rejects(prepareStagingListingPhoto(picked, largePng, "ios", noConversion), /under 5 MB/);
 });
+
+test("a slow native conversion cannot hand off late bytes; only an explicit new attempt may proceed", async () => {
+  let finishNative;
+  const nativeConversion = new Promise((resolve) => { finishNative = resolve; });
+  let calls = 0;
+  let handedOff = false;
+  const previous = prepareStagingListingPhoto(iphone, fileType, "ios", () => {
+    calls++;
+    return nativeConversion;
+  }, 1).then(() => { handedOff = true; });
+  await assert.rejects(previous, /Preparing this photo took too long/);
+  assert.equal(calls, 1);
+  finishNative(jpeg);
+  await nativeConversion;
+  assert.equal(handedOff, false);
+  const ready = await prepareStagingListingPhoto(iphone, fileType, "ios", async () => {
+    calls++;
+    return jpeg;
+  }, 100);
+  assert.equal(calls, 2);
+  assert.equal(ready.bytes, jpeg);
+});
+
+test("ordinary compatible uploads do not start or wait for a converter", async () => {
+  const ready = await prepareStagingListingPhoto(iphone, jpeg, "ios", noConversion, 1);
+  assert.equal(ready.bytes, jpeg);
+});
