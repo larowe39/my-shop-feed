@@ -2892,6 +2892,7 @@ test(discoveryPhotoRecovery
           } });
         });
       }
+      let withdrewOlderPhoto = false;
       await page.route(publicImage, (route) => {
         imageReads++;
         return route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng });
@@ -2929,7 +2930,7 @@ test(discoveryPhotoRecovery
         exactReads++;
         if (failExactRead) return route.fulfill({ status: 503, json: { message: "Synthetic exact photo read outage" } });
         const row = catalog.find((product) => product.id === productId);
-        const allowed = olderDirectPhoto !== "hidden";
+        const allowed = olderDirectPhoto !== "hidden" && !withdrewOlderPhoto;
         const reply = () => route.fulfill({ response: original, json: [{ ...row, title, image_url: publicImage,
           product_moderation: [{ status: allowed ? "approved" : "hidden", is_hidden: !allowed, is_blurred: false }] }] });
         if (!holdProfileRead) return reply();
@@ -3011,6 +3012,23 @@ test(discoveryPhotoRecovery
           await button("Open " + title).press("Enter");
           await page.waitForURL(origin + listingPath);
           await button("Remove saved product").waitFor();
+          if (olderDirectPhoto === "saved-withdraw-on-return") {
+            withdrewOlderPhoto = true;
+            const exactBeforeReturn = exactReads;
+            const verified = page.waitForResponse((response) => {
+              const target = new URL(response.url());
+              return target.pathname === "/rest/v1/products" && target.searchParams.get("id") === "eq." + productId &&
+                response.request().method() === "GET" && response.ok();
+            });
+            await button("Back from listing").press("Enter");
+            await page.waitForURL(origin + "/profile");
+            const refreshed = await (await verified).json();
+            assert.equal(refreshed[0].product_moderation[0].status, "hidden");
+            assert.ok(exactReads > exactBeforeReturn);
+            await visibleText("Your saved photos aren’t available").waitFor();
+            assert.equal(await button("Open " + title).count(), 0);
+            assert.equal(state.saved, true, "withdrawal must not delete the viewer’s bookmark");
+          }
         }
         assert.equal(state.saveWrites, 1, "opening or retrying Saved does not resend the bookmark");
         if (many) {

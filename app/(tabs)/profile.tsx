@@ -53,6 +53,11 @@ export default function ProfileScreen() {
   const { requestSignOut, signingOut, signOutError } = useSignOutFeedback();
   const viewerId = user?.id;
   const [collectionOwner, setCollectionOwner] = useState<string | null>(null);
+  const [profileFocused, setProfileFocused] = useState(false);
+  useFocusEffect(useCallback(() => {
+    setProfileFocused(true);
+    return () => setProfileFocused(false);
+  }, []));
   const showCollections = PROFILE_COLLECTIONS && Boolean(viewerId) && collectionOwner === viewerId;
   React.useEffect(() => {
     setCollectionOwner((owner) => owner === viewerId ? owner : null);
@@ -117,8 +122,10 @@ export default function ProfileScreen() {
     const visibleIds = new Set(products.map((photo) => photo.id));
     return savedIds.filter((id) => !visibleIds.has(id) && !withheldCatalogProductIds.has(id));
   }, [withheldCatalogProductIds, products, savedIds]);
+  // Recheck an older bookmark when returning from its detail. It could
+  // have been withdrawn even though its private membership is unchanged.
   const olderSaved = useOlderSavedPublicPhotos(missingSavedIds,
-    !loading && !productsLoading && !error && blocksStatus === "ready" && savedReadStatus === "ready", viewerId);
+    profileFocused && !loading && !productsLoading && !error && blocksStatus === "ready" && savedReadStatus === "ready", viewerId);
   const savedProducts = useMemo(() => orderSavedProducts(
     [...olderSaved.products.filter((photo) => canShowSeller(photo.user_id)), ...products], savedIds,
   ), [canShowSeller, olderSaved.products, products, savedIds]);
