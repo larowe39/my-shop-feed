@@ -124,6 +124,7 @@ const studioReceiptReturningViewer = process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_R
 const studioReceiptRestartReview = process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_RESTART_REVIEW === "1";
 const studioReceiptFreshReview = process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FRESH_REVIEW === "1";
 const studioReminderLedger = process.env.PENCHANT_SMOKE_STUDIO_REMINDER_LEDGER === "1";
+const studioRestartDuringWrite = process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_RESTART_DURING_WRITE === "1";
 const sellerReceiptRecoverySmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_RECOVERY === "1";
 const sellerReceiptAccountSwitchSmoke = process.env.PENCHANT_SMOKE_SELLER_RECEIPT_ACCOUNT_SWITCH === "1";
 const studioReviewAccountSwitch = process.env.PENCHANT_SMOKE_STUDIO_REVIEW_ACCOUNT_SWITCH === "1";
@@ -373,7 +374,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(taggedComposer || taggedReplacement || photoLedNoLegacyPrice || detailPrivateListsSmoke ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
       ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
       ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
-      ...(studioReceiptRestartReview || studioReceiptFreshReview ? { EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE: "1" } : {}),
+      ...(studioReceiptRestartReview || studioReceiptFreshReview || studioRestartDuringWrite || process.env.PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER === "1" ? { EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE: "1" } : {}),
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
@@ -4877,7 +4878,7 @@ test(discoveryPhotoRecovery
 
     if (process.env.PENCHANT_SMOKE_STUDIO_PUBLISH_RECEIPT_DEADLINE === "1") {
       await signInFromProfile();
-      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1", touch: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT === "1", readTrouble: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE === "1", startAnother: process.env.PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT === "1", focusRecovery: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1", backupVariant: process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP || null, returningViewer: studioReceiptReturningViewer, restartReview: studioReceiptRestartReview, freshReview: studioReceiptFreshReview, reminderLedger: studioReminderLedger, touchReviewPrompt: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_REVIEW_PROMPT === "1" });
+      await exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_LOOP === "1", touch: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_RECEIPT === "1", readTrouble: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_READ_TROUBLE === "1", startAnother: process.env.PENCHANT_SMOKE_STUDIO_FRESH_DRAFT_AFTER_RECEIPT === "1", focusRecovery: process.env.PENCHANT_SMOKE_STUDIO_RECEIPT_FOCUS === "1", backupVariant: process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP || null, returningViewer: studioReceiptReturningViewer, restartReview: studioReceiptRestartReview, freshReview: studioReceiptFreshReview, reminderLedger: studioReminderLedger, touchReviewPrompt: process.env.PENCHANT_SMOKE_STUDIO_TOUCH_REVIEW_PROMPT === "1", restartDuringWrite: studioRestartDuringWrite });
       assert.equal(state.signIns, studioReceiptRestartReview ? 2 : 1);
       if (studioReceiptRestartReview) {
         assert.equal(state.commerceBuyerSignIns, 1);
