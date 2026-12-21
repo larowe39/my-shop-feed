@@ -33,6 +33,7 @@ const suites = Object.freeze({
   unlistedPhotoCategoryViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-category-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   unlistedPhotoOnlyViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "unlisted-photo-only-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   recoveredPhotoSourceLinkLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-source", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  touchPostPhotoSizeRecoveryLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-size-touch", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   recoveredPostPhotoSizeViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-size-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   recoveredBarcodePhotoViewerLoop: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry-viewer", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   pickedBarcodeLabelUploadRecovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },

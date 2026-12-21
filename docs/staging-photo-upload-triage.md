@@ -90,3 +90,9 @@ in the draft, asks for a smaller copy of the post photo, and only
 uploads after another deliberate Publish. A second fixture viewer
 then reads the replacement and can save it. This doesn't measure a
 live bucket's limit or show that the iPhone error was a size problem.
+
+The narrow `touchPostPhotoSizeRecoveryLoop` uses synthetic touch inputs
+at 320 CSS pixels wide and a reduced viewport during replacement. The
+creator taps the recovery control, sees the selected replacement, and
+taps Publish again without relying on a keyboard focus jump. It does
+not verify an iPhone, VoiceOver, or the native software keyboard.

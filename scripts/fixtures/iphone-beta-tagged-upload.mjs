@@ -26,14 +26,16 @@ const codeProduct = item(audio, "8220", "Fixture Barcode Speakers", "electronics
 const variantCodeProduct = item(audio, "8221", "Fixture Barcode Amplifier", "electronics", "Electronics");
 
 export async function exerciseTaggedComposer({ page, origin, mode }) {
-  await page.setViewportSize({ width: 390, height: 670 });
+  const touchRecovery = mode === "photo-barcode-label-retry-size-touch";
+  await page.setViewportSize(touchRecovery ? { width: 320, height: 540 } : { width: 390, height: 670 });
+  const activate = (control) => touchRecovery ? control.tap() : control.press("Enter");
   const nestedStarter = mode === "nested-starter";
   const starter = mode === "starter" || nestedStarter;
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
-  const sizeRecovery = mode === "photo-barcode-label-retry-size-viewer";
+  const sizeRecovery = mode === "photo-barcode-label-retry-size-viewer" || touchRecovery;
   const recoveredViewer = mode === "photo-barcode-label-retry-viewer" || linkedRecovery || sizeRecovery;
   const intendedSource = "https://studio-fixture-source.example.invalid/workbench?model=dx-42&finish=warm";
   const revisedCaption = "The workbench speaker after the photo retry.";
@@ -314,6 +316,12 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   await page.route(at("/functions/v1/moderate-product-image"), (route) =>
     route.fulfill({ status: 200, json: { status: "approved" } }));
   await page.goto(origin + "/upload");
+  if (touchRecovery) await page.evaluate(() => {
+    window.fixtureStudioTouches = 0;
+    document.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "touch") window.fixtureStudioTouches++;
+    });
+  });
   const button = (name) => page.getByRole("button", { name, exact: true });
   const caption = page.getByRole("textbox", { name: "Caption", exact: true });
   const brand = page.getByRole("textbox", { name: "Brand", exact: true });
@@ -468,21 +476,21 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const reference = button("Choose a separate barcode photo");
     await caption.fill(postText);
     assert.equal(await reference.count(), 0, "a label photo is optional and belongs to a selected post photo");
-    const [hero] = await Promise.all([page.waitForEvent("filechooser"), button("Photo Library").press("Enter")]);
+    const [hero] = await Promise.all([page.waitForEvent("filechooser"), activate(button("Photo Library"))]);
     await hero.setFiles({ name: "fixture-no-code.png", mimeType: "image/png", buffer: fixtureAvatarPng });
     await page.getByText("Photo Ready", { exact: true }).waitFor();
     if (!labelRetry || recoveredViewer) {
-      const [large] = await Promise.all([page.waitForEvent("filechooser"), reference.press("Enter")]);
+      const [large] = await Promise.all([page.waitForEvent("filechooser"), activate(reference)]);
       await large.setFiles({ name: "fixture-large-label.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
       await button("Use post photo for barcode").waitFor();
-      await scan.press("Enter");
+      await activate(scan);
       await page.getByText("This photo is too large to check for a barcode. Choose a smaller close-up or enter the details yourself.", { exact: true }).waitFor();
       assert.deepEqual([uploads, postBodies.length, unscopedReads.length], [0, 0, 0],
         "a label outside the local size limit never reaches the catalog");
       assert.equal(await caption.inputValue(), postText);
     }
     const labelControl = labelRetry && !recoveredViewer ? reference : button("Change barcode photo");
-    const [label] = await Promise.all([page.waitForEvent("filechooser"), labelControl.press("Enter")]);
+    const [label] = await Promise.all([page.waitForEvent("filechooser"), activate(labelControl)]);
     await label.setFiles({ name: "package-label.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
     await button("Use post photo for barcode").waitFor();
     await referenceNotice.waitFor();
@@ -490,11 +498,11 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await caption.inputValue(), postText);
     assert.deepEqual([uploads, postBodies.length, unscopedReads.length], [0, 0, 0],
       "choosing a reference photo never uploads, publishes or looks up a code");
-    await scan.press("Enter");
+    await activate(scan);
     const use = button("Use suggested product: Fixture Audio, Fixture Barcode Speakers");
     await use.waitFor();
     assert.equal(await brand.inputValue(), "", "matching is advisory until the creator chooses");
-    await use.press("Enter");
+    await activate(use);
     await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
     assert.equal(await brand.inputValue(), audio.name);
     assert.equal(await caption.inputValue(), postText);
@@ -830,7 +838,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await button("Suggest brand and product from photo").count(), 0, "default pilot has no photo suggestions");
   }
   if (linkedRecovery) await page.getByRole("textbox", { name: "Where to find it (optional link)", exact: true }).fill(intendedSource);
-  await button("Publish to Feed").press("Enter");
+  await activate(button("Publish to Feed"));
   if (storageRejectsFirst) {
     await page.getByText(sizeRecovery
       ? "This post photo is too large to upload. No post was saved. Your draft is still here."
@@ -897,16 +905,24 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     if (labelRetry) {
       const choose = button("Choose a different photo");
-      const [retryFile] = await Promise.all([page.waitForEvent("filechooser"), choose.press("Enter")]);
+      if (touchRecovery) {
+        await page.setViewportSize({ width: 320, height: 360 });
+        await choose.scrollIntoViewIfNeeded();
+        const bounds = await choose.boundingBox();
+        assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 321,
+          "the recovery control must fit within the narrow view");
+      }
+      const [retryFile] = await Promise.all([page.waitForEvent("filechooser"), activate(choose)]);
       await retryFile.setFiles({ name: "replacement-post.jpg", mimeType: "image/jpeg", buffer: replacementHero });
       await choose.waitFor({ state: "hidden" });
-      await button("Change photo").and(page.locator(":focus")).waitFor();
+      if (touchRecovery) await button("Change photo").waitFor();
+      else await button("Change photo").and(page.locator(":focus")).waitFor();
       assert.equal(await caption.inputValue(), postText);
       assert.equal(await brand.inputValue(), expectedBrand);
       await page.getByText("Electronics · Filled from the product", { exact: true }).waitFor();
       assert.deepEqual([uploads, postBodies.length], [1, 0], "picking another file does not retry the write");
     }
-    await button("Publish to Feed").press("Enter");
+    await activate(button("Publish to Feed"));
   }
   await page.getByText(fallback || changeBrand || slowCatalog || photoOnly ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
   assert.equal(uploads, storageRejectsFirst ? 2 : 1);
@@ -971,6 +987,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(savedPost.url, null);
     assert.equal(optionalCatalogReads, 0, "category corrections do not require a catalog lookup");
   }
+  if (touchRecovery) assert.ok(await page.evaluate(() => window.fixtureStudioTouches) >= 6,
+    "the creator recovered and published with actual synthetic touch events");
   const viewerCaption = linkedRecovery ? revisedCaption : postText;
   if (discovery) {
     await page.goto(origin + "/profile");
