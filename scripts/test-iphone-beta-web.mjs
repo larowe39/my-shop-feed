@@ -1731,6 +1731,22 @@ test(discoveryPhotoRecovery
       await page.getByRole("button", { name: "Show upload details", exact: true }).press("Enter");
       await diagnostic.waitFor();
       assert.match(await diagnostic.innerText(), /^Staging photo upload · HTTP 400 · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · No post attempted$/);
+      if (process.env.PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS === "1") {
+        const copy = page.getByRole("button",{name:"Copy upload details",exact:true});
+        await context.grantPermissions(["clipboard-read","clipboard-write"],{origin});
+        await copy.press("Enter");
+        await visibleText("Upload details copied. Nothing was sent.").waitFor();
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()),await diagnostic.innerText(),
+          "copy is exactly the safe status: no draft, image, raw response or identifiers");
+        assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
+        await page.evaluate(() => Object.defineProperty(navigator.clipboard,"writeText",{
+          configurable:true, value:() => Promise.reject(new Error("Fixture denial")),
+        }));
+        await copy.press("Enter");
+        await visibleText("Couldn’t copy automatically. Select the upload details above to copy them.").waitFor();
+        await diagnostic.waitFor();
+        assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
+      }
       if (stageUploadDetailsLedger) {
         let writes = 0;
         await page.route((url) => new URL(url).origin === origin &&

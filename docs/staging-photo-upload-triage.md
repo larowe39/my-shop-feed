@@ -221,3 +221,10 @@ minute, and whether this attempt reached post creation. It never includes
 the image, caption, object key, raw error message, account or any credential.
 Local preparation errors and uncertain receipts do not use this disclosure.
 The details are initially collapsed and are reset on a new attempt.
+
+
+On the Staging web candidate, **Show upload details → Copy upload details**
+copies only the status and UTC minute shown on the screen. Nothing is sent
+when the button is pressed. If clipboard access is denied, select the same
+line manually; the draft remains unchanged, and the private Ledger still
+opens as a blank form. This is not an instruction to share a terminal log.
