@@ -158,6 +158,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack", "retired"].includes(attachLater)));
   const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer" && !attachLater;
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
+  const ambiguousCaption = process.env.PENCHANT_SMOKE_STUDIO_AMBIGUOUS_CAPTION === "1";
+  assert.ok(!ambiguousCaption || photoOnly);
   const reportCatalogGap = process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1";
   assert.ok(!reportCatalogGap || mode === "unlisted-photo-only-viewer");
   const retiredTagViewerFlow = process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_VIEWER === "1";
@@ -702,7 +704,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
 
   const postedPhotoNotice = page.getByText("This is the photo people can see when you publish. Check it for personal details.", { exact: true });
   const referenceNotice = page.getByText("Use the suggestion control below to check the barcode. This separate photo won’t be shared.", { exact: true });
-  const postText = captionTag ? "My Nike Air Max 1 by the door." : attachLater ? "The new finish looks great on my workbench." : photoOnly ? "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
+  const postText = captionTag ? "My Nike Air Max 1 by the door." : attachLater ? "The new finish looks great on my workbench." : photoOnly ? ambiguousCaption ? "Nike Air Max 1 and adidas Samba OG by the door." : "My handmade walnut offcut stand." : discovery ? "My favorite part of the setup." : "The speaker I keep on my workbench.";
   if (mode === "caption-backup") {
     const save = button("Save caption on this phone");
     const restore = button("Restore saved caption");
@@ -773,6 +775,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.equal(await brand.inputValue(), "");
     assert.equal(await postedPhotoNotice.count(), 0, "do not describe an unselected post photo");
     assert.equal(optionalCatalogReads, 0);
+    if (ambiguousCaption) {
+      const anyCaptionSuggestion = page.getByRole("button", { name: /^Use caption suggestion:/ });
+      assert.equal(await anyCaptionSuggestion.count(), 0);
+      await caption.fill("Nike Air Max 1.5 by the door");
+      assert.equal(await anyCaptionSuggestion.count(), 0);
+      await caption.fill("See https://fixture.example/Nike-Air-Max-1");
+      assert.equal(await anyCaptionSuggestion.count(), 0);
+      await caption.fill(postText);
+      assert.equal(await anyCaptionSuggestion.count(), 0);
+      assert.deepEqual(postBodies, []);
+    }
   } else if (mode === "keyboard") {
     const product = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
     const brandChoice = button("Brand suggestion: " + audio.name);

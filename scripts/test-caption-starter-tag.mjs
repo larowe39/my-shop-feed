@@ -27,3 +27,9 @@ test("multiple recognizable products stay manual rather than suggesting the firs
   assert.deepEqual(findStarterCaptionTag("Fixture Nike Air Max 1 (Fixture Nike AM-1)", index), { brand: a, product: shoe });
   assert.equal(findStarterCaptionTag("Fixture Nike Air Max 1 " + "x".repeat(501), index), null);
 });
+
+test("does not mistake a URL or fractional model prefix for explicit caption text", () => {
+  assert.equal(findStarterCaptionTag("See https://fixture.example/Fixture-Nike-Air-Max-1", index), null);
+  assert.equal(findStarterCaptionTag("Fixture Nike Air Max 1.5", index), null);
+  assert.deepEqual(findStarterCaptionTag("My Fixture Nike Air Max 1. https://example.invalid/item", index), { brand: a, product: shoe });
+});

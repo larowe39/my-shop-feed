@@ -3,7 +3,10 @@ import { normalizeCatalogText } from "./catalogMatching.ts";
 type Brand = { slug: string; name: string };
 type Product = { brand: string; slug: string; name: string; model: string | null; category: string };
 
-const words = (value: string) => normalizeCatalogText(value.normalize("NFKD").replace(/\p{M}/gu, ""));
+const words = (value: string) => normalizeCatalogText(value
+  .normalize("NFKD").replace(/\p{M}/gu, "")
+  // Do not treat a fractional model suffix as a word boundary.
+  .replace(/(\d)[.,](?=\d)/g, "$1decimalpoint"));
 
 export function indexStarterCaptionTags(brands: readonly Brand[], products: readonly Product[]) {
   const makers = new Map(brands.map((brand) => [brand.slug, brand]));
@@ -22,7 +25,8 @@ export function findStarterCaptionTag(caption: string, index: ReturnType<typeof 
   if (!caption.trim() || caption.length > 500) return null;
   // This is a literal local label match, not image recognition. Ambiguous
   // captions stay manual. It does not identify variants or catalog IDs.
-  const wanted = " " + words(caption) + " ";
+  const humanText = caption.replace(/(?:https?:\/\/|www\.)\S+/gi, " ");
+  const wanted = " " + words(humanText) + " ";
   let match: (typeof index)[number] | null = null;
   for (const candidate of index) {
     if (!candidate.phrases.some((phrase) => wanted.includes(" " + phrase + " "))) continue;
