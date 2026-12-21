@@ -1,8 +1,9 @@
 type PhotoScanPhase = "pending" | "unreadable" | "too-large" | "ambiguous" | "decoded" | "index-read" | "index-result";
-type CatalogOutcome = "match" | "missing" | "ambiguous" | "unavailable";
+type CatalogOutcome = "match" | "missing" | "ambiguous" | "unavailable" | "partial";
 
 const statements = {
   match: "Product suggestion ready. Review it before adding it to your post.",
+  partial: "Some catalog matches couldn’t be checked. Review a match or retry.",
   missing: "No catalog match. Search by name or leave the product blank.",
   ambiguous: "More than one catalog product matches. Choose a brand to narrow the search.",
   unavailable: "The product catalog couldn’t be checked. Retry or search by name.",

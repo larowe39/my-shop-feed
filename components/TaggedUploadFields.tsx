@@ -5,12 +5,12 @@ import { useAuth } from "../hooks/AuthContext";
 import { useLedgerEntry } from "../hooks/LedgerEntryContext";
 import { BARCODE_SIZE_GUIDANCE, photoSuggestionAnnouncement } from "../lib/photoSuggestionAnnouncement";
 import { readPickedPhotoBarcode, supportsPickedPhotoBarcode, type PickedBarcodePhoto } from "../lib/pickedPhotoBarcode";
-import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, type PhotoCatalogPick, type UploadBrand, type UploadProduct } from "../lib/uploadCatalog";
+import { combineUploadBrands, combineUploadProducts, findIndexedPhotoProduct, findUploadBrands, findUploadProducts, type PhotoCatalogPick, type UploadBrand, type UploadCatalogOptions, type UploadProduct } from "../lib/uploadCatalog";
 
-type Result<T> = { scope: object; rows: readonly T[]; state: "ready" | "error" };
+type Result<T> = { scope: object; rows: readonly T[]; state: "ready" | "partial" | "error" };
 const noResults: readonly never[] = [];
 
-function useOptions<T>(key: string, fetchRows: (signal: AbortSignal) => Promise<T[]>) {
+function useOptions<T>(key: string, fetchRows: (signal: AbortSignal) => Promise<UploadCatalogOptions<T>>) {
   const [attempt, setAttempt] = useState(0);
   // Each visit to a query gets a separate identity. A → B → A must not
   // flash a completed lookup from the first A while the new read is pending.
@@ -27,8 +27,8 @@ function useOptions<T>(key: string, fetchRows: (signal: AbortSignal) => Promise<
         active = false;
         controller.abort();
       }, 5_000);
-      void fetchRows(controller.signal).then((rows) => {
-        if (active) setResult({ scope, state: "ready", rows });
+      void fetchRows(controller.signal).then(({ rows, complete }) => {
+        if (active) setResult({ scope, state: complete ? "ready" : rows.length ? "partial" : "error", rows });
       }).catch(() => {
         if (active) setResult({ scope, state: "error", rows: [] });
       }).finally(() => { if (deadline) clearTimeout(deadline); });
@@ -160,13 +160,13 @@ export function TaggedUploadFields({
   const brandChoices = useMemo(() => !selectedBrand && brandTerm ? combineUploadBrands(brandTerm, brandRead.rows) : [],
     [brandRead.rows, brandTerm, selectedBrand]);
   const searchProducts = useCallback((signal: AbortSignal) =>
-    selectedBrand ? findUploadProducts(selectedBrand, productSearch, signal, barcodeDecoded) : Promise.resolve([]),
+    selectedBrand ? findUploadProducts(selectedBrand, productSearch, signal, barcodeDecoded) : Promise.resolve({ rows: [], complete: true }),
     [barcodeDecoded, productSearch, selectedBrand]);
   const productRead = useOptions(focused && !disabled && selectedBrand && !selectedProduct
     ? JSON.stringify([selectedBrand.id, selectedBrand.slug, productSearch, barcodeDecoded]) : "", searchProducts);
   const productChoices = useMemo(() => selectedBrand && productRead.state !== "idle"
-    ? combineUploadProducts(selectedBrand, productSearch, productRead.rows) : [],
-  [productRead.rows, productRead.state, productSearch, selectedBrand]);
+    ? barcodeDecoded ? productRead.rows : combineUploadProducts(selectedBrand, productSearch, productRead.rows)
+    : [], [barcodeDecoded, productRead.rows, productRead.state, productSearch, selectedBrand]);
 
   // React Native's live-region prop does not announce these iOS status
   // changes. Say only the current, finished result; never the extracted
@@ -176,7 +176,8 @@ export function TaggedUploadFields({
     if (Platform.OS !== "ios") return;
     const catalog = indexedPhotoPick?.state ?? (barcodeDecoded
       ? productRead.state === "error" ? "unavailable"
-        : productRead.state === "ready" ? productChoices.length ? "match" : "missing" : undefined
+        : productRead.state === "partial" ? "partial"
+          : productRead.state === "ready" ? productChoices.length ? "match" : "missing" : undefined
       : undefined);
     const message = photoSuggestionAnnouncement({
       phase: currentBarcode?.outcome, catalog, current: focused && !disabled,
@@ -305,9 +306,9 @@ export function TaggedUploadFields({
         {`Brand suggestion ${brandKeys.active + 1} of ${brandChoices.length}: ${brandChoices[brandKeys.active].name}`}
       </Text>}
       {brandRead.state === "loading" && <Text accessibilityLiveRegion="polite" style={styles.hint}>Checking more brands…</Text>}
-      {brandRead.state === "error" && (
+      {(brandRead.state === "error" || brandRead.state === "partial") && (
         <Pressable accessibilityRole="button" accessibilityLabel="Retry brand suggestions" style={styles.option} onPress={brandRead.retry}>
-          <Text style={styles.optionText}>More brands are unavailable. Retry</Text>
+          <Text style={styles.optionText}>{brandRead.state === "partial" ? "Some brand results couldn’t be checked. Retry" : "More brands are unavailable. Retry"}</Text>
         </Pressable>
       )}
       {!selectedBrand && !!brandTerm && brandRead.state !== "loading" &&
@@ -370,7 +371,8 @@ export function TaggedUploadFields({
                     <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
                       {productRead.state === "loading" ? "Barcode read. Checking this brand’s catalog…"
                         : productRead.state === "error" ? "Barcode read, but the catalog couldn’t be checked. You can retry or search by name."
-                          : productChoices.length ? "Barcode found. Review the matching products before choosing one."
+                          : productRead.state === "partial" ? "Barcode read. Some catalog matches couldn’t be checked. Review a match or retry."
+                            : productChoices.length ? "Barcode found. Review the matching products before choosing one."
                             : `Barcode read, but no match came back for ${selectedBrand.name}. Search by name or leave the product blank.`}
                     </Text>
                   )}
@@ -402,9 +404,9 @@ export function TaggedUploadFields({
                     <Text style={styles.optionText}>Report missing product suggestion privately</Text>
                   </Pressable>
                 )}
-              {productRead.state === "error" && (
+              {(productRead.state === "error" || productRead.state === "partial") && (
                 <Pressable accessibilityRole="button" accessibilityLabel="Retry product suggestions" style={styles.option} onPress={productRead.retry}>
-                  <Text style={styles.optionText}>More products are unavailable. Retry</Text>
+                  <Text style={styles.optionText}>{productRead.state === "partial" ? "Some product results couldn’t be checked. Retry" : "More products are unavailable. Retry"}</Text>
                 </Pressable>
               )}
               {productKeys.active >= 0 && <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.srOnly}>

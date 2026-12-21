@@ -9,6 +9,7 @@ import starterProducts from "./uploadCatalogProducts.json";
 export { TAGGED_PHOTO_COMPOSER } from "./taggedComposerMode";
 export type UploadBrand = { id: string | null; slug: string; name: string };
 export type UploadProduct = { id: string | null; key: string; name: string; model: string | null; category: string | null };
+export type UploadCatalogOptions<T> = { rows: T[]; complete: boolean };
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const maxOptions = 12;
@@ -97,10 +98,10 @@ function catalogRowsAvailable(result: { data?: unknown; error?: unknown } | null
   return result !== null && !result.error && Array.isArray(result.data);
 }
 
-export async function findUploadBrands(term: string, signal: AbortSignal): Promise<UploadBrand[]> {
+export async function findUploadBrands(term: string, signal: AbortSignal): Promise<UploadCatalogOptions<UploadBrand>> {
   const pattern = lookupPattern(term);
   const normalizedTerm = normalizeCatalogText(term.slice(0, 80));
-  if (!pattern || normalizedTerm.length < 2) return [];
+  if (!pattern || normalizedTerm.length < 2) return { rows: [], complete: true };
   // An indexed slug can match a name typed without accents or with hyphens.
   const slugPrefix = slugPrefixFor(normalizedTerm);
   const [names, aliases, slugs] = await Promise.all([
@@ -111,7 +112,7 @@ export async function findUploadBrands(term: string, signal: AbortSignal): Promi
     slugPrefix ? boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
       .like("slug", slugPrefix + "%").order("slug").limit(8).abortSignal(abort), 1_100) : Promise.resolve(null),
   ]);
-  if (signal.aborted) return [];
+  if (signal.aborted) return { rows: [], complete: false };
   let complete = catalogRowsAvailable(names) && catalogRowsAvailable(aliases) && (!slugPrefix || catalogRowsAvailable(slugs));
   const brands = !names || names.error ? [] : (names.data ?? []).flatMap((row) => {
     const brand = readBrand(row);
@@ -126,7 +127,7 @@ export async function findUploadBrands(term: string, signal: AbortSignal): Promi
   if (aliasIds.length && !signal.aborted) {
     const resolved = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
       .in("id", aliasIds).limit(8).abortSignal(abort), 800);
-    if (signal.aborted) return [];
+    if (signal.aborted) return { rows: [], complete: false };
     complete &&= catalogRowsAvailable(resolved);
     if (resolved && !resolved.error) for (const row of resolved.data ?? []) {
       const brand = readBrand(row);
@@ -136,7 +137,7 @@ export async function findUploadBrands(term: string, signal: AbortSignal): Promi
   // Usable positive suggestions may still be selected. Empty results from
   // one index cannot certify that a brand is absent from the others.
   if (!brands.length && !complete) throw new Error("Catalog brand search is unavailable.");
-  return brands;
+  return { rows: brands, complete };
 }
 
 function relation(row: unknown): Record<string, unknown> | undefined {
@@ -191,19 +192,20 @@ export async function findIndexedPhotoProduct(code: string, signal: AbortSignal)
   return pick ? { state: "match", ...pick } : { state: "missing" };
 }
 
-export async function findUploadProducts(brand: UploadBrand, term: string, signal: AbortSignal, exactBarcodeOnly = false): Promise<UploadProduct[]> {
+export async function findUploadProducts(brand: UploadBrand, term: string, signal: AbortSignal, exactBarcodeOnly = false): Promise<UploadCatalogOptions<UploadProduct>> {
   let id = brand.id;
   if (!id) {
     const match = await boundedCatalogRead(signal, (abort) => supabase.from("catalog_brands").select("id, slug, name")
       .eq("slug", brand.slug).limit(1).abortSignal(abort), 1_100);
-    if (signal.aborted) return [];
+    if (signal.aborted) return { rows: [], complete: false };
     if (!match || !catalogRowsAvailable(match)) throw new Error("Catalog product search is unavailable.");
     const row = match.data?.[0];
     const candidate = readBrand(row);
     if (candidate?.slug === brand.slug) id = candidate.id;
     else if (row) throw new Error("Catalog product search is unavailable.");
   }
-  if (!id || !uuid.test(id) || signal.aborted) return [];
+  if (signal.aborted) return { rows: [], complete: false };
+  if (!id || !uuid.test(id)) return { rows: [], complete: !id };
   const activeBrand = id;
   const productFields = "id, brand_id, name, model_number, catalog_subcategories(catalog_categories(slug, name)), catalog_product_families(catalog_subcategories(catalog_categories(slug, name)))";
   const query = (abort: AbortSignal) => supabase.from("catalog_products")
@@ -254,7 +256,7 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
   const [nameResult, modelResult, aliasResult, slugResult, exactReads, variants] = await Promise.all([
     names, models, aliases, slugs, Promise.all(exactProducts), exactVariantProducts,
   ]);
-  if (signal.aborted) return [];
+  if (signal.aborted) return { rows: [], complete: false };
   const ordinaryReads = [nameResult, modelResult, aliasResult?.result ?? null, slugResult];
   const codeReads = [...exactReads, variants?.resolved ?? null];
   const usableRows = (result: (typeof ordinaryReads)[number]) =>
@@ -280,9 +282,10 @@ export async function findUploadProducts(brand: UploadBrand, term: string, signa
   if (!results.size && !(exactComplete && textComplete) && !signal.aborted) {
     throw new Error(exactBarcodeOnly ? "Catalog barcode search is unavailable." : "Catalog product search is unavailable.");
   }
-  if (!pattern) return [...results.values()];
+  const complete = Boolean(exactComplete && textComplete);
+  if (!pattern) return { rows: [...results.values()], complete };
   const exactTerm = compactToken(term);
   const rank = ({ id, name, model }: UploadProduct) =>
     id && exactIds.has(id) ? 0 : [compactToken(name), compactToken(model)].includes(exactTerm) ? 1 : 2;
-  return [...results.values()].sort((a, b) => rank(a) - rank(b));
+  return { rows: [...results.values()].sort((a, b) => rank(a) - rank(b)), complete };
 }

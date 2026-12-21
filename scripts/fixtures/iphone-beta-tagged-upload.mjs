@@ -56,6 +56,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const starter = mode === "starter" || nestedStarter;
   const starterBrand = nestedStarter ? "Hoka" : "Nike";
   const lookup = mode === "lookup";
+  const partialWithMatches = process.env.PENCHANT_SMOKE_CATALOG_PARTIAL_WITH_MATCHES === "1";
+  assert.ok(!partialWithMatches || lookup);
+  let partialBrandWithMatches = partialWithMatches;
+  let partialProductWithMatches = partialWithMatches;
   const photoBarcode = mode === "photo-barcode";
   const linkedRecovery = mode === "photo-barcode-label-retry-source";
   const inspectTaggedProduct = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_DISCLOSURE === "1";
@@ -137,6 +141,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const revisedCaption = "The workbench speaker after the photo retry.";
   const codeDiscovery = mode === "photo-barcode-viewer" || recoveredViewer;
   const attachLater = process.env.PENCHANT_SMOKE_STUDIO_ATTACH_LATER;
+  const partialEditWithMatches = process.env.PENCHANT_SMOKE_PARTIAL_CATALOG_EDIT_MATCHES === "1";
+  assert.ok(!partialEditWithMatches || attachLater === "direct");
   const reportRetiredTag = process.env.PENCHANT_SMOKE_STUDIO_RETIRED_TAG_LEDGER === "1";
   assert.ok(!reportRetiredTag || attachLater === "retired");
   assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack", "retired"].includes(attachLater)));
@@ -286,6 +292,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     if (slugQuery.startsWith("like.")) {
       slugReads.push(slugQuery);
       assert.equal(searchParams.get("limit"), "8");
+      if ((partialBrandWithMatches || partialEditWithMatches) && slugQuery.includes("fixture-audio")) {
+        return route.fulfill({ status: 503, json: { message: "Synthetic secondary brand index unavailable" } });
+      }
       if (fallback) return route.fulfill({ status: 503, json: { message: "Fixture slug index unavailable" } });
       return route.fulfill({ status: 200, json: accentBrand ? [accented, moto] : [] });
     }
@@ -333,7 +342,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     assert.match(code ?? "", /00012345678905/);
     if (barcodeCatalog === "held") await rescanHeld;
     barcodeReads.push("variant");
-    if (barcodeCatalog === "partial") return route.fulfill({ status: 503, json: { message: "Fixture variant catalog unavailable" } });
+    if (barcodeCatalog === "partial" || (barcodeCatalog === "matches-partial" && query.has("upc"))) {
+      return route.fulfill({ status: 503, json: { message: "Fixture variant catalog unavailable" } });
+    }
     if (barcodeCatalog === "empty") return route.fulfill({ status: 200, json: [] });
     return route.fulfill({ status: 200, json: [
       { product_id: variantCodeProduct.id, catalog_products: { brand_id: audio.id } },
@@ -430,6 +441,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       return route.fulfill({ status: 200, json: [motoProduct] }).catch(() => {});
     }
     assert.equal(id, "eq." + audio.id);
+    if (partialEditWithMatches && query.has("model_number")) {
+      return route.fulfill({ status: 503, json: { message: "Synthetic brand-scoped model index unavailable" } });
+    }
     if (photoBarcode && barcodeCatalog !== "matches" &&
         [query.get("name"), query.get("model_number")].some((value) => value?.includes("012345678905"))) {
       assert.fail("photo-derived barcode should never be sent as a fuzzy name/model query");
@@ -443,7 +457,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       if (barcodeCatalog === "held") await rescanHeld;
       assert.match(query.get("gtin") ?? query.get("upc") ?? "", /00012345678905/);
       barcodeReads.push("product");
-      if (barcodeCatalog !== "matches") return route.fulfill({ status: 200, json: [] });
+      if (barcodeCatalog !== "matches" && barcodeCatalog !== "matches-partial") return route.fulfill({ status: 200, json: [] });
       return route.fulfill({ status: 200, json: [codeProduct, motoProduct] });
     }
     if (barcodeLookup && query.get("id")?.includes(variantCodeProduct.id)) {
@@ -453,6 +467,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     }
     if (lookup) {
       if (query.has("name")) {
+        if (partialWithMatches && !partialProductWithMatches) {
+          return route.fulfill({ status: 200, json: query.get("name").includes(lookupProduct.name)
+            ? [lookupProduct, motoProduct] : [] });
+        }
         return route.fulfill({ status: 503, json: { message: "Fixture name lookup unavailable" } });
       }
       if (query.has("model_number")) {
@@ -1081,10 +1099,19 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       assert.equal(await brand.inputValue(), audio.name);
       assert.equal(await caption.inputValue(), postText);
       assert.equal(uploads, 0, "browse recovery must not upload a photo");
-      barcodeCatalog = "matches";
+      barcodeCatalog = "matches-partial";
       await scan.press("Enter");
-      await page.clock.runFor(800);
+      await page.clock.runFor(850);
+      await page.getByText("Barcode read. Some catalog matches couldn’t be checked. Review a match or retry.", { exact: true }).waitFor();
+      await button("Product suggestion: " + codeProduct.name).waitFor();
+      assert.equal(await button("Change selected product").count(), 0);
+      assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
+      assert.equal(await filter.inputValue(), "012345678905");
+      barcodeCatalog = "matches";
+      await button("Retry product suggestions").press("Enter");
+      await page.clock.runFor(850);
       await page.getByText("Barcode found. Review the matching products before choosing one.", { exact: true }).waitFor();
+      assert.equal(await button("Retry product suggestions").count(), 0);
       assert.equal(await filter.inputValue(), "012345678905");
       assert.equal(uploads, 0, "checking the selected photo must not upload it");
       assert.deepEqual(postBodies, []);
@@ -1153,6 +1180,18 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await button("Brand suggestion: " + moto.name).press("Enter");
       await motoEntered;
       await brand.fill(audio.name);
+      if (partialWithMatches) {
+        const retryBrand = button("Retry brand suggestions");
+        await retryBrand.waitFor();
+        await page.getByText("Some brand results couldn’t be checked. Retry", { exact: true }).waitFor();
+        await button("Brand suggestion: " + audio.name).waitFor();
+        assert.equal(await brand.inputValue(), audio.name);
+        assert.equal(await caption.inputValue(), postText);
+        assert.equal(await button("Report missing brand suggestion privately").count(), 0);
+        partialBrandWithMatches = false;
+        await retryBrand.press("Enter");
+        await retryBrand.waitFor({ state: "hidden" });
+      }
       await button("Brand suggestion: " + audio.name).press("Enter");
       const product = button("Product suggestion: " + audioProduct.name + (lookup ? ", DX-42" : ""));
       await product.waitFor();
@@ -1164,6 +1203,23 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         await product.waitFor({ state: "hidden" });
         await product.waitFor();
         assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0);
+        if (partialWithMatches) {
+          const retryProduct = button("Retry product suggestions");
+          await page.getByText("Some product results couldn’t be checked. Retry", { exact: true }).waitFor();
+          await product.waitFor();
+          assert.equal(await filter.inputValue(), "DX-42");
+          assert.equal(await brand.inputValue(), audio.name);
+          assert.equal(await caption.inputValue(), postText);
+          assert.equal(await button("Change selected product").count(), 0);
+          assert.equal(await button("Report missing product suggestion privately").count(), 0);
+          assert.equal(uploads, 0);
+          assert.deepEqual(postBodies, []);
+          partialProductWithMatches = false;
+          await retryProduct.press("Enter");
+          await retryProduct.waitFor({ state: "hidden" });
+          await product.waitFor();
+          assert.equal(await filter.inputValue(), "DX-42");
+        }
         await filter.fill("Bench Audio");
         await product.waitFor({ state: "hidden" });
         await product.waitFor();
@@ -1653,8 +1709,17 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       await add.press("Enter");
       const pickerBrand = page.getByRole("textbox", { name: "Brand", exact: true });
       await pickerBrand.fill(audio.name);
+      if (partialEditWithMatches) {
+        await page.getByText("Some brand results couldn’t be checked. Retry", { exact: true }).waitFor();
+      }
       await button("Brand suggestion: " + audio.name).press("Enter");
       await productScope.waitFor();
+      if (partialEditWithMatches) {
+        await productScope.fill(audioProduct.name);
+        await page.getByText("Some product results couldn’t be checked. Retry", { exact: true }).waitFor();
+        assert.equal(await productScope.inputValue(), audioProduct.name);
+        assert.equal(attachedTags, 0, "partial matches cannot silently edit a published post");
+      }
       await button("Product suggestion: " + audioProduct.name).waitFor();
       assert.equal(await button("Product suggestion: " + motoProduct.name).count(), 0, "another brand's product is not offered");
       await button("Product suggestion: " + audioProduct.name).press("Enter");

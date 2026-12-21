@@ -9,6 +9,7 @@ test("scan announces only available results using fixed, non-private language", 
   assert.match(announce({ ...visible, phase: "ambiguous" }), /More than one product barcode/);
   for (const phase of ["decoded", "index-result"]) {
     assert.match(announce({ ...visible, phase, catalog: "match" }), /Review it before adding/);
+    assert.match(announce({ ...visible, phase, catalog: "partial" }), /Some catalog matches couldn’t be checked.*retry/i);
     assert.match(announce({ ...visible, phase, catalog: "missing" }), /No catalog match/);
     assert.match(announce({ ...visible, phase, catalog: "unavailable" }), /couldn’t be checked/);
   }
