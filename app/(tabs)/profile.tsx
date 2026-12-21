@@ -42,7 +42,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { user, loading } = useAuth();
   const { products, moderationHiddenProductIds, sellerProfiles, savedIds, savedReadStatus, refreshReactions, setProductSaved, loading: productsLoading, error, refresh } = useProducts();
-  const { blockedSellerIds, status: blocksStatus, canShowSeller } = useSellerBlocks();
+  const { blockedSellerIds, status: blocksStatus, canShowSeller, retry: retrySellerBlocks } = useSellerBlocks();
   const [profileResult, setProfileResult] = useState<{
     userId: string;
     attempt: number;
@@ -302,6 +302,12 @@ export default function ProfileScreen() {
             (INDEPENDENT_PRIVATE_COLLECTIONS || savedDisplayStatus === "ready")}
           photosFailed={Boolean(error || blocksStatus === "error" ||
             (!INDEPENDENT_PRIVATE_COLLECTIONS && savedDisplayStatus === "error"))}
+          onRetryPhotos={() => {
+            if (blocksStatus === "error") retrySellerBlocks();
+            if (error) void refresh();
+            else if (!INDEPENDENT_PRIVATE_COLLECTIONS && savedReadStatus === "error") void refreshReactions("save");
+            else if (!INDEPENDENT_PRIVATE_COLLECTIONS && olderSaved.status === "error") void olderSaved.retry();
+          }}
           onOpen={(photo) => router.push(`/${encodeURIComponent(photo.id)}`)} />
         : <SavedCollection
           key={user.id}

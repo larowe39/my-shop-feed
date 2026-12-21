@@ -1,6 +1,6 @@
 import { useFocusEffect } from "expo-router";
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useOlderSavedPublicPhotos } from "../hooks/useOlderPublicPhoto";
 import type { Product } from "../hooks/ProductsContext";
 import { useSavedPhotoLists } from "../hooks/use-saved-photo-lists";
@@ -10,10 +10,10 @@ import { SavedListControls } from "./SavedListControls";
 
 // Membership is local to the current account. IDs never stand in for current
 // visibility; older photos must pass the existing anonymous public read.
-export function ProfileCollections({ accountId, products, photosReady, photosFailed, onOpen, independent, canShowSeller, moderatedAway }: {
+export function ProfileCollections({ accountId, products, photosReady, photosFailed, onRetryPhotos, onOpen, independent, canShowSeller, moderatedAway }: {
   accountId: string; products: Product[]; photosReady: boolean; photosFailed: boolean;
   independent: boolean; moderatedAway: ReadonlySet<string>; canShowSeller: (seller?: string | null) => boolean;
-  onOpen: (photo: Product) => void;
+  onRetryPhotos: () => void; onOpen: (photo: Product) => void;
 }) {
   const lists = useSavedPhotoLists(accountId);
   const load = useRef(lists.load);
@@ -40,26 +40,47 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
         <Text style={styles.copy}>{lists.lists.length ? "Choose a collection to see its photos." :
           "Create a private list to begin collecting your saved photos."}</Text>
       )}
-      {lists.phase === "ready" && lists.activeList && (!photosReady || older.status === "loading" ? (
-        <Text accessibilityLiveRegion="polite" style={styles.copy}>
-          {photosFailed ? "Can’t show saved photos right now. Your list is still here." : "Checking your saved photos…"}
-        </Text>
+      {lists.phase === "ready" && lists.activeList && (!photosReady ? (
+        photosFailed ? (
+          <View style={styles.section}>
+            <Text accessibilityRole="alert" style={styles.copy}>Can’t check collection photos right now. Your list is still here.</Text>
+            <RetryCollectionPhotos label="Retry collection photos" onPress={onRetryPhotos} />
+          </View>
+        ) : <Text accessibilityLiveRegion="polite" style={styles.copy}>Checking collection photos…</Text>
       ) : (
         <View style={styles.section}>
-          {older.status === "error" && (
-            <Text accessibilityRole="button" onPress={() => void older.retry()} style={styles.copy}>Retry older collection photos</Text>
+          {older.status === "loading" && (
+            <Text accessibilityLiveRegion="polite" style={styles.copy}>Checking older collection photos…</Text>
           )}
-          <ProductGrid products={photos} onPressProduct={onOpen} photoFirst photoWall
-          emptyTitle="No available photos in this collection"
-            emptyDescription={independent ? "Hold a photo in Discover to add it without saving." :
-              "Hold a saved photo on Feed or Discover, or organize it from its details."} />
+          {older.status === "error" && (
+            <>
+              <Text accessibilityRole="alert" style={styles.copy}>Can’t check older collection photos right now.</Text>
+              <RetryCollectionPhotos label="Retry older collection photos" onPress={() => void older.retry()} />
+            </>
+          )}
+          {(photos.length > 0 || (older.status !== "loading" && older.status !== "error")) && (
+            <ProductGrid products={photos} onPressProduct={onOpen} photoFirst photoWall
+              emptyTitle="No available photos in this collection"
+              emptyDescription={independent ? "Hold a photo in Discover or Categories to add it without saving." :
+                "Hold a saved photo on Feed or Discover, or organize it from its details."} />
+          )}
         </View>
       ))}
     </View>
   );
 }
+function RetryCollectionPhotos({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.retry}>
+      <Text style={styles.retryText}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   section: { gap: 12 },
   title: { color: "#111", fontSize: 20, fontWeight: "800" },
   copy: { color: "#555" },
+  retry: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingRight: 14 },
+  retryText: { color: "#07599b", fontWeight: "700" },
 });
