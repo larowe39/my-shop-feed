@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { replacementJpeg } from "./staging-photo-replacement-jpeg.mjs";
-import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerPassword } from "./iphone-beta-backend.mjs";
+import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPng, productId, testerEmail, testerPassword } from "./iphone-beta-backend.mjs";
 
 export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   assert.ok(!returningViewer || (fullLoop && !startAnother));
@@ -110,6 +110,61 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     assert.equal(await button("Publish to Feed").isDisabled(), true);
     assert.equal(await text("Post saved.").count(), 0);
     const find = button("Find this post");
+    if (restartReview) {
+      const key = "penchant.publish-review.v1." + commerceCreatorId;
+      const restored = text("An earlier publish on this device was not confirmed. Check your posts before trying again.");
+      const priorPosts = button("Check my posts");
+      const publish = button("Publish to Feed");
+      const signIn = async (email) => {
+        await button("Sign In").press("Enter");
+        await page.getByPlaceholder("Email", { exact: true }).fill(email);
+        await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+        await button("Sign in").press("Enter");
+        await page.waitForURL(origin + "/profile");
+      };
+      const signOut = async () => {
+        await page.goto(origin + "/profile");
+        await button("Sign Out").press("Enter");
+        await text("You’re not signed in.").waitFor();
+      };
+      await page.waitForFunction((slot) => /^\d+$/.test(window.sessionStorage.getItem(slot) ?? ""), key);
+      assert.equal(await page.evaluate(() =>
+        Object.keys(window.sessionStorage).filter(k => k.startsWith("penchant.publish-review.v1.")).length), 1);
+      release();
+      await page.reload();
+      await restored.waitFor();
+      assert.equal(await draft.inputValue(), "", "the reminder does not restore private text");
+      assert.equal(await text("Photo Ready").count(), 0);
+      assert.equal(await publish.isDisabled(), true);
+      assert.equal(await find.count(), 0, "the reminder contains no storage locator");
+      await priorPosts.waitFor();
+      await signOut();
+      await signIn(commerceBuyerEmail);
+      await page.goto(origin + "/upload");
+      await publish.and(page.locator(':not([aria-disabled="true"])')).waitFor();
+      assert.equal(await restored.count(), 0);
+      assert.equal(await priorPosts.count(), 0);
+      assert.equal(await draft.inputValue(), "");
+      await signOut();
+      await signIn(testerEmail);
+      await page.goto(origin + "/upload");
+      await restored.waitFor();
+      assert.equal(await publish.isDisabled(), true);
+      await button("Allow another publish attempt").press("Enter");
+      await button("Keep publishing locked").and(page.locator(":focus")).waitFor();
+      await button("Keep publishing locked").press("Enter");
+      await button("Allow another publish attempt").and(page.locator(":focus")).waitFor();
+      assert.equal(await publish.isDisabled(), true);
+      await button("Allow another publish attempt").press("Enter");
+      await button("Unlock Publish").press("Enter");
+      await publish.and(page.locator(':not([aria-disabled="true"])')).waitFor();
+      await page.waitForFunction((slot) => window.sessionStorage.getItem(slot) === null, key);
+      await page.reload();
+      await publish.and(page.locator(':not([aria-disabled="true"])')).waitFor();
+      assert.equal(await restored.count(), 0);
+      assert.deepEqual({ uploads, insertAttempts, reads, reviews }, { uploads: 1, insertAttempts: 1, reads: 0, reviews: 0 });
+      return;
+    }
     if (returningViewer) {
       const askRetry = button("Allow another publish attempt");
       const keepLocked = button("Keep publishing locked");

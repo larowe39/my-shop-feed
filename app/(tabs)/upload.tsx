@@ -28,6 +28,7 @@ import { TaggedUploadFields } from "../../components/TaggedUploadFields";
 import { PostDraftPreview } from "../../components/PostDraftPreview";
 import { DeviceCaptionBackup } from "../../components/DeviceCaptionBackup";
 import { captionBackupFixture, nativeCaptionDraft } from "../../lib/nativeCaptionDraft";
+import { nativePublishReview, publishReviewFixture } from "../../lib/nativePublishReview";
 import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { TAGGED_PHOTO_COMPOSER, type UploadBrand, type UploadProduct } from "../../lib/uploadCatalog";
 import { useLedgerEntry } from "../../hooks/LedgerEntryContext";
@@ -61,6 +62,12 @@ const CAPTION_BACKUP_STORE = !TAGGED_PHOTO_COMPOSER ? null : Platform.OS === "io
   : Platform.OS === "web" && process.env.EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE === "1" &&
     process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY === "offline-test-only" &&
     /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.EXPO_PUBLIC_SUPABASE_URL ?? "") ? captionBackupFixture : null;
+
+const PUBLISH_REVIEW_STORE = !TAGGED_PHOTO_COMPOSER ? null : Platform.OS === "ios" || Platform.OS === "android"
+  ? nativePublishReview
+  : Platform.OS === "web" && process.env.EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE === "1" &&
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY === "offline-test-only" &&
+    /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.EXPO_PUBLIC_SUPABASE_URL ?? "") ? publishReviewFixture : null;
 
 const POPULAR_BRANDS = [
   "Nike",
@@ -130,8 +137,10 @@ function SignedInUpload() {
   const submitLock = useRef(false);
   const uncertainOwnerRef = useRef<string | null>(null);
   const ownerId = session?.user.id;
-  const [publishReview, setPublishReview] = useState<{ ownerId: string; canFind: boolean } | null>(null);
+  const [publishReview, setPublishReview] = useState<{ ownerId: string; canFind: boolean; restored?: true } | null>(null);
   const uncertainPhoto = useRef<{ ownerId: string; url: string } | null>(null);
+  const [restoringPublishReview, setRestoringPublishReview] = useState(Boolean(PUBLISH_REVIEW_STORE));
+  const [publishReviewStoreFailed, setPublishReviewStoreFailed] = useState(false);
   const activeReceiptRead = useRef<symbol | null>(null);
   const receiptFindControl = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
   const receiptViewControl = useRef<React.ComponentRef<typeof TouchableOpacity>>(null);
@@ -142,6 +151,11 @@ function SignedInUpload() {
     { state: "checking" | "missing" | "failed" } | { state: "found"; id: string } | null
   >(null);
   const clearPublishReview = () => {
+    if (PUBLISH_REVIEW_STORE && ownerId && uncertainOwnerRef.current === ownerId) {
+      void PUBLISH_REVIEW_STORE.clear(ownerId).catch(() => {
+        if (currentOwnerId.current === ownerId) setPublishReviewStoreFailed(true);
+      });
+    }
     uncertainOwnerRef.current = null;
     uncertainPhoto.current = null;
     activeReceiptRead.current = null;
@@ -158,6 +172,22 @@ function SignedInUpload() {
   useLayoutEffect(() => {
     currentOwnerId.current = ownerId;
     return () => { currentOwnerId.current = undefined; };
+  }, [ownerId]);
+  useEffect(() => {
+    if (!PUBLISH_REVIEW_STORE || !ownerId) return;
+    const store = PUBLISH_REVIEW_STORE;
+    const controller = new AbortController();
+    const isCurrent = () => !controller.signal.aborted && currentOwnerId.current === ownerId;
+    void catalogReadWithDeadline(() => store.check(ownerId), 2_000, controller.signal).then((marked) => {
+      if (!marked || !isCurrent()) return;
+      uncertainOwnerRef.current = ownerId;
+      setPublishReview({ ownerId, canFind: false, restored: true });
+    }).catch(() => {
+      if (isCurrent()) setPublishReviewStoreFailed(true);
+    }).finally(() => {
+      if (isCurrent()) setRestoringPublishReview(false);
+    });
+    return () => controller.abort();
   }, [ownerId]);
   const uploadedPhoto = useRef<{ photo: PickedPhoto; ownerId: string; url: string } | null>(null);
   const [titleDraft, setTitleDraft] = useState<PhotoCaptionDraft>({ text: "" });
@@ -615,7 +645,7 @@ function SignedInUpload() {
 
   const onSubmit = async (event: GestureResponderEvent) => {
     // A queued old preview is not approval to publish it while a replacement is being chosen.
-    if (submitLock.current || activePreview || pendingPickerAttempt.current !== null ||
+    if (submitLock.current || activePreview || pendingPickerAttempt.current !== null || restoringPublishReview ||
         (ownerId && uncertainOwnerRef.current === ownerId)) return;
     if (!session) {
       Alert.alert(
@@ -873,6 +903,12 @@ function SignedInUpload() {
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
         if (currentOwnerId.current !== session.user.id) return;
         uncertainOwnerRef.current = session.user.id;
+        if (PUBLISH_REVIEW_STORE) {
+          const author = session.user.id;
+          void PUBLISH_REVIEW_STORE.mark(author).catch(() => {
+            if (currentOwnerId.current === author) setPublishReviewStoreFailed(true);
+          });
+        }
         uncertainPhoto.current = attemptImageUrl ? { ownerId: session.user.id, url: attemptImageUrl } : null;
         setReceiptReview(null);
         setPublishReview({ ownerId: session.user.id, canFind: !!attemptImageUrl });
@@ -1607,6 +1643,9 @@ function SignedInUpload() {
           {!submitting && (hasListingDraft || needsPublishReview || confirmDraftDiscard) && (
             <View style={styles.reviewBox}>
               {needsPublishReview && ownerId && (<>
+                {publishReview?.restored && <Text accessibilityRole="alert" style={styles.reviewHint}>
+                  An earlier publish on this device was not confirmed. Check your posts before trying again.
+                </Text>}
                 <TouchableOpacity ref={reviewButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
                   router.push(`/seller/${encodeURIComponent(ownerId)}`);
                 }}>
@@ -1805,17 +1844,21 @@ function SignedInUpload() {
               <View testID="studio-publish-progress" accessibilityLiveRegion="polite"
                 {...(Platform.OS === "web" ? { "aria-live": "polite" as const } : {})}>
                 {submitting && submitStatus ? <Text style={styles.submitProgressText}>{submitStatus}</Text> : null}
+                {restoringPublishReview ? <Text style={styles.submitProgressText}>Checking for an earlier publish…</Text> : null}
+                {publishReviewStoreFailed && <Text style={styles.reviewHint}>
+                  Couldn’t check or save the publish reminder on this device. If you tried recently, check your posts before trying again.
+                </Text>}
               </View>
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Publish to Feed"
                 ref={publishControl}
-                accessibilityState={{ busy: submitting, disabled: submitting || !session || needsPublishReview || pickerPending }}
+                accessibilityState={{ busy: submitting, disabled: submitting || !session || needsPublishReview || pickerPending || restoringPublishReview }}
                 onPress={onSubmit}
-                disabled={submitting || !session || needsPublishReview || pickerPending}
+                disabled={submitting || !session || needsPublishReview || pickerPending || restoringPublishReview}
                 style={[
                   styles.submitButton,
-                  (!session || submitting || needsPublishReview || pickerPending) && styles.submitButtonDisabled,
+                  (!session || submitting || needsPublishReview || pickerPending || restoringPublishReview) && styles.submitButtonDisabled,
                 ]}
                 activeOpacity={0.85}
               >
