@@ -5130,7 +5130,7 @@ test(discoveryPhotoRecovery
 
     if (feedCollectionHold) {
       state.saved = !independentCollections;
-      if (feedCollectionOwnerSwitch) state.commerceBuyerSaved = true;
+      if (feedCollectionOwnerSwitch && !independentCollections) state.commerceBuyerSaved = true;
       let withdrawFromDiscovery = false;
       let withdrawnPhotoRechecks = 0;
       const image = origin + "/feed-hold-fixture.png";
@@ -5323,6 +5323,7 @@ test(discoveryPhotoRecovery
           await dialog.waitFor({ state: "hidden" });
           await signInOnControl(commerceBuyerEmail);
           await hold();
+          if (categoryPhotoGestures) assert.equal(state.commerceBuyerSaved, false);
           await dialog.getByRole("button", { name: "New list for this photo", exact: true }).waitFor();
           assert.equal(await dialog.getByRole("button", { name: /Fixture Feed Collection/ }).count(), 0);
           await dialog.getByRole("button", { name: "New list for this photo", exact: true }).tap();
