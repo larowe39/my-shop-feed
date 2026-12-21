@@ -49,12 +49,14 @@ import { usePublicPhotoDeadline } from "../hooks/use-public-photo-deadline";
 import { TAGGED_PHOTO_COMPOSER } from "../lib/taggedComposerMode";
 import { TaggedProductDetails } from "../components/TaggedProductDetails";
 import { validCatalogTagId } from "../lib/taggedProductLabel";
+import { exactTaggedPhotos } from "../lib/taggedPhotoCollection";
 
 export default function ProductDetailsScreen() {
   const router = useRouter();
   const storeDestinationId = React.useId();
   const detailFocusPrefix = React.useId();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, galleryTag, galleryOrigin } =
+    useLocalSearchParams<{ id: string; galleryTag?: string; galleryOrigin?: string }>();
   const { user } = useAuth();
   const ledger = useLedgerEntry();
   const reportPhotoReadFailure = React.useRef<React.ComponentRef<typeof Pressable>>(null);
@@ -201,6 +203,24 @@ export default function ProductDetailsScreen() {
   // Confirm the mounted image's load, not just metadata availability.
   // Loading a title, a covered preview or a failed image is not a photo view.
   const eligibleHistoryPhoto = product ? relatedPhotoPreview(product) : null;
+  const tagContext = useMemo(() => {
+    if (!TAGGED_PHOTO_COMPOSER || !product || !eligibleHistoryPhoto || productsLoading || catalogError ||
+        (blocksStatus !== "ready" && blocksStatus !== "signed_out") || !validCatalogTagId(galleryTag) ||
+        product.catalog_product_id !== galleryTag || (galleryOrigin && !validCatalogTagId(galleryOrigin))) return null;
+    const photos = exactTaggedPhotos(products, galleryTag, galleryOrigin).filter((candidate) =>
+      Boolean(relatedPhotoPreview(candidate)) && canShowSeller(candidate.user_id));
+    const index = photos.findIndex((candidate) => candidate.id === product.id);
+    return index < 0 || photos.length < 2 ? null : {
+      tag: galleryTag, position: index + 1, count: photos.length, previous: photos[index - 1], next: photos[index + 1],
+    };
+  }, [product, eligibleHistoryPhoto, productsLoading, catalogError, blocksStatus, galleryTag, galleryOrigin, products, canShowSeller]);
+  const moveWithinTag = (photoId: string) => {
+    if (!tagContext || (tagContext.previous?.id !== photoId && tagContext.next?.id !== photoId)) return;
+    // Replace only the current photo. Back still returns to the original gallery.
+    router.replace({
+      pathname: "/[id]", params: { id: photoId, galleryTag: tagContext.tag, ...(galleryOrigin ? { galleryOrigin } : {}) },
+    });
+  };
   const historyPhotoKey = viewerId && viewedId && eligibleHistoryPhoto
     ? JSON.stringify([viewerId, viewedId, eligibleHistoryPhoto]) : null;
   const historyPhotoToken = useMemo(() => historyPhotoKey ? Symbol() : null, [historyPhotoKey]);
@@ -587,6 +607,25 @@ export default function ProductDetailsScreen() {
                   router.push({ pathname: "/tagged/[tagId]", params: { tagId, from: product.id } });
                 }} />
             )}
+          {tagContext && (
+            <View style={styles.tagPager}>
+              <Text style={styles.meta}>Photo {tagContext.position} of {tagContext.count} with this tag</Text>
+              <View style={styles.tagPagerActions}>
+                {tagContext.previous && (
+                  <Pressable style={styles.tagPagerButton} accessibilityRole="button"
+                    onPress={() => moveWithinTag(tagContext.previous.id)}>
+                    <Text style={styles.tagPagerText}>Previous photo with this tag</Text>
+                  </Pressable>
+                )}
+                {tagContext.next && (
+                  <Pressable style={styles.tagPagerButton} accessibilityRole="button"
+                    onPress={() => moveWithinTag(tagContext.next.id)}>
+                    <Text style={styles.tagPagerText}>Next photo with this tag</Text>
+                  </Pressable>
+                )}
+              </View>
+            </View>
+          )}
           {suggestions.length > 0 && (
             <View style={styles.related}>
               <Text accessibilityRole="header" style={styles.relatedHeading}>Related posts</Text>
@@ -773,6 +812,10 @@ const styles = StyleSheet.create({
   imagePlaceholderText: { color: "#777", fontWeight: "600" },
 
   content: { paddingHorizontal: 16, paddingTop: 14 },
+  tagPager: { marginTop: 12, gap: 4 },
+  tagPagerActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  tagPagerButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
+  tagPagerText: { color: "#245842", fontWeight: "700" },
   photoTagNavigation: { marginTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "#dce2dc", paddingTop: 6 },
   brandLink: {
     minWidth: 44, minHeight: 44, alignSelf: "flex-start", maxWidth: "100%",

@@ -65,6 +65,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   const fullPhotoFrame = process.env.PENCHANT_SMOKE_FULL_POST_PHOTO === "1";
   assert.ok(!fullPhotoFrame || linkedRecovery);
   const browseTaggedPhotos = process.env.PENCHANT_SMOKE_TAGGED_PRODUCT_BROWSE === "1";
+  const adjacentTagPhotos = process.env.PENCHANT_SMOKE_ADJACENT_TAG_PHOTOS === "1";
+  assert.ok(!adjacentTagPhotos || browseTaggedPhotos);
+  const anotherTagPhotoId = makeId("8365");
+  const anotherTagPhotoName = "Another exact-tag post after the first";
   const sparseTagGallery = process.env.PENCHANT_SMOKE_SPARSE_TAG_GALLERY === "1";
   assert.ok(!sparseTagGallery || browseTaggedPhotos);
   const galleryToPrivateList = process.env.PENCHANT_SMOKE_GALLERY_TO_PRIVATE_LIST === "1";
@@ -474,6 +478,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
           ...(tagCreatorBoundary ? { user_id: secondTagCreator } : {}) }] : []),
         ...(tagCreatorBoundary ? [{ ...savedPost, id: makeId("8364"), title: blockedName, url: null,
           user_id: blockedTagCreator, image_url: blockedImage }] : []),
+        ...(adjacentTagPhotos ? [{ ...savedPost, id: anotherTagPhotoId, title: anotherTagPhotoName, url: null,
+          created_at: "2026-12-19T14:00:00.000Z" }] : []),
         { ...savedPost, id: makeId("8359"), title: differentName, catalog_product_id: motoProduct.id, url: null },
         { ...savedPost, id: makeId("8360"), title: coveredName, url: null,
           product_moderation: [{ status: "approved", is_hidden: false, is_blurred: true }] },
@@ -1750,13 +1756,27 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
             assert.equal(blockedPhotoReads, 0);
           }
           await other.press("Enter");
-          await page.waitForURL(origin + "/" + taggedBrowseSiblingFixtureId);
+          await page.waitForURL((url) => url.pathname === "/" + taggedBrowseSiblingFixtureId);
           await page.getByRole("heading", { name: siblingName, exact: true }).waitFor();
+          if (adjacentTagPhotos) {
+            const next = button("Next photo with this tag");
+            const previous = button("Previous photo with this tag");
+            await page.getByText("Photo 1 of 2 with this tag", { exact: true }).waitFor();
+            assert.equal(await previous.count(), 0);
+            await next.press("Enter");
+            await page.waitForURL((url) => url.pathname === "/" + anotherTagPhotoId);
+            await page.getByRole("heading", { name: anotherTagPhotoName, exact: true }).waitFor();
+            await page.getByText("Photo 2 of 2 with this tag", { exact: true }).waitFor();
+            assert.equal(await next.count(), 0);
+            await previous.press("Enter");
+            await page.waitForURL((url) => url.pathname === "/" + taggedBrowseSiblingFixtureId);
+            await next.waitFor();
+          }
           if (tagCreatorBoundary) {
             await button("View creator profile").press("Enter");
             await page.waitForURL((url) => url.pathname === "/seller/" + secondTagCreator);
             await page.goBack();
-            await page.waitForURL(origin + "/" + taggedBrowseSiblingFixtureId);
+            await page.waitForURL((url) => url.pathname === "/" + taggedBrowseSiblingFixtureId);
           }
           await page.goBack();
           await other.and(page.locator(":focus")).waitFor();

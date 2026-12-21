@@ -89,7 +89,9 @@ export default function TaggedPhotosScreen() {
             <>
               <BrowsePhotoRefresh controlRef={refreshControl} label="Refresh tagged photos" onRefresh={retry.retry} />
               <ProductGrid products={matches} photoFirst onOpenFocus={rememberFocus}
-                onPressProduct={(p) => router.push(`/${encodeURIComponent(p.id)}`)}
+                onPressProduct={(p) => router.push({
+                  pathname: "/[id]", params: { id: p.id, galleryTag: tagId, ...(from ? { galleryOrigin: from } : {}) },
+                })}
                 emptyTitle="No other photos with this tag yet"
                 emptyDescription={nearbyDepartment ? "You can still find photos in the same category." : "Keep browsing to find more photos."}
                 emptyActionLabel={nearbyDepartment ? `Browse ${nearbyDepartment.name} photos` : "Browse photos"} onEmptyAction={browseAlternative} />
