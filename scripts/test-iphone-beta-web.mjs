@@ -7276,14 +7276,35 @@ test(discoveryPhotoRecovery
         const older = page.getByRole("button",{name:"Open Paged photo 120",exact:true});
         await older.waitFor();
         if (verifyDetail) {
-          await older.click();
+          const keyboardRoundTrip = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_KEYBOARD === "1";
+          const scrollTop = () => wall.evaluate((node) => {
+            let parent = node.parentElement;
+            while (parent && !(parent.scrollHeight > parent.clientHeight && /auto|scroll/.test(getComputedStyle(parent).overflowY))) {
+              parent = parent.parentElement;
+            }
+            if (!parent) throw Error("Expected visible wall scroll container");
+            return parent.scrollTop;
+          });
+          const press = (control) => keyboardRoundTrip ? control.press("Enter") : control.click();
+          if (keyboardRoundTrip) await older.scrollIntoViewIfNeeded();
+          const before = keyboardRoundTrip ? await scrollTop() : 0;
+          await press(older);
           await page.waitForURL((url)=>url.pathname==="/"+entries[120].id && url.searchParams.get("fromDiscover")==="1");
-          await page.getByRole("button",{name:/Retry/}).last().click();
-          await page.getByText("Paged photo 120",{exact:true}).waitFor();
+          await press(page.getByRole("button",{name:/Retry/}).last());
+          const title = page.getByText("Paged photo 120",{exact:true});
+          await title.waitFor();
+          if (keyboardRoundTrip) {
+            await page.waitForFunction(() => document.activeElement?.textContent === "Paged photo 120");
+          }
           assert.equal(detailReads,2);
-          await page.getByRole("button",{name:"Back from listing",exact:true}).click();
+          await press(page.getByRole("button",{name:"Back from listing",exact:true}));
           await page.waitForURL((url)=>url.pathname==="/search");
           await older.waitFor();
+          if (keyboardRoundTrip) {
+            await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Open Paged photo 120");
+            assert.ok(before > 0);
+            assert.ok(Math.abs((await scrollTop()) - before) <= 2, "return preserved the wall scroll position");
+          }
           assert.equal(detailReads,2);
           await older.click();
           await page.getByText("Photo unavailable",{exact:true}).waitFor();
