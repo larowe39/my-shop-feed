@@ -64,6 +64,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.ok(!starterReviewFocus || starterReview);
   assert.ok(!starterRetirement || starterReview);
   const starterReviewCap = process.env.PENCHANT_SMOKE_STUDIO_STARTER_REVIEW_CAP === "1";
+  const cappedReviewViewer = process.env.PENCHANT_SMOKE_STUDIO_STARTER_CAPPED_VIEWER === "1";
+  assert.ok(!cappedReviewViewer || starterReviewCap);
   let starterIndex = starterReviewCap ? "capped" : "partial";
   assert.ok(!starterReviewCap || starterReview);
   assert.ok(!starterReview || captionTag);
@@ -181,7 +183,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let brandGapUnavailable = reportCatalogGap || retiredTagViewerFlow;
   let partialProductRead = false;
   let productGap = false;
-  const viewerDiscovery = codeDiscovery || photoOnly;
+  const viewerDiscovery = codeDiscovery || photoOnly || cappedReviewViewer;
   const separateLabelBoundary = mode === "separate-label-session-boundary";
   const photoScanBoundary = mode === "photo-scan-boundary" || separateLabelBoundary;
   const labelRetry = mode === "photo-barcode-label-retry" || recoveredViewer;
@@ -1305,30 +1307,40 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
         assert.equal(await button("Report catalog check problem privately").count(), 0);
       }
 
-      starterIndex = "multiple";
-      await retry.press("Enter");
-      await page.getByText("More than one exact match was found. Change the product to choose one, or keep the starter category.", { exact: true }).waitFor();
-      assert.equal(await choose.count(), 0);
-      if (starterReviewFocus) await button("Check for an exact catalog match again").and(page.locator(":focus")).waitFor();
-      await keep.press("Enter");
-      await check.waitFor();
-      if (starterReviewFocus) await check.and(page.locator(":focus")).waitFor();
-      await hint.waitFor();
-      assert.equal(await caption.inputValue(), postText);
-      assert.deepEqual(postBodies, []);
+      if (cappedReviewViewer) {
+        await retry.press("Enter");
+        await retry.waitFor();
+        await hint.waitFor();
+        await shoes.waitFor();
+        assert.equal(await choose.count(), 0, "a capped repeat still cannot offer a guessed match");
+        assert.equal(await caption.inputValue(), postText);
+        assert.deepEqual([uploads, postBodies.length], [0, 0], "only deliberate Publish writes the photo");
+      } else {
+        starterIndex = "multiple";
+        await retry.press("Enter");
+        await page.getByText("More than one exact match was found. Change the product to choose one, or keep the starter category.", { exact: true }).waitFor();
+        assert.equal(await choose.count(), 0);
+        if (starterReviewFocus) await button("Check for an exact catalog match again").and(page.locator(":focus")).waitFor();
+        await keep.press("Enter");
+        await check.waitFor();
+        if (starterReviewFocus) await check.and(page.locator(":focus")).waitFor();
+        await hint.waitFor();
+        assert.equal(await caption.inputValue(), postText);
+        assert.deepEqual(postBodies, []);
 
-      starterIndex = "one";
-      await check.press("Enter");
-      await choose.waitFor();
-      await hint.waitFor();
-      if (starterReviewFocus) await button("Check for an exact catalog match again").and(page.locator(":focus")).waitFor();
-      assert.equal(uploads, 0);
-      assert.deepEqual(postBodies, []);
-      await choose.press("Enter");
-      await hint.waitFor({ state: "hidden" });
-      await shoes.waitFor();
-      if (starterReviewFocus) await button("Change selected product").and(page.locator(":focus")).waitFor();
-      assert.equal(await caption.inputValue(), postText);
+        starterIndex = "one";
+        await check.press("Enter");
+        await choose.waitFor();
+        await hint.waitFor();
+        if (starterReviewFocus) await button("Check for an exact catalog match again").and(page.locator(":focus")).waitFor();
+        assert.equal(uploads, 0);
+        assert.deepEqual(postBodies, []);
+        await choose.press("Enter");
+        await hint.waitFor({ state: "hidden" });
+        await shoes.waitFor();
+        if (starterReviewFocus) await button("Change selected product").and(page.locator(":focus")).waitFor();
+        assert.equal(await caption.inputValue(), postText);
+      }
     }
   } else if (starter) {
     await brand.fill(expectedBrand);
@@ -1772,7 +1784,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     if (previewDraft) await rehearsePreview(replacementHero, postText, false);
     await activate(button("Publish to Feed"));
   }
-  await page.getByText(!starterReview && (fallback || changeBrand || slowCatalog || photoOnly) ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
+  await page.getByText((!starterReview || cappedReviewViewer) && (fallback || changeBrand || slowCatalog || photoOnly) ? "Post saved." : "Photo posted with the product tag.", { exact: true }).waitFor();
   assert.equal(uploads, storageRejectsFirst ? 2 : 1);
   assert.equal(postBodies.length, 1);
   if (storageRejectsFirst) {
@@ -1783,13 +1795,23 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(postBodies[0].brand, expectedBrand);
   assert.equal(postBodies[0].price, null);
   assert.equal(postBodies[0].category, manualCategory ? "home" : starter || slowCatalog ? "shoes" : fallback || changeBrand || photoOnly ? "uncategorized" : "electronics");
-  assert.equal(postBodies[0].catalog_product_id, starterReview ? nikeProduct.id : fallback || changeBrand || slowCatalog || photoOnly
+  assert.equal(postBodies[0].catalog_product_id, starterReview && !cappedReviewViewer ? nikeProduct.id : fallback || changeBrand || slowCatalog || photoOnly
     ? null : manualCategory ? unclassifiedProduct.id : barcodeLookup ? variantCodeProduct.id : photoBrand ? codeProduct.id
     : accentBrand ? accentedProduct.id : audioProduct.id);
   assert.equal(postBodies[0].user_id, commerceCreatorId);
   assert.equal(await brand.inputValue(), "", "a confirmed publish resets the catalog draft");
   assert.equal(await postedPhotoNotice.count(), 0, "a confirmed publish clears the previous photo preview");
   assert.equal(await referenceNotice.count(), 0, "a confirmed publish clears the private reference notice");
+  if (cappedReviewViewer) {
+    assert.equal(postBodies[0].catalog_variant_id, null);
+    assert.equal(postBodies[0].url, null);
+    assert.ok(optionalCatalogReads >= 2, "the creator tried the incomplete index before choosing to publish");
+    await page.goto(origin + "/" + taggedPostId);
+    await page.getByRole("heading", { name: postText, exact: true }).waitFor();
+    assert.equal(await button("Show tagged product").count(), 0);
+    await page.reload();
+    await page.getByRole("heading", { name: postText, exact: true }).waitFor();
+  }
   if (photoOnly) {
     assert.equal(postBodies[0].url, correctedSource || attachLater ? intendedSource : null);
     if (reportCatalogGap) assert.ok(optionalCatalogReads > 0, "the optional catalogue check did not prevent publishing");
@@ -2057,7 +2079,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     const search = page.getByRole("textbox", { name: "Search photos, creators, categories, and brands", exact: true });
     const discoveryTerm = detachTag ? tagOnlyReceipt ? postText : correctedBrand
       : attachLater === "retired" ? captionAfterTagRetires
-        : attachLater ? audioProduct.name : photoOnly ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
+        : attachLater ? audioProduct.name : photoOnly || cappedReviewViewer ? postText : codeDiscovery ? codeProduct.name : audioProduct.name;
     if (searchCatalogPartial) {
       const notice = page.getByText("Some product matches couldn’t be checked.", { exact: true });
       const retry = button("Retry product matches");
@@ -2631,6 +2653,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
       const incoming = (response) => new URL(response.url()).pathname === "/rest/v1/product_saves" &&
         response.request().method() === "POST";
       const displayedPhoto = recoveredViewer ? savedPost.image_url : approvedPhoto;
+      if (cappedReviewViewer) assert.equal(await button("Show tagged product").count(), 0);
       await page.locator(`img[src="${displayedPhoto}"]`).filter({ visible: true }).first().waitFor();
       if (recoveredViewer) {
         await page.waitForFunction((uri) => [...document.images].some((image) =>
