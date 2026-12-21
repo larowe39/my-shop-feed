@@ -4,7 +4,7 @@ import { commerceBuyerEmail, commerceBuyerId, commerceCreatorId, fixtureAvatarPn
 
 export const studioKeyboardReceiptFixtureId = "00000000-0000-4000-8000-000000001041";
 
-export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false, freshReview = false } = {}) {
+export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullLoop = false, touch = false, readTrouble = false, startAnother = false, focusRecovery = false, backupVariant = null, returningViewer = false, restartReview = false, freshReview = false, restartDuringWrite = false } = {}) {
   if (touch) await page.setViewportSize({ width: 320, height: 540 });
   const activate = (control) => touch ? control.tap() : control.press("Enter");
   assert.ok(!returningViewer || (fullLoop && !startAnother));
@@ -151,7 +151,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
       await activate(availablePublish);
       await text("Post saved.").waitFor();
       await text("Photo visibility can change after review.").waitFor();
-      assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), reviewSlot), null);
+      await page.waitForFunction((key) => sessionStorage.getItem(key) === null, reviewSlot);
       await page.reload();
       await availablePublish.waitFor();
       assert.equal(await button("Check my posts").count(), 0);
@@ -164,6 +164,21 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
     await activate(button("Publish to Feed"));
     await started;
     await text("Photo uploaded. Saving your post…").waitFor();
+    if (restartDuringWrite) {
+      await page.waitForFunction((key) => /^\d+:\d+$/.test(sessionStorage.getItem(key) ?? ""), reviewSlot);
+      assert.equal(await text("Couldn’t confirm whether your post was published. Check your profile before posting again.").count(), 0);
+      assert.equal(await text("Post saved.").count(), 0);
+      await page.reload();
+      await text("An earlier publish on this device was not confirmed. Check your posts before trying again.").waitFor();
+      await button("Check my posts").waitFor();
+      assert.equal(await button("Find this post").count(), 0, "no photo locator was held on this device");
+      assert.equal(await draft.inputValue(), "");
+      assert.equal(await text("Photo Ready").count(), 0);
+      assert.equal(await button("Publish to Feed").isDisabled(), true);
+      release();
+      assert.deepEqual({ uploads, insertAttempts, reads, reviews }, { uploads: 1, insertAttempts: 1, reads: 0, reviews: 0 });
+      return;
+    }
     await page.clock.runFor(8_250);
     await text("Couldn’t confirm whether your post was published. Check your profile before posting again.").waitFor();
     assert.equal(await draft.inputValue(), title);
@@ -187,7 +202,7 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
         await button("Sign Out").press("Enter");
         await text("You’re not signed in.").waitFor();
       };
-      await page.waitForFunction((slot) => /^\d+$/.test(window.sessionStorage.getItem(slot) ?? ""), key);
+      await page.waitForFunction((slot) => /^\d+(?::\d+)?$/.test(window.sessionStorage.getItem(slot) ?? ""), key);
       assert.equal(await page.evaluate(() =>
         Object.keys(window.sessionStorage).filter(k => k.startsWith("penchant.publish-review.v1.")).length), 1);
       release();

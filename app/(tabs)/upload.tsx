@@ -55,6 +55,7 @@ import { uploadSignInHref } from "../../lib/authReturn";
 
 const DEFAULT_CATEGORY = "";
 const LISTING_INSERT_DEADLINE_MS = 8_000;
+const PUBLISH_REMINDER_WRITE_LIMIT_MS = 400;
 type CatalogReviewChoice = "accept" | "skip" | "edit";
 const supportedPhotoMessage = "Choose a JPEG, PNG, WebP, HEIC, or HEIF photo.";
 const CAPTION_BACKUP_STORE = !TAGGED_PHOTO_COMPOSER ? null : Platform.OS === "ios" || Platform.OS === "android"
@@ -703,6 +704,16 @@ function SignedInUpload() {
     let step: "prepare" | "photo" | "insert" | "saved" = "prepare";
     let confirmedListingId: string | null = null;
     let attemptImageUrl: string | null = null;
+    let pendingDeviceAttempt: string | undefined;
+    const clearPendingDeviceAttempt = () => {
+      const deviceAttempt = pendingDeviceAttempt;
+      if (!deviceAttempt || !PUBLISH_REVIEW_STORE) return;
+      pendingDeviceAttempt = undefined;
+      const author = session.user.id;
+      void PUBLISH_REVIEW_STORE.clearAttempt(author, deviceAttempt).catch(() => {
+        if (currentOwnerId.current === author) setPublishReviewStoreFailed(true);
+      });
+    };
     try {
       setSubmitting(true);
       setSubmitStatus("Preparing your post…");
@@ -828,8 +839,24 @@ function SignedInUpload() {
         setSubmitError("Your sign-in changed. Sign in again before publishing this draft.");
         return;
       }
-      step = "insert";
       setSubmitStatus("Photo uploaded. Saving your post…");
+      // Mark this attempt before the write so closing Studio while
+      // waiting does not discard the warning. Never block publishing
+      // indefinitely if temporary local storage is unavailable.
+      if (PUBLISH_REVIEW_STORE) {
+        const reminder = PUBLISH_REVIEW_STORE.begin(session.user.id);
+        pendingDeviceAttempt = reminder.attempt;
+        try {
+          await catalogReadWithDeadline(() => reminder.saved, PUBLISH_REMINDER_WRITE_LIMIT_MS);
+        } catch {
+          if (currentOwnerId.current === session.user.id) setPublishReviewStoreFailed(true);
+        }
+        if (currentOwnerId.current !== session.user.id || !uploadFocused.current) {
+          clearPendingDeviceAttempt();
+          return;
+        }
+      }
+      step = "insert";
       const payload = {
         ...listing,
         image_url: publicUrl,
@@ -851,6 +878,7 @@ function SignedInUpload() {
       if (insertErr) throw insertErr;
       if (!product?.id) throw new Error("Listing result could not be confirmed");
       step = "saved";
+      clearPendingDeviceAttempt();
       confirmedListingId = typeof product.id === "string" ? product.id : null;
       const isCurrentOwner = () => currentOwnerId.current === session.user.id;
       if (!isCurrentOwner()) return;
@@ -903,17 +931,12 @@ function SignedInUpload() {
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
         if (currentOwnerId.current !== session.user.id) return;
         uncertainOwnerRef.current = session.user.id;
-        if (PUBLISH_REVIEW_STORE) {
-          const author = session.user.id;
-          void PUBLISH_REVIEW_STORE.mark(author).catch(() => {
-            if (currentOwnerId.current === author) setPublishReviewStoreFailed(true);
-          });
-        }
         uncertainPhoto.current = attemptImageUrl ? { ownerId: session.user.id, url: attemptImageUrl } : null;
         setReceiptReview(null);
         setPublishReview({ ownerId: session.user.id, canFind: !!attemptImageUrl });
         setSubmitError("Couldn’t confirm whether your post was published. Check your profile before posting again.");
       } else if (step === "insert") {
+        clearPendingDeviceAttempt();
         if (currentOwnerId.current !== session.user.id) return;
         if (TAGGED_PHOTO_COMPOSER && taggedProduct?.id && listingInsertLostCatalogTag(error)) {
           setUnavailableTag({ photo, productId: taggedProduct.id });
