@@ -402,6 +402,21 @@ function markdownLedgerBrief(report) {
   ].join("\n");
 }
 
+// Check each file’s placement independently; a correct merged total must
+// never allow swapped or mixed-window exports to produce a report.
+export function compareSeparateLedgerExports(currentRows, previousRows, options) {
+  if (!Array.isArray(currentRows) || !Array.isArray(previousRows)) {
+    throw new Error("Expected two arrays of private Ledger entries.");
+  }
+  const compared = compareLedgerWindows([...currentRows, ...previousRows], options);
+  const current = summarizeLedger(currentRows, { ...compared.window, expected: options.expected });
+  const previous = summarizeLedger(previousRows, { ...compared.previousWindow, expected: options.expectedPrevious });
+  if (current.rowsOutsideWindow || previous.rowsOutsideWindow) {
+    throw new Error("Each separate export must contain receipts only from its own verified window.");
+  }
+  return compared;
+}
+
 export function parseReportFlags(argv) {
   const options = {};
   const seen = new Set();
@@ -413,7 +428,7 @@ export function parseReportFlags(argv) {
       options.includeText = true;
       continue;
     }
-    if (!["--from", "--until", "--expected", "--expected-previous", "--format", "--input-format"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
+    if (!["--from", "--until", "--expected", "--expected-previous", "--previous-export", "--format", "--input-format"].includes(flag) || i + 1 === argv.length) throw new Error("Unknown or incomplete report option.");
     const value = argv[++i];
     if (flag === "--input-format") {
       if (!["json", "csv"].includes(value)) throw new Error("Input format must be json or csv.");
@@ -421,6 +436,12 @@ export function parseReportFlags(argv) {
     } else if (flag === "--format") {
       if (!["json", "markdown"].includes(value)) throw new Error("Report format must be json or markdown.");
       options.format = value;
+    } else if (flag === "--previous-export") {
+      if (!value || value.startsWith("-") || /[\r\n\0]/.test(value) ||
+          /^[\\/]{2}|^[a-z][a-z0-9+.-]*:\/\//i.test(value)) {
+        throw new Error("Use a local file for the prior export.");
+      }
+      options.previousExport = value;
     } else if (flag === "--expected" || flag === "--expected-previous") {
       if (!/^\d+$/.test(value)) throw new Error("Expected count must be a non-negative integer.");
       options[flag === "--expected" ? "expected" : "expectedPrevious"] = Number(value);
@@ -437,12 +458,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     if (options.inputFormat === "csv" && (options.includeText || options.expected === undefined)) {
       throw new Error("CSV reports require a verified count and cannot print comments.");
     }
-    const input = readFileSync(0, "utf8");
-    const rows = options.inputFormat === "csv" ? parseLedgerCsv(input) : JSON.parse(input);
     if (options.format === "markdown" && (options.includeText || options.expected === undefined)) {
       throw new Error("A readable brief requires a verified count and cannot include comments.");
     }
-    const report = options.expectedPrevious === undefined ? summarizeLedger(rows, options) : compareLedgerWindows(rows, options);
+    if (options.previousExport !== undefined && (options.includeText || options.expected === undefined ||
+        options.expectedPrevious === undefined || options.from === undefined || options.until === undefined)) {
+      throw new Error("Separate exports require verified counts, both bounds, and count-only output.");
+    }
+    const decode = options.inputFormat === "csv" ? parseLedgerCsv : JSON.parse;
+    const rows = decode(readFileSync(0, "utf8"));
+    let report;
+    if (options.previousExport !== undefined) {
+      const previousRows = decode(readFileSync(options.previousExport, "utf8"));
+      report = compareSeparateLedgerExports(rows, previousRows, options);
+    } else {
+      report = options.expectedPrevious === undefined ? summarizeLedger(rows, options) : compareLedgerWindows(rows, options);
+    }
     process.stdout.write(options.format === "markdown" ? markdownLedgerBrief(report) : JSON.stringify(report, null, 2) + "\n");
   } catch {
     // A JSON parser may incorporate raw message fragments into an error.

@@ -54,6 +54,13 @@ It ranks blockers first and reports movements and unclassified feedback as
 receipt counts, not distinct people, demand, or proof an issue was fixed.
 Keep the export private and do not enable collection based on this report.
 
+If the two periods were exported separately, leave them separate instead of
+writing a merged raw-feedback file. Pass the current file on standard input
+and add `--previous-export private-prior.json`. Use the same input format for
+both files, an exact closed window, and both independently verified counts.
+A receipt misplaced between files, an extra older row, or an overlapping ID
+stops the brief without printing comments, paths, or a partial result.
+
 ## Owner-readable private brief
 
 Add `--format markdown` to a verified counts command to produce a readable
