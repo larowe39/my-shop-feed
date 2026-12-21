@@ -5644,6 +5644,8 @@ test(discoveryPhotoRecovery
     if (feedWordmarkScroll) {
       await page.setViewportSize({ width: 360, height: 570 });
       const pinnedFeedStatus = process.env.PENCHANT_SMOKE_PINNED_FEED_STATUS === "1";
+      const followingRefreshRecovery = pinnedFeedStatus && process.env.PENCHANT_SMOKE_PINNED_FOLLOWING_REFRESH === "1";
+      if (followingRefreshRecovery) state.followingSeller = true;
       let expectedStatusWordmarkY;
       let allowInitialCatalog;
       let allowRetryCatalog;
@@ -5781,6 +5783,24 @@ test(discoveryPhotoRecovery
       await opener.and(page.locator(":focus")).waitFor();
       await forYou.press("End");
       await header.getByRole("tab", { name: "Following feed", exact: true }).and(page.locator(":focus")).waitFor();
+      if (followingRefreshRecovery) {
+        await card.waitFor();
+        const refresh = page.getByRole("button", {name:"Refresh Following posts",exact:true});
+        state.failCatalog = true;
+        await refresh.press("Enter");
+        const error = page.getByRole("alert").filter({hasText:"Unable to load feed"});
+        await error.waitFor();
+        await assertWordmark();
+        assert.equal(await card.count(),0,"an unavailable catalog is not fresh content");
+        assert.equal(await page.getByRole("tab", {name:"Following feed",exact:true}).getAttribute("aria-selected"),"true");
+        assert.equal(await visibleText("No posts yet").count(),0);
+        state.failCatalog = false;
+        await page.getByRole("button", {name:"Try again",exact:true}).press("Enter");
+        await card.waitFor();
+        await assertWordmark();
+        assert.equal(await page.getByRole("tab", {name:"Following feed",exact:true}).getAttribute("aria-selected"),"true");
+        assert.equal(state.followWrites,0);
+      }
       assert.equal(state.saveWrites + state.likeWrites, 0);
       assert.deepEqual(failures, []);
       return;
