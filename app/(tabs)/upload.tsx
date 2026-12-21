@@ -44,6 +44,7 @@ import { trackEvent } from "../../lib/analytics";
 import { findCatalogMatch, type ResolvedCatalogMatch } from "../../lib/catalog";
 import { supabase } from "../../lib/supabase";
 import { isStagingPhotoUpload, StagingHeicUploadError } from "../../lib/stagingHeicUpload";
+import { isPrivateStagingListingPhoto } from "../../lib/stagingListingPhotos";
 import { storeListingPhoto, type PickedListingPhoto as PickedPhoto } from "../../lib/storeListingPhoto";
 import { canMakeSmallerPostJpeg, makeSmallerPostJpeg } from "../../lib/smallerPostJpeg";
 import { photoUploadNextStep, PhotoUploadTransferError } from "../../lib/photoUploadTransport";
@@ -255,6 +256,7 @@ function SignedInUpload() {
   const [submitSuccess, setSubmitSuccess] = useState<{
     message: string; listingId: string | null;
     receipt?: symbol; review?: AuthorReviewOutcome;
+    privateStagingPhoto?: boolean;
   } | null>(null);
   const publishedListingId = submitSuccess?.listingId;
   const pendingAuthorReview = submitSuccess?.review ? null : submitSuccess?.receipt;
@@ -922,7 +924,8 @@ function SignedInUpload() {
       }
       resetListingDraft();
       const receipt = Symbol("publish receipt");
-      setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId, receipt });
+      setSubmitSuccess({ message: savedMessage, listingId: confirmedListingId, receipt,
+        privateStagingPhoto: isPrivateStagingListingPhoto(publicUrl) });
 
       // A confirmed insert is success even if later services fail.
       // Do not prompt a duplicate publish because refresh or moderation failed.
@@ -950,7 +953,8 @@ function SignedInUpload() {
       if (__DEV__) console.warn("Listing publish interrupted", photoPublishDiagnostic(step, error));
       if (step === "saved") {
         if (currentOwnerId.current === session.user.id) {
-          setSubmitSuccess({ message: "Post saved.", listingId: confirmedListingId, review: "unconfirmed" });
+          setSubmitSuccess({ message: "Post saved.", listingId: confirmedListingId, review: "unconfirmed",
+            privateStagingPhoto: isPrivateStagingListingPhoto(attemptImageUrl) });
         }
       } else if (step === "insert" && !listingInsertWasRejected(error)) {
         if (currentOwnerId.current !== session.user.id) return;
@@ -1870,6 +1874,11 @@ function SignedInUpload() {
                     ? "Checking photo review…"
                     : "Photo visibility can change after review."}
               </Text>
+              {submitSuccess.privateStagingPhoto && (
+                <Text style={styles.reviewHint}>
+                  This Staging photo stays private, even after review. It won’t appear in other accounts’ photo feeds.
+                </Text>
+              )}
               {publishedListingId && (
                 <TouchableOpacity nativeID={receiptActionId} accessibilityRole="button" style={styles.reviewButton}
                   onPress={(event) => {

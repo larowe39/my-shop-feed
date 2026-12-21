@@ -1604,6 +1604,10 @@ test(discoveryPhotoRecovery
           "only an explicit retry sends the same prepared JPEG; there is exactly one post");
         if (resizedViewer) {
           await page.getByRole("button", {name:"View your post", exact:true}).waitFor();
+          if (process.env.PENCHANT_SMOKE_STAGING_PHOTO_RECEIPT === "1") {
+            await visibleText("Couldn’t confirm photo review. Your post is saved. You don’t need to publish again.").waitFor();
+            await visibleText("This Staging photo stays private, even after review. It won’t appear in other accounts’ photo feeds.").waitFor();
+          }
           assert.equal(authored?.product_moderation?.status, "pending");
           let viewImageReads = 0;
           await page.route((url) => url.href === finalLocator || url.pathname === "/functions/v1/private-listing-photo",
