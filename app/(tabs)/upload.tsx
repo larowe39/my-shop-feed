@@ -7,8 +7,10 @@ import * as ImagePicker from "expo-image-picker";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Alert,
+  AppState,
   Image,
   Keyboard,
   KeyboardAvoidingView,
@@ -29,6 +31,7 @@ import { PostDraftPreview } from "../../components/PostDraftPreview";
 import { DeviceCaptionBackup } from "../../components/DeviceCaptionBackup";
 import { captionBackupFixture, nativeCaptionDraft } from "../../lib/nativeCaptionDraft";
 import { nativePublishReview, publishReviewFixture } from "../../lib/nativePublishReview";
+import { nextPublishReviewAnnouncement, RESTORED_PUBLISH_NOTICE, UNLOCK_PUBLISH_NOTICE } from "../../lib/publishReviewAnnouncement";
 import { StagingEnvironmentNotice } from "../../components/StagingEnvironmentNotice";
 import { TAGGED_PHOTO_COMPOSER, type UploadBrand, type UploadProduct } from "../../lib/uploadCatalog";
 import { useLedgerEntry } from "../../hooks/LedgerEntryContext";
@@ -292,6 +295,18 @@ function SignedInUpload() {
       closeCatalogReview("edit");
     };
   }, [closeCatalogReview, setConfirmPublishRetry]));
+  const lastPublishReviewNotice = useRef({ restored: false, retryPrompt: false });
+  const visibleRestoredPublishReview = needsPublishReview && publishReview?.restored === true;
+  const visibleRetryPrompt = needsPublishReview && confirmPublishRetry && receiptReview?.state !== "found";
+  useEffect(() => {
+    const current = { restored: visibleRestoredPublishReview, retryPrompt: visibleRetryPrompt };
+    const previous = lastPublishReviewNotice.current;
+    lastPublishReviewNotice.current = current;
+    if (Platform.OS !== "ios") return;
+    const notice = nextPublishReviewAnnouncement(previous, current,
+      AppState.currentState === "active" && uploadFocused.current && !submitting);
+    if (notice) AccessibilityInfo.announceForAccessibilityWithOptions(notice, { queue: false });
+  }, [submitting, visibleRestoredPublishReview, visibleRetryPrompt]);
   useLayoutEffect(() => {
     if (Platform.OS !== "web" || !uploadFocused.current) return;
     const control: unknown = catalogSuggestion ? catalogReviewHeading.current : publishControl.current;
@@ -1644,7 +1659,7 @@ function SignedInUpload() {
             <View style={styles.reviewBox}>
               {needsPublishReview && ownerId && (<>
                 {publishReview?.restored && <Text accessibilityRole="alert" style={styles.reviewHint}>
-                  An earlier publish on this device was not confirmed. Check your posts before trying again.
+                  {RESTORED_PUBLISH_NOTICE}
                 </Text>}
                 <TouchableOpacity ref={reviewButton} accessibilityRole="button" style={styles.reviewButton} onPress={() => {
                   router.push(`/seller/${encodeURIComponent(ownerId)}`);
@@ -1678,8 +1693,7 @@ function SignedInUpload() {
                       <View style={styles.discardReview}>
                         <Text accessibilityRole="header" style={styles.reviewTitle}>Allow publishing again?</Text>
                         <Text style={styles.reviewHint}>
-                          The earlier attempt could still publish. If you send this draft again, you might create two posts.
-                          This choice only turns Publish back on.
+                          {UNLOCK_PUBLISH_NOTICE}
                         </Text>
                         <TouchableOpacity ref={keepPublishLockedControl} accessibilityRole="button" style={styles.reviewButton}
                           onPress={() => {
