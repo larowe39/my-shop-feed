@@ -354,6 +354,7 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  studioPhotoPreparationRehearsal: ["studioSmallerWebJpegViewer", "stageBrowserHeicDraftRecovery", "studioLocalPhotoReadDeadline", "studioPhotoStorageDeadline"],
   quick: ["core"],
   discoveryIdentityGate: ["discoveryPhotoRecovery", "creatorDisplayNameChoice", "core"],
   deviceRehearsalGate: ["phoneTabSymbols", "studioPublishEditViewerReceipts", "core"],

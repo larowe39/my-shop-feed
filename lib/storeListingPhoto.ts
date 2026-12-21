@@ -2,7 +2,7 @@ import { catalogReadWithDeadline } from "./catalogReadDeadline";
 import { Platform } from "react-native";
 import { getListingPhotoFormat } from "./listingDraft";
 import {
-  isStagingPhotoUpload, MAX_SDK_HEIC_INPUT_BYTES,
+  isStagingPhotoUpload, MAX_SDK_HEIC_INPUT_BYTES, POST_PHOTO_CONVERSION_DEADLINE_MS,
   prepareStagingListingPhoto, StagingHeicUploadError,
 } from "./stagingHeicUpload";
 import { PRODUCT_BUCKET, supabase } from "./supabase";
@@ -58,7 +58,7 @@ export async function storeListingPhoto(
         onProgress?.("preparing");
         const { convertIphoneListingPhotoToJpeg } = await import("./iphoneHeicConverter");
         return convertIphoneListingPhotoToJpeg(uri);
-      })
+      }, requireTimelyReceipt ? POST_PHOTO_CONVERSION_DEADLINE_MS : undefined)
     : { bytes: raw, format: getListingPhotoFormat(selected, contentType) };
   const { bytes: fileData, format } = prepared;
   if (!format) throw new Error("Unsupported photo format");
