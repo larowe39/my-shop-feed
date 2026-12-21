@@ -89,6 +89,10 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.ok(!attachLater || (mode === "unlisted-photo-category-viewer" && ["direct", "lost-ack"].includes(attachLater)));
   const unlistedCategoryEdits = mode === "unlisted-photo-category-viewer" && !attachLater;
   const photoOnly = ["unlisted-photo-only-viewer", "unlisted-photo-category-viewer"].includes(mode);
+  const reportCatalogGap = process.env.PENCHANT_SMOKE_STUDIO_CATALOG_GAP_LEDGER === "1";
+  assert.ok(!reportCatalogGap || mode === "unlisted-photo-only-viewer");
+  let brandGapUnavailable = reportCatalogGap;
+  let productGap = false;
   const viewerDiscovery = codeDiscovery || photoOnly;
   const separateLabelBoundary = mode === "separate-label-session-boundary";
   const photoScanBoundary = mode === "photo-scan-boundary" || separateLabelBoundary;
@@ -146,6 +150,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   let uploads = 0;
   await page.route(at("/rest/v1/catalog_brands"), (route) => {
     optionalCatalogReads++;
+    if (brandGapUnavailable) return route.fulfill({ status: 503, json: { message: "Synthetic brand lookup unavailable" } });
     const { searchParams } = new URL(route.request().url());
     const slugQuery = searchParams.get("slug") ?? "";
     if (slugQuery.startsWith("like.")) {
@@ -169,6 +174,9 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   });
   await page.route(at("/rest/v1/catalog_aliases"), async (route) => {
     const query = new URL(route.request().url()).searchParams;
+    if (brandGapUnavailable && query.get("entity_type") === "eq.brand") {
+      return route.fulfill({ status: 503, json: { message: "Synthetic brand alias lookup unavailable" } });
+    }
     if (searchCatalogPartial && viewerCatalogPhase !== "creator" &&
         query.get("entity_type") === "eq.product" && query.has("entity_id")) {
       return route.fulfill({ status: viewerCatalogPhase === "missing" ? 503 : 200,
@@ -206,6 +214,7 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     optionalCatalogReads++;
     const query = new URL(route.request().url()).searchParams;
     const id = query.get("brand_id");
+    if (productGap && id === "eq." + audio.id) return route.fulfill({ status: 200, json: [] });
     if (inspectTaggedProduct && query.get("id") === "eq." + codeProduct.id) {
       assert.equal(query.get("select"), "id,name,model_number");
       assert.equal(query.get("limit"), "1");
@@ -1045,6 +1054,73 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
     await caption.fill(postText);
   }
   if (previewDraft) await rehearsePreview(fixtureAvatarPng, postText, true);
+  if (reportCatalogGap) {
+    const typedBrand = "Fixture Unlisted Workshop Maker";
+    const typedProduct = "Fixture Unlisted Model";
+    const feedback = "The brand was missing from catalog suggestions. Fixture-only operator note.";
+    const requestId = makeId("8604");
+    const missingBrand = button("Report missing brand suggestion privately");
+    const missingProduct = button("Report missing product suggestion privately");
+    const ledger = page.getByRole("heading", { name: "PENCHANT Ledger", exact: true });
+    const editor = page.getByRole("textbox", { name: "Your feedback", exact: true });
+    const product = page.getByRole("textbox", { name: "Search products for selected brand", exact: true });
+    let issued = 0;
+    const privateReceipts = [];
+    await page.route(at("/rest/v1/rpc/new_ledger_request_id"), (route) => {
+      issued++;
+      return route.fulfill({ status: 200, json: requestId });
+    });
+    await page.route(at("/rest/v1/rpc/accept_ledger_feedback"), (route) => {
+      const payload = route.request().postDataJSON();
+      assert.deepEqual(payload, { p_request_id: requestId, p_surface: "post", p_kind: "suggestion", p_body: feedback });
+      privateReceipts.push({ id: payload.p_request_id, surface: payload.p_surface, kind: payload.p_kind,
+        body: payload.p_body, created_at: "2026-12-20T20:00:00Z" });
+      return route.fulfill({ status: 200, json: true });
+    });
+    await brand.fill(typedBrand);
+    const retryBrand = button("Retry brand suggestions");
+    await retryBrand.waitFor();
+    assert.equal(await missingBrand.count(), 0, "an unavailable lookup is not presented as a missing brand");
+    brandGapUnavailable = false;
+    await retryBrand.press("Enter");
+    await missingBrand.press("Enter");
+    await ledger.waitFor();
+    assert.equal(await editor.inputValue(), "");
+    assert.equal(issued, 0);
+    await button("I have a suggestion").press("Enter");
+    await editor.fill(feedback);
+    await button("Send privately").press("Enter");
+    await page.getByText("Feedback sent privately. Thanks for helping improve PENCHANT.", { exact: true }).waitFor();
+    await button("Close").press("Enter");
+    await ledger.waitFor({ state: "hidden" });
+    await missingBrand.and(page.locator(":focus")).waitFor();
+    assert.equal(await brand.inputValue(), typedBrand);
+    assert.equal(await caption.inputValue(), postText);
+    assert.equal(issued, 1);
+    const digest = summarizeLedger(privateReceipts, { expected: 1 });
+    assert.ok(digest.sectionTopicMentions.some((row) =>
+      row.surface === "post" && row.topic === "post-missing-brand-suggestion" && row.suggestion === 1));
+    assert.doesNotMatch(JSON.stringify(digest), /Fixture-only operator note|Fixture Unlisted Workshop Maker/);
+    await brand.fill(audio.name);
+    await button("Brand suggestion: " + audio.name).press("Enter");
+    productGap = true;
+    await product.fill(typedProduct);
+    await missingProduct.press("Enter");
+    await ledger.waitFor();
+    assert.equal(await editor.inputValue(), "");
+    await button("Close").press("Enter");
+    await ledger.waitFor({ state: "hidden" });
+    await missingProduct.and(page.locator(":focus")).waitFor();
+    assert.equal(await product.inputValue(), typedProduct);
+    assert.equal(issued, 1, "opening and closing a blank report sends nothing");
+    assert.equal(privateReceipts.length, 1);
+    assert.equal(uploads, 0);
+    assert.equal(postBodies.length, 0);
+    assert.equal(await caption.inputValue(), postText);
+    await postedPhotoNotice.waitFor();
+    await brand.fill("");
+    productGap = false;
+  }
   await activate(button("Publish to Feed"));
   if (storageRejectsFirst) {
     await page.getByText(sizeRecovery
@@ -1152,7 +1228,8 @@ export async function exerciseTaggedComposer({ page, origin, mode }) {
   assert.equal(await referenceNotice.count(), 0, "a confirmed publish clears the private reference notice");
   if (photoOnly) {
     assert.equal(postBodies[0].url, correctedSource || attachLater ? intendedSource : null);
-    assert.equal(optionalCatalogReads, 0, "a photo-only contribution never needs a catalog lookup");
+    if (reportCatalogGap) assert.ok(optionalCatalogReads > 0, "the optional catalogue check did not prevent publishing");
+    else assert.equal(optionalCatalogReads, 0, "a photo-only contribution never needs a catalog lookup");
   }
   if (linkedRecovery) {
     assert.equal(postBodies[0].url, touchSource ? null : intendedSource);

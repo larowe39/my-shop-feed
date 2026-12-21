@@ -191,6 +191,8 @@ const TOPIC_LABELS = Object.freeze({
   "post-edit-save-unconfirmed": "Post edit awaiting confirmation",
   "post-photo-transfer-rejected": "Photo upload rejected",
   "post-publish-unconfirmed": "Publication awaiting confirmation",
+  "post-missing-brand-suggestion": "Missing brand suggestion",
+  "post-missing-product-suggestion": "Missing product suggestion",
   "post-barcode-unreadable": "No readable barcode",
   "post-barcode-no-match": "Barcode read but no catalog match",
   "post-barcode-catalog-unavailable": "Barcode catalog check unavailable",
@@ -236,6 +238,8 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
 const STUDIO_FIRST_CHECKS = Object.freeze({
   "post:post-photo-transfer-rejected": "With a disposable creator, check the upload response, verify no post was saved, then retry a supported copy without clearing the caption.",
   "post:post-publish-unconfirmed": "With a disposable creator, check the profile for the original post before retrying. An unclear response does not mean publishing failed.",
+  "post:post-missing-brand-suggestion": "Try the brand and a known alias. Check coverage separately from whether a photo and caption can be posted.",
+  "post:post-missing-product-suggestion": "Try the exact name or model under its selected brand. Separately verify that the photo can be published without a product tag.",
   "post:post-barcode-unreadable": "Try a clearer photo with one visible barcode. Check that the caption and typed product search stay available if it cannot be read.",
   "post:post-barcode-no-match": "Verify the number against the selected brand’s catalog. Try manual search rather than treating no match as a broken upload.",
   "post:post-barcode-catalog-unavailable": "Verify the catalog lookup can be retried without replacing the photo or reopening the uploader. An unavailable catalog does not prove there is no match.",

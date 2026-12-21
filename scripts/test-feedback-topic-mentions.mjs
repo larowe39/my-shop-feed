@@ -33,6 +33,10 @@ test("fixed aggregate topics never emit untrusted user text or equate overlappin
 
 test("Studio feedback distinguishes transfer, receipt, and product identification failures", () => {
   const cases = [
+    ["post", "The brand was missing from catalog suggestions.", ["post-missing-brand-suggestion"]],
+    ["post", "No matching products appeared when I typed the model.", ["post-missing-product-suggestion"]],
+    ["post", "The brand and product search wouldn’t load.", []],
+    ["search", "Missing brand suggestion in the studio.", []],
     ["post", "Photo storage rejected the upload (400). But the caption is still there.", ["post-photo-transfer-rejected"]],
     ["post", "I got stuck after the photo was rejected.", ["post-photo-transfer-rejected"]],
     ["post", "Couldn’t upload the photo. Separately, no readable product barcode found.", ["post-photo-transfer-rejected", "post-barcode-unreadable"]],
