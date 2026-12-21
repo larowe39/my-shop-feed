@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 import type { Product, SellerProfile } from "../hooks/ProductsContext";
+import type { FeedPhotoTap } from "../hooks/use-feed-photo-tap";
 import { useListingStoreLaunch } from "../hooks/use-listing-store-launch";
 import { trackEvent } from "../lib/analytics";
 import { resolveStoreLink } from "../lib/storeLink";
@@ -38,6 +39,8 @@ export type ProductFeedCardProps = {
   canChangeSave: boolean;
   canReport: boolean;
   onLikePress: () => Promise<string | null>;
+  photoTap?: FeedPhotoTap;
+  onLikePhoto?: () => Promise<boolean>;
   onSavePress: () => Promise<string | null>;
   onSellerPress?: () => void;
   detailFocusId?: string;
@@ -67,6 +70,8 @@ export function ProductFeedCard({
   canChangeSave,
   canReport,
   onLikePress,
+  photoTap,
+  onLikePhoto,
   onSavePress,
   onSellerPress,
   detailFocusId,
@@ -123,6 +128,8 @@ export function ProductFeedCard({
   const coveredPhoto = rawImageUri !== null && !imageError && mediaVisibility === "covered";
   const heldPhoto = useRef(false);
   const canHoldToOrganize = Boolean(onOrganizeSavedPhoto && !imageError && relatedPhotoPreview(product));
+  const photoControlId = photoDetailsId ?? `feed-photo-${product.id}`;
+  const canDoubleTap = Boolean(photoTap && onLikePhoto && !imageError && relatedPhotoPreview(product));
   const retryInProgress = mediaVisibility === "visible" && retryingPhotoKey === photoKey && !imageError;
   const finishPhotoRetry = () => setRetryingPhotoKey((current) => current === photoKey ? null : current);
   const retryPhoto = () => {
@@ -286,17 +293,34 @@ export function ProductFeedCard({
         {/* Keep disclosure separate from navigation. The title still opens details. */}
         {coveredPhoto ? photo : (
           <Pressable
-            nativeID={photoDetailsId}
-            onPressIn={canHoldToOrganize ? () => { heldPhoto.current = false; } : undefined}
+            nativeID={canDoubleTap ? photoControlId : photoDetailsId}
+            {...(canDoubleTap && Platform.OS === "web" ? { dataSet: { feedPhotoTap: "1" } } : {})}
+            testID={canDoubleTap ? "feed-double-tap-photo" : undefined}
+            onPressIn={canHoldToOrganize || canDoubleTap ? (event) => {
+              heldPhoto.current = false;
+              if (canDoubleTap) photoTap?.begin(photoControlId, event);
+            } : undefined}
             onLongPress={canHoldToOrganize ? (event) => {
               heldPhoto.current = true;
+              photoTap?.clear();
               onOrganizeSavedPhoto?.(event.target, photoDetailsId);
             } : undefined}
             onPress={(event) => {
               if (canHoldToOrganize && heldPhoto.current) { heldPhoto.current = false; return; }
-              onProductPress(event.target, photoDetailsId);
+              const origin = event.target;
+              const open = () => onProductPress(origin, photoDetailsId);
+              if (canDoubleTap && photoTap && onLikePhoto) {
+                photoTap.press(photoControlId, event, open, () => void runReaction(async () =>
+                  await onLikePhoto() ? "♥ Liked" : "Like not confirmed"));
+              } else {
+                photoTap?.clear();
+                open();
+              }
             }}
-            accessibilityHint={canHoldToOrganize ? "Touch and hold to organize this saved photo." : undefined}
+            accessibilityHint={[
+              canDoubleTap && "Double-tap to like this photo.",
+              canHoldToOrganize && "Touch and hold to organize this saved photo.",
+            ].filter(Boolean).join(" ") || undefined}
             style={styles.imageDetails}
             accessibilityRole="button"
             accessibilityLabel={`View details for ${product.title}`}

@@ -64,3 +64,18 @@ typed Search query. This is local browser evidence, not a physical iPhone test.
 The same visible-photo rule applies to the starting Discover page, later pages
 and filtered results. The rehearsal expects withheld synthetic images to stay
 out of the wall without an image request; it does not verify live policies.
+
+
+### Add-only double-tap on Feed photos
+
+The separate main Feed pilot uses two quick touches on a visible photo to
+add a Like without opening the post. Another double-tap leaves the Like in
+place. A single touch still opens the post, and Enter and mouse activation
+open immediately. The existing Like button remains available. An interrupted
+or unavailable Like is not described as complete. The hold gesture for saved
+photos is unchanged.
+
+Run `node scripts/pilot-regressions.mjs --suite touchMainFeedDoubleLike` for
+mock-browser proof of refusal then retry, the add-only behavior, hold, and
+normal post opening. The pilot is off by default; physical-device verification
+is still required.

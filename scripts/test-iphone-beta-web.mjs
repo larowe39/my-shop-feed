@@ -141,6 +141,7 @@ const pendingPhotoPublishSmoke = process.env.PENCHANT_SMOKE_PENDING_PHOTO_PUBLIS
 const pickerNavigationBoundary = pendingPhotoPublishSmoke && process.env.PENCHANT_SMOKE_PICKER_NAVIGATION_BOUNDARY === "1";
 const sellerPublishSmoke = process.env.PENCHANT_SMOKE_SELLER_PUBLISH === "1";
 const taggedComposer = process.env.PENCHANT_SMOKE_TAGGED_COMPOSER;
+const feedDoubleTap = process.env.PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE === "1";
 const discoverWebDoubleTap = process.env.PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE === "1";
 const categoryPhotoWall = process.env.PENCHANT_SMOKE_CATEGORY_PHOTO_WALL === "1";
 const centeredCategorySelection = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION === "1";
@@ -418,6 +419,7 @@ function exportWeb(dir, origin, tempRoot) {
       } : {}),
       ...(categoryCollectionHold ? { EXPO_PUBLIC_PENCHANT_CATEGORY_COLLECTION_HOLD: "1" } : {}),
       ...(discoverWebDoubleTap ? { EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1" } : {}),
+      ...(feedDoubleTap ? { EXPO_PUBLIC_PENCHANT_FEED_DOUBLE_TAP_LIKE: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_TYPED_WALL_GESTURES === "1" ? {
         EXPO_PUBLIC_PENCHANT_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1", EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1",
         EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1",
@@ -6015,7 +6017,7 @@ test(discoveryPhotoRecovery
           } : {}) } : row) });
       });
       await page.setViewportSize({ width: 367, height: 720 });
-      if (categoryPhotoGestures && appAccountGateSmoke) {
+      if ((categoryPhotoGestures || feedDoubleTap) && appAccountGateSmoke) {
         await page.goto(origin);
         await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();
         assert.equal(await page.getByRole("tab").count(), 0);
@@ -6070,9 +6072,9 @@ test(discoveryPhotoRecovery
         }
         return point;
       };
-      if (discoverWebDoubleTap) {
+      if (discoverWebDoubleTap || feedDoubleTap) {
         await photo.click({ trial: true });
-        await photo.and(page.getByTestId("discover-double-tap-photo")).waitFor();
+        await photo.and(page.getByTestId(feedDoubleTap ? "feed-double-tap-photo" : "discover-double-tap-photo")).waitFor();
         const target = await photo.boundingBox();
         assert.ok(target?.width && target?.height);
         const x = Math.round(target.x + target.width / 2);
@@ -6103,6 +6105,8 @@ test(discoveryPhotoRecovery
         await fastTouch();
         await page.getByText("♥ Liked", { exact: true }).waitFor();
         assert.equal(state.likeWrites, 1, "a repeat double tap must not undo a Like");
+        assert.equal(state.likeAttempts,2);
+        assert.equal(state.saveWrites,0);
         await hold();
         await dialog.getByRole("button", { name: "Done organizing", exact: true }).tap();
         await dialog.waitFor({ state: "hidden" });
