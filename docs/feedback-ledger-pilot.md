@@ -224,3 +224,11 @@ primary way to recover. No feed results, query, error details, URLs, or
 account information are attached by the shortcut. Guests and the
 recovered Feed do not see this shortcut. A For You read problem is
 reported separately from a Following problem or an empty community.
+
+A signed-in viewer can open a blank private Ledger form from a **photo page
+read failure** without leaving the page or losing **Retry listing**. The
+shortcut does not appear on an unavailable photo, a healthy page, the guest
+sign-in prompt, or when Ledger is off. No photo, creator, URL, or listing ID
+is attached. Only a message specifically describing the stalled page gets
+the count-only **Photo page not loading** topic; an unavailable image or a
+Saved confirmation is a separate symptom.

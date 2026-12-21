@@ -527,3 +527,24 @@ test("creator stalls are counted without excluding real empty profiles or leakin
   assert.doesNotMatch(checks, /Creator \/ Finding a creator/);
   assert.doesNotMatch(result.stdout, /Private fixture|f0f0f0f0/);
 });
+
+test("a Photo page read is a distinct symptom, not a missing photo or a Saved change", () => {
+  const held = { ...entry(41, "blocked", 2, "photo"), body: "The photo page timed out when I opened it. Private test words." };
+  const missing = { ...entry(42, "disliked", 2, "photo"), body: "This photo was unavailable; I found another." };
+  const other = { ...entry(43, "blocked", 2, "creator"), body: "The photo page timed out." };
+  const rows = [held, missing, other];
+  const report = summarizeLedger(rows, { expected: rows.length });
+  assert.deepEqual(report.sectionTopicMentions.filter(({ topic }) => topic === "photo-page-read-stalled"),
+    [{ surface: "photo", topic: "photo-page-read-stalled", count: 1, blocked: 1, disliked: 0, suggestion: 0 }]);
+  assert.equal(report.total, rows.length);
+  assert.doesNotMatch(JSON.stringify(report), /Private test words/);
+  assert.ok(!ledgerTopicMentions("The thumbnail never loaded.", { surface: "photo" }).includes("photo-page-read-stalled"));
+  assert.ok(ledgerTopicMentions("The bookmark change is still waiting for confirmation.", { surface: "photo" })
+    .includes("bookmark-confirmation-unavailable"));
+  const cli = new URL("./summarize-feedback-ledger.mjs", import.meta.url);
+  const out = spawnSync(process.execPath, [cli.pathname, "--expected", "3", "--format", "markdown"],
+    { input: JSON.stringify(rows), encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr);
+  assert.match(out.stdout, /Photo page not loading: .*retry the photo page before treating it as unavailable/);
+  assert.doesNotMatch(out.stdout, /Private test words/);
+});

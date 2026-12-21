@@ -17,7 +17,7 @@ import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
 import { asLedgerViewer, openFeedbackLedgerFixture, readOperatorLedger } from "./fixtures/feedback-ledger-db.mjs";
 import { summarizeLedger } from "./summarize-feedback-ledger.mjs";
 import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId } from "./fixtures/iphone-beta-seller-listing.mjs";
-import { reportBookmarkConfirmationProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
+import { reportBookmarkConfirmationProblem, reportPhotoPageReadProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
 import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
 import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoReplacementAfterFailure, exerciseStudioPhotoStorageDeadline, exerciseStudioPublishReceiptDeadline, studioKeyboardReceiptFixtureId } from "./fixtures/studio-publish-receipt-deadline.mjs";
 import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
@@ -271,6 +271,7 @@ const listingPhotoRetrySmoke = process.env.PENCHANT_SMOKE_LISTING_PHOTO_RETRY ==
 const photoRetrySmoke = process.env.PENCHANT_SMOKE_FEED_PHOTO_RETRY === "1";
 const listingRetryKeyboardFocus = process.env.PENCHANT_SMOKE_LISTING_RETRY_KEYBOARD_FOCUS === "1";
 const listingRecoverySmoke = process.env.PENCHANT_SMOKE_LISTING_RECOVERY === "1";
+const photoPrivateReadFeedback = listingRecoverySmoke ? process.env.PENCHANT_SMOKE_PHOTO_PRIVATE_READ_FEEDBACK : undefined;
 const browseBackSmoke = process.env.PENCHANT_SMOKE_BROWSE_BACK === "1";
 const listingMobileSmoke = process.env.PENCHANT_SMOKE_LISTING_MOBILE === "1";
 const relatedCaptionPreview = listingMobileSmoke && process.env.PENCHANT_SMOKE_RELATED_CAPTION_PREVIEW === "1";
@@ -349,7 +350,7 @@ function exportWeb(dir, origin, tempRoot) {
       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
       ...(skipTasteSetupSmoke || coldStartPilot ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
-      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
+      ...(taggedComposer === "discovery-retry-ledger" || stageCategoryPhotoLedger || creatorPhotoFeedback || ledgerSmoke || photoLedPilot || sharedPostHeldCatalogLedger || followingPrivateLedger || feedRecoveryPrivateLedger || buyerFeedSafeRecovery || creatorPrivateReadFeedback || photoPrivateReadFeedback === "on" || stagingLedgerGuestSetup || editProfilePrivateLedger || editProfilePendingLedger || pendingPostEdit === "ledger" || bookmarkReceiptPrivateLedger ? { EXPO_PUBLIC_ENABLE_LEDGER: "1" } : {}),
       ...(sharePublicPostSmoke || shareNewCreatorPhoto || olderDirectPhoto ? { EXPO_PUBLIC_POST_SHARE_ORIGIN: "https://penchant-share-test.example.invalid" } : {}),
       ...(privatePhotoSmoke ? { EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1" } : {}),
       ...(photoReplacementSmoke || stageAuthorPendingText ? { EXPO_PUBLIC_ENABLE_STAGING_PHOTO_REPLACEMENT: "1" } : {}),
@@ -11338,7 +11339,27 @@ test(discoveryPhotoRecovery
       await page.goto(listingUrl);
       const error = page.getByRole("alert").filter({ hasText: "Couldn’t load this listing right now." });
       const retry = page.getByRole("button", { name: "Retry listing", exact: true });
+      const report = page.getByRole("button", { name: "Report photo page problem privately", exact: true });
       await error.waitFor();
+      assert.equal(await report.count(), 0, "the outage does not offer a guest report");
+      if (photoPrivateReadFeedback) {
+        state.failCatalog = false;
+        await signInFromProfile();
+        state.failCatalog = true;
+        await page.setViewportSize({ width: 320, height: 540 });
+        await page.goto(listingUrl);
+        await error.waitFor();
+        if (photoPrivateReadFeedback === "on") {
+          await report.waitFor();
+          const box = await report.boundingBox();
+          assert.ok(box && box.height >= 44 && box.x >= 0 && box.x + box.width <= 320);
+          await reportPhotoPageReadProblem(page, { origin, viewerId: commerceCreatorId });
+          await retry.waitFor();
+          await error.waitFor();
+        } else {
+          assert.equal(await report.count(), 0, "disabled Ledger offers no shortcut");
+        }
+      }
       assert.equal(await visibleText("Photo unavailable").count(), 0);
       assert.equal(await page.getByRole("button", { name: "Save product", exact: true }).count(), 0);
       if (listingRetryKeyboardFocus) {
@@ -11379,6 +11400,7 @@ test(discoveryPhotoRecovery
       assert.equal(page.url(), listingUrl);
       assert.ok(state.catalogReads > readsBeforeRetry);
       assert.equal(state.saveWrites, 0);
+      assert.equal(await report.count(), 0, "a recovered photo has no outage shortcut");
       const missing = await context.newPage();
       await missing.setViewportSize({ width: 320, height: 480 });
       missing.on("pageerror", (error) => failures.push(error.message));
@@ -11390,6 +11412,7 @@ test(discoveryPhotoRecovery
       await missing.getByRole("button", { name: "Retry listing", exact: true }).press("Enter");
       await missing.getByRole("alert").filter({ hasText: "Photo unavailable" }).waitFor();
       assert.equal(await missing.getByRole("button", { name: "Retry listing", exact: true }).count(), 0);
+      assert.equal(await missing.getByRole("button", { name: "Report photo page problem privately", exact: true }).count(), 0);
       assert.equal(await missing.getByRole("button", { name: "Save product", exact: true }).count(), 0);
       const explore = missing.getByRole("button", { name: "Find another photo", exact: true });
       if (listingRetryKeyboardFocus) await explore.and(missing.locator(":focus")).waitFor({ timeout: 4_000 });

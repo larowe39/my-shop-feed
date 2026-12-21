@@ -198,6 +198,7 @@ const TOPIC_LABELS = Object.freeze({
   "saved-posts": "Saved photos", "saved-availability": "Availability of saved photos",
   "history-availability": "Availability of recently viewed photos", "caption-find": "Finding photos by caption", "device-history": "Device viewing history",
   "creator-page-stalled": "Creator page not loading",
+  "photo-page-read-stalled": "Photo page not loading",
   "creator-browsing": "Finding a creator", "creator-credit": "Identifying the poster",
   following: "Following", "links-and-sharing": "Link or share button (unspecified)",
   "external-source": "Optional external sources", "photo-sharing": "Sharing a PENCHANT photo",
@@ -259,6 +260,7 @@ const SECTION_NEXT_CHECKS = Object.freeze({
   "profile:saved-availability": "In Saved, recheck photo availability before asking the viewer to save again. Confirm the bookmarked photo returns when available.",
   "category:caption-find": "Search inside the same Category by an approved caption word and confirm refreshing keeps the filter.",
   "brand:caption-find": "Search inside the same Brand by an approved caption word and make sure unrelated brands don’t appear.",
+  "photo:photo-page-read-stalled": "With a disposable viewer, retry the photo page before treating it as unavailable. Check that no Saved change was made.",
   "creator:creator-page-stalled": "With a disposable viewer, retry the creator profile and verify its posts before treating it as empty.",
   "creator:caption-find": "In the same creator profile, search by a whole approved caption word, then refresh and check both the filter and keyboard focus.",
   "creator:creator-browsing": "Open the creator from a photo, filter their posts, and check that Back preserves the filter.",
@@ -284,6 +286,7 @@ function markdownLedgerBrief(report) {
     ["search-read-stalled", "search-no-matches"].includes(topic));
   const followingHasSpecificCheck = priorities.some(({ surface, topic }) =>
     surface === "feed" && topic === "following-feed-stalled");
+  const photoReadHasSpecificCheck = priorities.some(({ surface, topic }) => surface === "photo" && topic === "photo-page-read-stalled");
   const creatorReadHasSpecificCheck = priorities.some(({ surface, topic }) => surface === "creator" && topic === "creator-page-stalled");
   const editorHasSpecificCheck = priorities.some(({ surface, topic }) =>
     surface === "account" && ["account-profile-editor-stalled", "account-profile-save-unconfirmed"].includes(topic));
@@ -302,6 +305,7 @@ function markdownLedgerBrief(report) {
     if (targeted.has(surface) && ["find-and-browse", "post-and-edit", "creator-browsing"].includes(topic)) continue;
     if (surface === "search" && searchHasSpecificCheck && ["find-and-browse", "availability-and-speed"].includes(topic)) continue;
     if (surface === "feed" && followingHasSpecificCheck && ["following", "availability-and-speed"].includes(topic)) continue;
+    if (surface === "photo" && photoReadHasSpecificCheck && topic === "availability-and-speed") continue;
     if (surface === "creator" && creatorReadHasSpecificCheck && ["creator-browsing", "availability-and-speed"].includes(topic)) continue;
     if (surface === "account" && editorHasSpecificCheck && ["post-and-edit", "availability-and-speed"].includes(topic)) continue;
     if (surface === "post" && studioHasSpecificCheck && ["post-and-edit", "find-and-browse", "availability-and-speed"].includes(topic)) continue;

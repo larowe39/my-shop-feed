@@ -44,6 +44,16 @@ export function reportCreatorPageReadProblem(page, context) {
   });
 }
 
+export function reportPhotoPageReadProblem(page, context) {
+  return reportPrivateOperationProblem(page, context, {
+    surface: "photo", section: "Photo", text: "The photo page timed out when I opened it.",
+    family: "photo-page-", topic: "photo-page-read-stalled",
+    nextCheck: /Photo \/ Photo page not loading: With a disposable viewer, retry the photo page/,
+    excluded: /Saved change awaiting confirmation|Post edit awaiting confirmation/i,
+    trigger: "Report photo page problem privately",
+  });
+}
+
 export function reportProfileEditorReadProblem(page, context) {
   return reportPrivateOperationProblem(page, context, {
     surface: "account", section: "Account", text: "Edit Profile kept loading before I could edit anything.",

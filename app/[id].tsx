@@ -39,6 +39,7 @@ import { SharePublicPost } from "../components/SharePublicPost";
 import { SellerListingStatus } from "../components/SellerListingStatus";
 import { useBrowseCatalogRetry } from "../hooks/use-browse-catalog-retry";
 import { useListingReturnFocus } from "../hooks/use-listing-return-focus";
+import { useLedgerEntry } from "../hooks/LedgerEntryContext";
 import { useSellerBlocks } from "../hooks/SellerBlocksContext";
 import { requestSearchEntryFocus } from "../lib/searchEntryFocus";
 
@@ -48,6 +49,8 @@ export default function ProductDetailsScreen() {
   const detailFocusPrefix = React.useId();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
+  const ledger = useLedgerEntry();
+  const reportPhotoReadFailure = React.useRef<React.ComponentRef<typeof Pressable>>(null);
   const { status: blocksStatus, canShowSeller } = useSellerBlocks();
   const {
     products,
@@ -254,6 +257,13 @@ export default function ProductDetailsScreen() {
                 onPress={stagingSignInRequired ? () => router.navigate(listingSignInHref(id)) : (event) => void retryListing(event)}>
                 <Text style={styles.btnText}>{stagingSignInRequired ? "Sign in" : "Retry listing"}</Text>
               </Pressable>
+              {!stagingSignInRequired && viewerId && ledger && (
+                <Pressable ref={reportPhotoReadFailure} accessibilityRole="button" style={styles.backBtn}
+                  accessibilityHint="Opens a blank private feedback form. No photo or creator details are attached."
+                  onPress={() => ledger.open(reportPhotoReadFailure.current)}>
+                  <Text style={styles.backText}>Report photo page problem privately</Text>
+                </Pressable>
+              )}
             </View>
           ) : (
             <View style={styles.catalogNotice}>
