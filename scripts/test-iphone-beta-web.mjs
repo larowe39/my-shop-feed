@@ -381,6 +381,7 @@ function exportWeb(dir, origin, tempRoot) {
       EXPO_PUBLIC_SUPABASE_ANON_KEY: "offline-test-only",
       ...(appAccountGateSmoke ? { EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1" } : {}),
+      ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER_WALL === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL: "1" } : {}),
       ...(taggedComposer || taggedReplacement || photoLedNoLegacyPrice || detailPrivateListsSmoke ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
       ...(["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
       ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
@@ -7143,13 +7144,30 @@ test(discoveryPhotoRecovery
       await page.getByPlaceholder("Password", {exact:true}).fill(testerPassword);
       await page.getByRole("button", {name:"Sign in",exact:true}).click();
       await page.getByRole("tab", {name:/Search$/}).click();
+      const wallMode = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_WALL === "1";
       const more=page.getByRole("button",{name:"Load more discoveries",exact:true});
-      await more.click();
+      if (!wallMode) await more.click();
       await page.getByRole("button",{name:"Retry more photos",exact:true}).click();
       await page.getByRole("button",{name:"Open Paged photo 0",exact:true}).waitFor();
       assert.equal(await page.getByRole("button",{name:"Open Paged photo 2",exact:true}).count(),0);
-      await more.click();
-      await more.waitFor({state:"hidden"});
+      if (wallMode) {
+        const wall=page.getByTestId("paged-discover-wall");
+        const tiles=wall.getByTestId("discover-wall-tile");
+        const box=await Promise.all([0,1,2,3].map(i=>tiles.nth(i).boundingBox()));
+        assert.equal(box[0].y,box[2].y);
+        assert.ok(box[3].y>box[0].y);
+        assert.equal((await wall.innerText()).trim(),"");
+        await wall.evaluate((node)=>{
+          let p=node.parentElement;
+          while(p && !(p.scrollHeight>p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY))) p=p.parentElement;
+          if(!p) throw Error("Expected scrollable search wall");
+          p.scrollTop=p.scrollHeight;
+        });
+        await page.getByRole("button",{name:"Open Paged photo 120",exact:true}).waitFor();
+      } else {
+        await more.click();
+        await more.waitFor({state:"hidden"});
+      }
       assert.match(nextPaths[0], /created_at\.lt\.2026-12-21T08:00:00\.011112Z/);
       assert.equal(attempts,3);
       assert.equal(state.saveWrites,0);

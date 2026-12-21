@@ -15,6 +15,7 @@ type ProductGridProps = {
   products: Product[];
   // In photo-led views, omitted optional metadata is normal rather than an error.
   photoFirst?: boolean;
+  photoWall?: boolean;
   photoCaptionExcerpt?: (product: Product) => string | null;
   onPressProduct: (product: Product) => void;
   // A screen-owned ID stays stable if its grid disappears during a reload.
@@ -47,7 +48,7 @@ function safeImageUri(uri?: string | null) {
 const VIEWABLE_TILE_RATIO = 0.5;
 const VIEWABLE_TILE_MS = 350;
 
-function ProductGridCell({ id, onSeen, children }: { id: string; onSeen?: () => void; children: React.ReactNode }) {
+function ProductGridCell({ id, onSeen, children, wall }: { id: string; onSeen?: () => void; children: React.ReactNode; wall?: boolean }) {
   const target = useRef<React.ComponentRef<typeof View>>(null);
   const currentOnSeen = useRef(onSeen);
   useLayoutEffect(() => { currentOnSeen.current = onSeen; }, [onSeen]);
@@ -99,7 +100,7 @@ function ProductGridCell({ id, onSeen, children }: { id: string; onSeen?: () => 
     };
   }, [id, tracking]);
 
-  return <View ref={target} style={styles.card}>{children}</View>;
+  return <View ref={target} style={wall ? styles.wallCell : styles.card} testID={wall ? "discover-wall-tile" : undefined}>{children}</View>;
 }
 
 type PhotoAttempt = { attempt: number; phase: "initial" | "loading" | "failed" | "loaded" };
@@ -165,6 +166,7 @@ function GridPhotoAttempt({ enabled, title, children }: {
 export function ProductGrid({
   products,
   photoFirst: requestedPhotoFirst = false,
+  photoWall = false,
   photoCaptionExcerpt,
   onPressProduct,
   focusIdPrefix,
@@ -226,9 +228,10 @@ export function ProductGrid({
     <FlatList
       data={products}
       keyExtractor={(item) => item.id}
-      numColumns={2}
+      key={photoWall ? "wall" : "cards"}
+      numColumns={photoWall ? 3 : 2}
       scrollEnabled={false}
-      columnWrapperStyle={styles.row}
+      columnWrapperStyle={photoWall ? styles.wallRow : styles.row}
       contentContainerStyle={styles.content}
       renderItem={({ item }) => {
         const imageUri = safeImageUri(item.image_url);
@@ -262,9 +265,9 @@ export function ProductGrid({
           />
         ) : (
           <View style={[styles.image, styles.imagePlaceholder]}>
-            <Text accessibilityLiveRegion="polite" style={styles.imagePlaceholderText}>
+            {!photoWall && <Text accessibilityLiveRegion="polite" style={styles.imagePlaceholderText}>
               {!imageUri ? "No Image" : media.attempt >= 2 ? "This photo is unavailable." : "Couldn’t load this photo."}
-            </Text>
+            </Text>}
           </View>
         );
 
@@ -275,7 +278,7 @@ export function ProductGrid({
         } : undefined;
 
         return (
-          <ProductGridCell id={item.id} onSeen={handleSeen}>
+          <ProductGridCell id={item.id} onSeen={handleSeen} wall={photoWall}>
             <GridPhotoAttempt key={JSON.stringify([item.id, imageUri, policy])} enabled={retryPublic} title={item.title}>
               {(media) => {
                 const photo = buildPhoto(media);
@@ -293,7 +296,7 @@ export function ProductGrid({
                     }}
                   >
                     {!coveredPhoto && photo}
-                    <View style={styles.meta}>
+                    {!photoWall && <View style={styles.meta}>
                       {brandLabel && <Text style={styles.brand} numberOfLines={1}>{brandLabel}</Text>}
                       <Text style={styles.title} numberOfLines={2}>
                         {item.title}
@@ -302,7 +305,7 @@ export function ProductGrid({
                       {priceDescription && <Text nativeID={priceId} style={[styles.price, !priceLabel && styles.missingPrice]}>
                         {priceDescription}
                       </Text>}
-                    </View>
+                    </View>}
                   </Pressable>
                 </>;
               }}
@@ -318,6 +321,8 @@ export function ProductGrid({
 const styles = StyleSheet.create({
   content: { paddingBottom: 24 },
   row: { gap: 12 },
+  wallRow: { gap: 0 },
+  wallCell: { width: "33.3333%", padding: 1, overflow: "hidden" },
   card: {
     flex: 1,
     borderWidth: 1,

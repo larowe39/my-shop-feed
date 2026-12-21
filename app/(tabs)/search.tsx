@@ -97,6 +97,7 @@ function SearchContent() {
   // A catalog failure is not an empty collection or a confirmed miss.
   const catalogUnavailable = !!catalogError;
   const stagingSignInRequired = stagingCatalogRequiresSignIn(viewerId, catalogErrorCode);
+  const blockedListingsPending = blocksStatus === "loading" || blocksStatus === "error";
   const catalogPending = catalogUnavailable || productsLoading;
   const [input, setInput] = useState("");
   const inputControl = useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -208,6 +209,7 @@ function SearchContent() {
   }, [query]);
   // Search Explore takes the first six cards from the same discovery ranker as Home.
   const usePagedDiscover = process.env.EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER === "1" && !!viewerId;
+  const wallEnabled = usePagedDiscover && process.env.EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL === "1";
   const laterPhotos = useDiscoveryCatalogPages<LaterDiscoveryPhoto>({
     enabled: usePagedDiscover, ownerId: viewerId, canShow: (photo) =>
       typeof photo.title === "string" && typeof photo.category === "string" &&
@@ -220,13 +222,18 @@ function SearchContent() {
       affinityLookup, likedIds, savedIds, followingIds, currentUserId: viewerId, nowMs: rankingTime,
     });
     if (!usePagedDiscover) return base.slice(0,6);
-    const initial = new Set(base.map((photo) => photo.id));
-    return [...base, ...laterPhotos.rows.filter((photo) => !initial.has(photo.id)).map((photo): Product => ({
+    const initialPhotos = wallEnabled ? base.filter((photo) => !!photo.image_url?.trim() && listingMediaPolicy(photo.moderation) === "visible" && canShowSeller(photo.user_id)) : base;
+    const initial = new Set(initialPhotos.map((photo) => photo.id));
+    return [...initialPhotos, ...laterPhotos.rows.filter((photo) => !initial.has(photo.id)).map((photo): Product => ({
       ...photo, price: null, url: null, moderation: discoveryPageModeration(photo),
     }))];
-  }, [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime, usePagedDiscover, laterPhotos.rows]);
+  }, [products, affinityLookup, likedIds, savedIds, followingIds, viewerId, rankingTime, usePagedDiscover, wallEnabled, canShowSeller, laterPhotos.rows]);
+  useEffect(() => {
+    if (wallEnabled && !query && !inputIsAhead && !catalogPending && !blockedListingsPending && discoveryProducts.length < 12 &&
+        laterPhotos.more && !laterPhotos.loading && !laterPhotos.unavailable) void laterPhotos.loadMore();
+  }, [wallEnabled,query,inputIsAhead,catalogPending,blockedListingsPending,discoveryProducts.length,laterPhotos.more,laterPhotos.loading,laterPhotos.unavailable,laterPhotos.loadMore]);
   const onExploreScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!usePagedDiscover || query || inputIsAhead || catalogPending || !laterPhotos.more ||
+    if (!usePagedDiscover || query || inputIsAhead || catalogPending || (wallEnabled && blockedListingsPending) || !laterPhotos.more ||
         laterPhotos.loading || laterPhotos.unavailable) return;
     const {contentOffset,contentSize,layoutMeasurement} = event.nativeEvent;
     if (contentSize.height-contentOffset.y-layoutMeasurement.height < 400) void laterPhotos.loadMore();
@@ -435,7 +442,6 @@ function SearchContent() {
   const sellerUnavailable = canLookUpSellers && !sellerLoading && sellerResults.failed;
   const visibleSellers = !canLookUpSellers || sellerLoading
     ? [] : sellerResults.matches.filter((seller) => canShowSeller(seller.user_id)).slice(0, 20);
-  const blockedListingsPending = blocksStatus === "loading" || blocksStatus === "error";
   // Wait for comparable counts without restarting the seller lookup when the
   // local catalog or seller visibility changes. Never record the search text.
   useEffect(() => {
@@ -578,7 +584,7 @@ function SearchContent() {
           )}
         </View>
 
-        <SellerListingStatus />
+        {(!wallEnabled || !!query) && <SellerListingStatus />}
         {catalogRelevant && stagingSignInRequired && (
           <View style={styles.catalogNotice}>
             <Text accessibilityRole="alert" style={styles.catalogNoticeTitle}>Sign in to search Staging photos</Text>
@@ -615,6 +621,20 @@ function SearchContent() {
             <ActivityIndicator color="#111" />
             <Text style={styles.emptyText}>Updating search results…</Text>
           </View>
+        ) : wallEnabled && !query ? (
+          <>
+            {!catalogPending && !blockedListingsPending && discoveryProducts.length > 0 &&
+              <View testID="paged-discover-wall" style={{marginTop:10}}>
+                <ProductGrid photoFirst photoWall products={discoveryProducts.filter((item) => !!item.image_url &&
+                  listingMediaPolicy(item.moderation) === "visible" && canShowSeller(item.user_id))}
+                  onPressProduct={openProduct} onOpenFocus={rememberListingFocus} emptyTitle="No photos yet"
+                  emptyDescription="Photos will appear when people post them." />
+              </View>}
+            {!catalogPending && !blockedListingsPending && laterPhotos.more && laterPhotos.unavailable &&
+              <Pressable accessibilityRole="button" style={styles.emptySecondaryButton} onPress={() => void laterPhotos.loadMore()}>
+                <Text style={styles.emptySecondaryText}>Retry more photos</Text>
+              </Pressable>}
+          </>
         ) : !query ? (
           <>
             {prioritizeCreators && creatorSuggestions}
