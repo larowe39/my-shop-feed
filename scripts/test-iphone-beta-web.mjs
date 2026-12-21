@@ -5543,6 +5543,27 @@ test(discoveryPhotoRecovery
         await page.getByRole("tab", { name: "Collections", exact: true }).tap();
         await page.getByRole("button", { name: "Open private list: Fixture Drag List", exact: true }).tap();
         await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+        if (process.env.PENCHANT_SMOKE_PRIVATE_COLLECTION_TAB_SCOPE === "1") {
+          const notice = "Private collections stay in this browser tab and don’t sync.";
+          await visibleText(notice).waitFor();
+          const collections = (tab) => tab.getByRole("tab", { name: "Collections", exact: true });
+          const list = (tab) => tab.getByRole("button", { name: "Open private list: Fixture Drag List", exact: true });
+          await page.reload();
+          await collections(page).press("Enter");
+          await list(page).press("Enter");
+          await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+          const otherTab = await context.newPage();
+          try {
+            await otherTab.goto(origin + "/profile");
+            await collections(otherTab).press("Enter");
+            await otherTab.getByText(notice, { exact: true }).waitFor();
+            await otherTab.getByText("Hold a photo to add it to a private collection.", { exact: true }).waitFor();
+            assert.equal(await list(otherTab).count(), 0, "the same signed-in account cannot read another tab’s private list");
+          } finally {
+            await otherTab.close();
+          }
+          await page.getByRole("button", { name: "Open " + fixtureTitle, exact: true }).waitFor();
+        }
         if (categoryPhotoGestures && appAccountGateSmoke) {
           await page.getByRole("button", { name: "Sign Out", exact: true }).press("Enter");
           await page.getByRole("heading", { name: "PENCHANT · Account required", exact: true }).waitFor();

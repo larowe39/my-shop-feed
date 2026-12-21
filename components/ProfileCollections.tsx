@@ -38,7 +38,7 @@ export function ProfileCollections({ accountId, products, photosReady, photosFai
       <SavedListControls state={lists} onChoose={lists.setSelected} standalone independent={independent} />
       {lists.phase === "ready" && !lists.activeList && (
         <Text style={styles.copy}>{lists.lists.length ? "Choose a collection to see its photos." :
-          "Create a private list to begin collecting your saved photos."}</Text>
+          independent ? "Hold a photo to add it to a private collection." : "Create a private list to begin collecting your saved photos."}</Text>
       )}
       {lists.phase === "ready" && lists.activeList && (!photosReady || older.status === "loading" ? (
         <Text accessibilityLiveRegion="polite" style={styles.copy}>
