@@ -248,3 +248,16 @@ It reads one bounded line, rejects extra text without echoing it, and reports
 the stated HTTP status, UTC minute, and the next safe diagnostic step. It
 does not check or send anything, prove a save, or identify why Storage
 returned a generic 400. Do not send terminal logs, links, or credentials.
+
+### Compare the copied receipt with a separate read-only metadata export
+
+An authorized operator can prepare JSON on stdin for
+`node scripts/crosscheck-staging-photo-receipt.mjs` with only these fields:
+`receipt` (the copied line), `readiness` (the single metadata row or one-row
+array), and optionally `preparedJpegBytes` (a separately known byte count for
+the actual prepared JPEG). The script opens no files and calls no services.
+If the bucket is missing, public, or its privacy is unknown, the result
+stops at verifying the intended private environment. A configured result
+still does not diagnose a 400, confirm an account's write access, or authorize
+a retry. An offline SQL fixture deliberately demonstrates configured-looking
+policy metadata with an INSERT that remains denied by row security.

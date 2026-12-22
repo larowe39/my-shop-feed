@@ -1752,6 +1752,28 @@ test(discoveryPhotoRecovery
         });
         assert.equal(guidance.actualPostVerified,false);
         assert.equal(guidance.actualUploadVerified,false);
+        const readOnlyStageMetadata = {
+          bucket_exists:true,bucket_is_private:true,bucket_max_bytes:5242880,bucket_allows_jpeg:true,
+          storage_rls_enabled:true,authenticated_storage_insert_grant:true,
+          expected_fixture_insert_policy_present:true,expected_fixture_scope_policy_present:true,
+        };
+        const crosscheck = fileURLToPath(new URL("./crosscheck-staging-photo-receipt.mjs",import.meta.url));
+        for (const [privacy,next] of [[true,"look-up-short-storage-error"],[false,"verify-intended-private-staging"]]) {
+          const verification = spawnSync(process.execPath,[crosscheck],{
+            input:JSON.stringify({receipt:copiedLine,readiness:{...readOnlyStageMetadata,bucket_is_private:privacy},
+              preparedJpegBytes:replacementJpeg.length}),
+            encoding:"utf8",timeout:2000,
+          });
+          assert.equal(verification.status,0,verification.stderr);
+          const operational = JSON.parse(verification.stdout);
+          assert.deepEqual(operational.nextSteps.map(({code})=>code),[next]);
+          assert.equal(operational.receipt.status,400);
+          assert.equal(operational.causeVerified,false);
+          assert.equal(operational.fixtureAuthorizationVerified,false);
+          assert.equal(operational.actualUploadVerified,false);
+          assert.equal(operational.actualPostVerified,false);
+        }
+
         assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
         await page.evaluate(() => Object.defineProperty(navigator.clipboard,"writeText",{
           configurable:true, value:() => Promise.reject(new Error("Fixture denial")),

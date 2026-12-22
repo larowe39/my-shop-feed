@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
+import { crosscheckStagingPhotoReceipt } from "./crosscheck-staging-photo-receipt.mjs";
 
 test("the read-only upload inventory distinguishes a missing, JPEG-blocked, or prepared fixture bucket", async (t) => {
   const db = new PGlite("memory://");
@@ -33,6 +34,7 @@ test("the read-only upload inventory distinguishes a missing, JPEG-blocked, or p
   assert.equal(restricted.expected_fixture_insert_policy_present, false);
 
   await db.exec(`
+    grant usage on schema storage to authenticated;
     grant insert on storage.objects to authenticated;
     create policy penchant_stage_product_image_insert on storage.objects for insert to authenticated with check (false);
     create policy penchant_stage_product_image_scope on storage.objects as restrictive for insert to authenticated with check (false);
@@ -47,4 +49,17 @@ test("the read-only upload inventory distinguishes a missing, JPEG-blocked, or p
   assert.equal(configured.expected_fixture_insert_policy_present, true);
   assert.equal(configured.expected_fixture_scope_policy_present, true);
   assert.equal("can_publish" in configured, false, "policy presence is not an authorization check");
+  const report = crosscheckStagingPhotoReceipt({
+    receipt:"Staging photo upload · HTTP 400 · 2026-12-21 22:15 UTC · No post attempted",
+    readiness:configured, preparedJpegBytes:12288,
+  });
+  assert.equal(report.metadataState,"configured");
+  assert.equal(report.fixtureAuthorizationVerified,false);
+  assert.equal(report.causeVerified,false);
+  assert.deepEqual(report.nextSteps.map(({code})=>code),["look-up-short-storage-error"]);
+  await assert.rejects(db.exec(`
+    set role authenticated;
+    insert into storage.objects values ('product-images','synthetic-do-not-return.jpg')
+  `),/row-level security/);
+
 });
