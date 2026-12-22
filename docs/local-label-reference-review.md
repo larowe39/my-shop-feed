@@ -34,8 +34,14 @@ edit. Switching drafts, leaving Studio, replacing the close-up, or pressing
 Clear retires an in-flight result. A separate printed competing brand vetoes
 the suggestion.
 
-The enabled sample recognizes the complete printed **Red Bull Energy Drink**
-label only. It can supply the existing starter brand and Food & Drink category
+The optional review roster covers the complete printed **Red Bull Energy
+Drink** name and two explicit electronics starter models: **Sony ILCE-7M4**
+([Sony help guide](https://helpguide.sony.net/ilc/2110/v1/en/contents/TP1000660153.html))
+and **Canon EOS R10** ([Canon guide](https://cam.start.canon/en/C006/manual/html/index.html)).
+A printed model has to appear alongside its matching brand. Brand-only,
+conflicting models or brands, or disagreement with a manually chosen category
+produce no suggestion. Other known Canon and Sony seed codes can veto a
+conflicting match but cannot themselves become suggestions in this pilot. It can supply the existing starter brand and corresponding category
 after acceptance, not a retailer URL or verified database product. It is not
 general object identification, logo recognition, or a complete catalog. Native
 Studio and the default web build do not enable it.
@@ -50,6 +56,7 @@ PENCHANT_CHROMIUM_PATH=/path/to/chromium node --test scripts/test-local-web-labe
 PENCHANT_CHROMIUM_PATH=/path/to/chromium node scripts/pilot-regressions.mjs --suite studioLocalWebPrintedLabelReview
 PENCHANT_CHROMIUM_PATH=/path/to/chromium node scripts/pilot-regressions.mjs --suite studioLocalWebLabelKeepsOriginalPhoto
 PENCHANT_CHROMIUM_PATH=/path/to/chromium node scripts/pilot-regressions.mjs --suite studioLocalWebLabelMissingAssets
+PENCHANT_CHROMIUM_PATH=/path/to/chromium node scripts/pilot-regressions.mjs --suite studioLocalWebLabelElectronicsReview
 # Optional equivalent worker check using a locally provisioned Playwright Linux WebKit:
 PENCHANT_LOCAL_LABEL_WEBKIT_PATH=/path/to/webkit/pw_run.sh node --test scripts/test-local-web-label-reader.mjs
 PENCHANT_LOCAL_LABEL_WEBKIT_PATH=/path/to/webkit/pw_run.sh node scripts/pilot-regressions.mjs --suite studioLocalWebPrintedLabelReview

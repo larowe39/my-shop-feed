@@ -1,7 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { localWebLabelSuggestion, type LocalWebLabelPick } from "../lib/localWebLabelSuggestion";
+import { LOCAL_LABEL_CATEGORY_TITLES, localWebLabelSuggestion, type LocalWebLabelPick } from "../lib/localWebLabelSuggestion";
 import { readLocalWebLabel } from "../lib/readLocalWebLabel";
 import { WebLocalLabelCrop } from "./WebLocalLabelCrop";
 import type { LocalWebLabelReviewProps } from "./LocalWebLabelReview";
@@ -15,7 +15,7 @@ const hints: Partial<Record<Status, string>> = {
   empty: "No supported product label was recognized. Your photo and caption are unchanged.",
 };
 
-export function LocalWebLabelReview({ postPhoto, disabled, onApply }: LocalWebLabelReviewProps) {
+export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, onApply }: LocalWebLabelReviewProps) {
   const input = useRef<HTMLInputElement | null>(null);
   const active = useRef(false);
   const request = useRef<AbortController | null>(null);
@@ -39,7 +39,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, onApply }: LocalWebLa
       clear();
     };
   }, [clear]));
-  useLayoutEffect(() => { clear(); }, [postPhoto, disabled, clear]);
+  useLayoutEffect(() => { clear(); }, [postPhoto, disabled, selectedCategory, clear]);
   useEffect(() => {
     const hidden = () => { if (document.hidden) clear(); };
     document.addEventListener("visibilitychange", hidden);
@@ -82,7 +82,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, onApply }: LocalWebLa
         setStatus(result.state === "unsupported" ? "unsupported" : "unavailable");
         return;
       }
-      const next = localWebLabelSuggestion(result.labels);
+      const next = localWebLabelSuggestion(result.labels, selectedCategory);
       setPick(next);
       setStatus(next ? "review" : "empty");
     } catch {
@@ -98,7 +98,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, onApply }: LocalWebLa
   return (
     <View style={styles.panel}>
       <Text accessibilityRole="header" style={styles.title}>Read a printed product label</Text>
-      <Text style={styles.hint}>Optional browser pilot for Red Bull Energy Drink. It reads printed words, not logos. The close-up stays on this device and is never posted.</Text>
+      <Text style={styles.hint}>Optional browser pilot for a few printed labels and model names. It does not read logos. The close-up stays on this device and is never posted.</Text>
       <input ref={input} type="file" accept="image/jpeg,image/png" aria-label="Separate product label file" tabIndex={-1}
         hidden disabled={disabled} onChange={(event) => choose(event.currentTarget.files?.[0] ?? null)} />
       <Pressable accessibilityRole="button" style={styles.action} disabled={disabled} onPress={() => input.current?.click()}>
@@ -135,7 +135,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, onApply }: LocalWebLa
       {hints[status] ? <Text accessibilityLiveRegion="polite" style={styles.hint}>{hints[status]}</Text> : null}
       {pick && status === "review" ? (
         <View>
-          <Text accessibilityLiveRegion="polite" style={styles.hint}>Suggested from the label: {pick.product.name} · Food &amp; Drink. No product link will be added.</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.hint}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. No product link will be added.</Text>
           <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={() => {
             if (!active.current || disabled) return;
             onApply(pick);

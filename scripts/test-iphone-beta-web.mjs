@@ -161,7 +161,8 @@ const localWebLabelReview = taggedComposer === "food-drink-pilot" &&
   process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL === "1";
 const localWebLabelPublish = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_PUBLISH === "1";
 const localWebLabelMissingAssets = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_MISSING_ASSETS === "1";
-const localWebLabelCropMode = localWebLabelPublish && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP === "1";
+const localWebLabelCropMode = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP === "1";
+const localWebLabelElectronics = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_ELECTRONICS === "1";
 const captionAfterUnreadableBarcode = taggedComposer === "food-drink-pilot" &&
   process.env.PENCHANT_SMOKE_CAPTION_AFTER_UNREADABLE_BARCODE === "1";
 const unreadableBarcodeLedger = captionAfterUnreadableBarcode &&
@@ -6514,21 +6515,21 @@ test(discoveryPhotoRecovery
       if (!localWebLabelReview) {
         assert.equal(await page.getByRole("button", {name:"Choose a separate label close-up", exact:true}).count(), 0);
       }
-      const postImageBytes = localWebLabelCropMode ? Buffer.from(await page.evaluate(() => {
+      const postImageBytes = localWebLabelCropMode ? Buffer.from(await page.evaluate((camera) => {
         const c = document.createElement("canvas");
         c.width = 1800; c.height = 880;
         const ctx = c.getContext("2d");
         ctx.fillStyle = "white"; ctx.fillRect(0, 0, c.width, c.height);
         ctx.fillStyle = "black"; ctx.textAlign = "center"; ctx.font = "bold 118px Arial";
-        ctx.fillText("RED BULL", 500, 275);
-        ctx.fillText("ENERGY DRINK", 500, 420);
-        ctx.fillText("NIKE", 1460, 380);
+        ctx.fillText(camera ? "CANON" : "RED BULL", 500, 275);
+        ctx.fillText(camera ? "EOS R10" : "ENERGY DRINK", 500, 420);
+        ctx.fillText(camera ? "SONY" : "NIKE", 1460, 380);
         return c.toDataURL("image/jpeg", 0.92).split(",")[1];
-      }), "base64") : replacementJpeg;
+      }, localWebLabelElectronics), "base64") : replacementJpeg;
       if (localWebLabelReview) {
         const [postChooser] = await Promise.all([page.waitForEvent("filechooser"),
           page.getByRole("button", { name: "Photo Library", exact: true }).click()]);
-        await postChooser.setFiles(localWebLabelPublish
+        await postChooser.setFiles(localWebLabelPublish || localWebLabelCropMode
           ? { name: "fixture-post-workbench.jpg", mimeType: "image/jpeg", buffer: postImageBytes }
           : { name: "fixture-main-post.png", mimeType: "image/png", buffer: fixtureAvatarPng });
         await visibleText("Photo Ready").waitFor();
@@ -6550,6 +6551,7 @@ test(discoveryPhotoRecovery
           assert.equal(await apply.count(), 0, "the full synthetic photo shows two competing brands");
           await dimension("width").fill("60");
           await crop.getByRole("button", { name: "Read this label crop privately", exact: true }).click();
+          if (localWebLabelElectronics) await visibleText("Suggested from the label: EOS R10 · Electronics. No product link will be added.").waitFor();
         } else {
           const labelFile = page.getByLabel("Separate product label file", { exact: true });
           const makeLabel = async (lines) => Buffer.from(await page.evaluate((words) => {
@@ -6563,6 +6565,27 @@ test(discoveryPhotoRecovery
           }, lines), "base64");
           const competingLabel = await makeLabel(["RED BULL", "ENERGY DRINK", "NIKE"]);
           const readyLabel = await makeLabel(["RED BULL", "ENERGY DRINK"]);
+          if (localWebLabelElectronics) {
+            const mixed = await makeLabel(["SONY", "ILCE-7M4", "CANON"]);
+            await labelFile.setInputFiles({name:"fixture-mixed-model.jpg.png", mimeType:"image/png", buffer:mixed});
+            await page.getByRole("button", {name:"Read label privately", exact:true}).click();
+            await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+            assert.equal(await brand.inputValue(), "");
+            const sony = await makeLabel(["SONY", "ILCE-7M4"]);
+            await labelFile.setInputFiles({name:"fixture-model-label.png", mimeType:"image/png", buffer:sony});
+            await page.getByRole("button", {name:"Read label privately", exact:true}).click();
+            await visibleText("Suggested from the label: Alpha 7 IV · Electronics. No product link will be added.").waitFor();
+            assert.equal(await brand.inputValue(), "", "a model match remains a proposal");
+            await page.getByRole("button", {name:"Use label suggestion", exact:true}).click();
+            assert.equal(await brand.inputValue(), "Sony");
+            await visibleText("Electronics · Filled from the product").waitFor();
+            await visibleText("Photo Ready").waitFor();
+            await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+            assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+            assert.equal(publishWrites, 0);
+            assert.deepEqual(failures, []);
+            return;
+          }
           if (localWebLabelMissingAssets) {
             await labelFile.setInputFiles({ name: "fixture-missing-engine.png", mimeType: "image/png", buffer: readyLabel });
             await page.getByRole("button", { name: "Read label privately", exact: true }).click();
@@ -6618,8 +6641,8 @@ test(discoveryPhotoRecovery
         assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
         assert.equal(publishWrites, 0);
         await apply.click();
-        assert.equal(await brand.inputValue(), "Red Bull");
-        await visibleText("Food & Drink · Filled from the product").waitFor();
+        assert.equal(await brand.inputValue(), localWebLabelElectronics ? "Canon" : "Red Bull");
+        await visibleText((localWebLabelElectronics ? "Electronics" : "Food & Drink") + " · Filled from the product").waitFor();
         await visibleText("Photo Ready").waitFor();
         assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
         assert.ok(state.syntheticLocalLabelRequests?.some((path) => path.endsWith("/eng.traineddata.gz")));
