@@ -6541,6 +6541,62 @@ test(discoveryPhotoRecovery
           await page.getByRole("button", { name: "Crop a label from this photo", exact: true }).click();
           const crop = page.getByRole("region", { name: "Crop a label from the post photo", exact: true });
           const dimension = (name) => crop.getByRole("spinbutton", { name: "Crop " + name, exact: true });
+          if (process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_TOUCH === "1") {
+            const cdp = await context.newCDPSession(page);
+            const image = crop.getByRole("img", { name: "Your post photo with the selected label crop", exact: true });
+            const frameByTouch = async (cancel = false) => {
+              await image.scrollIntoViewIfNeeded();
+              const box = await image.boundingBox();
+              assert.ok(box && box.width > 100 && box.height > 45, "crop image has a touchable area");
+              const point = (fx, fy) => ({x: Math.round(box.x+box.width*fx), y: Math.round(box.y+box.height*fy), id:91});
+              await cdp.send("Input.dispatchTouchEvent", {type:"touchStart", touchPoints:[point(.02,.04)]});
+              await cdp.send("Input.dispatchTouchEvent", {type:"touchMove", touchPoints:[point(.28,.34)]});
+              await cdp.send("Input.dispatchTouchEvent", {type:"touchMove", touchPoints:[point(.60,.88)]});
+              await cdp.send("Input.dispatchTouchEvent", {type:cancel?"touchCancel":"touchEnd", touchPoints:[]});
+            };
+            await frameByTouch(true);
+            assert.equal(await dimension("width").inputValue(), "80", "cancelling the gesture must not move the frame");
+            await frameByTouch();
+            assert.ok(Number(await dimension("width").inputValue()) >= 56 && Number(await dimension("width").inputValue()) <= 60);
+            assert.equal(state.syntheticLocalLabelRequests?.length ?? 0, 0, "touch framing must not start OCR");
+            let started, release;
+            const seen = new Promise((resolve) => { started = resolve; });
+            const resume = new Promise((resolve) => { release = resolve; });
+            testContext.after(() => release());
+            state.syntheticLocalLabelHold = { started, release:resume };
+            await crop.getByRole("button", {name:"Read this label crop privately", exact:true}).tap();
+            await seen;
+            const [replace] = await Promise.all([page.waitForEvent("filechooser"),
+              page.getByRole("button", {name:"Change photo", exact:true}).click()]);
+            const nextPhoto = Buffer.from(await page.evaluate(() => {
+              const c = document.createElement("canvas");
+              c.width = 1800; c.height = 880;
+              const ctx = c.getContext("2d");
+              ctx.fillStyle = "white"; ctx.fillRect(0, 0, c.width, c.height);
+              ctx.fillStyle = "black"; ctx.textAlign = "center"; ctx.font = "bold 118px Arial";
+              ctx.fillText("CANON", 500, 275); ctx.fillText("EOS R10", 500, 420); ctx.fillText("SONY", 1460, 380);
+              return c.toDataURL("image/jpeg",0.92).split(",")[1];
+            }),"base64");
+            assert.notDeepEqual(nextPhoto, postImageBytes);
+            await replace.setFiles({name:"fixture-new-label.jpg",mimeType:"image/jpeg",buffer:nextPhoto});
+            await crop.waitFor({state:"hidden"});
+            release();
+            assert.equal(await apply.count(), 0);
+            assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+            assert.equal(await brand.inputValue(), "");
+            await page.getByRole("button", {name:"Crop a label from this photo", exact:true}).tap();
+            await frameByTouch();
+            await crop.getByRole("button", {name:"Read this label crop privately", exact:true}).tap();
+            await visibleText("Suggested from the label: EOS R10 · Electronics. No product link will be added.").waitFor();
+            assert.equal(await visibleText("Suggested from the label: Red Bull Energy Drink · Food & Drink. No product link will be added.").count(),0);
+            assert.equal(await brand.inputValue(), "");
+            await apply.tap();
+            assert.equal(await brand.inputValue(), "Canon");
+            assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+            assert.equal(publishWrites, 0);
+            assert.deepEqual(failures, []);
+            return;
+          }
           await dimension("left").fill("0");
           await dimension("top").fill("0");
           await dimension("width").fill("100");

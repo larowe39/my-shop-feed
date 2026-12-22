@@ -14,7 +14,10 @@ const allowed = new Set([
 ]);
 
 test("a real isolated browser reads synthetic printed lines using only same-origin static assets", { timeout: 60_000 }, async () => {
-  for (const file of allowed) await readFile(new URL(file, assets));
+  const fileSizes = new Map(await Promise.all(Array.from(allowed, async (file) =>
+    [file, (await readFile(new URL(file, assets))).byteLength])));
+  const assetRequests = () => seen.filter(([, path]) => path.startsWith("/penchant-local-label-v1/"))
+    .map(([, path]) => path.split("/").at(-1));
   const adapter = ts.transpileModule(
     await readFile(new URL("lib/readLocalWebLabel.ts", root), "utf8"),
     { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 } },
@@ -66,7 +69,8 @@ test("a real isolated browser reads synthetic printed lines using only same-orig
     });
     const page = await context.newPage();
     await page.goto(origin);
-    const result = await page.evaluate(async () => {
+    assert.deepEqual(assetRequests(), [], "page open must not fetch recognizer assets");
+    const setup = await page.evaluate(async () => {
       const { readLocalWebLabel } = await import("/adapter.js");
       const ctrl = new AbortController();
       const wrong = await readLocalWebLabel(new Blob([new Uint8Array(128)], { type: "image/png" }), ctrl.signal);
@@ -82,21 +86,37 @@ test("a real isolated browser reads synthetic printed lines using only same-orig
       const cancelled = new AbortController();
       cancelled.abort();
       const aborted = await readLocalWebLabel(fixture, cancelled.signal);
-      const read = await readLocalWebLabel(fixture, ctrl.signal);
+      window.syntheticLabelForRead = fixture;
+      return {wrong, aborted};
+    });
+    assert.equal(setup.wrong.state, "unsupported");
+    assert.equal(setup.aborted.state, "cancelled");
+    assert.deepEqual(assetRequests(), [], "bad or already cancelled photos must not fetch assets");
+    const read = await page.evaluate(async () => {
+      const {readLocalWebLabel} = await import("/adapter.js");
+      return readLocalWebLabel(window.syntheticLabelForRead, new AbortController().signal);
+    });
+    const fetched = assetRequests();
+    const fixed = ["recognize-worker.js","tesseract.min.js","worker.min.js","eng.traineddata.gz"];
+    for (const file of fixed) assert.equal(fetched.filter((item) => item === file).length, 1, file + " must load once");
+    const cores = fetched.filter((name) => name.endsWith(".wasm.js"));
+    assert.equal(cores.length, 1, "cold read selects a single compatible engine");
+    assert.equal(fetched.length, fixed.length + cores.length);
+    const bytes = fetched.reduce((sum, file) => sum + fileSizes.get(file), 0);
+    assert.ok(bytes > 0 && bytes <= 7 * 1024 * 1024, "cold-read raw staged assets exceed 7 MiB");
+    const interrupted = await page.evaluate(async () => {
+      const {readLocalWebLabel} = await import("/adapter.js");
+      const fixture = window.syntheticLabelForRead;
+      delete window.syntheticLabelForRead;
       const pendingAbort = new AbortController();
       const inFlight = readLocalWebLabel(fixture, pendingAbort.signal);
       setTimeout(() => pendingAbort.abort(), 20);
-      const interrupted = await inFlight;
-      return { wrong, aborted, read, interrupted };
+      return inFlight;
     });
-    assert.equal(result.wrong.state, "unsupported");
-    assert.equal(result.aborted.state, "cancelled");
-    assert.equal(result.interrupted.state, "cancelled");
-    assert.equal(result.read.state, "read");
-    assert.deepEqual(result.read.labels.map((item) => item.text), ["RED BULL", "ENERGY DRINK"]);
-    assert.ok(result.read.labels.every((item) => item.confidence > 0.92 && item.bounds));
-    assert.ok(seen.some(([, p]) => p.endsWith("/eng.traineddata.gz")));
-    assert.ok(seen.some(([, p]) => p.endsWith("/worker.min.js")));
+    assert.equal(interrupted.state, "cancelled");
+    assert.equal(read.state, "read");
+    assert.deepEqual(read.labels.map((item) => item.text), ["RED BULL", "ENERGY DRINK"]);
+    assert.ok(read.labels.every((item) => item.confidence > 0.92 && item.bounds));
     assert.deepEqual(unexpected, []);
   } finally {
     await browser?.close();

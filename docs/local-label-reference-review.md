@@ -92,3 +92,11 @@ suggestion. The local mock Storage fixture accepts exactly the original
 uncropped bytes, and a different fixture account can read that post with no
 invented catalog ID or retailer link. This does not verify the actual iPhone
 file picker, HEIC, or any hosted preview.
+
+### Crop interaction fixture
+
+The Chromium mobile-sized touch fixture cancels one touch frame, draws another, then replaces the original photograph while the local OCR worker is held. The earlier read must not produce a suggestion for the replacement. A fresh crop stays review-only and preserves the caption. This is an emulated browser gesture, not an iPhone test.
+
+### Browser load budget
+
+The isolated worker test verifies no assets are requested on page open, a rejected photo, or an already-cancelled read. A cold scan requests one compatible engine, one language file, and the three small scripts, at most 7 MiB of combined raw staged assets. The pinned files total about 6.76 MiB for a single engine path before transport compression or browser caching. This fixture measures neither cellular latency nor actual device memory.
