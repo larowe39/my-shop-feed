@@ -169,3 +169,40 @@ test("an unrecognized close-up stays empty rather than scanning the main photo a
   } }), { state: "empty" });
   assert.deepEqual(reads, [referenceUri]);
 });
+
+const bottledFixture = [{
+  key: "fixture-bottled", brandKey: "fixture-brand", name: "Fixture Sparkling Water", category: "food-drink",
+  models: [], verifiedPrintedNames: ["Fixture Workshop Sparkling Water"],
+}];
+const labelLine = (text, top, left = .25, confidence = .97) => ({
+  text, confidence, bounds: { left, top, right: left + .32, bottom: top + .08 },
+});
+const separatedFixture = [labelLine("Fixture Workshop", .2), labelLine("Sparkling Water", .30)];
+const linesFrom = (labels) => async () => ({labels});
+
+test("a selected close-up can match a verified complete name across two aligned lines", async () => {
+  const closeUp = await referenceCall({ products: bottledFixture, readOnDevice: linesFrom(separatedFixture) });
+  assert.equal(closeUp.evidence?.product?.key, "fixture-bottled");
+  assert.doesNotMatch(JSON.stringify(closeUp), /bounds|Sparkling Water.*top|\/synthetic/);
+  const full = await call({ products: bottledFixture, readOnDevice: linesFrom(separatedFixture) });
+  assert.equal(full.evidence?.brand?.key, "fixture-brand");
+  assert.equal(full.evidence?.product, undefined, "full-photo labels do not opt into close-up assembly");
+});
+
+test("far, weak, misaligned, malformed and catalog-unapproved close-up lines stay unconfirmed", async () => {
+  for (const lower of [labelLine("Sparkling Water", .6), labelLine("Sparkling Water", .3, .65),
+    labelLine("Sparkling Water", .3, .25, .86), { text: "Sparkling Water", confidence: .99,
+      bounds: { left: -1, top: .30, right: .57, bottom: .38 } }]) {
+    const found = await referenceCall({ products: bottledFixture, readOnDevice: linesFrom([separatedFixture[0], lower]) });
+    assert.equal(found.evidence?.product, undefined);
+  }
+  const displayOnly = await referenceCall({ products: [{ ...bottledFixture[0], verifiedPrintedNames: [] }],
+    readOnDevice: linesFrom(separatedFixture) });
+  assert.equal(displayOnly.evidence?.product, undefined);
+});
+
+test("a close-up continuation never suppresses an original competing brand", async () => {
+  const conflict = await referenceCall({ brands: [...brands, { key: "corvus", name: "Corvus" }], products: bottledFixture,
+    readOnDevice: linesFrom([...separatedFixture, labelLine("Corvus", .60)]) });
+  assert.equal(conflict.state, "empty");
+});

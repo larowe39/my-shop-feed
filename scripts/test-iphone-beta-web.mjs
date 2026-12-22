@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright-core";
+import { chromium, webkit } from "playwright-core";
 import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
 import { FIXTURE_WEB_CASE_LIMIT_MS, FIXTURE_WEB_EXPORT_LIMIT_MS, verifyWebExportReceipt } from "./fixtures/web-export-receipt.mjs";
 import { replacementJpeg } from "./fixtures/staging-photo-replacement-jpeg.mjs";
@@ -157,6 +157,10 @@ const categoryCollectionHold = process.env.PENCHANT_SMOKE_CATEGORY_COLLECTION_HO
 const discoverCollectionHold = discoverWebDoubleTap || profileCollections || process.env.PENCHANT_SMOKE_DISCOVER_COLLECTION_HOLD === "1";
 const feedCollectionHold = categoryCollectionHold || discoverCollectionHold || process.env.PENCHANT_SMOKE_FEED_COLLECTION_HOLD === "1";
 const feedCollectionOwnerSwitch = feedCollectionHold && process.env.PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH === "1";
+const localWebLabelReview = taggedComposer === "food-drink-pilot" &&
+  process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL === "1";
+const localWebLabelPublish = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_PUBLISH === "1";
+const localWebLabelMissingAssets = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_MISSING_ASSETS === "1";
 const captionAfterUnreadableBarcode = taggedComposer === "food-drink-pilot" &&
   process.env.PENCHANT_SMOKE_CAPTION_AFTER_UNREADABLE_BARCODE === "1";
 const unreadableBarcodeLedger = captionAfterUnreadableBarcode &&
@@ -441,6 +445,7 @@ function exportWeb(dir, origin, tempRoot) {
         EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL: "1",
       } : {}),
       ...(taggedComposer === "food-drink-pilot" ? { EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY: "1" } : {}),
+      ...(localWebLabelReview ? { EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_DISCOVER: "1" } : {}),
       ...(process.env.PENCHANT_SMOKE_PAGED_DISCOVER_WALL === "1" ? { EXPO_PUBLIC_PENCHANT_PAGED_PHOTO_WALL: "1" } : {}),
       ...(taggedComposer || taggedReplacement || photoLedNoLegacyPrice || detailPrivateListsSmoke ? { EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER: "1" } : {}),
@@ -1172,7 +1177,24 @@ test(discoveryPhotoRecovery
       const file = routes.has(url.pathname)
         ? join(dist, "index.html") : resolve(dist, "." + decodeURIComponent(url.pathname));
       assert.ok(file.startsWith(dist + sep));
+      if (localWebLabelMissingAssets && url.pathname === "/penchant-local-label-v1/recognize-worker.js") {
+        response.writeHead(404).end();
+        return;
+      }
       const data = await readFile(file);
+      if (localWebLabelReview && url.pathname.startsWith("/penchant-local-label-v1/")) {
+        state.syntheticLocalLabelRequests ??= [];
+        state.syntheticLocalLabelRequests.push(url.pathname);
+        if (url.pathname.endsWith("/recognize-worker.js") && state.syntheticLocalLabelHold) {
+          const hold = state.syntheticLocalLabelHold;
+          state.syntheticLocalLabelHold = null;
+          hold.started();
+          await Promise.race([hold.release, new Promise((resolve) => response.once("close", resolve))]);
+          if (response.destroyed) return;
+        }
+        response.setHeader("Content-Security-Policy",
+          "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; object-src 'none'");
+      }
       response.writeHead(200, { "Content-Type": mimeTypes[extname(file)] ?? "application/octet-stream" });
       response.end(data);
     } catch (error) {
@@ -1186,7 +1208,10 @@ test(discoveryPhotoRecovery
     const local = `http://127.0.0.1:${server.address().port}`;
     origin = mockStagingHost ? stage : local;
     await exportWeb(dist, origin, tmp);
-    browser = await chromium.launch({ executablePath: process.env.PENCHANT_CHROMIUM_PATH || undefined });
+    const labelWebKitPath = localWebLabelReview ? process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH : undefined;
+    browser = labelWebKitPath
+      ? await webkit.launch({ executablePath: labelWebKitPath, headless: true })
+      : await chromium.launch({ executablePath: process.env.PENCHANT_CHROMIUM_PATH || undefined });
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },
       hasTouch: true,
@@ -6483,8 +6508,99 @@ test(discoveryPhotoRecovery
       await page.getByRole("tab", { name: /Upload$/ }).click();
       const brand = page.getByRole("textbox", { name: "Brand", exact: true });
       const joinedBrandCaption = process.env.PENCHANT_SMOKE_JOINED_BRAND_CAPTION === "1";
-      const postTitle = joinedBrandCaption ? "Redbull Energy Drink on the workbench." : "Fixture workbench break";
-      if (joinedBrandCaption) {
+      const postTitle = localWebLabelReview ? "An unchanged fixture caption." :
+        joinedBrandCaption ? "Redbull Energy Drink on the workbench." : "Fixture workbench break";
+      if (!localWebLabelReview) {
+        assert.equal(await page.getByRole("button", {name:"Choose a separate label close-up", exact:true}).count(), 0);
+      }
+      if (localWebLabelReview) {
+        const [postChooser] = await Promise.all([page.waitForEvent("filechooser"),
+          page.getByRole("button", { name: "Photo Library", exact: true }).click()]);
+        await postChooser.setFiles(localWebLabelPublish
+          ? { name: "fixture-post-workbench.jpg", mimeType: "image/jpeg", buffer: replacementJpeg }
+          : { name: "fixture-main-post.png", mimeType: "image/png", buffer: fixtureAvatarPng });
+        await visibleText("Photo Ready").waitFor();
+        const caption = page.getByPlaceholder("e.g. The lamp over my workbench", { exact: true });
+        await caption.fill("An unchanged fixture caption.");
+        const labelFile = page.getByLabel("Separate product label file", { exact: true });
+        assert.equal(state.syntheticLocalLabelRequests?.length ?? 0, 0, "choosing the main photo must not load the label reader");
+        const makeLabel = async (lines) => Buffer.from(await page.evaluate((words) => {
+          const c = document.createElement("canvas");
+          c.width = 1080; c.height = 800;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "white"; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.fillStyle = "black"; ctx.textAlign = "center"; ctx.font = "bold 105px Arial";
+          words.forEach((line, index) => ctx.fillText(line, 540, 254 + 126 * index));
+          return c.toDataURL("image/png").split(",")[1];
+        }, lines), "base64");
+        const competingLabel = await makeLabel(["RED BULL", "ENERGY DRINK", "NIKE"]);
+        const readyLabel = await makeLabel(["RED BULL", "ENERGY DRINK"]);
+        if (localWebLabelMissingAssets) {
+          await labelFile.setInputFiles({ name: "fixture-missing-engine.png", mimeType: "image/png", buffer: readyLabel });
+          await page.getByRole("button", { name: "Read label privately", exact: true }).click();
+          await visibleText("The local label reader is unavailable. You can type a brand or leave product details blank.").waitFor();
+          assert.equal(await page.getByRole("button", { name: "Use label suggestion", exact: true }).count(), 0);
+          await brand.fill("Nike");
+          assert.equal(await brand.inputValue(), "Nike");
+          assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+          await visibleText("Photo Ready").waitFor();
+          assert.equal(publishWrites, 0);
+          assert.deepEqual(failures, []);
+          return;
+        }
+        if (process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_RETIRE === "1") {
+          let started, resolveHeld;
+          const seen = new Promise((resolve) => { started = resolve; });
+          const release = new Promise((resolve) => { resolveHeld = resolve; });
+          testContext.after(() => resolveHeld());
+          state.syntheticLocalLabelHold = { started, release };
+          await labelFile.setInputFiles({ name: "fixture-retired-label.png", mimeType: "image/png", buffer: readyLabel });
+          await page.getByRole("button", { name: "Read label privately", exact: true }).click();
+          await seen;
+          await page.getByRole("button", { name: "Clear label close-up", exact: true }).click();
+          resolveHeld();
+          assert.equal(await brand.inputValue(), "");
+          assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+          assert.equal(await page.getByRole("button", {name:"Use label suggestion",exact:true}).count(), 0);
+          assert.equal(await visibleText("Reading the selected label on this device…").count(), 0);
+          assert.equal(publishWrites, 0);
+        }
+        const assetsBeforePicking = state.syntheticLocalLabelRequests?.length ?? 0;
+        await labelFile.setInputFiles({ name: "fixture-competing-label.png", mimeType: "image/png", buffer: competingLabel });
+        assert.equal(state.syntheticLocalLabelRequests?.length ?? 0, assetsBeforePicking,
+          "choosing the close-up must not automatically scan");
+        await page.getByRole("button", { name: "Read label privately", exact: true }).click();
+        await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+        const apply = page.getByRole("button", { name: "Use label suggestion", exact: true });
+        assert.equal(await apply.count(), 0);
+        assert.equal(await brand.inputValue(), "");
+        await labelFile.setInputFiles({ name: "fixture-printed-label.png", mimeType: "image/png", buffer: readyLabel });
+        await page.getByRole("button", { name: "Read label privately", exact: true }).click();
+        await apply.waitFor();
+        assert.equal(await brand.inputValue(), "", "recognition alone must not fill any field");
+        if (process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_RETIRE === "1") {
+          await brand.fill("Nike");
+          await apply.waitFor({ state: "hidden" });
+          assert.equal(await brand.inputValue(), "Nike", "a manual brand edit retires the old review");
+          assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+          assert.equal(publishWrites, 0);
+          assert.deepEqual(failures, []);
+          return;
+        }
+        assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+        assert.equal(publishWrites, 0);
+        await apply.click();
+        assert.equal(await brand.inputValue(), "Red Bull");
+        await visibleText("Food & Drink · Filled from the product").waitFor();
+        await visibleText("Photo Ready").waitFor();
+        assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+        assert.ok(state.syntheticLocalLabelRequests?.some((path) => path.endsWith("/eng.traineddata.gz")));
+        assert.equal(publishWrites, 0);
+        if (!localWebLabelPublish) {
+          assert.deepEqual(failures, []);
+          return;
+        }
+      } else if (joinedBrandCaption) {
         const caption = page.getByPlaceholder("e.g. The lamp over my workbench", {exact:true});
         const proposal = page.getByRole("button", {name:"Use caption suggestion: Red Bull, Red Bull Energy Drink", exact:true});
         if (captionAfterUnreadableBarcode) {
@@ -6764,11 +6880,13 @@ test(discoveryPhotoRecovery
           (route) => route.request().method() === "POST" ? route.fulfill({ status: 201, body: "" }) : route.fallback());
         await page.route((u) => u.origin === origin && u.pathname === "/functions/v1/moderate-product-image",
           (route) => route.fulfill({ json: { synthetic: true } }));
-        await page.getByPlaceholder("e.g. The lamp over my workbench", { exact: true }).fill(postTitle);
-        const [chooser] = await Promise.all([page.waitForEvent("filechooser"),
-          page.getByRole("button", { name: "Photo Library", exact: true }).click()]);
-        await chooser.setFiles({ name: "fixture.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
-        await visibleText("Photo Ready").waitFor();
+        if (!localWebLabelPublish) {
+          await page.getByPlaceholder("e.g. The lamp over my workbench", { exact: true }).fill(postTitle);
+          const [chooser] = await Promise.all([page.waitForEvent("filechooser"),
+            page.getByRole("button", { name: "Photo Library", exact: true }).click()]);
+          await chooser.setFiles({ name: "fixture.jpg", mimeType: "image/jpeg", buffer: replacementJpeg });
+          await visibleText("Photo Ready").waitFor();
+        }
         assert.deepEqual([uploads, saves], [0, 0], "the photo is still local before explicit publish");
         await page.getByRole("button", { name: "Publish to Feed", exact: true }).click();
         await page.getByText("Post saved.", { exact: true }).waitFor();
@@ -6820,7 +6938,7 @@ test(discoveryPhotoRecovery
           await page.waitForURL(origin + "/" + foodDrinkPostId);
           await page.getByText(postTitle, { exact: true }).filter({ visible: true }).first().waitFor();
           await page.getByText("Category: Food & Drink", { exact: true }).filter({ visible: true }).waitFor();
-          if (joinedBrandCaption) {
+          if (joinedBrandCaption || localWebLabelPublish) {
             assert.equal(new URL(storedLocator).hostname, "127.0.0.1",
               "only the deliberately public synthetic local fixture is used in this path");
             await page.waitForFunction((uri) =>
@@ -6838,12 +6956,12 @@ test(discoveryPhotoRecovery
             assert.equal(await page.getByText(/^(Pending|Hidden) fixture break$/).filter({ visible: true }).count(), 0);
             await page.getByRole("tab", { name: /Search$/ }).click();
             const query = page.getByPlaceholder("Photos, creators, categories, brands", { exact: true });
-            const queryText = joinedBrandCaption ? "workbench" : "break";
+            const queryText = localWebLabelPublish ? "unchanged fixture" : joinedBrandCaption ? "workbench" : "break";
             await query.fill(queryText);
             await page.getByRole("button", { name: "Filter results to photos", exact: true }).click();
             await tile.waitFor();
             assert.equal(await page.getByRole("button", { name: /^Open (Pending|Hidden) fixture break$/ }).count(), 0);
-            if (joinedBrandCaption) {
+            if (joinedBrandCaption || localWebLabelPublish) {
               await tile.press("Enter");
               await page.waitForURL(origin + "/" + foodDrinkPostId);
               await page.getByRole("heading", { name:postTitle, exact:true }).waitFor();

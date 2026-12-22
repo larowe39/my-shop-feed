@@ -26,6 +26,8 @@ import {
 } from "react-native";
 import { CATEGORIES } from "../../constants/categories";
 import { canChooseBarcodeLabelPhoto, supportsPickedPhotoBarcode } from "../../lib/pickedPhotoBarcode";
+import { LocalWebLabelReview } from "../../components/LocalWebLabelReview";
+import { FOOD_DRINK_DEPARTMENT, FOOD_DRINK_DISCOVERY_PILOT } from "../../lib/discoveryTaxonomy";
 import { TaggedUploadFields } from "../../components/TaggedUploadFields";
 import { PostDraftPreview } from "../../components/PostDraftPreview";
 import { DeviceCaptionBackup } from "../../components/DeviceCaptionBackup";
@@ -56,6 +58,12 @@ import { boundedEarlierPostLookup } from "../../lib/earlierPostLookup";
 import { getListingPhotoFormat, listingInsertLostCatalogTag, listingInsertWasRejected, listingPhotoPermissionRecovery, prepareListingDraft, UNASSIGNED_PHOTO_CATEGORY } from "../../lib/listingDraft";
 import { createPendingModeration, moderateProductImage } from "../../lib/moderation";
 import { uploadSignInHref } from "../../lib/authReturn";
+
+const LOCAL_WEB_LABEL_PILOT = Platform.OS === "web" && TAGGED_PHOTO_COMPOSER && FOOD_DRINK_DISCOVERY_PILOT &&
+  process.env.EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL === "1" &&
+  (isStagingPhotoUpload(process.env.EXPO_PUBLIC_SUPABASE_URL) ||
+    (process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY === "offline-test-only" &&
+      /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.EXPO_PUBLIC_SUPABASE_URL ?? "")));
 
 const DEFAULT_CATEGORY = "";
 const LISTING_INSERT_DEADLINE_MS = 8_000;
@@ -1326,6 +1334,21 @@ function SignedInUpload() {
                     )}
                   </View>
                 )}
+                {LOCAL_WEB_LABEL_PILOT && photo && !needsPublishReview && !brand.trim() && !taggedBrand && !taggedProduct &&
+                  (!selectedCategory || selectedCategory === FOOD_DRINK_DEPARTMENT) && (
+                    <LocalWebLabelReview postPhoto={photo} disabled={submitting || pickerPending}
+                      onApply={({ brand: nextBrand, product: nextProduct }) => {
+                        if (submitLock.current || !uploadFocused.current || pendingPickerAttempt.current !== null ||
+                            currentOwnerId.current !== ownerId || brand.trim() || taggedBrand || taggedProduct ||
+                            (selectedCategory && selectedCategory !== FOOD_DRINK_DEPARTMENT)) return;
+                        setBrand(nextBrand.name);
+                        setTaggedBrand(nextBrand);
+                        setTaggedProduct(nextProduct);
+                        setStarterUpgrade(null);
+                        offerCatalogCaption("", null);
+                        clearError("category");
+                      }} />
+                  )}
                 <TaggedUploadFields brand={brand} selectedBrand={taggedBrand} selectedProduct={taggedProduct}
                   barcodePhoto={pickerPending ? null : currentBarcodeLabel ?? photo} captionForTag={title} offerStarterCatalogReview disabled={submitting}
                   onBrandText={(value) => {

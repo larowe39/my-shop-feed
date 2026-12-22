@@ -47,3 +47,7 @@ app-example
 # generated native folders
 /ios
 /android
+
+# Optional local label OCR assets, generated from the locked tool packages
+/public/penchant-local-label-v1/
+/tools/local-label-ocr/node_modules

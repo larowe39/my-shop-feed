@@ -14,3 +14,56 @@ leave the post photo and caption as they are.
 
 This is an offline contract with synthetic fixtures. It does not install an
 OCR model, enable a hosted service, or claim recognition from an iPhone photo.
+
+Text readers may also provide normalized rectangle coordinates for lines on
+the chosen close-up. Two close, vertically consecutive, strongly aligned
+lines can form a candidate only if the complete text matches an independently
+verified printed catalog name. Widely separated, misaligned, weak or ambiguous
+lines do not become a product guess. Original observations remain in the
+decision so that a competing brand is not ignored, and rectangle coordinates
+are not returned. Ordinary whole-photo recognition does not combine lines.
+
+## Opt-in browser label pilot
+
+The browser candidate adds an explicitly chosen JPEG or PNG **label close-up**
+and a separate **Read label privately** action in Studio. The staged engine
+reads the selected close-up in disposable browser workers. It does not read the
+post photo, create a listing, change the caption, or send image bytes to a
+recognition endpoint. A matching result is a review button, not an automatic
+edit. Switching drafts, leaving Studio, replacing the close-up, or pressing
+Clear retires an in-flight result. A separate printed competing brand vetoes
+the suggestion.
+
+The enabled sample recognizes the complete printed **Red Bull Energy Drink**
+label only. It can supply the existing starter brand and Food & Drink category
+after acceptance, not a retailer URL or verified database product. It is not
+general object identification, logo recognition, or a complete catalog. Native
+Studio and the default web build do not enable it.
+
+Prepare the optional same-origin assets from locked packages; package install
+scripts are not needed:
+
+```sh
+npm ci --ignore-scripts --prefix tools/local-label-ocr
+node tools/local-label-ocr/stage-assets.mjs
+PENCHANT_CHROMIUM_PATH=/path/to/chromium node --test scripts/test-local-web-label-input.mjs scripts/test-local-web-label-reader.mjs scripts/test-local-photo-recognition.mjs
+PENCHANT_CHROMIUM_PATH=/path/to/chromium node scripts/pilot-regressions.mjs --suite studioLocalWebPrintedLabelReview
+PENCHANT_CHROMIUM_PATH=/path/to/chromium node scripts/pilot-regressions.mjs --suite studioLocalWebLabelKeepsOriginalPhoto
+PENCHANT_CHROMIUM_PATH=/path/to/chromium node scripts/pilot-regressions.mjs --suite studioLocalWebLabelMissingAssets
+# Optional equivalent worker check using a locally provisioned Playwright Linux WebKit:
+PENCHANT_LOCAL_LABEL_WEBKIT_PATH=/path/to/webkit/pw_run.sh node --test scripts/test-local-web-label-reader.mjs
+PENCHANT_LOCAL_LABEL_WEBKIT_PATH=/path/to/webkit/pw_run.sh node scripts/pilot-regressions.mjs --suite studioLocalWebPrintedLabelReview
+```
+
+The generated engine, worker, training data, and notices go in ignored
+`public/penchant-local-label-v1/`. The build enables the UI only for browser
+Studio with the tagged composer, Food & Drink, and
+`EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL=1`, on the existing Staging or offline
+fixture configuration. The app loads the staged engine only after a person
+presses Read. No fallback CDN is configured. The isolated browser tests use
+fabricated printed labels, a loopback site, and allowed local asset reads only.
+A future Safari deployment would need to verify worker/WASM support, asset
+paths and policy, and a physical-device pass; this candidate does none of
+those.
+
+The generated asset directory follows the worker, core and language paths in the [Tesseract.js local installation guide](https://github.com/naptha/tesseract.js/blob/master/docs/local-installation.md). The dependency lock is independent of package dependencies for the mobile app.
