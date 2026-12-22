@@ -1,8 +1,9 @@
 import { useFocusEffect } from "expo-router";
-import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { localWebLabelSuggestion, type LocalWebLabelPick } from "../lib/localWebLabelSuggestion";
 import { readLocalWebLabel } from "../lib/readLocalWebLabel";
+import { WebLocalLabelCrop } from "./WebLocalLabelCrop";
 import type { LocalWebLabelReviewProps } from "./LocalWebLabelReview";
 
 type Status = "idle" | "reading" | "same-photo" | "unsupported" | "unavailable" | "empty" | "review";
@@ -19,12 +20,14 @@ export function LocalWebLabelReview({ postPhoto, disabled, onApply }: LocalWebLa
   const active = useRef(false);
   const request = useRef<AbortController | null>(null);
   const [file, setFile] = useState<File | null>(null);
+  const [cropMode, setCropMode] = useState(false);
   const [pick, setPick] = useState<LocalWebLabelPick | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const clear = useCallback(() => {
     request.current?.abort();
     request.current = null;
     setFile(null);
+    setCropMode(false);
     setPick(null);
     setStatus("idle");
     if (input.current) input.current.value = "";
@@ -37,6 +40,15 @@ export function LocalWebLabelReview({ postPhoto, disabled, onApply }: LocalWebLa
     };
   }, [clear]));
   useLayoutEffect(() => { clear(); }, [postPhoto, disabled, clear]);
+  useEffect(() => {
+    const hidden = () => { if (document.hidden) clear(); };
+    document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pagehide", clear);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden);
+      window.removeEventListener("pagehide", clear);
+    };
+  }, [clear]);
 
   const choose = (next: File | null) => {
     if (disabled || !active.current || !next) return;
@@ -50,15 +62,21 @@ export function LocalWebLabelReview({ postPhoto, disabled, onApply }: LocalWebLa
     setFile(next);
   };
 
-  const read = async () => {
-    if (!active.current || disabled || !file || request.current) return;
+  const invalidateCrop = () => {
+    request.current?.abort();
+    request.current = null;
+    setPick(null);
+    setStatus("idle");
+  };
+  const read = async (source: Blob | null) => {
+    if (!active.current || disabled || !source || request.current) return;
     const controller = new AbortController();
     request.current = controller;
     setPick(null);
     setStatus("reading");
     const stillCurrent = () => active.current && !controller.signal.aborted && request.current === controller;
     try {
-      const result = await readLocalWebLabel(file, controller.signal);
+      const result = await readLocalWebLabel(source, controller.signal);
       if (!stillCurrent()) return;
       if (result.state !== "read") {
         setStatus(result.state === "unsupported" ? "unsupported" : "unavailable");
@@ -74,6 +92,9 @@ export function LocalWebLabelReview({ postPhoto, disabled, onApply }: LocalWebLa
     }
   };
 
+  const sourceFile = (postPhoto as { file?: File }).file;
+  const canCrop = typeof Blob !== "undefined" && sourceFile instanceof Blob &&
+    ["image/jpeg", "image/png"].includes(sourceFile.type);
   return (
     <View style={styles.panel}>
       <Text accessibilityRole="header" style={styles.title}>Read a printed product label</Text>
@@ -83,10 +104,27 @@ export function LocalWebLabelReview({ postPhoto, disabled, onApply }: LocalWebLa
       <Pressable accessibilityRole="button" style={styles.action} disabled={disabled} onPress={() => input.current?.click()}>
         <Text style={styles.actionText}>{file ? "Change label close-up" : "Choose a separate label close-up"}</Text>
       </Pressable>
+      {canCrop && !cropMode && (
+        <Pressable accessibilityRole="button" style={styles.action} disabled={disabled} onPress={() => {
+          clear();
+          setCropMode(true);
+        }}>
+          <Text style={styles.actionText}>Crop a label from this photo</Text>
+        </Pressable>
+      )}
+      {cropMode && sourceFile && (
+        <>
+          <WebLocalLabelCrop photo={sourceFile} disabled={disabled || status === "reading"}
+            onInvalidate={invalidateCrop} onRead={(image) => void read(image)} />
+          <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={clear}>
+            <Text style={styles.actionText}>Clear label crop</Text>
+          </Pressable>
+        </>
+      )}
       {file ? (
         <View style={styles.actions}>
           <Pressable accessibilityRole="button" accessibilityState={{ disabled: disabled || status === "reading", busy: status === "reading" }}
-            disabled={disabled || status === "reading"} style={styles.action} onPress={() => void read()}>
+            disabled={disabled || status === "reading"} style={styles.action} onPress={() => void read(file)}>
             <Text style={styles.actionText}>Read label privately</Text>
           </Pressable>
           <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={clear}>

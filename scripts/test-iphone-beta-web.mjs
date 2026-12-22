@@ -161,6 +161,7 @@ const localWebLabelReview = taggedComposer === "food-drink-pilot" &&
   process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL === "1";
 const localWebLabelPublish = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_PUBLISH === "1";
 const localWebLabelMissingAssets = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_MISSING_ASSETS === "1";
+const localWebLabelCropMode = localWebLabelPublish && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_CROP === "1";
 const captionAfterUnreadableBarcode = taggedComposer === "food-drink-pilot" &&
   process.env.PENCHANT_SMOKE_CAPTION_AFTER_UNREADABLE_BARCODE === "1";
 const unreadableBarcodeLedger = captionAfterUnreadableBarcode &&
@@ -6513,69 +6514,96 @@ test(discoveryPhotoRecovery
       if (!localWebLabelReview) {
         assert.equal(await page.getByRole("button", {name:"Choose a separate label close-up", exact:true}).count(), 0);
       }
+      const postImageBytes = localWebLabelCropMode ? Buffer.from(await page.evaluate(() => {
+        const c = document.createElement("canvas");
+        c.width = 1800; c.height = 880;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "white"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = "black"; ctx.textAlign = "center"; ctx.font = "bold 118px Arial";
+        ctx.fillText("RED BULL", 500, 275);
+        ctx.fillText("ENERGY DRINK", 500, 420);
+        ctx.fillText("NIKE", 1460, 380);
+        return c.toDataURL("image/jpeg", 0.92).split(",")[1];
+      }), "base64") : replacementJpeg;
       if (localWebLabelReview) {
         const [postChooser] = await Promise.all([page.waitForEvent("filechooser"),
           page.getByRole("button", { name: "Photo Library", exact: true }).click()]);
         await postChooser.setFiles(localWebLabelPublish
-          ? { name: "fixture-post-workbench.jpg", mimeType: "image/jpeg", buffer: replacementJpeg }
+          ? { name: "fixture-post-workbench.jpg", mimeType: "image/jpeg", buffer: postImageBytes }
           : { name: "fixture-main-post.png", mimeType: "image/png", buffer: fixtureAvatarPng });
         await visibleText("Photo Ready").waitFor();
         const caption = page.getByPlaceholder("e.g. The lamp over my workbench", { exact: true });
         await caption.fill("An unchanged fixture caption.");
-        const labelFile = page.getByLabel("Separate product label file", { exact: true });
-        assert.equal(state.syntheticLocalLabelRequests?.length ?? 0, 0, "choosing the main photo must not load the label reader");
-        const makeLabel = async (lines) => Buffer.from(await page.evaluate((words) => {
-          const c = document.createElement("canvas");
-          c.width = 1080; c.height = 800;
-          const ctx = c.getContext("2d");
-          ctx.fillStyle = "white"; ctx.fillRect(0, 0, c.width, c.height);
-          ctx.fillStyle = "black"; ctx.textAlign = "center"; ctx.font = "bold 105px Arial";
-          words.forEach((line, index) => ctx.fillText(line, 540, 254 + 126 * index));
-          return c.toDataURL("image/png").split(",")[1];
-        }, lines), "base64");
-        const competingLabel = await makeLabel(["RED BULL", "ENERGY DRINK", "NIKE"]);
-        const readyLabel = await makeLabel(["RED BULL", "ENERGY DRINK"]);
-        if (localWebLabelMissingAssets) {
-          await labelFile.setInputFiles({ name: "fixture-missing-engine.png", mimeType: "image/png", buffer: readyLabel });
-          await page.getByRole("button", { name: "Read label privately", exact: true }).click();
-          await visibleText("The local label reader is unavailable. You can type a brand or leave product details blank.").waitFor();
-          assert.equal(await page.getByRole("button", { name: "Use label suggestion", exact: true }).count(), 0);
-          await brand.fill("Nike");
-          assert.equal(await brand.inputValue(), "Nike");
-          assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
-          await visibleText("Photo Ready").waitFor();
-          assert.equal(publishWrites, 0);
-          assert.deepEqual(failures, []);
-          return;
-        }
-        if (process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_RETIRE === "1") {
-          let started, resolveHeld;
-          const seen = new Promise((resolve) => { started = resolve; });
-          const release = new Promise((resolve) => { resolveHeld = resolve; });
-          testContext.after(() => resolveHeld());
-          state.syntheticLocalLabelHold = { started, release };
-          await labelFile.setInputFiles({ name: "fixture-retired-label.png", mimeType: "image/png", buffer: readyLabel });
-          await page.getByRole("button", { name: "Read label privately", exact: true }).click();
-          await seen;
-          await page.getByRole("button", { name: "Clear label close-up", exact: true }).click();
-          resolveHeld();
-          assert.equal(await brand.inputValue(), "");
-          assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
-          assert.equal(await page.getByRole("button", {name:"Use label suggestion",exact:true}).count(), 0);
-          assert.equal(await visibleText("Reading the selected label on this device…").count(), 0);
-          assert.equal(publishWrites, 0);
-        }
-        const assetsBeforePicking = state.syntheticLocalLabelRequests?.length ?? 0;
-        await labelFile.setInputFiles({ name: "fixture-competing-label.png", mimeType: "image/png", buffer: competingLabel });
-        assert.equal(state.syntheticLocalLabelRequests?.length ?? 0, assetsBeforePicking,
-          "choosing the close-up must not automatically scan");
-        await page.getByRole("button", { name: "Read label privately", exact: true }).click();
-        await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
         const apply = page.getByRole("button", { name: "Use label suggestion", exact: true });
-        assert.equal(await apply.count(), 0);
-        assert.equal(await brand.inputValue(), "");
-        await labelFile.setInputFiles({ name: "fixture-printed-label.png", mimeType: "image/png", buffer: readyLabel });
-        await page.getByRole("button", { name: "Read label privately", exact: true }).click();
+        assert.equal(state.syntheticLocalLabelRequests?.length ?? 0, 0, "choosing the main photo must not load the label reader");
+        if (localWebLabelCropMode) {
+          await page.getByRole("button", { name: "Crop a label from this photo", exact: true }).click();
+          const crop = page.getByRole("region", { name: "Crop a label from the post photo", exact: true });
+          const dimension = (name) => crop.getByRole("spinbutton", { name: "Crop " + name, exact: true });
+          await dimension("left").fill("0");
+          await dimension("top").fill("0");
+          await dimension("width").fill("100");
+          await dimension("height").fill("100");
+          assert.equal(state.syntheticLocalLabelRequests?.length ?? 0, 0, "framing doesn't read text automatically");
+          await crop.getByRole("button", { name: "Read this label crop privately", exact: true }).click();
+          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+          assert.equal(await apply.count(), 0, "the full synthetic photo shows two competing brands");
+          await dimension("width").fill("60");
+          await crop.getByRole("button", { name: "Read this label crop privately", exact: true }).click();
+        } else {
+          const labelFile = page.getByLabel("Separate product label file", { exact: true });
+          const makeLabel = async (lines) => Buffer.from(await page.evaluate((words) => {
+            const c = document.createElement("canvas");
+            c.width = 1080; c.height = 800;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "white"; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.fillStyle = "black"; ctx.textAlign = "center"; ctx.font = "bold 105px Arial";
+            words.forEach((line, index) => ctx.fillText(line, 540, 254 + 126 * index));
+            return c.toDataURL("image/png").split(",")[1];
+          }, lines), "base64");
+          const competingLabel = await makeLabel(["RED BULL", "ENERGY DRINK", "NIKE"]);
+          const readyLabel = await makeLabel(["RED BULL", "ENERGY DRINK"]);
+          if (localWebLabelMissingAssets) {
+            await labelFile.setInputFiles({ name: "fixture-missing-engine.png", mimeType: "image/png", buffer: readyLabel });
+            await page.getByRole("button", { name: "Read label privately", exact: true }).click();
+            await visibleText("The local label reader is unavailable. You can type a brand or leave product details blank.").waitFor();
+            assert.equal(await page.getByRole("button", { name: "Use label suggestion", exact: true }).count(), 0);
+            await brand.fill("Nike");
+            assert.equal(await brand.inputValue(), "Nike");
+            assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+            await visibleText("Photo Ready").waitFor();
+            assert.equal(publishWrites, 0);
+            assert.deepEqual(failures, []);
+            return;
+          }
+          if (process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_RETIRE === "1") {
+            let started, resolveHeld;
+            const seen = new Promise((resolve) => { started = resolve; });
+            const release = new Promise((resolve) => { resolveHeld = resolve; });
+            testContext.after(() => resolveHeld());
+            state.syntheticLocalLabelHold = { started, release };
+            await labelFile.setInputFiles({ name: "fixture-retired-label.png", mimeType: "image/png", buffer: readyLabel });
+            await page.getByRole("button", { name: "Read label privately", exact: true }).click();
+            await seen;
+            await page.getByRole("button", { name: "Clear label close-up", exact: true }).click();
+            resolveHeld();
+            assert.equal(await brand.inputValue(), "");
+            assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+            assert.equal(await page.getByRole("button", {name:"Use label suggestion",exact:true}).count(), 0);
+            assert.equal(await visibleText("Reading the selected label on this device…").count(), 0);
+            assert.equal(publishWrites, 0);
+          }
+          const assetsBeforePicking = state.syntheticLocalLabelRequests?.length ?? 0;
+          await labelFile.setInputFiles({ name: "fixture-competing-label.png", mimeType: "image/png", buffer: competingLabel });
+          assert.equal(state.syntheticLocalLabelRequests?.length ?? 0, assetsBeforePicking,
+            "choosing the close-up must not automatically scan");
+          await page.getByRole("button", { name: "Read label privately", exact: true }).click();
+          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+          assert.equal(await apply.count(), 0);
+          assert.equal(await brand.inputValue(), "");
+          await labelFile.setInputFiles({ name: "fixture-printed-label.png", mimeType: "image/png", buffer: readyLabel });
+          await page.getByRole("button", { name: "Read label privately", exact: true }).click();
+        }
         await apply.waitFor();
         assert.equal(await brand.inputValue(), "", "recognition alone must not fill any field");
         if (process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_RETIRE === "1") {
@@ -6851,11 +6879,11 @@ test(discoveryPhotoRecovery
             const req = route.request();
             const path = new URL(req.url()).pathname;
             if (req.method() === "GET" && req.url() === storedLocator) {
-              return route.fulfill({ contentType: "image/jpeg", body: replacementJpeg });
+              return route.fulfill({ contentType: "image/jpeg", body: postImageBytes });
             }
             assert.equal(req.method(), "POST");
             assert.match(path, new RegExp("^/storage/v1/object/product-images/" + commerceCreatorId + "/.+[.]jpg$"));
-            assert.deepEqual(req.postDataBuffer(), replacementJpeg);
+            assert.deepEqual(req.postDataBuffer(), postImageBytes, "only the original post photo goes to Storage");
             uploads++;
             storedLocator = origin + path.replace("/object/", "/object/public/");
             return route.fulfill({ json: { Key: path.split("/object/")[1] } });

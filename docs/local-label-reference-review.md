@@ -67,3 +67,21 @@ paths and policy, and a physical-device pass; this candidate does none of
 those.
 
 The generated asset directory follows the worker, core and language paths in the [Tesseract.js local installation guide](https://github.com/naptha/tesseract.js/blob/master/docs/local-installation.md). The dependency lock is independent of package dependencies for the mobile app.
+
+### Optional crop from the post photo
+
+When the browser provides the selected post as a PNG or JPEG file under 4 MB,
+Studio can also open a local crop preview. Drag a rectangle or use the
+percentage controls to frame the printed label, then press **Read this label
+crop privately**. Only a temporary PNG crop reaches the worker. Opening the
+preview does not start recognition. The original image is the only image
+eligible for upload after a separate **Publish to Feed** action; changed crop
+controls retire the prior suggestion.
+
+The isolated `studioLocalWebLabelCropKeepsOriginalPhoto` journey uses a
+synthetic picture with two competing brands. The complete picture stays
+unconfirmed; a deliberate crop around one label gives the supported starter
+suggestion. The local mock Storage fixture accepts exactly the original
+uncropped bytes, and a different fixture account can read that post with no
+invented catalog ID or retailer link. This does not verify the actual iPhone
+file picker, HEIC, or any hosted preview.
