@@ -100,3 +100,11 @@ The Chromium mobile-sized touch fixture cancels one touch frame, draws another, 
 ### Browser load budget
 
 The isolated worker test verifies no assets are requested on page open, a rejected photo, or an already-cancelled read. A cold scan requests one compatible engine, one language file, and the three small scripts, at most 7 MiB of combined raw staged assets. The pinned files total about 6.76 MiB for a single engine path before transport compression or browser caching. This fixture measures neither cellular latency nor actual device memory.
+
+### Ready-to-review offline failure checklist
+
+The label is optional. The pilot rehearsal checks that an unknown label still
+permits a photo-only publish and a separate viewer can discover that exact
+photo, without a fake catalog tag, price or retailer link. A stalled worker
+must yield to manual entry by the bounded reader deadline. These checks add
+no live service, permissions, database, or application changes.
