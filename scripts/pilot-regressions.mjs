@@ -85,6 +85,13 @@ const suites = Object.freeze({
     PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1", PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1",
     PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
   },
+  gatedCategorySelectionPreservesPrivateCollection: {
+    PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1",
+    PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION: "1", PENCHANT_SMOKE_CATEGORY_PHOTO_WALL: "1",
+    PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES: "1", PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1",
+    PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS: "1", PENCHANT_SMOKE_CENTERED_CATEGORY_COLLECTION: "1",
+    PENCHANT_SMOKE_ACCOUNT_DELETION: "off",
+  },
   gatedFeedToCategoryPhotoWall: {
     PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_FEED_WORDMARK_SCROLL: "1",
     PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION: "1", PENCHANT_SMOKE_CATEGORY_PHOTO_WALL: "1",
@@ -520,6 +527,8 @@ const suites = Object.freeze({
   sellerFirstListing: { PENCHANT_SMOKE_SELLER_FIRST_LISTING: "1" },
   uploadValidation: { PENCHANT_SMOKE_UPLOAD_VALIDATION: "1" },
   stageAuthorPendingText: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1", PENCHANT_SMOKE_STAGE_AUTHOR_PENDING_TEXT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+  stageUploadDetailsCopyRetiresOnRetry: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1",
+    PENCHANT_SMOKE_STAGE_COPY_RETIRED_UPLOAD_DETAILS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
   stageUploadDetailsCanCopyWithoutDraft: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1",
     PENCHANT_SMOKE_STAGE_UPLOAD_DETAILS_LEDGER: "1", PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS: "1",
     PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
@@ -615,6 +624,10 @@ const suites = Object.freeze({
 });
 
 const groups = Object.freeze({
+  photoPilotRetryAndBrowseContinuity: [
+    "touchDiscoverInterruptedPhotoTap", "gatedCategorySelectionPreservesPrivateCollection",
+    "stageUploadDetailsCopyRetiresOnRetry", "touchMainFeedLikesAndCollectsSamePhoto",
+  ],
   photoGestureAndUploadRecoveryReview: [
     "touchMainFeedBackgroundCancelsTap", "touchMainFeedLikesAndCollectsSamePhoto",
     "keyboardPhotoOrganizerAcrossSurfaces", "typedPhotoSearchGestures",

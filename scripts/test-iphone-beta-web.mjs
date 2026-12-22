@@ -145,6 +145,7 @@ const feedGesturesCombined = process.env.PENCHANT_SMOKE_FEED_GESTURES_COMBINED =
 const feedDoubleTap = process.env.PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE === "1";
 const discoverWebDoubleTap = process.env.PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE === "1";
 const categoryPhotoWall = process.env.PENCHANT_SMOKE_CATEGORY_PHOTO_WALL === "1";
+const collectFilteredCategory = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_COLLECTION === "1";
 const centeredCategorySelection = process.env.PENCHANT_SMOKE_CENTERED_CATEGORY_SELECTION === "1";
 const photoKeyboardSurfaces = process.env.PENCHANT_SMOKE_PHOTO_KEYBOARD_SURFACES === "1";
 const feedCollectionWebDrag = process.env.PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG === "1";
@@ -1731,6 +1732,24 @@ test(discoveryPhotoRecovery
       await page.getByRole("button", { name: "Show upload details", exact: true }).press("Enter");
       await diagnostic.waitFor();
       assert.match(await diagnostic.innerText(), /^Staging photo upload · HTTP 400 · \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC · No post attempted$/);
+      const retiredUploadCopy = process.env.PENCHANT_SMOKE_STAGE_COPY_RETIRED_UPLOAD_DETAILS === "1";
+      const firstUploadDetails = retiredUploadCopy ? await diagnostic.innerText() : null;
+      if (retiredUploadCopy) {
+        await page.evaluate(() => {
+          const writes = [];
+          let release;
+          Object.defineProperty(navigator,"clipboard",{ configurable:true, value:{writeText(value) {
+            writes.push(value);
+            return writes.length === 1 ? new Promise((resolve) => { release = resolve; }) : Promise.resolve();
+          } } });
+          window.__fixtureUploadDetailsClipboard = { writes, finish: () => release?.() };
+        });
+        await page.getByRole("button",{name:"Copy upload details",exact:true}).press("Enter");
+        await page.waitForFunction(() => window.__fixtureUploadDetailsClipboard.writes.length === 1);
+        assert.deepEqual(await page.evaluate(() => window.__fixtureUploadDetailsClipboard.writes),[firstUploadDetails]);
+        assert.equal(await visibleText("Upload details copied. Nothing was sent.").count(),0);
+        assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
+      }
       if (process.env.PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS === "1") {
         const copy = page.getByRole("button",{name:"Copy upload details",exact:true});
         await context.grantPermissions(["clipboard-read","clipboard-write"],{origin});
@@ -1775,6 +1794,21 @@ test(discoveryPhotoRecovery
       assert.equal(await diagnostic.count(), 0, "retrying removes the previous explanation");
       await page.getByRole("button", { name: "Show upload details", exact: true }).press("Enter");
       assert.match(await diagnostic.innerText(), /HTTP 503/);
+      if (retiredUploadCopy) {
+        const currentUploadDetails = await diagnostic.innerText();
+        await page.evaluate(async () => {
+          window.__fixtureUploadDetailsClipboard.finish();
+          await new Promise(requestAnimationFrame);
+        });
+        assert.equal(await visibleText("Upload details copied. Nothing was sent.").count(),0,
+          "late success from the first error must not confirm copying the new error");
+        assert.equal(await diagnostic.innerText(),currentUploadDetails);
+        assert.deepEqual(requests, { jpeg: 2, posts: 0, pending: 0, review: 0 });
+        await page.getByRole("button",{name:"Copy upload details",exact:true}).press("Enter");
+        await visibleText("Upload details copied. Nothing was sent.").waitFor();
+        assert.deepEqual(await page.evaluate(() => window.__fixtureUploadDetailsClipboard.writes),
+          [firstUploadDetails,currentUploadDetails]);
+      }
       await page.getByRole("button", { name: "Hide upload details", exact: true }).press("Enter");
       await diagnostic.waitFor({ state: "hidden" });
       await visibleText("Try again later with this same draft. You don't need to choose the photo again.").waitFor();
@@ -5507,7 +5541,7 @@ test(discoveryPhotoRecovery
       return;
     }
 
-    if (categoryPhotoWall) {
+    if (categoryPhotoWall && !collectFilteredCategory) {
       await page.setViewportSize({ width: 360, height: 600 });
       const photoPath = "/isolated-category-wall.png";
       await page.route((url) => url.origin === origin && url.pathname === photoPath, (route) =>
@@ -5539,7 +5573,8 @@ test(discoveryPhotoRecovery
         await page.getByRole("button", { name: "Sign in", exact: true }).press("Enter");
         await page.waitForURL(origin + "/");
         await page.getByTestId("feed-pinned-wordmark").getByRole("heading", { name: "PENCHANT", exact: true }).waitFor();
-        await page.getByRole("button", { name: "Explore categories", exact: true }).press("Enter");
+        await page.getByRole("button", { name: /^View details for / }).first().waitFor();
+        await page.getByRole("button", { name: "Explore categories", exact: true }).click();
         await page.waitForURL(origin + "/categories");
         await page.getByRole("button", { name: "Browse all photos", exact: true }).press("Enter");
         await page.waitForURL(origin + "/category/all");
@@ -5591,11 +5626,17 @@ test(discoveryPhotoRecovery
     }
 
     if (centeredCategorySelection) {
+      const eligiblePhoto = origin + "/centered-category-collection-fixture.png";
+      if (collectFilteredCategory) await page.route(eligiblePhoto,
+        (route) => route.fulfill({ contentType:"image/png", body:fixtureAvatarPng }));
       await page.setViewportSize({ width: 340, height: 600 });
       await page.route((url) => url.origin === origin && url.pathname === "/rest/v1/products" &&
           !url.searchParams.has("id"), async (route) => {
         const original = await route.fetch();
-        const rows = await original.json();
+        const received = await original.json();
+        const rows = collectFilteredCategory && Array.isArray(received)
+          ? received.map((row) => ({ ...row, image_url:eligiblePhoto }))
+          : received;
         const first = Array.isArray(rows) && rows.find((row) => row.id === productId);
         if (!first) return route.fulfill({ response: original, json: rows });
         return route.fulfill({ response: original, json: [...rows, ...Array.from({length: 14}, (_, i) => ({
@@ -5613,7 +5654,8 @@ test(discoveryPhotoRecovery
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
         await page.waitForURL(origin + "/");
         await page.getByTestId("feed-pinned-wordmark").getByRole("heading", { name: "PENCHANT", exact: true }).waitFor();
-        await page.getByRole("button", { name: "Explore categories", exact: true }).press("Enter");
+        await page.getByRole("button", { name: /^View details for / }).first().waitFor();
+        await page.getByRole("button", { name: "Explore categories", exact: true }).click();
         await page.waitForURL(origin + "/categories");
         await page.getByRole("button", { name: "Browse all photos", exact: true }).press("Enter");
         await page.waitForURL(origin + "/category/all");
@@ -5660,9 +5702,31 @@ test(discoveryPhotoRecovery
       }, titleBefore);
       const backAfter = await back.boundingBox();
       assert.ok(backBefore && backAfter && Math.abs(backBefore.y - backAfter.y) <= 2, "the Back control stays available");
+      if (collectFilteredCategory) {
+        assert.equal(await first.getAttribute("aria-keyshortcuts"),"Shift+F10");
+        await first.press("Shift+F10");
+        const dialog = page.getByRole("dialog");
+        await dialog.getByText("Organize photo",{exact:true}).waitFor();
+        await dialog.getByRole("button",{name:"New list for this photo",exact:true}).press("Enter");
+        await dialog.getByRole("textbox",{name:"Name for the new private list",exact:true}).fill("Filtered Fixture");
+        await dialog.getByRole("button",{name:"Create list and add photo",exact:true}).press("Enter");
+        await dialog.getByText("Added to Filtered Fixture.",{exact:true}).waitFor();
+        await dialog.getByRole("button",{name:"Done organizing",exact:true}).press("Enter");
+        await first.and(page.locator(":focus")).waitFor();
+        await selected.getByRole("heading",{name:sellerName,exact:true}).waitFor();
+        assert.equal(await chip.getAttribute("aria-pressed"),"true");
+        assert.equal(await alternative.count(),0);
+      }
       await page.getByRole("button", { name: "All brands", exact: true }).press("Enter");
       await selected.getByRole("heading", { name: initialHeading, exact: true }).waitFor();
       await alternative.waitFor();
+      if (collectFilteredCategory) {
+        await page.goto(origin + "/profile");
+        await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
+        await page.getByRole("button",{name:"Open private list: Filtered Fixture",exact:true}).press("Enter");
+        await first.waitFor();
+        assert.equal(await alternative.count(),0,"only the chosen photo was collected");
+      }
       assert.equal(state.saveWrites + state.likeWrites, 0);
       assert.deepEqual(failures, []);
       return;
