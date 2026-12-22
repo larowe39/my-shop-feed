@@ -6162,6 +6162,19 @@ test(discoveryPhotoRecovery
           assert.deepEqual(failures,[]);
           return;
         }
+        if (process.env.PENCHANT_SMOKE_DISCOVER_INTERRUPTED_TAP === "1") {
+          await fastTouch();
+          await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+          await cdp.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
+          await page.waitForTimeout(450);
+          assert.equal(page.url(),origin + holdRoute,"a canceled physical touch must retire pending photo navigation");
+          assert.equal(state.likeAttempts + state.saveWrites,0);
+          await fastTouch();
+          await page.waitForURL(origin + "/" + productId);
+          assert.equal(state.likeWrites + state.saveWrites,0);
+          assert.deepEqual(failures,[]);
+          return;
+        }
         // This fixture deliberately refuses the first Like; a double tap
         // must report that and wait for a second deliberate gesture.
         const recoveredLikeRead = page.waitForResponse((response) => response.request().method() === "GET" &&

@@ -202,21 +202,7 @@ export function ProductGrid({
   const recentTouch = useRef<PhotoGridContact | null>(null);
   const usesQuickTouch = Boolean(onDoubleTapPhoto);
   const listensForQuickTouch = Platform.OS === "web" && usesQuickTouch;
-  useEffect(() => {
-    if (!listensForQuickTouch) return;
-    const begin = (event: TouchEvent) => {
-      const node = event.target instanceof Element ? event.target.closest('[role="button"][id]') : null;
-      recentTouch.current = node && event.touches.length === 1 ? { controlId: node.id, beganAt: Date.now() } : null;
-    };
-    const clearTouch = () => { recentTouch.current = null; };
-    document.addEventListener("touchstart", begin, true);
-    document.addEventListener("touchcancel", clearTouch, true);
-    return () => {
-      document.removeEventListener("touchstart", begin, true);
-      document.removeEventListener("touchcancel", clearTouch, true);
-    };
-  }, [listensForQuickTouch]);
-  const pendingTap = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const pendingTap = useRef<{ id: string; controlId: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const receiptTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const interactionEpoch = useRef(0);
   const [likeReceipt, setLikeReceipt] = useState<{ id: string; accepted: boolean } | null>(null);
@@ -226,14 +212,34 @@ export function ProductGrid({
     if (pendingTap.current) clearTimeout(pendingTap.current.timer);
     pendingTap.current = null;
   }, []);
+  const clearTouch = useCallback(() => {
+    recentTouch.current = null;
+    cancelTap();
+  }, [cancelTap]);
+  useEffect(() => {
+    if (!listensForQuickTouch) return;
+    const begin = (event: TouchEvent) => {
+      const node = event.target instanceof Element ? event.target.closest('[role="button"][id]') : null;
+      if (!node || event.touches.length !== 1) { clearTouch(); return; }
+      if (pendingTap.current && pendingTap.current.controlId !== node.id) cancelTap();
+      recentTouch.current = { controlId: node.id, beganAt: Date.now() };
+    };
+    document.addEventListener("touchstart", begin, true);
+    document.addEventListener("touchcancel", clearTouch, true);
+    window.addEventListener("blur", clearTouch);
+    return () => {
+      document.removeEventListener("touchstart", begin, true);
+      document.removeEventListener("touchcancel", clearTouch, true);
+      window.removeEventListener("blur", clearTouch);
+      clearTouch();
+    };
+  }, [cancelTap, clearTouch, listensForQuickTouch]);
   useEffect(() => {
     if (!usesQuickTouch) return;
     return subscribeAppForeground((active) => {
-      if (active) return;
-      recentTouch.current = null;
-      cancelTap();
+      if (!active) clearTouch();
     });
-  }, [cancelTap, usesQuickTouch]);
+  }, [clearTouch, usesQuickTouch]);
   useFocusEffect(useCallback(() => () => {
     interactionEpoch.current += 1;
     recentTouch.current = null;
@@ -368,10 +374,7 @@ export function ProductGrid({
                       if (pendingTap.current && pendingTap.current.id !== item.id) cancelTap();
                       recentTouch.current = nativePhotoGridContact(listingControlId, event.nativeEvent.touches?.length, Date.now());
                     } : undefined}
-                    onTouchCancel={doubleTapEnabled && Platform.OS !== "web" ? () => {
-                      recentTouch.current = null;
-                      cancelTap();
-                    } : undefined}
+                    onTouchCancel={doubleTapEnabled && Platform.OS !== "web" ? clearTouch : undefined}
                     onLongPress={holdEnabled ? (event) => {
                       consumedHold.current = item.id;
                       recentTouch.current = null;
@@ -417,7 +420,7 @@ export function ProductGrid({
                         return;
                       }
                       cancelTap();
-                      pendingTap.current = { id: item.id, timer: setTimeout(() => { pendingTap.current = null; if (isAppForeground()) open(); }, 280) };
+                      pendingTap.current = { id: item.id, controlId: listingControlId, timer: setTimeout(() => { pendingTap.current = null; if (isAppForeground()) open(); }, 280) };
                     }}
                   >
                     {!coveredPhoto && photo}
