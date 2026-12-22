@@ -44,3 +44,18 @@ test("only the vetted printed phrase is offered; a competing starter brand vetoe
   assert.equal(localWebLabelSuggestion([upper, lower, { text: "NIKE", confidence: 0.99 }]), null);
   assert.equal(localWebLabelSuggestion([upper, lower, ...Array(31).fill(lower)]), null);
 });
+
+test("starter model recognition requires a unique supported brand and exact code", async () => {
+  const { localWebLabelSuggestion } = await import("../lib/localWebLabelSuggestion.ts");
+  const labels = (...words) => words.map((text) => ({ text, confidence: 0.98 }));
+  assert.equal(localWebLabelSuggestion(labels("SONY", "ILCE-7M4"))?.product.key, "sony-a7-iv");
+  assert.equal(localWebLabelSuggestion(labels("CANON EOS R10"))?.product.key, "canon-eos-r10");
+  assert.equal(localWebLabelSuggestion(labels("SONY", "ILCE-7M4"), "electronics")?.product.category, "electronics");
+  assert.equal(localWebLabelSuggestion(labels("SONY", "ILCE-7M4"), "food-drink"), null);
+  assert.equal(localWebLabelSuggestion(labels("ILCE-7M4")), null);
+  assert.equal(localWebLabelSuggestion(labels("SONY", "ILCE-7M")), null);
+  assert.equal(localWebLabelSuggestion(labels("SONY", "ILCE-7M4", "ILCE-7RM5")), null);
+  assert.equal(localWebLabelSuggestion(labels("SONY", "ILCE-7RM5")), null);
+  assert.equal(localWebLabelSuggestion(labels("SONY", "ILCE-7M4", "CANON EOS R10")), null);
+  assert.equal(localWebLabelSuggestion(labels("SONY", "ILCE-7M4", "NIKON")), null);
+});

@@ -1335,12 +1335,12 @@ function SignedInUpload() {
                   </View>
                 )}
                 {LOCAL_WEB_LABEL_PILOT && photo && !needsPublishReview && !brand.trim() && !taggedBrand && !taggedProduct &&
-                  (!selectedCategory || selectedCategory === FOOD_DRINK_DEPARTMENT) && (
-                    <LocalWebLabelReview postPhoto={photo} disabled={submitting || pickerPending}
+                  (!selectedCategory || selectedCategory === FOOD_DRINK_DEPARTMENT || selectedCategory === "electronics") && (
+                    <LocalWebLabelReview postPhoto={photo} disabled={submitting || pickerPending} selectedCategory={selectedCategory}
                       onApply={({ brand: nextBrand, product: nextProduct }) => {
                         if (submitLock.current || !uploadFocused.current || pendingPickerAttempt.current !== null ||
                             currentOwnerId.current !== ownerId || brand.trim() || taggedBrand || taggedProduct ||
-                            (selectedCategory && selectedCategory !== FOOD_DRINK_DEPARTMENT)) return;
+                            (selectedCategory && selectedCategory !== nextProduct.category)) return;
                         setBrand(nextBrand.name);
                         setTaggedBrand(nextBrand);
                         setTaggedProduct(nextProduct);

@@ -3,6 +3,7 @@ import type { LocalWebLabelPick } from "../lib/localWebLabelSuggestion";
 export type LocalWebLabelReviewProps = {
   postPhoto: object;
   disabled: boolean;
+  selectedCategory?: string;
   onApply: (pick: LocalWebLabelPick) => void;
 };
 

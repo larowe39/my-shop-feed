@@ -161,6 +161,7 @@ const localWebLabelReview = taggedComposer === "food-drink-pilot" &&
   process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL === "1";
 const localWebLabelPublish = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_PUBLISH === "1";
 const localWebLabelMissingAssets = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_MISSING_ASSETS === "1";
+const localWebLabelElectronics = localWebLabelReview && process.env.PENCHANT_SMOKE_LOCAL_WEB_LABEL_ELECTRONICS === "1";
 const captionAfterUnreadableBarcode = taggedComposer === "food-drink-pilot" &&
   process.env.PENCHANT_SMOKE_CAPTION_AFTER_UNREADABLE_BARCODE === "1";
 const unreadableBarcodeLedger = captionAfterUnreadableBarcode &&
@@ -6535,6 +6536,27 @@ test(discoveryPhotoRecovery
         }, lines), "base64");
         const competingLabel = await makeLabel(["RED BULL", "ENERGY DRINK", "NIKE"]);
         const readyLabel = await makeLabel(["RED BULL", "ENERGY DRINK"]);
+        if (localWebLabelElectronics) {
+          const mixed = await makeLabel(["SONY", "ILCE-7M4", "CANON"]);
+          await labelFile.setInputFiles({name:"fixture-mixed-model.jpg.png", mimeType:"image/png", buffer:mixed});
+          await page.getByRole("button", {name:"Read label privately", exact:true}).click();
+          await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
+          assert.equal(await brand.inputValue(), "");
+          const sony = await makeLabel(["SONY", "ILCE-7M4"]);
+          await labelFile.setInputFiles({name:"fixture-model-label.png", mimeType:"image/png", buffer:sony});
+          await page.getByRole("button", {name:"Read label privately", exact:true}).click();
+          await visibleText("Suggested from the label: Alpha 7 IV · Electronics. No product link will be added.").waitFor();
+          assert.equal(await brand.inputValue(), "", "a model match remains a proposal");
+          await page.getByRole("button", {name:"Use label suggestion", exact:true}).click();
+          assert.equal(await brand.inputValue(), "Sony");
+          await visibleText("Electronics · Filled from the product").waitFor();
+          await visibleText("Photo Ready").waitFor();
+          await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+          assert.equal(await caption.inputValue(), "An unchanged fixture caption.");
+          assert.equal(publishWrites, 0);
+          assert.deepEqual(failures, []);
+          return;
+        }
         if (localWebLabelMissingAssets) {
           await labelFile.setInputFiles({ name: "fixture-missing-engine.png", mimeType: "image/png", buffer: readyLabel });
           await page.getByRole("button", { name: "Read label privately", exact: true }).click();
