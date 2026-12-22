@@ -1736,8 +1736,22 @@ test(discoveryPhotoRecovery
         await context.grantPermissions(["clipboard-read","clipboard-write"],{origin});
         await copy.press("Enter");
         await visibleText("Upload details copied. Nothing was sent.").waitFor();
-        assert.equal(await page.evaluate(() => navigator.clipboard.readText()),await diagnostic.innerText(),
+        const copiedLine = await page.evaluate(() => navigator.clipboard.readText());
+        assert.equal(copiedLine,await diagnostic.innerText(),
           "copy is exactly the safe status: no draft, image, raw response or identifiers");
+        const planner = fileURLToPath(new URL("./plan-iphone-publish-check.mjs",import.meta.url));
+        const triage = spawnSync(process.execPath,[planner,"--copied-staging-details"],{
+          input:copiedLine+"\n",encoding:"utf8",timeout:2000,
+        });
+        assert.equal(triage.status,0,triage.stderr);
+        const guidance = JSON.parse(triage.stdout);
+        assert.equal(guidance.problem,"storage-rejected-unspecified");
+        assert.deepEqual(guidance.copiedReceipt,{
+          status:400,utcMinute:copiedLine.match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/)[0].replace(" ","T")+":00.000Z",
+          postAttemptReported:false,
+        });
+        assert.equal(guidance.actualPostVerified,false);
+        assert.equal(guidance.actualUploadVerified,false);
         assert.deepEqual(requests, { jpeg: 1, posts: 0, pending: 0, review: 0 });
         await page.evaluate(() => Object.defineProperty(navigator.clipboard,"writeText",{
           configurable:true, value:() => Promise.reject(new Error("Fixture denial")),

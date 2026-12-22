@@ -3,7 +3,9 @@ import { pathToFileURL } from "node:url";
 const stages = new Set(["prepare", "catalog", "photo", "insert", "saved", "moderation-row", "review", "refresh"]);
 const phases = new Set(["read", "storage"]);
 const fields = new Set(["stage", "phase", "status", "sqlstate"]);
-const usage = "Provide only --stage and optional --phase, --status, or --sqlstate. Do not paste logs, links, keys, or paths.";
+const usage = "Use --stage with optional --phase, --status, or --sqlstate; or pass one copied Staging upload details line on stdin with --copied-staging-details. Do not paste logs, links, keys, or paths.";
+const MAX_COPIED_RECEIPT_BYTES = 128;
+const copiedDetails = /^Staging photo upload · HTTP ([45][0-9]{2}) · ([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]{2}:[0-9]{2}) UTC · No post attempted(?:\r?\n)?$/u;
 
 function invalid() {
   return Error(usage);
@@ -82,9 +84,37 @@ export function planIphonePublishCheck(input) {
     "The receipt does not confirm an upload or a saved post.");
 }
 
+export function interpretCopiedStagingStorageReceipt(line) {
+  if (typeof line !== "string" || Buffer.byteLength(line, "utf8") > MAX_COPIED_RECEIPT_BYTES) throw invalid();
+  const match = copiedDetails.exec(line);
+  if (!match || match[0] !== line) throw invalid();
+  const [, status, date, minute] = match;
+  const reportedUtcMinute = date + "T" + minute + ":00.000Z";
+  const clock = new Date(reportedUtcMinute);
+  if (!Number.isFinite(clock.getTime()) || clock.toISOString() !== reportedUtcMinute) throw invalid();
+  return {
+    ...planIphonePublishCheck({stage:"photo",phase:"storage",status}),
+    copiedReceipt: { status:Number(status), utcMinute:reportedUtcMinute, postAttemptReported:false },
+  };
+}
+
+async function readShortReceipt(stream) {
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of stream) {
+    total += chunk.byteLength;
+    if (total > MAX_COPIED_RECEIPT_BYTES) throw invalid();
+    chunks.push(chunk);
+  }
+  return new TextDecoder("utf-8", {fatal:true,ignoreBOM:true}).decode(Buffer.concat(chunks, total));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const result = planIphonePublishCheck(parsePublishReceiptOptions(process.argv.slice(2)));
+    const args = process.argv.slice(2);
+    const result = args.length === 1 && args[0] === "--copied-staging-details"
+      ? interpretCopiedStagingStorageReceipt(await readShortReceipt(process.stdin))
+      : planIphonePublishCheck(parsePublishReceiptOptions(args));
     console.log(JSON.stringify(result, null, 2));
   } catch {
     console.error(usage);

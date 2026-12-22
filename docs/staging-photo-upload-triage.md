@@ -228,3 +228,23 @@ copies only the status and UTC minute shown on the screen. Nothing is sent
 when the button is pressed. If clipboard access is denied, select the same
 line manually; the draft remains unchanged, and the private Ledger still
 opens as a blank form. This is not an instruction to share a terminal log.
+
+### Interpret just the copied line
+
+Use only the line produced by **Copy upload details**. On Windows PowerShell
+with UTF-8 native input, pass the clipboard line directly to the local planner:
+
+```powershell
+$prevEncoding = $OutputEncoding
+try {
+  $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+  Get-Clipboard -Raw | node .\scripts\plan-iphone-publish-check.mjs --copied-staging-details
+} finally {
+  $OutputEncoding = $prevEncoding
+}
+```
+
+It reads one bounded line, rejects extra text without echoing it, and reports
+the stated HTTP status, UTC minute, and the next safe diagnostic step. It
+does not check or send anything, prove a save, or identify why Storage
+returned a generic 400. Do not send terminal logs, links, or credentials.

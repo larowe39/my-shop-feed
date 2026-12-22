@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { parsePublishReceiptOptions, planIphonePublishCheck } from "./plan-iphone-publish-check.mjs";
+import { interpretCopiedStagingStorageReceipt, parsePublishReceiptOptions, planIphonePublishCheck } from "./plan-iphone-publish-check.mjs";
 
 test("an ambiguous Storage 400 asks for a safe check, not a permission change or a repeat publish", () => {
   const result = planIphonePublishCheck(parsePublishReceiptOptions(["--stage", "photo", "--phase", "storage", "--status", "400"]));
@@ -51,4 +51,41 @@ test("diagnostic inputs are narrow and invalid values are never echoed", () => {
   const result = spawnSync(process.execPath, [script, "--stage", "insert", "--status", "503"], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   assert.match(JSON.parse(result.stdout).nextChecks.join(" "), /check for the original post first/);
+});
+
+test("the copied UI line becomes a not-verified triage record and accepts CRLF from PowerShell", () => {
+  const make = (status, date = "2028-02-29", time = "07:08") =>
+    `Staging photo upload · HTTP ${status} · ${date} ${time} UTC · No post attempted`;
+  for (const [status, problem] of [[400,"storage-rejected-unspecified"],[403,"storage-access-response"],
+    [413,"storage-size-response"],[415,"storage-type-response"],[503,"storage-receipt-unconfirmed"]]) {
+    const answer = interpretCopiedStagingStorageReceipt(make(status)+"\r\n");
+    assert.equal(answer.problem,problem);
+    assert.deepEqual(answer.copiedReceipt,{status,utcMinute:"2028-02-29T07:08:00.000Z",postAttemptReported:false});
+    assert.equal(answer.actualUploadVerified,false);
+    assert.equal(answer.actualPostVerified,false);
+  }
+  for (const sample of [make(200),make(400,"2027-02-29"),make(400,"2028-13-01"),make(400,"2028-01-01","24:00"),
+    " "+make(400),make(400)+"\n\n",make(400)+"\r",make(400)+"\nPRIVATE_FIXTURE",
+    make(400).replace("Staging","Production"),make(400).replace("No post attempted","Post saved")]) {
+    assert.throws(() => interpretCopiedStagingStorageReceipt(sample),/Do not paste logs/);
+  }
+});
+
+test("copied diagnostic CLI never echoes bad input or consumes arguments as input", () => {
+  const script = fileURLToPath(new URL("./plan-iphone-publish-check.mjs", import.meta.url));
+  const line = "Staging photo upload · HTTP 400 · 2028-02-29 07:08 UTC · No post attempted";
+  const opts = ({...options}) => ({ encoding:"utf8",timeout:2000,...options });
+  const success = spawnSync(process.execPath,[script,"--copied-staging-details"],opts({input:line+"\n"}));
+  assert.equal(success.status,0,success.stderr);
+  assert.equal(JSON.parse(success.stdout).copiedReceipt.status,400);
+  for (const input of [line+"\nhttps://example.invalid/PRIVATE_FIXTURE", "PRIVATE_FIXTURE".repeat(5000),
+    Buffer.from([0xff,0xfe,0,0xff])]) {
+    const result = spawnSync(process.execPath,[script,"--copied-staging-details"],opts({input}));
+    assert.equal(result.status,1);
+    assert.equal(result.stdout,"");
+    assert.doesNotMatch(result.stderr,/PRIVATE_FIXTURE|example.invalid|TypeError/);
+  }
+  const mixed = spawnSync(process.execPath,[script,"--copied-staging-details","--stage","photo"],opts({input:line}));
+  assert.equal(mixed.status,1);
+  assert.equal(mixed.stdout,"");
 });
