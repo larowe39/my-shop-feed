@@ -15,17 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Operator-ready candidate - ${{ matrix.group }}
+    name: Device-facing candidate - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Read-only public metadata SQL rehearsal
-            files: scripts/test-review-parent-catalog-metadata.mjs scripts/test-fashion-composer-metadata-review.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-staging-metadata-review.mjs
-          - group: Operator evidence and flags boundaries
-            files: scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-interpret-staging-photo-readiness.mjs
+          - group: Richmond identity and appearance
+            suites: --suite richmondBrandAppearanceOn --suite richmondBrandAppearanceOff
+          - group: Upload selection and stalled-file recovery
+            suites: --suite webPickedFileUpload --suite webPickedFileUploadStalled --suite stagingUploadDiagnosticOptionalLedger
+          - group: Creator draft and profile session
+            suites: --suite creatorDraftContextBrand --suite creatorDraftContextPhoto --suite profilePreparationTokenRefresh
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -103,11 +105,18 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Run isolated operator and metadata tests
-        env:
-          TEST_FILES: ${{ matrix.files }}
+      - name: Stage pinned local OCR fixtures
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test --test-concurrency=1 $TEST_FILES
-          node scripts/review-parent-catalog-metadata.mjs --sql > "$RUNNER_TEMP/metadata-review.sql"
-          sha256sum "$RUNNER_TEMP/metadata-review.sql"
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
+      - name: Install Playwright Chromium
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install playwright-core install --with-deps --only-shell chromium
+      - name: Run synthetic device-facing app journeys
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/pilot-regressions.mjs $SUITES
