@@ -14,22 +14,20 @@ env:
   EXPO_NO_DOTENV: "1"
   PENCHANT_METRO_WORKERS: "1"
 jobs:
-  browser:
-    name: Synthetic app journey - ${{ matrix.group }}
+  isolated-database:
+    name: Disposable SQL - ${{ matrix.group }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: reviewed Fashion catalog base and Barbour
-            args: --suite sourceReviewedFashionFunnel --suite sourceReviewedBarbourFashionFunnel
-          - group: reviewed Dickies and Acne unisex
-            args: --suite sourceReviewedDickiesFashionFunnel --suite sourceReviewedAcneUnisexFashionFunnel
-          - group: reviewed AMI and Stussy unisex
-            args: --suite sourceReviewedAmiUnisexFashionFunnel --suite sourceReviewedStussyUnisexFashionFunnel
-          - group: discovery practice wall and disabled boundary
-            args: --suite discoveryPracticePhotoWall --suite discoveryPracticePhotoWallOff
+          - group: Private Ledger and collections
+            files: scripts/test-feedback-ledger-db.mjs scripts/test-private-cloud-collection-db.mjs scripts/test-photo-post-caption-db.mjs scripts/test-photo-product-label-db.mjs
+          - group: Reviewed photo and creator moderation boundaries
+            files: scripts/test-reviewed-viewer-photo-access-db.mjs scripts/test-reviewed-viewer-thumbnail-db.mjs scripts/test-creator-moderation-authority-db.mjs scripts/test-older-public-label-db.mjs scripts/test-category-photo-popularity-db.mjs
+          - group: Referral attempt authority and private weekly aggregate
+            files: scripts/test-private-partner-attempt-db.mjs scripts/test-private-partner-exact-destination-authority.mjs scripts/test-private-partner-weekly-snapshot.mjs
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -38,82 +36,14 @@ jobs:
         with:
           node-version: "24"
       - name: Verify and extract sanitized exact source
-        run: |
-          python3 bbt-ci/app-source/verify-extract.py "$RUNNER_TEMP/penchant-source"
-          cd "$RUNNER_TEMP/penchant-source"
-          git init -q
-      - name: Apply verified test-harness compatibility overlay only
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          python3 - <<'PY'
-          from pathlib import Path
-          import hashlib,re
-          from collections import Counter
-          p=Path("scripts/test-iphone-beta-web.mjs")
-          before=p.read_bytes()
-          assert hashlib.sha256(before).hexdigest()=="21ed812caf7dee56e885ac1c324d9de790b0d5c445d5ca1296d094ee55c82468"
-          s=before.decode("utf-8")
-          ids={"91":1,"137":2,"140":3,"141":4,"142":5,"143":6,"147":7,"149":8,"150":9,"151":10,"155":11}
-          # Chromium's CDP no longer accepts these old high synthetic contact IDs.
-          # Each scripted contact keeps its own stable lower ID through start and move.
-          counts=Counter(re.findall(r'\bid:\s*(\d{2,})\b',s))
-          assert sum(counts.values())==43 and set(counts)==set(ids)
-          s=re.sub(r'(\bid:\s*)(\d{2,})\b',lambda m:m[1]+str(ids[m[2]]),s)
-          old='''        await page.getByRole("button", { name: "Sign Out", exact: true }).click();
-                  await page.goto(origin + "/sign-in");
-                  await page.getByPlaceholder("Email", {exact: true}).fill(commerceBuyerEmail);'''
-          new='''        await page.getByRole("button", { name: "Sign Out", exact: true }).click();
-                  await page.getByRole("button",{name:"Sign Out",exact:true}).waitFor({state:"hidden"});
-                  if(appAccountGateSmoke)await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
-                  else await page.getByRole("button",{name:"Sign In",exact:true}).first().waitFor();
-                  await page.goto(origin + "/sign-in");
-                  await page.getByPlaceholder("Email", {exact: true}).fill(commerceBuyerEmail);'''
-          assert s.count(old)==1
-          after=s.replace(old,new).encode("utf-8")
-          assert hashlib.sha256(after).hexdigest()=="5771c32b59dd33a14be42e462e2ff1fca6a90d0c6f983c87418ca08e38539c19"
-          p.write_bytes(after)
-          print("Verified test-harness-only overlay; exact app source and all other archive files unchanged.")
-          PY
-          node --check scripts/test-iphone-beta-web.mjs
-      - name: Verify expanded manufacturer-reviewed fashion fixture counts
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          python3 - <<'PY'
-          from pathlib import Path
-          import hashlib
-          p=Path("scripts/test-iphone-beta-web.mjs")
-          before=p.read_bytes()
-          assert hashlib.sha256(before).hexdigest()=="5771c32b59dd33a14be42e462e2ff1fca6a90d0c6f983c87418ca08e38539c19"
-          s=before.decode("utf-8")
-          # Explicit expected counts from the verified catalog: Carhartt +2, Barbour +5.
-          # All source-backed rows and previous exact UI/filter assertions are retained.
-          a="expectedCount=stussy?57:ami?54:acne?51:dickies?48:barbour?42:36"
-          b="expectedCount=stussy?64:ami?61:acne?58:dickies?55:barbour?49:38"
-          c="assert.equal(itemRows.length,acne?3:6);"
-          d="assert.equal(itemRows.length,acne?3:dickies?6:11);"
-          assert s.count(a)==s.count(c)==1
-          after=s.replace(a,b).replace(c,d).encode("utf-8")
-          assert hashlib.sha256(after).hexdigest()=="83532a7a91fab301e77bd43aaf82fcb02dd121cdac52aa882adae152548eee20"
-          p.write_bytes(after)
-          print("Verified updated fixed expected counts against exact reviewed catalog; app runtime unchanged.")
-          PY
-          node --check scripts/test-iphone-beta-web.mjs
+        run: python3 bbt-ci/app-source/verify-extract.py "$RUNNER_TEMP/penchant-source"
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Stage pinned local OCR fixtures
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-      - name: Install Playwright Chromium
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Run synthetic browser cases
+      - name: Run in-memory PostgreSQL fixtures only
         env:
-          SUITES: ${{ matrix.args }}
+          TEST_FILES: ${{ matrix.files }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/pilot-regressions.mjs $SUITES
+          node --test --test-concurrency=1 $TEST_FILES
