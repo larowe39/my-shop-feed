@@ -1,0 +1,22 @@
+{
+  "baseOverlaySha256": "9feefc7fdb3ff2a5b4d5a1722e297760f7e24a8f4e337627fd191de3f308dd27",
+  "patchSha256": "3d1a95429f2b0273b7f3628de4ae797d0986067b064f7590e478921790c0f88a",
+  "files": [
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6a097b6231dcf5406d7b4498ed35912045183c5f79b5aacd7f7b07a44ccc3157",
+      "afterSha256": "a8f863c21161fe2ee568a38bc8e7df8646897347b0183ef5cc449d8cbd48b580"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "a25d1a43787a80892d203483b4a9638d258708d105d3cfc7210a5ed6baf969fd",
+      "afterSha256": "49114a4c124d612fe09e743e9c8eab46460185270726727b09ef7abe28407fc8"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "a653da087574bbfd0cd85fe7c7d91489a57607bcf1b0e0cadd56cb90b98b50d3",
+      "afterSha256": "c699e0deadd891f5023005a5e9343813a886fa583f126ef1fe9c85e9a891cd45"
+    }
+  ],
+  "scope": "synthetic test-only, two creator-to-returning-viewer journeys; no runtime change"
+}
