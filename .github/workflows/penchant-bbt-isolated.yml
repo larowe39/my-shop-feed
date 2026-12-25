@@ -8,14 +8,15 @@ concurrency:
   group: penchant-bbt-ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  baseline:
-    name: Independent synthetic baseline
+  recognition:
+    name: Exact synthetic recognition source
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: "1"
       EXPO_NO_TELEMETRY: "1"
       EXPO_OFFLINE: "1"
+      PENCHANT_CLASSICAL_OCR_FIXTURE: "1"
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -25,7 +26,17 @@ jobs:
           node-version: "24"
       - name: Remove local environment configuration
         run: rm -f .env .env.local .env.production .env.development
-      - name: Install locked dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Test only synthetic fixture and recognition policies
-        run: node --test scripts/test-generate-pilot-fixtures.mjs scripts/test-check-pilot-catalog.mjs scripts/test-local-photo-review-evidence.mjs
+      - name: Install locked fixture dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix bbt-ci/recognition/tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+      - name: Verify exact fixture source and stage pinned OCR assets
+        working-directory: bbt-ci/recognition
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const m=JSON.parse(fs.readFileSync("source-manifest.json")); for(const f of m.files){const b=fs.readFileSync(f.path);if(b.length!==f.size||crypto.createHash("sha256").update(b).digest("hex")!==f.sha256)throw Error(f.path);} console.log("Verified "+m.files.length+" fixture files from "+m.sourceSha);'
+          node tools/local-label-ocr/stage-assets.mjs
+      - name: Install Playwright Chromium
+        run: npx --no-install playwright-core install --with-deps --only-shell chromium
+      - name: Run actual local geometry, barcode and OCR on synthetic photos
+        working-directory: bbt-ci/recognition
+        run: node --test scripts/test-classical-product-corroboration.mjs scripts/test-local-photo-review-evidence.mjs scripts/test-browser-classical-corroboration.mjs

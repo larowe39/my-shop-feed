@@ -1,0 +1,231 @@
+{
+  "scope": "selected exact synthetic recognition fixture files only; not whole app, no live data or environment",
+  "sourceSha": "87a4ab3c0f9c3bef7a8e27f64e24f87e5682909a",
+  "files": [
+    {
+      "path": "lib/barcodePhotoSourceSize.ts",
+      "sha256": "04aec94fe5dd2a18152b6138d3101f5dac08cdde68c7d9471fa5c02a64dbd7c2",
+      "size": 841
+    },
+    {
+      "path": "lib/browserClassicalReferenceWorker.ts",
+      "sha256": "eea9675f6802f787111d86ccb26711c5d5223bd88747997faa9462800e565b5a",
+      "size": 3786
+    },
+    {
+      "path": "lib/browserLabelBitmap.ts",
+      "sha256": "0afb0b3172f627d3a8f7a8bc594e2018e24cbf3a7e5222d436b1a95a60253d49",
+      "size": 4669
+    },
+    {
+      "path": "lib/browserRetailBarcodeReader.web.ts",
+      "sha256": "8322420dc70ded9bf2d844b45a88d62f7bd71528e182a484f84f7c2ea256cf84",
+      "size": 3415
+    },
+    {
+      "path": "lib/browserVisualReference.ts",
+      "sha256": "6b59adca4676852313898b6309d35bc4f4d05ba928a6168e5610f04a58d5c283",
+      "size": 7110
+    },
+    {
+      "path": "lib/catalogReadDeadline.ts",
+      "sha256": "a3789f995fbab63fb0e3b73114e935e65874beb57fa7a268f5ea0269f02ad9d1",
+      "size": 1441
+    },
+    {
+      "path": "lib/catalogTradeItemCode.ts",
+      "sha256": "e711f13192079a2c8a0551a020a37f6972ad0fecab0bd97f69df830f8ca404ab",
+      "size": 903
+    },
+    {
+      "path": "lib/classicalFeatureReference.ts",
+      "sha256": "6d1404192d5bd3ec0a0e5a21d5198f223fabda0d58a9ad9e205417e278515b9f",
+      "size": 13465
+    },
+    {
+      "path": "lib/classicalProductCorroboration.ts",
+      "sha256": "3c36197bf8028b8884244ff68efccd437c3edbcb514f94758de6b34f3a807662",
+      "size": 5174
+    },
+    {
+      "path": "lib/classicalReferenceWorkerEntry.ts",
+      "sha256": "f4a55a488955c725e5bc58675519a410f9ec0745c4b91a3f089f90f7c9a7b308",
+      "size": 528
+    },
+    {
+      "path": "lib/classicalReferenceWorkerProtocol.ts",
+      "sha256": "5c2d97c7effaa8c63bcd66f8f57cd39b10416fc5acba9d7d2a956ee202af53ac",
+      "size": 5963
+    },
+    {
+      "path": "lib/listingMediaPolicy.ts",
+      "sha256": "a10242c403f233f25fad71195897849910fedf1b51737a3e0af37e4c87b1d909",
+      "size": 995
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "sha256": "0b20f2e3565fe71d7d9f7b3635ba1e2f2eba5c5437fbb982ebcad9cd87921a40",
+      "size": 9528
+    },
+    {
+      "path": "lib/localPhotoReviewEvidence.ts",
+      "sha256": "6619ac30a68185766fe9e2fac493901d0a0bf2e7a4d9a6fe0a867229086ed3c1",
+      "size": 3863
+    },
+    {
+      "path": "lib/localRetailBarcodeJpeg.ts",
+      "sha256": "689b8ac83e4030bf20957c344b72f1d7ea3dd0cb9214de818044901f76c7ef7f",
+      "size": 7266
+    },
+    {
+      "path": "lib/localVisualDetailGate.ts",
+      "sha256": "b0e0e39b908b24e7093a81b8b9b2f7656efe69597dd0f8c2231796dba71d65ea",
+      "size": 4781
+    },
+    {
+      "path": "lib/localVisualReference.ts",
+      "sha256": "fc3c3cb78c7f937c7f466a4e3dd3b900881ab0b83d87b9ea3f88c6542f43df61",
+      "size": 5847
+    },
+    {
+      "path": "lib/packedVisualReference.ts",
+      "sha256": "db5212c8bac1a6b5d1952c6d33e734a0057712a4bb43007d7095adf2b56d0338",
+      "size": 9313
+    },
+    {
+      "path": "lib/pagedVisualReference.ts",
+      "sha256": "8e527b29e190ddd49d46d4b6fdfe9a590a8842a2a2bd3e80a647f48f39550c69",
+      "size": 8040
+    },
+    {
+      "path": "lib/photoLabelCatalogEvidence.ts",
+      "sha256": "12a75697ee66db52c16acd32f4dffd5f141992b5b0f3f3523146e75c1f4da411",
+      "size": 3793
+    },
+    {
+      "path": "lib/photoPostCaption.ts",
+      "sha256": "9126474b2a340d312b323887bbe27f6f966e215a028a279f7e9bcdc511872173",
+      "size": 1766
+    },
+    {
+      "path": "lib/photoSuggestionReview.ts",
+      "sha256": "5009119ca1cd15505b8fbd3a8aed62c1ef1a226d4dc46d0895d6c3b6f15c1048",
+      "size": 3986
+    },
+    {
+      "path": "lib/readLocalWebLabel.ts",
+      "sha256": "2c433636bb5e803c5031f3961a697423570729f1b467843ade4a86626d296371",
+      "size": 6962
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.json",
+      "sha256": "6c9801e43c60482dddda29d0eb96c2fea98b89659f54726fd3bb01f157f979d8",
+      "size": 2292
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.ts",
+      "sha256": "5a141cd36e1097307d33ec41c4a9cb8d8b2f81448ecce4f0f750578e8561b5a2",
+      "size": 2167
+    },
+    {
+      "path": "lib/shardedVisualReference.ts",
+      "sha256": "476cc479487cbe19b0d09638c26da8cbfc11a7ba2282132587e7a070b6c287eb",
+      "size": 10856
+    },
+    {
+      "path": "lib/stagingHeicUpload.ts",
+      "sha256": "fd48cf901572a817f6ccc84cabf6725bfed9dd89d75cf10e7976cd6900408220",
+      "size": 7215
+    },
+    {
+      "path": "lib/stagingListingPhotos.ts",
+      "sha256": "3f54bd4ea43f86b369e9a5e9246791737b235c30603b473e4d95d3c2bf436908",
+      "size": 4762
+    },
+    {
+      "path": "lib/syntheticClassicalReferenceFixture.ts",
+      "sha256": "617d5c8ff520f1a7dd39516b647f9712f76902e3c3a4ebaa6fba2f5de1271fc9",
+      "size": 1942
+    },
+    {
+      "path": "lib/uploadBrandSuggestionRank.ts",
+      "sha256": "9c683b15ae02b84e08635ba4af858c79c15846c9fe7e199a4205e8541924051d",
+      "size": 8089
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "sha256": "b48ea08d9f85a44e792ae9c67665c8341f9f6c4094584842434298a234f517b4",
+      "size": 10480
+    },
+    {
+      "path": "lib/uploadFoodDrinkCatalog.json",
+      "sha256": "0e080c1f06710145431d59fe367a34dd1042d015a3a069f75f2e0181f779d831",
+      "size": 14357
+    },
+    {
+      "path": "lib/webRetailBarcodePolicy.ts",
+      "sha256": "11da576c5599860f9e02773deb2101e0954e7276f8a6afa385443ddd0251af1a",
+      "size": 1060
+    },
+    {
+      "path": "scripts/build-classical-local-worker.mjs",
+      "sha256": "c021b1665c22b4758e42672c8ba685a83d387df9a8949236d539c7e4b6285186",
+      "size": 1940
+    },
+    {
+      "path": "scripts/build-sparse-local-label-worker.mjs",
+      "sha256": "b39aede0f06af6139a9a9b55cba51a554b90c9b3510dc98e6dfbb32562f54856",
+      "size": 1140
+    },
+    {
+      "path": "scripts/fixtures/local-label-asset-preflight.mjs",
+      "sha256": "ce2cdacadbbdd27a89d0b34a8ed9ac89ae5ee5fc5929edd046c40ede456cd84d",
+      "size": 2474
+    },
+    {
+      "path": "scripts/fixtures/retail-barcode-jpeg.mjs",
+      "sha256": "7d728bb651adea992cf05a1fa79b7374dfc90bb0808182477f6b1e075beb7eb3",
+      "size": 3270
+    },
+    {
+      "path": "scripts/test-browser-classical-corroboration.mjs",
+      "sha256": "88a9fff2ef89d19c22af626fd7ef1ff10bf8c80ea01d707e81d8b91874a8def3",
+      "size": 12534
+    },
+    {
+      "path": "scripts/test-classical-product-corroboration.mjs",
+      "sha256": "5030b31ea05b8fe9d7964007df103815dc66ae5ae85c096af11c5eb9f805fcf8",
+      "size": 5635
+    },
+    {
+      "path": "scripts/test-local-photo-review-evidence.mjs",
+      "sha256": "42051334cbdba315b2ccc124b7ef24e6d68366b29c24b32f864f6ac5d4a0d19c",
+      "size": 6522
+    },
+    {
+      "path": "scripts/verify-sparse-local-label-assets.mjs",
+      "sha256": "0669fd479c75db6b981f7d84464b5a7ff10b942990d9a3790e257a5556f10f86",
+      "size": 3003
+    },
+    {
+      "path": "tools/local-label-ocr/package-lock.json",
+      "sha256": "613e59a3b5a3fa09c76730594c76f9a870c5890f5605456538c6f452808efee5",
+      "size": 5459
+    },
+    {
+      "path": "tools/local-label-ocr/package.json",
+      "sha256": "f4bc2eae55e392da78abbb28103d0a233bc65ca76cca587b923e5bdca1baf569",
+      "size": 171
+    },
+    {
+      "path": "tools/local-label-ocr/recognize-worker.js",
+      "sha256": "5b85d12052860bd64d79963dc6e0d07e678c8566db0a22ca8af7a923a1439b72",
+      "size": 2759
+    },
+    {
+      "path": "tools/local-label-ocr/stage-assets.mjs",
+      "sha256": "3cb0cd74e9b6c8fe9ddaea42ad2ad4f41c6f063295f528d18f82ce8c2267f8ee",
+      "size": 2373
+    }
+  ]
+}

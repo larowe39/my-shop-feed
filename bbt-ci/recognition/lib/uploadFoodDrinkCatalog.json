@@ -1,0 +1,596 @@
+{
+  "brands": [
+    {
+      "slug": "celsius",
+      "name": "CELSIUS"
+    },
+    {
+      "slug": "cheetos",
+      "name": "Cheetos"
+    },
+    {
+      "slug": "coca-cola",
+      "name": "Coca-Cola"
+    },
+    {
+      "slug": "diet-coke",
+      "name": "Diet Coke"
+    },
+    {
+      "slug": "doritos",
+      "name": "Doritos"
+    },
+    {
+      "slug": "dr-pepper",
+      "name": "Dr Pepper"
+    },
+    {
+      "slug": "gatorade",
+      "name": "Gatorade"
+    },
+    {
+      "slug": "lacroix",
+      "name": "LaCroix"
+    },
+    {
+      "slug": "lays",
+      "name": "Lay's"
+    },
+    {
+      "slug": "liquid-death",
+      "name": "Liquid Death"
+    },
+    {
+      "slug": "monster-energy",
+      "name": "Monster Energy"
+    },
+    {
+      "slug": "pepsi",
+      "name": "Pepsi"
+    },
+    {
+      "slug": "powerade",
+      "name": "POWERADE"
+    },
+    {
+      "slug": "pringles",
+      "name": "Pringles"
+    },
+    {
+      "slug": "red-bull",
+      "name": "Red Bull"
+    },
+    {
+      "slug": "sprite",
+      "name": "Sprite"
+    },
+    {
+      "slug": "starbucks",
+      "name": "Starbucks"
+    },
+    {
+      "slug": "stok",
+      "name": "STōK"
+    }
+  ],
+  "products": [
+    {
+      "brand": "celsius",
+      "slug": "celsius-sparkling-orange",
+      "name": "CELSIUS Sparkling Orange",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "cheetos",
+      "slug": "cheetos-crunchy-cheese",
+      "name": "Cheetos Crunchy Cheese Flavored Snacks",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "cheetos",
+      "slug": "cheetos-crunchy-flamin-hot",
+      "name": "Cheetos Crunchy Flamin' Hot Cheese Flavored Snacks",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "cheetos",
+      "slug": "cheetos-puffs-cheese",
+      "name": "Cheetos Puffs Cheese Flavored Snacks",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "coca-cola",
+      "slug": "coca-cola-cherry",
+      "name": "Coca-Cola Cherry",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "coca-cola",
+      "slug": "coca-cola-cherry-zero-sugar",
+      "name": "Coca-Cola Cherry Zero Sugar",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "coca-cola",
+      "slug": "coca-cola-original",
+      "name": "Coca-Cola Original",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "coca-cola",
+      "slug": "coca-cola-zero-sugar",
+      "name": "Coca-Cola Zero Sugar",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "diet-coke",
+      "slug": "diet-cherry-coke",
+      "name": "Diet Cherry Coke",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "diet-coke",
+      "slug": "diet-coke-original",
+      "name": "Diet Coke",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "doritos",
+      "slug": "doritos-cool-ranch",
+      "name": "Doritos Cool Ranch Tortilla Chips",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "doritos",
+      "slug": "doritos-nacho-cheese",
+      "name": "Doritos Nacho Cheese Tortilla Chips",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "doritos",
+      "slug": "doritos-spicy-sweet-chili",
+      "name": "Doritos Spicy Sweet Chili Tortilla Chips",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "dr-pepper",
+      "slug": "diet-dr-pepper",
+      "name": "Diet Dr Pepper",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "dr-pepper",
+      "slug": "dr-pepper-cherry",
+      "name": "Dr Pepper Cherry",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "dr-pepper",
+      "slug": "dr-pepper-original",
+      "name": "Dr Pepper",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "dr-pepper",
+      "slug": "dr-pepper-zero-sugar",
+      "name": "Dr Pepper Zero Sugar",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "gatorade",
+      "slug": "gatorade-thirst-quencher-cool-blue",
+      "name": "Gatorade Thirst Quencher Cool Blue",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "gatorade",
+      "slug": "gatorade-thirst-quencher-fruit-punch",
+      "name": "Gatorade Thirst Quencher Fruit Punch",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "gatorade",
+      "slug": "gatorade-thirst-quencher-glacier-freeze",
+      "name": "Gatorade Thirst Quencher Glacier Freeze",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "gatorade",
+      "slug": "gatorade-thirst-quencher-lemon-lime",
+      "name": "Gatorade Thirst Quencher Lemon-Lime",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "gatorade",
+      "slug": "gatorade-thirst-quencher-orange",
+      "name": "Gatorade Thirst Quencher Orange",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "gatorade",
+      "slug": "gatorade-zero-glacier-freeze",
+      "name": "Gatorade Zero Glacier Freeze",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lacroix",
+      "slug": "lacroix-key-lime",
+      "name": "LaCroix Key Lime Sparkling Water",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lacroix",
+      "slug": "lacroix-lemon",
+      "name": "LaCroix Lemon Sparkling Water",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lacroix",
+      "slug": "lacroix-lime",
+      "name": "LaCroix Lime Sparkling Water",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lacroix",
+      "slug": "lacroix-orange",
+      "name": "LaCroix Orange Sparkling Water",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lacroix",
+      "slug": "lacroix-pamplemousse",
+      "name": "LaCroix Pamplemousse (Grapefruit) Sparkling Water",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lacroix",
+      "slug": "lacroix-pure",
+      "name": "LaCroix Pure Sparkling Water",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lacroix",
+      "slug": "lacroix-sunshine",
+      "name": "LaCroix Sunshine Sparkling Water",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lacroix",
+      "slug": "lacroix-tangerine",
+      "name": "LaCroix Tangerine Sparkling Water",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lays",
+      "slug": "lays-all-dressed",
+      "name": "Lay's All Dressed Potato Chips",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lays",
+      "slug": "lays-classic",
+      "name": "Lay's Classic Potato Chips",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "lays",
+      "slug": "lays-sour-cream-onion",
+      "name": "Lay's Sour Cream & Onion Potato Chips",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "liquid-death",
+      "slug": "liquid-death-cherry-obituary",
+      "name": "Liquid Death Cherry Obituary",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "liquid-death",
+      "slug": "liquid-death-doctor-death",
+      "name": "Liquid Death Doctor Death",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "liquid-death",
+      "slug": "liquid-death-killer-cola",
+      "name": "Liquid Death Killer Cola",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "liquid-death",
+      "slug": "liquid-death-mountain-water-sparkling",
+      "name": "Liquid Death Mountain Water (Sparkling)",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "liquid-death",
+      "slug": "liquid-death-pina-killada",
+      "name": "Liquid Death Piña Killada",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "liquid-death",
+      "slug": "liquid-death-rootbeer-wrath",
+      "name": "Liquid Death Rootbeer Wrath",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "liquid-death",
+      "slug": "liquid-death-severed-lime",
+      "name": "Liquid Death Severed Lime",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "monster-energy",
+      "slug": "monster-energy-original-green",
+      "name": "Monster Energy Original Green",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "monster-energy",
+      "slug": "monster-energy-zero-sugar",
+      "name": "Monster Energy Zero Sugar",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "monster-energy",
+      "slug": "monster-ultra-zero-ultra",
+      "name": "Monster Ultra Zero Ultra",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "pepsi",
+      "slug": "diet-pepsi",
+      "name": "Diet Pepsi",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "pepsi",
+      "slug": "pepsi-original",
+      "name": "Pepsi",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "pepsi",
+      "slug": "pepsi-wild-cherry",
+      "name": "Pepsi Wild Cherry",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "pepsi",
+      "slug": "pepsi-zero-sugar",
+      "name": "Pepsi Zero Sugar",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "pepsi",
+      "slug": "pepsi-zero-sugar-wild-cherry",
+      "name": "Pepsi Zero Sugar Wild Cherry",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "powerade",
+      "slug": "powerade-fruit-punch",
+      "name": "POWERADE Fruit Punch",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "powerade",
+      "slug": "powerade-mountain-berry-blast",
+      "name": "POWERADE Mountain Berry Blast",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "powerade",
+      "slug": "powerade-zero-mixed-berry",
+      "name": "POWERADE Zero Mixed Berry",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "pringles",
+      "slug": "pringles-cheddar-cheese",
+      "name": "Pringles Cheddar Cheese Potato Crisps",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "pringles",
+      "slug": "pringles-original",
+      "name": "Pringles Original Potato Crisps",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "pringles",
+      "slug": "pringles-sour-cream-onion",
+      "name": "Pringles Sour Cream & Onion Potato Crisps",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "red-bull",
+      "slug": "red-bull-amber-edition",
+      "name": "Red Bull Amber Edition Strawberry Apricot",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "red-bull",
+      "slug": "red-bull-energy-drink",
+      "name": "Red Bull Energy Drink",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "red-bull",
+      "slug": "red-bull-red-edition",
+      "name": "Red Bull Red Edition Watermelon",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "red-bull",
+      "slug": "red-bull-sea-blue-edition",
+      "name": "Red Bull Sea Blue Edition Juneberry",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "red-bull",
+      "slug": "red-bull-sea-blue-edition-sugarfree",
+      "name": "Red Bull Sea Blue Edition Sugarfree Juneberry",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "red-bull",
+      "slug": "red-bull-sugarfree",
+      "name": "Red Bull Sugarfree",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "red-bull",
+      "slug": "red-bull-yellow-edition",
+      "name": "Red Bull Yellow Edition Tropical",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "red-bull",
+      "slug": "red-bull-zero",
+      "name": "Red Bull Zero",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "sprite",
+      "slug": "sprite-original",
+      "name": "Sprite Original",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "sprite",
+      "slug": "sprite-zero-sugar",
+      "name": "Sprite Zero Sugar",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "starbucks",
+      "slug": "starbucks-frappuccino-caramel",
+      "name": "Starbucks Frappuccino Caramel",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "starbucks",
+      "slug": "starbucks-frappuccino-coffee",
+      "name": "Starbucks Frappuccino Coffee",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "starbucks",
+      "slug": "starbucks-frappuccino-mocha",
+      "name": "Starbucks Frappuccino Mocha",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "starbucks",
+      "slug": "starbucks-frappuccino-vanilla",
+      "name": "Starbucks Frappuccino Vanilla",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "stok",
+      "slug": "stok-bright-mellow",
+      "name": "STōK Bright & Mellow Black Cold Brew Coffee",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "stok",
+      "slug": "stok-espresso-blend",
+      "name": "STōK Espresso Blend Black Cold Brew Coffee",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "stok",
+      "slug": "stok-extra-bold",
+      "name": "STōK Extra Bold Black Cold Brew Coffee",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "stok",
+      "slug": "stok-not-too-sweet",
+      "name": "STōK Not Too Sweet Black Cold Brew Coffee",
+      "model": null,
+      "category": "food-drink"
+    },
+    {
+      "brand": "stok",
+      "slug": "stok-unsweet",
+      "name": "STōK Un-Sweet Black Cold Brew Coffee",
+      "model": null,
+      "category": "food-drink"
+    }
+  ]
+}
