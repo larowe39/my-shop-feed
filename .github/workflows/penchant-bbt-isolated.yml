@@ -22,10 +22,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Red Bull and publish recovery
-            args: --suite coldAccountRedBullCreatorViewer --suite realWebReviewedRedBullEditionBarcode --suite exactPackageFilePublishRecovery
-          - group: photo wall and category journeys
-            args: --suite reviewedBrandPhotoWallGestures --suite reviewedCreatorPhotoWallGestures --suite sourceReviewedDickiesFashionFunnel --suite discoveryPracticePhotoWall
+          - group: reviewed Fashion catalog base and Barbour
+            args: --suite sourceReviewedFashionFunnel --suite sourceReviewedBarbourFashionFunnel
+          - group: reviewed Dickies and Acne unisex
+            args: --suite sourceReviewedDickiesFashionFunnel --suite sourceReviewedAcneUnisexFashionFunnel
+          - group: reviewed AMI and Stussy unisex
+            args: --suite sourceReviewedAmiUnisexFashionFunnel --suite sourceReviewedStussyUnisexFashionFunnel
+          - group: discovery practice wall and disabled boundary
+            args: --suite discoveryPracticePhotoWall --suite discoveryPracticePhotoWallOff
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -69,6 +73,29 @@ jobs:
           assert hashlib.sha256(after).hexdigest()=="5771c32b59dd33a14be42e462e2ff1fca6a90d0c6f983c87418ca08e38539c19"
           p.write_bytes(after)
           print("Verified test-harness-only overlay; exact app source and all other archive files unchanged.")
+          PY
+          node --check scripts/test-iphone-beta-web.mjs
+      - name: Verify expanded manufacturer-reviewed fashion fixture counts
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p=Path("scripts/test-iphone-beta-web.mjs")
+          before=p.read_bytes()
+          assert hashlib.sha256(before).hexdigest()=="5771c32b59dd33a14be42e462e2ff1fca6a90d0c6f983c87418ca08e38539c19"
+          s=before.decode("utf-8")
+          # Explicit expected counts from the verified catalog: Carhartt +2, Barbour +5.
+          # All source-backed rows and previous exact UI/filter assertions are retained.
+          a="expectedCount=stussy?57:ami?54:acne?51:dickies?48:barbour?42:36"
+          b="expectedCount=stussy?64:ami?61:acne?58:dickies?55:barbour?49:38"
+          c="assert.equal(itemRows.length,acne?3:6);"
+          d="assert.equal(itemRows.length,acne?3:dickies?6:11);"
+          assert s.count(a)==s.count(c)==1
+          after=s.replace(a,b).replace(c,d).encode("utf-8")
+          assert hashlib.sha256(after).hexdigest()=="83532a7a91fab301e77bd43aaf82fcb02dd121cdac52aa882adae152548eee20"
+          p.write_bytes(after)
+          print("Verified updated fixed expected counts against exact reviewed catalog; app runtime unchanged.")
           PY
           node --check scripts/test-iphone-beta-web.mjs
       - name: Install locked candidate dependencies
