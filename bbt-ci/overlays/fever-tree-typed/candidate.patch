@@ -1,0 +1,63 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f1afa69..d5ecba8 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -71,6 +71,8 @@ const suites = Object.freeze({
+   manufacturerBoschModelOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bosch-model-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerElectronicsOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"electronics-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerElectronicsOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"electronics-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedFeverTreeTypedCatalogOn:{PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedFeverTreeTypedCatalogOff:{PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot-off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedSnackTypedCatalogOn:{PENCHANT_SMOKE_SNACK_TYPED_CATALOG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedSnackTypedCatalogOff:{PENCHANT_SMOKE_SNACK_TYPED_CATALOG:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot-off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedSnackLabelsOn:{PENCHANT_SMOKE_REVIEWED_DRINK_LABELS:"snack-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8c20492..d6ea577 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -12969,7 +12969,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG){
++      if(workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -13474,6 +13474,36 @@ test(discoveryPhotoRecovery
+         }
+         assert.deepEqual(failures,[]);return;
+       }
++      if(process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++        const caption=page.getByRole("textbox",{name:"Caption",exact:true}),captionText="An isolated photo of my mixer";
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),page.getByRole("button",{name:"Photo Library",exact:true}).press("Enter")]);
++        await chooser.setFiles({name:"synthetic-mixer.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
++        await caption.fill(captionText);await brand.fill("Fever Tree");
++        const wants=page.getByRole("button",{name:"Brand suggestion: Fever-Tree",exact:true});
++        if(!enabled){
++          await visibleText("Can’t find it? Keep what you typed. You can still post without a product.").waitFor();
++          assert.equal(await wants.count(),0);assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++        }
++        await wants.press("Enter");
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++        const suggestions=page.getByRole("button",{name:/^Product suggestion:/});
++        const candidates=["Premium Ginger Beer","Premium Ginger Ale","Premium Tonic Water","Light Premium Tonic Water","Mediterranean Tonic Water","Sparkling Pink Grapefruit","Premium Club Soda"];
++        for(const suffix of candidates){
++          await search.fill(suffix);
++          const exact=page.getByRole("button",{name:"Product suggestion: Fever-Tree "+suffix,exact:true});await exact.waitFor();
++          for(const title of await suggestions.allTextContents())assert.ok(title.includes("Fever-Tree"));
++        }
++        await page.getByRole("button",{name:"Product suggestion: Fever-Tree Premium Club Soda",exact:true}).press("Enter");
++        await visibleText("Food & Drink · Filled from the product").waitFor();
++        await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++        assert.equal(await brand.inputValue(),"Fever-Tree");assert.equal(await caption.inputValue(),captionText);
++        const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});assert.equal(await link.count(),1);assert.equal(await link.inputValue(),"");
++        await brand.fill("");await brand.fill("Red Bull");await page.getByRole("button",{name:"Brand suggestion: Red Bull",exact:true}).press("Enter");
++        await search.fill("Energy Drink");await page.getByRole("button",{name:"Product suggestion: Red Bull Energy Drink",exact:true}).waitFor();
++        assert.equal(await page.getByRole("button",{name:"Product suggestion: Fever-Tree Premium Club Soda",exact:true}).count(),0);
++        assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");
++        assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       if(process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG){
+         const caption=page.getByRole("textbox",{name:"Caption",exact:true}),captionText="A photo of something from my pantry";
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),page.getByRole("button",{name:"Photo Library",exact:true}).press("Enter")]);

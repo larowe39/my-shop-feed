@@ -15,23 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Fever-Tree reviewed package candidate - ${{ matrix.group }}
+    name: Fever-Tree typed discovery candidate - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Catalog and package policy
-            kind: unit
-          - group: Checked native barcode source
-            kind: native
-          - group: Exact four-pack camera review and publish
-            kind: browser
-            suites: --suite realWebReviewedFeverTreePackage
-          - group: Eight-pack disabled fallback
-            kind: browser
-            suites: --suite realWebReviewedFeverTreePackageOff
+          - group: All typed mixer choices and maker switch
+            suites: --suite reviewedFeverTreeTypedCatalogOn
+          - group: Disabled typed mixer picker
+            suites: --suite reviewedFeverTreeTypedCatalogOff
+          - group: Food creator tags and category discovery controls
+            suites: --suite creatorTaggedFoodDepartmentHead --suite creatorTaggedFoodDepartmentOff
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -126,35 +122,41 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified ten exact Fever-Tree candidate file changes; no live data or deployment.")
           PY
+      - name: Verify exact typed mixer test overlay
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/fever-tree-typed")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="c6295ac568fd3cec5178681bc4e3c272f74310160b23d8f741a6d0479fdc4126" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="773dbc881eb08ae543c005b1d87f32854ad25551a0d8ed99573c8b99e0e6ff38"
+          for f in m["files"]:
+            p=root/f["path"]
+            assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(p.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact two-file test-only typed mixer overlay.")
+          PY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify exact catalog policy and synthetic review
-        if: matrix.kind == 'unit'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/validate-catalog-data.js
-          npm run catalog:test
-          node --test scripts/test-food-drink-canonical-data.mjs scripts/test-reviewed-local-food-barcode.mjs scripts/test-native-reviewed-food-barcode-policy.mjs scripts/test-local-known-printed-brand.mjs
-      - name: Verify native barcode source maps
-        if: matrix.kind == 'native'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --retail-barcode-fixture 'app/(tabs)/upload.tsx' components/TaggedUploadFields.tsx lib/reviewedLocalFoodBarcode.ts lib/reviewedLocalBarcodeFallback.ts lib/localKnownPrintedBrand.ts
       - name: Stage pinned local OCR fixtures
-        if: matrix.kind == 'browser'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
       - name: Install Playwright Chromium
-        if: matrix.kind == 'browser'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Run exact synthetic package review journeys
-        if: matrix.kind == 'browser'
+      - name: Run typed and creator discovery journeys
         env:
           SUITES: ${{ matrix.suites }}
         run: |
