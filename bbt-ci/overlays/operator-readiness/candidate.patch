@@ -1,0 +1,57 @@
+diff --git a/scripts/prepare-staging-metadata-review.mjs b/scripts/prepare-staging-metadata-review.mjs
+index 6cda002..84bf607 100644
+--- a/scripts/prepare-staging-metadata-review.mjs
++++ b/scripts/prepare-staging-metadata-review.mjs
+@@ -20,7 +20,7 @@ const probes=Object.freeze([
+ const ledgerOwnerProbe=Object.freeze(["ledgerOwner","read-private-ledger-owner-metadata","3536a7b260efdf5c63b2f3f24fae1fe4117b946b12d8c71d744d513bf09808fb"]);
+ const workshopProbe=Object.freeze(["reviewedWorkshopCatalog","read-workshop-catalog-facets","306364dca470a02d04b9e73314dba69289fde9af5a5ec4d3ec3fe4ca8a0dfb48"]);
+ const boschProbe=Object.freeze(["reviewedBoschCatalog","read-bosch-workshop-catalog","b065699016f91fa7d31619d3150790fad06fb2c616e61d7073be6482f0226e5a"]);
+-const fashionProbe=Object.freeze(["reviewedFashionCatalog","read-reviewed-fashion-catalog-readiness","ed1b87e441062a6f234c2872dfd93c03f7d515ad81270256488b60c36eb4230e"]);
++const fashionProbe=Object.freeze(["reviewedFashionCatalog","read-reviewed-fashion-catalog-readiness","4f17bce9f433a07598235f131e4ddae3d4e93fcb945d2bea36e6af5ead8a6e67"]);
+ const aliasProbe=Object.freeze(["catalogAliasReceipt","read-catalog-alias-receipt-capabilities","530f4c1581654e428655a855bb0c0d782316c15fd6eaabbe26e26a8ee208ae59"]);
+ export const stagingMetadataProbeNames=Object.freeze(probes.map(([key,name])=>Object.freeze({key,name})));
+ const sha=b=>createHash("sha256").update(b).digest("hex");
+diff --git a/scripts/review-parent-catalog-metadata.mjs b/scripts/review-parent-catalog-metadata.mjs
+index f8071fd..eb864cc 100644
+--- a/scripts/review-parent-catalog-metadata.mjs
++++ b/scripts/review-parent-catalog-metadata.mjs
+@@ -8,7 +8,7 @@ import {summarizeReviewedFashionProbe} from "./summarize-staging-metadata-review
+ const schema="penchant-private-parent-catalog-metadata-review-v1";
+ const safety={projectVerified:false,functionalAuthorizationVerified:false,physicalDeviceVerified:false,deploymentAuthorized:false};
+ const definitions=Object.freeze([
+- {key:"fashion",file:"staging/read-reviewed-fashion-catalog-readiness.sql",sha:"ed1b87e441062a6f234c2872dfd93c03f7d515ad81270256488b60c36eb4230e"},
++ {key:"fashion",file:"staging/read-reviewed-fashion-catalog-readiness.sql",sha:"4f17bce9f433a07598235f131e4ddae3d4e93fcb945d2bea36e6af5ead8a6e67"},
+  {key:"fishing",file:"staging-fishing-catalog-readiness.sql",sha:"0dd1d6f59a23471c75a23c099cee0f78f5c07138ffca3f4bcdee283e66c23d4c",choices:6,makers:2,paths:1,expected:"expected_parent_choices",linked:"exact_linked_parent_choices",ready:"reviewed_fishing_catalog_metadata_ready"},
+  {key:"watches",file:"staging-watch-catalog-readiness.sql",sha:"1abea2df8357fb39ff61a1d19240b63ae592a70102930f0c9655bcdeae47b368",choices:7,makers:3,paths:3,expected:"expected_reference_choices",linked:"exact_linked_reference_choices",ready:"reviewed_watch_catalog_metadata_ready"},
+  {key:"fragrance",file:"staging-fragrance-catalog-readiness.sql",sha:"ec7fa36ba418a277767b0efc8411fb095140a491322ea3b8f75abed782525e7f",choices:7,makers:2,paths:1,expected:"expected_format_choices",linked:"exact_linked_format_choices",ready:"reviewed_fragrance_catalog_metadata_ready"}
+diff --git a/scripts/test-review-parent-catalog-metadata.mjs b/scripts/test-review-parent-catalog-metadata.mjs
+index 6beb5fa..f8e82b1 100644
+--- a/scripts/test-review-parent-catalog-metadata.mjs
++++ b/scripts/test-review-parent-catalog-metadata.mjs
+@@ -82,14 +82,16 @@ test("combined empty, exact and drifting public metadata match standalone review
+  assert.equal(empty.summary.creatorProductLabelColumnPresent,false);assert.equal(empty.summary.reportedMetadataMatches,false);
+  await insertFixtureCatalog(db);
+  const exactWithoutColumn=await collect();
+- assert.deepEqual(exactWithoutColumn.summary.groups.map(g=>g.exactProducts),[82,6,7,7]);assert.ok(exactWithoutColumn.summary.groups.every(g=>g.reportedMetadata));assert.equal(exactWithoutColumn.summary.reportedMetadataMatches,false);
++ assert.deepEqual(exactWithoutColumn.summary.groups.map(g=>g.exactProducts),[88,6,7,7]);assert.ok(exactWithoutColumn.summary.groups.every(g=>g.reportedMetadata));assert.equal(exactWithoutColumn.summary.reportedMetadataMatches,false);
+  await db.exec("alter table public.products add column product_label text;");
+  const exact=await collect();assert.equal(exact.summary.reportedMetadataMatches,true);assert.equal(exact.summary.creatorProductLabelColumnPresent,true);
+  for(const [slug,model] of [["shimano-stradic-fm","guessed"],["rolex-submariner-124060","1240600"],["le-labo-santal-33-eau-de-parfum","50ml"]])await db.query("update public.catalog_products set model_number=$1 where slug=$2",[model,slug]);
+  await db.query("update public.catalog_products set attributes='{}' where slug=$1",["carhartt-womens-iconic-crawford-detroit-jacket-106208"]);
++ await db.query("update public.catalog_products set attributes=$1 where slug=$2",[JSON.stringify({penchant_fashion_v1:{audience:"men",garment:"shirts"}}),"buck-mason-toughknit-shrunken-pocket-tee"]);
+  const drift=await collect();
+- assert.equal(drift.summary.reportedMetadataMatches,false);assert.deepEqual(drift.summary.groups.map(g=>g.exactProducts),[81,5,6,6]);
+- assert.equal(drift.summary.groups[0].outcomes["source-facet-mismatch"],1);
++ assert.equal(drift.summary.reportedMetadataMatches,false);assert.deepEqual(drift.summary.groups.map(g=>g.exactProducts),[86,5,6,6]);
++ assert.equal(drift.summary.groups[0].outcomes["source-facet-mismatch"],2);
++ assert.equal(drift.receipt.probes.fashion.fashion_readiness.rows.find(row=>row.product_slug==="buck-mason-toughknit-shrunken-pocket-tee").result,"source-facet-mismatch");
+  for(const mutate of [
+   r=>{r.deploymentAuthorized=true;},r=>{r.probes.fishing.product_slugs_present=2;},r=>{r.probes.watches.reviewed_watch_catalog_metadata_ready=true;},
+   r=>{r.probes.fragrance.creator_product_label_column_present=false;},r=>{r.probes.fishing.extra="PRIVATE";},r=>{r.probes.fashion.fashion_readiness.rows[0].product_slug="PRIVATE";},
+@@ -98,5 +100,5 @@ test("combined empty, exact and drifting public metadata match standalone review
+  const cliResult=spawnSync(process.execPath,[cli,"--summarize"],{input:JSON.stringify(drift.receipt),encoding:"utf8"});assert.equal(cliResult.status,0);assert.deepEqual(JSON.parse(cliResult.stdout),drift.summary);
+  const hostile=spawnSync(process.execPath,[cli,"--summarize"],{input:JSON.stringify({...drift.receipt,secret:"PRIVATE_SENTINEL"}),encoding:"utf8"});assert.notEqual(hostile.status,0);assert.equal(hostile.stdout,"");assert.doesNotMatch(hostile.stderr,/PRIVATE_SENTINEL/);
+  assert.equal((await db.query("select count(*)::int as count from public.products")).rows[0].count,1);
+- assert.equal((await db.query("select count(*)::int as count from public.catalog_products")).rows[0].count,102);
++ assert.equal((await db.query("select count(*)::int as count from public.catalog_products")).rows[0].count,108);
+ });

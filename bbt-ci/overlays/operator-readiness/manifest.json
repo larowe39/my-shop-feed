@@ -1,0 +1,22 @@
+{
+  "baseOverlaySha256": "3d1a95429f2b0273b7f3628de4ae797d0986067b064f7590e478921790c0f88a",
+  "patchSha256": "53c8ddbea51f1a886429f280c5f533a91e23b9e8dcf16920ce2a17d6abeee4b8",
+  "files": [
+    {
+      "path": "scripts/review-parent-catalog-metadata.mjs",
+      "beforeSha256": "bbc0bf6196d34fca58246ef82b9f7972e954b89164b81a81ddd9f1431c6bf2de",
+      "afterSha256": "285158f9773be08156222e286019deef5e9ebbebf54357786d13be88f8a2f491"
+    },
+    {
+      "path": "scripts/prepare-staging-metadata-review.mjs",
+      "beforeSha256": "a9696045dc3633dc159e95ed3cb393fbc66ab52209d33287f6f496110e73c27e",
+      "afterSha256": "c41402dab74272da1d9104952adde183985fada627de7ca774bb15ca5ec07bf8"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "b3f813ca519e23127e5238178fe207a1b1503307378b4163e1e425a7aabec6d8",
+      "afterSha256": "3cfc28f0af25c069f9bf7a51fbd0df18e838d1815eeaafbf476c1d2525784f8b"
+    }
+  ],
+  "scope": "Read-only metadata worksheet hash refresh and exact 108-row disposable test. No live deployment or data."
+}

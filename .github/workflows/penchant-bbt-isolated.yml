@@ -15,22 +15,17 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Consolidated candidate - ${{ matrix.group }}
+    name: Operator-ready candidate - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Search metadata and account retirement
-            kind: browser
-            suites: --suite indexedPublicLabelSession --suite olderProductLabelSchemaRecovery --suite olderProductLabelAccountRetirement
-          - group: Photo first feed, related wall and collection gestures
-            kind: browser
-            suites: --suite photoFirstFeedCaptionCardOn --suite reviewedRelatedPhotoWallGestures --suite nativeCollectionDragWebBoundary
-          - group: Static project typecheck
-            kind: typecheck
-            suites: ''
+          - group: Read-only public metadata SQL rehearsal
+            files: scripts/test-review-parent-catalog-metadata.mjs scripts/test-fashion-composer-metadata-review.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-staging-metadata-review.mjs
+          - group: Operator evidence and flags boundaries
+            files: scripts/test-assess-private-pilot-evidence.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-interpret-staging-photo-readiness.mjs
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -83,30 +78,36 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file synthetic journey overlay.")
           PY
+      - name: Verify exact read-only metadata readiness overlay
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/operator-readiness")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="3d1a95429f2b0273b7f3628de4ae797d0986067b064f7590e478921790c0f88a" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="53c8ddbea51f1a886429f280c5f533a91e23b9e8dcf16920ce2a17d6abeee4b8"
+          for f in m["files"]:
+            p=root/f["path"]
+            assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(p.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified three exact operator-readiness updates; no hosted action.")
+          PY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Stage pinned local OCR fixtures
-        if: matrix.kind == 'browser' || matrix.kind == 'ocr'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
-          node tools/local-label-ocr/stage-assets.mjs
-      - name: Install Playwright Chromium
-        if: matrix.kind == 'browser' || matrix.kind == 'ocr'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Test synthetic app journeys
-        if: matrix.kind == 'browser'
+      - name: Run isolated operator and metadata tests
         env:
-          SUITES: ${{ matrix.suites }}
+          TEST_FILES: ${{ matrix.files }}
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/pilot-regressions.mjs $SUITES
-      - name: Check consolidated TypeScript project
-        if: matrix.kind == 'typecheck'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install tsc --noEmit
+          node --test --test-concurrency=1 $TEST_FILES
+          node scripts/review-parent-catalog-metadata.mjs --sql > "$RUNNER_TEMP/metadata-review.sql"
+          sha256sum "$RUNNER_TEMP/metadata-review.sql"
