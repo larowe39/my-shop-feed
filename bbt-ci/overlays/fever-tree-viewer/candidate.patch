@@ -1,0 +1,25 @@
+diff --git a/scripts/fixtures/web-variant-barcode.mjs b/scripts/fixtures/web-variant-barcode.mjs
+index 5f12635..485ebdc 100644
+--- a/scripts/fixtures/web-variant-barcode.mjs
++++ b/scripts/fixtures/web-variant-barcode.mjs
+@@ -123,7 +123,7 @@ export async function exerciseVariantWebBarcode({page,origin,testerEmail,testerP
+     await opened.waitForFunction(src=>[...document.images].some(im=>im.src===src&&im.complete&&im.naturalWidth>0),locator);
+     assert.equal(await opened.getByRole("button",{name:"Edit Post",exact:true}).count(),0);
+     await opened.getByText("Optional product source",{exact:true}).filter({visible:true}).waitFor();
+-    await opened.getByText("External site: www.redbull.com",{exact:true}).filter({visible:true}).waitFor();
++    await opened.getByText("External site: "+new URL(sourceUrl).hostname,{exact:true}).filter({visible:true}).waitFor();
+     assert.equal(sourceOpens,0);assert.equal(state.commerceBuyerShopClicks,0);
+     const save=opened.getByRole("button",{name:"Save product",exact:true});
+     const saveResponse=()=>opened.waitForResponse(res=>new URL(res.url()).pathname==="/rest/v1/product_saves"&&res.request().method()==="POST");
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 3b8c22e..543ab08 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -570,6 +570,7 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_FOOD_DRINK_PUBLISH:"1",PENCHANT_SMOKE_FOOD_DRINK_RETURNING_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   officialFoodSourceChoices:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"food",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   officialFoodSourceDisabled:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"food-off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedFeverTreePackageSourceBuyerJourney:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-fever-tree",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"food-publish",PENCHANT_SMOKE_OFFICIAL_SOURCE_RETURNING_VIEWER:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedPackageOfficialSourceBuyerJourney:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-edition",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"food-publish",PENCHANT_SMOKE_OFFICIAL_SOURCE_RETURNING_VIEWER:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   officialRedBullEditionSourcePublish:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-edition",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"food-publish",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   officialCameraSourceChoices:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"camera",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},

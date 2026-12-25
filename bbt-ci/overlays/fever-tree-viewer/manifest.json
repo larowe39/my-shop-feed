@@ -1,0 +1,18 @@
+{
+  "baseSource": "a8ff4f1bd6eace41680f2bfdd1941ae6ef14351f",
+  "candidateSource": "11a12af1247c0e689d1c9c0ed59e1e3ec045c926",
+  "baseOverlaySha256": "4046a29477de850edf9df53b4fe434236ec101761aa4a178d868d270406b3e52",
+  "patchSha256": "c5981b3848f6f48cace3d9910d7cb1fbad19733b274bad12c9160750b4932fc9",
+  "files": [
+    {
+      "path": "scripts/fixtures/web-variant-barcode.mjs",
+      "beforeSha256": "71af104a27a32f0f09dc880707b66c3797b34cea17d8b6f9723dbcdb55f1847f",
+      "afterSha256": "59bd894e596a8b5ea9a3bab1c2de45150716aec1feb8b2014c26163dd75ad7bb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "4bb766f7a2eadebe377e6d7c235055617144c977cfd176715cf8481649ca9395",
+      "afterSha256": "b812d867d53d2eb42a38dfb2c65af3e0cf5417bc8fdd6a4b7bb2044379bbbee3"
+    }
+  ]
+}

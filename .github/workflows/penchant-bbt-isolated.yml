@@ -15,21 +15,17 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Fever-Tree optional maker source candidate - ${{ matrix.group }}
+    name: Optional-source creator-to-viewer candidate - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Exact parent-source unit policy
-            kind: unit
-          - group: Explicit source choice and replacement
-            kind: browser
-            suites: --suite reviewedFeverTreeOptionalSourceOn
-          - group: Disabled source offer
-            kind: browser
-            suites: --suite reviewedFeverTreeOptionalSourceOff
+          - group: Mixer exact package to returning viewer
+            suites: --suite reviewedFeverTreePackageSourceBuyerJourney
+          - group: Red Bull existing source journey shared-fixture regression
+            suites: --suite reviewedPackageOfficialSourceBuyerJourney
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -166,28 +162,41 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact optional mixer source file changes.")
           PY
+      - name: Verify exact source creator viewer test overlay
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/fever-tree-viewer")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="4046a29477de850edf9df53b4fe434236ec101761aa4a178d868d270406b3e52" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c5981b3848f6f48cace3d9910d7cb1fbad19733b274bad12c9160750b4932fc9"
+          for f in m["files"]:
+            p=root/f["path"]
+            assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(p.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified two exact source creator-viewer fixture changes.")
+          PY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify explicit source policy and exact parent match
-        if: matrix.kind == 'unit'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-official-product-source.mjs
       - name: Stage pinned local OCR fixtures
-        if: matrix.kind == 'browser'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
       - name: Install Playwright Chromium
-        if: matrix.kind == 'browser'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Run optional source browser journeys
-        if: matrix.kind == 'browser'
+      - name: Run isolated creator to returning viewer journeys
         env:
           SUITES: ${{ matrix.suites }}
         run: |
