@@ -1,0 +1,186 @@
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 5470b50..060deaa 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -10,6 +10,13 @@ export const OFFICIAL_PRODUCT_SOURCE=officialProductSourceEnabled(process.env.EX
+ type Row=(typeof rows)[number];
+ // Independently reviewed parent-only manufacturer paths; not an inferred URL.
+ const foodPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "fever-tree-premium-ginger-beer": ["fever-tree.com", "/en-us/products/ginger-beer"],
++  "fever-tree-premium-ginger-ale": ["fever-tree.com", "/en-us/products/ginger-ale"],
++  "fever-tree-premium-tonic-water": ["fever-tree.com", "/en-us/products/premium-tonic-water"],
++  "fever-tree-light-premium-tonic-water": ["fever-tree.com", "/en-us/products/light-indian-tonic-water"],
++  "fever-tree-mediterranean-tonic-water": ["fever-tree.com", "/en-us/products/mediterranean-tonic"],
++  "fever-tree-sparkling-pink-grapefruit": ["fever-tree.com", "/en-us/products/sparkling-pink-grapefruit"],
++  "fever-tree-premium-club-soda": ["fever-tree.com", "/en-us/products/premium-club-soda"],
+   "liquid-death-mountain-water-sparkling": ["liquiddeath.com", "/products/mountain-water-sparkling"],
+   "liquid-death-killer-cola": ["liquiddeath.com", "/products/killer-cola"],
+   "liquid-death-doctor-death": ["liquiddeath.com", "/products/doctor-death"],
+@@ -328,7 +335,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["knipex","rep-fitness","rogue-fitness","fellow","vitamix","libbey","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["fever-tree","knipex","rep-fitness","rogue-fitness","fellow","vitamix","libbey","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index e3c66f2..e5465cd 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -1636,5 +1636,68 @@
+     "model": null,
+     "category": "fashion",
+     "url": "https://www.rei.com/product/235802/rei-co-op-trailmade-pants-womens"
++  },
++  {
++    "brand": "fever-tree",
++    "brandName": "Fever-Tree",
++    "key": "fever-tree-premium-ginger-beer",
++    "name": "Fever-Tree Premium Ginger Beer",
++    "model": null,
++    "category": "food-drink",
++    "url": "https://fever-tree.com/en-us/products/ginger-beer"
++  },
++  {
++    "brand": "fever-tree",
++    "brandName": "Fever-Tree",
++    "key": "fever-tree-premium-ginger-ale",
++    "name": "Fever-Tree Premium Ginger Ale",
++    "model": null,
++    "category": "food-drink",
++    "url": "https://fever-tree.com/en-us/products/ginger-ale"
++  },
++  {
++    "brand": "fever-tree",
++    "brandName": "Fever-Tree",
++    "key": "fever-tree-premium-tonic-water",
++    "name": "Fever-Tree Premium Tonic Water",
++    "model": null,
++    "category": "food-drink",
++    "url": "https://fever-tree.com/en-us/products/premium-tonic-water"
++  },
++  {
++    "brand": "fever-tree",
++    "brandName": "Fever-Tree",
++    "key": "fever-tree-light-premium-tonic-water",
++    "name": "Fever-Tree Light Premium Tonic Water",
++    "model": null,
++    "category": "food-drink",
++    "url": "https://fever-tree.com/en-us/products/light-indian-tonic-water"
++  },
++  {
++    "brand": "fever-tree",
++    "brandName": "Fever-Tree",
++    "key": "fever-tree-mediterranean-tonic-water",
++    "name": "Fever-Tree Mediterranean Tonic Water",
++    "model": null,
++    "category": "food-drink",
++    "url": "https://fever-tree.com/en-us/products/mediterranean-tonic"
++  },
++  {
++    "brand": "fever-tree",
++    "brandName": "Fever-Tree",
++    "key": "fever-tree-sparkling-pink-grapefruit",
++    "name": "Fever-Tree Sparkling Pink Grapefruit",
++    "model": null,
++    "category": "food-drink",
++    "url": "https://fever-tree.com/en-us/products/sparkling-pink-grapefruit"
++  },
++  {
++    "brand": "fever-tree",
++    "brandName": "Fever-Tree",
++    "key": "fever-tree-premium-club-soda",
++    "name": "Fever-Tree Premium Club Soda",
++    "model": null,
++    "category": "food-drink",
++    "url": "https://fever-tree.com/en-us/products/premium-club-soda"
+   }
+ ]
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index d5ecba8..3b8c22e 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -71,6 +71,8 @@ const suites = Object.freeze({
+   manufacturerBoschModelOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bosch-model-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerElectronicsOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"electronics-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerElectronicsOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"electronics-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedFeverTreeOptionalSourceOn:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fever-tree",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedFeverTreeOptionalSourceOff:{PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fever-tree-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedFeverTreeTypedCatalogOn:{PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedFeverTreeTypedCatalogOff:{PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot-off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedSnackTypedCatalogOn:{PENCHANT_SMOKE_SNACK_TYPED_CATALOG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d6ea577..216fa26 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -783,7 +783,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","home-kitchen","libbey-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","home-kitchen","libbey-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(stageStorageCaptureMode==="on"?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -13522,6 +13522,27 @@ test(discoveryPhotoRecovery
+         await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+         assert.equal(await brand.inputValue(),"Doritos");assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(officialPageMode==="fever-tree"||officialPageMode==="fever-tree-off"){
++        const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const add=page.getByRole("button",{name:"Add official product page",exact:true}),replace=page.getByRole("button",{name:"Replace with current official product page",exact:true});
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true}),change=page.getByRole("button",{name:"Change selected product",exact:true});
++        const caption=page.getByRole("textbox",{name:"Caption",exact:true}),captionText="My isolated mixer photo";
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),page.getByRole("button",{name:"Photo Library",exact:true}).press("Enter")]);
++        await chooser.setFiles({name:"source-mixer-fixture.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();await caption.fill(captionText);
++        const choose=async(name)=>{await search.fill(name);await page.getByRole("button",{name:"Product suggestion: Fever-Tree "+name,exact:true}).press("Enter");await visibleText("Food & Drink · Filled from the product").waitFor();};
++        await brand.fill("Fever Tree");await page.getByRole("button",{name:"Brand suggestion: Fever-Tree",exact:true}).press("Enter");assert.equal(await add.count(),0);
++        await choose("Premium Tonic Water");assert.equal(await link.inputValue(),"");
++        if(officialPageMode==="fever-tree-off"){assert.equal(await add.count(),0);assert.equal(await replace.count(),0);assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;}
++        const first="https://fever-tree.com/en-us/products/premium-tonic-water",second="https://fever-tree.com/en-us/products/light-indian-tonic-water",third="https://fever-tree.com/en-us/products/mediterranean-tonic";
++        await add.press("Enter");assert.equal(await link.inputValue(),first);
++        await change.press("Enter");await choose("Light Premium Tonic Water");assert.equal(await link.inputValue(),first);
++        await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++        await replace.press("Enter");assert.equal(await link.inputValue(),second);
++        await link.fill("https://example.invalid/my-source");await change.press("Enter");await choose("Mediterranean Tonic Water");assert.equal(await link.inputValue(),"https://example.invalid/my-source");assert.equal(await replace.count(),0);
++        await page.getByRole("button",{name:"Remove source link",exact:true}).press("Enter");await add.waitFor();assert.equal(await link.inputValue(),"");
++        await add.press("Enter");assert.equal(await link.inputValue(),third);
++        assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       if(officialPageMode==="food"||officialPageMode==="food-off"){
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const add=page.getByRole("button",{name:"Add official product page",exact:true}),replace=page.getByRole("button",{name:"Replace with current official product page",exact:true});
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 961af6c..79cfe43 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,182);
+- assert.equal(new Set(rows.map(r=>r.url)).size,182);
++ assert.equal(rows.length,189);
++ assert.equal(new Set(rows.map(r=>r.url)).size,189);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -277,3 +277,16 @@ test("REI Co-op style pages are exact starter references only, never a selected
+  }
+  assert.equal(reviewedSourceForDifferentProduct(picks[0].url,picks[1].url),true);
+ });
++
++test("seven Fever-Tree exact parent references remain optional and never infer a pack or canonical record",()=>{
++ const mixers=rows.filter(row=>row.brand==="fever-tree");assert.equal(mixers.length,7);
++ for(const r of mixers){
++  const b=brand(r),p=product(r);
++  assert.match(r.url,/^https:\/\/fever-tree\.com\/en-us\/products\/[a-z-]+$/);
++  assert.equal(officialProductSource(b,p),r.url);
++  for(const other of [{...p,name:p.name+" 4-pack"},{...p,barcodeVariant:{id:"fake",name:"4-pack"}},{...p,category:"home"},{...p,id:"00000000-0000-4000-8000-000000000001",key:"00000000-0000-4000-8000-000000000001"}])assert.equal(officialProductSource(b,other),null);
++  assert.equal(officialProductSource({...b,slug:"red-bull"},p),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(get("fever-tree-premium-tonic-water").url,get("fever-tree-light-premium-tonic-water").url),true);
++ assert.equal(reviewedSourceForDifferentProduct("https://fever-tree.com/en-us/range",get("fever-tree-premium-tonic-water").url),false);
++});
