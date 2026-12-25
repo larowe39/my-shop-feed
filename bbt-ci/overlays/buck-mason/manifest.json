@@ -1,0 +1,84 @@
+{
+  "schema": "penchant-source-overlay-v1",
+  "baseSource": "87a4ab3c0f9c3bef7a8e27f64e24f87e5682909a",
+  "archiveSha256": "5fd87732d7ba05a560a86ec8daf75ac76c65f1e49619f38c295cd3d287ae6113",
+  "patchSha256": "9feefc7fdb3ff2a5b4d5a1722e297760f7e24a8f4e337627fd191de3f308dd27",
+  "files": [
+    {
+      "path": "catalog-data/fashion/zz-batch-2/buck-mason.json",
+      "beforeSha256": null,
+      "afterSha256": "2f451941b56bad9b5188f92f7e191a1c400a53efba5f30b4c8b5110319e84a44"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "beforeSha256": "9f0dbf9e05e1af548e2ee8b0a7e9aef68cc8526b7b23c38d521e740def9fadbf",
+      "afterSha256": "5451a1f13d74bc178828b04c301d0c8d6001827bb9deb08df72481094573819b"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "b48ea08d9f85a44e792ae9c67665c8341f9f6c4094584842434298a234f517b4",
+      "afterSha256": "fa6b57989cfcbeb3bb6b330161019634c13fc2ef85f6ad6d6b9e78e0e87758a2"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "46fd112ed7036d125432c34801e3f65cb29af7c7b35f765dde3933077e99a436",
+      "afterSha256": "0447b6cd1618b1dabffb77f29b4c414fcd3676ea42a6a04187c870d9b83c0752"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "dec97528f58d3ee9a1858aa155ee1da35c1708255662f5b86ebd87030317242b",
+      "afterSha256": "5adea4a375c3455d102be2d99e62fe3e24a0f717e99415002a5ba75320465404"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-fashion-catalog-readiness.sql",
+      "beforeSha256": "ed1b87e441062a6f234c2872dfd93c03f7d515ad81270256488b60c36eb4230e",
+      "afterSha256": "4f17bce9f433a07598235f131e4ddae3d4e93fcb945d2bea36e6af5ead8a6e67"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "21ed812caf7dee56e885ac1c324d9de790b0d5c445d5ca1296d094ee55c82468",
+      "afterSha256": "6a097b6231dcf5406d7b4498ed35912045183c5f79b5aacd7f7b07a44ccc3157"
+    },
+    {
+      "path": "scripts/test-browser-classical-corroboration.mjs",
+      "beforeSha256": "88a9fff2ef89d19c22af626fd7ef1ff10bf8c80ea01d707e81d8b91874a8def3",
+      "afterSha256": "8de8b9a2db0a134f34c3d58391363b01291d5ad577a467cb1aff5665ddc2acb1"
+    },
+    {
+      "path": "scripts/test-recovered-label-autofill.mjs",
+      "beforeSha256": "41ff1bac3591c20f66d3d6279c70a41124b3b54a74977b11983132505d4ce289",
+      "afterSha256": "97d3f76138d68598090f3ed846bfe5c7cb32d95f23efbe24e88a656068fd7d6d"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "0a4accb0e051b65413d80ffb03ada4f50d714177f266b1269a2266d1942d0f87",
+      "afterSha256": "1c1b7e67b7c1625409c038a833cc3e9b886a738f08e048bdedb2b874fe47d668"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "7bc7ed98a5789f91b77acebe101649911529d34e90c44b83bcbfc0f123ab6ee1",
+      "afterSha256": "0247a1202abb3d5469665e9de80e7e35a4c871266c749631df59e1ad42b16fc4"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "6c20ec622b2838b66856dc4ba8a496a016cef1a27b588b16d45e9712f7078724",
+      "afterSha256": "2b8cf8dd1663a9a6bf62f62d0092e1229c2322129936f4743660d2ed3588ca0a"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "8dfedcde69e19e145f7b9261c662271a25f1d692c522701ca5af1994d905130a",
+      "afterSha256": "37d8d2ba3723b5df75b89f38ccb11e9ceea4b106c4b72179d6daf30c29db052b"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "3f9a98795944ce74dbb35b022d68a0b074f75f704c3e98583c40a0bda24e3d37",
+      "afterSha256": "e7429b9d3f60d224be72b07d690766a059bab23e5ceb8deec4e1987d9edabd6e"
+    },
+    {
+      "path": "scripts/test-reviewed-buck-mason-starter.mjs",
+      "beforeSha256": null,
+      "afterSha256": "e022392bc3e64596221964dc23ad40ea4a67d939b2c1b4fe05d901e2baabd457"
+    }
+  ],
+  "scope": "Source-review candidate, six manufacturer-backed unlinked parent styles; no deployment, no real user data, no source URL suggestion, no image rights, no live photo recognition. Includes prior known test harness fixes and retargeted still-name-only test fixtures."
+}

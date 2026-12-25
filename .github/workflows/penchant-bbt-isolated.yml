@@ -14,20 +14,29 @@ env:
   EXPO_NO_DOTENV: "1"
   PENCHANT_METRO_WORKERS: "1"
 jobs:
-  isolated-database:
-    name: Disposable SQL - ${{ matrix.group }}
+  overlay-check:
+    name: Buck Mason candidate - ${{ matrix.group }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Private Ledger and collections
-            files: scripts/test-feedback-ledger-db.mjs scripts/test-private-cloud-collection-db.mjs scripts/test-photo-post-caption-db.mjs scripts/test-photo-product-label-db.mjs
-          - group: Reviewed photo and creator moderation boundaries
-            files: scripts/test-reviewed-viewer-photo-access-db.mjs scripts/test-reviewed-viewer-thumbnail-db.mjs scripts/test-creator-moderation-authority-db.mjs scripts/test-older-public-label-db.mjs scripts/test-category-photo-popularity-db.mjs
-          - group: Referral attempt authority and private weekly aggregate
-            files: scripts/test-private-partner-attempt-db.mjs scripts/test-private-partner-exact-destination-authority.mjs scripts/test-private-partner-weekly-snapshot.mjs
+          - group: catalog, readiness and recognition units
+            kind: unit
+            suites: ''
+          - group: name-only brand picker on and off
+            kind: browser
+            suites: --suite expandedBrandNameHintsViewer --suite expandedBrandNameHintsOff
+          - group: printed name review and private Ledger
+            kind: browser
+            suites: --suite printedNameHintReview --suite printedNameHintReviewOff --suite printedNameHintLedgerOn --suite printedNameHintLedgerOff
+          - group: actual synthetic OCR corroboration
+            kind: ocr
+            suites: ''
+          - group: paired native source maps
+            kind: native
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -35,15 +44,71 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Verify and extract sanitized exact source
-        run: python3 bbt-ci/app-source/verify-extract.py "$RUNNER_TEMP/penchant-source"
+      - name: Verify exact original archive and approved public-catalog overlay
+        run: |
+          python3 bbt-ci/app-source/verify-extract.py "$RUNNER_TEMP/penchant-source"
+          python3 - <<'PY'
+          import gzip,hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/buck-mason")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseSource"]=="87a4ab3c0f9c3bef7a8e27f64e24f87e5682909a" and len(m["files"])==15
+          patch=gzip.decompress((overlay/"candidate.patch.gz").read_bytes())
+          assert sha(patch)==m["patchSha256"]=="9feefc7fdb3ff2a5b4d5a1722e297760f7e24a8f4e337627fd191de3f308dd27"
+          for f in m["files"]:
+            p=root/f["path"]
+            assert p.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert (sha(p.read_bytes()) if p.exists() else None)==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified 15 exact candidate file changes; no live data or deployment.")
+          PY
+          cd "$RUNNER_TEMP/penchant-source"
+          git init -q
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --ignore-scripts --no-audit --no-fund
-      - name: Run in-memory PostgreSQL fixtures only
-        env:
-          TEST_FILES: ${{ matrix.files }}
+      - name: Catalog, exact source and recognition units
+        if: matrix.kind == 'unit'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test --test-concurrency=1 $TEST_FILES
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/build-reviewed-fashion-readiness.mjs --check
+          node scripts/build-reviewed-fashion-starter-details.mjs --check
+          node --test --test-concurrency=1 scripts/test-reviewed-buck-mason-starter.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-recovered-label-autofill.mjs scripts/test-local-photo-review-evidence.mjs scripts/test-classical-product-corroboration.mjs scripts/test-local-known-printed-brand.mjs
+      - name: Stage pinned local OCR fixtures
+        if: matrix.kind == 'browser' || matrix.kind == 'ocr'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
+          node tools/local-label-ocr/stage-assets.mjs
+      - name: Install Playwright Chromium
+        if: matrix.kind == 'browser' || matrix.kind == 'ocr'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install playwright-core install --with-deps --only-shell chromium
+      - name: Test synthetic app journeys
+        if: matrix.kind == 'browser'
+        env:
+          SUITES: ${{ matrix.suites }}
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/pilot-regressions.mjs $SUITES
+      - name: Actual independent synthetic OCR and geometry
+        if: matrix.kind == 'ocr'
+        env:
+          PENCHANT_CLASSICAL_OCR_FIXTURE: "1"
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --test scripts/test-browser-classical-corroboration.mjs
+      - name: Verify iOS and Android source maps only
+        if: matrix.kind == 'native'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture --reviewed-starter-clothing-fixture --reviewed-brand-name-hint-fixture --ios-vision-adapter-fixture 'app/(tabs)/upload.tsx' components/TaggedUploadFields.tsx lib/uploadCatalog.ts lib/localKnownPrintedBrand.ts lib/reviewedFashionStarterDetails.ts
