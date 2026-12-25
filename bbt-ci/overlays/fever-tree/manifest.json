@@ -1,0 +1,58 @@
+{
+  "baseSource": "2a82bb0ad582784cb5faeb0443a8edf3f583ce80",
+  "candidateSource": "f6b58a8a1d8b525cabecb89e865bba019899ddf6",
+  "baseOverlaySha256": "53c8ddbea51f1a886429f280c5f533a91e23b9e8dcf16920ce2a17d6abeee4b8",
+  "patchSha256": "c6295ac568fd3cec5178681bc4e3c272f74310160b23d8f741a6d0479fdc4126",
+  "files": [
+    {
+      "path": "catalog-data/food-drink/fever-tree.json",
+      "beforeSha256": null,
+      "afterSha256": "6e1cbed9b4448330253cb367a25d58662b6c921e39db077936f3ecd8e0de0ec5"
+    },
+    {
+      "path": "lib/uploadFoodDrinkCatalog.json",
+      "beforeSha256": "0e080c1f06710145431d59fe367a34dd1042d015a3a069f75f2e0181f779d831",
+      "afterSha256": "1af805011251a2b0d2cd9fe5896946e783a52e35a974b1bceeda5c32cf85688a"
+    },
+    {
+      "path": "lib/uploadReviewedFoodBarcodeCatalog.json",
+      "beforeSha256": "fe2b8809904ea5d745a8071de893152d7ed562fdedbbc8416a690a59241ad356",
+      "afterSha256": "94b6c282193ddd2d86f2addacb3b26e5cd4f8e1bc23b889a213b86d90e27d059"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "5adea4a375c3455d102be2d99e62fe3e24a0f717e99415002a5ba75320465404",
+      "afterSha256": "5ea917f25cea20f2567bcd6517b8fc37986b9e8da9bdce3ac59bac43e665e2aa"
+    },
+    {
+      "path": "scripts/fixtures/web-variant-barcode.mjs",
+      "beforeSha256": "80c3b34554ce6004d79c6c92b4fa4349b18a23ff27013d2ac4b3f8eb4b8ac207",
+      "afterSha256": "71af104a27a32f0f09dc880707b66c3797b34cea17d8b6f9723dbcdb55f1847f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "49114a4c124d612fe09e743e9c8eab46460185270726727b09ef7abe28407fc8",
+      "afterSha256": "1508ec13f7fe97e48c0775f89176a616c266f3cd97b0fca3e19aa98ee67e5e62"
+    },
+    {
+      "path": "scripts/sync-reviewed-food-barcode-starter.mjs",
+      "beforeSha256": "76821b79b442a38988558bcdee85089f21c58ccd69d648c1d414a4dd41c7e2ca",
+      "afterSha256": "b2bfb76fdafc9ffcea460beeb00b377b13c598591bcf34b8fff42c65c43bb51a"
+    },
+    {
+      "path": "scripts/test-food-drink-canonical-data.mjs",
+      "beforeSha256": "69f97093545aa73a825b9a2ef55154549330a0081a57c3bf781750c6a0910b15",
+      "afterSha256": "b159a026c14320dbf4805537887ceedb9822d45e00e626b2de79cea194fe9f1a"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "a8f863c21161fe2ee568a38bc8e7df8646897347b0183ef5cc449d8cbd48b580",
+      "afterSha256": "18fe5cb9812ebea74fb729cfcb2105003e567c529faa29fbfbc2879794f25c01"
+    },
+    {
+      "path": "scripts/test-reviewed-local-food-barcode.mjs",
+      "beforeSha256": "93087f8193a36bfe2e24bd7ed1fa81946ff15001f8420b2478cede008a7dfc52",
+      "afterSha256": "a7d2dced3ccb7540122c3dea77259043dc0e8e17a5f7e17cc86e68c5d199f23f"
+    }
+  ]
+}

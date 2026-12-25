@@ -1,0 +1,677 @@
+diff --git a/catalog-data/food-drink/fever-tree.json b/catalog-data/food-drink/fever-tree.json
+new file mode 100644
+index 0000000..361daa6
+--- /dev/null
++++ b/catalog-data/food-drink/fever-tree.json
+@@ -0,0 +1,250 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "food-drink",
++  "brand": {
++    "slug": "fever-tree",
++    "name": "Fever-Tree",
++    "websiteUrl": "https://fever-tree.com/en-us/range"
++  },
++  "families": [
++    {
++      "slug": "soft-drinks",
++      "name": "Soft Drinks",
++      "subcategoryPath": [
++        "beverages",
++        "soft-drinks"
++      ]
++    },
++    {
++      "slug": "sparkling-water",
++      "name": "Sparkling Water",
++      "subcategoryPath": [
++        "beverages",
++        "sparkling-water"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "fever-tree-premium-ginger-beer",
++      "name": "Fever-Tree Premium Ginger Beer",
++      "family": "soft-drinks",
++      "subcategoryPath": [
++        "beverages",
++        "soft-drinks"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://fever-tree.com/en-us/products/ginger-beer",
++        "lastVerifiedAt": "2026-12-25",
++        "market": "US"
++      },
++      "variants": [
++        {
++          "slug": "4-pack-200-ml-bottles",
++          "name": "4-pack · 200 mL per bottle",
++          "size": "200 mL",
++          "upc": "898195001274",
++          "attributes": {
++            "pack_count": 4,
++            "container": "bottle",
++            "code_source": {
++              "type": "retailer_product_specification",
++              "url": "https://www.target.com/p/-/A-52703587",
++              "market": "US",
++              "lastVerifiedAt": "2026-12-25"
++            }
++          }
++        }
++      ]
++    },
++    {
++      "slug": "fever-tree-premium-ginger-ale",
++      "name": "Fever-Tree Premium Ginger Ale",
++      "family": "soft-drinks",
++      "subcategoryPath": [
++        "beverages",
++        "soft-drinks"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://fever-tree.com/en-us/products/ginger-ale",
++        "lastVerifiedAt": "2026-12-25",
++        "market": "US"
++      },
++      "variants": [
++        {
++          "slug": "4-pack-200-ml-bottles",
++          "name": "4-pack · 200 mL per bottle",
++          "size": "200 mL",
++          "upc": "898195001090",
++          "attributes": {
++            "pack_count": 4,
++            "container": "bottle",
++            "code_source": {
++              "type": "retailer_product_specification",
++              "url": "https://www.target.com/p/-/A-52703594",
++              "market": "US",
++              "lastVerifiedAt": "2026-12-25"
++            }
++          }
++        }
++      ]
++    },
++    {
++      "slug": "fever-tree-premium-tonic-water",
++      "name": "Fever-Tree Premium Tonic Water",
++      "family": "soft-drinks",
++      "subcategoryPath": [
++        "beverages",
++        "soft-drinks"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://fever-tree.com/en-us/products/premium-tonic-water",
++        "lastVerifiedAt": "2026-12-25",
++        "market": "US"
++      },
++      "variants": [
++        {
++          "slug": "4-pack-200-ml-bottles",
++          "name": "4-pack · 200 mL per bottle",
++          "size": "200 mL",
++          "upc": "898195001014",
++          "attributes": {
++            "pack_count": 4,
++            "container": "bottle",
++            "code_source": {
++              "type": "retailer_product_specification",
++              "url": "https://www.target.com/p/-/A-51467838",
++              "market": "US",
++              "lastVerifiedAt": "2026-12-25"
++            }
++          }
++        }
++      ]
++    },
++    {
++      "slug": "fever-tree-light-premium-tonic-water",
++      "name": "Fever-Tree Light Premium Tonic Water",
++      "family": "soft-drinks",
++      "subcategoryPath": [
++        "beverages",
++        "soft-drinks"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://fever-tree.com/en-us/products/light-indian-tonic-water",
++        "lastVerifiedAt": "2026-12-25",
++        "market": "US"
++      },
++      "variants": [
++        {
++          "slug": "4-pack-200-ml-bottles",
++          "name": "4-pack · 200 mL per bottle",
++          "size": "200 mL",
++          "upc": "898195001175",
++          "attributes": {
++            "pack_count": 4,
++            "container": "bottle",
++            "code_source": {
++              "type": "retailer_product_specification",
++              "url": "https://www.target.com/p/-/A-51467841",
++              "market": "US",
++              "lastVerifiedAt": "2026-12-25"
++            }
++          }
++        }
++      ]
++    },
++    {
++      "slug": "fever-tree-mediterranean-tonic-water",
++      "name": "Fever-Tree Mediterranean Tonic Water",
++      "family": "soft-drinks",
++      "subcategoryPath": [
++        "beverages",
++        "soft-drinks"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://fever-tree.com/en-us/products/mediterranean-tonic",
++        "lastVerifiedAt": "2026-12-25",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fever-tree-sparkling-pink-grapefruit",
++      "name": "Fever-Tree Sparkling Pink Grapefruit",
++      "family": "soft-drinks",
++      "subcategoryPath": [
++        "beverages",
++        "soft-drinks"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://fever-tree.com/en-us/products/sparkling-pink-grapefruit",
++        "lastVerifiedAt": "2026-12-25",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fever-tree-premium-club-soda",
++      "name": "Fever-Tree Premium Club Soda",
++      "family": "sparkling-water",
++      "subcategoryPath": [
++        "beverages",
++        "sparkling-water"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://fever-tree.com/en-us/products/premium-club-soda",
++        "lastVerifiedAt": "2026-12-25",
++        "market": "US"
++      },
++      "variants": [
++        {
++          "slug": "4-pack-200-ml-bottles",
++          "name": "4-pack · 200 mL per bottle",
++          "size": "200 mL",
++          "upc": "898195001137",
++          "attributes": {
++            "pack_count": 4,
++            "container": "bottle",
++            "code_source": {
++              "type": "retailer_product_specification",
++              "url": "https://www.target.com/p/-/A-94218528",
++              "market": "US",
++              "lastVerifiedAt": "2026-12-25"
++            }
++          }
++        },
++        {
++          "slug": "8-pack-150-ml-cans",
++          "name": "8-pack · 150 mL per can",
++          "size": "150 mL",
++          "upc": "812136030215",
++          "attributes": {
++            "pack_count": 8,
++            "container": "can",
++            "code_source": {
++              "type": "retailer_product_specification",
++              "url": "https://www.target.com/p/-/A-94880770",
++              "market": "US",
++              "lastVerifiedAt": "2026-12-25"
++            }
++          }
++        }
++      ]
++    }
++  ]
++}
+diff --git a/lib/uploadFoodDrinkCatalog.json b/lib/uploadFoodDrinkCatalog.json
+index 922288f..39b634c 100644
+--- a/lib/uploadFoodDrinkCatalog.json
++++ b/lib/uploadFoodDrinkCatalog.json
+@@ -24,6 +24,10 @@
+       "slug": "dr-pepper",
+       "name": "Dr Pepper"
+     },
++    {
++      "slug": "fever-tree",
++      "name": "Fever-Tree"
++    },
+     {
+       "slug": "gatorade",
+       "name": "Gatorade"
+@@ -193,6 +197,55 @@
+       "model": null,
+       "category": "food-drink"
+     },
++    {
++      "brand": "fever-tree",
++      "slug": "fever-tree-light-premium-tonic-water",
++      "name": "Fever-Tree Light Premium Tonic Water",
++      "model": null,
++      "category": "food-drink"
++    },
++    {
++      "brand": "fever-tree",
++      "slug": "fever-tree-mediterranean-tonic-water",
++      "name": "Fever-Tree Mediterranean Tonic Water",
++      "model": null,
++      "category": "food-drink"
++    },
++    {
++      "brand": "fever-tree",
++      "slug": "fever-tree-premium-club-soda",
++      "name": "Fever-Tree Premium Club Soda",
++      "model": null,
++      "category": "food-drink"
++    },
++    {
++      "brand": "fever-tree",
++      "slug": "fever-tree-premium-ginger-ale",
++      "name": "Fever-Tree Premium Ginger Ale",
++      "model": null,
++      "category": "food-drink"
++    },
++    {
++      "brand": "fever-tree",
++      "slug": "fever-tree-premium-ginger-beer",
++      "name": "Fever-Tree Premium Ginger Beer",
++      "model": null,
++      "category": "food-drink"
++    },
++    {
++      "brand": "fever-tree",
++      "slug": "fever-tree-premium-tonic-water",
++      "name": "Fever-Tree Premium Tonic Water",
++      "model": null,
++      "category": "food-drink"
++    },
++    {
++      "brand": "fever-tree",
++      "slug": "fever-tree-sparkling-pink-grapefruit",
++      "name": "Fever-Tree Sparkling Pink Grapefruit",
++      "model": null,
++      "category": "food-drink"
++    },
+     {
+       "brand": "gatorade",
+       "slug": "gatorade-thirst-quencher-cool-blue",
+diff --git a/lib/uploadReviewedFoodBarcodeCatalog.json b/lib/uploadReviewedFoodBarcodeCatalog.json
+index 245ecc1..9c0a6b3 100644
+--- a/lib/uploadReviewedFoodBarcodeCatalog.json
++++ b/lib/uploadReviewedFoodBarcodeCatalog.json
+@@ -689,6 +689,12 @@
+     "product": "red-bull-energy-drink",
+     "packageName": "8.4 fl oz · single can"
+   },
++  {
++    "code": "00812136030215",
++    "brand": "fever-tree",
++    "product": "fever-tree-premium-club-soda",
++    "packageName": "8-pack · 150 mL per can"
++  },
+   {
+     "code": "00840442200411",
+     "brand": "liquid-death",
+@@ -748,5 +754,35 @@
+     "brand": "celsius",
+     "product": "celsius-sparkling-orange",
+     "packageName": "4-pack · 12 fl oz per can"
++  },
++  {
++    "code": "00898195001014",
++    "brand": "fever-tree",
++    "product": "fever-tree-premium-tonic-water",
++    "packageName": "4-pack · 200 mL per bottle"
++  },
++  {
++    "code": "00898195001090",
++    "brand": "fever-tree",
++    "product": "fever-tree-premium-ginger-ale",
++    "packageName": "4-pack · 200 mL per bottle"
++  },
++  {
++    "code": "00898195001137",
++    "brand": "fever-tree",
++    "product": "fever-tree-premium-club-soda",
++    "packageName": "4-pack · 200 mL per bottle"
++  },
++  {
++    "code": "00898195001175",
++    "brand": "fever-tree",
++    "product": "fever-tree-light-premium-tonic-water",
++    "packageName": "4-pack · 200 mL per bottle"
++  },
++  {
++    "code": "00898195001274",
++    "brand": "fever-tree",
++    "product": "fever-tree-premium-ginger-beer",
++    "packageName": "4-pack · 200 mL per bottle"
+   }
+ ]
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index cc97013..b61c677 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,26 +1,26 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "11283c73a98fb501d66dffdcb092eedea2a77d304f6caf66c370af9722b002b2",
+-  "starterSha256": "acd0ea6a9349899506d0e10deb2d7ea0b71a37e3dcf3e7ca66be60b6316a9b04",
++  "manifestSha256": "cd0165565e7c7f702a090eda76153b37261873bbd6f3cf6abdebf64d9d2e09ab",
++  "starterSha256": "122654929ff1c4fb25f409cfa6ba8c544272364f1b2d50e611aad2bbbda2e625",
+   "manifest": {
+-    "files": 215,
+-    "brands": 209,
+-    "products": 1371,
+-    "sourceBackedProducts": 307,
++    "files": 216,
++    "brands": 210,
++    "products": 1378,
++    "sourceBackedProducts": 314,
+     "directCodeProducts": 22,
+-    "variantCodeProducts": 94,
+-    "reviewedVariantCodeRows": 174
++    "variantCodeProducts": 99,
++    "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 209,
+-    "products": 1371,
++    "brands": 210,
++    "products": 1378,
+     "directCodeProducts": 22,
+-    "variantOnlyProducts": 94,
+-    "noSupportedCodes": 1255,
++    "variantOnlyProducts": 99,
++    "noSupportedCodes": 1257,
+     "globallySuggestible": 22,
+-    "globallySuggestibleWithVariantIndexes": 116,
+-    "suggestibleWithinBrand": 116,
++    "globallySuggestibleWithVariantIndexes": 121,
++    "suggestibleWithinBrand": 121,
+     "invalidOrNonCanonicalFields": 0,
+     "unsupportedLabelFields": 0,
+     "directCodesWithMultipleProducts": 0,
+@@ -91,13 +91,13 @@
+       },
+       {
+         "category": "food-drink",
+-        "products": 74,
++        "products": 81,
+         "directCodeProducts": 0,
+-        "variantOnlyProducts": 69,
+-        "noSupportedCodes": 5,
++        "variantOnlyProducts": 74,
++        "noSupportedCodes": 7,
+         "globallySuggestible": 0,
+-        "globallySuggestibleWithVariantIndexes": 69,
+-        "suggestibleWithinBrand": 69
++        "globallySuggestibleWithVariantIndexes": 74,
++        "suggestibleWithinBrand": 74
+       },
+       {
+         "category": "home",
+@@ -142,17 +142,17 @@
+     ]
+   },
+   "localReviewed": {
+-    "codes": 196,
+-    "brands": 27,
+-    "parents": 116,
++    "codes": 202,
++    "brands": 28,
++    "parents": 121,
+     "byCohort": [
+       {
+         "cohort": "Food",
+         "category": "food-drink",
+-        "codes": 125,
+-        "brands": 18,
+-        "parents": 69,
+-        "sha256": "cdab5020dd5d2641b78b3149236e2dca2fffb4c6260b4507bb2244e6e10687cc"
++        "codes": 131,
++        "brands": 19,
++        "parents": 74,
++        "sha256": "aa2065ece0751dc183b285c40a294566e579f778cace831ae36235ba71e3f2ef"
+       },
+       {
+         "cohort": "Workshop",
+diff --git a/scripts/fixtures/web-variant-barcode.mjs b/scripts/fixtures/web-variant-barcode.mjs
+index b03c80c..5f12635 100644
+--- a/scripts/fixtures/web-variant-barcode.mjs
++++ b/scripts/fixtures/web-variant-barcode.mjs
+@@ -7,16 +7,16 @@ import {commerceBuyerEmail} from "./iphone-beta-backend.mjs";
+ import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+ 
+ export async function exerciseVariantWebBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar,state}){
+- const localMode=mode.startsWith("variant-local"),expanded=mode==="variant-local-expanded",sports=mode.startsWith("variant-local-sports"),water=mode.startsWith("variant-local-water"),coffee=mode.startsWith("variant-local-coffee"),stok=mode==="variant-local-stok",snack=mode.startsWith("variant-local-snack"),edition=mode.startsWith("variant-local-edition");
+- const manifest=JSON.parse(await readFile(new URL("../../catalog-data/food-drink/"+(edition?"red-bull":snack?"doritos":coffee?"starbucks":stok?"stok":water?"liquid-death":sports?"gatorade":expanded?"pepsi":localMode?"coca-cola":"red-bull")+".json",import.meta.url),"utf8"));
+- const item=manifest.products.find(p=>p.slug===(edition?"red-bull-sea-blue-edition-sugarfree":snack?"doritos-nacho-cheese":coffee?"starbucks-frappuccino-mocha":stok?"stok-unsweet":water?"liquid-death-mountain-water-sparkling":sports?"gatorade-zero-glacier-freeze":expanded?"pepsi-zero-sugar-wild-cherry":localMode?"coca-cola-original":"red-bull-energy-drink")),sku=item.variants.find(v=>v.slug===(edition?"12-fl-oz":snack?"9-25-oz":coffee?"13-7-fl-oz-bottle":stok?"48-fl-oz-bottle":water?"19-2-fl-oz-can":localMode?"20-fl-oz-bottle":"12-fl-oz"));
+- assert.equal(sku.attributes.pack_count,1);assert.ok(sku.upc);
++ const localMode=mode.startsWith("variant-local"),expanded=mode==="variant-local-expanded",sports=mode.startsWith("variant-local-sports"),water=mode.startsWith("variant-local-water"),coffee=mode.startsWith("variant-local-coffee"),stok=mode==="variant-local-stok",snack=mode.startsWith("variant-local-snack"),edition=mode.startsWith("variant-local-edition"),fever=mode.startsWith("variant-local-fever-tree");
++ const manifest=JSON.parse(await readFile(new URL("../../catalog-data/food-drink/"+(fever?"fever-tree":edition?"red-bull":snack?"doritos":coffee?"starbucks":stok?"stok":water?"liquid-death":sports?"gatorade":expanded?"pepsi":localMode?"coca-cola":"red-bull")+".json",import.meta.url),"utf8"));
++ const item=manifest.products.find(p=>p.slug===(fever?"fever-tree-premium-club-soda":edition?"red-bull-sea-blue-edition-sugarfree":snack?"doritos-nacho-cheese":coffee?"starbucks-frappuccino-mocha":stok?"stok-unsweet":water?"liquid-death-mountain-water-sparkling":sports?"gatorade-zero-glacier-freeze":expanded?"pepsi-zero-sugar-wild-cherry":localMode?"coca-cola-original":"red-bull-energy-drink")),sku=item.variants.find(v=>v.slug===(fever?(mode.endsWith("-off")?"8-pack-150-ml-cans":"4-pack-200-ml-bottles"):edition?"12-fl-oz":snack?"9-25-oz":coffee?"13-7-fl-oz-bottle":stok?"48-fl-oz-bottle":water?"19-2-fl-oz-can":localMode?"20-fl-oz-bottle":"12-fl-oz"));
++ assert.equal(sku.attributes.pack_count,fever?(mode.endsWith("-off")?8:4):1);assert.ok(sku.upc);
+  const id=n=>"9f000000-0000-4000-8000-"+String(n).padStart(12,"0");
+  const brand={id:id(1),slug:manifest.brand.slug,name:manifest.brand.name};
+  const parent={id:id(2),brand_id:brand.id,name:item.name,model_number:null,upc:null,gtin:null,
+   catalog_brands:brand,catalog_subcategories:{catalog_categories:{slug:"food-drink",name:"Food & Drink"}}};
+  const variant={id:id(3),product_id:parent.id,name:sku.name,upc:sku.upc,gtin:null,catalog_products:parent};
+- const forms="in.("+catalogTradeItemForms("0"+sku.upc).join(",")+")",captionText=snack?"A fixture snack on my workbench":coffee||stok?"A fixture bottled coffee on my workbench":water?"A fixture sparkling water on my workbench":sports?"A fixture sports drink on my workbench":expanded?"A fixture soft drink on my workbench":"A fixture energy drink on my workbench";
++ const forms="in.("+catalogTradeItemForms("0"+sku.upc).join(",")+")",captionText=fever?"A fixture club soda multipack on my workbench":snack?"A fixture snack on my workbench":coffee||stok?"A fixture bottled coffee on my workbench":water?"A fixture sparkling water on my workbench":sports?"A fixture sports drink on my workbench":expanded?"A fixture soft drink on my workbench":"A fixture energy drink on my workbench";
+  const fileRetry=mode==="variant-file",sourcePublish=process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES==="food-publish";
+  const sourceUrl=sourcePublish?item.source.url:null;
+  const returning=sourcePublish&&process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_RETURNING_VIEWER==="1";
+@@ -85,7 +85,7 @@ export async function exerciseVariantWebBarcode({page,origin,testerEmail,testerP
+  if(localMode){
+   await text("One catalog match found. Review it before adding it.").waitFor();
+   phase="missing";await scan.press("Enter");
+-  if(["variant-local-off","variant-local-sports-off","variant-local-water-off","variant-local-coffee-off","variant-local-snack-off","variant-local-edition-off"].includes(mode)){await text("No exact product match came back. Choose a brand to check more product codes, or skip product details.").waitFor();assert.equal(await use.count(),0);await noWrites();return;}
++  if(["variant-local-off","variant-local-sports-off","variant-local-water-off","variant-local-coffee-off","variant-local-snack-off","variant-local-edition-off","variant-local-fever-tree-off"].includes(mode)){await text("No exact product match came back. Choose a brand to check more product codes, or skip product details.").waitFor();assert.equal(await use.count(),0);await noWrites();return;}
+   await text("Reviewed local package found. No catalog link will be added. Review it before adding it.").waitFor();
+   assert.deepEqual([directReads,variantReads],[10,10]);await noWrites();await use.press("Enter");
+   await text("Food & Drink · Filled from the product").waitFor();
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index d0a0a6b..f1afa69 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -131,6 +131,8 @@ const suites = Object.freeze({
+   realWebReviewedCoffeeBarcodeAuto:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-coffee-auto",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedCoffeeBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-coffee-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedStokBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-stok",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebReviewedFeverTreePackage:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-fever-tree",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  realWebReviewedFeverTreePackageOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-fever-tree-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedWaterBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-water",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedWaterBarcodeAuto:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-water-auto",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedWaterBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-water-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/sync-reviewed-food-barcode-starter.mjs b/scripts/sync-reviewed-food-barcode-starter.mjs
+index 6ab011d..a2f4a84 100644
+--- a/scripts/sync-reviewed-food-barcode-starter.mjs
++++ b/scripts/sync-reviewed-food-barcode-starter.mjs
+@@ -3,7 +3,7 @@
+ import {readFileSync,writeFileSync} from "node:fs";
+ import {pathToFileURL} from "node:url";
+ import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
+-const brands=["celsius","cheetos","coca-cola","diet-coke","doritos","dr-pepper","gatorade","lacroix","lays","liquid-death","monster-energy","pepsi","powerade","pringles","red-bull","sprite","starbucks","stok"];
++const brands=["celsius","cheetos","coca-cola","diet-coke","doritos","dr-pepper","fever-tree","gatorade","lacroix","lays","liquid-death","monster-energy","pepsi","powerade","pringles","red-bull","sprite","starbucks","stok"];
+ const source=name=>new URL("../catalog-data/food-drink/"+name+".json",import.meta.url);
+ const target=new URL("../lib/uploadReviewedFoodBarcodeCatalog.json",import.meta.url);
+ export function generateReviewedFoodBarcodeStarter(){
+diff --git a/scripts/test-food-drink-canonical-data.mjs b/scripts/test-food-drink-canonical-data.mjs
+index 8b5be67..f97ff55 100644
+--- a/scripts/test-food-drink-canonical-data.mjs
++++ b/scripts/test-food-drink-canonical-data.mjs
+@@ -3,6 +3,7 @@ import {readFileSync} from "node:fs";import {spawnSync} from "node:child_process
+ import {createRequire} from "node:module";
+ import {normalizeCatalogText} from "../lib/catalogMatching.ts";
+ import {catalogTradeItemForms} from "../lib/catalogTradeItemCode.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
+ import {localAutomaticLabelPick,localWebLabelSuggestion} from "../lib/localWebLabelSuggestion.ts";
+ const require=createRequire(import.meta.url);
+ const {loadAndValidateCatalogData}=require("./lib/catalogDataLoader");
+@@ -14,8 +15,8 @@ const baseProducts=JSON.parse(readFileSync(new URL("../lib/uploadCatalogProducts
+ test("source-reviewed opt-in Food & Drink catalog has separate names and sizes, no invented codes",()=>{
+  const loaded=loadAndValidateCatalogData(dir,normalizeCatalogText);assert.deepEqual(loaded.errors,[]);
+  const products=loaded.products.filter(row=>row.category==="food-drink");
+- assert.equal(products.length,74);assert.equal(new Set(products.map(row=>row.brandSlug)).size,18);
+- assert.equal(products.flatMap(row=>row.variants).length,129);
++ assert.equal(products.length,81);assert.equal(new Set(products.map(row=>row.brandSlug)).size,19);
++ assert.equal(products.flatMap(row=>row.variants).length,135);
+  const original=products.find(row=>row.slug==="red-bull-energy-drink");
+  assert.equal(original.name,"Red Bull Energy Drink");assert.ok(original.variants.some(v=>v.size==="12 fl oz"));
+  assert.ok(products.some(row=>row.slug==="red-bull-zero"));assert.ok(products.some(row=>row.slug==="red-bull-sugarfree"));
+@@ -25,20 +26,20 @@ test("source-reviewed opt-in Food & Drink catalog has separate names and sizes,
+   const water=["lacroix","liquid-death"].includes(row.brandSlug);
+   const coffee=["starbucks","stok"].includes(row.brandSlug);
+   const snackFamily={lays:"potato-chips",doritos:"tortilla-chips",cheetos:"cheese-snacks",pringles:"potato-crisps"}[row.brandSlug];
+-  assert.equal(row.subcategoryKey,snackFamily?"food-drink::snacks/"+snackFamily:"food-drink::beverages/"+(energy?"energy-drinks":sports?"sports-drinks":water?"sparkling-water":coffee?"ready-to-drink-coffee":"soft-drinks"));
++  assert.equal(row.subcategoryKey,snackFamily?"food-drink::snacks/"+snackFamily:"food-drink::beverages/"+(energy?"energy-drinks":sports?"sports-drinks":(water||row.slug==="fever-tree-premium-club-soda")?"sparkling-water":coffee?"ready-to-drink-coffee":"soft-drinks"));
+   if(row.brandSlug==="lacroix"){
+     assert.equal(row.source.type,"retailer_product_specification");
+     assert.match(row.source.url,/^https:\/\/www\.target\.com\/p\/-\/A-\d+$/);
+   }else{
+     assert.equal(row.source.type,"manufacturer");
+-    assert.match(row.source.url,/^https:\/\/(?:www\.)?(?:redbull\.com|monsterenergy\.com|celsius\.com|coca-cola\.com|pepsi\.com|drpepper\.com|gatorade\.com|powerade\.com|liquiddeath\.com|stokbrew\.com|pepsicoproductfacts\.com|lays\.com|doritos\.com|cheetos\.com|pringles\.com)\//);
++    assert.match(row.source.url,/^https:\/\/(?:www\.)?(?:redbull\.com|monsterenergy\.com|celsius\.com|coca-cola\.com|pepsi\.com|drpepper\.com|gatorade\.com|powerade\.com|liquiddeath\.com|stokbrew\.com|pepsicoproductfacts\.com|lays\.com|doritos\.com|cheetos\.com|pringles\.com|fever-tree\.com)\//);
+   }
+   assert.equal(row.source.market,"US");
+   if(water)assert.equal(row.variants.length,row.slug==="liquid-death-mountain-water-sparkling"?2:1);
+   if(coffee)assert.equal(row.variants.length,row.brandSlug==="starbucks"?2:1);
+   if(snackFamily){assert.equal(row.variants.length,["lays-all-dressed","doritos-cool-ranch","doritos-spicy-sweet-chili","cheetos-puffs-cheese"].includes(row.slug)?0:1);}
+   if(!energy&&!sports&&!water&&!coffee&&!snackFamily){
+-   const expectedCounts={"coca-cola-cherry":2,"coca-cola-cherry-zero-sugar":2,"diet-cherry-coke":1,"dr-pepper-zero-sugar":2,"diet-dr-pepper":2,"pepsi-zero-sugar":2,"diet-pepsi":2,"pepsi-wild-cherry":2,"pepsi-zero-sugar-wild-cherry":2,"sprite-zero-sugar":3,"coca-cola-original":2,"coca-cola-zero-sugar":2,"diet-coke-original":2,"sprite-original":2,"pepsi-original":2,"dr-pepper-original":2};
++   const expectedCounts={"fever-tree-premium-ginger-beer":1,"fever-tree-premium-ginger-ale":1,"fever-tree-premium-tonic-water":1,"fever-tree-light-premium-tonic-water":1,"fever-tree-premium-club-soda":2,"coca-cola-cherry":2,"coca-cola-cherry-zero-sugar":2,"diet-cherry-coke":1,"dr-pepper-zero-sugar":2,"diet-dr-pepper":2,"pepsi-zero-sugar":2,"diet-pepsi":2,"pepsi-wild-cherry":2,"pepsi-zero-sugar-wild-cherry":2,"sprite-zero-sugar":3,"coca-cola-original":2,"coca-cola-zero-sugar":2,"diet-coke-original":2,"sprite-original":2,"pepsi-original":2,"dr-pepper-original":2};
+    assert.equal(row.variants.length,expectedCounts[row.slug]??0);
+   }
+   for(const item of [row,...row.variants])for(const key of ["modelNumber","mpn","sku","price","imageUrl"])assert.ok(item[key]==null);
+@@ -50,7 +51,7 @@ test("source-reviewed opt-in Food & Drink catalog has separate names and sizes,
+     assert.equal(v.attributes.code_source.market,"US");
+   }
+  }
+- assert.equal(food.brands.length,18);assert.equal(food.products.length,74);
++ assert.equal(food.brands.length,19);assert.equal(food.products.length,81);
+  assert.ok(food.products.every(p=>p.category==="food-drink"&&p.model===null&&Object.keys(p).length===5));
+  for(const b of food.brands)assert.ok(!baseBrands.some(base=>base.slug===b.slug));
+  assert.ok(!baseProducts.some(p=>p.category==="food-drink"));
+@@ -60,7 +61,7 @@ test("source-reviewed opt-in Food & Drink catalog has separate names and sizes,
+ test("reviewed local Red Bull label does not guess a competing energy drink or variant",()=>{
+  const lines=[{text:"RED BULL ENERGY DRINK",confidence:.99}];
+  assert.equal(localAutomaticLabelPick(lines)?.product.key,"red-bull-energy-drink");
+- for(const text of ["ZERO","SUGARFREE","MONSTER ENERGY","CELSIUS","GATORADE","POWERADE","LACROIX","LIQUID DEATH","STARBUCKS","STOK","STŌK"]){
++ for(const text of ["ZERO","SUGARFREE","MONSTER ENERGY","CELSIUS","GATORADE","POWERADE","LACROIX","LIQUID DEATH","STARBUCKS","STOK","STŌK","FEVER TREE"]){
+   const observed=[...lines,{text,confidence:.99}];assert.equal(localAutomaticLabelPick(observed),null);assert.equal(localWebLabelSuggestion(observed),null);
+  }
+ });
+@@ -74,6 +75,17 @@ test("offline import plan and help do not consult backend credentials; unknown f
+  const plan=run(["--offline-plan","--category","food-drink"]);assert.equal(plan.status,0,plan.stderr);
+  const files=loadAndValidateCatalogData(dir,normalizeCatalogText).fileCount;
+  assert.deepEqual(JSON.parse(plan.stdout),{scope:"local catalog manifests only",category:"food-drink",files,
+-  brands:18,products:74,variants:129,sourceReferences:74,productsWithTradeCodes:0,variantRowsWithTradeCodes:125,
++  brands:19,products:81,variants:135,sourceReferences:81,productsWithTradeCodes:0,variantRowsWithTradeCodes:131,
+   databaseRead:false,databaseWrite:false,applyApproved:false});
+ });
++
++test("Fever-Tree printed name remains a manual review rather than a guessed mixer",()=>{
++ for(const text of ["FEVER-TREE","FEVER TREE"]){
++  const lines=[{text,confidence:.99}];
++  assert.deepEqual(localKnownPrintedBrand(lines),{id:null,slug:"fever-tree",name:"Fever-Tree"});
++  assert.equal(localAutomaticLabelPick(lines),null);
++ }
++ for(const text of ["TONIC WATER","FEVER-TREE TONIC WATER","FEVER TREE PREMIUM TONIC WATER","SPARKLING PINK GRAPEFRUIT"]){
++  assert.equal(localAutomaticLabelPick([{text,confidence:.99}]),null);
++ }
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a17b6a7..8c20492 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -760,10 +760,10 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["local-page-static-offline-match","local-page-static-crop-offline-match"].includes(process.env.PENCHANT_SMOKE_VISUAL_REVIEW)?{EXPO_PUBLIC_PENCHANT_SYNTHETIC_OFFLINE_REFERENCE_SNAPSHOT:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_VISUAL_REVIEW?.startsWith("local-web-")?{EXPO_PUBLIC_PENCHANT_SYNTHETIC_WEB_FALLBACK:"1"}:{}),
+       ...(["local-classical-ambiguous","local-ambiguous","local-web-ambiguous","local-detail-ambiguous","local-shard-ambiguous","local-page-ambiguous"].includes(process.env.PENCHANT_SMOKE_VISUAL_REVIEW)?{EXPO_PUBLIC_PENCHANT_LOCAL_VISUAL_REFERENCE_AMBIGUOUS:"1"}:{}),
+-      ...(["on","fallback","variant","variant-off","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode)||process.env.PENCHANT_SMOKE_REAL_SCAN_MANUAL_NAME==="1"||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_LABEL==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_RETAIL_BARCODE:"1"}:{}),
+-      ...(["variant","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_INDEXED_VARIANT_BARCODE:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:webRetailBarcodeMode==="variant-off"?{EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:{}),
++      ...(["on","fallback","variant","variant-off","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode)||process.env.PENCHANT_SMOKE_REAL_SCAN_MANUAL_NAME==="1"||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_LABEL==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_RETAIL_BARCODE:"1"}:{}),
++      ...(["variant","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_INDEXED_VARIANT_BARCODE:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:webRetailBarcodeMode==="variant-off"?{EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:{}),
+       ...((["on","copy","stalled"].includes(webPickedFileMode)||webRetailBarcodeMode==="variant-file")?{EXPO_PUBLIC_PENCHANT_WEB_PICKED_FILE_UPLOAD:"1"}:{}),
+-      ...(["variant-local","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-auto","variant-local-water","variant-local-water-auto","variant-local-coffee","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-edition","variant-local-edge-auto"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_FOOD_BARCODE:"1"}:{}),
++      ...(["variant-local","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-auto","variant-local-water","variant-local-water-auto","variant-local-coffee","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-fever-tree","variant-local-edition","variant-local-edge-auto"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_FOOD_BARCODE:"1"}:{}),
+       ...(webRetailBarcodeMode==="variant-workshop"?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_WORKSHOP_BARCODE:"1"}:{}),
+       ...(webRetailBarcodeMode==="variant-electronics"?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_ELECTRONICS_BARCODE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_TYPED_BARCODE==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_TYPED_BARCODE_REVIEW:"1"}:{}),
+@@ -3542,7 +3542,7 @@ test(discoveryPhotoRecovery
+       await exerciseComposerFullFrame({page,origin,testerEmail,testerPassword,mode});assert.deepEqual(failures,[]);return;
+     }
+     if(webRetailBarcodeMode){
+-      assert.ok(["on","off","fallback","variant","variant-off","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode));
++      assert.ok(["on","off","fallback","variant","variant-off","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode));
+       const args={page,origin,testerEmail,testerPassword,mode:webRetailBarcodeMode,creatorId:commerceCreatorId,publishedId:publishedSellerListingId,avatar:fixtureAvatarPng,state,buyerEmail:commerceBuyerEmail,buyerId:commerceBuyerId};
+       if(webRetailBarcodeMode.startsWith("ordered")){const {exerciseOrderedWebRecognition}=await import("./fixtures/web-ordered-recognition.mjs");await exerciseOrderedWebRecognition(args);}
+       else if(webRetailBarcodeMode==="variant-local-edge-auto"){const {exerciseEdgeBarcodeAmbiguity}=await import("./fixtures/web-edge-barcode-ambiguity.mjs");await exerciseEdgeBarcodeAmbiguity(args);}
+diff --git a/scripts/test-reviewed-local-food-barcode.mjs b/scripts/test-reviewed-local-food-barcode.mjs
+index 171b84b..01c429c 100644
+--- a/scripts/test-reviewed-local-food-barcode.mjs
++++ b/scripts/test-reviewed-local-food-barcode.mjs
+@@ -8,7 +8,7 @@ import {photoSuggestionAnnouncement} from "../lib/photoSuggestionAnnouncement.ts
+ const rows=JSON.parse(readFileSync(new URL("../lib/uploadReviewedFoodBarcodeCatalog.json",import.meta.url),"utf8"));
+ const ready={enabled:true,allFourRead:true,liveState:"missing"};
+ test("all generated exact package identifiers produce only reviewed unlinked starter fields",()=>{
+- assert.deepEqual(rows,generateReviewedFoodBarcodeStarter());assert.equal(rows.length,125);
++ assert.deepEqual(rows,generateReviewedFoodBarcodeStarter());assert.equal(rows.length,131);
+  for(const row of rows){
+   const match=reviewedFoodBarcodeFallback({...ready,code:row.code});
+   assert.equal(match.state,"local-review");assert.equal(match.brand.id,null);assert.equal(match.product.id,null);
+@@ -38,3 +38,22 @@ test("explicit flags and isolated/Staging scope; local review does not trigger a
+  assert.equal(assessPilotFlagPlan({scope:"isolated",platform:"ios",features:["localReviewedFoodBarcode"]}).status,"platform-incompatible");
+  assert.match(photoSuggestionAnnouncement({phase:"index-result",catalog:"local-review",current:true,foreground:true}),/No catalog link/);
+ });
++
++test("Fever-Tree package codes distinguish exact reviewed multipacks without guessing a single serving",()=>{
++ const expected={
++ "898195001274":["fever-tree-premium-ginger-beer","4-pack · 200 mL per bottle"],
++ "898195001090":["fever-tree-premium-ginger-ale","4-pack · 200 mL per bottle"],
++ "898195001014":["fever-tree-premium-tonic-water","4-pack · 200 mL per bottle"],
++ "898195001175":["fever-tree-light-premium-tonic-water","4-pack · 200 mL per bottle"],
++ "898195001137":["fever-tree-premium-club-soda","4-pack · 200 mL per bottle"],
++ "812136030215":["fever-tree-premium-club-soda","8-pack · 150 mL per can"]
++ };
++ assert.equal(rows.filter(r=>r.brand==="fever-tree").length,6);
++ for(const [code,[product,packageName]] of Object.entries(expected)){
++  const pick=reviewedFoodBarcodeFallback({...ready,code});
++  assert.equal(pick?.brand.slug,"fever-tree");assert.equal(pick?.product.key,product);
++  assert.equal(pick?.packageName,packageName);
++  assert.equal(pick?.product.id,null);
++  assert.equal(reviewedFoodBarcodeFallback({...ready,code:code.slice(0,-1)}),null);
++ }
++});
