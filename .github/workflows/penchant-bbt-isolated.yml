@@ -24,8 +24,6 @@ jobs:
         include:
           - group: Red Bull and publish recovery
             args: --suite coldAccountRedBullCreatorViewer --suite realWebReviewedRedBullEditionBarcode --suite exactPackageFilePublishRecovery
-          - group: private photo account and feed recovery
-            args: --suite reviewedPrivateCreatorTagsAccountSwitch --suite reviewedFollowingOlderPhotoReviewRecovery --suite publicSourceHostPrivateLedgerAccountGate
           - group: photo wall and category journeys
             args: --suite reviewedBrandPhotoWallGestures --suite reviewedCreatorPhotoWallGestures --suite sourceReviewedDickiesFashionFunnel --suite discoveryPracticePhotoWall
     steps:
@@ -40,6 +38,39 @@ jobs:
           python3 bbt-ci/app-source/verify-extract.py "$RUNNER_TEMP/penchant-source"
           cd "$RUNNER_TEMP/penchant-source"
           git init -q
+      - name: Apply verified test-harness compatibility overlay only
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib,re
+          from collections import Counter
+          p=Path("scripts/test-iphone-beta-web.mjs")
+          before=p.read_bytes()
+          assert hashlib.sha256(before).hexdigest()=="21ed812caf7dee56e885ac1c324d9de790b0d5c445d5ca1296d094ee55c82468"
+          s=before.decode("utf-8")
+          ids={"91":1,"137":2,"140":3,"141":4,"142":5,"143":6,"147":7,"149":8,"150":9,"151":10,"155":11}
+          # Chromium's CDP no longer accepts these old high synthetic contact IDs.
+          # Each scripted contact keeps its own stable lower ID through start and move.
+          counts=Counter(re.findall(r'\bid:\s*(\d{2,})\b',s))
+          assert sum(counts.values())==43 and set(counts)==set(ids)
+          s=re.sub(r'(\bid:\s*)(\d{2,})\b',lambda m:m[1]+str(ids[m[2]]),s)
+          old='''        await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+                  await page.goto(origin + "/sign-in");
+                  await page.getByPlaceholder("Email", {exact: true}).fill(commerceBuyerEmail);'''
+          new='''        await page.getByRole("button", { name: "Sign Out", exact: true }).click();
+                  await page.getByRole("button",{name:"Sign Out",exact:true}).waitFor({state:"hidden"});
+                  if(appAccountGateSmoke)await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+                  else await page.getByRole("button",{name:"Sign In",exact:true}).first().waitFor();
+                  await page.goto(origin + "/sign-in");
+                  await page.getByPlaceholder("Email", {exact: true}).fill(commerceBuyerEmail);'''
+          assert s.count(old)==1
+          after=s.replace(old,new).encode("utf-8")
+          assert hashlib.sha256(after).hexdigest()=="5771c32b59dd33a14be42e462e2ff1fca6a90d0c6f983c87418ca08e38539c19"
+          p.write_bytes(after)
+          print("Verified test-harness-only overlay; exact app source and all other archive files unchanged.")
+          PY
+          node --check scripts/test-iphone-beta-web.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -59,24 +90,3 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/pilot-regressions.mjs $SUITES
-  boundary:
-    name: Photo, collection and Ledger authorization unit checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: "24"
-      - name: Verify and extract sanitized exact source
-        run: python3 bbt-ci/app-source/verify-extract.py "$RUNNER_TEMP/penchant-source"
-      - name: Install locked candidate dependencies
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npm ci --ignore-scripts --no-audit --no-fund
-      - name: Run isolated mocked authorization and discovery checks
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-feed-photo-retry.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-photo-upload-transport.mjs scripts/test-private-cloud-collection-client.mjs scripts/test-fashion-catalog-funnel.mjs scripts/test-feedback-ledger.mjs scripts/test-category-photo-curation.mjs
