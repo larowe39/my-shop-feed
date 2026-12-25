@@ -15,19 +15,22 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Buck Mason candidate - ${{ matrix.group }}
+    name: Consolidated candidate - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Creator to returning viewer with suggested clothing
+          - group: Search metadata and account retirement
             kind: browser
-            suites: --suite reviewedBuckMasonCreatorJourneyOn
-          - group: Creator to returning viewer with manual clothing
+            suites: --suite indexedPublicLabelSession --suite olderProductLabelSchemaRecovery --suite olderProductLabelAccountRetirement
+          - group: Photo first feed, related wall and collection gestures
             kind: browser
-            suites: --suite reviewedBuckMasonCreatorJourneyOff
+            suites: --suite photoFirstFeedCaptionCardOn --suite reviewedRelatedPhotoWallGestures --suite nativeCollectionDragWebBoundary
+          - group: Static project typecheck
+            kind: typecheck
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -102,3 +105,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/pilot-regressions.mjs $SUITES
+      - name: Check consolidated TypeScript project
+        if: matrix.kind == 'typecheck'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install tsc --noEmit
