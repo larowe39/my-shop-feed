@@ -1,0 +1,116 @@
+diff --git a/lib/discoveryPageNicheMix.ts b/lib/discoveryPageNicheMix.ts
+index 2e0b68e..2418df0 100644
+--- a/lib/discoveryPageNicheMix.ts
++++ b/lib/discoveryPageNicheMix.ts
+@@ -5,21 +5,27 @@ import { relatedPhotoPreview } from "./relatedListings.ts";
+ export const PAGED_NICHE_MIX = process.env.EXPO_PUBLIC_PENCHANT_PAGED_NICHE_MIX === "1";
+ 
+ type Post = Pick<Product, "id" | "category" | "image_url" | "moderation">;
++const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++// PostgreSQL UUID identity is case-insensitive. Keep unrelated fixture or
++// future non-UUID IDs exact; do not merge arbitrary labels.
++export function discoveryPhotoIdentity(id:string):string{return uuid.test(id)?id.toLowerCase():id;}
+ 
+ // Each received page is an independent ranking boundary: adding a later
+ // cursor page cannot shuffle photos from an already rendered page. The
+ // caller continues to own visibility, authentication, and cursor ordering.
+ export function appendDiscoveryNichePages<T extends Post>(initial: readonly T[],
+   pages: readonly (readonly T[])[]): T[] {
+-  const result = [...initial];
+-  const seen = new Set(result.map((item) => item.id));
++  const seen = new Set<string>();
++  const once = (item:T) => {
++    const key=discoveryPhotoIdentity(item.id);
++    if(seen.has(key))return false;
++    seen.add(key);
++    return true;
++  };
++  const result = initial.filter(once);
+   const department = (item: T) => resolveListingDepartment(item.category)?.id;
+   for (const page of pages) {
+-    const remaining = page.filter((item) => {
+-      if (seen.has(item.id)) return false;
+-      seen.add(item.id);
+-      return true;
+-    });
++    const remaining = page.filter(once);
+     while (remaining.length > 0) {
+       let index = 0;
+       if (result.length > 0 && result.length % 8 === 0) {
+diff --git a/lib/feedPagePresentation.ts b/lib/feedPagePresentation.ts
+index e596cce..b68065d 100644
+--- a/lib/feedPagePresentation.ts
++++ b/lib/feedPagePresentation.ts
+@@ -3,7 +3,7 @@ import type { ProductModeration } from "./moderation";
+ import { catalogMarker, type CatalogMarker, type CatalogReference } from "./discoveryCatalogCursor.ts";
+ import { relatedPhotoPreview } from "./relatedListings.ts";
+ import { publicDiscoveryDisplaysPost } from "../constants/categories.ts";
+-import { appendDiscoveryNichePages } from "./discoveryPageNicheMix.ts";
++import { appendDiscoveryNichePages, discoveryPhotoIdentity } from "./discoveryPageNicheMix.ts";
+ import { TAGGED_PHOTO_COMPOSER } from "./taggedComposerMode.ts";
+ 
+ export const PAGED_FOR_YOU_FEED = TAGGED_PHOTO_COMPOSER &&
+@@ -82,8 +82,17 @@ export function appendFeedPageBatches(
+   withheld: ReadonlySet<string>, canShowSeller: (seller?: string | null) => boolean, mixNiches=false,
+   reviewedPrivate?:{head:(photo:Product)=>boolean;older:(row:FeedPageRow)=>Product|null},
+ ): Product[] {
+-  const seen = new Set([...catalog.map(row=>row.id.toLowerCase()), ...[...withheld].map(id=>id.toLowerCase())]);
+-  const prefix = ranked.filter(row=>!withheld.has(row.id) && (publicFeedPhoto(row)||!!reviewedPrivate?.head(row)) && canShowSeller(row.user_id));
++  const withheldIds = new Set([...withheld].map(discoveryPhotoIdentity));
++  const catalogIds = new Set(catalog.map(row=>discoveryPhotoIdentity(row.id)));
++  const prefixIds = new Set<string>();
++  const prefix = ranked.filter(row=>{
++    const key=discoveryPhotoIdentity(row.id);
++    if(withheldIds.has(key)||prefixIds.has(key)||!canShowSeller(row.user_id)||
++      !(publicFeedPhoto(row)||!!reviewedPrivate?.head(row)))return false;
++    prefixIds.add(key);
++    return true;
++  });
++  const seen = new Set([...catalogIds,...withheldIds,...prefixIds]);
+   const visibleBatches = batches.map(batch=>{
+     const tail:Product[]=[];
+     for (const row of batch) {
+diff --git a/scripts/test-discovery-page-niche-mix.mjs b/scripts/test-discovery-page-niche-mix.mjs
+index d2c19da..bac450f 100644
+--- a/scripts/test-discovery-page-niche-mix.mjs
++++ b/scripts/test-discovery-page-niche-mix.mjs
+@@ -26,3 +26,13 @@ test("page mixing never uses a withheld photo as an exploration choice or pulls
+   assert.deepEqual(result.slice(0,first.length),first);
+   assert.equal(result.at(-1),rare);
+ });
++
++test("recovered duplicate head photos do not consume a second discovery slot",()=>{
++ const id="a0000000-0000-4000-8000-000000000001";
++ const first=make(id);
++ const duplicate=make(id.toUpperCase());
++ const older=make("older","Outdoors");
++ assert.deepEqual(appendDiscoveryNichePages([first,duplicate,first],[[duplicate,older]]),[first,older]);
++ const labels=[make("fixture-A"),make("fixture-a")];
++ assert.deepEqual(appendDiscoveryNichePages(labels,[]),labels,"non-UUID identities remain exact");
++});
+diff --git a/scripts/test-feed-page-presentation.mjs b/scripts/test-feed-page-presentation.mjs
+index 7f1ec13..1acb68b 100644
+--- a/scripts/test-feed-page-presentation.mjs
++++ b/scripts/test-feed-page-presentation.mjs
+@@ -59,3 +59,21 @@ test("reviewed Following avoids empty-state claims during failed or pending priv
+  assert.deepEqual(reviewedFollowingPresentation([placeholder],false,"disabled",true,denied),{photos:[placeholder],emptyCheck:null});
+  assert.deepEqual(reviewedFollowingPresentation([],true,"loading",false,denied),{photos:[],emptyCheck:null});
+ });
++
++test("a recovered head never duplicates a canonical photo or revives a case-variant withheld ID",async()=>{
++ const {appendFeedPageBatches}=await import("../lib/feedPagePresentation.ts");
++ const shared="a0000000-0000-4000-8000-000000000001";
++ const withheldId="b0000000-0000-4000-8000-000000000001";
++ const approved=(id)=>({product_id:id,status:"approved",is_hidden:false,is_blurred:false});
++ const first=feedPageProduct(row(9,{id:shared,product_moderation:approved(shared)}));
++ const copy={...first,id:shared.toUpperCase(),title:"Stale duplicate",moderation:approved(shared.toUpperCase())};
++ const denied=feedPageProduct(row(8,{id:withheldId,product_moderation:approved(withheldId)}));
++ const deniedVariant={...denied,id:withheldId.toUpperCase(),moderation:approved(withheldId.toUpperCase())};
++ const later=row(6);
++ for(const mix of [false,true]){
++   const duplicateTail=row(7,{id:shared.toUpperCase(),product_moderation:approved(shared.toUpperCase())});
++   const result=appendFeedPageBatches([first,copy,deniedVariant],[denied],[[duplicateTail,later]],new Set([withheldId]),()=>true,mix);
++   assert.deepEqual(result.map(x=>x.id),[shared,id(6)]);
++   assert.equal(result[0].title,first.title);
++ }
++});

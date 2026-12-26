@@ -1,0 +1,28 @@
+{
+  "baseSource": "3a3072cc6175bc52079e77e7819bf8ffe3b2e78e",
+  "candidateSource": "66332bb151220592ed21438c70cffdc5acba07a1",
+  "baseOverlaySha256": "89c0c9cf76cc1f6fe634602ebdf0a84e92885a5be9b12bd69ea760ee20ad0b31",
+  "patchSha256": "442ae36771a47b5b238fdde29e0231130bcae59e9d396dfed549457b9cf4dd14",
+  "files": [
+    {
+      "path": "lib/discoveryPageNicheMix.ts",
+      "beforeSha256": "e58fd795783b6208f919a507be94c605929d672988807d6c727ea1d259093ae8",
+      "afterSha256": "257905b48c56f2748a7d65f077f944bead41ffbf22b12a0d99b3b8ac56f86acd"
+    },
+    {
+      "path": "lib/feedPagePresentation.ts",
+      "beforeSha256": "b7a4d88d7ee5e0982c1ac2a8455973bcb2524c3375bb033e0e879047dfdaacdb",
+      "afterSha256": "848b5c224ec07ec412b1643e64d5e14b0a18e593e8fc08d36300487298087e72"
+    },
+    {
+      "path": "scripts/test-discovery-page-niche-mix.mjs",
+      "beforeSha256": "1bac49b320c724983a2786cf8000fff99624de34c82e117e1062ade43293229f",
+      "afterSha256": "70babca33231d360dff34ce6242d16e4d6bc7049904462e7316d497815894a69"
+    },
+    {
+      "path": "scripts/test-feed-page-presentation.mjs",
+      "beforeSha256": "59e0cc02ff7bc751cd9a6328fc5f93cb95f2fba662bff5051ee587ce6c4cf167",
+      "afterSha256": "1d007ccac1ec4af376d1312da61dd658283aed31e88a2185857ac79071b7023b"
+    }
+  ]
+}

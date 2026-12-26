@@ -15,19 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Signed-in account lifecycle - ${{ matrix.group }}
+    name: Curated feed and Discover continuity - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Signup and private failed sign-in feedback
-            suites: --suite buyerSignupConfirmation --suite accountAuthFeedbackRecoversToSignIn
-          - group: Signed-out history and shared photo return
-            suites: --suite accountGateKeepsBackAndReloadSignedOut --suite sharedPhotoAfterRequiredSignIn
-          - group: Sign-out retry and profile onboarding return
-            suites: --suite signOutRetry --suite profileOnboarding
+          - group: Continued Feed and Discover niche stability
+            suites: --suite continuedFeedNicheMix --suite stablePagedDiscoveryNiches
+          - group: Refresh cursor and Discover reset
+            suites: --suite feedRefreshReplacesCursor --suite feedRefreshAlsoResetsDiscover
+          - group: Category popularity order and unavailable fallback
+            suites: --suite categoryCuratedPhotoOrder --suite categoryCuratedPhotoOutage
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -248,11 +248,32 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file disabled recovery isolation source overlay.")
           PY
-      - name: Verify bounded auth attempts and account-gate policies
-        if: matrix.group == 'Signup and private failed sign-in feedback'
+      - name: Verify exact feed head identity source overlay
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/feed-head-identity")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="89c0c9cf76cc1f6fe634602ebdf0a84e92885a5be9b12bd69ea760ee20ad0b31" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="442ae36771a47b5b238fdde29e0231130bcae59e9d396dfed549457b9cf4dd14"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact four-file feed head identity source overlay.")
+          PY
+      - name: Verify niche curation and canonical photo identity policies
+        if: matrix.group == 'Continued Feed and Discover niche stability'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-app-account-route-coverage.mjs scripts/test-account-check-notice.mjs scripts/test-auth-attempt-feedback.mjs scripts/test-browser-auth-attempt-deadline.mjs
+          node --experimental-strip-types --test scripts/test-category-photo-curation.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-discovery-niches.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-presentation.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -266,7 +287,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic signed-in account lifecycle journeys
+      - name: Verify synthetic curated feed and Discover journeys
         env:
           SUITES: ${{ matrix.suites }}
         run: |
