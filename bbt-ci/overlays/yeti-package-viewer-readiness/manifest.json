@@ -1,0 +1,33 @@
+{
+  "baseSource": "43d880d10901f19cf1c62dc05ff64152aa0a9eb5",
+  "candidateSource": "3ca8b65f051f2746aca0430beff55ef906f1eeeb",
+  "baseOverlaySha256": "540b1c4c151685233b613915e8820eae16801536d3f05f21db49168c0af2cde2",
+  "patchSha256": "e963b6676d23f47b7a44469d4cb19a8d20da26417c5e432006a9b970ad21ded7",
+  "files": [
+    {
+      "path": "scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs",
+      "beforeSha256": "7c096a00b6e652b1021990df8ac6546e9fe3190faffe5c9434e7e7f6b47b7336",
+      "afterSha256": "9ca07236607bb04f1fcdb05343a347f3d33367124259d5b32524cde749bda2aa"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6fc0f2e1f794fc5c9477a4687442bbffe24ae8f68bac322ec286e53f31ac6604",
+      "afterSha256": "4c123d6bef14f1273601085b1e8822d8337bf152e2349fdabaed550edbb941a1"
+    },
+    {
+      "path": "scripts/staging/read-yeti-drinkware-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "ce18a1a9a69851750fae9fa87ea5d86b007fdd3114192f6b3f8214139e7a5a60"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "74f9daa60a971f2b0e7c180009297ce8075936a552387d128f0dec8a67e9e193",
+      "afterSha256": "08c60d6bbcca688942d1519abd8b9129f2eb20e8101df9ab339327676d1827fc"
+    },
+    {
+      "path": "scripts/test-staging-yeti-drinkware-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4180c95dcb5d8adc43b1144ec0e762d007d3dd0d5ab555f0adb2d4b452f5d7b0"
+    }
+  ]
+}

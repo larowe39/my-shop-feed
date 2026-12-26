@@ -1,0 +1,228 @@
+diff --git a/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs b/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs
+index 520d9b1..5a06a64 100644
+--- a/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs
+@@ -1,13 +1,14 @@
+ import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
+ import assert from "node:assert/strict";import {readFile} from "node:fs/promises";import {Buffer} from "node:buffer";
+ import {strip,synthetic} from "./retail-barcode-jpeg.mjs";import {catalogTradeItemForms} from "../../lib/catalogTradeItemCode.ts";
+-export async function exerciseLocalReviewedOutdoorDrinkwareBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar}){
++export async function exerciseLocalReviewedOutdoorDrinkwareBarcode({page,origin,testerEmail,testerPassword,mode,creatorId,publishedId,avatar,state,buyerEmail,buyerId}){
+  const m=JSON.parse(await readFile(new URL("../../catalog-data/outdoors/yeti.json",import.meta.url),"utf8")),item=m.products.find(p=>p.slug==="yeti-rambler-20-oz-tumbler"),stackable=m.products.find(p=>p.slug==="yeti-rambler-20-oz-stackable-cup"),pump=item.variants.find(v=>v.slug==="black"),refill=stackable.variants.find(v=>v.slug==="black");
++ const viewerJourney=process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1";
+  const id=n=>"9e000000-0000-4000-8000-"+String(n).padStart(12,"0"),brand={id:id(1),slug:m.brand.slug,name:m.brand.name};
+  const parent={id:id(2),brand_id:brand.id,name:item.name,model_number:null,upc:null,gtin:null,catalog_brands:brand,catalog_subcategories:{catalog_categories:{slug:"outdoors",name:"Outdoors"}}};
+  const variant=v=>({id:id(v===pump?3:4),product_id:parent.id,name:v.name,upc:v.upc,gtin:null,catalog_products:parent});
+  const forms=v=>"in.("+catalogTradeItemForms("0"+v.upc).join(",")+")";
+- let direct=0,variants=0,storage=0,posts=0,moderation=0,phase="outage",current=pump,locator="";
++ let direct=0,variants=0,storage=0,posts=0,moderation=0,phase="outage",current=pump,locator="",published=null;
+  const qIndex=r=>{const q=new URL(r.request().url()).searchParams,i=q.has("gtin")?"gtin":q.has("upc")?"upc":null;
+   if(i){assert.equal(q.get(i),forms(current));assert.equal(q.get("limit"),"4");assert.equal(r.request().method(),"GET");assert.equal(r.request().postData(),null);}return i;};
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/catalog_products",r=>{
+@@ -24,12 +25,17 @@ export async function exerciseLocalReviewedOutdoorDrinkwareBarcode({page,origin,
+   assert.equal(r.request().method(),"POST");assert.ok(r.request().url().includes(creatorId));assert.deepEqual(r.request().postDataBuffer(),Buffer.from(avatar));storage++;
+   const key=new URL(r.request().url()).pathname.split("/object/")[1];locator=origin+"/storage/v1/object/public/"+key;return r.fulfill({json:{Key:key}});
+  });
++ if(viewerJourney)await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/public/product-images/"),r=>r.request().method()==="GET"&&r.request().url()===locator?r.fulfill({contentType:"image/png",body:Buffer.from(avatar)}):r.fallback());
+  const captionText="My fixture outdoor cup photo";
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+   if(r.request().method()!=="POST")return r.fallback();
+   posts++;const row=r.request().postDataJSON();assert.equal(row.title,captionText);assert.equal(row.brand,brand.name);assert.equal(row.category,"outdoors");assert.equal(row.image_url,locator);
+   for(const field of ["catalog_product_id","catalog_variant_id","url","price"])assert.equal(row[field]??null,null);
+-  return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedId,catalog_product_id:null,catalog_variant_id:null}});
++  if(viewerJourney){
++   assert.equal(row.product_label,stackable.name);
++   published={...row,id:publishedId,price:null,url:null,catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-24T07:00:00.000000Z",product_moderation:{product_id:publishedId,status:"approved",is_hidden:false,is_blurred:false}};
++  }
++  return r.fulfill({status:201,json:{...fixturePhotoPublishCore(r.request()),id:publishedId,catalog_product_id:null,catalog_variant_id:null,...(viewerJourney?{product_label:row.product_label}:{})}});
+  });
+  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_moderation",r=>{if(r.request().method()!=="POST")return r.fallback();moderation++;return r.fulfill({status:201,body:""});});
+  await page.route(u=>u.origin===origin&&u.pathname==="/functions/v1/moderate-product-image",r=>r.fulfill({status:503,json:{message:"Synthetic review timeout"}}));
+@@ -56,4 +62,32 @@ export async function exerciseLocalReviewedOutdoorDrinkwareBarcode({page,origin,
+  await text("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();assert.equal(await caption.inputValue(),captionText);assert.equal(await brandInput.inputValue(),"YETI");assert.deepEqual([storage,posts,moderation],[0,0,0]);
+  const receipt=page.waitForResponse(r=>new URL(r.url()).pathname==="/rest/v1/product_moderation"&&r.request().method()==="POST"&&r.status()===201);
+  await button("Publish to Feed").press("Enter");await text("Post saved.").waitFor();await receipt;assert.deepEqual([storage,posts,moderation],[1,1,1]);
++ if(viewerJourney){
++  assert.ok(published);const alt=id(20),linked=id(21),canonical=id(22);
++  state.collectionAdditions=[published,
++    {...published,id:alt,title:"Synthetic same capacity different format",product_label:item.name,product_moderation:{...published.product_moderation,product_id:alt}},
++    {...published,id:linked,title:"Synthetic canonical drinkware comparison",catalog_product_id:canonical,product_moderation:{...published.product_moderation,product_id:linked}}];
++  await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++  await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(buyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
++  await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse Outdoors category").click();await button("Open Synthetic canonical drinkware comparison").waitFor();
++  await button("Browse Outdoors: Creator-tagged camping drinkware").press("Enter");assert.equal(await button("Open Synthetic canonical drinkware comparison").count(),0);
++  for(const c of ["Camping","Drinkware","YETI"])await button("Browse creator-tagged Outdoors: "+c).press("Enter");
++  await button("Open Synthetic same capacity different format").waitFor();await button("Browse creator-tagged Outdoors: "+stackable.name).press("Enter");
++  assert.equal(await button("Open Synthetic same capacity different format").count(),0);
++  const tile=button("Open "+captionText);await tile.waitFor();await tile.locator("img").evaluate(img=>img.decode());await tile.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedId);
++  await page.getByRole("heading",{name:captionText,exact:true}).waitFor();await text("Product named by creator: "+stackable.name).waitFor();assert.equal(await button("Show tagged product").count(),0);assert.equal(await button("Open Link").count(),0);
++  let saved=false,writes=0,attempts=0;
++  await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_saves",r=>{
++   const req=r.request();
++   if(req.method()==="GET"){assert.equal(new URL(req.url()).searchParams.get("user_id"),"eq."+buyerId);return r.fulfill({json:saved?[{product_id:publishedId}]:[]});}
++   if(req.method()==="POST"){const v=req.postDataJSON();assert.equal(v.user_id,buyerId);assert.equal(v.product_id,publishedId);
++    attempts++;if(attempts===1)return r.fulfill({status:503,json:{message:"Fixture save retry"}});saved=true;writes++;return r.fulfill({status:201,json:[]});}
++   return r.fallback();
++  });
++  await button("Save product").press("Enter");await page.getByRole("alert").filter({hasText:/save/i}).waitFor();assert.equal(writes,0);
++  await button("Save product").press("Enter");await button("Remove saved product").waitFor();await page.reload();await button("Remove saved product").waitFor();
++  await text("Product named by creator: "+stackable.name).waitFor();assert.equal(await button("Open Link").count(),0);
++  assert.deepEqual([attempts,writes,state.commerceBuyerSignIns,saved],[2,1,1,true]);assert.deepEqual([storage,posts,moderation],[1,1,1]);assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);
++ }
++
+ }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 18c3af3..5563fcb 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -126,6 +126,8 @@ const suites = Object.freeze({
+   libbeyPackageSourceCreatorViewerOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_PACKAGE_SOURCE_JOURNEY:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"libbey-source-off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedHomeDrinkwareBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedHomeDrinkwareBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-home-drinkware-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  yetiPackageCreatorViewer:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-outdoor-drinkware",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitYetiPackageCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-outdoor-drinkware",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedOutdoorDrinkwareBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-outdoor-drinkware",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebLocalReviewedOutdoorDrinkwareBarcodeOff:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-outdoor-drinkware-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   realWebReviewedRedBullEditionBarcode:{PENCHANT_SMOKE_WEB_RETAIL_BARCODE:"variant-local-edition",PENCHANT_SMOKE_TAGGED_COMPOSER:"web-retail-barcode",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-yeti-drinkware-readiness.sql b/scripts/staging/read-yeti-drinkware-readiness.sql
+new file mode 100644
+index 0000000..49a469e
+--- /dev/null
++++ b/scripts/staging/read-yeti-drinkware-readiness.sql
+@@ -0,0 +1,75 @@
++-- Exact reviewed public YETI drinkware metadata only; execute in the
++-- designated Staging project only after separate approval. No account/photo
++-- data, catalog mutation, inferred variant or actual-device evidence.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected_parent(product_slug,product_name,variant_count) as (
++ values
++ ('yeti-rambler-20-oz-tumbler','Rambler 20 oz Tumbler',3),
++ ('yeti-rambler-30-oz-tumbler','Rambler 30 oz Tumbler',2),
++ ('yeti-rambler-20-oz-stackable-cup','Rambler 20 oz Stackable Cup',2)
++), expected_variant(product_slug,variant_slug,variant_name,size,color,upc,maker_part,pack_count) as (
++ values
++ ('yeti-rambler-20-oz-tumbler','black','20 oz · Black','20 oz','Black','888830306062','21071502220',1),
++ ('yeti-rambler-20-oz-tumbler','white','20 oz · White','20 oz','White','888830306093','21071502223',1),
++ ('yeti-rambler-20-oz-tumbler','navy','20 oz · Navy','20 oz','Navy','888830306086','21071502222',1),
++ ('yeti-rambler-30-oz-tumbler','black','30 oz · Black','30 oz','Black','888830371008','21071503808',1),
++ ('yeti-rambler-30-oz-tumbler','white','30 oz · White','30 oz','White','888830371046','21071503812',1),
++ ('yeti-rambler-20-oz-stackable-cup','black','20 oz · Black','20 oz','Black','888830369852','21071503706',1),
++ ('yeti-rambler-20-oz-stackable-cup','white','20 oz · White','20 oz','White','888830369821','21071503703',1)
++), parent_counts as (
++ select e.*,(select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug='yeti' and b.name='YETI') as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++ where b.slug='yeti' and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_claims,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++ where c.slug='outdoors' and c.name='Outdoors' and s.slug='camping' and s.name='Camping' and s.parent_subcategory_id is null) as path_count
++ from expected_parent e
++), parent_rows as (
++ select e.product_slug,e.product_name,e.parent_id,e.variant_count,
++ (select count(*) from public.catalog_product_variants v where v.product_id=e.parent_id) as actual_variant_count,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug='yeti' and b.name='YETI' and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_claims<>1 then 'label-collision'
++ when e.path_count<>1 or (c.slug='outdoors' and c.name='Outdoors' and s.slug='camping' and s.name='Camping' and s.parent_subcategory_id is null
++ and f.brand_id=p.brand_id and f.slug='ramblers' and f.name='Ramblers' and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ else 'exact-parent' end as outcome
++ from parent_counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_product_families f on f.id=p.family_id
++), variant_counts as (
++ select e.*,p.outcome as parent_outcome,
++ (select v.id from public.catalog_product_variants v where v.product_id=p.parent_id and v.slug=e.variant_slug limit 1) as variant_id,
++ (select count(*) from public.catalog_product_variants v where v.product_id=p.parent_id and v.slug=e.variant_slug) as variant_slug_count,
++ (select count(*) from public.catalog_products cp where cp.upc in (e.upc,'0'||e.upc,'00'||e.upc) or cp.gtin in (e.upc,'0'||e.upc,'00'||e.upc)) as parent_claims,
++ (select count(*) from public.catalog_product_variants cv where cv.upc in (e.upc,'0'||e.upc,'00'||e.upc) or cv.gtin in (e.upc,'0'||e.upc,'00'||e.upc)) as variant_claims
++ from expected_variant e join parent_rows p on p.product_slug=e.product_slug
++), variants as (
++ select e.product_slug,e.variant_slug,e.variant_name,e.upc,e.maker_part,
++ case when e.parent_outcome<>'exact-parent' then 'parent-not-ready'
++ when e.variant_slug_count=0 then 'missing-variant'
++ when e.variant_slug_count<>1 then 'ambiguous-variant'
++ when (v.name=e.variant_name and v.size=e.size and v.color=e.color and v.attributes->>'pack_count'=e.pack_count::text and v.attributes->>'manufacturer_part_number'=e.maker_part) is not true then 'variant-mismatch'
++ when (v.upc is null and v.gtin is null)
++ or (v.upc is not null and v.upc not in (e.upc,'0'||e.upc,'00'||e.upc))
++ or (v.gtin is not null and v.gtin not in (e.upc,'0'||e.upc,'00'||e.upc)) then 'code-mismatch'
++ when e.parent_claims<>0 or e.variant_claims<>1 then 'code-collision'
++ else 'exact-variant' end as outcome
++ from variant_counts e left join public.catalog_product_variants v on v.id=e.variant_id
++)
++select jsonb_build_object('scope','reviewed public YETI parent and variant metadata only, not photo, package observation, or device identity',
++ 'expected_parents',3,'exact_parents',(select count(*) from parent_rows where outcome='exact-parent'),
++ 'expected_variants',7,'exact_variants',(select count(*) from variants where outcome='exact-variant'),
++ 'variant_roster_exact',(select count(*)=3 and bool_and(variant_count=actual_variant_count) from parent_rows),
++ 'ready',(select count(*)=3 and bool_and(outcome='exact-parent' and variant_count=actual_variant_count) from parent_rows)
++ and (select count(*)=7 and bool_and(outcome='exact-variant') from variants),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'parents',(select jsonb_agg(jsonb_build_object('product_slug',product_slug,'product_name',product_name,'expected_variant_count',variant_count,'actual_variant_count',actual_variant_count,'outcome',outcome) order by product_slug) from parent_rows),
++ 'variants',(select jsonb_agg(to_jsonb(variants) order by product_slug,variant_slug) from variants)) as yeti_readiness;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4cab99c..958b955 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -535,7 +535,7 @@ const returnOtherPhotoTitle = "Fixture Another Creator’s Worktable";
+ const routes = new Set(["/90000000-0000-4000-8000-000000000680","/00000000-0000-4000-8000-000000005991","/edit/00000000-0000-4000-8000-000000005991","/" + returnNextPhotoId, "/" + returnOtherPhotoId, `/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/social-activity", "/edit-profile", "/seller-follows", "/seller-followers", "/seller-following", "/shoe-brands", "/category/shoes", "/sign-in", "/search", "/categories", "/category/accessories","/category/fashion", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+ if(creatorTaggedWorkshopMode)routes.add("/94000000-0000-4000-8000-000000000899");
+ if(["older","switch"].includes(creatorTaggedWorkshopMode))routes.add("/93000000-0000-4000-8000-000000000800");
+-if(yetiCreatorJourney||fishingCreatorJourney||creatorFishingMode||creatorCampingMode)routes.add("/category/outdoors");
++if(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"||yetiCreatorJourney||fishingCreatorJourney||creatorFishingMode||creatorCampingMode)routes.add("/category/outdoors");
+ if(watchCreatorJourney||creatorWatchMode)routes.add("/category/watches");
+ if(fragranceCreatorJourney||creatorFragranceMode)routes.add("/category/beauty");
+ if(creatorFragranceMode){routes.add("/93510000-0000-4000-8000-000000000900");routes.add("/93510000-0000-4000-8000-000000000800");}
+@@ -672,6 +672,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorWatchMode||watchCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorWatchMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),...(creatorWatchMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorCampingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
++      ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+       ...(yetiCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1",...(yetiPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_YETI_PRINTED_PARENT_REVIEW:"1"}:{})}:{}),
+       ...(m12PrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW:"1"}:{}),
+       ...(michelinPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MICHELIN_PRINTED_PARENT_REVIEW:"1"}:{}),
+diff --git a/scripts/test-staging-yeti-drinkware-readiness.mjs b/scripts/test-staging-yeti-drinkware-readiness.mjs
+new file mode 100644
+index 0000000..8c5a72e
+--- /dev/null
++++ b/scripts/test-staging-yeti-drinkware-readiness.mjs
+@@ -0,0 +1,34 @@
++import {test} from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import yeti from "../catalog-data/outdoors/yeti.json" with {type:"json"};
++const sql=readFileSync(new URL("./staging/read-yeti-drinkware-readiness.sql",import.meta.url),"utf8");
++const parents=yeti.products.filter(p=>p.source?.type==="manufacturer"&&p.variants.length);
++test("read-only YETI parent and seven variants readiness distinguishes drift, collision and incomplete catalog",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ assert.equal(parents.length,3);assert.equal(parents.flatMap(p=>p.variants).length,7);
++ for(const p of parents){assert.ok(sql.includes("'"+p.slug+"'"));for(const v of p.variants){assert.ok(sql.includes("'"+v.upc+"'"));assert.ok(sql.includes("'"+v.attributes.manufacturer_part_number+"'"));}}
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,name text,upc text,gtin text,color text,size text,attributes jsonb);insert into catalog_categories values(1,'outdoors','Outdoors');insert into catalog_subcategories values(1,1,null,'camping','Camping'),(2,1,null,'fishing','Fishing');insert into catalog_brands values(1,'yeti','YETI'),(2,'test-other','Fixture Other');insert into catalog_product_families values(1,1,1,'ramblers','Ramblers');");
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].yeti_readiness;};
++ let r=await read();assert.deepEqual([r.exact_parents,r.exact_variants,r.ready],[0,0,false]);assert.ok(r.parents.every(p=>p.outcome==="missing-parent"));
++ const ids=new Map();let n=100;
++ for(const [i,p] of parents.entries()){
++  await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,1,1,'active')",[i+1,p.slug,p.name]);
++  for(const v of p.variants){n++;ids.set(p.slug+"/"+v.slug,n);await db.query("insert into catalog_product_variants(id,product_id,slug,name,upc,gtin,color,size,attributes) values($1,$2,$3,$4,$5,$6,$7,$8,$9)",[n,i+1,v.slug,v.name,"0"+v.upc,"00"+v.upc,v.color,v.size,JSON.stringify(v.attributes)]);}
++ }
++ r=await read();assert.deepEqual([r.exact_parents,r.exact_variants,r.ready,r.variant_roster_exact],[3,7,true,true]);assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ const first=parents[0],second=parents[1],third=parents[2],a=first.variants[0],b=first.variants[1],c=second.variants[0];
++ const id=(p,v)=>ids.get(p.slug+"/"+v.slug);
++ await db.query("update catalog_product_variants set gtin='00000000000000' where id=$1",[id(first,a)]); // matching UPC cannot override disagreeing GTIN
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status,upc) values(90,'fixture-code','Fixture collision',2,'active',$1)",[b.upc]);
++ await db.query("update catalog_product_variants set color='Fixture wrong color' where id=$1",[id(second,c)]);
++ await db.query("insert into catalog_product_variants(product_id,slug,name,upc) values(3,'fixture-extra','Extra fixture variant','000000000000')"); // only fixed count is returned
++ r=await read();assert.equal(r.ready,false);assert.equal(r.variant_roster_exact,false);assert.equal(r.exact_variants,4);
++ assert.equal(r.variants.find(v=>v.upc===a.upc).outcome,"code-mismatch");assert.equal(r.variants.find(v=>v.upc===b.upc).outcome,"code-collision");assert.equal(r.variants.find(v=>v.upc===c.upc).outcome,"variant-mismatch");
++ assert.doesNotMatch(JSON.stringify(r),/fixture-extra|Fixture wrong color|Fixture collision|00000000000000/);
++ await db.query("update catalog_products set subcategory_id=2 where id=3");
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(91,'fixture-label',$1,1,'active')",[first.name.replace(/ /g,"-")]);
++ r=await read();assert.equal(r.parents.find(p=>p.product_slug===first.slug).outcome,"label-collision");assert.equal(r.parents.find(p=>p.product_slug===third.slug).outcome,"path-family-mismatch");assert.equal(r.ready,false);
++});
