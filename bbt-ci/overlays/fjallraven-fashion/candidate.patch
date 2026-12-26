@@ -1,0 +1,625 @@
+diff --git a/catalog-data/fashion/zz-batch-2/fjallraven.json b/catalog-data/fashion/zz-batch-2/fjallraven.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..2236bfe2d7e366dd0fafe7f52112e6b4af176333
+--- /dev/null
++++ b/catalog-data/fashion/zz-batch-2/fjallraven.json
+@@ -0,0 +1,174 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "fashion",
++  "brand": {
++    "slug": "fjallraven",
++    "name": "Fjällräven",
++    "websiteUrl": "https://www.fjallraven.com",
++    "description": "Fjällräven outdoor apparel"
++  },
++  "families": [
++    {
++      "slug": "outerwear",
++      "name": "Outerwear",
++      "subcategoryPath": [
++        "outerwear"
++      ]
++    },
++    {
++      "slug": "shirts",
++      "name": "Shirts",
++      "subcategoryPath": [
++        "apparel",
++        "shirts"
++      ]
++    },
++    {
++      "slug": "pants",
++      "name": "Pants",
++      "subcategoryPath": [
++        "apparel",
++        "pants"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "fjallraven-greenland-jacket-m",
++      "name": "Greenland Jacket M",
++      "family": "outerwear",
++      "subcategoryPath": [
++        "outerwear"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "men",
++          "garment": "outerwear"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fjallraven.com/us/en-us/men/jackets/outdoor-jackets/greenland-jacket-m/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fjallraven-stina-jacket-w",
++      "name": "Stina Jacket W",
++      "family": "outerwear",
++      "subcategoryPath": [
++        "outerwear"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "women",
++          "garment": "outerwear"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fjallraven.com/us/en-us/women/jackets/outdoor-jackets/stina-jacket-w/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fjallraven-abisko-hike-shirt-ls-m",
++      "name": "Abisko Hike Shirt LS M",
++      "family": "shirts",
++      "subcategoryPath": [
++        "apparel",
++        "shirts"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "men",
++          "garment": "shirts"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fjallraven.com/us/en-us/men/tops/shirts/abisko-hike-shirt-ls-m/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fjallraven-abisko-hike-shirt-w",
++      "name": "Abisko Hike Shirt W",
++      "family": "shirts",
++      "subcategoryPath": [
++        "apparel",
++        "shirts"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "women",
++          "garment": "shirts"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fjallraven.com/us/en-us/women/tops/shirts/abisko-hike-shirt-w/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fjallraven-vidda-pro-trousers-m",
++      "name": "Vidda Pro Trousers M",
++      "family": "pants",
++      "subcategoryPath": [
++        "apparel",
++        "pants"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "men",
++          "garment": "pants"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fjallraven.com/us/en-us/men/trousers/trekking-trousers/vidda-pro-trousers-m/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "fjallraven-vidda-pro-trousers-w",
++      "name": "Vidda Pro Trousers W",
++      "family": "pants",
++      "subcategoryPath": [
++        "apparel",
++        "pants"
++      ],
++      "status": "active",
++      "attributes": {
++        "penchant_fashion_v1": {
++          "audience": "women",
++          "garment": "pants"
++        }
++      },
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.fjallraven.com/us/en-us/women/trousers/trekking-trousers/vidda-pro-trousers-w/",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/reviewedFashionStarterDetails.json b/lib/reviewedFashionStarterDetails.json
+index 95ef2c125bc84c28c4ac1bbe3cd046b19544d87e..01bae787d793d393bc01cd277f3d933aeb69c278 100644
+--- a/lib/reviewedFashionStarterDetails.json
++++ b/lib/reviewedFashionStarterDetails.json
+@@ -386,6 +386,60 @@
+     "audience": "women",
+     "garment": "outerwear"
+   },
++  {
++    "brand": "fjallraven",
++    "brandName": "Fjällräven",
++    "key": "fjallraven-abisko-hike-shirt-ls-m",
++    "name": "Abisko Hike Shirt LS M",
++    "model": null,
++    "audience": "men",
++    "garment": "shirts"
++  },
++  {
++    "brand": "fjallraven",
++    "brandName": "Fjällräven",
++    "key": "fjallraven-abisko-hike-shirt-w",
++    "name": "Abisko Hike Shirt W",
++    "model": null,
++    "audience": "women",
++    "garment": "shirts"
++  },
++  {
++    "brand": "fjallraven",
++    "brandName": "Fjällräven",
++    "key": "fjallraven-greenland-jacket-m",
++    "name": "Greenland Jacket M",
++    "model": null,
++    "audience": "men",
++    "garment": "outerwear"
++  },
++  {
++    "brand": "fjallraven",
++    "brandName": "Fjällräven",
++    "key": "fjallraven-stina-jacket-w",
++    "name": "Stina Jacket W",
++    "model": null,
++    "audience": "women",
++    "garment": "outerwear"
++  },
++  {
++    "brand": "fjallraven",
++    "brandName": "Fjällräven",
++    "key": "fjallraven-vidda-pro-trousers-m",
++    "name": "Vidda Pro Trousers M",
++    "model": null,
++    "audience": "men",
++    "garment": "pants"
++  },
++  {
++    "brand": "fjallraven",
++    "brandName": "Fjällräven",
++    "key": "fjallraven-vidda-pro-trousers-w",
++    "name": "Vidda Pro Trousers W",
++    "model": null,
++    "audience": "women",
++    "garment": "pants"
++  },
+   {
+     "brand": "levis",
+     "brandName": "Levi's",
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index f5e0d4ec18302d40ce0070127b82383eb2c1e6db..d274942f55901c3d6762b3503b319ad1a2d70081 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -239,6 +239,10 @@
+     "slug": "filson",
+     "name": "Filson"
+   },
++  {
++    "slug": "fjallraven",
++    "name": "Fjällräven"
++  },
+   {
+     "slug": "fujifilm",
+     "name": "Fujifilm"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 4684c76bb2a0c5c0a3f9846620fd9936db110b4b..6ad90a4b4b54edce9c2d05a86dbe48f1d5babe31 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -446,6 +446,12 @@
+   {"brand":"filson","slug":"filson-medium-field-bag","name":"Medium Field Bag","model":null,"category":"accessories"},
+   {"brand":"filson","slug":"filson-rugged-twill-duffle-bag","name":"Rugged Twill Duffle Bag","model":null,"category":"accessories"},
+   {"brand":"filson","slug":"filson-rugged-twill-original-briefcase","name":"Rugged Twill Original Briefcase","model":null,"category":"accessories"},
++  {"brand":"fjallraven","slug":"fjallraven-abisko-hike-shirt-ls-m","name":"Abisko Hike Shirt LS M","model":null,"category":"fashion"},
++  {"brand":"fjallraven","slug":"fjallraven-abisko-hike-shirt-w","name":"Abisko Hike Shirt W","model":null,"category":"fashion"},
++  {"brand":"fjallraven","slug":"fjallraven-greenland-jacket-m","name":"Greenland Jacket M","model":null,"category":"fashion"},
++  {"brand":"fjallraven","slug":"fjallraven-stina-jacket-w","name":"Stina Jacket W","model":null,"category":"fashion"},
++  {"brand":"fjallraven","slug":"fjallraven-vidda-pro-trousers-m","name":"Vidda Pro Trousers M","model":null,"category":"fashion"},
++  {"brand":"fjallraven","slug":"fjallraven-vidda-pro-trousers-w","name":"Vidda Pro Trousers W","model":null,"category":"fashion"},
+   {"brand":"fujifilm","slug":"fujifilm-x-h2","name":"X-H2","model":"X-H2","category":"electronics"},
+   {"brand":"fujifilm","slug":"fujifilm-x-h2s","name":"X-H2S","model":"X-H2S","category":"electronics"},
+   {"brand":"fujifilm","slug":"fujifilm-x-s20","name":"X-S20","model":"X-S20","category":"electronics"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 6309780e706e6acb6456f0fa49b6dbece17eec0e..bf54a48986edb8891e85d45fec3bfe63086ac957 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -11,7 +11,7 @@ export function canonicalCategoryScenario(mode){
+ 
+ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufacturerModelMode="",knownBrandMode="",repCreatorViewerJourney=false,homeCreatorViewerJourney=false,clothingMode=""}={}){
+  if(clothingMode==="starter-rei"&&["rei-style","rei-style-off"].includes(officialPageMode))return officialPageMode;
+- if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off"].includes(clothingMode))return clothingMode;
++ if(["starter-barbour","starter-barbour-off","starter-llbean","starter-llbean-off","starter-rei","starter-rei-off","starter-buck","starter-buck-off","starter-fjallraven","starter-fjallraven-off"].includes(clothingMode))return clothingMode;
+  if(knownBrandMode==="llbean-manual"&&["llbean-source","llbean-source-off"].includes(officialPageMode))return officialPageMode;
+  if(["llbean-manual","llbean-manual-off"].includes(knownBrandMode))return knownBrandMode;
+  if(["maker-veto-on","maker-veto-off"].includes(knownBrandMode))return knownBrandMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 3fc9d36b206a4ad87973d6e9bebfc00b2316679e..5ad58cb776112ed84b5b7e0b61a867906bb029f0 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -199,6 +199,8 @@ const suites = Object.freeze({
+   reviewedLLBeanCreatorJourneyOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-llbean-off",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBuckMasonCreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-buck",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBuckMasonCreatorJourneyOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-buck-off",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedFjallravenCreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-fjallraven",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  reviewedFjallravenCreatorJourneyOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-fjallraven-off",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedREICreatorJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-rei",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedREICreatorJourneyOff:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-rei-off",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedREIOptionalSourceJourneyOn:{PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING:"starter-rei",PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rei-style",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/review-parent-catalog-metadata.mjs b/scripts/review-parent-catalog-metadata.mjs
+index eb864cc865c04959fd730855c6ae90d32d5edb15..f5b50ff316f59829e73156a47b1423cd4f4b692f 100644
+--- a/scripts/review-parent-catalog-metadata.mjs
++++ b/scripts/review-parent-catalog-metadata.mjs
+@@ -8,7 +8,7 @@ import {summarizeReviewedFashionProbe} from "./summarize-staging-metadata-review
+ const schema="penchant-private-parent-catalog-metadata-review-v1";
+ const safety={projectVerified:false,functionalAuthorizationVerified:false,physicalDeviceVerified:false,deploymentAuthorized:false};
+ const definitions=Object.freeze([
+- {key:"fashion",file:"staging/read-reviewed-fashion-catalog-readiness.sql",sha:"4f17bce9f433a07598235f131e4ddae3d4e93fcb945d2bea36e6af5ead8a6e67"},
++ {key:"fashion",file:"staging/read-reviewed-fashion-catalog-readiness.sql",sha:"589b2273cbdd819f705bd8cc91d5a2efb35e9c8e65b0935851f9c184ae9a45e6"},
+  {key:"fishing",file:"staging-fishing-catalog-readiness.sql",sha:"0dd1d6f59a23471c75a23c099cee0f78f5c07138ffca3f4bcdee283e66c23d4c",choices:6,makers:2,paths:1,expected:"expected_parent_choices",linked:"exact_linked_parent_choices",ready:"reviewed_fishing_catalog_metadata_ready"},
+  {key:"watches",file:"staging-watch-catalog-readiness.sql",sha:"1abea2df8357fb39ff61a1d19240b63ae592a70102930f0c9655bcdeae47b368",choices:7,makers:3,paths:3,expected:"expected_reference_choices",linked:"exact_linked_reference_choices",ready:"reviewed_watch_catalog_metadata_ready"},
+  {key:"fragrance",file:"staging-fragrance-catalog-readiness.sql",sha:"ec7fa36ba418a277767b0efc8411fb095140a491322ea3b8f75abed782525e7f",choices:7,makers:2,paths:1,expected:"expected_format_choices",linked:"exact_linked_format_choices",ready:"reviewed_fragrance_catalog_metadata_ready"}
+diff --git a/scripts/staging/read-reviewed-fashion-catalog-readiness.sql b/scripts/staging/read-reviewed-fashion-catalog-readiness.sql
+index 2a4148b982afea5f977a0c7cf0d73ae90ea696c0..509d84584508593648c599562a8e2f639ea2d101 100644
+--- a/scripts/staging/read-reviewed-fashion-catalog-readiness.sql
++++ b/scripts/staging/read-reviewed-fashion-catalog-readiness.sql
+@@ -47,6 +47,12 @@ with expected(brand_slug,brand_name,product_slug,product_name,model_number,path,
+   ('dickies','Dickies','dickies-womens-574-original-work-shirt','Women''s 574 Original Work Shirt',null::text,'apparel/shirts','women','shirts'),
+   ('dickies','Dickies','dickies-womens-874-work-pants','Women''s 874 Work Pants',null::text,'apparel/pants','women','pants'),
+   ('dickies','Dickies','dickies-womens-unlined-eisenhower-jacket','Women''s Unlined Eisenhower Jacket',null::text,'outerwear','women','outerwear'),
++  ('fjallraven','Fjällräven','fjallraven-abisko-hike-shirt-ls-m','Abisko Hike Shirt LS M',null::text,'apparel/shirts','men','shirts'),
++  ('fjallraven','Fjällräven','fjallraven-abisko-hike-shirt-w','Abisko Hike Shirt W',null::text,'apparel/shirts','women','shirts'),
++  ('fjallraven','Fjällräven','fjallraven-greenland-jacket-m','Greenland Jacket M',null::text,'outerwear','men','outerwear'),
++  ('fjallraven','Fjällräven','fjallraven-stina-jacket-w','Stina Jacket W',null::text,'outerwear','women','outerwear'),
++  ('fjallraven','Fjällräven','fjallraven-vidda-pro-trousers-m','Vidda Pro Trousers M',null::text,'apparel/pants','men','pants'),
++  ('fjallraven','Fjällräven','fjallraven-vidda-pro-trousers-w','Vidda Pro Trousers W',null::text,'apparel/pants','women','pants'),
+   ('levis','Levi''s','levis-mens-511-slim-jeans-045116329','511 Slim Men’s Jeans','045116329','apparel/pants','men','pants'),
+   ('levis','Levi''s','levis-mens-classic-pocket-tee-193420401','Men’s Classic Pocket T-Shirt','193420401','apparel/shirts','men','shirts'),
+   ('levis','Levi''s','levis-mens-trucker-jacket-723340775','Men’s Trucker Jacket','723340775','outerwear','men','outerwear'),
+@@ -121,7 +127,7 @@ with expected(brand_slug,brand_name,product_slug,product_name,model_number,path,
+ )
+ select jsonb_build_object('scope','exact public catalog metadata only, not user photo or device verification',
+  'expected_count',count(*),'exact_count',count(*) filter(where result='exact-reviewed-facet'),
+- 'reviewed_fashion_facets_present',count(*)=88 and bool_and(result='exact-reviewed-facet'),
++ 'reviewed_fashion_facets_present',count(*)=94 and bool_and(result='exact-reviewed-facet'),
+  'apply_approved',false,'physical_device_tested',false,
+  'rows',jsonb_agg(to_jsonb(outcome) order by brand_slug,product_slug)) as fashion_readiness from outcome;
+ rollback;
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index 9813d88caa2f9fcba68cf74e563663c9c1708a90..fbd9e0ef914ffbbd4fb7132ce5cf890397cdf88c 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -201,7 +201,7 @@ test("reviewed clothing creator lane requires exact maker and parent plus cohere
+  const {creatorTaggedClothingBrowseEnabled}=await import("../lib/creatorTaggedFitnessBrowse.ts");
+  const {readFile}=await import("node:fs/promises");
+  const roster=JSON.parse(await readFile(new URL("../lib/reviewedFashionStarterDetails.json",import.meta.url),"utf8"));
+- assert.equal(roster.length,88);
++ assert.equal(roster.length,94);
+  assert.equal(roster.filter(r=>r.brandName==="Buck Mason").length,6);
+  assert.deepEqual(roster.filter(r=>r.brandName==="Carhartt"&&r.name.includes("Detroit")).map(r=>r.audience).sort(),["men","women"]);
+  const opt={...flags,category:"fashion",creatorFashionEnabled:true};
+@@ -214,7 +214,7 @@ test("reviewed clothing creator lane requires exact maker and parent plus cohere
+    alter(1004,{product_label:null,title:a.product_label}),alter(1005,{brand:"Acne Studios"}),alter(1006,{catalog_product_id:id(333)}),alter(1007,{catalog_variant_id:id(334)})];
+  const heads=new Set([...data,...wrong].map(p=>p.id));
+  const rows=creatorTaggedFitnessRows([...data,...wrong],heads,new Map(),true,"fashion");
+- assert.equal(rows.length,88);
++ assert.equal(rows.length,94);
+  assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>x.label),["Men’s","Women’s","Unisex"]);
+  const men=chooseCreatorTaggedFitnessStep(rows,{},"men"),pants=chooseCreatorTaggedFitnessStep(rows,men,"pants"),maker=chooseCreatorTaggedFitnessStep(rows,pants,"dickies");
+  assert.ok(creatorTaggedFitnessChoices(rows,maker).some(x=>x.label===a.product_label));
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 25a855e4ff45d44a0664a504a335e4b02716806c..a40ca33de8a9fce1e3fa9b6e27fef3170de1ced6 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -720,7 +720,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_DISCOVERY_PRACTICE==="on"?{EXPO_PUBLIC_PENCHANT_DISCOVERY_PRACTICE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_FASHION==="1"?{EXPO_PUBLIC_PENCHANT_FASHION_PRACTICE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING?{EXPO_PUBLIC_PENCHANT_CREATOR_FASHION_DETAILS:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER:"1"}:{}),
+-      ...(["starter","starter-missing","starter-stussy","starter-ralph","starter-carhartt","starter-barbour","starter-llbean","starter-rei","starter-buck"].includes(process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING)?{EXPO_PUBLIC_PENCHANT_REVIEWED_STARTER_CLOTHING_DETAILS:"1"}:{}),
++      ...(["starter","starter-missing","starter-stussy","starter-ralph","starter-carhartt","starter-barbour","starter-llbean","starter-rei","starter-buck","starter-fjallraven"].includes(process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING)?{EXPO_PUBLIC_PENCHANT_REVIEWED_STARTER_CLOTHING_DETAILS:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_EXACT_BRAND==="1"?{EXPO_PUBLIC_PENCHANT_EXACT_BRAND_SUGGESTION_RANK:"1",EXPO_PUBLIC_PENCHANT_EXACT_BRAND_INDEX_LOOKUP:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX==="on"?{EXPO_PUBLIC_PENCHANT_SHORT_BRAND_PREFIX_SEARCH:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND==="indexed"?{EXPO_PUBLIC_PENCHANT_EXACT_SHORT_BRAND_INDEX_LOOKUP:"1"}:{}),
+@@ -6319,14 +6319,15 @@ test(discoveryPhotoRecovery
+     if(process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING){
+       const clothingMode=process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING;
+       const starter=clothingMode.startsWith("starter"),starterOff=clothingMode==="starter-off",stussyStarter=clothingMode==="starter-stussy",ralphStarter=clothingMode==="starter-ralph",carharttStarter=clothingMode==="starter-carhartt",barbourStarter=clothingMode==="starter-barbour"||clothingMode==="starter-barbour-off",barbourOff=clothingMode==="starter-barbour-off",llbeanStarter=clothingMode==="starter-llbean"||clothingMode==="starter-llbean-off",llbeanOff=clothingMode==="starter-llbean-off",reiStarter=clothingMode==="starter-rei"||clothingMode==="starter-rei-off",reiOff=clothingMode==="starter-rei-off",missing=clothingMode==="missing"||clothingMode==="starter-missing";
+-      const buckStarter=clothingMode==="starter-buck"||clothingMode==="starter-buck-off",buckOff=clothingMode==="starter-buck-off";
++      const fjallravenStarter=clothingMode==="starter-fjallraven"||clothingMode==="starter-fjallraven-off";
++      const buckStarter=clothingMode==="starter-buck"||clothingMode==="starter-buck-off"||fjallravenStarter,buckOff=clothingMode==="starter-buck-off"||clothingMode==="starter-fjallraven-off";
+       const carharttSourceOn=carharttStarter&&officialPageMode==="carhartt-detroit",carharttSourceOff=carharttStarter&&officialPageMode==="carhartt-detroit-off";
+       const reiSourceOn=reiStarter&&officialPageMode==="rei-style",reiSourceMode=reiSourceOn||reiStarter&&officialPageMode==="rei-style-off";
+       const reiMenSource="https://www.rei.com/product/227570/rei-co-op-rainier-rain-jacket-mens",reiWomenSource="https://www.rei.com/product/C01826/rei-co-op-sahara-shade-t-shirt-womens";
+       const carharttMenSource="https://www.carhartt.com/product/103828/mens-firm-duck-blanket-lined-detroit-jac",carharttWomenSource="https://www.carhartt.com/product/106208/womens-rugged-flex-loose-fit-canvas-detroit-jacket";
+       let uploads=0,attempts=0,saved=0,edited=0,missingReads=0,photoUrl,created,originalPhoto=fixtureAvatarPng;
+-      const caption=buckStarter?"Synthetic Buck Mason pocket tee photo.":reiStarter?"Synthetic REI Co-op trail shirt photo.":llbeanStarter?"Synthetic L.L.Bean flannel photo.":barbourStarter?"Synthetic heritage outerwear photo.":carharttStarter?"A fictional Detroit jacket.":ralphStarter?"My favorite Oxford.":starter?"My everyday jersey.":"My worn canvas jacket.";
+-      const audience=buckStarter||reiStarter||llbeanStarter||ralphStarter||carharttStarter||barbourStarter?"women":starter?"unisex":"men",garment=carharttStarter||barbourStarter?"outerwear":starter?"shirts":"outerwear",productLabel=buckStarter?"Toughknit Shrunken Pocket Tee":reiStarter?"Sahara Shade T-Shirt - Women’s":llbeanStarter?"Women’s Scotch Plaid Flannel Shirt, Relaxed":barbourStarter?"Women’s Classic Beadnell Waxed Jacket (Olive)":carharttStarter?"Women's Iconic Crawford Canvas Detroit Jacket":ralphStarter?"Polo Women's Classic Fit Cotton Oxford Shirt":stussyStarter?"Bulldog Tee, White (Unisex)":starter?"Logo T-Shirt (Unisex)":null;
++      const caption=fjallravenStarter?"Synthetic Fjällräven outdoor shirt photo.":buckStarter?"Synthetic Buck Mason pocket tee photo.":reiStarter?"Synthetic REI Co-op trail shirt photo.":llbeanStarter?"Synthetic L.L.Bean flannel photo.":barbourStarter?"Synthetic heritage outerwear photo.":carharttStarter?"A fictional Detroit jacket.":ralphStarter?"My favorite Oxford.":starter?"My everyday jersey.":"My worn canvas jacket.";
++      const audience=buckStarter||reiStarter||llbeanStarter||ralphStarter||carharttStarter||barbourStarter?"women":starter?"unisex":"men",garment=carharttStarter||barbourStarter?"outerwear":starter?"shirts":"outerwear",productLabel=fjallravenStarter?"Abisko Hike Shirt W":buckStarter?"Toughknit Shrunken Pocket Tee":reiStarter?"Sahara Shade T-Shirt - Women’s":llbeanStarter?"Women’s Scotch Plaid Flannel Shirt, Relaxed":barbourStarter?"Women’s Classic Beadnell Waxed Jacket (Olive)":carharttStarter?"Women's Iconic Crawford Canvas Detroit Jacket":ralphStarter?"Polo Women's Classic Fit Cotton Oxford Shirt":stussyStarter?"Bulldog Tee, White (Unisex)":starter?"Logo T-Shirt (Unisex)":null;
+       const id=n=>"7f000000-0000-4000-8000-"+String(n).padStart(12,"0");
+       const row=(n,title,audience,garment)=>({id:id(n),title,category:"fashion",brand:"",price:null,url:null,image_url:origin+"/fixture-onboarding.png",user_id:commerceCreatorId,catalog_product_id:null,catalog_variant_id:null,created_at:"2026-12-21T08:00:00Z",creator_fashion_audience:audience,creator_fashion_garment:garment,product_moderation:{status:"approved",is_hidden:false,is_blurred:false}});
+       state.collectionAdditions=[row(10,"Other women coat","women","outerwear"),row(11,"Other men shirt","men","shirts"),row(12,"Untyped fashion",null,null)];
+@@ -6356,7 +6357,7 @@ test(discoveryPhotoRecovery
+           attempts++;const body=req.postDataJSON();
+           assert.equal(body.title,caption);assert.equal(body.category,"fashion");assert.equal(body.user_id,commerceCreatorId);
+           assert.equal(body.image_url,photoUrl);assert.equal(body.catalog_product_id,null);assert.equal(body.url,reiSourceOn?reiWomenSource:carharttSourceOn?carharttWomenSource:null);
+-          if(starter){assert.equal(body.brand,buckStarter?"Buck Mason":reiStarter?"REI Co-op":llbeanStarter?"L.L.Bean":barbourStarter?"Barbour":carharttStarter?"Carhartt":ralphStarter?"Ralph Lauren":stussyStarter?"Stussy":"Acne Studios");assert.equal(body.product_label,productLabel);assert.equal(body.catalog_variant_id,null);assert.equal(body.price,null);}
++          if(starter){assert.equal(body.brand,fjallravenStarter?"Fjällräven":buckStarter?"Buck Mason":reiStarter?"REI Co-op":llbeanStarter?"L.L.Bean":barbourStarter?"Barbour":carharttStarter?"Carhartt":ralphStarter?"Ralph Lauren":stussyStarter?"Stussy":"Acne Studios");assert.equal(body.product_label,productLabel);assert.equal(body.catalog_variant_id,null);assert.equal(body.price,null);}
+           if(!missing||attempts===1){assert.equal(body.creator_fashion_audience,audience);assert.equal(body.creator_fashion_garment,garment);}
+           else assert.equal(Object.hasOwn(body,"creator_fashion_audience"),false);
+           if(missing&&attempts===1)return r.fulfill({status:400,json:{code:"PGRST204",message:"Could not find the 'creator_fashion_audience' column of 'products' in the schema cache"}});
+@@ -6440,10 +6441,11 @@ test(discoveryPhotoRecovery
+         }else if(buckStarter){
+           const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+           const men=btn("Use reviewed clothing details: Men’s · Outerwear"),women=btn("Use reviewed clothing details: Women’s · Shirts");
+-          await chooseMaker("Buck Mason");await chooseProduct("Bruiser PCH Jacket","Bruiser PCH");
++          if(fjallravenStarter){await brand.fill("fjallraven");await btn("Brand suggestion: Fjällräven").press("Enter");assert.equal(await brand.inputValue(),"Fjällräven");await chooseProduct("Greenland Jacket M","Greenland Jacket");}
++          else {await chooseMaker("Buck Mason");await chooseProduct("Bruiser PCH Jacket","Bruiser PCH");}
+           if(buckOff)assert.equal(await men.count(),0);
+           else{await men.waitFor();await men.press("Enter");assert.equal(await btn("Clothing audience: Men’s").getAttribute("aria-pressed"),"true");}
+-          await btn("Change selected product").press("Enter");await chooseProduct(productLabel,"Toughknit Shrunken Pocket");
++          await btn("Change selected product").press("Enter");await chooseProduct(productLabel,fjallravenStarter?"Abisko Hike Shirt":"Toughknit Shrunken Pocket");
+           assert.equal(await btn("Clothing audience: Men’s").count(),0);
+           if(buckOff){assert.equal(await women.count(),0);await btn("Add clothing details (optional)").press("Enter");await btn("Clothing audience: Women’s").press("Enter");await btn("Garment type: Shirts").press("Enter");}
+           else{await women.waitFor();await women.press("Enter");}
+@@ -6612,8 +6614,8 @@ test(discoveryPhotoRecovery
+         assert.deepEqual([uploads,attempts,saved,edited],[1,1,1,0]);assert.deepEqual(failures,[]);completeCreatorEndpoint(reiSourceMode?officialPageMode:clothingMode);return;
+       }
+       if(buckStarter){
+-        const extra=(n,title,label,aud,g)=>({...row(n,title,aud,g),brand:"Buck Mason",product_label:label,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false}});
+-        state.collectionAdditions.push(extra(31,"Other men’s tee","Field-Spec Sandlot Tee","men","shirts"),extra(32,"Other women’s jacket","Italian Doeskin Station Jacket","women","outerwear"),extra(33,"Unclassified tee","Unclassified shirt",null,null));
++        const extra=(n,title,label,aud,g)=>({...row(n,title,aud,g),brand:fjallravenStarter?"Fjällräven":"Buck Mason",product_label:label,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false}});
++        state.collectionAdditions.push(extra(31,"Other men’s tee",fjallravenStarter?"Abisko Hike Shirt LS M":"Field-Spec Sandlot Tee","men","shirts"),extra(32,"Other women’s jacket",fjallravenStarter?"Stina Jacket W":"Italian Doeskin Station Jacket","women","outerwear"),extra(33,"Unclassified tee","Unclassified shirt",null,null));
+         await page.getByRole("tab",{name:/Profile$/}).click();await btn("Sign Out").press("Enter");
+         await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+         await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await btn("Sign in").press("Enter");
+@@ -6622,7 +6624,7 @@ test(discoveryPhotoRecovery
+         assert.equal(await tile("Unclassified tee").count(),0);
+         await btn("Browse creator-tagged Fashion: Women’s").press("Enter");await btn("Browse creator-tagged Fashion: Shirts").press("Enter");
+         assert.equal(await tile("Other men’s tee").count(),0);assert.equal(await tile("Other women’s jacket").count(),0);
+-        await btn("Browse creator-tagged Fashion: Buck Mason").press("Enter");await btn("Browse creator-tagged Fashion: "+productLabel).press("Enter");
++        await btn("Browse creator-tagged Fashion: "+(fjallravenStarter?"Fjällräven":"Buck Mason")).press("Enter");await btn("Browse creator-tagged Fashion: "+productLabel).press("Enter");
+         await tile(caption).locator("img").evaluate(i=>i.decode());await tile(caption).press("Enter");
+         await page.waitForURL(origin+"/"+publishedSellerListingId);
+         await visibleText("Clothing described by creator: Women’s · Shirts").waitFor();await visibleText("Product named by creator: "+productLabel).waitFor();
+diff --git a/scripts/test-review-parent-catalog-metadata.mjs b/scripts/test-review-parent-catalog-metadata.mjs
+index f8e82b1f50382c6bfc7f8f9a8fce7d930d0220cf..65f08f2c340140447e2f21d84f9f237342b51664 100644
+--- a/scripts/test-review-parent-catalog-metadata.mjs
++++ b/scripts/test-review-parent-catalog-metadata.mjs
+@@ -82,14 +82,14 @@ test("combined empty, exact and drifting public metadata match standalone review
+  assert.equal(empty.summary.creatorProductLabelColumnPresent,false);assert.equal(empty.summary.reportedMetadataMatches,false);
+  await insertFixtureCatalog(db);
+  const exactWithoutColumn=await collect();
+- assert.deepEqual(exactWithoutColumn.summary.groups.map(g=>g.exactProducts),[88,6,7,7]);assert.ok(exactWithoutColumn.summary.groups.every(g=>g.reportedMetadata));assert.equal(exactWithoutColumn.summary.reportedMetadataMatches,false);
++ assert.deepEqual(exactWithoutColumn.summary.groups.map(g=>g.exactProducts),[94,6,7,7]);assert.ok(exactWithoutColumn.summary.groups.every(g=>g.reportedMetadata));assert.equal(exactWithoutColumn.summary.reportedMetadataMatches,false);
+  await db.exec("alter table public.products add column product_label text;");
+  const exact=await collect();assert.equal(exact.summary.reportedMetadataMatches,true);assert.equal(exact.summary.creatorProductLabelColumnPresent,true);
+  for(const [slug,model] of [["shimano-stradic-fm","guessed"],["rolex-submariner-124060","1240600"],["le-labo-santal-33-eau-de-parfum","50ml"]])await db.query("update public.catalog_products set model_number=$1 where slug=$2",[model,slug]);
+  await db.query("update public.catalog_products set attributes='{}' where slug=$1",["carhartt-womens-iconic-crawford-detroit-jacket-106208"]);
+  await db.query("update public.catalog_products set attributes=$1 where slug=$2",[JSON.stringify({penchant_fashion_v1:{audience:"men",garment:"shirts"}}),"buck-mason-toughknit-shrunken-pocket-tee"]);
+  const drift=await collect();
+- assert.equal(drift.summary.reportedMetadataMatches,false);assert.deepEqual(drift.summary.groups.map(g=>g.exactProducts),[86,5,6,6]);
++ assert.equal(drift.summary.reportedMetadataMatches,false);assert.deepEqual(drift.summary.groups.map(g=>g.exactProducts),[92,5,6,6]);
+  assert.equal(drift.summary.groups[0].outcomes["source-facet-mismatch"],2);
+  assert.equal(drift.receipt.probes.fashion.fashion_readiness.rows.find(row=>row.product_slug==="buck-mason-toughknit-shrunken-pocket-tee").result,"source-facet-mismatch");
+  for(const mutate of [
+@@ -100,5 +100,5 @@ test("combined empty, exact and drifting public metadata match standalone review
+  const cliResult=spawnSync(process.execPath,[cli,"--summarize"],{input:JSON.stringify(drift.receipt),encoding:"utf8"});assert.equal(cliResult.status,0);assert.deepEqual(JSON.parse(cliResult.stdout),drift.summary);
+  const hostile=spawnSync(process.execPath,[cli,"--summarize"],{input:JSON.stringify({...drift.receipt,secret:"PRIVATE_SENTINEL"}),encoding:"utf8"});assert.notEqual(hostile.status,0);assert.equal(hostile.stdout,"");assert.doesNotMatch(hostile.stderr,/PRIVATE_SENTINEL/);
+  assert.equal((await db.query("select count(*)::int as count from public.products")).rows[0].count,1);
+- assert.equal((await db.query("select count(*)::int as count from public.catalog_products")).rows[0].count,108);
++ assert.equal((await db.query("select count(*)::int as count from public.catalog_products")).rows[0].count,114);
+ });
+diff --git a/scripts/test-reviewed-fashion-readiness.mjs b/scripts/test-reviewed-fashion-readiness.mjs
+index 3ca6955ec4c871ae3169d900294897fa73531181..ce9dcee6c35d40a3b2dd0945af6492ceb1d0d500 100644
+--- a/scripts/test-reviewed-fashion-readiness.mjs
++++ b/scripts/test-reviewed-fashion-readiness.mjs
+@@ -7,7 +7,7 @@ import {fashionReadinessRoster,fashionReadinessSql} from './build-reviewed-fashi
+ const rows=fashionReadinessRoster(readRepositoryVisualCatalog());
+ const sql=fashionReadinessSql(rows);
+ test("exact local roster generates reproducible metadata-only SQL",()=>{
+- assert.equal(rows.length,88);
++ assert.equal(rows.length,94);
+  assert.equal(sql,readFileSync(new URL('./staging/read-reviewed-fashion-catalog-readiness.sql',import.meta.url),'utf8'));
+  assert.deepEqual([...new Set(rows.map(r=>r.path.join('/')))].sort(),['apparel/pants','apparel/shirts','outerwear']);
+  assert.match(sql,/begin transaction read only;/);
+@@ -24,13 +24,13 @@ test("readiness distinguishes match, missing, wrong identity, path, facet and in
+   await db.query('insert into catalog_products(slug,name,brand_id,subcategory_id,model_number,status,attributes) values($1,$2,$3,$4,$5,$6,$7)',[r.slug,r.name,makers.get(r.brand),leaf,r.model,'active',JSON.stringify({penchant_fashion_v1:{audience:r.audience,garment:r.garment}})]);
+  }
+  const read=async()=>{const arr=await db.exec(sql);return arr.find(r=>r.rows?.[0]?.fashion_readiness).rows[0].fashion_readiness;};
+- let exact=await read();assert.equal(exact.reviewed_fashion_facets_present,true);assert.equal(exact.exact_count,88);assert.equal(exact.apply_approved,false);
++ let exact=await read();assert.equal(exact.reviewed_fashion_facets_present,true);assert.equal(exact.exact_count,94);assert.equal(exact.apply_approved,false);
+  await db.query('update catalog_products set attributes=$1 where slug=$2',['{"penchant_fashion_v1":{"audience":"men","garment":"pants"}}',rows[0].slug]);
+  await db.query('delete from catalog_products where slug=$1',[rows[1].slug]);
+  await db.query('update catalog_products set model_number=$1 where slug=$2',['WRONG',rows[2].slug]);
+  await db.query('update catalog_products set subcategory_id=2 where slug=$1',[rows[3].slug]);
+  await db.query('update catalog_products set status=$1 where slug=$2',['discontinued',rows[4].slug]);
+- const fail=await read();assert.equal(fail.reviewed_fashion_facets_present,false);assert.equal(fail.exact_count,83);
++ const fail=await read();assert.equal(fail.reviewed_fashion_facets_present,false);assert.equal(fail.exact_count,89);
+  for(const result of ['source-facet-mismatch','missing-product','identity-mismatch','path-mismatch','inactive'])assert.ok(fail.rows.some(x=>x.result===result),result);
+  assert.equal(fail.apply_approved,false);assert.equal(fail.physical_device_tested,false);
+ });
+diff --git a/scripts/test-reviewed-fashion-source-facets.mjs b/scripts/test-reviewed-fashion-source-facets.mjs
+index a6b6f30647b57d0b7307c2ca0cc64a1c9b1a4c7a..ea07f2f45888540ef2b538e15ba45f10b838809c 100644
+--- a/scripts/test-reviewed-fashion-source-facets.mjs
++++ b/scripts/test-reviewed-fashion-source-facets.mjs
+@@ -74,7 +74,7 @@ test("exact source-backed items are reviewed, with nine brands represented in al
+  const bag=loaded.products.find(p=>p.slug==="the-north-face-base-camp-duffel-medium");
+  assert.equal(bag.category,"accessories");assert.equal(bag.subcategoryKey,"accessories::bags");
+  const coverage=fashionFacetCoverage(loaded.products);
+- assert.deepEqual(coverage,{fashionProducts:135,reviewed:88,missing:47,invalid:0,audiences:{men:40,women:39,unisex:9},garments:{outerwear:34,shirts:27,pants:27}});
++ assert.deepEqual(coverage,{fashionProducts:141,reviewed:94,missing:47,invalid:0,audiences:{men:43,women:42,unisex:9},garments:{outerwear:36,shirts:29,pants:29}});
+  for(const slug of ["carhartt-active-jac","carhartt-detroit-jacket","patagonia-retro-x-jacket","levis-501-original-jeans"]){
+    const p=loaded.products.find(p=>p.slug===slug);assert.equal(p.attributes?.penchant_fashion_v1,undefined);
+  }
+@@ -111,9 +111,9 @@ test("actual manifest facets, synthetic linked photos: audience > garment > bran
+ 
+ test("committed source coverage targets three unrepresented brands without inferring the 47 legacy product facets",()=>{
+  const report=fashionFacetCoverageMatrix(loaded.products);
+- assert.deepEqual(report.totals,{brands:15,products:135,reviewedWithSourceRecord:88,
++ assert.deepEqual(report.totals,{brands:16,products:141,reviewedWithSourceRecord:94,
+    reviewedWithoutSourceRecord:0,unreviewedWithSourceRecord:0,unreviewedWithoutSourceRecord:47,
+-   invalid:0,coveredTargetCells:72,missingTargetCells:18});
++   invalid:0,coveredTargetCells:78,missingTargetCells:18});
+  assert.deepEqual(report.brands.filter(b=>b.missingTargetCells.length).map(b=>b.brandSlug),
+    ["acne-studios","ami-paris","stussy"]);
+  assert.equal(report.brands.flatMap(b=>b.needsReview).length,47);
+@@ -172,11 +172,11 @@ test("Stussy explicitly unisex products retain scoped manufacturer identity with
+  assert.deepEqual(fashionOptions(rows,{audience:"unisex"}).map(x=>x.label),["Outerwear","Shirts","Pants"]);
+ });
+ 
+-test("audience coverage reports 72 explicitly men/women and 9 separately unisex cells, not 81 men/women cells",()=>{
++test("audience coverage reports 78 explicitly men/women and 9 separately unisex cells, not 87 men/women cells",()=>{
+  const report=fashionAudienceCoverageMatrix(loaded.products);
+- assert.equal(report.totals.coveredTargetCells,72);assert.equal(report.totals.missingTargetCells,18);
+- assert.equal(report.totals.observedUnisexTargetCells,9);assert.equal(report.totals.observedSourceReviewedTargetCells,81);
+- assert.equal(report.totals.brandsWithAllThreeUnisexCells,3);assert.equal(report.totals.brandsWithAllSixMenWomenCells,12);
++ assert.equal(report.totals.coveredTargetCells,78);assert.equal(report.totals.missingTargetCells,18);
++ assert.equal(report.totals.observedUnisexTargetCells,9);assert.equal(report.totals.observedSourceReviewedTargetCells,87);
++ assert.equal(report.totals.brandsWithAllThreeUnisexCells,3);assert.equal(report.totals.brandsWithAllSixMenWomenCells,13);
+  assert.equal(report.unobservedDoesNotMeanUnavailable,true);assert.equal(report.brandExclusivityInferred,false);
+  for(const name of ["acne-studios","ami-paris","stussy"]){
+    const brand=report.brands.find(b=>b.brandSlug===name);assert.equal(brand.observedUnisexCells.length,3);assert.equal(brand.missingMenWomenTargetCells.length,6);assert.equal(brand.unisexAssessment,"observed-source-products-only");
+diff --git a/scripts/test-reviewed-fashion-starter-details.mjs b/scripts/test-reviewed-fashion-starter-details.mjs
+index f95a7c1fc64b5de650a5e012f1fae0fde4b01538..22dee029ba818dfb987d7dfc333fe7d04a027f9a 100644
+--- a/scripts/test-reviewed-fashion-starter-details.mjs
++++ b/scripts/test-reviewed-fashion-starter-details.mjs
+@@ -9,7 +9,7 @@ const data=JSON.parse(readFileSync(new URL("../lib/reviewedFashionStarterDetails
+ function fixture(key){const row=data.find(r=>r.key===key);assert.ok(row);return [{id:null,slug:row.brand,name:row.brandName},{id:null,key:row.key,name:row.name,model:row.model,category:"fashion"}];}
+ const acne="acne-studios-logo-t-shirt-fa-ux-tshi000338",men="dickies-mens-original-874-work-pants",women="dickies-womens-874-work-pants";
+ test("roster matches committed manufacturer source facets; exact starter identity only, no variant, live ID, or URL",()=>{
+- assert.deepEqual(buildReviewedFashionStarterDetails(readRepositoryVisualCatalog()),data);assert.equal(data.length,88);
++ assert.deepEqual(buildReviewedFashionStarterDetails(readRepositoryVisualCatalog()),data);assert.equal(data.length,94);
+  for(const row of data){
+   const [brand,product]=fixture(row.key);const offer=reviewedStarterClothingDetails(brand,product);
+   assert.deepEqual(offer?.details,{audience:row.audience,garment:row.garment});
+diff --git a/scripts/test-reviewed-fjallraven-starter.mjs b/scripts/test-reviewed-fjallraven-starter.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb20a2a17e7f9b19d129809c4d3bba1ad4e49e35
+--- /dev/null
++++ b/scripts/test-reviewed-fjallraven-starter.mjs
+@@ -0,0 +1,69 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import manifest from '../catalog-data/fashion/zz-batch-2/fjallraven.json' with {type:'json'};
++import brands from '../lib/uploadCatalogBrands.json' with {type:'json'};
++import products from '../lib/uploadCatalogProducts.json' with {type:'json'};
++import official from '../lib/reviewedOfficialProductPages.json' with {type:'json'};
++import {mergeReviewedBrandNameHints,isReviewedBrandNameHint} from '../lib/reviewedBrandNameHints.ts';
++import {localKnownPrintedBrand,reviewPrintedNameHint,observedCompleteReviewedMakerSlugs} from '../lib/localKnownPrintedBrand.ts';
++import {reviewedStarterClothingDetails} from '../lib/reviewedFashionStarterDetails.ts';
++import {foldedBrandWords,matchesFoldedStarterBrand,mergeUploadBrandIdentities} from '../lib/uploadBrandSuggestionRank.ts';
++import {readFashionCatalogFacet,fashionPhotosAt,fashionOptions,chooseFashionStep} from '../lib/fashionCatalogFunnel.ts';
++const expected=[
++ ['greenland-jacket-m','Greenland Jacket M','men','outerwear','jackets/outdoor-jackets'],
++ ['stina-jacket-w','Stina Jacket W','women','outerwear','jackets/outdoor-jackets'],
++ ['abisko-hike-shirt-ls-m','Abisko Hike Shirt LS M','men','shirts','tops/shirts'],
++ ['abisko-hike-shirt-w','Abisko Hike Shirt W','women','shirts','tops/shirts'],
++ ['vidda-pro-trousers-m','Vidda Pro Trousers M','men','pants','trousers/trekking-trousers'],
++ ['vidda-pro-trousers-w','Vidda Pro Trousers W','women','pants','trousers/trekking-trousers']
++];
++const maker={id:null,slug:'fjallraven',name:'Fjällräven'};
++const ids=n=>'9b000000-0000-4000-8000-'+String(n).padStart(12,'0');
++const line=(text,confidence=.99)=>({text,confidence});
++test('six explicit US manufacturer parent styles, no fabricated IDs, variants or optional links',()=>{
++ assert.deepEqual(brands.filter(b=>b.slug===maker.slug),[{slug:maker.slug,name:maker.name}]);
++ assert.equal(products.filter(p=>p.brand===maker.slug).length,6);
++ assert.equal(manifest.products.length,6);
++ for(const [slug,name,audience,garment,route] of expected){
++   const key='fjallraven-'+slug,p=manifest.products.find(p=>p.slug===key);
++   assert.equal(p.name,name);assert.deepEqual(p.attributes.penchant_fashion_v1,{audience,garment});
++   assert.deepEqual(p.source,{type:'manufacturer',url:'https://www.fjallraven.com/us/en-us/'+audience+'/'+route+'/'+slug+'/',lastVerifiedAt:'2026-12-26',market:'US'});
++   assert.deepEqual(p.variants,[]);assert.equal(p.modelNumber,undefined);assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);
++   assert.deepEqual(products.find(x=>x.slug===key),{brand:maker.slug,slug:key,name,model:null,category:'fashion'});
++   assert.equal(official.some(x=>x.key===key),false);
++   assert.deepEqual(reviewedStarterClothingDetails(maker,{id:null,key,name,model:null,category:'fashion'})?.details,{audience,garment});
++ }
++});
++test('known maker is canonical unlinked local choice, never a new automatic tag or duplicate hint',()=>{
++ const known=brands.map(b=>({...b,id:null}));
++ assert.equal(foldedBrandWords('Fjällräven'),foldedBrandWords('fjallraven'));
++ assert.equal(matchesFoldedStarterBrand(maker.name,'fjallraven'),true);
++ assert.equal(matchesFoldedStarterBrand(maker.name,'fja'),true);
++ const unrelated={id:ids(99),slug:'other-accent-free-maker',name:'Fjallraven'};
++ assert.deepEqual(mergeUploadBrandIdentities([unrelated],[maker]),[unrelated,maker]);
++ assert.deepEqual(mergeReviewedBrandNameHints('fjallraven',[maker],known,true),[maker]);
++ assert.equal(isReviewedBrandNameHint(maker),false);
++ assert.deepEqual(localKnownPrintedBrand([line('FJÄLLRÄVEN')]),maker);
++ assert.deepEqual(localKnownPrintedBrand([line('FJALLRAVEN')]),maker);
++ assert.equal(localKnownPrintedBrand([line('FJALLRAVENISH')]),null);
++ assert.deepEqual(reviewPrintedNameHint([line('FJÄLLRÄVEN')],true),{state:'none'});
++ assert.equal(localKnownPrintedBrand([line('FJÄLLRÄVEN',.93)]),null);
++ assert.equal(localKnownPrintedBrand([line('FJÄLLRÄVEN'),line('LL BEAN',.78)]),null);
++ assert.deepEqual(observedCompleteReviewedMakerSlugs([line('FJÄLLRÄVEN'),line('LL BEAN')]),['fjallraven','ll-bean']);
++});
++test('six exact synthetic photos traverse audience, garment, maker, product without inferring other rows',()=>{
++ const photos=manifest.products.map((p,i)=>{
++  const cat={id:ids(i+1),brand_id:ids(50),name:p.name,attributes:p.attributes,catalog_brands:{id:ids(50),name:maker.name},catalog_subcategories:{slug:p.subcategoryPath.at(-1),catalog_categories:{slug:'fashion'}}};
++  const facet=readFashionCatalogFacet(cat);assert.ok(facet);return {id:ids(i+100),category:'fashion',catalog_product_id:cat.id,fashionFacet:facet};
++ });
++ photos.push({id:ids(200),category:'fashion',catalog_product_id:null});
++ assert.equal(fashionPhotosAt(photos,{}).length,7);
++ assert.deepEqual(fashionOptions(photos,{}).map(x=>[x.label,x.count]),[['Men’s',3],['Women’s',3]]);
++ for(const [i,[,name,audience,garment]] of expected.entries()){
++  let state={};
++  for(const label of [audience==='men'?'Men’s':'Women’s',garment==='outerwear'?'Outerwear':garment==='shirts'?'Shirts':'Pants',maker.name,name]){
++   const option=fashionOptions(photos,state).find(x=>x.label===label);assert.ok(option,label);state=chooseFashionStep(photos,state,option.id);
++  }
++  assert.deepEqual(fashionPhotosAt(photos,state).map(p=>p.id),[ids(i+100)]);
++ }
++});

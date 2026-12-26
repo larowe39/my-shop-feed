@@ -1,0 +1,83 @@
+{
+  "baseSource": "ce567d058b7590b9eccf74cbc26625bf8c90c7a2",
+  "candidateSource": "d46253ff55cb811d8139bbcc585112546f612652",
+  "baseOverlaySha256": "fb8d3bafe4a45f7532d95d46ca0afebe2662ca14e470d3bace2c0cc54492f8c2",
+  "patchSha256": "2ad113f2cf0fb534a7dac2770d5554ce689ab9e702c4c1c7b5db8421e86d7770",
+  "files": [
+    {
+      "path": "catalog-data/fashion/zz-batch-2/fjallraven.json",
+      "beforeSha256": null,
+      "afterSha256": "0ba4cd17052a946afc9b45e1291a04caba4b303e7cb28bb31fae76e013532175"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "beforeSha256": "5451a1f13d74bc178828b04c301d0c8d6001827bb9deb08df72481094573819b",
+      "afterSha256": "75684d1af2a4b21fc5a03c56390d9c32885192c13a7a66864d607cfaec252539"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "1cca513ddcd2d4d9b79ed17b0ad7c7a5f528c9a946c0a6285dc3a3bad34e80a6",
+      "afterSha256": "87412a2de7c843fd732c428ba1229eb37ed7c06aef0bf17591c64fa9cec50a3b"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "87667de2880bcc1bff6d8e4ae53ad764a6f444f7a3622124898833fd8bea9382",
+      "afterSha256": "fa051d86a3ef42dee7d5556f37520d93964c21e06e57504e7b9bdabe97cf628b"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "71d27fbd471ee38d430fe2d937ae281ee5fcc1072ba1f8b51bbd16ec5e1a0c6c",
+      "afterSha256": "09a2f1d2876f0d4873ff3f5da12b6312e49c73faef586c50d15b206592c6e8fb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "adaccdabb66cb362a1b4f2b5de9d864096c81ab9fd2cef4f71af42804e6e11f5",
+      "afterSha256": "fa3f3fd899c28f54c1a3f7d3b7e4dde6a08386db4b253151aa889b19362f7538"
+    },
+    {
+      "path": "scripts/review-parent-catalog-metadata.mjs",
+      "beforeSha256": "285158f9773be08156222e286019deef5e9ebbebf54357786d13be88f8a2f491",
+      "afterSha256": "5f8c4f5c4f500db876f3e47291c00d9c81dfcb5f5e1a3bdbbd851e1a44a39527"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-fashion-catalog-readiness.sql",
+      "beforeSha256": "4f17bce9f433a07598235f131e4ddae3d4e93fcb945d2bea36e6af5ead8a6e67",
+      "afterSha256": "589b2273cbdd819f705bd8cc91d5a2efb35e9c8e65b0935851f9c184ae9a45e6"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "c7f9dea67c4b4093f3961b799fbd8d858621c9bbccf6a9fc0240ba54acdbdbaa",
+      "afterSha256": "b55cb15f58550cb77ff9eae23efce998a2789045993f6e5a6020ee7c8cc17e0d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "cd51167d481913dc1837afa280d3be0f197ac7387483c97b5c3e8748c44d3dbe",
+      "afterSha256": "8bc61bd1fd6d9d80b62ae70ad0c68b9c305b38743dfa4657aa835944887ef629"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "3cfc28f0af25c069f9bf7a51fbd0df18e838d1815eeaafbf476c1d2525784f8b",
+      "afterSha256": "4a0d6601c277b1ea0d18fefe003162edeeef454a5d4396ede5d3809cd39dc5f7"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "2b8cf8dd1663a9a6bf62f62d0092e1229c2322129936f4743660d2ed3588ca0a",
+      "afterSha256": "92b1f884121e2a44b4e734d1d7c121509a7d118186cc7f24c6074e7212bb12eb"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "37d8d2ba3723b5df75b89f38ccb11e9ceea4b106c4b72179d6daf30c29db052b",
+      "afterSha256": "d8f841838f93409826eb0ebe915bca6324948eda4029f5e73680a731947d6551"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "e7429b9d3f60d224be72b07d690766a059bab23e5ceb8deec4e1987d9edabd6e",
+      "afterSha256": "c154df9777db7d477613bc08a78dbe04f6d95423faf1f8bd210aa8ec85bfa6d7"
+    },
+    {
+      "path": "scripts/test-reviewed-fjallraven-starter.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ea72ddb1b8c1372d68e94c9ae459c6bd4a46009ea06b4307ef1fcd030cde7827"
+    }
+  ]
+}
