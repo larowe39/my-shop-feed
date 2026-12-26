@@ -15,21 +15,21 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Category cover and directory identity - ${{ matrix.group }}
+    name: Local photo recognition and ambiguity - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Native category cover compatibility
+          - group: Actual local OCR with competing printed maker
+            suites: worker
+          - group: Foreground review on and off
+            suites: --suite foregroundPrintedProductReviewOn --suite foregroundPrintedProductReviewOff
+          - group: Workshop label publish and disabled review
+            suites: --suite workshopPrintedLabelPublish --suite workshopPrintedLabelOff
+          - group: Native Vision foreground compatibility
             suites: native
-          - group: Cover identity and setup photo review
-            suites: --suite communityCategoryCoverOn --suite communityPhotoSetupOn
-          - group: Nonpaged category directory and disabled fallback
-            suites: --suite rootCategoryDirectoryOn --suite rootCategoryDirectoryOff
-          - group: Paged category directory receipt and guard
-            suites: --suite rootCategoryDirectoryPaged --suite rootCategoryDirectoryPagedOff
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -343,24 +343,29 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify root and scoped category identity policies
-        if: matrix.group == 'Cover identity and setup photo review'
+      - name: Verify printed foreground and known-maker policies
+        if: matrix.suites == 'worker'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-community-category-covers.mjs scripts/test-root-category-continuation.mjs scripts/test-root-category-photo-wall.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-category-sparse-continuation.mjs
-      - name: Verify TypeScript and paired native category sources
+          node --experimental-strip-types --test scripts/test-foreground-printed-product-review.mjs scripts/test-native-foreground-printed-product.mjs scripts/test-local-known-printed-brand.mjs scripts/test-harvey-tool-catalog.mjs scripts/test-local-red-printed-contrast.mjs
+      - name: Verify TypeScript and paired native foreground label sources
         if: matrix.suites == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --root-category-directory-fixture --root-category-continuation-fixture lib/communityCategoryCovers.ts lib/rootCategoryPhotoWall.ts lib/rootCategoryContinuation.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture --ios-vision-adapter-fixture --foreground-printed-product-fixture 'app/(tabs)/upload.tsx' components/TaggedUploadFields.tsx
       - name: Install Playwright Chromium
         if: matrix.suites != 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic category cover and directory identity journeys
-        if: matrix.suites != 'native'
+      - name: Verify actual local foreground OCR and unchanged image
+        if: matrix.suites == 'worker'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --experimental-strip-types --test scripts/test-browser-foreground-printed-label.mjs
+      - name: Verify synthetic foreground and workshop creator journeys
+        if: matrix.suites != 'native' && matrix.suites != 'worker'
         env:
           SUITES: ${{ matrix.suites }}
         run: |
