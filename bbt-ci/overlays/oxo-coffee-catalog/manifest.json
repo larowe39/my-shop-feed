@@ -1,0 +1,68 @@
+{
+  "baseSource": "b65b0f48027fb308c029af33fa2b8c76f19af854",
+  "candidateSource": "c532a3c01d4e2f307f7085e7db35ca706e8639f4",
+  "baseOverlaySha256": "c99a614186a9b253027e495742e7cafd0c68cb0dcdaec4a8dd874a021a333d42",
+  "patchSha256": "e468430126dfa3591deef41ebbaa930cac077a66f82bec44185503eda399faa8",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "cac4f609bc5c55d18df3bd5727812c2a868bc1352c7e64e4073f42aab3dd2280",
+      "afterSha256": "2843ef6568b3be811364653b5b95d7eea1c8e7283b83610aed7ec341c8d24f56"
+    },
+    {
+      "path": "catalog-data/home/oxo.json",
+      "beforeSha256": null,
+      "afterSha256": "c91b0797d71982b9b7b7c46dce918fc0fd73930eb888c0202764a3279022489d"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "ae33f968db9e3e99e69d9a10c7876b645adb9e3e22286529e678ded33965f9c1",
+      "afterSha256": "d9732caa6546b343840835e0a57324113dc99f9ba8d9845b1e7b7b3bb685af7f"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "640eef46880a6db539099563ae2d03ca5157d7f6dd5b1099735582d3e783daf2",
+      "afterSha256": "2a376e4cb13b2ca3a7c6b9ad10730a4e9442bb08a11e37e58a45cfeaa84740dc"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "a1c895926d9f14b3383cde0f054f9eb5b8332aa6696dd14eaabb840b2eb66e2f",
+      "afterSha256": "aa166184efe1cdb9c2b97aec54cbc5d3eb78e0952c77d2743c89c335e1f9b099"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "c49489996af67ad89e3292cda52c275d8c45b04a2c95b86718dc011ba2d7f129",
+      "afterSha256": "1cca513ddcd2d4d9b79ed17b0ad7c7a5f528c9a946c0a6285dc3a3bad34e80a6"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "96224aacad79128652c3889402c7b27a844012786d5b4db1304ca564e96a6b81",
+      "afterSha256": "87667de2880bcc1bff6d8e4ae53ad764a6f444f7a3622124898833fd8bea9382"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "bcc667a73e63e902d2412b5df7656d5801c4f8bbee14dd8a42d88ffd84b3b957",
+      "afterSha256": "71d27fbd471ee38d430fe2d937ae281ee5fcc1072ba1f8b51bbd16ec5e1a0c6c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "734fb9e01f1013703ec1416d62df7b169683bbe98e223e661c4f186b496ed81a",
+      "afterSha256": "a7b5eba2e59cbc72707a342fe8fe34c7a0bbc0ec9fc45a424f2605a24e9258c2"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "865d94712aeee83ebc8572d014fce7fb117e29236c6f8a5ec6df8d300db762f5",
+      "afterSha256": "db287ca81208b813ea3d1adfb2177a9e180ff623df34fc65a4b6acdc56e10ff0"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "88d9d4b1f6785a7ce98ce3cd240b77790624abb26b7cd1de21be03a72fe425b6",
+      "afterSha256": "3731f47761d53cae7d030d5a9ca1dbd8328b5d7250940d1428f7c075c02d0cdb"
+    },
+    {
+      "path": "scripts/test-reviewed-oxo-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "dc58e29e7e0faedd61630af5097d1dbce9b3ab671af1460bbf9a468f9eb05801"
+    }
+  ]
+}

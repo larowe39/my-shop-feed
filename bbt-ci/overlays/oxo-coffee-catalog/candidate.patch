@@ -1,0 +1,464 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 9b62517..8e78b83 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1967,6 +1967,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.</Text>}
+                 {officialSource&&taggedBrand?.slug==="riedel"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official two-glass set page. Check the article number; identifying a loose glass from a photo does not establish its set.</Text>}
++                {officialSource&&taggedBrand?.slug==="oxo"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official page for this exact maker product number. Check the configuration before adding it; a similar-looking appliance is not a match.</Text>}
+                 {officialSource&&(!url.trim()||differentOfficialSource)&&!needsPublishReview&&(
+                   <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                     disabled={submitting||pickerPending} accessibilityState={{disabled:submitting||pickerPending}}
+diff --git a/catalog-data/home/oxo.json b/catalog-data/home/oxo.json
+new file mode 100644
+index 0000000..3f21fbb
+--- /dev/null
++++ b/catalog-data/home/oxo.json
+@@ -0,0 +1,141 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "oxo",
++    "name": "OXO",
++    "websiteUrl": "https://www.oxo.com/",
++    "description": "Kitchen and beverage equipment"
++  },
++  "families": [
++    {
++      "slug": "coffee-grinders",
++      "name": "Brew Coffee Grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ]
++    },
++    {
++      "slug": "coffee-makers",
++      "name": "Brew Coffee Makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ]
++    },
++    {
++      "slug": "electric-kettles",
++      "name": "Brew Electric Kettles",
++      "subcategoryPath": [
++        "kitchen",
++        "electric-kettles"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "oxo-conical-burr-coffee-grinder",
++      "name": "Brew Conical Burr Coffee Grinder",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "modelNumber": "8717000",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.oxo.com/conical-burr-coffee-grinder.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "oxo-manual-coffee-grinder",
++      "name": "Brew Manual Coffee Grinder",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "modelNumber": "11303600",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.oxo.com/shop/coffee-beverage/oxo-brew-manual-coffee-grinder.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "oxo-8-cup-coffee-maker",
++      "name": "Brew 8-Cup Coffee Maker",
++      "family": "coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "modelNumber": "8718800",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.oxo.com/8-cup-coffee-maker.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "oxo-9-cup-coffee-maker",
++      "name": "Brew 9-Cup Coffee Maker",
++      "family": "coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "modelNumber": "8710100",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.oxo.com/shop/coffee-beverage/coffee-tea/coffee-makers-grinders/barista-brain-9-cup-coffee-maker.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "oxo-adjustable-temperature-kettle",
++      "name": "Brew Adjustable Temperature Kettle",
++      "family": "electric-kettles",
++      "subcategoryPath": [
++        "kitchen",
++        "electric-kettles"
++      ],
++      "modelNumber": "8716900",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.oxo.com/adjustable-temperature-kettle.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "oxo-adjustable-pour-over-kettle",
++      "name": "Brew Adjustable Temperature Pour-Over Kettle",
++      "family": "electric-kettles",
++      "subcategoryPath": [
++        "kitchen",
++        "electric-kettles"
++      ],
++      "modelNumber": "8717100",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.oxo.com/shop/coffee-beverage/coffee-beverage/tea-kettles/adjustable-temperature-pour-over-kettle.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index ab79df4..4d03de7 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -21,6 +21,7 @@ import fellow from "../catalog-data/home/fellow.json" with {type:"json"};
+ import ikea from "../catalog-data/home/ikea.json" with {type:"json"};
+ import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
+ import riedel from "../catalog-data/home/riedel.json" with {type:"json"};
++import oxo from "../catalog-data/home/oxo.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+ import vitamix from "../catalog-data/home/zz-batch-2/vitamix.json" with {type:"json"};
+ import feverTree from "../catalog-data/food-drink/fever-tree.json" with {type:"json"};
+@@ -192,7 +193,7 @@ for(const maker of reviewedFragranceMakers)for(const p of maker.products){
+ }
+ const kitchen=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="kitchen");
+ const kitchenLeaves=new Map(kitchen?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel];
++const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel,oxo];
+ for(const maker of reviewedHomeMakers)for(const p of maker.products){
+  const type=p.subcategoryPath[1],equipmentName=kitchenLeaves.get(type);
+  if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="kitchen"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 2ff9879..a5b60a0 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -198,6 +198,14 @@ const reviewedRiedelArticlePaths:Readonly<Record<string,readonly [string,string]
+   "riedel-drink-specific-double-rocks-2":["6417/07","/en-us/riedel-drink-specific-glassware-double-rocks-glass/641700007"],
+   "riedel-drink-specific-coffee-2":["6417/10","/en-us/riedel-drink-specific-glassware-coffee-glass/641700010"],
+ });
++const reviewedOxoSkuPaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "oxo-conical-burr-coffee-grinder":["8717000","/conical-burr-coffee-grinder.html"],
++  "oxo-manual-coffee-grinder":["11303600","/shop/coffee-beverage/oxo-brew-manual-coffee-grinder.html"],
++  "oxo-8-cup-coffee-maker":["8718800","/8-cup-coffee-maker.html"],
++  "oxo-9-cup-coffee-maker":["8710100","/shop/coffee-beverage/coffee-tea/coffee-makers-grinders/barista-brain-9-cup-coffee-maker.html"],
++  "oxo-adjustable-temperature-kettle":["8716900","/adjustable-temperature-kettle.html"],
++  "oxo-adjustable-pour-over-kettle":["8717100","/shop/coffee-beverage/coffee-beverage/tea-kettles/adjustable-temperature-pour-over-kettle.html"],
++});
+ const reviewedHomeKitchenPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+   // These exact set pages are independent user choices, never a loose glass identity.
+   "libbey-classic-can-4":["shop.libbey.com","/products/libbey-classic-can-tumbler-glasses-set-of-4"],
+@@ -332,6 +340,7 @@ function verifiedUrl(row:Row):string|null{
+  if(row.category==="home"){
+   if(row.brand==="ikea"){const exact=reviewedIkeaArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.ikea.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="riedel"){const exact=reviewedRiedelArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.riedel.com"&&url.pathname===exact[1]?row.url:null;}
++  if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+   const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+  if(!key)return null;
+@@ -354,7 +363,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["fever-tree","knipex","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["fever-tree","knipex","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 8457d73..d73436f 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -1807,5 +1807,59 @@
+     "model": "6417/10",
+     "category": "home",
+     "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-coffee-glass/641700010"
++  },
++  {
++    "brand": "oxo",
++    "brandName": "OXO",
++    "key": "oxo-conical-burr-coffee-grinder",
++    "name": "Brew Conical Burr Coffee Grinder",
++    "model": "8717000",
++    "category": "home",
++    "url": "https://www.oxo.com/conical-burr-coffee-grinder.html"
++  },
++  {
++    "brand": "oxo",
++    "brandName": "OXO",
++    "key": "oxo-manual-coffee-grinder",
++    "name": "Brew Manual Coffee Grinder",
++    "model": "11303600",
++    "category": "home",
++    "url": "https://www.oxo.com/shop/coffee-beverage/oxo-brew-manual-coffee-grinder.html"
++  },
++  {
++    "brand": "oxo",
++    "brandName": "OXO",
++    "key": "oxo-8-cup-coffee-maker",
++    "name": "Brew 8-Cup Coffee Maker",
++    "model": "8718800",
++    "category": "home",
++    "url": "https://www.oxo.com/8-cup-coffee-maker.html"
++  },
++  {
++    "brand": "oxo",
++    "brandName": "OXO",
++    "key": "oxo-9-cup-coffee-maker",
++    "name": "Brew 9-Cup Coffee Maker",
++    "model": "8710100",
++    "category": "home",
++    "url": "https://www.oxo.com/shop/coffee-beverage/coffee-tea/coffee-makers-grinders/barista-brain-9-cup-coffee-maker.html"
++  },
++  {
++    "brand": "oxo",
++    "brandName": "OXO",
++    "key": "oxo-adjustable-temperature-kettle",
++    "name": "Brew Adjustable Temperature Kettle",
++    "model": "8716900",
++    "category": "home",
++    "url": "https://www.oxo.com/adjustable-temperature-kettle.html"
++  },
++  {
++    "brand": "oxo",
++    "brandName": "OXO",
++    "key": "oxo-adjustable-pour-over-kettle",
++    "name": "Brew Adjustable Temperature Pour-Over Kettle",
++    "model": "8717100",
++    "category": "home",
++    "url": "https://www.oxo.com/shop/coffee-beverage/coffee-beverage/tea-kettles/adjustable-temperature-pour-over-kettle.html"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 2f47b09..f5e0d4e 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -519,6 +519,10 @@
+     "slug": "osprey",
+     "name": "Osprey"
+   },
++  {
++    "slug": "oxo",
++    "name": "OXO"
++  },
+   {
+     "slug": "panasonic",
+     "name": "Panasonic"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 0449b18..4684c76 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -892,6 +892,12 @@
+   {"brand":"osprey","slug":"osprey-farpoint-40","name":"Farpoint 40","model":null,"category":"outdoors"},
+   {"brand":"osprey","slug":"osprey-talon-22","name":"Talon 22","model":null,"category":"outdoors"},
+   {"brand":"osprey","slug":"osprey-zealot-45","name":"Zealot 45","model":null,"category":"outdoors"},
++  {"brand":"oxo","slug":"oxo-8-cup-coffee-maker","name":"Brew 8-Cup Coffee Maker","model":"8718800","category":"home"},
++  {"brand":"oxo","slug":"oxo-9-cup-coffee-maker","name":"Brew 9-Cup Coffee Maker","model":"8710100","category":"home"},
++  {"brand":"oxo","slug":"oxo-adjustable-pour-over-kettle","name":"Brew Adjustable Temperature Pour-Over Kettle","model":"8717100","category":"home"},
++  {"brand":"oxo","slug":"oxo-adjustable-temperature-kettle","name":"Brew Adjustable Temperature Kettle","model":"8716900","category":"home"},
++  {"brand":"oxo","slug":"oxo-conical-burr-coffee-grinder","name":"Brew Conical Burr Coffee Grinder","model":"8717000","category":"home"},
++  {"brand":"oxo","slug":"oxo-manual-coffee-grinder","name":"Brew Manual Coffee Grinder","model":"11303600","category":"home"},
+   {"brand":"panasonic","slug":"panasonic-lumix-g100d","name":"Lumix G100D","model":"DC-G100D","category":"electronics"},
+   {"brand":"panasonic","slug":"panasonic-lumix-g9ii","name":"Lumix G9II","model":"DC-G9M2","category":"electronics"},
+   {"brand":"panasonic","slug":"panasonic-lumix-gh5-ii","name":"Lumix GH5 II","model":"DC-GH5M2","category":"electronics"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index f2cdc44..6309780 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -21,7 +21,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+   if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off"].includes(officialPageMode))return officialPageMode;
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+-  if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off"].includes(officialPageMode))return officialPageMode;
++  if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(officialPageMode==="home-kitchen")return officialPageMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index db32c2c..48af47b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -244,6 +244,8 @@ const suites = Object.freeze({
+   printedNameHintReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   snowmobilePrintedMakerReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelExactSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  oxoExactSkuSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"oxo-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"oxo-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  oxoExactSkuSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"oxo-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"oxo-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelConfirmedMakerSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   riedelExactSetSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   ikeaExactConfigurationSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"ikea-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ikea-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0fa3522..7104e15 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -783,7 +783,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(stageStorageCaptureMode==="on"?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -15415,6 +15415,33 @@ test(discoveryPhotoRecovery
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"RIEDEL",otherName,{id:null,category:"home",creatorLeaf:"Drinkware",...(enabled?{url:rocks,sourceAttempt:true}:{})});
+           completeCreatorEndpoint(officialPageMode);return;
+         }
++        if(knownBrandMode==="oxo-manual-off"){
++          const original=await labelBytes(["OXO","8718800"]);
++          const button=name=>page.getByRole("button",{name,exact:true});
++          await pickPhoto(original,"fixture-oxo-sku.png");await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();
++          assert.equal(await button("Use label suggestion").count(),0);
++          await brand.fill("OXO");await button("Brand suggestion: OXO").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();assert.equal(await search.inputValue(),"");
++          const name="Brew 8-Cup Coffee Maker",otherName="Brew 9-Cup Coffee Maker";
++          const suggestion=label=>button("Product suggestion: "+label+", "+(label===name?"8718800":"8710100"));
++          await search.fill("8718800");await suggestion(name).waitFor();assert.equal(await suggestion(otherName).count(),0);await suggestion(name).press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();assert.equal(await caption.inputValue(),postTitle);
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
++          await link.waitFor();assert.equal(await link.inputValue(),"");
++          const enabled=officialPageMode==="oxo-source";
++          const highball="https://www.oxo.com/8-cup-coffee-maker.html",rocks="https://www.oxo.com/shop/coffee-beverage/coffee-tea/coffee-makers-grinders/barista-brain-9-cup-coffee-maker.html";
++          const select=async(term,label)=>{await change.press("Enter");await search.fill(term);await suggestion(label).press("Enter");await visibleText("Home · Filled from the product").waitFor();};
++          if(enabled){await visibleText("Official page for this exact maker product number. Check the configuration before adding it; a similar-looking appliance is not a match.").waitFor();await add.press("Enter");assert.equal(await link.inputValue(),highball);}else assert.equal(await add.count(),0);
++          await select("8710100",otherName);
++          if(enabled){
++            assert.equal(await link.inputValue(),highball);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++            await replace.press("Enter");assert.equal(await link.inputValue(),rocks);
++            await link.fill("https://example.invalid/my-coffee-source");await select("8718800",name);assert.equal(await link.inputValue(),"https://example.invalid/my-coffee-source");assert.equal(await replace.count(),0);
++            await button("Remove source link").press("Enter");await select("8710100",otherName);await add.press("Enter");assert.equal(await link.inputValue(),rocks);
++          }else{assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);}
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"OXO",otherName,{id:null,category:"home",creatorLeaf:"Coffee Makers",...(enabled?{url:rocks,sourceAttempt:true}:{})});
++          completeCreatorEndpoint(officialPageMode);return;
++        }
+         if(knownBrandMode==="ikea-manual"||knownBrandMode==="ikea-manual-off"){
+           const original=await labelBytes(["IKEA","205.220.46"]),competing=await labelBytes(["IKEA","NINJA"]);
+           const button=name=>page.getByRole("button",{name,exact:true}),useBrand=button("Use printed brand: IKEA");
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 199db5e..1ee6989 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,201);
+- assert.equal(new Set(rows.map(r=>r.url)).size,201);
++ assert.equal(rows.length,207);
++ assert.equal(new Set(rows.map(r=>r.url)).size,207);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -180,7 +180,7 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,26);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,32);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+   assert.equal(officialProductSource(b,p),r.url);
+diff --git a/scripts/test-reviewed-oxo-catalog.mjs b/scripts/test-reviewed-oxo-catalog.mjs
+new file mode 100644
+index 0000000..fcd94c7
+--- /dev/null
++++ b/scripts/test-reviewed-oxo-catalog.mjs
+@@ -0,0 +1,48 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/home/oxo.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import roster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const brand={id:null,slug:"oxo",name:"OXO"};
++const fromStarter=r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category});
++const index=indexUploadStarterProducts(products),search=(maker,term)=>rankUploadProductSuggestions({brand:maker,term,live:[],starter:index,fromStarter});
++test("six exact OXO manufacturer SKU choices without invented UPC, article recognition, or variant",()=>{
++ assert.equal(doc.products.length,6);assert.equal(search("oxo","").length,6);
++ assert.ok(brands.some(b=>b.slug==="oxo"&&b.name==="OXO"));assert.ok(!roster.some(b=>b.brand==="oxo"));
++ assert.deepEqual(doc.products.map(p=>p.modelNumber),["8717000","11303600","8718800","8710100","8716900","8717100"]);
++ for(const p of doc.products){
++  assert.equal(p.source.market,"US");assert.equal(new URL(p.source.url).hostname,"www.oxo.com");
++  assert.deepEqual(p.variants,[]);assert.equal(p.upc,undefined);assert.equal(p.price,undefined);
++  const pick=search("oxo",p.modelNumber)[0];assert.equal(pick.key,p.slug);assert.equal(pick.category,"home");
++  assert.equal(officialProductSource(brand,pick),p.source.url);
++  for(const changed of [{...pick,name:p.name+" Matte Black"},{...pick,model:null},{...pick,category:"electronics"},{...pick,barcodeVariant:{id:"synthetic",name:"variant"}},
++    {...pick,id:"95000000-0000-4000-8000-000000000001",key:"95000000-0000-4000-8000-000000000001"}])assert.equal(officialProductSource(brand,changed),null);
++ }
++ assert.deepEqual(search("riedel","8718800"),[]);
++});
++test("three-letter exact OXO brand is a manual proposal only, ambiguous and weak forms abstain",()=>{
++ const exact=(...text)=>text.map(text=>({text,confidence:.99}));
++ assert.deepEqual(localKnownPrintedBrand(exact("OXO")),brand);
++ assert.equal(localKnownPrintedBrand(exact("OXO","RIEDEL")),null);
++ assert.equal(localKnownPrintedBrand(exact("OXOISH")),null);
++ assert.equal(localKnownPrintedBrand([{text:"OXO",confidence:.90}]),null);
++ for(const lines of [exact("OXO"),exact("OXO","8718800"),exact("OXO","BREW")])assert.equal(localAutomaticLabelPick(lines),null);
++});
++test("OXO creator-tagged coffee choices split exact grinders, makers and kettles, no fuzzy depicted identity",()=>{
++ const id=n=>"95000000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic kitchen photo",category:"home",brand:"OXO",user_id:id(99),url:null,price:null,created_at:"2026-12-26T05:17:00Z",image_url:"https://fixture.invalid/post.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const exact=doc.products.map((p,i)=>photo(i+1,p.name));
++ const data=[...exact,photo(20,"Brew Coffee Maker"),photo(21,doc.products[0].name,{brand:"RIEDEL"}),photo(22,doc.products[0].name,{catalog_product_id:id(89)}),photo(23,doc.products[0].name,{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}})];
++ const rows=creatorTaggedFitnessRows(data,new Set(data.map(p=>p.id)),new Map(),true,"home");
++ assert.deepEqual(rows.map(r=>r.photo.id),exact.map(p=>p.id));
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(r=>[r.id,r.count]).sort(),[["coffee-grinders",2],["coffee-makers",2],["electric-kettles",2]]);
++ const leaf=chooseCreatorTaggedFitnessStep(rows,{},"coffee-makers");
++ const maker=chooseCreatorTaggedFitnessStep(rows,leaf,"oxo");assert.equal(creatorTaggedFitnessChoices(rows,maker).length,2);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,maker,doc.products[2].slug)),[exact[2]]);
++});
