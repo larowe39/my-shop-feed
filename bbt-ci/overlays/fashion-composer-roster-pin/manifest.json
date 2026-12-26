@@ -1,0 +1,18 @@
+{
+  "baseSource": "fac06b323800235d22c890194d3442ece9e17750",
+  "candidateSource": "f78abb0081271981444667638c5c4b84562af057",
+  "baseOverlaySha256": "45a54028e01d3302e624bb50556c2343dabec7c6f4a8ff8f8b9b3cb731dcb4e7",
+  "patchSha256": "e510df4ac8b2e5ea9e9c9598ee981d0189a8be89b26dbfd94d86c0a707125f04",
+  "files": [
+    {
+      "path": "scripts/prepare-staging-metadata-review.mjs",
+      "beforeSha256": "9fd5f55a3738d956be65f25ad907fd9a4932ea0e7eb29eff80676b8da92a1f46",
+      "afterSha256": "039972593ad2007394a5e2c0222ce8a3587e4ce1e72dccffef3bdc35a1673693"
+    },
+    {
+      "path": "scripts/test-fashion-composer-metadata-review.mjs",
+      "beforeSha256": "f65edb94767ada27eaba4542c29cc3ca049e39804f751b22a824e3f4551b6c29",
+      "afterSha256": "420e5a032cb5b315e64a0f402722baf9b9675e5378ec9b0d3f1d20b900992fa5"
+    }
+  ]
+}

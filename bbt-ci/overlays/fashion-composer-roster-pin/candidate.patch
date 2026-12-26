@@ -1,0 +1,39 @@
+diff --git a/scripts/prepare-staging-metadata-review.mjs b/scripts/prepare-staging-metadata-review.mjs
+index 2d00be2..8d7c0a0 100644
+--- a/scripts/prepare-staging-metadata-review.mjs
++++ b/scripts/prepare-staging-metadata-review.mjs
+@@ -20,7 +20,7 @@ const probes=Object.freeze([
+ const ledgerOwnerProbe=Object.freeze(["ledgerOwner","read-private-ledger-owner-metadata","3536a7b260efdf5c63b2f3f24fae1fe4117b946b12d8c71d744d513bf09808fb"]);
+ const workshopProbe=Object.freeze(["reviewedWorkshopCatalog","read-workshop-catalog-facets","306364dca470a02d04b9e73314dba69289fde9af5a5ec4d3ec3fe4ca8a0dfb48"]);
+ const boschProbe=Object.freeze(["reviewedBoschCatalog","read-bosch-workshop-catalog","b065699016f91fa7d31619d3150790fad06fb2c616e61d7073be6482f0226e5a"]);
+-const fashionProbe=Object.freeze(["reviewedFashionCatalog","read-reviewed-fashion-catalog-readiness","589b2273cbdd819f705bd8cc91d5a2efb35e9c8e65b0935851f9c184ae9a45e6"]);
++const fashionProbe=Object.freeze(["reviewedFashionCatalog","read-reviewed-fashion-catalog-readiness","77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"]);
+ const aliasProbe=Object.freeze(["catalogAliasReceipt","read-catalog-alias-receipt-capabilities","530f4c1581654e428655a855bb0c0d782316c15fd6eaabbe26e26a8ee208ae59"]);
+ export const stagingMetadataProbeNames=Object.freeze(probes.map(([key,name])=>Object.freeze({key,name})));
+ const sha=b=>createHash("sha256").update(b).digest("hex");
+diff --git a/scripts/test-fashion-composer-metadata-review.mjs b/scripts/test-fashion-composer-metadata-review.mjs
+index fb0f254..ba7f830 100644
+--- a/scripts/test-fashion-composer-metadata-review.mjs
++++ b/scripts/test-fashion-composer-metadata-review.mjs
+@@ -2,6 +2,7 @@ import {test} from "node:test";
+ import assert from "node:assert/strict";
+ import {readFileSync} from "node:fs";
+ import {PGlite} from "@electric-sql/pglite";
++import {prepareParentCatalogMetadataReview} from "./review-parent-catalog-metadata.mjs";
+ import {prepareStagingMetadataReview} from "./prepare-staging-metadata-review.mjs";
+ import {summarizeStagingMetadataReview} from "./summarize-staging-metadata-review.mjs";
+ import {readRepositoryVisualCatalog} from "./plan-visual-reference-acquisition.mjs";
+@@ -25,6 +26,13 @@ test("single Fashion composer probe is deterministic, byte-pinned and opt-in",()
+  }
+  assert.doesNotMatch(prepareStagingMetadataReview(),/reviewedFashionCatalog/);
+  assert.match(sql,/public\.catalog_products/);
++ // Both approved assembly paths must embed the same current reviewed roster,
++ // preventing a catalog update from silently leaving either pinned worksheet stale.
++ const parent=prepareParentCatalogMetadataReview();
++ const current=read("read-reviewed-fashion-catalog-readiness").toString("utf8");
++ const projection=current.split(/\r?\n/).filter(l=>!l.startsWith("--")&&!/^(?:begin transaction read only;|set local search_path=public,pg_catalog;|rollback;)$/i.test(l)).join("\n").trim().slice(0,-1);
++ assert.ok(sql.includes(projection));assert.ok(parent.includes(projection));
++ assert.ok(sql.includes("count(*)="+rows.length+" and bool_and"));assert.ok(parent.includes("count(*)="+rows.length+" and bool_and"));
+  assert.doesNotMatch(sql,/from public\.products\b|from storage\.objects\b|from auth\.sessions\b/);
+ });
+ 

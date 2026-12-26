@@ -1438,7 +1438,7 @@ jobs:
           overlay=pathlib.Path("bbt-ci/overlays/discovery-lookahead-fence")
           sha=lambda b:hashlib.sha256(b).hexdigest()
           m=json.loads((overlay/"manifest.json").read_text())
-          assert m["baseOverlaySha256"]=="45a54028e01d3302e624bb50556c2343dabec7c6f4a8ff8f8b9b3cb731dcb4e7" and len(m["files"])==7
+          assert m["baseOverlaySha256"]=="c7a7db8f442f40d7334f4a4ca6b10772ace06606670c8af8547bed0ceb275231" and len(m["files"])==7
           patch=(overlay/"candidate.patch").read_bytes()
           assert sha(patch)==m["patchSha256"]=="45a54028e01d3302e624bb50556c2343dabec7c6f4a8ff8f8b9b3cb731dcb4e7"
           for f in m["files"]:
@@ -1449,7 +1449,28 @@ jobs:
           subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
-          print("Verified exact fourteen-file Discovery complete lookahead fence overlay.")
+          print("Verified exact seven-file Discovery complete lookahead fence overlay.")
+          PYOVERLAY
+      - name: Verify exact Fashion composer roster pin overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/fashion-composer-roster-pin")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="45a54028e01d3302e624bb50556c2343dabec7c6f4a8ff8f8b9b3cb731dcb4e7" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="e510df4ac8b2e5ea9e9c9598ee981d0189a8be89b26dbfd94d86c0a707125f04"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact two-file Fashion composer roster pin overlay.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
@@ -1464,7 +1485,7 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-cursor.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-cursor.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-pilot-regressions.mjs scripts/test-fashion-composer-metadata-review.mjs scripts/test-review-parent-catalog-metadata.mjs scripts/test-reviewed-fashion-readiness.mjs
           npx --no-install tsc --noEmit
           node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/discoveryCatalogPageFlow.ts lib/discoveryCatalogPageAdapter.ts lib/discoveryCatalogPageQuery.ts hooks/useDiscoveryCatalogPages.ts
 
