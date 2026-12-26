@@ -1,0 +1,66 @@
+diff --git a/scripts/summarize-feedback-ledger.mjs b/scripts/summarize-feedback-ledger.mjs
+index c539ce5..d307c66 100644
+--- a/scripts/summarize-feedback-ledger.mjs
++++ b/scripts/summarize-feedback-ledger.mjs
+@@ -422,6 +422,13 @@ export function markdownLedgerBrief(report) {
+     nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${next}`);
+     if (nextChecks.length === 3) break;
+   }
++  // Access-denial safeguards must not disappear when unrelated blockers
++  // outrank a private-photo complaint. Keep the three ranked checks intact,
++  // and do not turn a report (or a prior-window-only receipt) into an incident.
++  const privatePhotoSafetyNote = priorities.some(({topic}) => topic === "private-photo-preview-unavailable") &&
++    !checkedTopics.has("private-photo-preview-unavailable")
++    ? "Private photo access: distinguish intended denial from a permitted preview failure. Do not relax authorization, infer missing posts, or republish."
++    : null;
+   const formatWindow = ({ from, until }) => `${from ?? "All earlier receipts"} → ${until ?? "latest receipt"}`;
+   const movement = (row) => `${row.current} now, ${row.previous} prior (${row.change > 0 ? "+" : ""}${row.change})`;
+   if (compared) {
+@@ -511,6 +518,7 @@ export function markdownLedgerBrief(report) {
+     "",
+     ...(nextChecks.length ? nextChecks : ["No category-based checks in this window. Review unmatched complaints privately if present."]),
+     "",
++    ...(privatePhotoSafetyNote ? [privatePhotoSafetyNote, ""] : []),
+     "Counts are feedback receipts, not distinct people. Topic mentions can overlap; changes do not establish that a problem was fixed.",
+     "",
+   ].join("\n");
+diff --git a/scripts/test-summarize-feedback-ledger.mjs b/scripts/test-summarize-feedback-ledger.mjs
+index b923da8..d9cc4ca 100644
+--- a/scripts/test-summarize-feedback-ledger.mjs
++++ b/scripts/test-summarize-feedback-ledger.mjs
+@@ -869,3 +869,35 @@ test("private photo and collection symptoms stay separate from Saved, publish, a
+  assert.match(report.stdout,/Do not relax authorization/);
+  assert.doesNotMatch(report.stdout,/secret@example|private name sample|private device sample|f0f0f0f0/);
+ });
++
++test("private photo access safeguard survives three higher-ranked checks without promoting a report to a verified defect", () => {
++ const fixtures=[
++  {...entry(81,"blocked",2,"feed"),body:"Double tapping a photo to like did not work; hidden fixture"},
++  {...entry(82,"blocked",2,"search"),body:"Couldn't open my private collection; collection change never confirmed; hidden fixture"},
++  {...entry(83,"disliked",2,"photo"),body:"Dragging my photo into my collection was awkward; hidden fixture"},
++  {...entry(84,"disliked",2,"profile"),body:"Private photo unavailable; hidden fixture"},
++  {...entry(85,"disliked",1,"profile"),body:"Private photo unavailable; hidden prior fixture"},
++ ];
++ const script=new URL("./summarize-feedback-ledger.mjs",import.meta.url).pathname;
++ const args=[script,"--format","markdown","--from","2026-10-02T00:00:00Z","--until","2026-10-03T00:00:00Z","--expected","4"];
++ for(const extra of [[],["--expected-previous","1"]]){
++  const result=spawnSync(process.execPath,[...args,...extra],{input:JSON.stringify(fixtures),encoding:"utf8"});
++  assert.equal(result.status,0,result.stderr);
++  const checks=result.stdout.split("## Suggested first checks")[1];
++  assert.equal(checks.match(/^-/gm)?.length,3);
++  assert.match(checks,/Double-tap photo like/);
++  assert.match(checks,/Collection change awaiting confirmation or conflict/);
++  assert.match(checks,/Private collection or picker unavailable/);
++  assert.equal(checks.match(/Do not relax authorization/g)?.length,1);
++  assert.match(checks,/distinguish intended denial from a permitted preview failure/);
++  assert.doesNotMatch(result.stdout,/hidden fixture|hidden prior fixture|f0f0f0f0/);
++ }
++ const currentWithoutPhoto=fixtures.filter(x=>x!==fixtures[3]);
++ const out=spawnSync(process.execPath,[...args.slice(0,-1),"3","--expected-previous","1"],{input:JSON.stringify(currentWithoutPhoto),encoding:"utf8"});
++ assert.equal(out.status,0,out.stderr);
++ assert.doesNotMatch(out.stdout.split("## Suggested first checks")[1],/Do not relax authorization/);
++ const suggestionOnly=fixtures.map(x=>x===fixtures[3]?{...x,kind:"suggestion"}:x);
++ const suggestion=spawnSync(process.execPath,args,{input:JSON.stringify(suggestionOnly),encoding:"utf8"});
++ assert.equal(suggestion.status,0,suggestion.stderr);
++ assert.doesNotMatch(suggestion.stdout.split("## Suggested first checks")[1],/Do not relax authorization/);
++});
