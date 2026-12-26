@@ -15,19 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Explicit competing-maker label review - ${{ matrix.group }}
+    name: Token-free visual reference review - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Explicit sparse foreground review enabled
-            suites: --suite foregroundPrintedProductReviewOn
-          - group: Explicit sparse foreground feature disabled
-            suites: --suite foregroundPrintedProductReviewOff
-          - group: Sparse worker off and independent competing-maker choice
-            suites: --suite explicitSparseForegroundReviewOff --suite harveyToolCompetingBrandReview
+          - group: Local visual fallback publish and replacement
+            suites: --suite syntheticWebFallbackPublish --suite syntheticWebFallbackReplace
+          - group: Explicit ambiguity and decline
+            suites: --suite syntheticWebFallbackAmbiguous --suite syntheticWebFallbackDecline
+          - group: Detailed reference match and lookalike
+            suites: --suite detailedVisualReferencePublish --suite detailedVisualReferenceLookalike
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -362,11 +362,16 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
+      - name: Verify local reference index bounds and review policies
+        if: matrix.group == 'Local visual fallback publish and replacement'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --experimental-strip-types --test scripts/test-local-visual-reference.mjs scripts/test-local-visual-detail-gate.mjs scripts/test-packed-visual-reference.mjs scripts/test-sharded-visual-reference.mjs scripts/test-paged-visual-reference.mjs
       - name: Install Playwright Chromium
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic competing-maker label review
+      - name: Verify synthetic local visual reference journeys
         env:
           SUITES: ${{ matrix.suites }}
         run: |
