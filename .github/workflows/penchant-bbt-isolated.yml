@@ -15,21 +15,21 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Exact Saved and Follow receipt recovery - ${{ matrix.group }}
+    name: Cross-surface photo gestures on integrated receipt candidate - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected Follow and Unfollow count recovery fixture
-            suites: --suite followWriteDeadline
-          - group: Stale-present removal and point read retry
-            suites: --suite bookmarkStalePresentRemovalReceipt --suite bookmarkPointReceiptReadRetry
-          - group: Applied and unapplied Save receipts
-            suites: --suite bookmarkLostReceiptApplied --suite bookmarkLostReceiptNotApplied
-          - group: Exact point receipt policy and native source
-            suites: ""
+          - group: Feed touch collection and account isolation
+            suites: --suite touchFeedCollectionDrop --suite touchCollectionAccountBoundary
+          - group: Typed Search like and private collection drag
+            suites: --suite typedPhotoSearchGestures --suite typedPhotoSearchDragToPrivateCollection
+          - group: Category and reviewed brand image gestures
+            suites: --suite rootCategoryDirectoryGestures --suite reviewedBrandPhotoWallGestures
+          - group: Detail and Saved photo gestures
+            suites: --suite detailPhotoGesturesOn --suite savedPhotoGesturesOn
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -511,19 +511,12 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify exact Saved point receipt policy and native source maps
-        if: matrix.group == 'Exact point receipt policy and native source'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-saved-receipt-point-read.mjs scripts/test-reaction-write-deadline.mjs scripts/test-complete-uuid-membership.mjs scripts/test-saved-collection.mjs
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs hooks/ProductsContext.tsx lib/savedReceiptPointRead.ts lib/reactionWriteDeadline.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify exact Saved and corrected Follow receipt recovery
+      - name: Verify synthetic photo gesture and private collection flows on changed reaction source
         if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}
