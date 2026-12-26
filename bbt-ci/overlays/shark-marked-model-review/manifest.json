@@ -1,0 +1,38 @@
+{
+  "baseSource": "f04890bb68ef38456aa65ef10e2df6ff89fb80e2",
+  "candidateSource": "5b166d8b13fe98a4ef7b588d2eba151360baf31b",
+  "baseOverlaySha256": "26dafd93192c8c00b08e8f28f8fda41ef1e316886d60996ee6b00238d514197d",
+  "patchSha256": "b199b43a1fa360d25578aadd648707dbf502f5ee86a6822c5291f639dcfeacb3",
+  "files": [
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "7b78b9832bd3dac4b8d9c1749def6538d23f6d73d516c1f5cd1c8b2b20558b88",
+      "afterSha256": "f8d77cf14a598f47b176881ad695ab37c5f4f2cb341e2908ab151431d64fec28"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "5a57b9561214be745853ae94c07e892fce6e1534a9e9c497a9927e02604ca52d",
+      "afterSha256": "3765d8094bc94b5791604e75a853be32e27738196672d5287bbf7caa8c7f6bde"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "901389be487216dedc574d56a91d61986de53041006fb83dfb6e5305ffde6da9",
+      "afterSha256": "4749a504ea73f7480c3905db6c20ad203d876ba8835a4ea65e3473d2a6ae1c14"
+    },
+    {
+      "path": "scripts/test-browser-shark-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c24805d09ccfdf562c4202a6571a731d995a91e054a4eaa095a69c07e73b7e3c"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "37542474cd97105e96ebb0af69b7cbdb0bf35e922c0422793cb097a79f1961a9",
+      "afterSha256": "322403af33dbd58b24af178312fe1c8300fe74965de0a1e28f20722921748193"
+    },
+    {
+      "path": "scripts/test-reviewed-shark-marked-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "86b63b3abb1c69f541c2be48d21c83db2d8e1a96b1ea63c9394cfc9b80ac10d8"
+    }
+  ]
+}
