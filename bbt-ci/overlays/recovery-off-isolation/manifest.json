@@ -1,0 +1,23 @@
+{
+  "baseSource": "07d2f99000821c3ff36358a8f1a7219ef380a212",
+  "candidateSource": "3a3072cc6175bc52079e77e7819bf8ffe3b2e78e",
+  "baseOverlaySha256": "3af0334eb77e9d975a2bce325b8e62a25d66852bc0e39d1ff65e8e71d3b207e2",
+  "patchSha256": "89c0c9cf76cc1f6fe634602ebdf0a84e92885a5be9b12bd69ea760ee20ad0b31",
+  "files": [
+    {
+      "path": "lib/passwordRecoveryPolicy.ts",
+      "beforeSha256": "261c99837112c741d4d20936191d11154de540be24c6fa014aadd2e213a23f15",
+      "afterSha256": "c37e2a038693a0d5e0e6204b807ff22106e0fa1aa6fe6254f5f13630c7d3bf47"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "14e50c4866ad5249b72eac7ae85333302a6c018245095798f9ea26237db34d24",
+      "afterSha256": "a2166b8c77e8a98b0f22d5518a3ad5b2614f15a7dacb5928edd2e7fc14aa4210"
+    },
+    {
+      "path": "scripts/test-password-recovery-policy.mjs",
+      "beforeSha256": "78ab146aba23748f7abd1055a09ea7da35a7caf99f080af2bed034beddc95511",
+      "afterSha256": "0fca550f60c17291c17f3ee492c146073fb7630906b36bde8937e8b79bc31343"
+    }
+  ]
+}

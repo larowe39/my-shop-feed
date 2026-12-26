@@ -15,19 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Private photo lifecycle - ${{ matrix.group }}
+    name: Web account recovery isolation - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Private photo replacement receipt recovery
-            suites: --suite mockTaggedReplacementHeldReceipt --suite mockTaggedReplacementLostReceipt
-          - group: Replaced and withdrawn photo cache
-            suites: --suite replacedGridPhotoRace --suite privateCollectionOlderPhotoWithdrawalOnReturn
-          - group: Account retirement and thumbnail re-entry
-            suites: --suite privateCollectionOlderPhotoLateResponseAcrossAccounts --suite windowedReviewedThumbnailDiscoverOn
+          - group: Disabled and invalid recovery callback isolation
+            suites: --suite webPasswordRecoveryOff --suite webPasswordRecoveryInvalid
+          - group: Successful recovery and existing ordinary account
+            suites: --suite webPasswordRecoverySuccess --suite webPasswordRecoveryOrdinaryAccount
+          - group: Expired and unconfirmed recovery
+            suites: --suite webPasswordRecoveryExpired --suite webPasswordRecoveryUnconfirmed
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -227,6 +227,32 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact caption deadline test-only overlay.")
           PYOVERLAY
+      - name: Verify exact disabled recovery isolation source overlay
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/recovery-off-isolation")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="3af0334eb77e9d975a2bce325b8e62a25d66852bc0e39d1ff65e8e71d3b207e2" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="89c0c9cf76cc1f6fe634602ebdf0a84e92885a5be9b12bd69ea760ee20ad0b31"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact three-file disabled recovery isolation source overlay.")
+          PY
+      - name: Verify account recovery and internal sign-in return policies
+        if: matrix.group == 'Disabled and invalid recovery callback isolation'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --experimental-strip-types --test scripts/test-password-recovery-policy.mjs scripts/test-listing-sign-in-return.mjs scripts/test-seller-sign-in-return.mjs
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -240,7 +266,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic private photo lifecycle journeys
+      - name: Verify synthetic web account recovery journeys
         env:
           SUITES: ${{ matrix.suites }}
         run: |

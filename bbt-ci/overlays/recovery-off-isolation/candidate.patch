@@ -1,0 +1,92 @@
+diff --git a/lib/passwordRecoveryPolicy.ts b/lib/passwordRecoveryPolicy.ts
+index 5da9c40..9aab26e 100644
+--- a/lib/passwordRecoveryPolicy.ts
++++ b/lib/passwordRecoveryPolicy.ts
+@@ -30,11 +30,11 @@ export function passwordRecoveryRedirect({
+   return (stage&&hosted||fixture)?origin+PASSWORD_RECOVERY_PATH:null;
+ }
+ 
+-export function recoveryLocationMustIsolate(url:URL,featureEnabled:boolean):boolean{
++export function recoveryLocationMustIsolate(url:URL,_featureEnabled:boolean):boolean{
+   if(url.pathname===PASSWORD_RECOVERY_PATH||url.pathname===PASSWORD_RECOVERY_PATH+"/")return true;
+-  if(!featureEnabled)return false;
+-  // Never let an unexpected legacy recovery callback sign in the ordinary
+-  // application. Its implicit access/refresh tokens are not consumed.
++  // Disabling the recovery feature disables token exchange, not isolation.
++  // Otherwise a legacy recovery callback on another route could reach the
++  // ordinary web Auth client, whose normal sign-in URL handling is enabled.
+   return url.searchParams.getAll("type").includes("recovery")||
+     new URLSearchParams(url.hash.slice(1)).getAll("type").includes("recovery");
+ }
+@@ -57,7 +57,7 @@ export function recoveryTokenHash(url:URL,redirect:string|null):string|null{
+ export function recoveryNavigationDecision(url:URL,redirect:string|null,enabled:boolean,alreadyIsolated:boolean):"none"|"reload-link"|"strip-and-reload"{
+   if(!recoveryLocationMustIsolate(url,enabled))return "none";
+   if(alreadyIsolated&&!url.search&&!url.hash)return "none";
+-  return recoveryTokenHash(url,redirect)?"reload-link":"strip-and-reload";
++  return enabled&&recoveryTokenHash(url,redirect)?"reload-link":"strip-and-reload";
+ }
+ 
+ export function recoveryEmail(value:string):string|null{
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 216fa26..522786b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -4434,10 +4434,29 @@ test(discoveryPhotoRecovery
+       await page.goto(origin+"/sign-in");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+       if(mode==="off"){
+         assert.equal(await btn("Forgot password?").count(),0);
+-        recovering=true;await page.goto(callback);await visibleText(invalid).waitFor();
+-        assert.equal(new URL(page.url()).search,"");
+-        assert.deepEqual(apiDuringRecovery,[]);assert.equal(await btn("Continue with recovery link").count(),0);
+-        assert.equal(requests+verifies+updates,0);await noRecoveryStorage();assert.deepEqual(failures,[]);return;
++        // A disabled recovery build must isolate legacy fragments before the
++        // ordinary SDK can pick them up, on both cold and same-document entry.
++        recovering=true;
++        const legacy="#access_token="+recoveryAccessToken+"&refresh_token="+recoveryRefreshToken+
++          "&expires_in=3600&token_type=bearer&type=recovery";
++        const assertClosed=async(url)=>{
++          const oldDocument=await page.evaluate(()=>performance.timeOrigin);
++          await page.goto(url);
++          await page.waitForFunction(old=>performance.timeOrigin!==old,oldDocument);
++          await page.waitForURL(u=>u.pathname==="/recover-password"&&!u.search&&!u.hash);
++          await visibleText(invalid).waitFor();
++          assert.equal(await btn("Continue with recovery link").count(),0);
++          assert.equal(await page.getByRole("tab").count(),0);
++          assert.equal(await normalAuthStorage(),"[]");
++          await noRecoveryStorage();
++        };
++        await assertClosed(origin+"/sign-in"+legacy);
++        await assertClosed(origin+"/search?type=recovery&code=synthetic");
++        await assertClosed(origin+"/sign-in"+legacy);
++        await assertClosed(callback);
++        assert.deepEqual(apiDuringRecovery,[]);
++        assert.equal(requests+verifies+updates+revokes+state.signIns,0);
++        assert.deepEqual(failures,[]);return;
+       }
+       let normalBefore;
+       if(mode==="ordinary"){
+diff --git a/scripts/test-password-recovery-policy.mjs b/scripts/test-password-recovery-policy.mjs
+index bbefead..73c37eb 100644
+--- a/scripts/test-password-recovery-policy.mjs
++++ b/scripts/test-password-recovery-policy.mjs
+@@ -56,3 +56,20 @@ test("same-document recovery navigation forces a fresh safe entry without reload
+  assert.equal(recoveryNavigationDecision(new URL(origin+"/search"),redirect,true,false),"none");
+  assert.equal(recoveryNavigationDecision(valid,null,false,false),"strip-and-reload");
+ });
++
++
++test("disabled recovery still isolates explicit legacy callbacks before ordinary auth initializes",()=>{
++ const unexpected=[
++   new URL(origin+"/sign-in#access_token=synthetic&refresh_token=synthetic&type=recovery"),
++   new URL(origin+"/search?type=recovery&code=synthetic"),
++   new URL(origin+"/#type=signup&type=recovery"),
++ ];
++ for(const url of unexpected){
++   assert.equal(recoveryLocationMustIsolate(url,false),true);
++   assert.equal(recoveryNavigationDecision(url,null,false,false),"strip-and-reload");
++   assert.equal(recoveryTokenHash(url,redirect),null);
++ }
++ assert.equal(recoveryNavigationDecision(new URL(redirect+"#token_hash="+token+"&type=recovery"),redirect,false,false),"strip-and-reload");
++ assert.equal(recoveryLocationMustIsolate(new URL(origin+"/?type=signup"),false),false);
++ assert.equal(recoveryLocationMustIsolate(new URL(origin+"/search?q=recovery"),false),false);
++});
