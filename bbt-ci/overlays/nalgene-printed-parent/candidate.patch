@@ -1,0 +1,248 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index ca87ecc..a07277c 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -51,6 +51,7 @@ import {LOCAL_WATCH_PRINTED_REFERENCE_REVIEW} from "../../lib/reviewedWatchPrint
+ import {LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW} from "../../lib/reviewedPowerBlockPrintedParent";
+ import {LOCAL_COFFEE_PRINTED_PARENT_REVIEW} from "../../lib/reviewedCoffeePrintedParent";
+ import {LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW} from "../../lib/reviewedHydroFlaskPrintedParent";
++import {LOCAL_NALGENE_PRINTED_PARENT_REVIEW} from "../../lib/reviewedNalgenePrintedParent";
+ import {LOCAL_YETI_PRINTED_PARENT_REVIEW} from "../../lib/reviewedYetiPrintedParent";
+ import {LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW} from "../../lib/reviewedMilwaukeeM12PrintedModel";
+ import {LOCAL_MICHELIN_PRINTED_PARENT_REVIEW} from "../../lib/reviewedMichelinPrintedParent";
+@@ -1688,7 +1689,7 @@ function SignedInUpload() {
+                       }}/>
+                   )}
+                 {LOCAL_WEB_LABEL_PILOT && photo && !needsPublishReview && !brand.trim() && !taggedBrand && !taggedProduct && (!PHOTO_PRODUCT_LABEL_ENABLED||!manualProductLabel.trim()) &&
+-                  (!selectedCategory || selectedCategory === FOOD_DRINK_DEPARTMENT || selectedCategory === "electronics" || (LOCAL_COFFEE_PRINTED_PARENT_REVIEW||LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW)&&selectedCategory==="home" || LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW&&selectedCategory==="fitness" || LOCAL_PERSONAL_CARE_LABEL_REVIEW&&selectedCategory==="beauty" || LOCAL_KNOWN_BRAND_REVIEW || LOCAL_WORKSHOP_LABEL_REVIEW&&selectedCategory==="automotive" || LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW&&selectedCategory==="beauty" || LOCAL_WATCH_PRINTED_REFERENCE_REVIEW&&selectedCategory==="watches" || (LOCAL_FISHING_PRINTED_PARENT_REVIEW||LOCAL_YETI_PRINTED_PARENT_REVIEW)&&selectedCategory==="outdoors" || (LOCAL_MICHELIN_PRINTED_PARENT_REVIEW||LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW)&&selectedCategory==="automotive" || LOCAL_MANUFACTURER_MODEL_REVIEW&&(selectedCategory==="automotive"||selectedCategory==="fashion") || LEVIS_CARE_LABEL_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED&&selectedCategory==="fashion" || LOCAL_PRINTED_TEXT_REVIEW&&LOCAL_PRINTED_PRODUCT_TEXT_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED) && (
++                  (!selectedCategory || selectedCategory === FOOD_DRINK_DEPARTMENT || selectedCategory === "electronics" || (LOCAL_COFFEE_PRINTED_PARENT_REVIEW||LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW||LOCAL_NALGENE_PRINTED_PARENT_REVIEW)&&selectedCategory==="home" || LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW&&selectedCategory==="fitness" || LOCAL_PERSONAL_CARE_LABEL_REVIEW&&selectedCategory==="beauty" || LOCAL_KNOWN_BRAND_REVIEW || LOCAL_WORKSHOP_LABEL_REVIEW&&selectedCategory==="automotive" || LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW&&selectedCategory==="beauty" || LOCAL_WATCH_PRINTED_REFERENCE_REVIEW&&selectedCategory==="watches" || (LOCAL_FISHING_PRINTED_PARENT_REVIEW||LOCAL_YETI_PRINTED_PARENT_REVIEW)&&selectedCategory==="outdoors" || (LOCAL_MICHELIN_PRINTED_PARENT_REVIEW||LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW)&&selectedCategory==="automotive" || LOCAL_MANUFACTURER_MODEL_REVIEW&&(selectedCategory==="automotive"||selectedCategory==="fashion") || LEVIS_CARE_LABEL_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED&&selectedCategory==="fashion" || LOCAL_PRINTED_TEXT_REVIEW&&LOCAL_PRINTED_PRODUCT_TEXT_REVIEW&&PHOTO_PRODUCT_LABEL_ENABLED) && (
+                     <LocalWebLabelReview onManualBrandEntry={enterBrandManually} postPhoto={photo} disabled={submitting || pickerPending || webLabelOrder.waiting} selectedCategory={selectedCategory}
+                       autoReadSelectedPhoto={webLabelOrder.automatic} autoFillSelectedPhoto={LOCAL_WEB_LABEL_AUTO_FILL} allowSelectedPhotoRead={webLabelOrder.manual}
+                       claimAutoRead={() => {
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index 8d9174a..97c85fb 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -554,7 +554,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+       {pick && status === "review" ? (
+         <View>
+           {extraReview&&<Text style={themedText(styles.hint)}>A possible printed label was recovered locally. Confirm the product before using this suggestion.</Text>}
+-          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?"Exact printed parent name; confirm the reel. No size, variant or link is inferred.":("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="bang-olufsen-printed-parent")?"Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="hydro-flask-printed-parent")?"Exact printed drinkware name; confirm capacity and cap. No color, variant, SKU or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?"Exact printed parent name; confirm the reel. No size, variant or link is inferred.":("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="bang-olufsen-printed-parent")?"Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&["hydro-flask-printed-parent","nalgene-printed-parent"].includes(pick.source))?"Exact printed drinkware name; confirm capacity and cap. No color, variant, SKU or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+           <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={() => {
+             if (!active.current || disabled) return;
+             onApply(pick);
+diff --git a/lib/localWebLabelSuggestion.ts b/lib/localWebLabelSuggestion.ts
+index 49a60ec..7f6ed16 100644
+--- a/lib/localWebLabelSuggestion.ts
++++ b/lib/localWebLabelSuggestion.ts
+@@ -9,6 +9,7 @@ import {LOCAL_BOWERS_PRINTED_PARENT_REVIEW,reviewedBowersWilkinsPrintedParent,ha
+ import {LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW,reviewedPowerBlockPrintedParent,hasWeakPowerBlockPrintedParent,type PowerBlockPrintedParentPick} from "./reviewedPowerBlockPrintedParent.ts";
+ import {LOCAL_COFFEE_PRINTED_PARENT_REVIEW,reviewedCoffeePrintedParent,hasWeakCoffeePrintedParent,type CoffeePrintedParentPick} from "./reviewedCoffeePrintedParent.ts";
+ import {LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW,reviewedHydroFlaskPrintedParent,hasWeakHydroFlaskPrintedParent,type HydroFlaskPrintedParentPick} from "./reviewedHydroFlaskPrintedParent.ts";
++import {LOCAL_NALGENE_PRINTED_PARENT_REVIEW,reviewedNalgenePrintedParent,hasWeakNalgenePrintedParent,type NalgenePrintedParentPick} from "./reviewedNalgenePrintedParent.ts";
+ import {LOCAL_YETI_PRINTED_PARENT_REVIEW,reviewedYetiPrintedParent,type YetiPrintedParentPick} from "./reviewedYetiPrintedParent.ts";
+ import {LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW,reviewedMilwaukeeM12PrintedModel,type MilwaukeeM12PrintedModelPick} from "./reviewedMilwaukeeM12PrintedModel.ts";
+ import {LOCAL_MICHELIN_PRINTED_PARENT_REVIEW,reviewedMichelinPrintedParent,type MichelinPrintedParentPick} from "./reviewedMichelinPrintedParent.ts";
+@@ -66,7 +67,7 @@ export function hasOtherKnownPrintedBrand(lines:readonly WebLabelLine[], except:
+     names.some(name=>normalized(line.text)===name||(name.length>=4&&(" "+normalized(line.text)+" ").includes(" "+name+" "))));
+ }
+ export const LOCAL_LABEL_CATEGORY_TITLES = { "food-drink": "Food & Drink", electronics: "Electronics", automotive: "Automotive", fashion: "Fashion", beauty: "Beauty", home: "Home", fitness:"Fitness", outdoors:"Outdoors", watches:"Watches" } as const;
+-export type LocalWebLabelPick = KnipexPrintedPartPick | FragrancePrintedFormatPick | WatchPrintedReferencePick | FishingPrintedParentPick | MichelinPrintedParentPick | YetiPrintedParentPick | CoffeePrintedParentPick | HydroFlaskPrintedParentPick | PowerBlockPrintedParentPick | BowersPrintedParentPick | KlipschPrintedParentPick | BangOlufsenPrintedParentPick | MilwaukeeM12PrintedModelPick | ReviewedWaterCoffeeLabelPick | ReviewedSnackLabelPick | PersonalCareLabelPick | WorkshopLabelPick | ReviewedDrinkLabelPick | ManufacturerModelPick | {
++export type LocalWebLabelPick = KnipexPrintedPartPick | FragrancePrintedFormatPick | WatchPrintedReferencePick | FishingPrintedParentPick | MichelinPrintedParentPick | YetiPrintedParentPick | CoffeePrintedParentPick | HydroFlaskPrintedParentPick | NalgenePrintedParentPick | PowerBlockPrintedParentPick | BowersPrintedParentPick | KlipschPrintedParentPick | BangOlufsenPrintedParentPick | MilwaukeeM12PrintedModelPick | ReviewedWaterCoffeeLabelPick | ReviewedSnackLabelPick | PersonalCareLabelPick | WorkshopLabelPick | ReviewedDrinkLabelPick | ManufacturerModelPick | {
+   brand: { id: null; slug: (typeof approvedBrands)[number]["key"]; name: (typeof approvedBrands)[number]["name"] };
+   product: { id: null; key: string; name: string; category: keyof typeof LOCAL_LABEL_CATEGORY_TITLES; model: string | null };
+ };
+@@ -84,6 +85,7 @@ function localWebLabelSuggestionCandidate(
+   if(LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW){const parent=reviewedPowerBlockPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_COFFEE_PRINTED_PARENT_REVIEW){const parent=reviewedCoffeePrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW){const parent=reviewedHydroFlaskPrintedParent(lines,selectedCategory);if(parent)return parent;}
++  if(LOCAL_NALGENE_PRINTED_PARENT_REVIEW){const parent=reviewedNalgenePrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_YETI_PRINTED_PARENT_REVIEW){const parent=reviewedYetiPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_MICHELIN_PRINTED_PARENT_REVIEW){const parent=reviewedMichelinPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW){const model=reviewedMilwaukeeM12PrintedModel(lines,selectedCategory);if(model)return model;}
+@@ -163,7 +165,8 @@ export function localLabelNoMatchReason(lines:readonly WebLabelLine[],selectedCa
+     LOCAL_BOWERS_PRINTED_PARENT_REVIEW&&hasWeakBowersPrintedParent(lines,selectedCategory)||
+     LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW&&hasWeakPowerBlockPrintedParent(lines,selectedCategory)||
+     LOCAL_COFFEE_PRINTED_PARENT_REVIEW&&hasWeakCoffeePrintedParent(lines,selectedCategory)||
+-    LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW&&hasWeakHydroFlaskPrintedParent(lines,selectedCategory)))return "weak-reviewed-label";
++    LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW&&hasWeakHydroFlaskPrintedParent(lines,selectedCategory)||
++    LOCAL_NALGENE_PRINTED_PARENT_REVIEW&&hasWeakNalgenePrintedParent(lines,selectedCategory)))return "weak-reviewed-label";
+   return "unreviewed-match";
+ }
+ export const localLabelNoMatchHelp:Readonly<Record<LocalLabelNoMatch,string>>={
+diff --git a/lib/nativeVisionLabelPolicy.ts b/lib/nativeVisionLabelPolicy.ts
+index 5048c08..6a06f42 100644
+--- a/lib/nativeVisionLabelPolicy.ts
++++ b/lib/nativeVisionLabelPolicy.ts
+@@ -3,6 +3,7 @@ import {LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW,hasWeakBangOlufsenPrintedParent
+ import type {NativeAudioGuidance,NativeCoffeeGuidance,NativeDrinkwareGuidance} from "./recognitionDiagnosticLedger.ts";
+ import {LOCAL_COFFEE_PRINTED_PARENT_REVIEW,hasWeakCoffeePrintedParent} from "./reviewedCoffeePrintedParent.ts";
+ import {LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW,hasWeakHydroFlaskPrintedParent} from "./reviewedHydroFlaskPrintedParent.ts";
++import {LOCAL_NALGENE_PRINTED_PARENT_REVIEW,hasWeakNalgenePrintedParent} from "./reviewedNalgenePrintedParent.ts";
+ import {foregroundPrintedProductReview} from "./foregroundPrintedProductReview.ts";
+ import {validNativeLabelRegion,type NativeLabelRegion} from "./nativeLabelRegion.ts";
+ import {LOCAL_KNOWN_BRAND_REVIEW,localKnownPrintedBrand,localCompetingPrintedBrands,hasCompetingReviewedMakerEvidence,reviewPrintedNameHint,type LocalKnownPrintedBrand} from "./localKnownPrintedBrand.ts";
+@@ -92,7 +93,7 @@ export async function reviewNativeVisionPhoto({photo,stillCurrent,signal,read,au
+    const knownBrand=!pick&&LOCAL_KNOWN_BRAND_REVIEW&&allowKnownBrandReview?localKnownPrintedBrand(lines):null;
+    const audioGuidance=allowAudioGuidance===true&&!pick&&!knownBrand?nativeAudioGuidanceFromLines(lines,selectedCategory):undefined;
+    const coffeeGuidance:NativeCoffeeGuidance|undefined=allowCoffeeGuidance===true&&LOCAL_COFFEE_PRINTED_PARENT_REVIEW&&!pick&&!knownBrand&&!audioGuidance&&!hasCompetingReviewedMakerEvidence(lines)&&hasWeakCoffeePrintedParent(lines,selectedCategory)?"native-coffee-weak-label":undefined;
+-   const drinkwareGuidance:NativeDrinkwareGuidance|undefined=allowDrinkwareGuidance===true&&LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW&&!pick&&!knownBrand&&!audioGuidance&&!coffeeGuidance&&!hasCompetingReviewedMakerEvidence(lines)&&hasWeakHydroFlaskPrintedParent(lines,selectedCategory)?"native-drinkware-weak-label":undefined;
++   const drinkwareGuidance:NativeDrinkwareGuidance|undefined=allowDrinkwareGuidance===true&&!pick&&!knownBrand&&!audioGuidance&&!coffeeGuidance&&!hasCompetingReviewedMakerEvidence(lines)&&(LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW&&hasWeakHydroFlaskPrintedParent(lines,selectedCategory)||LOCAL_NALGENE_PRINTED_PARENT_REVIEW&&hasWeakNalgenePrintedParent(lines,selectedCategory))?"native-drinkware-weak-label":undefined;
+    return pick?{state:"ready",pick,automatic:false}:{
+      state:"empty",...(audioGuidance?{audioGuidance}:{}),...(coffeeGuidance?{coffeeGuidance}:{}),...(drinkwareGuidance?{drinkwareGuidance}:{}),...(knownBrand?{knownBrand}:{}),...(!knownBrand&&hasCompetingReviewedMakerEvidence(lines)?{uncertainPrintedName:true as const}:{}),...(allowPrintedReview?{printedChoices:{brands:localPrintedTextChoices(lines),products:localPrintedProductChoices(lines)}}:{})};
+  }catch(error){
+diff --git a/lib/reviewedNalgenePrintedParent.ts b/lib/reviewedNalgenePrintedParent.ts
+new file mode 100644
+index 0000000..821889e
+--- /dev/null
++++ b/lib/reviewedNalgenePrintedParent.ts
+@@ -0,0 +1,24 @@
++import nalgene from "../catalog-data/home/nalgene.json" with {type:"json"};
++import brands from "./uploadCatalogBrands.json" with {type:"json"};
++import products from "./uploadCatalogProducts.json" with {type:"json"};
++import type {WebLabelLine} from "./readLocalWebLabel.ts";
++import {matchReviewedExactNamedParent} from "./reviewedExactNamedParent.ts";
++
++// Source-reviewed names only. A Nalgene logo, capacity alone or bottle
++// silhouette cannot distinguish the specific closure. Manual suggestion only.
++export const LOCAL_NALGENE_PRINTED_PARENT_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_NALGENE_PRINTED_PARENT_REVIEW==="1";
++export type NalgenePrintedParentPick={source:"nalgene-printed-parent";brand:{id:null;slug:string;name:string};product:{id:null;key:string;name:string;category:"home";model:null}};
++const allowed=new Set(["nalgene-16-oz-wide-mouth","nalgene-32-oz-wide-mouth","nalgene-48-oz-wide-mouth-silo","nalgene-16-oz-narrow-mouth","nalgene-32-oz-narrow-mouth","nalgene-24-oz-on-the-fly"]);
++const roster=nalgene.products.flatMap(p=>{
++ if(!allowed.has(p.slug)||p.status!=="active"||p.source.type!=="manufacturer"||p.source.market!=="US"||p.subcategoryPath.join("/")!=="kitchen/drinkware")return [];
++ const brand=brands.find(r=>r.slug===nalgene.brand.slug&&r.name===nalgene.brand.name);
++ const product=products.find(r=>r.brand===nalgene.brand.slug&&r.slug===p.slug&&r.name===p.name&&r.category==="home"&&r.model===null);
++ return brand&&product?[{brand:{id:null as null,slug:brand.slug,name:brand.name},product:{id:null as null,key:product.slug,name:product.name,category:"home" as const,model:null}}]:[];
++});
++function match(lines:readonly WebLabelLine[],category:string|undefined,minConfidence:number):NalgenePrintedParentPick|null{
++ if(category&&category!=="home")return null;
++ const row=matchReviewedExactNamedParent(lines,roster,{minConfidence,allowLiteralPlusHyphen:true});
++ return row?{source:"nalgene-printed-parent",...row}:null;
++}
++export function reviewedNalgenePrintedParent(lines:readonly WebLabelLine[],category?:string){return match(lines,category,.94);}
++export function hasWeakNalgenePrintedParent(lines:readonly WebLabelLine[],category?:string){return !match(lines,category,.94)&&!!match(lines,category,.85);}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 48b98fb..704804a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -450,6 +450,9 @@ const suites = Object.freeze({
+   hydroFlaskControlledPrintedOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_HYDRO_PRINTED_PARENT:"on"},
+   hydroFlaskControlledPrintedOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_HYDRO_PRINTED_PARENT:"off"},
+   webkitHydroFlaskActualPrinted:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_HYDRO_PRINTED_PARENT:"actual"},
++  nalgeneControlledPrintedOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_NALGENE_PRINTED_PARENT:"on"},
++  nalgeneControlledPrintedOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_NALGENE_PRINTED_PARENT:"off"},
++  webkitNalgeneActualPrinted:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_NALGENE_PRINTED_PARENT:"actual"},
+   coffeePrintedParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COFFEE_PRINTED_PARENT:"on"},
+   coffeePrintedParentOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COFFEE_PRINTED_PARENT:"off"},
+   webkitCoffeePrintedParentOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_COFFEE_PRINTED_PARENT:"on"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 67dec98..743d21a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -238,6 +238,7 @@ const boPrintedMode=process.env.PENCHANT_SMOKE_BO_PRINTED_PARENT;
+ const powerBlockPrintedMode=process.env.PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT;
+ const coffeePrintedMode=process.env.PENCHANT_SMOKE_COFFEE_PRINTED_PARENT??(coffeePrintedCreator?"on":undefined);
+ const hydroPrintedMode=process.env.PENCHANT_SMOKE_HYDRO_PRINTED_PARENT;
++const nalgenePrintedMode=process.env.PENCHANT_SMOKE_NALGENE_PRINTED_PARENT;
+ const jblHomeAudioSource=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE;
+ const bowersHeadphoneCreator=process.env.PENCHANT_SMOKE_BOWERS_HEADPHONE_CREATOR;
+ const klipschAudioCreator=process.env.PENCHANT_SMOKE_KLIPSCH_AUDIO_CREATOR;
+@@ -715,6 +716,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(powerBlockPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...((coffeePrintedMode==="on"||coffeePrintedMode==="hario-on")?{EXPO_PUBLIC_PENCHANT_LOCAL_COFFEE_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...((hydroPrintedMode==="on"||hydroPrintedMode==="actual")?{EXPO_PUBLIC_PENCHANT_LOCAL_HYDRO_FLASK_PRINTED_PARENT_REVIEW:"1"}:{}),
++      ...((nalgenePrintedMode==="on"||nalgenePrintedMode==="actual")?{EXPO_PUBLIC_PENCHANT_LOCAL_NALGENE_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(yetiCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1",...(yetiPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_YETI_PRINTED_PARENT_REVIEW:"1"}:{})}:{}),
+       ...(m12PrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW:"1"}:{}),
+       ...(michelinPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MICHELIN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -1817,6 +1819,13 @@ test(discoveryPhotoRecovery
+         const labels=[{text,confidence:.99,bounds:{left:.1,right:.9,top:.35,bottom:.55}}];
+         response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'none'"});response.end("self.onmessage=()=>self.postMessage("+JSON.stringify({type:"complete",labels})+");");return;
+       }
++      if(["on","off"].includes(nalgenePrintedMode)&&state.syntheticNalgeneLabelReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
++        const text=state.syntheticNalgeneLabelReceipt;state.syntheticNalgeneLabelReceipt=null;
++        assert.ok(["NALGENE 32 OZ","NALGENE 32 OZ WIDE MOUTH BOTTLE"].includes(text));
++        state.syntheticNalgeneLabelResponses=(state.syntheticNalgeneLabelResponses??0)+1;
++        const labels=[{text,confidence:.99,bounds:{left:.1,right:.9,top:.35,bottom:.55}}];
++        response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'none'"});response.end("self.onmessage=()=>self.postMessage("+JSON.stringify({type:"complete",labels})+");");return;
++      }
+       if(process.env.PENCHANT_SMOKE_HARIO_CONTROLLED_RECEIPT==="1"&&state.syntheticHarioLabelReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
+         const text=state.syntheticHarioLabelReceipt;state.syntheticHarioLabelReceipt=null;assert.ok(["HARIO MINI-SLIM CERAMIC COFFEE MILL","HARIO MINI-SLIM+ CERAMIC COFFEE MILL"].includes(text));
+         state.syntheticHarioLabelResponses=(state.syntheticHarioLabelResponses??0)+1;
+@@ -14014,7 +14023,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"||bowersPrintedMode||klipschPrintedMode||boPrintedMode||powerBlockPrintedMode||hydroPrintedMode||coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"||bowersPrintedMode||klipschPrintedMode||boPrintedMode||powerBlockPrintedMode||hydroPrintedMode||nalgenePrintedMode||coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -15578,6 +15587,24 @@ test(discoveryPhotoRecovery
+         if(controlled)assert.ok(state.syntheticHydroLabelResponses>=2);else assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));
+         assert.deepEqual(failures,[]);return;
+       }
++      if(nalgenePrintedMode){
++        const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const controlled=nalgenePrintedMode!=="actual",on=nalgenePrintedMode!=="off",missing="NALGENE 32 OZ",complete="NALGENE 32 OZ WIDE MOUTH BOTTLE",name="32 oz Wide Mouth Bottle",captionText="Synthetic Nalgene bottle label caption";
++        const {reviewedNalgenePrintedParent}=await import("../lib/reviewedNalgenePrintedParent.ts");
++        await page.evaluate(()=>{globalThis.__nalgeneWorkerReceipts=[];const NativeWorker=globalThis.Worker;globalThis.Worker=class extends NativeWorker{constructor(url,options){super(url,options);if(String(url).includes("/penchant-local-label-v1/recognize-worker.js"))this.addEventListener("message",event=>{if(event.data?.type==="complete")globalThis.__nalgeneWorkerReceipts.push(event.data.labels);});}};});
++        const labelBytes=async(label,offset=0)=>Buffer.from(await page.evaluate(({text,offset})=>{const canvas=document.createElement("canvas");canvas.width=1800;canvas.height=620;const ctx=canvas.getContext("2d");ctx.fillStyle="white";ctx.fillRect(0,0,1800,620);ctx.fillStyle="black";ctx.textAlign="center";let size=118;ctx.font="bold "+size+"px Arial";while(ctx.measureText(text).width>1720){size-=4;ctx.font="bold "+size+"px Arial";}ctx.fillText(text,900,320+offset);return canvas.toDataURL("image/png").split(",")[1];},{text:label,offset}),"base64");
++        const select=async(text,change=false,offset=0)=>{const before=await page.evaluate(()=>globalThis.__nalgeneWorkerReceipts.length);if(controlled)state.syntheticNalgeneLabelReceipt=text;const bytes=await labelBytes(text,offset);const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-nalgene-printed.png",mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();await page.waitForFunction(n=>globalThis.__nalgeneWorkerReceipts.length>n,before);return await page.evaluate(()=>globalThis.__nalgeneWorkerReceipts.at(-1));};
++        const denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),suggest=button("Use label suggestion"),hint=visibleText("Suggested from the label: "+name+" · Home. Exact printed drinkware name; confirm capacity and cap. No color, variant, SKU or link is inferred.");
++        await caption.fill(captionText);const original=await select(missing);assert.equal(reviewedNalgenePrintedParent(original,"home"),null);await denied.waitFor();assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");
++        const actual=await select(complete,true),allowed=reviewedNalgenePrintedParent(actual,"home");if(controlled)assert.equal(allowed?.product.key,"nalgene-32-oz-wide-mouth");
++        console.log(JSON.stringify({syntheticNalgeneFixture:controlled?"controlled receipt":"actual local raster",recognized:allowed?.product.key??null,labels:actual.map(r=>({text:r.text,confidence:r.confidence}))}));
++        if(on&&allowed){await hint.waitFor();assert.equal(await brand.inputValue(),"");const replaced=await select(missing,true);assert.equal(reviewedNalgenePrintedParent(replaced,"home"),null);await denied.waitFor();assert.equal(await hint.count(),0);assert.equal(await suggest.count(),0);const fresh=await select(complete,true,7);if(reviewedNalgenePrintedParent(fresh,"home")){await hint.waitFor();assert.equal(await brand.inputValue(),"");await suggest.press("Enter");}else await denied.waitFor();}
++        else await denied.waitFor();
++        if(await brand.inputValue()===""){assert.equal(await suggest.count(),0);await brand.fill("Nalgene");await button("Brand suggestion: Nalgene").press("Enter");await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("32 oz Wide Mouth");await button("Product suggestion: "+name).press("Enter");}
++        await visibleText("Home · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Nalgene");assert.equal(await link.inputValue(),"");assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);
++        if(controlled)assert.ok(state.syntheticNalgeneLabelResponses>=2);else assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));
++        assert.deepEqual(failures,[]);return;
++      }
+       if(coffeePrintedMode==="hario-on"||coffeePrintedMode==="hario-off"){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const controlled=process.env.PENCHANT_SMOKE_HARIO_CONTROLLED_RECEIPT==="1",on=coffeePrintedMode==="hario-on",missing="HARIO MINI-SLIM CERAMIC COFFEE MILL",complete="HARIO MINI-SLIM+ CERAMIC COFFEE MILL",name="Mini-Slim+ Ceramic Coffee Mill",captionText="Synthetic Hario grinder label caption";
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index 987245f..e9d89f9 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1273,3 +1273,10 @@ test("Nalgene named parent creator on and off journeys use isolated fixture swit
+   assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);
+  }
+ });
++
++test("Nalgene printed parent fixture flag separates controlled receipts and actual WebKit raster",()=>{
++ const parent={EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",EXPO_PUBLIC_PENCHANT_LOCAL_NALGENE_PRINTED_PARENT_REVIEW:"1"};
++ for(const [suite,mode] of [["nalgeneControlledPrintedOn","on"],["nalgeneControlledPrintedOff","off"],["webkitNalgeneActualPrinted","actual"]]){
++  const env=environmentForCheck(parent,suite);assert.equal(env.PENCHANT_SMOKE_NALGENE_PRINTED_PARENT,mode);assert.equal(env.PENCHANT_SMOKE_HYDRO_PRINTED_PARENT,undefined);assert.equal(env.PENCHANT_SMOKE_LOCAL_WEB_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_RECOVERED_AUTO_LABEL,"1");assert.equal(env.PENCHANT_SMOKE_WEBKIT_APP,mode==="actual"?"1":undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);assert.equal(env.EXPO_PUBLIC_PENCHANT_LOCAL_NALGENE_PRINTED_PARENT_REVIEW,undefined);
++ }
++});
+diff --git a/scripts/test-reviewed-nalgene-printed-parent.mjs b/scripts/test-reviewed-nalgene-printed-parent.mjs
+new file mode 100644
+index 0000000..5accf17
+--- /dev/null
++++ b/scripts/test-reviewed-nalgene-printed-parent.mjs
+@@ -0,0 +1,21 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++import {reviewedNalgenePrintedParent,hasWeakNalgenePrintedParent} from "../lib/reviewedNalgenePrintedParent.ts";
++import manifest from "../catalog-data/home/nalgene.json" with {type:"json"};
++const L=(text,confidence=.99,bounds)=>({text,confidence,...(bounds?{bounds}:{})});
++const full="NALGENE 32 OZ WIDE MOUTH BOTTLE";
++test("all exact Nalgene mouth styles and capacities are manually reviewable, no variants",()=>{
++ for(const p of manifest.products){const r=reviewedNalgenePrintedParent([L("NALGENE "+p.name.toUpperCase())],"home");assert.equal(r.product.key,p.slug);assert.equal(r.source,"nalgene-printed-parent");assert.equal(r.product.model,null);assert.equal(reviewedNalgenePrintedParent([L("NALGENE "+p.name.toUpperCase())],"outdoors"),null);}
++});
++test("maker logo, volume alone, incomplete mouth/cap or other-maker evidence never infer identity",()=>{
++ for(const text of ["NALGENE","NALGENE 32 OZ","NALGENE 32 OZ BOTTLE","NALGENE 32 OZ WIDE MOUTH","NALGENE 24 OZ ON THE FLY LOCK TOP BOTTLE","NALGENE 24 OZ ON-THE-FLY BOTTLE","NALGENE 32 OZ WIDE MOUTH BOTTLE BLUE","NALGENE 32 OZ ULTRALITE BOTTLE","32 OZ WIDE MOUTH BOTTLE","YETI 32 OZ WIDE MOUTH BOTTLE"])assert.equal(reviewedNalgenePrintedParent([L(text)]),null,text);
++ assert.equal(reviewedNalgenePrintedParent([L(full),L("YETI",.99)]),null);
++ assert.equal(reviewedNalgenePrintedParent([L("NALGENE",.99,{left:.2,right:.8,top:.1,bottom:.15}),L("32 OZ WIDE MOUTH BOTTLE",.99,{left:.18,right:.82,top:.17,bottom:.22})]).product.key,"nalgene-32-oz-wide-mouth");
++ assert.equal(reviewedNalgenePrintedParent([L("NALGENE"),L("32 OZ WIDE MOUTH BOTTLE")]),null);
++ assert.equal(hasWeakNalgenePrintedParent([L(full,.91)]),true);assert.equal(hasWeakNalgenePrintedParent([L(full,.99)]),false);assert.equal(hasWeakNalgenePrintedParent([L("NALGENE 32 OZ",.91)]),false);
++});
++test("flagged web and injected native review stay manual, exact and private",()=>{
++ const code=`import {localWebLabelSuggestion,localAutomaticLabelPick,localLabelNoMatchReason} from './lib/localWebLabelSuggestion.ts';import {reviewNativeVisionPhoto} from './lib/nativeVisionLabelPolicy.ts';const full=${JSON.stringify(full)},lines=[{text:full,confidence:.99}],base={photo:{uri:'file:///cache/fixture.jpg',width:1200,height:900,fileSize:1024},signal:new AbortController().signal,stillCurrent:()=>true};const native=(labels,opts={})=>reviewNativeVisionPhoto({...base,read:async()=>({labels}),...opts});console.log(JSON.stringify({manual:localWebLabelSuggestion(lines,'home'),auto:localAutomaticLabelPick(lines,'home'),weak:localLabelNoMatchReason([{text:full,confidence:.91}],'home'),native:await native(lines,{automatic:true,autoFill:true}),guidance:await native([{text:full,confidence:.91}],{allowDrinkwareGuidance:true}),incomplete:await native([{text:'NALGENE 32 OZ',confidence:.99}],{allowDrinkwareGuidance:true})}));`;
++ for(const flag of ["0","1"]){const r=spawnSync(process.execPath,["--experimental-strip-types","--input-type=module","-e",code],{encoding:"utf8",env:{PATH:process.env.PATH??"",EXPO_PUBLIC_PENCHANT_LOCAL_NALGENE_PRINTED_PARENT_REVIEW:flag,EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"1"}});assert.equal(r.status,0,r.stderr);const v=JSON.parse(r.stdout);assert.equal(v.auto,null);assert.equal(v.incomplete.drinkwareGuidance,undefined);if(flag==="1"){assert.equal(v.manual.product.key,"nalgene-32-oz-wide-mouth");assert.equal(v.native.state,"ready");assert.equal(v.native.automatic,false);assert.equal(v.weak,"weak-reviewed-label");assert.deepEqual(v.guidance,{state:"empty",drinkwareGuidance:"native-drinkware-weak-label"});}else{assert.equal(v.manual,null);assert.equal(v.native.state,"empty");assert.deepEqual(v.guidance,{state:"empty"});}}
++});

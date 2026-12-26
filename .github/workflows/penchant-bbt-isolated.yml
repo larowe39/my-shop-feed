@@ -22,16 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Nalgene optional manufacturer page and creator-to-viewer journey
+          - group: Nalgene exact controlled printed receipt and manual suggestion
             engine: chromium
-            suites: '--suite nalgeneCreatorOn'
-          - group: Nalgene creator flow without optional source offer
+            suites: '--suite nalgeneControlledPrintedOn'
+          - group: Nalgene printed review disabled and manual catalog fallback
             engine: chromium
-            suites: '--suite nalgeneCreatorOff'
-          - group: Nalgene creator and source journey on offline WebKit
+            suites: '--suite nalgeneControlledPrintedOff'
+          - group: Nalgene actual offline WebKit raster receipt
             engine: webkit
-            suites: '--suite webkitNalgeneCreatorOn'
-          - group: Nalgene parent readiness, catalog and native source verification
+            suites: '--suite webkitNalgeneActualPrinted'
+          - group: Nalgene label policy, catalog readiness, native source export
             engine: native
             suites: ''
     steps:
@@ -4223,6 +4223,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 17-file nalgene-reviewed-parents overlay.")
           PYOVERLAY
+      - name: Verify exact nalgene-printed-parent overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/nalgene-printed-parent")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="0aeeb4fcde8f30cc5f19c0a9178cbbde0ab4a0e1e8e93a0e47379c0dda6581ca" and len(m["files"])==9
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="9bd5ca2fe7228caab9fcf6c22d61a38864eee682e91b89caa4659eecc64ea20f"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 9-file nalgene-printed-parent overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4236,9 +4257,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-nalgene-parents.mjs scripts/test-reviewed-nalgene-readiness.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-hydro-flask-parents.mjs scripts/test-reviewed-hydro-flask-readiness.mjs scripts/test-reviewed-home-kitchen-catalog.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-nalgene-parents.mjs scripts/test-reviewed-nalgene-readiness.mjs scripts/test-reviewed-nalgene-printed-parent.mjs scripts/test-reviewed-hydro-flask-printed-parent.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-hydro-flask-parents.mjs scripts/test-reviewed-hydro-flask-readiness.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-native-vision-label-policy.mjs scripts/test-recognition-diagnostic-ledger.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture 'app/(tabs)/upload.tsx' lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture 'app/(tabs)/upload.tsx' lib/localWebLabelSuggestion.ts lib/reviewedNalgenePrintedParent.ts lib/nativeVisionLabelPolicy.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
