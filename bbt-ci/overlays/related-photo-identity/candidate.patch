@@ -1,0 +1,420 @@
+diff --git a/components/RelatedPhotoWall.tsx b/components/RelatedPhotoWall.tsx
+index 35c6f6d..de8a3cd 100644
+--- a/components/RelatedPhotoWall.tsx
++++ b/components/RelatedPhotoWall.tsx
+@@ -8,6 +8,7 @@ import {useAuth} from "../hooks/AuthContext";
+ import {useAppearanceStyles} from "../hooks/PenchantAppearance";
+ import {useReviewedViewerPhotoWallEligibility} from "../hooks/useReviewedViewerPhotoWallEligibility";
+ import {relatedPhotoCandidates,selectRelatedPhotos,relatedPhotoOrigin} from "../lib/relatedPhotoWall";
++import {relatedPhotoIdentity,relatedPhotoIdentitySet} from "../lib/relatedPhotoIdentity";
+ import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos";
+ import {relatedPhotoPreview} from "../lib/relatedListings";
+ import {isPrivateStagingListingPhoto} from "../lib/stagingListingPhotos";
+@@ -31,9 +32,9 @@ export function RelatedPhotoWall({anchor,creatorLabelEnabled=false,decodedPrivat
+  const fragranceRelated=creatorLabelEnabled&&process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE==="1"&&!!session?.access_token&&session.user.id===user?.id;
+  const exactNamedPhotos=useMemo(()=>ready?creatorLabelRelatedPhotos(anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated):[],
+   [ready,anchor,products,withheldCatalogProductIds,canShowSeller,decodedPrivateAnchorLabel,creatorLabelEnabled,vehicleRelated,electronicsRelated,fishingRelated,watchRelated,fragranceRelated]);
+- const exactIds=useMemo(()=>new Set(exactNamedPhotos.map(row=>row.id)),[exactNamedPhotos]);
++ const exactIds=useMemo(()=>relatedPhotoIdentitySet(exactNamedPhotos.map(row=>row.id)),[exactNamedPhotos]);
+  const exactUris=useMemo(()=>new Set(exactNamedPhotos.map(row=>row.image_url?.trim()).filter(Boolean)),[exactNamedPhotos]);
+- const candidates=useMemo(()=>ready?relatedPhotoCandidates(anchor,products,withheldCatalogProductIds,canShowSeller).filter(row=>!exactIds.has(row.id)&&!exactUris.has(row.image_url?.trim())):[],[ready,anchor,products,withheldCatalogProductIds,canShowSeller,exactIds,exactUris]);
++ const candidates=useMemo(()=>ready?relatedPhotoCandidates(anchor,products,withheldCatalogProductIds,canShowSeller).filter(row=>!exactIds.has(relatedPhotoIdentity(row.id))&&!exactUris.has(row.image_url?.trim())):[],[ready,anchor,products,withheldCatalogProductIds,canShowSeller,exactIds,exactUris]);
+  const privateCandidates=useMemo(()=>candidates.filter(row=>row.user_id!==user?.id&&isPrivateStagingListingPhoto(row.image_url)).slice(0,48),[candidates,user?.id]);
+  const review=useReviewedViewerPhotoWallEligibility(privateCandidates,ready&&process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_OLDER_PAGES==="1");
+  const photos=useMemo(()=>selectRelatedPhotos(anchor,candidates,review.isEligible),[anchor,candidates,review.isEligible]);
+diff --git a/lib/creatorLabelRelatedPhotos.ts b/lib/creatorLabelRelatedPhotos.ts
+index 316a851..cbc90fe 100644
+--- a/lib/creatorLabelRelatedPhotos.ts
++++ b/lib/creatorLabelRelatedPhotos.ts
+@@ -4,6 +4,7 @@ import {olderPublicPhotoLabelPilotEnabled} from "./olderPublicPhotoLabelHydratio
+ import {isPrivateStagingListingPhoto} from "./stagingListingPhotos.ts";
+ import {relatedPhotoPreview} from "./relatedListings.ts";
+ import {selectRelatedPhotos} from "./relatedPhotoWall.ts";
++import {relatedPhotoIdentity,relatedPhotoIdentitySet} from "./relatedPhotoIdentity.ts";
+ type Category="fitness"|"automotive"|"home"|"food-drink"|"fashion"|"electronics"|"outdoors"|"watches"|"beauty";
+ const categories:readonly Category[]=["fitness","automotive","home","food-drink","fashion","electronics","outdoors","watches","beauty"];
+ export function creatorLabelRelatedEnabled(o:{flag?:string;accountRequired?:string;backend?:string;key?:string;labelEnabled:boolean;wallEnabled:boolean}){
+@@ -15,14 +16,15 @@ export function creatorLabelRelatedEnabled(o:{flag?:string;accountRequired?:stri
+ // Sibling candidates are public approved head photos only: no new reads,
+ // private labels, owner trials, older pages or authorization expansion.
+ export function creatorLabelRelatedPhotos(anchor:Product,rows:readonly Product[],withheld:ReadonlySet<string>,canShow:(seller?:string|null)=>boolean,decodedPrivateAnchorLabel:string|null,enabled:boolean,vehiclesEnabled=false,electronicsEnabled=false,fishingEnabled=false,watchEnabled=false,fragranceEnabled=false):Product[]{
+- if(!enabled||!categories.includes(anchor.category as Category)||anchor.category==="electronics"&&!electronicsEnabled||anchor.category==="outdoors"&&!fishingEnabled||anchor.category==="watches"&&!watchEnabled||anchor.category==="beauty"&&!fragranceEnabled||!canShow(anchor.user_id)||withheld.has(anchor.id))return [];
++ const withheldKeys=relatedPhotoIdentitySet(withheld),anchorIdentity=relatedPhotoIdentity(anchor.id);
++ if(!enabled||!categories.includes(anchor.category as Category)||anchor.category==="electronics"&&!electronicsEnabled||anchor.category==="outdoors"&&!fishingEnabled||anchor.category==="watches"&&!watchEnabled||anchor.category==="beauty"&&!fragranceEnabled||!canShow(anchor.user_id)||withheldKeys.has(anchorIdentity))return [];
+  const category=anchor.category as Category,privateAnchor=isPrivateStagingListingPhoto(anchor.image_url);
+  if(privateAnchor&&(category==="outdoors"||category==="watches"||category==="beauty"||!decodedPrivateAnchorLabel))return [];
+  const exactAnchor=creatorTaggedFitnessRows([anchor],new Set([anchor.id]),new Map(),true,category,privateAnchor?()=>decodedPrivateAnchorLabel:undefined,true,undefined,vehiclesEnabled?"both":"workshop")[0]?.facet;
+  if(!exactAnchor)return [];
+  const allIds=new Set(rows.map(p=>p.id));
+  const current=creatorTaggedFitnessRows(rows,allIds,new Map(),true,category,undefined,true,undefined,vehiclesEnabled?"both":"workshop");
+- const match=current.filter(({photo,facet})=>photo.id!==anchor.id&&!withheld.has(photo.id)&&canShow(photo.user_id)&&!!relatedPhotoPreview(photo)&&
++ const match=current.filter(({photo,facet})=>relatedPhotoIdentity(photo.id)!==anchorIdentity&&!withheldKeys.has(relatedPhotoIdentity(photo.id))&&canShow(photo.user_id)&&!!relatedPhotoPreview(photo)&&
+    facet.brand===exactAnchor.brand&&facet.product===exactAnchor.product&&facet.equipment===exactAnchor.equipment&&facet.department===exactAnchor.department).map(x=>x.photo);
+  return selectRelatedPhotos(anchor,match,()=>false,9);
+ }
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 8d0bc76..edda7c5 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -22,6 +22,7 @@ import ikea from "../catalog-data/home/ikea.json" with {type:"json"};
+ import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+ import vitamix from "../catalog-data/home/zz-batch-2/vitamix.json" with {type:"json"};
++import feverTree from "../catalog-data/food-drink/fever-tree.json" with {type:"json"};
+ import redBull from "../catalog-data/food-drink/red-bull.json" with {type:"json"};
+ import monster from "../catalog-data/food-drink/monster-energy.json" with {type:"json"};
+ import celsius from "../catalog-data/food-drink/celsius.json" with {type:"json"};
+@@ -47,6 +48,7 @@ import {publicPhotoProductLabel,reviewedPrivatePhotoProductLabel} from "./photoP
+ import {olderPublicPhotoLabelPilotEnabled,type OlderPublicClothingDetails} from "./olderPublicPhotoLabelHydration.ts";
+ import {isPrivateStagingListingPhoto} from "./stagingListingPhotos.ts";
+ import {relatedPhotoPreview} from "./relatedListings.ts";
++import {relatedPhotoIdentity,conflictingRelatedPhotoIdentities} from "./relatedPhotoIdentity.ts";
+ import type {Product} from "../hooks/ProductsContext";
+ 
+ // A separate, explicitly labelled local view of a creator's own written
+@@ -218,7 +220,7 @@ for(const maker of reviewedEnergyMakers)for(const p of maker.products){
+ // authority for the two-step department/leaf; no guess from creator text.
+ const foodTaxonomy=taxonomy.categories.find(c=>c.slug==="food-drink");
+ const foodDepartments=new Map(foodTaxonomy?.subcategories?.map(d=>[d.slug,d])??[]);
+-const reviewedFoodMakers:typeof reviewedMakers=[redBull,monster,celsius,cheetos,cocaCola,dietCoke,doritos,drPepper,gatorade,lays,liquidDeath,pepsi,powerade,pringles,sprite,starbucks,stok];
++const reviewedFoodMakers:typeof reviewedMakers=[redBull,monster,celsius,cheetos,cocaCola,dietCoke,doritos,drPepper,gatorade,lays,liquidDeath,pepsi,powerade,pringles,sprite,starbucks,stok,feverTree];
+ for(const maker of reviewedFoodMakers)for(const p of maker.products){
+  const department=foodDepartments.get(p.subcategoryPath[0]);
+  const leaf=department?.subcategories?.find(x=>x.slug===p.subcategoryPath[1]);
+@@ -253,12 +255,10 @@ function publicUri(value:string|null|undefined){
+  * No unknown/replaced/hidden or older private label is used. */
+ export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],headIds:ReadonlySet<string>,olderLabels:ReadonlyMap<string,string>,enabled:boolean,category:"fitness"|"automotive"|"home"|"food-drink"|"fashion"|"electronics"|"outdoors"|"watches"|"beauty"="fitness",privateLabel?:(photo:T)=>string|null,fullFood=false,olderClothing?:ReadonlyMap<string,OlderPublicClothingDetails>,automotiveMode:CreatorAutomotiveMode="workshop"):Row<T>[]{
+  if(!enabled)return [];
+- const rows:Row<T>[]=[],seen=new Set<string>(),duplicates=new Set<string>();
+- for(const photo of photos){if(seen.has(photo.id))duplicates.add(photo.id);seen.add(photo.id);}
+- seen.clear();
++ const rows:Row<T>[]=[],seen=new Set<string>(),duplicates=conflictingRelatedPhotoIdentities(photos);
+  for(const photo of photos){
+-  const mod=photo.moderation;
+-  if(duplicates.has(photo.id)||photo.category!==category||typeof photo.brand!=="string"||!ids.test(photo.id)||!photo.user_id||!ids.test(photo.user_id)||
++  const mod=photo.moderation,identityKey=relatedPhotoIdentity(photo.id);
++  if(duplicates.has(identityKey)||photo.category!==category||typeof photo.brand!=="string"||!ids.test(photo.id)||!photo.user_id||!ids.test(photo.user_id)||
+     mod?.product_id!==photo.id||mod.status!=="approved"||mod.is_hidden!==false||mod.is_blurred!==false||
+     photo.catalog_product_id!==null||photo.catalog_variant_id!=null)continue;
+   const head=headIds.has(photo.id);
+@@ -272,11 +272,11 @@ export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],
+   const label=isPrivate?(decodedLabel&&decodedLabel===reviewedPrivatePhotoProductLabel(photo,true)?decodedLabel:null):
+     head?photo.catalog_variant_id===null?publicPhotoProductLabel(photo):null:
+     olderLabels.has(photo.id)?publicPhotoProductLabel({...photo,catalog_variant_id:null,product_label:olderLabels.get(photo.id)}):null;
+-  if(!label||seen.has(photo.id))continue;
++  if(!label||seen.has(identityKey))continue;
+   const identity=key(photo.brand)+"\u0000"+key(label);
+   const facet=category==="automotive"?automotiveFacet(identity,automotiveMode):(category==="electronics"?electronicsRows:category==="outdoors"?fishingRows:category==="watches"?watchRows:category==="beauty"?fragranceRows:category==="home"?homeRows:category==="food-drink"?(fullFood?foodRows:energyRows):category==="fashion"?clothingRows:localRows).get(identity);
+   if(facet&&category==="fashion"){const declared=head?readCreatorFashionDetails(photo):olderPair;if(!declared||declared.audience!==facet.department||declared.garment!==facet.equipment)continue;}
+-  if(facet){rows.push({photo,facet});seen.add(photo.id);}
++  if(facet){rows.push({photo,facet});seen.add(identityKey);}
+  }
+  return rows;
+ }
+diff --git a/lib/relatedListings.ts b/lib/relatedListings.ts
+index 5d56789..412ae34 100644
+--- a/lib/relatedListings.ts
++++ b/lib/relatedListings.ts
+@@ -21,6 +21,13 @@ export function relatedPhotoPreview(item: {image_url?:string|null;moderation?:Li
+     const parsed = new URL(uri);
+     const safeTransport = parsed.protocol === "https:" ||
+       (parsed.protocol === "http:" && ["127.0.0.1", "localhost"].includes(parsed.hostname));
++    // Signed/authenticated object paths and credential-bearing links are
++    // not public previews. Normal image-resize query parameters stay valid.
++    const storagePath=parsed.pathname.toLowerCase();
++    if(storagePath.includes("/storage/v1/")&&!storagePath.includes("/storage/v1/object/public/")&&!storagePath.includes("/storage/v1/render/image/public/"))return null;
++    let credentialQuery=false;
++    parsed.searchParams.forEach((_value,key)=>{if(/^(?:token|access_token|auth|authorization|signature|sig|x-amz-.+|x-goog-.+)$/i.test(key))credentialQuery=true;});
++    if(credentialQuery)return null;
+     return safeTransport && !parsed.username && !parsed.password ? parsed.href : null;
+   } catch {
+     return null;
+diff --git a/lib/relatedPhotoIdentity.ts b/lib/relatedPhotoIdentity.ts
+new file mode 100644
+index 0000000..8b32564
+--- /dev/null
++++ b/lib/relatedPhotoIdentity.ts
+@@ -0,0 +1,18 @@
++// UUID spelling is not a new listing identity. Keep non-UUID legacy IDs
++// exact, but never let a different UUID case bypass withdrawal or duplicate
++// checks. Do not normalize a receipt key when reading the actual photo.
++const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
++export function relatedPhotoIdentity(id:string):string{return uuid.test(id)?id.toLowerCase():id;}
++export function relatedPhotoIdentitySet(ids:Iterable<string>):Set<string>{
++ return new Set(Array.from(ids,relatedPhotoIdentity));
++}
++export function conflictingRelatedPhotoIdentities(rows:readonly {id:string}[]):Set<string>{
++ const seen=new Set<string>(),conflicts=new Set<string>();
++ for(const row of rows){const key=relatedPhotoIdentity(row.id);if(seen.has(key))conflicts.add(key);seen.add(key);}
++ return conflicts;
++}
++export function relatedPhotoModerationAgrees(row:{id:string;moderation?:{product_id?:string|null}|null}):boolean{
++ // Legacy public records can lack a moderation ID. An explicit ID must
++ // match the row exactly; never borrow another listing's approval.
++ return row.moderation?.product_id==null||row.moderation.product_id===row.id;
++}
+diff --git a/lib/relatedPhotoWall.ts b/lib/relatedPhotoWall.ts
+index 9605096..e4590ca 100644
+--- a/lib/relatedPhotoWall.ts
++++ b/lib/relatedPhotoWall.ts
+@@ -4,6 +4,7 @@ import { listingMediaPolicy } from "./listingMediaPolicy.ts";
+ import { relatedPhotoPreview } from "./relatedListings.ts";
+ import { isPrivateStagingListingPhoto } from "./stagingListingPhotos.ts";
+ import { normalizeSearchQuery } from "./searchRanking.ts";
++import {relatedPhotoIdentity,relatedPhotoIdentitySet,conflictingRelatedPhotoIdentities,relatedPhotoModerationAgrees} from "./relatedPhotoIdentity.ts";
+ import { TAGGED_PHOTO_COMPOSER } from "./taggedComposerMode.ts";
+ 
+ export const PHOTO_FIRST_RELATED_WALL=TAGGED_PHOTO_COMPOSER&&process.env.EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL==="1"&&process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT==="1";
+@@ -22,17 +23,19 @@ export function relatedPhotoBackCount(stack:Stack|undefined,anchor:string,canGoB
+ }
+ 
+ function candidatePhoto(row:Product){
+- return !!relatedPhotoPreview(row)||isPrivateStagingListingPhoto(row.image_url)&&row.moderation?.status==="approved"&&listingMediaPolicy(row.moderation)==="visible";
++ return relatedPhotoModerationAgrees(row)&&(!!relatedPhotoPreview(row)||isPrivateStagingListingPhoto(row.image_url)&&row.moderation?.status==="approved"&&listingMediaPolicy(row.moderation)==="visible");
+ }
+ /** Photo-led relevance, not offer comparison. Distinct photos of the same
+  * canonical product are useful; destination equality and price are irrelevant. */
+ export function relatedPhotoCandidates(anchor:Product,rows:readonly Product[],withheld:ReadonlySet<string>,canShow:(seller?:string|null)=>boolean):Product[]{
+- if(listingMediaPolicy(anchor.moderation)!=="visible")return [];
++ const anchorKey=relatedPhotoIdentity(anchor.id),withheldKeys=relatedPhotoIdentitySet(withheld),conflicts=conflictingRelatedPhotoIdentities(rows);
++ if(withheldKeys.has(anchorKey)||!relatedPhotoModerationAgrees(anchor)||listingMediaPolicy(anchor.moderation)!=="visible")return [];
+  const brand=normalizeSearchQuery(anchor.brand),category=normalizeSearchQuery(anchor.category);
+  const departments=CATEGORIES.filter(({id})=>matchProductCategory(anchor.category,id));
+  const words=new Set(normalizeSearchQuery(anchor.title).split(" ").filter(word=>word.length>=4));
+  const ranked=rows.flatMap((row,index)=>{
+-  if(row.id===anchor.id||withheld.has(row.id)||!canShow(row.user_id)||!publicDiscoveryDisplaysPost(row)||!candidatePhoto(row))return [];
++  const key=relatedPhotoIdentity(row.id);
++  if(key===anchorKey||withheldKeys.has(key)||conflicts.has(key)||!canShow(row.user_id)||!publicDiscoveryDisplaysPost(row)||!candidatePhoto(row))return [];
+   const sameProduct=!!anchor.catalog_product_id&&row.catalog_product_id===anchor.catalog_product_id;
+   const sameCategory=!!category&&normalizeSearchQuery(row.category)===category;
+   const sameDepartment=departments.some(({id})=>matchProductCategory(row.category,id));
+@@ -47,12 +50,14 @@ export function relatedPhotoCandidates(anchor:Product,rows:readonly Product[],wi
+ }
+ export function selectRelatedPhotos(anchor:Product,candidates:readonly Product[],isReviewed:(row:Product)=>boolean,limit=9):Product[]{
+  if(!Number.isSafeInteger(limit)||limit<1||limit>24)return [];
+- const seenIds=new Set([anchor.id]),seenImages=new Set(anchor.image_url?[anchor.image_url.trim()]:[]),seenCreators=new Set<string>();
++ if(!relatedPhotoModerationAgrees(anchor))return [];
++ const conflicts=conflictingRelatedPhotoIdentities(candidates),seenIds=new Set([relatedPhotoIdentity(anchor.id)]),seenImages=new Set(anchor.image_url?[anchor.image_url.trim()]:[]),seenCreators=new Set<string>();
+  const first:Product[]=[],later:Product[]=[];
+  for(const row of candidates){
+-  if(seenIds.has(row.id)||!candidatePhoto(row)||!relatedPhotoPreview(row)&&!isReviewed(row))continue;
++  const key=relatedPhotoIdentity(row.id);
++  if(seenIds.has(key)||conflicts.has(key)||!candidatePhoto(row)||!relatedPhotoPreview(row)&&!isReviewed(row))continue;
+   const uri=row.image_url?.trim();if(!uri||seenImages.has(uri))continue;
+-  seenIds.add(row.id);seenImages.add(uri);
++  seenIds.add(key);seenImages.add(uri);
+   // Prefer one photo per creator before filling with other good matches.
+   if(row.user_id&&seenCreators.has(row.user_id)){later.push(row);continue;}
+   if(row.user_id)seenCreators.add(row.user_id);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f2ccb5e..3730ad8 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -299,6 +299,8 @@ const suites = Object.freeze({
+   creatorLabelVehicleRelated:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"vehicle",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelVehicleRelatedDisabled:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"vehicle-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelVehicleRelatedPrivate:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"private-vehicle",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorLabelRelatedIdentityOn:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"identity",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorLabelRelatedIdentityOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"identity-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelRelatedWallOn:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelRelatedWallOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelRelatedPrivateRefresh:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"private-refresh",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index ef39602..67d75f0 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -99,3 +99,16 @@ test("fragrance exact related requires independent flag, full public format and
+  assert.deepEqual(creatorLabelRelatedPhotos(privatePhoto,data,withheld,show,privatePhoto.product_label,true,false,false,false,false,true),[]);
+  assert.deepEqual(creatorLabelRelatedPhotos(a,data,new Set([b.id]),show,null,true,false,false,false,false,true),[]);
+ });
++
++test("creator label siblings reject case-variant conflicts and withhold IDs across alternate UUID spellings",()=>{
++ const base=(n,pid,extra={})=>row(n,{id:pid,moderation:{product_id:pid,status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const anchor=base(1,"a3400000-0000-4000-8000-000000000001");
++ const other=base(2,"b3400000-0000-4000-8000-000000000002");
++ const conflict=base(3,"c3400000-0000-4000-8000-000000000003");
++ const sameConflict=base(4,conflict.id.toUpperCase(),{brand:"Other"});
++ const alternate=base(5,anchor.id.toUpperCase());
++ const safe=row(6);
++ const data=[anchor,other,conflict,sameConflict,alternate,safe];
++ assert.deepEqual(creatorLabelRelatedPhotos(anchor,data,new Set([other.id.toUpperCase()]),()=>true,null,true),[safe]);
++ assert.deepEqual(creatorLabelRelatedPhotos(anchor,data,new Set([anchor.id.toUpperCase()]),()=>true,null,true),[]);
++});
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index 50a2d18..9813d88 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -165,7 +165,7 @@ test("full Food & Drink roster requires reviewed two-level taxonomy, exact paren
+  const root=new URL("../catalog-data/food-drink/",import.meta.url);
+  const manifests=await Promise.all((await readdir(root)).filter(x=>x.endsWith(".json")).map(async f=>JSON.parse(await readFile(new URL(f,root),"utf8"))));
+  const reviewed=manifests.flatMap(m=>(m.products??[]).filter(x=>x.source?.type==="manufacturer"&&x.source.market==="US"&&x.subcategoryPath.length===2).map(x=>({maker:m.brand.name,p:x})));
+- assert.equal(reviewed.length,66);
++ assert.equal(reviewed.length,73);
+  const opt={...flags,category:"food-drink",foodVisible:true};
+  assert.equal(creatorTaggedFoodBrowseEnabled(opt),true);assert.equal(creatorTaggedFoodBrowseEnabled({...opt,flag:"0"}),false);assert.equal(creatorTaggedFoodBrowseEnabled({...opt,foodVisible:false}),false);
+  const data=reviewed.map(({maker,p},i)=>photo(i+100,{category:"food-drink",brand:maker,product_label:p.name}));
+@@ -174,10 +174,14 @@ test("full Food & Drink roster requires reviewed two-level taxonomy, exact paren
+  const variants={...photo(403),category:"food-drink",brand:"Red Bull",product_label:"Red Bull Energy Drink 12 fl oz"};
+  const all=[...data,laCroix,wrong,variants],heads=new Set(all.map(p=>p.id));
+  const rows=creatorTaggedFitnessRows(all,heads,new Map(),true,"food-drink",undefined,true);
+- assert.equal(rows.length,66);assert.equal(creatorTaggedFitnessRows(all,heads,new Map(),true,"food-drink").length,12);
++ assert.equal(rows.length,73);assert.equal(creatorTaggedFitnessRows(all,heads,new Map(),true,"food-drink").length,12);
+  assert.equal(creatorTaggedFitnessRows(all,heads,new Map(),false,"food-drink",undefined,true).length,0);
+  const depts=creatorTaggedFitnessChoices(rows,{});assert.deepEqual(depts.map(x=>x.label),["Beverages","Snacks"]);
+- assert.deepEqual(depts.map(x=>x.count),[54,12]);
++ assert.deepEqual(depts.map(x=>x.count),[61,12]);
++ const beverages=chooseCreatorTaggedFitnessStep(rows,{},"beverages"),soft=chooseCreatorTaggedFitnessStep(rows,beverages,"soft-drinks"),mixers=chooseCreatorTaggedFitnessStep(rows,soft,"fever-tree");
++ assert.ok(creatorTaggedFitnessChoices(rows,mixers).some(x=>x.label==="Fever-Tree Premium Ginger Beer"));
++ const ginger=chooseCreatorTaggedFitnessStep(rows,mixers,"fever-tree-premium-ginger-beer");
++ assert.equal(creatorTaggedFitnessPhotos(rows,ginger).length,1);
+  const snacks=chooseCreatorTaggedFitnessStep(rows,{},"snacks");assert.deepEqual(snacks,{department:"snacks"});
+  assert.deepEqual(creatorTaggedFitnessChoices(rows,snacks).map(x=>x.label),["Cheese Snacks","Potato Chips","Potato Crisps","Tortilla Chips"]);
+  const cheese=chooseCreatorTaggedFitnessStep(rows,snacks,"cheese-snacks"),maker=chooseCreatorTaggedFitnessStep(rows,cheese,"cheetos");
+@@ -197,7 +201,8 @@ test("reviewed clothing creator lane requires exact maker and parent plus cohere
+  const {creatorTaggedClothingBrowseEnabled}=await import("../lib/creatorTaggedFitnessBrowse.ts");
+  const {readFile}=await import("node:fs/promises");
+  const roster=JSON.parse(await readFile(new URL("../lib/reviewedFashionStarterDetails.json",import.meta.url),"utf8"));
+- assert.equal(roster.length,82);
++ assert.equal(roster.length,88);
++ assert.equal(roster.filter(r=>r.brandName==="Buck Mason").length,6);
+  assert.deepEqual(roster.filter(r=>r.brandName==="Carhartt"&&r.name.includes("Detroit")).map(r=>r.audience).sort(),["men","women"]);
+  const opt={...flags,category:"fashion",creatorFashionEnabled:true};
+  assert.equal(creatorTaggedClothingBrowseEnabled(opt),true);assert.equal(creatorTaggedClothingBrowseEnabled({...opt,creatorFashionEnabled:false}),false);
+@@ -209,7 +214,7 @@ test("reviewed clothing creator lane requires exact maker and parent plus cohere
+    alter(1004,{product_label:null,title:a.product_label}),alter(1005,{brand:"Acne Studios"}),alter(1006,{catalog_product_id:id(333)}),alter(1007,{catalog_variant_id:id(334)})];
+  const heads=new Set([...data,...wrong].map(p=>p.id));
+  const rows=creatorTaggedFitnessRows([...data,...wrong],heads,new Map(),true,"fashion");
+- assert.equal(rows.length,82);
++ assert.equal(rows.length,88);
+  assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>x.label),["Men’s","Women’s","Unisex"]);
+  const men=chooseCreatorTaggedFitnessStep(rows,{},"men"),pants=chooseCreatorTaggedFitnessStep(rows,men,"pants"),maker=chooseCreatorTaggedFitnessStep(rows,pants,"dickies");
+  assert.ok(creatorTaggedFitnessChoices(rows,maker).some(x=>x.label===a.product_label));
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b4c58cd..3650b79 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -806,7 +806,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorLabelRelatedMode==="fragrance"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{}),
+       ...(creatorLabelRelatedMode==="watch"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),
+       ...(creatorLabelRelatedMode==="fishing"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),
+-      ...(creatorLabelRelatedMode?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorLabelRelatedMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{}),...(["vehicle","private-vehicle"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(["electronics","private-electronics","electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorLabelRelatedMode.startsWith("private")?{EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS:"1"}:{})}:{}),
++      ...(creatorLabelRelatedMode?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorLabelRelatedMode!=="off"&&!creatorLabelRelatedMode.endsWith("-disabled")?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{}),...(["vehicle","private-vehicle"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(["electronics","private-electronics","electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorLabelRelatedMode.startsWith("private")?{EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS:"1"}:{})}:{}),
+       ...(["on","return","gestures","cold"].includes(reviewedRelatedWallMode)?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1"}:{}),
+       ...(reviewedRelatedWallMode==="gestures"?{EXPO_PUBLIC_PENCHANT_RELATED_WALL_GESTURES:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_CREATOR_WALL_GESTURES==="1"?{EXPO_PUBLIC_PENCHANT_CREATOR_WALL_GESTURES:"1"}:{}),
+@@ -2290,9 +2290,19 @@ test(discoveryPhotoRecovery
+       const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":fishing?"Vanford FA":electronics?"WH-1000XM5":vehicle?"Road Glide":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:fragrance?"Jo Malone London":watch?"Rolex":fishing?"Daiwa":electronics?"JBL":vehicle?"Indian Motorcycle":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
+       const sameUri=row(8,"Duplicated sibling image",{image_url:same.image_url}),privateOther=row(9,"Private sibling",{user_id:otherOwner,image_url:stagingPath(otherOwner).replace("-a1.png","-a2.png")});
+       const hidden=row(10,"Hidden sibling",{product_moderation:{product_id:id(10),status:"hidden",is_hidden:true,is_blurred:false}});
+-      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden];
++      const identityCase=creatorLabelRelatedMode.startsWith("identity");
++      const collisionId="a3400000-0000-4000-8000-000000000021",mismatchId="b3400000-0000-4000-8000-000000000022";
++      const collision=row(21,"Conflicting duplicate listing",{id:collisionId,product_moderation:{product_id:collisionId,status:"approved",is_hidden:false,is_blurred:false}});
++      const collision2=row(22,"Conflicting duplicate withdrawn",{id:collisionId.toUpperCase(),product_moderation:{product_id:collisionId.toUpperCase(),status:"hidden",is_hidden:true,is_blurred:false}});
++      const mismatch=row(23,"Wrong approval listing",{id:mismatchId,product_moderation:{product_id:anchor.id,status:"approved",is_hidden:false,is_blurred:false}});
++      const signed=row(24,"Signed sibling must not be loaded",{image_url:origin+"/storage/v1/object/sign/product-images/private.png?token=synthetic-fixture"});
++      const additions=identityCase?[collision,collision2,mismatch,signed]:[];
++      let detailBadReads=0,checkingDetail=false;
++      if(identityCase)await page.route(u=>u.origin===origin&&u.pathname==="/storage/v1/object/sign/product-images/private.png",r=>{if(checkingDetail)detailBadReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
++      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions];
+       let pickerMediaGate=null;
+       await page.route(u=>u.origin===origin&&u.pathname.startsWith("/creator-related-photo-"),async r=>{
++        if(identityCase&&checkingDetail&&[collision.image_url,collision2.image_url,mismatch.image_url].includes(r.request().url()))detailBadReads++;
+         if(publicCollectionDecodeMode&&r.request().url()===same.image_url&&pickerMediaGate){
+           const gate=pickerMediaGate;gate.reads++;gate.entered();
+           await gate.wait;
+@@ -2315,13 +2325,16 @@ test(discoveryPhotoRecovery
+         return r.fulfill({status:200,contentType:"image/png",headers:{"Cache-Control":"private, no-store"},body:fixtureAvatarPng}).catch(()=>{});
+       });
+       await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");await page.getByRole("tab",{name:/Feed$/}).waitFor();
+-      await page.goto(origin+"/"+anchor.id);await page.getByRole("heading",{name:anchor.title,exact:true}).waitFor();
++      checkingDetail=true;await page.goto(origin+"/"+anchor.id);await page.getByRole("heading",{name:anchor.title,exact:true}).waitFor();
+       const exact=page.getByTestId("creator-label-related-photos"),tile=(name,scope=page)=>scope.getByRole("button",{name:"Open "+name,exact:true});
+       if(privateAnchor){
+         await enteredPromise;assert.equal(await exact.count(),0,"private anchor label has no meaning before original bytes decode");release();
+       }
+-      if(!on){await page.getByRole("heading",{name:"More photos to explore",exact:true}).waitFor();assert.equal(await exact.count(),0);assert.deepEqual(failures,[]);return;}
++      if(!on){await page.getByRole("heading",{name:"More photos to explore",exact:true}).waitFor();assert.equal(await exact.count(),0);
++        if(identityCase){await tile(same.title).waitFor();for(const invalid of additions)assert.equal(await tile(invalid.title).count(),0);assert.equal(detailBadReads,0);}
++        assert.deepEqual(failures,[]);return;}
+       await exact.waitFor();await tile(same.title,exact).locator("img").waitFor();await tile(same2.title,exact).waitFor();
++      if(identityCase){for(const invalid of additions)assert.equal(await tile(invalid.title).count(),0);assert.equal(detailBadReads,0);}
+       if(["electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)){
+         const target=tile(same.title,exact).and(page.getByTestId("discover-double-tap-photo"));
+         let likes=0,liked=false;const actorReads=new Map();
+@@ -5529,7 +5542,8 @@ test(discoveryPhotoRecovery
+       const drinks=[row(6,"Creator energy photo","Red Bull","Red Bull Energy Drink"),row(7,"Creator sports photo","Gatorade","Gatorade Thirst Quencher Lemon-Lime"),row(8,"Creator soda photo","Coca-Cola","Coca-Cola Original"),row(9,"Creator coffee photo","Starbucks","Starbucks Frappuccino Mocha"),row(10,"Creator water photo","Liquid Death","Liquid Death Mountain Water (Sparkling)")];
+       const unknown=row(11,"Unreviewed creator parent","LaCroix","LaCroix Lime"),wrong=row(12,"Wrong maker label","Doritos",cheetos.product_label),linked=row(13,"Linked creator label","Cheetos",cheetos.product_label,{catalog_product_id:id(99)});
+       const hidden=row(14,"Hidden creator label","Cheetos",cheetos.product_label,{image_url:hiddenImage,product_moderation:{product_id:id(14),status:"hidden",is_hidden:true,is_blurred:false}});
+-      const posts=[cheetos,puffs,doritos,lays,pringles,...drinks,unknown,wrong,linked,hidden];
++      const ginger=row(15,"Creator ginger beer photo","Fever-Tree","Fever-Tree Premium Ginger Beer"),tonic=row(16,"Creator tonic photo","Fever-Tree","Fever-Tree Premium Tonic Water"),wrongPackage=row(17,"Unreviewed mixer package","Fever-Tree","Fever-Tree Premium Ginger Beer 4-pack");
++      const posts=[cheetos,puffs,doritos,lays,pringles,...drinks,ginger,tonic,wrongPackage,unknown,wrong,linked,hidden];
+       let forbidden=0,extraReads=0;
+       await page.setViewportSize({width:360,height:590});
+       await page.route(image,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+@@ -5562,6 +5576,9 @@ test(discoveryPhotoRecovery
+       await back.press("Enter");await heading.filter({hasText:"Cheetos"}).waitFor();await back.press("Enter");await heading.filter({hasText:"Cheese Snacks"}).waitFor();await back.press("Enter");await heading.filter({hasText:"Snacks"}).waitFor();await back.press("Enter");await choose("Beverages").press("Enter");
+       for(const leaf of ["Energy Drinks","Soft Drinks","Sports Drinks","Ready-to-Drink Coffee","Sparkling Water"])await choose(leaf).waitFor();
+       await choose("Sports Drinks").press("Enter");await choose("Gatorade").press("Enter");await tile(drinks[1].title).waitFor();assert.equal(await tile(cheetos.title).count(),0);
++      await back.press("Enter");await heading.filter({hasText:"Sports Drinks"}).waitFor();await back.press("Enter");await choose("Soft Drinks").press("Enter");
++      await choose("Fever-Tree").press("Enter");await tile(ginger.title).waitFor();await tile(tonic.title).waitFor();assert.equal(await tile(wrongPackage.title).count(),0);assert.equal(await tile(drinks[2].title).count(),0);
++      await choose(ginger.product_label).press("Enter");await tile(ginger.title).waitFor();assert.equal(await tile(tonic.title).count(),0);
+       await page.getByRole("button",{name:"All Food & Drink",exact:true}).press("Enter");await tile(unknown.title).waitFor();await tile(linked.title).waitFor();
+       assert.equal(state.likeWrites+state.saveWrites+state.shopClicks+forbidden+extraReads,0);assert.deepEqual(failures,[]);return;
+     }
+@@ -15330,14 +15347,15 @@ test(discoveryPhotoRecovery
+           assert.equal(await button("Use label suggestion").count(),0);
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();assert.equal(await search.inputValue(),"");
+           const name="BILLY Bookcase, white, 31 1/2 x 11 x 79 1/2 in",otherName="KALLAX Shelf Unit, white, 30 1/8 x 57 5/8 in";
+-          const first=button("Product suggestion: "+name),second=button("Product suggestion: "+otherName);
++          const suggestion=label=>button("Product suggestion: "+label+", "+(label===name?"205.220.46":"206.316.63"));
++          const first=suggestion(name),second=suggestion(otherName);
+           await search.fill("205.220.46");await first.waitFor();assert.equal(await second.count(),0);await first.press("Enter");
+           await visibleText("Home · Filled from the product").waitFor();assert.equal(await caption.inputValue(),postTitle);
+           const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
+           await link.waitFor();assert.equal(await link.inputValue(),"");
+           const enabled=officialPageMode==="ikea-source";
+           const billy="https://www.ikea.com/us/en/p/billy-bookcase-white-20522046/",kallax="https://www.ikea.com/us/en/p/kallax-shelf-unit-white-20631663/";
+-          const select=async(term,label)=>{await change.press("Enter");await search.fill(term);await button("Product suggestion: "+label).press("Enter");await visibleText("Home · Filled from the product").waitFor();};
++          const select=async(term,label)=>{await change.press("Enter");await search.fill(term);await suggestion(label).press("Enter");await visibleText("Home · Filled from the product").waitFor();};
+           if(enabled){await visibleText("Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.").waitFor();await add.press("Enter");assert.equal(await link.inputValue(),billy);}else assert.equal(await add.count(),0);
+           await select("20631663",otherName);
+           if(enabled){
+diff --git a/scripts/test-related-listings.mjs b/scripts/test-related-listings.mjs
+index 0c5b6a2..a53a1ea 100644
+--- a/scripts/test-related-listings.mjs
++++ b/scripts/test-related-listings.mjs
+@@ -94,3 +94,15 @@ test("photo-first pilot excludes pending and failed related posts",()=>{
+     image_url:"https://example.invalid/"+status+".jpg",moderation:{status}}));
+  assert.equal(relatedListings(anchor,unavailable).length,process.env.EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY==="1"?0:2);
+ });
++
++test("public preview blocks signed or authenticated storage media while allowing normal image resizing",()=>{
++ const item={moderation:{status:"approved"},image_url:"https://images.example.invalid/photo.png?auto=format&fit=crop&w=900"};
++ assert.equal(relatedPhotoPreview(item),item.image_url);
++ for(const image_url of [
++  "https://fixture.invalid/storage/v1/object/sign/product-images/private.png?token=fixture",
++  "https://fixture.invalid/storage/v1/object/authenticated/product-images/private.png",
++  "https://fixture.invalid/storage/v1/object/public/product-images/photo.png?token=fixture",
++  "https://fixture.invalid/image.png?X-Amz-Signature=fixture",
++  "https://fixture.invalid/image.png?signature=fixture",
++ ])assert.equal(relatedPhotoPreview({...item,image_url}),null);
++});
+diff --git a/scripts/test-related-photo-wall.mjs b/scripts/test-related-photo-wall.mjs
+index f4a8495..9cea676 100644
+--- a/scripts/test-related-photo-wall.mjs
++++ b/scripts/test-related-photo-wall.mjs
+@@ -33,3 +33,13 @@ test("related hint is a fixed internal anchor and back only reuses the exact ret
+  assert.equal(relatedPhotoBackCount(stack,id(1),false),0);
+  assert.equal(relatedPhotoBackCount({index:3,routes:[...stack.routes.slice(0,2),{name:"sign-in"},stack.routes[2]]},id(1),true),2);
+ });
++
++test("related wall does not surface alternate UUID spellings, withheld identities or contradictory row receipts",()=>{
++ const aid="a3400000-0000-4000-8000-000000000001",wid="b3400000-0000-4000-8000-000000000002",did="c3400000-0000-4000-8000-000000000003",mid="d3400000-0000-4000-8000-000000000004";
++ const full=(n,id,extra={})=>row(n,{id,moderation:{...approved,product_id:id},...extra});
++ const anchor=full(1,aid),alternate=full(2,aid.toUpperCase()),withheld=full(3,wid),first=full(4,did),second=full(5,did.toUpperCase(),{moderation:{...approved,product_id:did.toUpperCase(),is_hidden:true}}),mismatched=full(6,mid,{moderation:{...approved,product_id:aid}}),safe=full(7,id(7));
++ const candidates=relatedPhotoCandidates(anchor,[alternate,withheld,first,second,mismatched,safe],new Set([wid.toUpperCase()]),()=>true);
++ assert.deepEqual(candidates.map(r=>r.id),[safe.id]);
++ assert.deepEqual(relatedPhotoCandidates(anchor,[safe],new Set([aid.toUpperCase()]),()=>true),[]);
++ assert.deepEqual(selectRelatedPhotos(anchor,[alternate,first,second,mismatched,safe],()=>false),[safe]);
++});
