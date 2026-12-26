@@ -15,20 +15,18 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Private Ledger receipt and source outcome - ${{ matrix.group }}
+    name: Captured social writes and retry - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Captured account and credential rotation
-            suites: --suite ledgerCredentialRotation --suite ledgerSessionBoundary
-          - group: Feedback receipt deadline and draft recovery
-            suites: --suite ledgerNetworkDeadline --suite feedbackLedgerDraftChoice
-          - group: Signed-in source and Feed feedback
-            suites: --suite publicSourceHostPrivateLedgerAccountGate --suite feedRecoveryPrivateLedger
-          - group: Private aggregate triage, press session and native
+          - group: Held Like and Save and exact-point recovery
+            suites: --suite reactionWriteDeadline --suite reactionSession
+          - group: Held Follow and signed-in account boundaries
+            suites: --suite followWriteDeadline --suite sellerFollowSession --suite completeMembershipPaging
+          - group: Reaction authorization, complete membership and native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -712,6 +710,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact six-file private Ledger receipt overlay.")
           PYOVERLAY
+      - name: Verify exact captured social authorization overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/social-captured-authorization")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="443ac25165b1ffde2e39188e02bb7341e24cea80efc01a48a7173ee560d76f74" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="1a31dae2b3d17252cc9580801d7e612a15e6d15665cb8b9adfcd2cfa049d82af"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact four-file social authorization overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -721,19 +740,19 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify private aggregate triage, press session and native maps
-        if: matrix.group == 'Private aggregate triage, press session and native'
+      - name: Verify reaction authorization, complete membership and native maps
+        if: matrix.group == 'Reaction authorization, complete membership and native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-summarize-feedback-ledger.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-feedback-ledger-csv.mjs scripts/test-feedback-ledger.mjs scripts/test-ledger-network-deadline.mjs
+          node --experimental-strip-types --test scripts/test-reaction-write-deadline.mjs scripts/test-complete-uuid-membership.mjs scripts/test-saved-receipt-point-read.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --category-ledger-fixture components/FeedbackLedger.tsx lib/feedbackLedger.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture hooks/ProductsContext.tsx lib/reactionWriteDeadline.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic private Ledger journeys
+      - name: Verify synthetic reaction recovery journeys
         if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}

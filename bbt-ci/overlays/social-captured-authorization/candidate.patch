@@ -1,0 +1,170 @@
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index 51e896b..e0a61ef 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -11,7 +11,7 @@ import {catalogHeadConflictingPhotoIds,relatedPhotoIdentitySet,relatedPhotoIdent
+ import { confirmListingEditWrite,listingEditReceiptMatchesPatch } from "../lib/listingEditWrite";
+ import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
+ import {MEMBERSHIP_PAGE_SIZE,readCompleteUuidMembership} from "../lib/completeUuidMembership";
+-import {readReactionWriteReceipt} from "../lib/reactionWriteDeadline";
++import {reactionWriteAuthorization,readCapturedReactionWriteReceipt} from "../lib/reactionWriteDeadline";
+ import {reconcileSavedPointChunk} from "../lib/savedReceiptPointRead";
+ import { optionalCatalogRead } from "../lib/optionalCatalogRead";
+ import {readOwnerBoundSearchTerms,type CatalogTermsScope} from "../lib/ownerBoundSearchTerms";
+@@ -740,7 +740,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       reaction: ProductReaction,
+       desiredActive?: boolean,
+     ): Promise<ToggleReactionResult> => {
+-      if (!viewerId || viewerRef.current !== viewerId) {
++      const authorization=reactionWriteAuthorization(viewerId,session);
++      if (!viewerId || !authorization || viewerRef.current !== viewerId) {
+         return "auth_required";
+       }
+ 
+@@ -765,13 +766,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+       let checkedUnconfirmedWrite = false;
+       try {
+         const record = { user_id: viewerId, product_id: productId };
+-        const receipt=await readReactionWriteReceipt(signal=>!nextActive
+-          ? supabase.from(table).delete().eq("user_id", viewerId).eq("product_id", productId).abortSignal(signal)
++        const receipt=await readCapturedReactionWriteReceipt(authorization,sameActor,(signal,bearer)=>!nextActive
++          ? supabase.from(table).delete().eq("user_id", viewerId).eq("product_id", productId).setHeader("Authorization",bearer).abortSignal(signal)
+           // Restoring a saved item is an explicit, idempotent add. An item
+           // saved on another device is not removed by choosing Restore.
+           : desiredActive === true
+-            ? supabase.from(table).upsert(record, { onConflict: "user_id,product_id", ignoreDuplicates: true }).abortSignal(signal)
+-            : supabase.from(table).insert(record).abortSignal(signal));
++            ? supabase.from(table).upsert(record, { onConflict: "user_id,product_id", ignoreDuplicates: true }).setHeader("Authorization",bearer).abortSignal(signal)
++            : supabase.from(table).insert(record).setHeader("Authorization",bearer).abortSignal(signal));
+ 
+         if (!sameActor()) return "auth_required";
+         if (receipt.state==="unconfirmed") {
+@@ -810,7 +811,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+         }
+       }
+     },
+-    [loadUserReactions, setPending, setReactionActive, viewerId]
++    [loadUserReactions, setPending, setReactionActive, viewerId, session]
+   );
+ 
+   const toggleLike = useCallback(
+@@ -832,7 +833,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+ 
+   const toggleFollow = useCallback(
+     async (sellerId: string): Promise<ToggleReactionResult> => {
+-      if (!user?.id) {
++      const authorization=reactionWriteAuthorization(user?.id,session);
++      if (!user?.id || !authorization) {
+         return "auth_required";
+       }
+ 
+@@ -865,9 +867,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+ 
+       let checkedUnconfirmedWrite=false;
+       try {
+-        const receipt=await readReactionWriteReceipt(signal=>wasFollowing
+-          ?supabase.from("user_follows").delete().eq("follower_id",user.id).eq("following_id",sellerId).abortSignal(signal)
+-          :supabase.from("user_follows").insert({follower_id:user.id,following_id:sellerId}).abortSignal(signal));
++        const receipt=await readCapturedReactionWriteReceipt(authorization,sameActor,(signal,bearer)=>wasFollowing
++          ?supabase.from("user_follows").delete().eq("follower_id",user.id).eq("following_id",sellerId).setHeader("Authorization",bearer).abortSignal(signal)
++          :supabase.from("user_follows").insert({follower_id:user.id,following_id:sellerId}).setHeader("Authorization",bearer).abortSignal(signal));
+         if(!sameActor())return "auth_required";
+         if(receipt.state==="unconfirmed"){
+           checkedUnconfirmedWrite=true;
+@@ -902,7 +904,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+         }
+       }
+     },
+-    [loadUserFollows, user?.id]
++    [loadUserFollows, user?.id, session]
+   );
+ 
+   const addProduct = async (
+diff --git a/lib/reactionWriteDeadline.ts b/lib/reactionWriteDeadline.ts
+index 68ea1b6..c62f7cc 100644
+--- a/lib/reactionWriteDeadline.ts
++++ b/lib/reactionWriteDeadline.ts
+@@ -11,3 +11,19 @@ export async function readReactionWriteReceipt<T extends {error:unknown;status:n
+   return response.error&&response.status===0?{state:"unconfirmed"}:{state:"receipt",response};
+  }catch{return {state:"unconfirmed"};}
+ }
++
++// Capture the visible signed-in viewer's authorization before deferring a
++// social write. The shared SDK must not pick a later account's credential.
++export function reactionWriteAuthorization(viewerId:string|null|undefined,session:{user?:{id?:unknown}|null;access_token?:unknown}|null|undefined):string|null{
++ const token=session?.access_token;
++ return viewerId&&session?.user?.id===viewerId&&typeof token==="string"&&token.length>0&&token.length<=8192&&!/[\s\u0000-\u001f\u007f]/u.test(token)?"Bearer "+token:null;
++}
++export function readCapturedReactionWriteReceipt<T extends {error:unknown;status:number}>(
++ authorization:string,stillCurrent:()=>boolean,write:(signal:AbortSignal,authorization:string)=>PromiseLike<T>,
++ timeoutMs=REACTION_WRITE_DEADLINE_MS,
++):Promise<ReactionWriteReceipt<T>>{
++ return readReactionWriteReceipt(signal=>{
++  if(!stillCurrent())throw Error("Reaction viewer changed before dispatch");
++  return write(signal,authorization);
++ },timeoutMs);
++}
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4808f28..5f2267c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -24800,11 +24800,16 @@ test(discoveryPhotoRecovery
+     if(process.env.PENCHANT_SMOKE_FOLLOW_WRITE_DEADLINE==="1"){
+       await signInFromProfile();await page.goto(origin+"/seller/"+sellerId);
+       const btn=name=>page.getByRole("button",{name,exact:true});await btn("Follow creator").waitFor();
++      const capturedBearer=await page.evaluate(()=>{
++        const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));
++        return "Bearer "+JSON.parse(localStorage.getItem(key)).access_token;
++      });
+       let releaseAdd,releaseRemove,seenAdd,seenRemove;const addHold=new Promise(r=>releaseAdd=r),removeHold=new Promise(r=>releaseRemove=r),addSeen=new Promise(r=>seenAdd=r),removeSeen=new Promise(r=>seenRemove=r);const writes=[];
+       const path=u=>u.origin===origin&&u.pathname==="/rest/v1/user_follows";
+       testContext.after(()=>{releaseAdd();releaseRemove();});
+       await page.route(path,async r=>{
+         const req=r.request();if(req.method()==="GET"||req.method()==="HEAD")return r.fallback();
++        assert.equal(req.headers().authorization,capturedBearer);
+         if(req.method()==="POST"){
+           assert.deepEqual(req.postDataJSON(),{follower_id:commerceCreatorId,following_id:sellerId});assert.deepEqual(writes,[]);writes.push("POST");
+           state.followingSeller=true;state.failFollowReads=true;seenAdd();await addHold;return r.fulfill({status:201}).catch(()=>{});
+@@ -24828,6 +24833,10 @@ test(discoveryPhotoRecovery
+     if(process.env.PENCHANT_SMOKE_REACTION_WRITE_DEADLINE==="1"){
+       await signInFromProfile();await page.goto(origin+"/"+productId);
+       const btn=name=>page.getByRole("button",{name,exact:true});await btn("Like product").waitFor();await btn("Save product").waitFor();
++      const capturedBearer=await page.evaluate(()=>{
++        const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));
++        return "Bearer "+JSON.parse(localStorage.getItem(key)).access_token;
++      });
+       const path=u=>u.origin===origin&&["/rest/v1/product_likes","/rest/v1/product_saves"].includes(u.pathname);
+       let releaseLike,releaseSave,seenLike,seenSave;const likeHeld=new Promise(r=>releaseLike=r),saveHeld=new Promise(r=>releaseSave=r),likeSeen=new Promise(r=>seenLike=r),saveSeen=new Promise(r=>seenSave=r);
+       const writes=[],readback={like:0,save:0};
+@@ -24835,6 +24844,7 @@ test(discoveryPhotoRecovery
+       await page.route(path,async r=>{
+         const req=r.request(),kind=new URL(req.url()).pathname.endsWith("product_likes")?"like":"save";
+         if(req.method()==="GET"){if(writes.includes(kind))readback[kind]++;return r.fallback();}
++        assert.equal(req.headers().authorization,capturedBearer);
+         assert.equal(req.method(),"POST");assert.deepEqual(req.postDataJSON(),{user_id:commerceCreatorId,product_id:productId});
+         assert.ok(!writes.includes(kind),"held operation must never be replayed");writes.push(kind);
+         if(kind==="like"){state.liked=true;seenLike();await likeHeld;}
+diff --git a/scripts/test-reaction-write-deadline.mjs b/scripts/test-reaction-write-deadline.mjs
+index 3650231..e5a0a13 100644
+--- a/scripts/test-reaction-write-deadline.mjs
++++ b/scripts/test-reaction-write-deadline.mjs
+@@ -11,3 +11,19 @@ test("transport-status zero and thrown network loss remain unknown, while an exp
+  const rejected={error:{code:"42501"},status:403};assert.deepEqual(await readReactionWriteReceipt(async()=>rejected),{state:"receipt",response:rejected});
+  const applied={error:null,status:204};assert.deepEqual(await readReactionWriteReceipt(async()=>applied),{state:"receipt",response:applied});
+ });
++
++test("social writes keep the deliberately captured bearer and retire before dispatch on changed viewer",async()=>{
++ const {reactionWriteAuthorization,readCapturedReactionWriteReceipt}=await import("../lib/reactionWriteDeadline.ts");
++ const first={user:{id:"viewer-a"},access_token:"synthetic-token-a"};
++ const authorization=reactionWriteAuthorization("viewer-a",first);
++ assert.equal(authorization,"Bearer synthetic-token-a");
++ assert.equal(reactionWriteAuthorization("viewer-b",first),null);
++ assert.equal(reactionWriteAuthorization("viewer-a",{...first,access_token:"invalid\nheader"}),null);
++ let current=true,calls=0;const network=(signal,header)=>{calls++;assert.equal(header,authorization);return Promise.resolve({error:null,status:201});};
++ const beforeDispatch=readCapturedReactionWriteReceipt(authorization,()=>current,network);
++ current=false;
++ assert.deepEqual(await beforeDispatch,{state:"unconfirmed"});assert.equal(calls,0);
++ current=true;
++ assert.deepEqual(await readCapturedReactionWriteReceipt(authorization,()=>current,network),{state:"receipt",response:{error:null,status:201}});
++ assert.equal(calls,1);
++});
