@@ -22,16 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Older public label success schema recovery and session retirement
-            engine: chromium
-            suites: --suite olderProductLabelSearch --suite olderProductLabelSchemaRecovery --suite olderProductLabelAccountRetirement
-          - group: Linux WebKit older label and visible contextual recovery
-            engine: webkit
-            suites: --suite webkitOlderProductLabelSearch --suite webkitContextualCreatorLabelOn
-          - group: Indexed public labels exact continuation and duplicate rejection
+          - group: Indexed exact public labels and duplicate receipt rejection
             engine: chromium
             suites: --suite indexedPublicLabelSearch --suite indexedPublicLabelSearchDuplicate
-          - group: Exact older hydrated label provenance and native Discover source
+          - group: JBL typed named home audio on off and creator browse
+            engine: chromium
+            suites: --suite jblHomeAudioSourceOn --suite jblHomeAudioSourceOff --suite jblHomeAudioBrowse
+          - group: Linux WebKit JBL typed family and creator browse
+            engine: webkit
+            suites: --suite webkitJblHomeAudioSourceOn --suite webkitJblHomeAudioBrowse
+          - group: Indexed label identity and reviewed home audio catalog native sources
             engine: native
             suites: ""
     steps:
@@ -2921,6 +2921,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file older-label-provenance overlay.")
           PYOVERLAY
+      - name: Verify exact indexed-label-jbl-home-audio overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/indexed-label-jbl-home-audio")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="717aeb9928521aaeb2dcb60ba51e88b3493113661b2a7318d9020f80c60ad5d6" and len(m["files"])==12
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="78d42f223c1eb47492cd5539fc30b13fb0212506373fc1fa20a89f459e4b7177"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 12-file indexed-label-jbl-home-audio overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2934,9 +2955,11 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-older-public-photo-label-hydration.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-search-ranking.mjs scripts/test-photo-product-label-search.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-indexed-public-label-search.mjs scripts/test-older-public-photo-label-hydration.mjs scripts/test-contextual-creator-photo-label-search.mjs scripts/test-search-ranking.mjs scripts/test-photo-product-label-search.mjs scripts/test-official-product-source.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-local-product-spelling-review.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs
+          node scripts/validate-catalog-data.js
+          node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/search.tsx" lib/searchRanking.ts lib/olderPublicPhotoLabelHydration.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/search.tsx" "app/(tabs)/upload.tsx" lib/indexedPublicLabelSearch.ts lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

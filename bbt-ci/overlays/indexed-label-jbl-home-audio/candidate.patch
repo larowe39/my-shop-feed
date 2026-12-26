@@ -1,0 +1,502 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 5cc41ba8..e84f9418 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1972,6 +1972,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official case family page only. Confirm the compatible phone model yourself. Your photo does not establish compatibility, color or variant.</Text>}
+                 {officialSource&&taggedBrand?.slug==="keurig"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official brewer family page only. Confirm the exact named brewer yourself; a photo does not establish the generation, color or bundle.</Text>}
++                {officialSource&&taggedBrand?.slug==="jbl"&&taggedProduct?.model===null&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official home-audio family page only. Confirm the named speaker or soundbar yourself; a photo does not establish color, package or configuration.</Text>}
+                 {officialSource&&taggedBrand?.slug==="shark"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact vacuum model. Check the maker model number yourself; a photo does not establish the color, package or configuration.</Text>}
+                 {officialSource&&taggedBrand?.slug==="ikea"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/catalog-data/electronics/jbl.json b/catalog-data/electronics/jbl.json
+index 4956b026..f509f9a8 100644
+--- a/catalog-data/electronics/jbl.json
++++ b/catalog-data/electronics/jbl.json
+@@ -40,6 +40,22 @@
+         "audio",
+         "headphones"
+       ]
++    },
++    {
++      "slug": "cove",
++      "name": "Cove",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ]
++    },
++    {
++      "slug": "bar-mk2",
++      "name": "Bar MK2",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ]
+     }
+   ],
+   "products": [
+@@ -507,6 +523,74 @@
+         "lastVerifiedAt": "2026-12-24",
+         "market": "US"
+       }
++    },
++    {
++      "slug": "jbl-cove-m1",
++      "name": "Cove M1",
++      "family": "cove",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.jbl.com/COVE-M1.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "jbl-cove-p1",
++      "name": "Cove P1",
++      "family": "cove",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.jbl.com/COVE-P1.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "jbl-cove-x1",
++      "name": "Cove X1",
++      "family": "cove",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.jbl.com/COVE-X1.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "jbl-bar-700mk2",
++      "name": "Bar 700MK2",
++      "family": "bar-mk2",
++      "subcategoryPath": [
++        "audio",
++        "home-audio"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.jbl.com/BAR-700MK2.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
+     }
+   ]
+ }
+diff --git a/lib/indexedPublicLabelSearch.ts b/lib/indexedPublicLabelSearch.ts
+index 52ebffa2..45a185ad 100644
+--- a/lib/indexedPublicLabelSearch.ts
++++ b/lib/indexedPublicLabelSearch.ts
+@@ -116,7 +116,8 @@ export function mergeDisposablePublicLabelRows<T extends SearchRow>(
+     old.moderation.status!=="approved"||old.moderation.is_hidden!==false||old.moderation.is_blurred!==false||!canShow(old))continue;
+   // Only upgrade the product name from its independently scoped current
+   // receipt; never overwrite title, brand, price, source, or photo.
+-  if(old.product_label!==label)rows[at]={...old,product_label:label};
++  if(old.product_label!==label||old.catalog_product_id!==null||old.catalog_variant_id!==null)
++    rows[at]={...old,product_label:label,catalog_product_id:null,catalog_variant_id:null};
+  }
+  return rows;
+ }
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index b7406fba..5aac1f91 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -136,6 +136,14 @@ const reviewedJblParentPaths:Readonly<Record<string,string>>=Object.freeze({
+   "jbl-pulse-5":"/pulse-5-.html",
+ });
+ 
++// Named home-audio parents, not color or retailer SKU variants.
++const reviewedJblHomeAudioPaths:Readonly<Record<string,string>>=Object.freeze({
++  "jbl-cove-m1":"/COVE-M1.html",
++  "jbl-cove-p1":"/COVE-P1.html",
++  "jbl-cove-x1":"/COVE-X1.html",
++  "jbl-bar-700mk2":"/BAR-700MK2.html",
++});
++
+ // Year-qualified, directly reviewed parent pages only; annual model
+ // landing pages for other makers are intentionally not year-specific evidence.
+ const arcticCat2027Paths:Readonly<Record<string,string>>=Object.freeze({
+@@ -409,6 +417,7 @@ function verifiedUrl(row:Row):string|null{
+   const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(row.brand!=="keurig"||row.model===null)?row.url:null;
+  }
+  if(row.brand==="otterbox"&&row.category==="electronics"&&row.model===null&&host==="www.otterbox.com"&&reviewedOtterBoxCasePaths[row.key]===url.pathname)return row.url;
++ if(row.brand==="jbl"&&row.category==="electronics"&&row.model===null&&host==="www.jbl.com"&&reviewedJblHomeAudioPaths[row.key]===url.pathname)return row.url;
+  if(!key)return null;
+  // Exact camera model reference only. No kit, color, refurbished or
+  // regional variant is inferred from a creator's parent product choice.
+@@ -438,7 +447,7 @@ export function officialProductSource(brand:UploadBrand|null,product:UploadProdu
+   row.name===product.name&&row.model===product.model&&row.category===product.category&&
+   (product.id!==null?product.key===product.id:product.key===row.key));
+  if(matching.length!==1)return null;
+- if(product.id!==null&&(Object.hasOwn(carharttDetroitParentPaths,matching[0].key)||Object.hasOwn(reviewedMilwaukeeM12Paths,matching[0].key)))return null;
++ if(product.id!==null&&(Object.hasOwn(carharttDetroitParentPaths,matching[0].key)||Object.hasOwn(reviewedMilwaukeeM12Paths,matching[0].key)||Object.hasOwn(reviewedJblHomeAudioPaths,matching[0].key)))return null;
+  return verifiedUrl(matching[0]);
+ }
+ export function reviewedSourceForDifferentProduct(value:string,expected:string|null){
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 1ca68a5b..85be0251 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2203,5 +2203,41 @@
+     "model": null,
+     "category": "home",
+     "url": "https://www.keurig.com/Home-Coffee-Makers/K-Mini-Mate%C2%AE-Coffee-Maker/p/Keurig-Mini-Mate"
++  },
++  {
++    "brand": "jbl",
++    "brandName": "JBL",
++    "key": "jbl-cove-m1",
++    "name": "Cove M1",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.jbl.com/COVE-M1.html"
++  },
++  {
++    "brand": "jbl",
++    "brandName": "JBL",
++    "key": "jbl-cove-p1",
++    "name": "Cove P1",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.jbl.com/COVE-P1.html"
++  },
++  {
++    "brand": "jbl",
++    "brandName": "JBL",
++    "key": "jbl-cove-x1",
++    "name": "Cove X1",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.jbl.com/COVE-X1.html"
++  },
++  {
++    "brand": "jbl",
++    "brandName": "JBL",
++    "key": "jbl-bar-700mk2",
++    "name": "Bar 700MK2",
++    "model": null,
++    "category": "electronics",
++    "url": "https://www.jbl.com/BAR-700MK2.html"
+   }
+ ]
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 4484aac1..e0b41e1b 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -587,11 +587,15 @@
+   {"brand":"jacques-marie-mage","slug":"jacques-marie-mage-molino","name":"Molino","model":null,"category":"accessories"},
+   {"brand":"jacques-marie-mage","slug":"jacques-marie-mage-taos","name":"Taos","model":null,"category":"accessories"},
+   {"brand":"jacques-marie-mage","slug":"jacques-marie-mage-yves","name":"Yves","model":null,"category":"accessories"},
++  {"brand":"jbl","slug":"jbl-bar-700mk2","name":"Bar 700MK2","model":null,"category":"electronics"},
+   {"brand":"jbl","slug":"jbl-boombox-3","name":"Boombox 3","model":"Boombox 3","category":"electronics"},
+   {"brand":"jbl","slug":"jbl-boombox-4","name":"Boombox 4","model":"Boombox 4","category":"electronics"},
+   {"brand":"jbl","slug":"jbl-charge-5","name":"Charge 5","model":"Charge 5","category":"electronics"},
+   {"brand":"jbl","slug":"jbl-charge-6","name":"Charge 6","model":"Charge 6","category":"electronics"},
+   {"brand":"jbl","slug":"jbl-clip-5","name":"Clip 5","model":"Clip 5","category":"electronics"},
++  {"brand":"jbl","slug":"jbl-cove-m1","name":"Cove M1","model":null,"category":"electronics"},
++  {"brand":"jbl","slug":"jbl-cove-p1","name":"Cove P1","model":null,"category":"electronics"},
++  {"brand":"jbl","slug":"jbl-cove-x1","name":"Cove X1","model":null,"category":"electronics"},
+   {"brand":"jbl","slug":"jbl-flip-6","name":"Flip 6","model":"Flip 6","category":"electronics"},
+   {"brand":"jbl","slug":"jbl-flip-7","name":"Flip 7","model":"Flip 7","category":"electronics"},
+   {"brand":"jbl","slug":"jbl-live-660nc","name":"Live 660NC","model":"Live 660NC","category":"electronics"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 7e921cda..d4bc2445 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "4d68e2cf3a916e46c3121e21bb284096355353327d1554e68133470ee5649c2c",
+-  "starterSha256": "193840d5e3454d30331c52be47387d4f9210cc4703ed0e58f29691cbb5125ed9",
++  "manifestSha256": "11b14b7fd1f3ed65d9e41141a33a733f5ce5061906e09b0eb5097018d41e9f3c",
++  "starterSha256": "fd4344b84ce95096a2bf9a5a5337d3070b1a2e0894b233ca17ea5aed131dd3e6",
+   "manifest": {
+-    "files": 225,
+-    "brands": 219,
+-    "products": 1435,
+-    "sourceBackedProducts": 373,
++    "files": 226,
++    "brands": 220,
++    "products": 1443,
++    "sourceBackedProducts": 381,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 219,
+-    "products": 1435,
++    "brands": 220,
++    "products": 1443,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1314,
++    "noSupportedCodes": 1322,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -61,10 +61,10 @@
+       },
+       {
+         "category": "electronics",
+-        "products": 560,
++        "products": 564,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 12,
+-        "noSupportedCodes": 548,
++        "noSupportedCodes": 552,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 12,
+         "suggestibleWithinBrand": 12
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 92,
++        "products": 96,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 87,
++        "noSupportedCodes": 91,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+@@ -197,15 +197,15 @@
+     ]
+   },
+   "modelReviewed": {
+-    "parents": 93,
+-    "brands": 19,
++    "parents": 96,
++    "brands": 20,
+     "byCategory": {
+       "automotive": 41,
+       "electronics": 18,
+       "fashion": 25,
+-      "home": 9
++      "home": 12
+     },
+-    "sha256": "2566aea173c89e5d0b3d489b0ecefcc6f162ba566dd328c39148566915497c1c"
++    "sha256": "91edc5745cc75a41a8570fbd7e47508a712608f4bb53f4148b1ed3933a33689f"
+   },
+   "providerRead": false,
+   "databaseRead": false,
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 33250831..8aa1a536 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -391,6 +391,11 @@ const suites = Object.freeze({
+   keurigCreatorViewerOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY:"on"},
+   keurigCreatorViewerOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY:"off"},
+   webkitKeurigCreatorViewerOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY:"on"},
++  jblHomeAudioSourceOn:{PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  jblHomeAudioSourceOff:{PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitJblHomeAudioSourceOn:{PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  jblHomeAudioBrowse:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"audio",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitJblHomeAudioBrowse:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"audio",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   keurigTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"on"},
+   keurigTypedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"off"},
+   webkitKeurigTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"on"},
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index 933353f7..cc6e6bc3 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -436,3 +436,16 @@ test("exact reviewed phone cases are distinct from direct phones, other electron
+  let s={};for(const step of ["phones","phone-cases","otterbox","otterbox-iphone-17-commuter-series-case"])s=chooseCreatorTaggedFitnessStep(rows,s,step);
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows,s),[a]);
+ });
++
++test("JBL whole-home speakers stay separate from portable speakers; exact names only",()=>{
++ const add=(n,label,other={})=>photo(n,{category:"electronics",brand:"JBL",product_label:label,...other});
++ const good=[add(1,"Cove M1"),add(2,"Cove P1"),add(3,"Cove X1"),add(4,"Bar 700MK2")],portable=add(5,"Boombox 4");
++ const invalid=[add(6,"Cove"),add(7,"Cove M2"),add(8,"Cove M1 Black"),add(9,"Cove M1",{brand:"Sony"}),add(10,"Cove P1",{catalog_product_id:id(99)}),add(11,"Cove X1",{category:"home"}),add(12,"Bar 700MK2",{moderation:{product_id:id(111),status:"approved",is_hidden:false,is_blurred:false}})];
++ const data=[...good,portable,...invalid],heads=new Set(data.map(p=>p.id));
++ const rows=creatorTaggedFitnessRows(data,heads,new Map(),true,"electronics");
++ assert.deepEqual(rows.map(r=>r.photo),[...good,portable]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{department:"audio",equipment:"home-audio"}),good);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{department:"audio",equipment:"portable-speakers"}),[portable]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,{department:"audio",equipment:"home-audio",brand:"jbl",product:"jbl-cove-p1"}),[good[1]]);
++ assert.deepEqual(creatorTaggedFitnessRows(data,heads,new Map(),false,"electronics"),[]);
++});
+diff --git a/scripts/test-indexed-public-label-search.mjs b/scripts/test-indexed-public-label-search.mjs
+index 4ec6c6e4..46e85943 100644
+--- a/scripts/test-indexed-public-label-search.mjs
++++ b/scripts/test-indexed-public-label-search.mjs
+@@ -64,3 +64,13 @@ test("a withdrawn indexed candidate cannot reappear under a conflicting older ti
+  pages=[page([40])];f.reset({...scope,sessionMarker:"other"});
+  assert.equal((await f.next({...scope,sessionMarker:"other"})).status,"merged");
+ });
++test("an exact indexed label receipt proves null catalog identity on a narrow regular photo projection",()=>{
++ const {product_moderation,...data}=row(1);
++ const incoming={...data,moderation:product_moderation,title:"Index title",price:null,url:null};
++ const old={...incoming,title:"Original photo title",price:"12",url:"https://fixture.invalid/original",product_label:null};
++ delete old.catalog_product_id;delete old.catalog_variant_id;
++ const result=merge([old],[incoming],new Set(),scope.query,()=>true);
++ assert.deepEqual(result,[{...old,product_label:incoming.product_label,catalog_product_id:null,catalog_variant_id:null}]);
++ assert.equal(Object.hasOwn(old,"catalog_product_id"),false);
++ assert.deepEqual(merge([{...old,catalog_product_id:id(99)}],[incoming],new Set(),scope.query,()=>true),[{...old,catalog_product_id:id(99)}]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index df893d91..b587b16f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -230,6 +230,7 @@ const otterBoxMode=!!otterBoxSourceJourney;
+ const sharkSourceJourney=process.env.PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY;
+ const sharkPrintedMode=process.env.PENCHANT_SMOKE_SHARK_PRINTED_MODEL;
+ const keurigTypedSource=process.env.PENCHANT_SMOKE_KEURIG_TYPED_SOURCE;
++const jblHomeAudioSource=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE;
+ const keurigCreatorJourney=process.env.PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY;
+ const sharkMode=!!sharkSourceJourney;
+ const yetiSourceJourney=process.env.PENCHANT_SMOKE_YETI_SOURCE_JOURNEY;
+@@ -551,7 +552,7 @@ if(creatorFragranceMode){routes.add("/93510000-0000-4000-8000-000000000900");rou
+ if(creatorWatchMode){routes.add("/93900000-0000-4000-8000-000000000900");routes.add("/93900000-0000-4000-8000-000000000800");}
+ if(creatorCampingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000891");}
+ if(creatorFishingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000800");}
+-if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");routes.add("/93700000-0000-4000-8000-000000000889");}
++if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");routes.add("/93700000-0000-4000-8000-000000000889");if(creatorElectronicsMode==="audio")routes.add("/93700000-0000-4000-8000-000000000882");}
+ if(creatorVehicleMode){routes.add("/category/automotive");routes.add("/93600000-0000-4000-8000-000000000900");}
+ if(privateCreatorTagMode)routes.add(privateCreatorTagMode==="electronics"?"/category/electronics":privateCreatorTagMode==="vehicle"?"/category/automotive":privateCreatorTagMode==="clothing"?"/category/fashion":["energy","food"].includes(privateCreatorTagMode)?"/category/food-drink":"/category/home");
+ if(categoryDiagnosticMode)routes.add(categoryDiagnosticMode==="selection"?"/category/food-drink":"/category/home");
+@@ -683,7 +684,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorCampingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+-      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||keurigTypedSource==="on"||keurigCreatorJourney==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||keurigTypedSource==="on"||jblHomeAudioSource==="on"||keurigCreatorJourney==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(yetiCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1",...(yetiPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_YETI_PRINTED_PARENT_REVIEW:"1"}:{})}:{}),
+       ...(m12PrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW:"1"}:{}),
+       ...(michelinPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MICHELIN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -5572,7 +5573,9 @@ test(discoveryPhotoRecovery
+       const older=row(800,"Older Sony headphones","Sony","WH-1000XM5"),olderHidden=row(799,"Older hidden electronics photo","Sony","WH-1000XM5",{image_url:withheld,product_moderation:{product_id:id(799),status:"hidden",is_hidden:true,is_blurred:false}});
+       const caseA=row(889,"Creator commuter case","OtterBox","iPhone 17 Commuter Series Case"),caseB=row(888,"Creator symmetry case","OtterBox","iPhone 17 Symmetry Series Case"),caseC=row(887,"Creator defender case","OtterBox","iPhone 17 Defender Series Pro Case");
+       const invalidCases=[row(886,"Creator ambiguous case","OtterBox","Commuter Series"),row(885,"Creator unreviewed phone fit","OtterBox","iPhone 17 Pro Commuter Series Case"),row(884,"Linked phone case","OtterBox",caseA.product_label,{catalog_product_id:id(98)}),row(883,"Unreviewed case color","OtterBox",caseA.product_label+" Black")];
+-      const head=[sony,jbl,canon,nikon,otherSony,wrong,unreviewed,packageText,captionOnly,linked,hidden,...(paged?[]:[caseA,caseB,caseC,...invalidCases])];
++      const audio=[row(882,"Creator compact home speaker","JBL","Cove M1"),row(881,"Creator portable home speaker","JBL","Cove P1"),row(880,"Creator room home speaker","JBL","Cove X1"),row(879,"Creator soundbar","JBL","Bar 700MK2")];
++      const audioInvalid=[row(878,"Creator ambiguous Cove","JBL","Cove"),row(877,"Creator color guess","JBL","Cove M1 Black"),row(876,"Creator foreign maker","Sony","Cove M1")];
++      const head=[sony,jbl,canon,nikon,otherSony,wrong,unreviewed,packageText,captionOnly,linked,hidden,...(paged?[]:[caseA,caseB,caseC,...invalidCases]),...(creatorElectronicsMode==="audio"?[...audio,...audioInvalid]:[])];
+       let forbidden=0,pageReads=0,labelReads=0;await page.setViewportSize({width:360,height:590});await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+         if(r.request().method()!=="GET")return r.fallback();const q=new URL(r.request().url()).searchParams,exact=q.get("id")??"",select=q.get("select")??"";
+@@ -5595,6 +5598,16 @@ test(discoveryPhotoRecovery
+       if(!on){assert.equal(await entry.count(),0);assert.equal(pageReads+labelReads+forbidden,0);assert.deepEqual(failures,[]);return;}
+       const heading=page.getByTestId("creator-tagged-electronics-funnel").getByRole("heading");
+       await entry.press("Enter");for(const p of [wrong,unreviewed,packageText,captionOnly,linked,hidden])assert.equal(await tile(p.title).count(),0,p.title);
++      if(creatorElectronicsMode==="audio"){
++        for(const p of audioInvalid)assert.equal(await tile(p.title).count(),0);
++        await choose("Audio").press("Enter");await choose("Home Audio").press("Enter");for(const p of audio)await tile(p.title).waitFor();assert.equal(await tile(jbl.title).count(),0);
++        await choose("JBL").press("Enter");await choose("Cove M1").press("Enter");await tile(audio[0].title).waitFor();for(const p of audio.slice(1))assert.equal(await tile(p.title).count(),0);
++        await tile(audio[0].title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+audio[0].id);await visibleText("Product named by creator: Cove M1").waitFor();assert.equal(await page.getByRole("button",{name:"Show tagged product",exact:true}).count(),0);
++        await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await heading.filter({hasText:"Cove M1"}).waitFor();
++        const retreat=page.getByRole("button",{name:"Back one creator label level",exact:true});await retreat.press("Enter");await choose("Bar 700MK2").press("Enter");await tile(audio[3].title).waitFor();assert.equal(await tile(audio[0].title).count(),0);
++        assert.equal(forbidden+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
++
+       if(!paged){
+         for(const invalid of invalidCases)assert.equal(await tile(invalid.title).count(),0);
+         await choose("Phones").press("Enter");await tile(caseA.title).waitFor();assert.equal(await tile(jbl.title).count(),0);
+@@ -13668,7 +13681,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(keurigTypedSource||keurigCreatorJourney||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(keurigTypedSource||jblHomeAudioSource||keurigCreatorJourney||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -14912,6 +14925,26 @@ test(discoveryPhotoRecovery
+         assert.deepEqual(brandReads,["in.("+maker.id+")"]);assert.ok(aliasReads.length>0);
+         assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(jblHomeAudioSource){
++        const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-home-audio-photo.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
++        await caption.fill("Synthetic home speaker photo");await brand.fill("JBL");await button("Brand suggestion: JBL").press("Enter");
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true}),choose=name=>button("Product suggestion: "+name);
++        await search.fill("Cove");for(const name of ["Cove M1","Cove P1","Cove X1"])await choose(name).waitFor();assert.equal(await choose("Bar 700MK2").count(),0);assert.equal(await choose("Boombox 4").count(),0);
++        await search.fill("Cove M1 Black");await visibleText("No matching products for JBL. You can still post.").waitFor();assert.equal(await choose("Cove M1").count(),0);
++        await search.fill("Cove M1");await choose("Cove M1").press("Enter");await visibleText("Electronics · Filled from the product").waitFor();
++        await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();assert.equal(await caption.inputValue(),"Synthetic home speaker photo");assert.equal(await link.inputValue(),"");
++        const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
++        if(jblHomeAudioSource==="on"){
++          await visibleText("Official home-audio family page only. Confirm the named speaker or soundbar yourself; a photo does not establish color, package or configuration.").waitFor();
++          await add.press("Enter");assert.equal(await link.inputValue(),"https://www.jbl.com/COVE-M1.html");
++          await change.press("Enter");await search.fill("Bar 700MK2");await choose("Bar 700MK2").press("Enter");
++          assert.equal(await link.inputValue(),"https://www.jbl.com/COVE-M1.html");await replace.press("Enter");assert.equal(await link.inputValue(),"https://www.jbl.com/BAR-700MK2.html");
++          await link.fill("https://example.invalid/my-speaker");await change.press("Enter");await search.fill("Cove P1");await choose("Cove P1").press("Enter");assert.equal(await link.inputValue(),"https://example.invalid/my-speaker");assert.equal(await replace.count(),0);assert.equal(await add.count(),0);
++          await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");
++        }else{assert.equal(await add.count(),0);assert.equal(await replace.count(),0);}
++        assert.equal(await caption.inputValue(),"Synthetic home speaker photo");assert.equal(await brand.inputValue(),"JBL");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++      }
+       if(keurigTypedSource){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const mini="K-Mini Single Serve Coffee Maker",plus="K-Mini Plus Single Serve Coffee Maker",mate="K-Mini Mate Coffee Maker",elite="K-Elite Single Serve Coffee Maker";
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 84302327..f6860ffb 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,245);
+- assert.equal(new Set(rows.map(r=>r.url)).size,245);
++ assert.equal(rows.length,249);
++ assert.equal(new Set(rows.map(r=>r.url)).size,249);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -113,7 +113,7 @@ test("seven Liquid Death parent pages are exact product links; no size-specific
+ });
+ 
+ test("seven JBL model-level pages do not infer black/color SKUs, Wi-Fi editions or the removed US Boombox 3 page",()=>{
+- const speakers=rows.filter(r=>r.brand==="jbl");
++ const speakers=rows.filter(r=>r.brand==="jbl"&&r.model!==null);
+  assert.equal(speakers.length,7);
+  for(const r of speakers){
+   assert.equal(officialProductSource(brand(r),product(r)),r.url);
+@@ -377,3 +377,14 @@ test("exact YETI hard cooler parent reference never guesses color, size units, m
+   for(const other of rows.filter(x=>x.brand==="yeti"&&x!==r))assert.equal(reviewedSourceForDifferentProduct(r.url,other.url),true);
+  }
+ });
++
++test("four named JBL whole-home audio parents have explicit source only, no variant or canonical guess",()=>{
++  const keys=["jbl-cove-m1","jbl-cove-p1","jbl-cove-x1","jbl-bar-700mk2"];
++  for(const k of keys){
++    const r=get(k),b=brand(r),p=product(r);assert.equal(r.model,null);assert.equal(officialProductSource(b,p),r.url);
++    assert.equal(officialProductSource(b,{...p,name:r.name+" Black"}),null);
++    assert.equal(officialProductSource(b,{...p,model:"fixture-sku"}),null);
++    assert.equal(officialProductSource(b,{...p,barcodeVariant:{id:"fixture",name:"Black"}}),null);
++    assert.equal(officialProductSource({...b,id:"90000000-0000-4000-8000-000000000001"},{...p,id:"90000000-0000-4000-8000-000000000002",key:"90000000-0000-4000-8000-000000000002"}),null);
++  }
++});

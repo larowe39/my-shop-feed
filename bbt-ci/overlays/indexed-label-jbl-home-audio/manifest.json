@@ -1,0 +1,68 @@
+{
+  "baseSource": "e7e84fa953ffc6dc411e22af1b4d72bf36ebdffb",
+  "candidateSource": "a55eea63baf478293b2149a3396954503740d12e",
+  "baseOverlaySha256": "717aeb9928521aaeb2dcb60ba51e88b3493113661b2a7318d9020f80c60ad5d6",
+  "patchSha256": "78d42f223c1eb47492cd5539fc30b13fb0212506373fc1fa20a89f459e4b7177",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "1cda01fb5caa12b9b62f57f45184ecc7121b2ceaabbddc915850302f74ff2296",
+      "afterSha256": "ce45228b4906532b8338cc92e706cd216884e76cf38fd47e4a5b4c85c0f7be2c"
+    },
+    {
+      "path": "catalog-data/electronics/jbl.json",
+      "beforeSha256": "7b1e50e7821dbaffb72ed75974a5a8140dcee4e9b201886b88fc9f4a79949a56",
+      "afterSha256": "57a0065bb44a9bc99e637544a02f87fa640f05e93e4b6b6bf896818de1c9b42c"
+    },
+    {
+      "path": "lib/indexedPublicLabelSearch.ts",
+      "beforeSha256": "50aae62b2b2d1b54db9c26bbc245e849f5fba1d372fe58a8c552f34a133ce694",
+      "afterSha256": "f26dd5d277205070e5d5ff2b2d03444c3e34a86ddea7f589bcde2b999e8b90ba"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "6f6579382703cafda2ac88b4a00a39a7fa02c22217cee0a4c43cfd4e7f5b16ea",
+      "afterSha256": "aab1f8827417075325269c22c25f6dad4ad56c50bd83ea32b842c0ac3e6468e8"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "e0173f2d4e95c49d6df0a9e1ea8c4f9181734143e7770c0298610267a865bba3",
+      "afterSha256": "24d30e735a2881ef8a457d21eb482f6fdc9e91f9d0659d9cb479969e21e61c96"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "49518834da277bde58457983fd21a941405a425ea74d4e4b13a4808e39652a87",
+      "afterSha256": "442531a67655e487ba7f5f04aed8ac8b5c1d77613afd290215b8f41053de0928"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "99ec5d1148738304ab1e894b906dd301047156b5d01008af5fd0a7ade7c0102f",
+      "afterSha256": "ff732881766e01015c5114a49b5383651321e88098f7e17172158c41192671ac"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "39d6ef25dd0ebcc3307928c521c0d49b09176d1530c5f36e9df49d47cb308efc",
+      "afterSha256": "420e3b2381cad955caf464faa72cad3093de4a611f858310dc14c59f627aea54"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "b535b96bf21b40cfa5cac237e7a437bc8db893df516ee7ceea6f7d0ff869b31e",
+      "afterSha256": "8352eba1b19bc1dbb657f337c5961dd5ea2f2a9d6b45b138f6afce3599682a82"
+    },
+    {
+      "path": "scripts/test-indexed-public-label-search.mjs",
+      "beforeSha256": "b1d2c3144304bf9ebc2ed024dada4a6652238ba01f777f29d97d8fbcae898b05",
+      "afterSha256": "424e400b04fdccd22162c2b8e0f57d61e5ed5ffd792cb5cf877021efc56d818b"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "77b4c0d056039a4d5408106b2a33c332c650aab59dbb7c9563affaf2cb9911b3",
+      "afterSha256": "67b91bd04b0e050286dd9b62f90610015e788f1ee45161e8c39c09ecb1a16c47"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "26ea01479767783d549bf631a2abf8f060468c0c9e837cdf4fefe4c2529093ea",
+      "afterSha256": "ffc4dfe75f338194952e3ad191daf616c6873371640e5f69bcb65b5dea6d2009"
+    }
+  ]
+}
