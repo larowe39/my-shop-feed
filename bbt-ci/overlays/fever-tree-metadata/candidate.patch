@@ -1,0 +1,94 @@
+diff --git a/scripts/staging/read-fever-tree-catalog-readiness.sql b/scripts/staging/read-fever-tree-catalog-readiness.sql
+new file mode 100644
+index 0000000..d6cb408
+--- /dev/null
++++ b/scripts/staging/read-fever-tree-catalog-readiness.sql
+@@ -0,0 +1,56 @@
++-- Exact public catalog metadata only. Execute only with separate authorization
++-- against the designated Staging project. No user records or data changes.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected_parent(product_slug,product_name,leaf_slug) as (
++ values
++ ('fever-tree-premium-ginger-beer','Fever-Tree Premium Ginger Beer','soft-drinks'),
++ ('fever-tree-premium-ginger-ale','Fever-Tree Premium Ginger Ale','soft-drinks'),
++ ('fever-tree-premium-tonic-water','Fever-Tree Premium Tonic Water','soft-drinks'),
++ ('fever-tree-light-premium-tonic-water','Fever-Tree Light Premium Tonic Water','soft-drinks'),
++ ('fever-tree-mediterranean-tonic-water','Fever-Tree Mediterranean Tonic Water','soft-drinks'),
++ ('fever-tree-sparkling-pink-grapefruit','Fever-Tree Sparkling Pink Grapefruit','soft-drinks'),
++ ('fever-tree-premium-club-soda','Fever-Tree Premium Club Soda','sparkling-water')
++), expected_package(product_slug,variant_slug,variant_name,upc,pack_count) as (
++ values
++ ('fever-tree-premium-ginger-beer','4-pack-200-ml-bottles','4-pack · 200 mL per bottle','898195001274',4),
++ ('fever-tree-premium-ginger-ale','4-pack-200-ml-bottles','4-pack · 200 mL per bottle','898195001090',4),
++ ('fever-tree-premium-tonic-water','4-pack-200-ml-bottles','4-pack · 200 mL per bottle','898195001014',4),
++ ('fever-tree-light-premium-tonic-water','4-pack-200-ml-bottles','4-pack · 200 mL per bottle','898195001175',4),
++ ('fever-tree-premium-club-soda','4-pack-200-ml-bottles','4-pack · 200 mL per bottle','898195001137',4),
++ ('fever-tree-premium-club-soda','8-pack-150-ml-cans','8-pack · 150 mL per can','812136030215',8)
++), parent_rows as (
++ select e.product_slug,e.leaf_slug,p.id,
++ case when p.id is null then 'missing-parent'
++ when (b.slug='fever-tree' and b.name='Fever-Tree' and p.name=e.product_name and p.model_number is null and p.upc is null and p.gtin is null) is not true then 'identity-mismatch'
++ when (c.slug='food-drink' and s.slug=e.leaf_slug and root.slug='beverages' and root.category_id=s.category_id and root.parent_subcategory_id is null) is not true then 'path-mismatch'
++ when p.status is distinct from 'active' then 'inactive' else 'exact-parent' end as outcome
++ from expected_parent e left join public.catalog_products p on p.slug=e.product_slug
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++), package_rows as (
++ select e.product_slug,e.variant_slug,e.upc,e.pack_count,
++ case when p.outcome is distinct from 'exact-parent' then 'parent-not-ready'
++ when v.id is null then 'missing-package'
++ when (v.name=e.variant_name and v.attributes->>'pack_count'=e.pack_count::text) is not true then 'package-mismatch'
++ when not (coalesce(v.upc,'') in (e.upc,'0'||e.upc,'00'||e.upc) or coalesce(v.gtin,'') in (e.upc,'0'||e.upc,'00'||e.upc)) then 'code-mismatch'
++ when (select count(*) from public.catalog_products cp where cp.upc in (e.upc,'0'||e.upc,'00'||e.upc) or cp.gtin in (e.upc,'0'||e.upc,'00'||e.upc))<>0 then 'code-collision'
++ when (select count(*) from public.catalog_product_variants cv where cv.upc in (e.upc,'0'||e.upc,'00'||e.upc) or cv.gtin in (e.upc,'0'||e.upc,'00'||e.upc))<>1 then 'code-collision'
++ else 'exact-package' end as outcome
++ from expected_package e left join parent_rows p on p.product_slug=e.product_slug
++ left join public.catalog_product_variants v on v.product_id=p.id and v.slug=e.variant_slug
++)
++select jsonb_build_object('scope','exact public catalog metadata only, not device or listing verification',
++ 'expected_parents',(select count(*) from expected_parent),
++ 'exact_parents',(select count(*) from parent_rows where outcome='exact-parent'),
++ 'expected_packages',(select count(*) from expected_package),
++ 'exact_packages',(select count(*) from package_rows where outcome='exact-package'),
++ 'ready',(select count(*)=7 and bool_and(outcome='exact-parent') from parent_rows) and
++         (select count(*)=6 and bool_and(outcome='exact-package') from package_rows),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'parents',(select jsonb_agg(jsonb_build_object('product_slug',product_slug,'leaf_slug',leaf_slug,'outcome',outcome) order by product_slug) from parent_rows),
++ 'packages',(select jsonb_agg(to_jsonb(package_rows) order by product_slug,variant_slug) from package_rows)) as fever_tree_metadata_readiness;
++rollback;
+diff --git a/scripts/test-staging-fever-tree-catalog-readiness.mjs b/scripts/test-staging-fever-tree-catalog-readiness.mjs
+new file mode 100644
+index 0000000..19d5f83
+--- /dev/null
++++ b/scripts/test-staging-fever-tree-catalog-readiness.mjs
+@@ -0,0 +1,26 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/food-drink/fever-tree.json" with {type:"json"};
++test("exact mixer parent and package public metadata readiness rejects missing, drift and duplicate codes",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-fever-tree-catalog-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ await db.exec("create table catalog_categories(id serial primary key,slug text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,model_number text,status text,upc text,gtin text);create table catalog_product_variants(id serial primary key,product_id int,slug text,name text,attributes jsonb,upc text,gtin text);insert into catalog_categories values(1,'food-drink');insert into catalog_subcategories values(1,1,null,'beverages'),(2,1,1,'soft-drinks'),(3,1,1,'sparkling-water');insert into catalog_brands values(1,'fever-tree','Fever-Tree');");
++ for(const p of doc.products){
++  const {rows:[row]}=await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status) values($1,$2,1,$3,'active') returning id",[p.slug,p.name,p.subcategoryPath[1]==="sparkling-water"?3:2]);
++  for(const v of p.variants)await db.query("insert into catalog_product_variants(product_id,slug,name,attributes,upc) values($1,$2,$3,$4,$5)",[row.id,v.slug,v.name,JSON.stringify(v.attributes),v.upc]);
++ }
++ const read=async()=>{const r=(await db.exec(sql)).flatMap(x=>x.rows??[]);assert.equal(r.length,1);return r[0].fever_tree_metadata_readiness};
++ let result=await read();assert.equal(result.ready,true);assert.deepEqual([result.expected_parents,result.exact_parents,result.expected_packages,result.exact_packages],[7,7,6,6]);assert.equal(result.apply_approved,false);assert.equal(result.physical_device_tested,false);assert.ok(result.parents.every(x=>!Object.hasOwn(x,"id")));
++ await db.query("update catalog_product_variants set upc=null,gtin='00'||upc where upc='898195001274'");assert.equal((await read()).ready,true);
++ await db.query("update catalog_product_variants set attributes='{}' where upc='898195001090'");
++ await db.query("update catalog_products set subcategory_id=1 where slug='fever-tree-sparkling-pink-grapefruit'");
++ await db.query("delete from catalog_products where slug='fever-tree-mediterranean-tonic-water'");
++ await db.query("insert into catalog_products(slug,name,status,upc) values('other','synthetic collision','active','0898195001014')");
++ await db.query("update catalog_product_variants set upc='898195001137' where upc='812136030215'");
++ result=await read();assert.equal(result.ready,false);assert.equal(result.exact_parents,5);assert.equal(result.exact_packages,2);
++ assert.ok(result.parents.some(x=>x.outcome==="missing-parent"));assert.ok(result.parents.some(x=>x.outcome==="path-mismatch"));
++ assert.ok(result.packages.some(x=>x.outcome==="package-mismatch"));assert.ok(result.packages.some(x=>x.outcome==="code-mismatch"));assert.ok(result.packages.some(x=>x.outcome==="code-collision"));
++});

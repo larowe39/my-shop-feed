@@ -1,0 +1,18 @@
+{
+  "baseSource": "11a12af1247c0e689d1c9c0ed59e1e3ec045c926",
+  "candidateSource": "cb653b619dbb7b8762b6986a2bedb879e3eff7ba",
+  "baseOverlaySha256": "c5981b3848f6f48cace3d9910d7cb1fbad19733b274bad12c9160750b4932fc9",
+  "patchSha256": "1cc0e65778437db62e8c50ee48620860752ca327da24a17bd3e226ee3b3ecc9c",
+  "files": [
+    {
+      "path": "scripts/staging/read-fever-tree-catalog-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "9977791decb3b638ecb7d9476788024109cd627b3f5bf8851ae0ff775890fddc"
+    },
+    {
+      "path": "scripts/test-staging-fever-tree-catalog-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "51d795cbf86dc073da5455dc3243be14467ce479db57bb40b29822e873e88432"
+    }
+  ]
+}
