@@ -22,12 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: WebKit dark practice and keyboard collections
+          - group: Chromium private Ledger surfaces and operator triage
+            engine: chromium
+            suites: --suite ledgerCollectionTriage
+          - group: WebKit private Ledger surfaces and operator triage
             engine: webkit
-            suites: --suite webkitDiscoveryPracticeDark
-          - group: WebKit disabled practice account boundary
-            engine: webkit
-            suites: --suite webkitDiscoveryPracticeOff
+            suites: --suite webkitLedgerCollectionTriage
+          - group: Count-only weekly feedback and disposable Ledger policies
+            engine: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -1613,6 +1616,48 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file practice-webkit-dark-off overlay.")
           PYOVERLAY
+      - name: Verify exact ledger-photo-collection-triage overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/ledger-photo-collection-triage")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="0a4b3027763fec65c36dcc273cb9c79461555846bba3db75bd69363d8c8b7376" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="06f1a5dfdd84a0f6b2f09a0b9818b463c791a11e33a4ee67ff5e15012f2bb058"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 3-file ledger-photo-collection-triage overlay.")
+          PYOVERLAY
+      - name: Verify exact ledger-collection-browser-proof overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/ledger-collection-browser-proof")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="06f1a5dfdd84a0f6b2f09a0b9818b463c791a11e33a4ee67ff5e15012f2bb058" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="f248f85ba0e50c14901498585db2555d51bc24e968353dc8cb934f287b74b2fd"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file ledger-collection-browser-proof overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1626,9 +1671,8 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-discovery-practice.mjs scripts/test-verify-fashion-practice-artwork.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-summarize-feedback-ledger.mjs scripts/test-private-weekly-operator-brief.mjs scripts/test-weekly-operator-file-brief.mjs scripts/test-compare-separate-ledger-exports.mjs scripts/test-feedback-ledger-db.mjs scripts/test-feedback-ledger.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --discovery-practice-fixture components/DiscoveryPracticePanel.tsx lib/discoveryPractice.ts lib/discoveryPracticeArtwork.ts
 
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6

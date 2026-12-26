@@ -1,0 +1,91 @@
+diff --git a/lib/feedbackTopics.mjs b/lib/feedbackTopics.mjs
+index 9cf2255..80d3c73 100644
+--- a/lib/feedbackTopics.mjs
++++ b/lib/feedbackTopics.mjs
+@@ -144,6 +144,22 @@ export function ledgerTopicMentions(body, { surface } = {}) {
+     ];
+     for (const [topic, rule] of studioRules) if (rule.test(text)) mentions.push(topic);
+   }
++  // Collection and image receipts are distinct from bookmarks and publish
++  // receipts. Count explicit symptoms on photo-bearing surfaces only;
++  // access denial may be intentional and a failed read is not a data loss.
++  if (["feed","search","category","brand","creator","profile","photo","saved_history"].includes(surface??"")) {
++    if (/\b(?:private photo unavailable|(?:the |this |my )?private (?:photo|image) (?:wouldn[’']t load|never loaded|was unavailable|is unavailable))\b/i.test(text))
++      mentions.push("private-photo-preview-unavailable");
++    const collectionContext=surface==="profile"||/\b(?:my (?:private )?collections?|private collections?|private lists?|collection (?:picker|tray))\b/i.test(text);
++    if (collectionContext&&/\b(?:(?:private |my )?(?:collections?|private lists?|collection (?:picker|tray)) (?:kept loading|never loaded|timed out|wouldn[’']t (?:load|open)|(?:are|were|is|was) unavailable)|(?:couldn|can)[’']t (?:open|load) (?:the |my |these )?(?:private collections?|private lists?|collection (?:picker|tray)))\b/i.test(text))
++      mentions.push("collection-view-unavailable");
++    if (/\b(?:collections? changed on another device|private list changed on another device|collection (?:change|update|save) (?:is |was )?(?:still waiting|waiting for confirmation|not confirmed|never confirmed)|(?:couldn[’']t|could not|can[’']t|cannot) confirm (?:the |my |this )?collection (?:change|update|save))\b/i.test(text))
++      mentions.push("collection-change-unconfirmed");
++    if (/\b(?:long[ -]press(?:ing)? (?:a |the |my |this )?photos?|hold(?:ing)? (?:a |the |my |this )?photos? (?:to collect|to organize|to add)|drag(?:ging)? (?:a |the |my |this )?photos? (?:into|to) (?:a |the |my |this )?(?:collection|private list)|collection drag|organize photo (?:button|menu|gesture))\b/i.test(text))
++      mentions.push("collection-photo-gesture");
++    if (/\b(?:double[ -]tap(?:ping)? (?:a |the |my |this )?photos? (?:to like|didn[’']t like|for likes)|double[ -]tap like|liking with (?:a )?double[ -]tap)\b/i.test(text))
++      mentions.push("photo-double-tap-like");
++  }
+   const bookmarkConfirmation = /\b(?:bookmark (?:change|update)|saved change)\s+(?:(?:is|was)\s+)?(?:still waiting for confirmation|waiting for confirmation|not confirmed|never confirmed)\b/i;
+   if (["photo", "feed", "profile"].includes(surface ?? "") && bookmarkConfirmation.test(text)) {
+     mentions.push("bookmark-confirmation-unavailable");
+diff --git a/scripts/summarize-feedback-ledger.mjs b/scripts/summarize-feedback-ledger.mjs
+index f7bfa99..c539ce5 100644
+--- a/scripts/summarize-feedback-ledger.mjs
++++ b/scripts/summarize-feedback-ledger.mjs
+@@ -248,6 +248,11 @@ const TOPIC_LABELS = Object.freeze({
+   "post-barcode-catalog-unavailable": "Barcode catalog check unavailable",
+   "post-barcode-ambiguous": "Multiple barcodes in one photo",
+   "bookmark-confirmation-unavailable": "Saved change awaiting confirmation",
++  "private-photo-preview-unavailable": "Private photo preview reported unavailable",
++  "collection-view-unavailable": "Private collection or picker unavailable",
++  "collection-change-unconfirmed": "Collection change awaiting confirmation or conflict",
++  "collection-photo-gesture": "Photo hold, organize or collection drag",
++  "photo-double-tap-like": "Double-tap photo like",
+   "setup-photos": "Setup photo choices",
+   "setup-photo-load": "Setup photos not loading",
+   "saved-posts": "Saved photos", "saved-availability": "Availability of saved photos",
+@@ -268,6 +273,11 @@ const TOPIC_NEXT_CHECKS = Object.freeze({
+   "setup-photo-load": "Confirm the photo is approved before checking whether the image loads; retry only the unavailable images and confirm earlier choices stay.",
+   "post-and-edit": "Post a photo without a retailer link, then edit its story and confirm the original photo stays attached.",
+   "bookmark-confirmation-unavailable": "With a disposable viewer, recheck the confirmed Saved state before suggesting another bookmark change. Do not assume it was added or removed.",
++  "private-photo-preview-unavailable": "With separately authorized disposable accounts, distinguish an intended photo access denial from a temporary owner or permitted-viewer preview failure. Do not relax authorization, infer missing posts, or republish.",
++  "collection-view-unavailable": "With a disposable viewer, retry only that private collection or picker read. Do not treat an unavailable read as an empty collection or remove saved photos.",
++  "collection-change-unconfirmed": "Reopen the same private collection under the same disposable account; recheck its current membership or conflict before retrying. Do not assume the change was applied or write again automatically.",
++  "collection-photo-gesture": "With disposable photo fixtures, rehearse hold and drag into an explicitly selected private collection, plus the keyboard or tap fallback. Verify no membership changes until selection.",
++  "photo-double-tap-like": "With a disposable viewer, double-tap one photo and confirm the like is added once without removing an existing like or changing a collection.",
+   "find-and-browse": "Try the same search from the start, then refresh results without clearing the query or filter.",
+   "saved-posts": "Save one photo, reopen the app, and check that it is still in Saved.",
+   "saved-availability": "Check whether the saved photo is still visible and approved. Refresh its availability without saving it again; an unavailable photo is not proof the bookmark was removed.",
+diff --git a/scripts/test-summarize-feedback-ledger.mjs b/scripts/test-summarize-feedback-ledger.mjs
+index a9d57a8..b923da8 100644
+--- a/scripts/test-summarize-feedback-ledger.mjs
++++ b/scripts/test-summarize-feedback-ledger.mjs
+@@ -841,3 +841,31 @@ test("unconfirmed optional source launch is a private scoped report, not failed
+  assert.match(out.stdout,/Optional source launch unconfirmed: .*deliberate attempt.*never reopen automatically.*retailer visit/i);
+  assert.doesNotMatch(out.stdout,/fixture-only|example\.invalid/);
+ });
++
++test("private photo and collection symptoms stay separate from Saved, publish, and account disclosure",()=>{
++ const reports=[
++  {...entry(20,"blocked",2,"profile"),body:"Private photo unavailable; private fixture email secret@example.invalid"},
++  {...entry(21,"blocked",2,"search"),body:"Couldn't open my private collection; collection change never confirmed; internal secret fixture"},
++  {...entry(22,"disliked",2,"feed"),body:"Dragging my photo into my collection was awkward; private name sample"},
++  {...entry(23,"blocked",2,"category"),body:"Double tapping a photo to like did not work; private device sample"},
++  {...entry(24,"suggestion",2,"post"),body:"Private photo unavailable and long-press a photo"},
++ ];
++ const result=summarizeLedger(reports,{...window,expected:5});
++ const mentions=Object.fromEntries(result.topicMentions.map(x=>[x.topic,x]));
++ assert.equal(mentions["private-photo-preview-unavailable"].count,1);
++ assert.equal(mentions["collection-view-unavailable"].blocked,1);
++ assert.equal(mentions["collection-change-unconfirmed"].blocked,1);
++ assert.equal(mentions["collection-photo-gesture"].disliked,1);
++ assert.equal(mentions["photo-double-tap-like"].blocked,1);
++ assert.equal(mentions["saved-availability"],undefined);assert.equal(mentions["post-photo-transfer-rejected"],undefined);
++ assert.doesNotMatch(JSON.stringify(result),/secret@example|private name sample|private device sample|f0f0f0f0/);
++ assert.deepEqual(ledgerTopicMentions("collection of merchandise and private photo unavailable",{surface:"post"}),[]);
++ assert.equal(ledgerTopicMentions("The brand collection is unavailable",{surface:"brand"}).includes("collection-view-unavailable"),false);
++ assert.equal(ledgerTopicMentions("My collections are unavailable",{surface:"profile"}).includes("collection-view-unavailable"),true);
++ const report=spawnSync(process.execPath,[new URL("./summarize-feedback-ledger.mjs",import.meta.url).pathname,"--from",window.from,"--until",window.until,"--expected","5","--format","markdown"],{input:JSON.stringify(reports),encoding:"utf8"});
++ assert.equal(report.status,0);
++ assert.match(report.stdout,/Private photo preview reported unavailable/);
++ assert.match(report.stdout,/Collection change awaiting confirmation or conflict/);
++ assert.match(report.stdout,/Do not relax authorization/);
++ assert.doesNotMatch(report.stdout,/secret@example|private name sample|private device sample|f0f0f0f0/);
++});

@@ -1,0 +1,73 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 1be6748..4eb4373 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1235,6 +1235,8 @@ const suites = Object.freeze({
+   weeklyPrivateOperatorFileBrief:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_WEEKLY_OPERATOR_BRIEF:"1",PENCHANT_SMOKE_WEEKLY_OPERATOR_FILE_BRIEF:"1"},
+   weeklyPrivateOperatorBrief:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_WEEKLY_OPERATOR_BRIEF:"1"},
+   feedbackLedger: { PENCHANT_SMOKE_LEDGER: "1" },
++  ledgerCollectionTriage:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitLedgerCollectionTriage:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   feedbackLedgerDraftChoice: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   commerceJourney: { PENCHANT_SMOKE_COMMERCE_JOURNEY: "1" },
+   sellerFirstListing: { PENCHANT_SMOKE_SELLER_FIRST_LISTING: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8a197c7..a1fa1d0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -10731,7 +10731,9 @@ test(discoveryPhotoRecovery
+       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+       await page.getByRole("button", { name: "Sign in", exact: true }).click();
+       await page.waitForURL(origin + "/");
+-      await page.goto(origin + "/search");
++      if(appWebKit&&process.env.PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE==="1"){
++        await page.getByRole("tab",{name:/Search$/}).tap();await page.waitForURL(origin+"/search");
++      }else await page.goto(origin + "/search");
+       const requests = [];
+       const db = await openFeedbackLedgerFixture();
+       testContext.after(() => db.close());
+@@ -10789,6 +10791,44 @@ test(discoveryPhotoRecovery
+       await heading.waitFor();
+       await visibleText("Feedback about: Search").waitFor();
+       const send = page.getByRole("button", { name: "Send privately", exact: true });
++      if(process.env.PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE==="1"){
++        const cases=[
++          ["/search","Search","search","I got stuck","blocked","Couldn't open my private collection; collection change never confirmed."],
++          ["/profile","Profile","profile","I didn’t like something","disliked","Private photo unavailable."],
++          ["/"+productId,"Photo","photo","I didn’t like something","disliked","Dragging my photo into my collection was awkward."],
++          ["/","Feed","feed","I got stuck","blocked","Double tapping a photo to like did not work."],
++        ];
++        for(let i=0;i<cases.length;i++){
++          const [path,name,surface,kindButton,kind,body]=cases[i];
++          if(i>0){
++            await page.goto(origin+path);await ledger.press("Enter");await heading.waitFor();
++          }
++          await visibleText("Feedback about: "+name).waitFor();
++          await page.getByRole("button",{name:kindButton,exact:true}).press("Enter");await feedback.fill(body);await send.press("Enter");
++          if(i===0){
++            await page.getByRole("button",{name:"Retry sending privately",exact:true}).waitFor();
++            assert.equal(await feedback.inputValue(),body);
++            await page.getByRole("button",{name:"Retry sending privately",exact:true}).press("Enter");
++            assert.equal(requests[0].p_request_id,requests[1].p_request_id);
++          }
++          await visibleText("Feedback sent privately. Thanks for helping improve PENCHANT.").waitFor();
++          assert.deepEqual(requests.at(-1),{p_request_id:minted.at(-1),p_surface:surface,p_kind:kind,p_body:body});
++          await page.getByRole("button",{name:"Close",exact:true}).press("Enter");await heading.waitFor({state:"hidden"});
++          assert.equal(await page.getByText(body,{exact:true}).count(),0);
++        }
++        const rows=(await readOperatorLedger(db)).map(row=>({...row,created_at:new Date(row.created_at).toISOString()}));
++        assert.equal(rows.length,4);assert.equal(minted.length,4);assert.equal(requests.length,5);
++        const report=summarizeLedger(rows,{expected:4});const byTopic=Object.fromEntries(report.topicMentions.map(x=>[x.topic,x]));
++        for(const name of ["collection-view-unavailable","collection-change-unconfirmed","private-photo-preview-unavailable","collection-photo-gesture","photo-double-tap-like"])
++          assert.equal(byTopic[name].count,1);
++        await assert.rejects(asLedgerViewer(db,commerceCreatorId,"select count(*) from public.feedback_ledger"),{code:"42501"});
++        await assert.rejects(asLedgerViewer(db,null,"select count(*) from public.feedback_ledger"),{code:"42501"});
++        for(const row of rows){assert.ok(!JSON.stringify(report).includes(row.body));assert.ok(!JSON.stringify(report).includes(row.id));}
++        const brief=spawnSync(process.execPath,[fileURLToPath(new URL("./summarize-feedback-ledger.mjs",import.meta.url)),"--expected","4","--format","markdown"],{input:JSON.stringify(rows),encoding:"utf8"});
++        assert.equal(brief.status,0);assert.match(brief.stdout,/Private photo preview reported unavailable/);assert.match(brief.stdout,/Collection change awaiting confirmation or conflict/);
++        assert.match(brief.stdout,/Do not relax authorization/);for(const row of rows){assert.ok(!brief.stdout.includes(row.body));assert.ok(!brief.stdout.includes(row.id));}
++        assert.equal(state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       if (ledgerDraftChoice) {
+         const choice = page.getByRole("button", { name: "Keep editing", exact: true });
+         const discard = page.getByRole("button", { name: "Discard draft", exact: true });
