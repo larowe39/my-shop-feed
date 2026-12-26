@@ -1,0 +1,32 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 6300eca..5a4b7c4 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1215,6 +1215,7 @@ const suites = Object.freeze({
+   shareWithdrawnPostDarkPanel:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"withdrawn",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharePublicPostImageProbe: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_POST_IMAGE_PROBE: "1" },
+   sharePublicPostDeadline: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE: "1" },
++  sharePublicPostDeadlineDarkPanel:{PENCHANT_SMOKE_SHARE_PUBLIC_POST:"1",PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   inviteGuestEmptyDiscovery: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE: "1", PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY: "1" },
+   inviteGuestFindAnotherPhoto: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE: "1" },
+   inviteGuestFindAuthoredPhotoAfterOutage: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE: "1", PENCHANT_SMOKE_GUEST_CAPTION_ALTERNATE: "1", PENCHANT_SMOKE_INVITE_AUTHORED_ALTERNATIVE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+@@ -1463,6 +1464,7 @@ const suites = Object.freeze({
+   mockTaggedReplacementLostReceiptDarkPanel:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1"},
+   mockReplacementLostReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "1" },
+   mockTaggedReplacementHeldReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT: "1", PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" },
++  mockTaggedReplacementHeldReceiptDarkPanel:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1"},
+   mockTaggedReplacementLostReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "1", PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" },
+ });
+ 
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5909ae4..c77c04b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -9925,6 +9925,7 @@ test(discoveryPhotoRecovery
+           assert.equal(await checking.getAttribute("aria-busy"), "true");
+           assert.equal(await copyPost.count(), 0);
+           await page.getByRole("alert").filter({ hasText: "Checking this photo took too long." }).waitFor();
++          if(actionPanelDark)await actionPanelContrast(page.getByRole("alert").filter({hasText:"Checking this photo took too long."}),"Share check timed out","dark");
+           assert.equal(await postShare.isEnabled(), true);
+           await postShare.and(page.locator(":focus")).waitFor();
+           assert.equal(await copyPost.count(), 0, "timing out cannot offer a link");

@@ -22,18 +22,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Required account share appearance
+          - group: Dark photo share check deadline
             engine: chromium
-            suites: --suite shareAccountPostDarkPanel
-          - group: Withdrawn share recipient account gate appearance
+            suites: --suite sharePublicPostDeadlineDarkPanel
+          - group: Dark tagged replacement held response
             engine: chromium
-            suites: --suite shareWithdrawnPostDarkPanel
-          - group: Tagged replacement lost receipt appearance
-            engine: chromium
-            suites: --suite mockTaggedReplacementLostReceiptDarkPanel
-          - group: WebKit private Ledger normal touch navigation
-            engine: webkit
-            suites: --suite webkitLedgerBrowseTriage
+            suites: --suite mockTaggedReplacementHeldReceiptDarkPanel
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -1891,6 +1885,27 @@ jobs:
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file ledger-webkit-browse-touch overlay.")
+          PYOVERLAY
+      - name: Verify exact dark-held-action-deadline overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/dark-held-action-deadline")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="85c0bd6ad1c52d4bacd11a5f2a153e4820eba17c616bf85285a295ab1094d582" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="0d90b935d7bc39d8388625474c7ff1c35251a41da9a9bdf49d41c4393ca1314b"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file dark-held-action-deadline overlay.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
