@@ -1,0 +1,1015 @@
+diff --git a/scripts/README-photo-led-core-review.md b/scripts/README-photo-led-core-review.md
+new file mode 100644
+index 0000000..a3d57b5
+--- /dev/null
++++ b/scripts/README-photo-led-core-review.md
+@@ -0,0 +1,43 @@
++# PENCHANT private core pilot: two read-only Staging steps
++
++This is an offline handoff for a future separately authorized Staging session.
++Do not run anything until the project has been confirmed as **PENCHANT Staging**
++and the owner has approved these checks. Never select production. These files
++do not deploy, enable a feature flag, open a bucket, or authorize a purchase.
++Do not paste credentials, request URLs, user IDs, photos, feedback or server logs.
++
++1. Extract the current source-review kit and verify its exact source manifest.
++   In the verified checkout, the pre-generated
++   `scripts/staging/read-photo-led-core-schema.sql` is the first worksheet.
++   It reads only selected schema metadata and the named product-image bucket's
++   configuration. One JSON result covers optional product-label shape, private
++   Ledger owner metadata, bucket configuration, storage policy shapes, barcode
++   index shapes, session fence and phase-two public catalog table/column shape. Save the one result locally as JSON.
++   Interpret it locally with:
++   `cmd /d /c "node scripts/photo-led-core-review.mjs summarize schema < core-schema-receipt.json"`.
++2. Only if the separately authorized operator verifies the required catalog
++   shapes (the first summary must report catalogPhaseShapeReportedReady true), use `scripts/staging/read-photo-led-core-catalog.sql`.
++   It reads public catalog metadata and aggregate code counts only. One JSON
++   result counts direct/variant barcode coverage and collisions, exact
++   reviewed Fashion identities, and the 99 exact taxonomy paths (including
++   depth-three paths). No public post, user, storage object or feedback row
++   is read. Interpret the result locally with:
++   `cmd /d /c "node scripts/photo-led-core-review.mjs summarize catalog < core-catalog-receipt.json"`.
++   If this query fails because a table is missing, run `rollback;` in the
++   same editor session if required, stop and report the short error. Do not
++   attempt to fix schema or grants by guessing.
++
++Each result is a report of metadata observations, not a proof of functional
++authorization. An all-matching receipt still leaves project verification,
++source identity, physical device, actual disposable-account photo upload,
++private Ledger other-account read denial, barcode/manual fallback, and
++creator-to-viewer category/Fashion visibility as separate gates. The
++operator summary always reports deployment authorization and device/functional
++verification as false. Never convert these results automatically into true
++attestations.
++
++For a deterministic local reprint, use
++`node scripts/photo-led-core-review.mjs prepare schema` or `prepare catalog`.
++The script checks the pinned bytes of every underlying reviewed SQL and the
++local taxonomy. No network access, database credentials, RPC calls, or SQL
++execution is implemented in this script.
+diff --git a/scripts/photo-led-core-review.mjs b/scripts/photo-led-core-review.mjs
+new file mode 100644
+index 0000000..da0d9f7
+--- /dev/null
++++ b/scripts/photo-led-core-review.mjs
+@@ -0,0 +1,185 @@
++// Offline-only two-phase operator worksheet for the photo-led core pilot.
++// It neither connects to Supabase nor authorizes/executes SQL, uses tokens,
++// reads posts/photos/feedback rows, or builds deployment attestations.
++import {readFileSync} from "node:fs";
++import {createHash} from "node:crypto";
++import {pathToFileURL} from "node:url";
++import {describeStagingPhotoReadiness} from "./interpret-staging-photo-readiness.mjs";
++import {summarizeRecognitionLedgerMetadataReview} from "./summarize-recognition-ledger-metadata-review.mjs";
++import {summarizeReviewedFashionProbe} from "./summarize-staging-metadata-review.mjs";
++const schemaProbes=Object.freeze([
++ ["label","scripts/staging/read-optional-candidate-capabilities.sql","0065ee09293ac37c739f2b8a8f6d31e7e97f9a814894a143c749277496234059"],
++ ["ledger","scripts/staging/read-private-ledger-owner-metadata.sql","3536a7b260efdf5c63b2f3f24fae1fe4117b946b12d8c71d744d513bf09808fb"],
++ ["uploadBarcodeSchema","scripts/staging/read-photo-upload-barcode-schema.sql","14c828e443c782acbe4828c911bdfd21922e0a94b4f2b01c8e8e4b948d644533"],
++ ["session","scripts/staging/read-photo-session-proof-readiness.sql","39c84102cb8d2910faeb63f90894e72fe512600ea0877890f84191a2dc72fb11"],
++ ["bucket","scripts/staging-photo-upload-readiness.sql","87f926be3fb8c8cdbd0e1ec27b6c55f28c4e7f8508ab4bc6b3bc02a0bcd545fb"],
++].map(Object.freeze));
++const catalogProbes=Object.freeze([
++ ["directBarcode","scripts/staging-photo-barcode-readiness.sql","6dd5a0befabeced6d19389dd0db4f758a29132995190dd4e610d8e396c39553b"],
++ ["variantBarcode","scripts/staging-variant-barcode-readiness.sql","8a9ee3dc3e5d74ffcd9fcaaf13435fd0de6f43bd71c5d7c3cae29c0201c0e275"],
++ ["fashion","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"],
++].map(Object.freeze));
++const taxonomyPath="catalog-data/taxonomy.json",taxonomySha="9b9691adf5c39622b89964f2f43527bcf8b6e09575e718a4da16f7083f4b6db3";
++const sourceRead=path=>readFileSync(new URL("../"+path,import.meta.url));
++const flags=["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
++const noAttestations=()=>Object.fromEntries(flags.map(k=>[k,false]));
++const sha=bytes=>createHash("sha256").update(bytes).digest("hex");
++const exact=(o,keys)=>!!o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
++const bool=v=>typeof v==="boolean";
++const count=v=>Number.isSafeInteger(v)&&v>=0;
++const pinned=(path,digest,read)=>{const bytes=read(path);if(!Buffer.isBuffer(bytes)||sha(bytes)!==digest)throw Error("Pinned metadata source changed; re-review before assembly");return bytes.toString("utf8");};
++const strip=/^(?:begin(?: transaction)? read only;|rollback;|commit;|set local (?:statement_timeout|lock_timeout)\s*=\s*'[1258]s';|set local search_path\s*=\s*(?:public,pg_catalog|pg_catalog,public);)$/i;
++function query(path,digest,read){
++ const text=pinned(path,digest,read).split(/\r?\n/).filter(line=>!line.trim().startsWith("--")&&!strip.test(line.trim())).join("\n").trim();
++ if(!/^with\s/i.test(text)||!text.endsWith(";"))throw Error("Unexpected pinned query layout");
++ return text.slice(0,-1);
++}
++const quote=s=>"'"+s.replaceAll("'","''")+"'";
++const slug=v=>typeof v==="string"&&/^[a-z0-9][a-z0-9-]{0,100}$/.test(v);
++const label=v=>typeof v==="string"&&v.length>0&&v.length<=120&&!/[\p{C}]/u.test(v);
++export function coreTaxonomyPaths(read=sourceRead){
++ const t=JSON.parse(pinned(taxonomyPath,taxonomySha,read));
++ if(t.kind!=="taxonomy"||!Array.isArray(t.categories))throw Error("Invalid pinned taxonomy");
++ const out=[];
++ function walk(c,n,slugs,names){
++  if(!slug(n.slug)||!label(n.name)||slugs.length>=8)throw Error("Invalid taxonomy node");
++  const path=[...slugs,n.slug],titles=[...names,n.name];
++  out.push({category:c.slug,categoryName:c.name,path,titles});
++  for(const child of n.subcategories??[])walk(c,child,path,titles);
++ }
++ for(const c of t.categories){if(!slug(c.slug)||!label(c.name)||!Array.isArray(c.subcategories))throw Error("Invalid taxonomy category");for(const n of c.subcategories)walk(c,n,[],[]);}
++ if(!out.length||out.length>500||new Set(out.map(r=>r.category+"/"+r.path.join("/"))).size!==out.length)throw Error("Invalid bounded taxonomy paths");
++ return out;
++}
++function taxonomyQuery(read){
++ const rows=coreTaxonomyPaths(read),maxDepth=Math.max(...rows.map(r=>r.path.length));
++ const arr=v=>"array["+v.map(quote).join(",")+"]::text[]";
++ const values=rows.map(r=>" ("+[quote(r.category),quote(r.categoryName),arr(r.path),arr(r.titles)].join(",")+")").join(",\n");
++ return `with recursive expected(category_slug,category_name,slugs,names) as (
++ values
++${values}
++), actual(category_slug,category_name,slugs,names,sub_id,category_id,seen) as (
++ select c.slug,c.name,array[s.slug]::text[],array[s.name]::text[],s.id,c.id,array[s.id]
++ from public.catalog_categories c join public.catalog_subcategories s on s.category_id=c.id and s.parent_subcategory_id is null
++ union all
++ select a.category_slug,a.category_name,a.slugs||s.slug,a.names||s.name,s.id,a.category_id,a.seen||s.id
++ from actual a join public.catalog_subcategories s on s.parent_subcategory_id=a.sub_id and s.category_id=a.category_id
++ where cardinality(a.slugs)<${maxDepth} and not s.id=any(a.seen)
++), observed as (
++ select e.category_slug,e.category_name,e.slugs,e.names,count(a.sub_id) as matches
++ from expected e left join actual a using(category_slug,category_name,slugs,names)
++ group by e.category_slug,e.category_name,e.slugs,e.names
++), exact_paths as (
++ select a.sub_id from actual a join observed o using(category_slug,category_name,slugs,names) where o.matches=1
++), product_counts as (
++ select count(*) as active_products,count(*) filter(where p.subcategory_id in (select sub_id from exact_paths)) as active_products_on_exact_paths
++ from public.catalog_products p where p.status='active'
++)
++select (select count(*) from expected) as expected_paths,
++ (select count(*) from observed where matches=1) as exact_paths,
++ (select count(*) from observed where matches>1) as ambiguous_paths,
++ active_products,active_products_on_exact_paths,
++ active_products-active_products_on_exact_paths as active_products_outside_exact_paths
++from product_counts`;
++}
++// Phase 1 explicitly tells the operator whether phase 2's fixed public
++// tables and columns exist with the reviewed types. No table is scanned.
++const publicCatalogColumns=Object.freeze({
++ catalog_categories:{id:"uuid",slug:"text",name:"text"},
++ catalog_subcategories:{id:"uuid",category_id:"uuid",parent_subcategory_id:"uuid",slug:"text",name:"text"},
++ catalog_brands:{id:"uuid",slug:"text",name:"text"},
++ catalog_products:{id:"uuid",slug:"text",name:"text",brand_id:"uuid",subcategory_id:"uuid",model_number:"text",status:"text",attributes:"jsonb",upc:"text",gtin:"text"},
++ catalog_product_variants:{id:"uuid",product_id:"uuid",upc:"text",gtin:"text"}
++});
++const publicShapeKeys=Object.keys(publicCatalogColumns).map(name=>name+"_ready");
++function catalogShapeQuery(){
++ const values=Object.entries(publicCatalogColumns).flatMap(([table,columns])=>Object.entries(columns).map(([column,type])=>" ("+[table,column,type].map(quote).join(",")+")")).join(",\n");
++ return "with expected(table_name,column_name,type_name) as (values\n"+values+
++ "\n), checked as (select e.table_name,e.column_name,exists(select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace join pg_catalog.pg_attribute a on a.attrelid=c.oid where n.nspname='public' and c.relname=e.table_name and c.relkind in ('r','p') and a.attname=e.column_name and a.attnum>0 and not a.attisdropped and a.atttypid=pg_catalog.to_regtype(e.type_name)) as ok from expected e)\nselect "+
++ Object.keys(publicCatalogColumns).map(name=>"(select bool_and(ok) from checked where table_name="+quote(name)+") as "+name+"_ready").join(", ");
++}
++function parts(phase){if(phase==="schema")return schemaProbes;if(phase==="catalog")return catalogProbes;throw Error("Choose schema or catalog");}
++export function preparePhotoLedCoreReview(phase,read=sourceRead){
++ const selected=parts(phase),fields=selected.map(([key,path,digest])=>{
++  // Only the creator label readiness boolean, not unrelated taste/index detail.
++  const result=key==="label"?"jsonb_build_object('creator_product_label_metadata_ready',probe.optional_candidate_capabilities->'creator_product_label_metadata_ready')":"to_jsonb(probe)";
++  return quote(key)+", (select "+result+" from (\n"+query(path,digest,read)+"\n) probe)";
++ });
++ if(phase==="schema")fields.push("'catalogShape', (select to_jsonb(probe) from (\n"+catalogShapeQuery()+"\n) probe)");
++ if(phase==="catalog")fields.push("'taxonomyPaths', (select to_jsonb(probe) from (\n"+taxonomyQuery(read)+"\n) probe)");
++ return [
++ "-- Separately authorized, independently verified PENCHANT Staging only; expected project vmyxehlsuxkgfebbbzmv.",
++ "-- Phase "+(phase==="schema"?"1: metadata and named bucket configuration; no user, post, photo or feedback rows.":"2: run only after schema review, exact public catalog metadata and aggregate code counts, no personal rows."),
++ "-- This worksheet cannot establish functional authorization, a device result, or deployment approval.",
++ "begin transaction read only;","set local statement_timeout='20s';","set local lock_timeout='2s';","set local search_path=pg_catalog,public;",
++ "select jsonb_build_object('schema','penchant-private-photo-led-core-"+phase+"-review-v1','projectVerified',false,'functionalAuthorizationVerified',false,'physicalDeviceVerified',false,'deploymentAuthorized',false,",
++ "'probes',jsonb_build_object(\n"+fields.join(",\n")+"\n)) as private_photo_led_core_review;","rollback;",""
++ ].join("\n");
++}
++const uploadTrue=["storage_objects_rls","storage_authenticated_insert_grant","storage_named_insert_policy_shape","storage_named_scope_policy_shape","direct_catalog_rls","direct_catalog_authenticated_select_grant","direct_catalog_code_indexes_match","variant_catalog_rls","variant_catalog_authenticated_select_grant","variant_catalog_code_indexes_match"];
++const uploadFalse=["storage_bucket_configuration_verified","storage_policy_expressions_verified","functional_upload_verified","barcode_data_verified","functional_barcode_match_verified"];
++const sessionKeys=["sessionSchema","proofExists","proofSecurity","proofGrants","storageRls","authFence","anonFence"];
++const group=(title,status,issues=[])=>({title,status,issues});
++const booleans=(value,keys)=>exact(value,keys)&&keys.every(k=>bool(value[k]));
++const counts=(value,keys)=>exact(value,keys)&&keys.every(k=>count(value[k]));
++function summarizeSchema(p){
++ if(!booleans(p.label,["creator_product_label_metadata_ready"])||!exact(p.ledger,["private_ledger_owner_metadata"])||
++    !booleans(p.catalogShape,publicShapeKeys)||!booleans(p.uploadBarcodeSchema,[...uploadTrue,...uploadFalse])||uploadFalse.some(k=>p.uploadBarcodeSchema[k]!==false)||
++    !exact(p.session,["session_readiness"])||!exact(p.session.session_readiness,["version",...sessionKeys])||
++    p.session.session_readiness.version!==1||!sessionKeys.every(k=>bool(p.session.session_readiness[k])))throw Error("Invalid schema-only metadata receipt");
++ const label=p.label.creator_product_label_metadata_ready;
++ const ledger=summarizeRecognitionLedgerMetadataReview({schema:"penchant-private-recognition-ledger-metadata-v1",...noAttestations(),creatorLabelMetadataReady:label,ledger:p.ledger.private_ledger_owner_metadata});
++ const bucket=describeStagingPhotoReadiness(p.bucket);
++ const upload=p.uploadBarcodeSchema,session=p.session.session_readiness;
++ const shape=(title,keys)=>group(title,keys.every(k=>upload[k])?"reported-checks-match":"reported-mismatch",keys.filter(k=>!upload[k]));
++ return [group("Creator optional product label",label?"reported-checks-match":"reported-mismatch",label?[]:["creator_product_label_metadata_ready"]),
++ group("Private Ledger operator boundary",ledger.ledgerMetadataReady?"reported-checks-match":"reported-mismatch",ledger.ledgerMismatches),
++ {...group("Private photo bucket configuration",bucket.state==="configured"?"reported-checks-match":bucket.state==="incomplete"?"incomplete":"reported-mismatch",bucket.checks.filter(c=>c.state!=="present").map(c=>c.code)),reportedBucketMaxBytes:bucket.bucketMaxBytes},
++ shape("Storage upload policy structure",uploadTrue.slice(0,4)),
++ shape("Direct barcode index structure",uploadTrue.slice(4,7)),
++ shape("Variant barcode index structure",uploadTrue.slice(7)),
++ group("Photo session fence",sessionKeys.every(k=>session[k])?"reported-checks-match":"reported-mismatch",sessionKeys.filter(k=>!session[k])),
++ group("Public catalog read shape",publicShapeKeys.every(k=>p.catalogShape[k])?"reported-checks-match":"reported-mismatch",publicShapeKeys.filter(k=>!p.catalogShape[k])),
++ ];
++}
++function summarizeCatalog(p){
++ const d=p.directBarcode,v=p.variantBarcode,t=p.taxonomyPaths;
++ const directKeys=["product_count","brand_count","products_with_direct_codes","products_with_variant_codes_only","products_without_supported_codes","distinct_products_with_an_unambiguous_direct_code","direct_code_collisions","within_brand_code_collisions"];
++ const variantKeys=["variant_rows_with_codes","codes_with_conflicting_parents","codes_with_conflicting_variants","products_with_a_unique_global_code"];
++ if(!exact(d,[...directKeys,"product_code_indexes_present"])||!directKeys.every(k=>count(d[k]))||!bool(d.product_code_indexes_present)||
++    !exact(v,[...variantKeys,"variant_code_indexes_present"])||!variantKeys.every(k=>count(v[k]))||!bool(v.variant_code_indexes_present)||
++    !counts(t,["expected_paths","exact_paths","ambiguous_paths","active_products","active_products_on_exact_paths","active_products_outside_exact_paths"]))throw Error("Invalid public catalog metadata receipt");
++ if(d.brand_count>d.product_count||d.products_with_direct_codes+d.products_with_variant_codes_only+d.products_without_supported_codes!==d.product_count||
++    d.distinct_products_with_an_unambiguous_direct_code>d.products_with_direct_codes||v.products_with_a_unique_global_code>d.product_count||
++    t.expected_paths!==coreTaxonomyPaths().length||t.exact_paths+t.ambiguous_paths>t.expected_paths||
++    t.active_products>d.product_count||t.active_products_on_exact_paths+t.active_products_outside_exact_paths!==t.active_products)throw Error("Contradictory public catalog counts");
++ const fashion=summarizeReviewedFashionProbe(p.fashion);
++ const directIssues=[...(!d.product_code_indexes_present?["direct-indexes"]:[]),...(d.direct_code_collisions||d.within_brand_code_collisions?["code-collisions"]:[]),...(!d.distinct_products_with_an_unambiguous_direct_code?["no-unambiguous-direct-coverage"]:[])];
++ const variantIssues=[...(!v.variant_code_indexes_present?["variant-indexes"]:[]),...(v.codes_with_conflicting_parents||v.codes_with_conflicting_variants?["code-collisions"]:[]),...(!v.variant_rows_with_codes?["no-variant-coverage"]:[])];
++ const taxonomyIssues=[...(t.exact_paths!==t.expected_paths?["missing-or-drifted-paths"]:[]),...(t.ambiguous_paths?["ambiguous-paths"]:[]),...(!t.active_products_on_exact_paths?["no-active-exact-path-products"]:[]),...(t.active_products_outside_exact_paths?["active-products-outside-exact-paths"]:[])];
++ return [
++  {...group("Direct barcode catalog coverage",directIssues.length?"reported-mismatch":"reported-checks-match",directIssues),counts:d},
++  {...group("Variant barcode catalog coverage",variantIssues.length?"reported-mismatch":"reported-checks-match",variantIssues),counts:v},
++  {...group("Canonical taxonomy path coverage",taxonomyIssues.length?"reported-mismatch":"reported-checks-match",taxonomyIssues),counts:t},
++  {...group(fashion.title,fashion.status,[...fashion.mismatches,...fashion.unknown]),expectedCount:fashion.expectedCount,exactCount:fashion.exactCount,outcomes:fashion.outcomes}
++ ];
++}
++const remaining=["verify-selected-staging-project","repeat-functional-upload-and-draft-recovery","verify-private-ledger-owner-and-other-account-boundaries","verify-real-device-barcode-and-product-fallback","verify-disposable-creator-viewer-canonical-and-fashion-photos"];
++export function summarizePhotoLedCoreReview(phase,input){
++ const selected=parts(phase);let r=input;
++ if(Array.isArray(r)){if(r.length!==1)throw Error("Expected one receipt");r=r[0];}
++ if(exact(r,["private_photo_led_core_review"]))r=r.private_photo_led_core_review;
++ if(!exact(r,["schema",...flags,"probes"])||r.schema!=="penchant-private-photo-led-core-"+phase+"-review-v1"||flags.some(k=>r[k]!==false)||
++    !exact(r.probes,[...selected.map(([key])=>key),...(phase==="catalog"?["taxonomyPaths"]:["catalogShape"])]))throw Error("Expected bounded phase metadata receipt, not approval");
++ const groups=phase==="schema"?summarizeSchema(r.probes):summarizeCatalog(r.probes);
++ return {schema:"penchant-private-photo-led-core-"+phase+"-summary-v1",groups,matching:groups.filter(g=>g.status==="reported-checks-match").length,reportedMismatch:groups.filter(g=>g.status==="reported-mismatch").length,incomplete:groups.filter(g=>g.status==="incomplete").length,
++  ...noAttestations(),...(phase==="schema"?{catalogPhaseShapeReportedReady:publicShapeKeys.every(k=>r.probes.catalogShape[k])}:{}),physicalDeviceRequired:true,remainingOperatorChecks:remaining};
++}
++if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
++ try{
++  const [command,phase,...rest]=process.argv.slice(2);if(rest.length||!["schema","catalog"].includes(phase))throw Error("Choose exact phase");
++  if(command==="prepare")process.stdout.write(preparePhotoLedCoreReview(phase));
++  else if(command==="summarize"){const chunks=[];let size=0;for await(const part of process.stdin){size+=part.length;if(size>256*1024)throw Error("Receipt too large");chunks.push(part);}const text=new TextDecoder("utf-8",{fatal:true}).decode(Buffer.concat(chunks)).replace(/^\uFEFF/,"");process.stdout.write(JSON.stringify(summarizePhotoLedCoreReview(phase,JSON.parse(text)),null,2)+"\n");}
++  else throw Error("Unknown command");
++ }catch{console.error("Could not prepare or interpret the exact offline photo-led core phase. No SQL was executed, raw input printed or approval inferred.");process.exitCode=1;}
++}
+diff --git a/scripts/staging/read-photo-led-core-catalog.sql b/scripts/staging/read-photo-led-core-catalog.sql
+new file mode 100644
+index 0000000..8e9395b
+--- /dev/null
++++ b/scripts/staging/read-photo-led-core-catalog.sql
+@@ -0,0 +1,376 @@
++-- Separately authorized, independently verified PENCHANT Staging only; expected project vmyxehlsuxkgfebbbzmv.
++-- Phase 2: run only after schema review, exact public catalog metadata and aggregate code counts, no personal rows.
++-- This worksheet cannot establish functional authorization, a device result, or deployment approval.
++begin transaction read only;
++set local statement_timeout='20s';
++set local lock_timeout='2s';
++set local search_path=pg_catalog,public;
++select jsonb_build_object('schema','penchant-private-photo-led-core-catalog-review-v1','projectVerified',false,'functionalAuthorizationVerified',false,'physicalDeviceVerified',false,'deploymentAuthorized',false,
++'probes',jsonb_build_object(
++'directBarcode', (select to_jsonb(probe) from (
++with source_fields as (
++  select p.id as product_id, p.brand_id, 'direct' as source, field.code
++  from public.catalog_products p
++  cross join lateral (values (p.upc), (p.gtin)) as field(code)
++  where coalesce(field.code, '') <> ''
++  union all
++  select v.product_id, p.brand_id, 'variant', field.code
++  from public.catalog_product_variants v
++  join public.catalog_products p on p.id = v.product_id
++  cross join lateral (values (v.upc), (v.gtin)) as field(code)
++  where coalesce(field.code, '') <> ''
++),
++digit_fields as materialized (
++  select product_id, brand_id, source, code
++  from source_fields
++  where code ~ '^([0-9]{12}|[0-9]{13}|0[0-9]{13})$' and code !~ '^0+$'
++),
++supported as materialized (
++  select distinct product_id, brand_id, source, lpad(code, 14, '0') as canonical
++  from digit_fields
++  where (
++    select sum(
++      substr(code, pos, 1)::integer *
++      case when (length(code) - pos) % 2 = 1 then 3 else 1 end
++    ) from generate_series(1, length(code)) as chars(pos)
++  ) % 10 = 0
++),
++direct_keys as (
++  select canonical, count(distinct product_id) as matched_products
++  from supported where source = 'direct'
++  group by canonical
++),
++brand_keys as (
++  select brand_id, canonical, count(distinct product_id) as matched_products
++  from supported group by brand_id, canonical
++),
++coverage as (
++  select
++    count(distinct product_id) filter (where source = 'direct') as products_with_direct_codes,
++    count(distinct product_id) as products_with_any_supported_code
++  from supported
++),
++catalog_count as (
++  select count(*) as product_count, count(distinct brand_id) as brand_count
++  from public.catalog_products
++),
++index_status as (
++  select count(*) = 2 as product_code_indexes_present
++  from (values ('catalog_products_upc_idx','upc'),('catalog_products_gtin_idx','gtin')) expected(index_name,column_name)
++  join pg_catalog.pg_namespace ns on ns.nspname='public'
++  join pg_catalog.pg_class tbl on tbl.relnamespace=ns.oid and tbl.relname='catalog_products'
++  join pg_catalog.pg_index ix on ix.indrelid=tbl.oid
++  join pg_catalog.pg_class idx on idx.oid=ix.indexrelid and idx.relnamespace=ns.oid and idx.relname=expected.index_name
++  join pg_catalog.pg_am method on method.oid=idx.relam and method.amname='btree'
++  join pg_catalog.pg_attribute attr on attr.attrelid=tbl.oid and attr.attname=expected.column_name
++  where ix.indisvalid and ix.indisready and ix.indnkeyatts=1 and ix.indkey[0]=attr.attnum
++    and (ix.indpred is null or regexp_replace(pg_catalog.pg_get_expr(ix.indpred,ix.indrelid),'[()[:space:]]','','g')=expected.column_name||'ISNOTNULL')
++)
++select c.product_count, c.brand_count, v.products_with_direct_codes,
++  (v.products_with_any_supported_code - v.products_with_direct_codes) as products_with_variant_codes_only,
++  (c.product_count - v.products_with_any_supported_code) as products_without_supported_codes,
++  (select count(distinct s.product_id) from supported s
++    join direct_keys d on s.canonical = d.canonical where s.source = 'direct' and d.matched_products = 1)
++    as distinct_products_with_an_unambiguous_direct_code,
++  (select count(*) from direct_keys where matched_products > 1) as direct_code_collisions,
++  (select count(*) from brand_keys where matched_products > 1) as within_brand_code_collisions,
++  i.product_code_indexes_present
++from catalog_count c cross join coverage v cross join index_status i
++) probe),
++'variantBarcode', (select to_jsonb(probe) from (
++with fields as (
++ select id product_id,null::uuid variant_id,field.code
++ from public.catalog_products cross join lateral (values (upc),(gtin)) field(code)
++ union all
++ select product_id,id,field.code
++ from public.catalog_product_variants cross join lateral(values(upc),(gtin)) field(code)
++), digits as materialized (
++ select * from fields where code ~ '^([0-9]{12}|[0-9]{13}|0[0-9]{13})$' and code !~ '^0+$'
++), supported as materialized (
++ select distinct product_id,variant_id,lpad(code,14,'0') canonical from digits
++ where (select sum(substr(code,p,1)::integer*case when (length(code)-p)%2=1 then 3 else 1 end)
++        from generate_series(1,length(code)) chars(p))%10=0
++), per_code as (
++ select canonical,count(distinct product_id) parents,count(distinct variant_id) variants from supported group by canonical
++), indexes as (
++  select count(*) = 2 as variant_code_indexes_present
++  from (values ('catalog_product_variants_upc_idx','upc'),('catalog_product_variants_gtin_idx','gtin')) expected(index_name,column_name)
++  join pg_catalog.pg_namespace ns on ns.nspname='public'
++  join pg_catalog.pg_class tbl on tbl.relnamespace=ns.oid and tbl.relname='catalog_product_variants'
++  join pg_catalog.pg_index ix on ix.indrelid=tbl.oid
++  join pg_catalog.pg_class idx on idx.oid=ix.indexrelid and idx.relnamespace=ns.oid and idx.relname=expected.index_name
++  join pg_catalog.pg_am method on method.oid=idx.relam and method.amname='btree'
++  join pg_catalog.pg_attribute attr on attr.attrelid=tbl.oid and attr.attname=expected.column_name
++  where ix.indisvalid and ix.indisready and ix.indnkeyatts=1 and ix.indkey[0]=attr.attnum
++    and (ix.indpred is null or regexp_replace(pg_catalog.pg_get_expr(ix.indpred,ix.indrelid),'[()[:space:]]','','g')=expected.column_name||'ISNOTNULL')
++)
++select i.variant_code_indexes_present,
++ (select count(distinct variant_id) from supported) as variant_rows_with_codes,
++ (select count(*) from per_code where parents>1) as codes_with_conflicting_parents,
++ (select count(*) from per_code where variants>1) as codes_with_conflicting_variants,
++ (select count(distinct s.product_id) from supported s join per_code p using(canonical)
++  where p.parents=1 and p.variants<=1) as products_with_a_unique_global_code
++from indexes i
++) probe),
++'fashion', (select to_jsonb(probe) from (
++with expected(brand_slug,brand_name,product_slug,product_name,model_number,path,audience,garment) as (
++ values
++  ('acne-studios','Acne Studios','acne-studios-fleece-trousers-with-stamp-logo-fa-ux-trou000134','Fleece Trousers with Stamp Logo (Unisex)','FA-UX-TROU000134','apparel/pants','unisex','pants'),
++  ('acne-studios','Acne Studios','acne-studios-logo-t-shirt-fa-ux-tshi000338','Logo T-Shirt (Unisex)','FA-UX-TSHI000338','apparel/shirts','unisex','shirts'),
++  ('acne-studios','Acne Studios','acne-studios-relaxed-fit-denim-jacket-fn-ux-outw000062','Relaxed Fit Denim Jacket (Unisex)','FN-UX-OUTW000062','outerwear','unisex','outerwear'),
++  ('ami-paris','AMI Paris','ami-paris-cotton-trench-coat-uco934co0132a184','Beige Cotton Trench Coat (Unisex)',null::text,'outerwear','unisex','outerwear'),
++  ('ami-paris','AMI Paris','ami-paris-embossed-cotton-t-shirt-uts357726001','Black Cotton Embossed Ami de Coeur T-Shirt (Unisex)',null::text,'apparel/shirts','unisex','shirts'),
++  ('ami-paris','AMI Paris','ami-paris-wool-track-pants-utr929kn0192001','Black Wool Track Pants (Unisex)',null::text,'apparel/pants','unisex','pants'),
++  ('arcteryx','Arc''teryx','arcteryx-mens-atom-hoody','Atom Hoody Men''s',null::text,'outerwear','men','outerwear'),
++  ('arcteryx','Arc''teryx','arcteryx-mens-beta-jacket','Beta Jacket Men''s',null::text,'outerwear','men','outerwear'),
++  ('arcteryx','Arc''teryx','arcteryx-mens-cormac-crew-neck-shirt-ls','Cormac Crew Neck Shirt LS Men''s',null::text,'apparel/shirts','men','shirts'),
++  ('arcteryx','Arc''teryx','arcteryx-mens-cormac-crew-neck-shirt-ss','Cormac Crew Neck Shirt SS Men''s',null::text,'apparel/shirts','men','shirts'),
++  ('arcteryx','Arc''teryx','arcteryx-mens-gamma-pant','Gamma Pant Men''s',null::text,'apparel/pants','men','pants'),
++  ('arcteryx','Arc''teryx','arcteryx-womens-atom-hoody','Atom Hoody Women''s',null::text,'outerwear','women','outerwear'),
++  ('arcteryx','Arc''teryx','arcteryx-womens-beta-jacket','Beta Jacket Women''s',null::text,'outerwear','women','outerwear'),
++  ('arcteryx','Arc''teryx','arcteryx-womens-gamma-pant','Gamma Pant Women''s',null::text,'apparel/pants','women','pants'),
++  ('arcteryx','Arc''teryx','arcteryx-womens-kragg-cotton-flow-state-crew-neck-shirt-ls','Kragg Cotton Flow State Crew Neck Shirt LS Women''s',null::text,'apparel/shirts','women','shirts'),
++  ('arcteryx','Arc''teryx','arcteryx-womens-kragg-sl-cotton-emblem-crew-shirt-ss','Kragg SL Cotton Emblem Crew Shirt SS Women''s',null::text,'apparel/shirts','women','shirts'),
++  ('barbour','Barbour','barbour-mens-ashby-waxed-jacket-mwx0339ol71','Men’s Ashby Waxed Jacket (Olive)',null::text,'outerwear','men','outerwear'),
++  ('barbour','Barbour','barbour-mens-classic-beaufort-waxed-jacket-mwx0002ol71','Men’s Classic Beaufort Waxed Jacket (Olive)',null::text,'outerwear','men','outerwear'),
++  ('barbour','Barbour','barbour-mens-classic-bedale-waxed-jacket-mwx0010ol71','Men’s Classic Bedale Waxed Jacket (Olive)',null::text,'outerwear','men','outerwear'),
++  ('barbour','Barbour','barbour-mens-eastdale-waxed-mac-mwx2578ny92','Men’s Eastdale Waxed Mac (Navy)',null::text,'outerwear','men','outerwear'),
++  ('barbour','Barbour','barbour-mens-hogside-tartan-shirt-msh5048tn63','Men’s Hogside Tartan Regular Long-Sleeved Shirt (Autumn Dress)',null::text,'apparel/shirts','men','shirts'),
++  ('barbour','Barbour','barbour-mens-moleskin-tailored-trousers-mtr0738gn13','Men’s Moleskin Tailored Trousers (Sage)',null::text,'apparel/pants','men','pants'),
++  ('barbour','Barbour','barbour-womens-beadnell-waxed-jacket-lwx0667sg91','Women’s Beadnell Waxed Jacket (Sage)',null::text,'outerwear','women','outerwear'),
++  ('barbour','Barbour','barbour-womens-classic-beadnell-waxed-jacket-lwx0668ol71','Women’s Classic Beadnell Waxed Jacket (Olive)',null::text,'outerwear','women','outerwear'),
++  ('barbour','Barbour','barbour-womens-darwen-tartan-trousers-ltr0434tn91','Women’s Darwen Tartan Straight-Leg Trousers (Muted Tartan)',null::text,'apparel/pants','women','pants'),
++  ('barbour','Barbour','barbour-womens-icons-modern-liddesdale-quilted-jacket-lqu1852bk91','Women’s Icons Modern Liddesdale Quilted Jacket (Black/Classic)',null::text,'outerwear','women','outerwear'),
++  ('barbour','Barbour','barbour-womens-suzie-denim-shirt-lsh1799in53','Women’s Suzie Denim Shirt (Mid Blue)',null::text,'apparel/shirts','women','shirts'),
++  ('buck-mason','Buck Mason','buck-mason-at-ease-chino','At Ease Chino',null::text,'apparel/pants','women','pants'),
++  ('buck-mason','Buck Mason','buck-mason-bruiser-pch-jacket','Bruiser PCH Jacket',null::text,'outerwear','men','outerwear'),
++  ('buck-mason','Buck Mason','buck-mason-field-spec-sandlot-tee','Field-Spec Sandlot Tee',null::text,'apparel/shirts','men','shirts'),
++  ('buck-mason','Buck Mason','buck-mason-italian-doeskin-station-jacket','Italian Doeskin Station Jacket',null::text,'outerwear','women','outerwear'),
++  ('buck-mason','Buck Mason','buck-mason-paperback-twill-ford-standard-chino','Paperback Twill Ford Standard Chino',null::text,'apparel/pants','men','pants'),
++  ('buck-mason','Buck Mason','buck-mason-toughknit-shrunken-pocket-tee','Toughknit Shrunken Pocket Tee',null::text,'apparel/shirts','women','shirts'),
++  ('carhartt','Carhartt','carhartt-b01-double-front-work-dungaree','B01 Double-Front Work Dungaree','B01','apparel/pants','men','pants'),
++  ('carhartt','Carhartt','carhartt-k87-workwear-pocket-t-shirt','K87 Workwear Pocket T-Shirt','K87','apparel/shirts','men','shirts'),
++  ('carhartt','Carhartt','carhartt-mens-iconic-j01-detroit-jacket-103828','Men''s Iconic J01 Duck Detroit Jacket',null::text,'outerwear','men','outerwear'),
++  ('carhartt','Carhartt','carhartt-mens-washed-duck-active-jac-104050','Men''s Washed Duck Active Jac','104050','outerwear','men','outerwear'),
++  ('carhartt','Carhartt','carhartt-womens-ashland-double-front-pants-105999','Women''s Ashland Double-Front Pants','105999','apparel/pants','women','pants'),
++  ('carhartt','Carhartt','carhartt-womens-iconic-crawford-detroit-jacket-106208','Women''s Iconic Crawford Canvas Detroit Jacket',null::text,'outerwear','women','outerwear'),
++  ('carhartt','Carhartt','carhartt-womens-iconic-pocket-t-shirt-103067','Women''s Iconic Pocket T-Shirt','103067','apparel/shirts','women','shirts'),
++  ('carhartt','Carhartt','carhartt-womens-washed-duck-active-jac-104053','Women''s Washed Duck Active Jac','104053','outerwear','women','outerwear'),
++  ('dickies','Dickies','dickies-mens-insulated-eisenhower-jacket','Men''s Insulated Eisenhower Jacket',null::text,'outerwear','men','outerwear'),
++  ('dickies','Dickies','dickies-mens-original-874-work-pants','Men''s Original 874 Work Pants',null::text,'apparel/pants','men','pants'),
++  ('dickies','Dickies','dickies-mens-short-sleeve-work-shirt','Men''s Short Sleeve Work Shirt',null::text,'apparel/shirts','men','shirts'),
++  ('dickies','Dickies','dickies-womens-574-original-work-shirt','Women''s 574 Original Work Shirt',null::text,'apparel/shirts','women','shirts'),
++  ('dickies','Dickies','dickies-womens-874-work-pants','Women''s 874 Work Pants',null::text,'apparel/pants','women','pants'),
++  ('dickies','Dickies','dickies-womens-unlined-eisenhower-jacket','Women''s Unlined Eisenhower Jacket',null::text,'outerwear','women','outerwear'),
++  ('fjallraven','Fjällräven','fjallraven-abisko-hike-shirt-ls-m','Abisko Hike Shirt LS M',null::text,'apparel/shirts','men','shirts'),
++  ('fjallraven','Fjällräven','fjallraven-abisko-hike-shirt-w','Abisko Hike Shirt W',null::text,'apparel/shirts','women','shirts'),
++  ('fjallraven','Fjällräven','fjallraven-greenland-jacket-m','Greenland Jacket M',null::text,'outerwear','men','outerwear'),
++  ('fjallraven','Fjällräven','fjallraven-stina-jacket-w','Stina Jacket W',null::text,'outerwear','women','outerwear'),
++  ('fjallraven','Fjällräven','fjallraven-vidda-pro-trousers-m','Vidda Pro Trousers M',null::text,'apparel/pants','men','pants'),
++  ('fjallraven','Fjällräven','fjallraven-vidda-pro-trousers-w','Vidda Pro Trousers W',null::text,'apparel/pants','women','pants'),
++  ('levis','Levi''s','levis-mens-511-slim-jeans-045116329','511 Slim Men’s Jeans','045116329','apparel/pants','men','pants'),
++  ('levis','Levi''s','levis-mens-classic-pocket-tee-193420401','Men’s Classic Pocket T-Shirt','193420401','apparel/shirts','men','shirts'),
++  ('levis','Levi''s','levis-mens-trucker-jacket-723340775','Men’s Trucker Jacket','723340775','outerwear','men','outerwear'),
++  ('levis','Levi''s','levis-womens-original-trucker-jacket-299450173','Women’s Original Trucker Jacket','299450173','outerwear','women','outerwear'),
++  ('levis','Levi''s','levis-womens-perfect-tee-173693363','Women’s Perfect T-Shirt','173693363','apparel/shirts','women','shirts'),
++  ('levis','Levi''s','levis-womens-ribcage-straight-ankle-jeans-726930196','Ribcage Straight Ankle Women’s Jeans','726930196','apparel/pants','women','pants'),
++  ('ll-bean','L.L.Bean','ll-bean-mens-comfort-stretch-chino-pants-classic-fit-125225','Men’s Comfort Stretch Chino Pants, Classic Fit',null::text,'apparel/pants','men','pants'),
++  ('ll-bean','L.L.Bean','ll-bean-mens-mountain-classic-full-zip-jacket-121903','Men’s Mountain Classic Full-Zip Jacket',null::text,'outerwear','men','outerwear'),
++  ('ll-bean','L.L.Bean','ll-bean-mens-scotch-plaid-flannel-shirt-traditional-fit-42272','Men’s Scotch Plaid Flannel Shirt, Traditional Fit',null::text,'apparel/shirts','men','shirts'),
++  ('ll-bean','L.L.Bean','ll-bean-womens-mountain-classic-full-zip-jacket-122079','Women’s Mountain Classic Full-Zip Jacket',null::text,'outerwear','women','outerwear'),
++  ('ll-bean','L.L.Bean','ll-bean-womens-perfect-fit-pants-straight-leg-56777','Women’s Perfect Fit Pants, Straight-Leg',null::text,'apparel/pants','women','pants'),
++  ('ll-bean','L.L.Bean','ll-bean-womens-scotch-plaid-flannel-shirt-relaxed-70362','Women’s Scotch Plaid Flannel Shirt, Relaxed',null::text,'apparel/shirts','women','shirts'),
++  ('lululemon','Lululemon','lululemon-mens-abc-classic-five-pocket-pant-28','Men’s ABC Classic-Fit 5 Pocket Pant 28L Warpstreme',null::text,'apparel/pants','men','pants'),
++  ('lululemon','Lululemon','lululemon-mens-metal-vent-tech-short-sleeve-shirt','Men’s Metal Vent Tech Short-Sleeve Shirt',null::text,'apparel/shirts','men','shirts'),
++  ('lululemon','Lululemon','lululemon-mens-sojourn-jacket','Men’s Sojourn Jacket',null::text,'outerwear','men','outerwear'),
++  ('lululemon','Lululemon','lululemon-womens-align-high-rise-pant-25','Women’s Align High-Rise Pant 25 inch',null::text,'apparel/pants','women','pants'),
++  ('lululemon','Lululemon','lululemon-womens-define-jacket-luon','Women’s Define Jacket Luon',null::text,'outerwear','women','outerwear'),
++  ('lululemon','Lululemon','lululemon-womens-swiftly-tech-ss-2-hip','Women’s Swiftly Tech Short-Sleeve Shirt 2.0 Hip Length',null::text,'apparel/shirts','women','shirts'),
++  ('patagonia','Patagonia','patagonia-mens-capilene-cool-daily-shirt-45216','Men''s Capilene Cool Daily Shirt','45216','apparel/shirts','men','shirts'),
++  ('patagonia','Patagonia','patagonia-mens-quandary-pants-55183','Men''s Quandary Pants - Regular','55183','apparel/pants','men','pants'),
++  ('patagonia','Patagonia','patagonia-nano-puff-jacket','Nano Puff Jacket','84212','outerwear','men','outerwear'),
++  ('patagonia','Patagonia','patagonia-womens-capilene-cool-daily-shirt-45226','Women''s Capilene Cool Daily Shirt','45226','apparel/shirts','women','shirts'),
++  ('patagonia','Patagonia','patagonia-womens-nano-puff-jacket-84218','Women''s Nano Puff Jacket','84218','outerwear','women','outerwear'),
++  ('patagonia','Patagonia','patagonia-womens-quandary-pants-55417','Women''s Quandary Pants - Regular','55417','apparel/pants','women','pants'),
++  ('ralph-lauren','Ralph Lauren','ralph-lauren-polo-mens-big-bayport-jacket-100047442','Polo Men''s The Big Bayport Jacket','100047442','outerwear','men','outerwear'),
++  ('ralph-lauren','Ralph Lauren','ralph-lauren-polo-mens-classic-fit-oxford-shirt-100111436','Polo Men''s Classic Fit Oxford Shirt','100111436','apparel/shirts','men','shirts'),
++  ('ralph-lauren','Ralph Lauren','ralph-lauren-polo-mens-stretch-slim-fit-chino-pant-397955','Polo Men''s Stretch Slim Fit Chino Pant','397955','apparel/pants','men','pants'),
++  ('ralph-lauren','Ralph Lauren','ralph-lauren-polo-womens-classic-fit-cotton-oxford-shirt-100044085','Polo Women''s Classic Fit Cotton Oxford Shirt','100044085','apparel/shirts','women','shirts'),
++  ('ralph-lauren','Ralph Lauren','ralph-lauren-polo-womens-cotton-chino-straight-leg-pant-100040968','Polo Women''s Cotton Chino Straight-Leg Pant','100040968','apparel/pants','women','pants'),
++  ('ralph-lauren','Ralph Lauren','ralph-lauren-polo-womens-double-breasted-quilted-jacket-100087757','Polo Women''s Double-Breasted Quilted Jacket','100087757','outerwear','women','outerwear'),
++  ('rei-co-op','REI Co-op','rei-co-op-rainier-rain-jacket-mens-227570','Rainier Rain Jacket - Men’s',null::text,'outerwear','men','outerwear'),
++  ('rei-co-op','REI Co-op','rei-co-op-rainier-rain-jacket-womens-227614','Rainier Rain Jacket - Women’s',null::text,'outerwear','women','outerwear'),
++  ('rei-co-op','REI Co-op','rei-co-op-sahara-shade-t-shirt-mens-c01708','Sahara Shade T-Shirt - Men’s',null::text,'apparel/shirts','men','shirts'),
++  ('rei-co-op','REI Co-op','rei-co-op-sahara-shade-t-shirt-womens-c01826','Sahara Shade T-Shirt - Women’s',null::text,'apparel/shirts','women','shirts'),
++  ('rei-co-op','REI Co-op','rei-co-op-trailmade-pants-mens-236137','Trailmade Pants - Men’s',null::text,'apparel/pants','men','pants'),
++  ('rei-co-op','REI Co-op','rei-co-op-trailmade-pants-womens-235802','Trailmade Pants - Women’s',null::text,'apparel/pants','women','pants'),
++  ('stussy','Stussy','stussy-bulldog-tee-white','Bulldog Tee, White (Unisex)',null::text,'apparel/shirts','unisex','shirts'),
++  ('stussy','Stussy','stussy-fleece-pant-red','Fleece Pant, Red (Unisex)',null::text,'apparel/pants','unisex','pants'),
++  ('stussy','Stussy','stussy-micro-ripstop-down-jacket-jet-black','Micro Ripstop Down Jacket, Jet Black (Unisex)',null::text,'outerwear','unisex','outerwear'),
++  ('the-north-face','The North Face','the-north-face-mens-antora-jacket','Men’s Antora Jacket',null::text,'outerwear','men','outerwear'),
++  ('the-north-face','The North Face','the-north-face-mens-evolution-simple-dome-regular-short-sleeve-tee','Men’s Evolution Simple Dome Regular Short-Sleeve Tee',null::text,'apparel/shirts','men','shirts'),
++  ('the-north-face','The North Face','the-north-face-mens-paramount-pants','Men’s Paramount Pants',null::text,'apparel/pants','men','pants'),
++  ('the-north-face','The North Face','the-north-face-womens-antora-rain-jacket','Women’s Antora Rain Jacket',null::text,'outerwear','women','outerwear'),
++  ('the-north-face','The North Face','the-north-face-womens-basin-pants','Women’s Basin Pants',null::text,'apparel/pants','women','pants'),
++  ('the-north-face','The North Face','the-north-face-womens-flex-short-sleeve-regular-tee','Women’s Flex Short-Sleeve Regular Tee',null::text,'apparel/shirts','women','shirts')
++), checked as (
++ select e.*,
++   p.id is not null as present,
++   b.slug=e.brand_slug and b.name=e.brand_name and p.name=e.product_name and
++     p.model_number is not distinct from e.model_number as exact_identity,
++   c.slug='fashion' and s.slug=e.garment and (
++     (e.path=e.garment and s.parent_subcategory_id is null) or
++     (e.path='apparel/'||e.garment and root.slug='apparel' and root.parent_subcategory_id is null and root.category_id=s.category_id)
++   ) as exact_path,
++   p.attributes->'penchant_fashion_v1'=jsonb_build_object('audience',e.audience,'garment',e.garment) as exact_facet,
++   p.status='active' as active
++ from expected e
++ left join public.catalog_products p on p.slug=e.product_slug
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++), outcome as (
++ select brand_slug,product_slug,audience,garment,
++   case when not present then 'missing-product'
++        when exact_identity is not true then 'identity-mismatch'
++        when exact_path is not true then 'path-mismatch'
++        when exact_facet is not true then 'source-facet-mismatch'
++        when active is not true then 'inactive'
++        else 'exact-reviewed-facet' end as result
++ from checked
++)
++select jsonb_build_object('scope','exact public catalog metadata only, not user photo or device verification',
++ 'expected_count',count(*),'exact_count',count(*) filter(where result='exact-reviewed-facet'),
++ 'reviewed_fashion_facets_present',count(*)=98 and bool_and(result='exact-reviewed-facet'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcome) order by brand_slug,product_slug)) as fashion_readiness from outcome
++) probe),
++'taxonomyPaths', (select to_jsonb(probe) from (
++with recursive expected(category_slug,category_name,slugs,names) as (
++ values
++ ('electronics','Electronics',array['audio']::text[],array['Audio']::text[]),
++ ('electronics','Electronics',array['audio','portable-speakers']::text[],array['Audio','Portable Speakers']::text[]),
++ ('electronics','Electronics',array['audio','headphones']::text[],array['Audio','Headphones']::text[]),
++ ('electronics','Electronics',array['audio','home-audio']::text[],array['Audio','Home Audio']::text[]),
++ ('electronics','Electronics',array['audio','smart-speakers']::text[],array['Audio','Smart Speakers']::text[]),
++ ('electronics','Electronics',array['phones']::text[],array['Phones']::text[]),
++ ('electronics','Electronics',array['phones','phone-cases']::text[],array['Phones','Phone Cases']::text[]),
++ ('electronics','Electronics',array['televisions']::text[],array['Televisions']::text[]),
++ ('electronics','Electronics',array['computers']::text[],array['Computers']::text[]),
++ ('electronics','Electronics',array['computers','laptops']::text[],array['Computers','Laptops']::text[]),
++ ('electronics','Electronics',array['computers','tablets']::text[],array['Computers','Tablets']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners']::text[],array['Printers & Scanners']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','printing-supplies']::text[],array['Printers & Scanners','Printing Supplies']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','printing-supplies','ink-cartridges']::text[],array['Printers & Scanners','Printing Supplies','Ink Cartridges']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','printing-supplies','print-heads']::text[],array['Printers & Scanners','Printing Supplies','Print Heads']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','printing-supplies','printer-ribbons']::text[],array['Printers & Scanners','Printing Supplies','Printer Ribbons']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','printing-media']::text[],array['Printers & Scanners','Printing Media']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','printing-media','large-format-media']::text[],array['Printers & Scanners','Printing Media','Large Format Media']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','printing-media','printing-paper']::text[],array['Printers & Scanners','Printing Media','Printing Paper']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','printing-media','printing-films']::text[],array['Printers & Scanners','Printing Media','Printing Films']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','printing-media','printable-textiles']::text[],array['Printers & Scanners','Printing Media','Printable Textiles']::text[]),
++ ('electronics','Electronics',array['printers-and-scanners','printing-media','plotter-paper']::text[],array['Printers & Scanners','Printing Media','Plotter Paper']::text[]),
++ ('electronics','Electronics',array['cameras']::text[],array['Cameras']::text[]),
++ ('electronics','Electronics',array['cameras','mirrorless']::text[],array['Cameras','Mirrorless']::text[]),
++ ('electronics','Electronics',array['cameras','dslr']::text[],array['Cameras','DSLR']::text[]),
++ ('electronics','Electronics',array['cameras','action-cameras']::text[],array['Cameras','Action Cameras']::text[]),
++ ('electronics','Electronics',array['gaming']::text[],array['Gaming']::text[]),
++ ('electronics','Electronics',array['gaming','consoles']::text[],array['Gaming','Consoles']::text[]),
++ ('electronics','Electronics',array['gaming','gaming-accessories']::text[],array['Gaming','Accessories']::text[]),
++ ('fashion','Fashion',array['apparel']::text[],array['Apparel']::text[]),
++ ('fashion','Fashion',array['apparel','shirts']::text[],array['Apparel','Shirts']::text[]),
++ ('fashion','Fashion',array['apparel','pants']::text[],array['Apparel','Pants']::text[]),
++ ('fashion','Fashion',array['outerwear']::text[],array['Outerwear']::text[]),
++ ('shoes','Shoes',array['sneakers']::text[],array['Sneakers']::text[]),
++ ('shoes','Shoes',array['boots']::text[],array['Boots']::text[]),
++ ('watches','Watches',array['luxury-watches']::text[],array['Luxury Watches']::text[]),
++ ('watches','Watches',array['sport-watches']::text[],array['Sport Watches']::text[]),
++ ('watches','Watches',array['dive-watches']::text[],array['Dive Watches']::text[]),
++ ('watches','Watches',array['dress-watches']::text[],array['Dress Watches']::text[]),
++ ('watches','Watches',array['smartwatches']::text[],array['Smartwatches']::text[]),
++ ('automotive','Automotive',array['vehicles']::text[],array['Vehicles']::text[]),
++ ('automotive','Automotive',array['vehicles','motorcycles']::text[],array['Vehicles','Motorcycles']::text[]),
++ ('automotive','Automotive',array['vehicles','snowmobiles']::text[],array['Vehicles','Snowmobiles']::text[]),
++ ('automotive','Automotive',array['parts']::text[],array['Parts']::text[]),
++ ('automotive','Automotive',array['parts','motorcycle-tires']::text[],array['Parts','Motorcycle tires']::text[]),
++ ('automotive','Automotive',array['automotive-accessories']::text[],array['Accessories']::text[]),
++ ('automotive','Automotive',array['tools']::text[],array['Tools']::text[]),
++ ('automotive','Automotive',array['tools','drill-drivers']::text[],array['Tools','Drill/Drivers']::text[]),
++ ('automotive','Automotive',array['tools','impact-drivers']::text[],array['Tools','Impact Drivers']::text[]),
++ ('automotive','Automotive',array['tools','circular-saws']::text[],array['Tools','Circular Saws']::text[]),
++ ('automotive','Automotive',array['tools','angle-grinders']::text[],array['Tools','Angle Grinders']::text[]),
++ ('automotive','Automotive',array['tools','tool-combo-kits']::text[],array['Tools','Tool Combo Kits']::text[]),
++ ('automotive','Automotive',array['tools','machining-cutters']::text[],array['Tools','Machining Cutters']::text[]),
++ ('automotive','Automotive',array['tools','pliers']::text[],array['Tools','Pliers']::text[]),
++ ('automotive','Automotive',array['tools','calipers']::text[],array['Tools','Calipers']::text[]),
++ ('automotive','Automotive',array['tools','micrometers']::text[],array['Tools','Micrometers']::text[]),
++ ('automotive','Automotive',array['tools','dial-test-indicators']::text[],array['Tools','Dial Test Indicators']::text[]),
++ ('automotive','Automotive',array['tools','tape-measures']::text[],array['Tools','Tape Measures']::text[]),
++ ('automotive','Automotive',array['tools','levels']::text[],array['Tools','Levels']::text[]),
++ ('automotive','Automotive',array['tools','squares']::text[],array['Tools','Squares']::text[]),
++ ('automotive','Automotive',array['car-care']::text[],array['Car Care']::text[]),
++ ('home','Home',array['furniture']::text[],array['Furniture']::text[]),
++ ('home','Home',array['kitchen']::text[],array['Kitchen']::text[]),
++ ('home','Home',array['kitchen','coffee-grinders']::text[],array['Kitchen','Coffee Grinders']::text[]),
++ ('home','Home',array['kitchen','coffee-makers']::text[],array['Kitchen','Coffee Makers']::text[]),
++ ('home','Home',array['kitchen','electric-kettles']::text[],array['Kitchen','Electric Kettles']::text[]),
++ ('home','Home',array['kitchen','blenders']::text[],array['Kitchen','Blenders']::text[]),
++ ('home','Home',array['kitchen','ice-cream-makers']::text[],array['Kitchen','Ice Cream Makers']::text[]),
++ ('home','Home',array['kitchen','air-fryers']::text[],array['Kitchen','Air Fryers']::text[]),
++ ('home','Home',array['kitchen','drinkware']::text[],array['Kitchen','Drinkware']::text[]),
++ ('home','Home',array['kitchen','cookware']::text[],array['Kitchen','Cookware']::text[]),
++ ('home','Home',array['cleaning']::text[],array['Cleaning']::text[]),
++ ('home','Home',array['cleaning','upright-vacuums']::text[],array['Cleaning','Upright Vacuums']::text[]),
++ ('home','Home',array['cleaning','robot-vacuums']::text[],array['Cleaning','Robot Vacuums']::text[]),
++ ('outdoors','Outdoors',array['camping']::text[],array['Camping']::text[]),
++ ('outdoors','Outdoors',array['hiking']::text[],array['Hiking']::text[]),
++ ('outdoors','Outdoors',array['fishing']::text[],array['Fishing']::text[]),
++ ('outdoors','Outdoors',array['fishing','spinning-reels']::text[],array['Fishing','Spinning Reels']::text[]),
++ ('beauty','Beauty',array['skincare']::text[],array['Skincare']::text[]),
++ ('beauty','Beauty',array['fragrance']::text[],array['Fragrance']::text[]),
++ ('fitness','Fitness',array['training']::text[],array['Training']::text[]),
++ ('fitness','Fitness',array['training','weight-benches']::text[],array['Training','Weight Benches']::text[]),
++ ('fitness','Fitness',array['training','power-racks']::text[],array['Training','Power Racks']::text[]),
++ ('fitness','Fitness',array['training','cable-attachments']::text[],array['Training','Cable Attachments']::text[]),
++ ('fitness','Fitness',array['training','free-weights']::text[],array['Training','Free Weights']::text[]),
++ ('fitness','Fitness',array['recovery']::text[],array['Recovery']::text[]),
++ ('accessories','Accessories',array['bags']::text[],array['Bags']::text[]),
++ ('accessories','Accessories',array['eyewear']::text[],array['Eyewear']::text[]),
++ ('food-drink','Food & Drink',array['beverages']::text[],array['Beverages']::text[]),
++ ('food-drink','Food & Drink',array['beverages','energy-drinks']::text[],array['Beverages','Energy Drinks']::text[]),
++ ('food-drink','Food & Drink',array['beverages','soft-drinks']::text[],array['Beverages','Soft Drinks']::text[]),
++ ('food-drink','Food & Drink',array['beverages','sports-drinks']::text[],array['Beverages','Sports Drinks']::text[]),
++ ('food-drink','Food & Drink',array['beverages','sparkling-water']::text[],array['Beverages','Sparkling Water']::text[]),
++ ('food-drink','Food & Drink',array['beverages','ready-to-drink-coffee']::text[],array['Beverages','Ready-to-Drink Coffee']::text[]),
++ ('food-drink','Food & Drink',array['snacks']::text[],array['Snacks']::text[]),
++ ('food-drink','Food & Drink',array['snacks','potato-chips']::text[],array['Snacks','Potato Chips']::text[]),
++ ('food-drink','Food & Drink',array['snacks','tortilla-chips']::text[],array['Snacks','Tortilla Chips']::text[]),
++ ('food-drink','Food & Drink',array['snacks','cheese-snacks']::text[],array['Snacks','Cheese Snacks']::text[]),
++ ('food-drink','Food & Drink',array['snacks','potato-crisps']::text[],array['Snacks','Potato Crisps']::text[])
++), actual(category_slug,category_name,slugs,names,sub_id,category_id,seen) as (
++ select c.slug,c.name,array[s.slug]::text[],array[s.name]::text[],s.id,c.id,array[s.id]
++ from public.catalog_categories c join public.catalog_subcategories s on s.category_id=c.id and s.parent_subcategory_id is null
++ union all
++ select a.category_slug,a.category_name,a.slugs||s.slug,a.names||s.name,s.id,a.category_id,a.seen||s.id
++ from actual a join public.catalog_subcategories s on s.parent_subcategory_id=a.sub_id and s.category_id=a.category_id
++ where cardinality(a.slugs)<3 and not s.id=any(a.seen)
++), observed as (
++ select e.category_slug,e.category_name,e.slugs,e.names,count(a.sub_id) as matches
++ from expected e left join actual a using(category_slug,category_name,slugs,names)
++ group by e.category_slug,e.category_name,e.slugs,e.names
++), exact_paths as (
++ select a.sub_id from actual a join observed o using(category_slug,category_name,slugs,names) where o.matches=1
++), product_counts as (
++ select count(*) as active_products,count(*) filter(where p.subcategory_id in (select sub_id from exact_paths)) as active_products_on_exact_paths
++ from public.catalog_products p where p.status='active'
++)
++select (select count(*) from expected) as expected_paths,
++ (select count(*) from observed where matches=1) as exact_paths,
++ (select count(*) from observed where matches>1) as ambiguous_paths,
++ active_products,active_products_on_exact_paths,
++ active_products-active_products_on_exact_paths as active_products_outside_exact_paths
++from product_counts
++) probe)
++)) as private_photo_led_core_review;
++rollback;
+diff --git a/scripts/staging/read-photo-led-core-schema.sql b/scripts/staging/read-photo-led-core-schema.sql
+new file mode 100644
+index 0000000..342b06d
+--- /dev/null
++++ b/scripts/staging/read-photo-led-core-schema.sql
+@@ -0,0 +1,255 @@
++-- Separately authorized, independently verified PENCHANT Staging only; expected project vmyxehlsuxkgfebbbzmv.
++-- Phase 1: metadata and named bucket configuration; no user, post, photo or feedback rows.
++-- This worksheet cannot establish functional authorization, a device result, or deployment approval.
++begin transaction read only;
++set local statement_timeout='20s';
++set local lock_timeout='2s';
++set local search_path=pg_catalog,public;
++select jsonb_build_object('schema','penchant-private-photo-led-core-schema-review-v1','projectVerified',false,'functionalAuthorizationVerified',false,'physicalDeviceVerified',false,'deploymentAuthorized',false,
++'probes',jsonb_build_object(
++'label', (select jsonb_build_object('creator_product_label_metadata_ready',probe.optional_candidate_capabilities->'creator_product_label_metadata_ready') from (
++with objects as (
++  select to_regclass('public.catalog_brands') as brands,
++    to_regclass('public.catalog_brands_exact_folded_name_idx') as brand_idx,
++    to_regprocedure('public.catalog_exact_brand_name_ids_v1(text)') as brand_lookup,
++    to_regclass('public.user_taste_snapshot_versions') as versions,
++    to_regprocedure('public.finalize_taste_graph_rebuild_v3(uuid,bigint,uuid,jsonb,integer)') as finalize_v3,
++    to_regprocedure('public.read_photo_first_affinities_v1()') as read_v3,
++    to_regclass('public.products') as products,
++    to_regprocedure('public.retire_incompatible_photo_product_label()') as retire_label
++), checks as (
++  select
++    coalesce((select relrowsecurity from pg_class where oid=o.brands),false) as brands_rls,
++    exists(select 1 from pg_index where indexrelid=o.brand_idx and indrelid=o.brands and indisvalid and indisready) as brand_index_ready,
++    coalesce((select not prosecdef from pg_proc where oid=o.brand_lookup),false) as brand_invoker,
++    coalesce(has_function_privilege('authenticated',o.brand_lookup,'EXECUTE'),false) as brand_auth_execute,
++    not coalesce(has_function_privilege('anon',o.brand_lookup,'EXECUTE'),false) as brand_anon_no_execute,
++    coalesce((select relrowsecurity from pg_class where oid=o.versions),false) as version_rls,
++    exists(select 1 from pg_policy where polrelid=o.versions and polname='Users can read their own taste snapshot version' and polcmd='r' and polpermissive
++      and polroles=array[(select oid from pg_roles where rolname='authenticated')]
++      and regexp_replace(lower(pg_get_expr(polqual,polrelid)), '[[:space:]]+', '', 'g')='(user_id=(selectauth.uid()asuid))')
++      and not exists(select 1 from pg_policy p where p.polrelid=o.versions and p.polname<>'Users can read their own taste snapshot version' and p.polcmd in ('r','*')
++        and exists(select 1 from unnest(p.polroles) as r(role_oid) where case when r.role_oid=0 then true else pg_has_role('authenticated',r.role_oid,'MEMBER') end)) as version_owner_policy_present,
++    coalesce(has_any_column_privilege('anon',o.versions,'SELECT'),false)=false as version_anon_no_read,
++    coalesce((select count(*)=4 from pg_attribute where attrelid=o.versions and attnum>0 and not attisdropped and attname in ('user_id','signal_version','captured_generation','published_at') and has_column_privilege('authenticated',o.versions,attnum,'SELECT')),false) as version_auth_read_columns,
++    not coalesce(has_any_column_privilege('authenticated',o.versions,'INSERT'),false) and not coalesce(has_any_column_privilege('authenticated',o.versions,'UPDATE'),false) and not coalesce(has_table_privilege('authenticated',o.versions,'DELETE'),false) as version_auth_no_write,
++    (coalesce(has_table_privilege('service_role',o.versions,'SELECT'),false) and coalesce(has_table_privilege('service_role',o.versions,'INSERT'),false) and coalesce(has_table_privilege('service_role',o.versions,'UPDATE'),false)) as version_service_has_privilege,
++    coalesce(has_function_privilege('service_role',o.finalize_v3,'EXECUTE'),false) as finalize_service_execute,
++    not coalesce(has_function_privilege('anon',o.finalize_v3,'EXECUTE'),false) and not coalesce(has_function_privilege('authenticated',o.finalize_v3,'EXECUTE'),false) as finalize_client_no_execute,
++    coalesce((select not prosecdef from pg_proc where oid=o.finalize_v3),false) as finalize_invoker,
++    coalesce((select not prosecdef from pg_proc where oid=o.read_v3),false) as read_invoker,
++    coalesce(has_function_privilege('authenticated',o.read_v3,'EXECUTE'),false) as read_auth_execute,
++    not coalesce(has_function_privilege('anon',o.read_v3,'EXECUTE'),false) as read_anon_no_execute,
++    coalesce((select relrowsecurity from pg_class where oid=o.products),false) as products_rls,
++    exists(select 1 from pg_constraint where conrelid=o.products and conname='products_creator_fashion_details_shape' and contype='c' and convalidated) as clothing_constraint,
++    exists(select 1 from pg_trigger where tgrelid=o.products and tgname='retire_incompatible_creator_fashion_details' and tgenabled in ('O','A') and not tgisinternal) as clothing_trigger,
++    coalesce((select count(*)=2 from pg_attribute where attrelid=o.products and attnum>0 and not attisdropped and attname in ('creator_fashion_audience','creator_fashion_garment') and atttypid='text'::regtype and not attnotnull),false) as clothing_columns,
++    coalesce((select count(*)=2 from pg_attribute where attrelid=o.products and attnum>0 and not attisdropped and attname in ('creator_fashion_audience','creator_fashion_garment') and has_column_privilege('authenticated',o.products,attnum,'SELECT') and has_column_privilege('authenticated',o.products,attnum,'INSERT') and has_column_privilege('authenticated',o.products,attnum,'UPDATE')),false) as clothing_auth_columns,
++    exists(select 1 from pg_constraint where conrelid=o.products and conname='products_product_label_shape' and contype='c' and convalidated) as label_constraint,
++    exists(select 1 from pg_trigger where tgrelid=o.products and tgname='retire_incompatible_photo_product_label' and tgfoid=o.retire_label and tgenabled in ('O','A') and not tgisinternal) as label_trigger,
++    coalesce((select not prosecdef from pg_proc where oid=o.retire_label),false) as label_trigger_invoker,
++    coalesce((select count(*)=1 from pg_attribute where attrelid=o.products and attnum>0 and not attisdropped and attname='product_label' and atttypid='text'::regtype and not attnotnull),false) as label_column,
++    coalesce((select count(*)=1 from pg_attribute where attrelid=o.products and attnum>0 and not attisdropped and attname='product_label' and has_column_privilege('authenticated',o.products,attnum,'SELECT') and has_column_privilege('authenticated',o.products,attnum,'INSERT') and has_column_privilege('authenticated',o.products,attnum,'UPDATE')),false) as label_auth_column
++  from objects o
++)
++select jsonb_build_object(
++  'scope','metadata only; not authorization, physical device or functional verification',
++  'indexed_brand_metadata_ready',brands_rls and brand_index_ready and brand_invoker and brand_auth_execute and brand_anon_no_execute,
++  'photo_first_metadata_ready',version_rls and version_owner_policy_present and version_anon_no_read and version_auth_read_columns and version_auth_no_write and version_service_has_privilege and finalize_service_execute and finalize_client_no_execute and finalize_invoker and read_invoker and read_auth_execute and read_anon_no_execute,
++  'creator_clothing_metadata_ready',products_rls and clothing_constraint and clothing_trigger and clothing_columns and clothing_auth_columns,
++  'creator_product_label_metadata_ready',products_rls and label_constraint and label_trigger and label_trigger_invoker and label_column and label_auth_column,
++  'checks',to_jsonb(checks)
++) as optional_candidate_capabilities from checks
++) probe),
++'ledger', (select to_jsonb(probe) from (
++with ids as (
++ select to_regclass('public.feedback_ledger')::oid as ledger,
++  to_regprocedure('public.new_ledger_request_id()')::oid as mint,
++  to_regprocedure('public.accept_ledger_feedback(uuid,text,text,text)')::oid as submit,
++  to_regprocedure('auth.uid()')::oid as uid
++), roles as (
++ select role_name,to_regrole(role_name)::oid as role_id
++ from (values ('anon'),('authenticated'),('service_role')) as expected(role_name)
++), checks as (
++ select
++  ledger is not null and mint is not null and submit is not null and uid is not null as expected_objects_present,
++  (select count(*)=3 and bool_and(role_id is not null) from roles) as expected_roles_present,
++  coalesce((select c.relkind='r' and c.relrowsecurity from pg_catalog.pg_class c where c.oid=ledger),false) as ledger_rls_enabled,
++  ledger is not null and not exists(select 1 from pg_catalog.pg_policy p where p.polrelid=ledger) as no_direct_row_policies,
++  coalesce((select array_agg(a.attname::text order by a.attname)=array['body','created_at','id','kind','surface']
++    and bool_and(a.attnotnull) from pg_catalog.pg_attribute a where a.attrelid=ledger and a.attnum>0 and not a.attisdropped),false) as only_expected_required_columns,
++  coalesce((select array_agg(a.atttypid::regtype::text order by a.attname)=array['text','timestamp with time zone','uuid','text','text']
++    from pg_catalog.pg_attribute a where a.attrelid=ledger and a.attnum>0 and not a.attisdropped),false) as expected_column_types,
++  (select count(*)=2 and bool_and(role_id is not null and ledger is not null and
++   not coalesce(has_table_privilege(role_id,ledger,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'),true) and
++   not coalesce(has_any_column_privilege(role_id,ledger,'SELECT,INSERT,UPDATE,REFERENCES'),true))
++   from roles where role_name in ('anon','authenticated')) as browser_no_direct_table_or_column_grants,
++  (select count(*)=2 and bool_and(role_id is not null and coalesce((select not r.rolsuper and not r.rolbypassrls from pg_catalog.pg_roles r where r.oid=role_id),false))
++   from roles where role_name in ('anon','authenticated')) as browser_roles_cannot_bypass_rls,
++  (select count(*)=2 and bool_and(role_id is not null and ledger is not null and mint is not null and submit is not null and
++   (select r.role_id from roles r where role_name='service_role') is not null and
++   not coalesce(pg_has_role(role_id,(select r.role_id from roles r where role_name='service_role'),'MEMBER'),true) and
++   not coalesce(pg_has_role(role_id,(select c.relowner from pg_catalog.pg_class c where c.oid=ledger),'MEMBER'),true) and
++   not coalesce(pg_has_role(role_id,(select p.proowner from pg_catalog.pg_proc p where p.oid=mint),'MEMBER'),true) and
++   not coalesce(pg_has_role(role_id,(select p.proowner from pg_catalog.pg_proc p where p.oid=submit),'MEMBER'),true))
++   from roles where role_name in ('anon','authenticated')) as browser_no_elevated_owner_membership,
++  (select count(*)=1 and bool_and(role_id is not null and ledger is not null and
++   coalesce(has_table_privilege(role_id,ledger,'SELECT'),false) and
++   not coalesce(has_table_privilege(role_id,ledger,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'),true) and
++   not coalesce(has_any_column_privilege(role_id,ledger,'INSERT,UPDATE,REFERENCES'),true))
++   from roles where role_name='service_role') as operator_select_only,
++  (select count(*)=1 and bool_and(role_id is not null and coalesce((select r.rolbypassrls and not r.rolsuper from pg_catalog.pg_roles r where r.oid=role_id),false))
++   from roles where role_name='service_role') as operator_expected_rls_role,
++  coalesce((select not p.prosecdef and p.prorettype='uuid'::regtype and p.proconfig @> array['search_path=""']
++   from pg_catalog.pg_proc p where p.oid=mint),false) as mint_invoker_hardened,
++  coalesce((select p.prosecdef and p.prorettype='boolean'::regtype and p.proconfig @> array['search_path=""']
++   from pg_catalog.pg_proc p where p.oid=submit),false) as submit_definer_hardened,
++  (select count(*)=3 and bool_and(role_id is not null and mint is not null and submit is not null and
++   coalesce(has_function_privilege(role_id,mint,'EXECUTE'),false)=(role_name='authenticated') and
++   coalesce(has_function_privilege(role_id,submit,'EXECUTE'),false)=(role_name='authenticated'))
++   from roles) as only_signed_in_role_can_execute
++ from ids
++)
++select jsonb_build_object(
++ 'schema','penchant-private-ledger-owner-metadata-v1',
++ 'metadataReady',not exists(select 1 from jsonb_each(to_jsonb(checks)) v where v.value is distinct from 'true'::jsonb),
++ 'checks',to_jsonb(checks),
++ 'projectVerified',false,
++ 'functionalAuthorizationVerified',false,
++ 'privateLedgerOwnerPolicyVerified',false,
++ 'deploymentAuthorized',false
++) as private_ledger_owner_metadata
++from checks
++) probe),
++'uploadBarcodeSchema', (select to_jsonb(probe) from (
++with relations as (
++ select to_regclass('storage.objects') objects_oid,
++        to_regclass('public.catalog_products') direct_oid,
++        to_regclass('public.catalog_product_variants') variant_oid,
++        (select oid from pg_catalog.pg_roles where rolname='authenticated') auth_oid
++), expected_indexes as (
++ select * from (values
++   ('direct','catalog_products','catalog_products_upc_idx','upc'),
++   ('direct','catalog_products','catalog_products_gtin_idx','gtin'),
++   ('variant','catalog_product_variants','catalog_product_variants_upc_idx','upc'),
++   ('variant','catalog_product_variants','catalog_product_variants_gtin_idx','gtin')
++ ) as e(kind,table_name,index_name,column_name)
++), matched_indexes as (
++ select e.kind, count(*)=2 as indexes_match
++ from expected_indexes e
++ join pg_catalog.pg_namespace ns on ns.nspname='public'
++ join pg_catalog.pg_class tbl on tbl.relnamespace=ns.oid and tbl.relname=e.table_name
++ join pg_catalog.pg_index ix on ix.indrelid=tbl.oid
++ join pg_catalog.pg_class idx on idx.oid=ix.indexrelid and idx.relnamespace=ns.oid and idx.relname=e.index_name
++ join pg_catalog.pg_am method on method.oid=idx.relam and method.amname='btree'
++ join pg_catalog.pg_attribute attr on attr.attrelid=tbl.oid and attr.attname=e.column_name and not attr.attisdropped
++ where ix.indisvalid and ix.indisready and ix.indislive and ix.indnkeyatts=1 and ix.indkey[0]=attr.attnum
++   and (ix.indpred is null or regexp_replace(pg_catalog.pg_get_expr(ix.indpred,ix.indrelid),'[()[:space:]]','','g')=e.column_name||'ISNOTNULL')
++ group by e.kind
++)
++select
++ coalesce((select relrowsecurity from pg_catalog.pg_class where oid=r.objects_oid and relkind in ('r','p')),false) as storage_objects_rls,
++ case when r.objects_oid is not null and r.auth_oid is not null then has_table_privilege(r.auth_oid,r.objects_oid,'INSERT') else false end as storage_authenticated_insert_grant,
++ exists(select 1 from pg_catalog.pg_policy where polrelid=r.objects_oid and polname='penchant_stage_product_image_insert'
++   and polcmd='a' and polpermissive and polroles=array[r.auth_oid]::oid[] and polwithcheck is not null) as storage_named_insert_policy_shape,
++ exists(select 1 from pg_catalog.pg_policy where polrelid=r.objects_oid and polname='penchant_stage_product_image_scope'
++   and polcmd='*' and not polpermissive and polroles=array[0]::oid[] and polqual is not null and polwithcheck is not null) as storage_named_scope_policy_shape,
++ coalesce((select relrowsecurity from pg_catalog.pg_class where oid=r.direct_oid and relkind in ('r','p')),false) as direct_catalog_rls,
++ case when r.direct_oid is not null and r.auth_oid is not null then has_table_privilege(r.auth_oid,r.direct_oid,'SELECT') else false end as direct_catalog_authenticated_select_grant,
++ coalesce((select indexes_match from matched_indexes where kind='direct'),false) as direct_catalog_code_indexes_match,
++ coalesce((select relrowsecurity from pg_catalog.pg_class where oid=r.variant_oid and relkind in ('r','p')),false) as variant_catalog_rls,
++ case when r.variant_oid is not null and r.auth_oid is not null then has_table_privilege(r.auth_oid,r.variant_oid,'SELECT') else false end as variant_catalog_authenticated_select_grant,
++ coalesce((select indexes_match from matched_indexes where kind='variant'),false) as variant_catalog_code_indexes_match,
++ false as storage_bucket_configuration_verified,
++ false as storage_policy_expressions_verified,
++ false as functional_upload_verified,
++ false as barcode_data_verified,
++ false as functional_barcode_match_verified
++from relations r
++) probe),
++'session', (select to_jsonb(probe) from (
++with refs as (
++ select to_regclass('auth.sessions') as sessions,
++   to_regprocedure('public.penchant_current_photo_session_present_v1()') as proof,
++   to_regclass('storage.objects') as objects
++), gates as (
++ select
++  (select count(*)=3 from pg_catalog.pg_attribute where attrelid=r.sessions and attnum>0 and not attisdropped
++    and ((attname in ('id','user_id') and atttypid='uuid'::regtype) or (attname='not_after' and atttypid='timestamptz'::regtype))) as sessionSchema,
++  r.proof is not null as proofExists,
++  coalesce((select prosecdef and provolatile='s' and proconfig=array['search_path=""']::text[] and prorettype='boolean'::regtype
++    from pg_catalog.pg_proc where oid=r.proof),false) as proofSecurity,
++  coalesce(pg_catalog.has_function_privilege('authenticated',r.proof,'EXECUTE') and
++    not pg_catalog.has_function_privilege('anon',r.proof,'EXECUTE') and
++    not pg_catalog.has_function_privilege('service_role',r.proof,'EXECUTE'),false) as proofGrants,
++  coalesce((select relrowsecurity from pg_catalog.pg_class where oid=r.objects),false) as storageRls,
++  exists(select from pg_catalog.pg_policy p where p.polrelid=r.objects and p.polname='penchant_product_photo_session_read_v1'
++    and not p.polpermissive and p.polcmd='r' and p.polroles=array[(select oid from pg_catalog.pg_roles where rolname='authenticated')]
++    and pg_catalog.regexp_replace(pg_catalog.lower(pg_catalog.pg_get_expr(p.polqual,p.polrelid)),'[[:space:]()]','','g')
++      in ('bucket_idisdistinctfrom''product-images''::textorpenchant_current_photo_session_present_v1',
++          'bucket_idisdistinctfrom''product-images''::textorpublic.penchant_current_photo_session_present_v1')) as authFence,
++  exists(select from pg_catalog.pg_policy p where p.polrelid=r.objects and p.polname='penchant_product_photo_no_anon_read_v1'
++    and not p.polpermissive and p.polcmd='r' and p.polroles=array[(select oid from pg_catalog.pg_roles where rolname='anon')]
++    and pg_catalog.regexp_replace(pg_catalog.lower(pg_catalog.pg_get_expr(p.polqual,p.polrelid)),'[[:space:]()]','','g')
++      = 'bucket_idisdistinctfrom''product-images''::text' ) as anonFence
++ from refs r
++)
++select jsonb_build_object('version',1,'sessionSchema',sessionSchema,'proofExists',proofExists,
++ 'proofSecurity',proofSecurity,'proofGrants',proofGrants,'storageRls',storageRls,'authFence',authFence,'anonFence',anonFence)
++ as session_readiness from gates
++) probe),
++'bucket', (select to_jsonb(probe) from (
++with bucket as (
++  select public, file_size_limit, allowed_mime_types
++  from storage.buckets
++  where id = 'product-images'
++), policies as (
++  select policyname
++  from pg_catalog.pg_policies
++  where schemaname = 'storage' and tablename = 'objects'
++)
++select
++  exists (select from bucket) as bucket_exists,
++  (select not public from bucket) as bucket_is_private,
++  (select file_size_limit from bucket) as bucket_max_bytes,
++  (select allowed_mime_types is null
++    or 'image/jpeg' = any(allowed_mime_types)
++    or 'image/*' = any(allowed_mime_types)
++    or '*/*' = any(allowed_mime_types) from bucket) as bucket_allows_jpeg,
++  (select relrowsecurity from pg_catalog.pg_class where oid = to_regclass('storage.objects')) as storage_rls_enabled,
++  has_table_privilege('authenticated', to_regclass('storage.objects'), 'INSERT') as authenticated_storage_insert_grant,
++  exists (select from policies where policyname = 'penchant_stage_product_image_insert') as expected_fixture_insert_policy_present,
++  exists (select from policies where policyname = 'penchant_stage_product_image_scope') as expected_fixture_scope_policy_present
++) probe),
++'catalogShape', (select to_jsonb(probe) from (
++with expected(table_name,column_name,type_name) as (values
++ ('catalog_categories','id','uuid'),
++ ('catalog_categories','slug','text'),
++ ('catalog_categories','name','text'),
++ ('catalog_subcategories','id','uuid'),
++ ('catalog_subcategories','category_id','uuid'),
++ ('catalog_subcategories','parent_subcategory_id','uuid'),
++ ('catalog_subcategories','slug','text'),
++ ('catalog_subcategories','name','text'),
++ ('catalog_brands','id','uuid'),
++ ('catalog_brands','slug','text'),
++ ('catalog_brands','name','text'),
++ ('catalog_products','id','uuid'),
++ ('catalog_products','slug','text'),
++ ('catalog_products','name','text'),
++ ('catalog_products','brand_id','uuid'),
++ ('catalog_products','subcategory_id','uuid'),
++ ('catalog_products','model_number','text'),
++ ('catalog_products','status','text'),
++ ('catalog_products','attributes','jsonb'),
++ ('catalog_products','upc','text'),
++ ('catalog_products','gtin','text'),
++ ('catalog_product_variants','id','uuid'),
++ ('catalog_product_variants','product_id','uuid'),
++ ('catalog_product_variants','upc','text'),
++ ('catalog_product_variants','gtin','text')
++), checked as (select e.table_name,e.column_name,exists(select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace join pg_catalog.pg_attribute a on a.attrelid=c.oid where n.nspname='public' and c.relname=e.table_name and c.relkind in ('r','p') and a.attname=e.column_name and a.attnum>0 and not a.attisdropped and a.atttypid=pg_catalog.to_regtype(e.type_name)) as ok from expected e)
++select (select bool_and(ok) from checked where table_name='catalog_categories') as catalog_categories_ready, (select bool_and(ok) from checked where table_name='catalog_subcategories') as catalog_subcategories_ready, (select bool_and(ok) from checked where table_name='catalog_brands') as catalog_brands_ready, (select bool_and(ok) from checked where table_name='catalog_products') as catalog_products_ready, (select bool_and(ok) from checked where table_name='catalog_product_variants') as catalog_product_variants_ready
++) probe)
++)) as private_photo_led_core_review;
++rollback;
+diff --git a/scripts/test-photo-led-core-review.mjs b/scripts/test-photo-led-core-review.mjs
+new file mode 100644
+index 0000000..37177a5
+--- /dev/null
++++ b/scripts/test-photo-led-core-review.mjs
+@@ -0,0 +1,126 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {spawnSync} from "node:child_process";
++import {PGlite} from "@electric-sql/pglite";
++import {openFeedbackLedgerFixture} from "./fixtures/feedback-ledger-db.mjs";
++import {preparePhotoLedCoreReview,summarizePhotoLedCoreReview,coreTaxonomyPaths} from "./photo-led-core-review.mjs";
++import {fashionReadinessRoster} from "./build-reviewed-fashion-readiness.mjs";
++import {readRepositoryVisualCatalog} from "./plan-visual-reference-acquisition.mjs";
++const read=p=>readFileSync(new URL("../"+p,import.meta.url));
++const flags=["projectVerified","functionalAuthorizationVerified","physicalDeviceVerified","deploymentAuthorized"];
++const groups=summary=>Object.fromEntries(summary.groups.map(g=>[g.title,g]));
++const parse=async(db,phase)=>{const rows=(await db.exec(preparePhotoLedCoreReview(phase))).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].private_photo_led_core_review;};
++test("two fixed offline phases are exact, byte-pinned and refuse tampered probe or taxonomy",()=>{
++ for(const phase of ["schema","catalog"]){
++  const sql=preparePhotoLedCoreReview(phase);assert.equal(sql,read("scripts/staging/read-photo-led-core-"+phase+".sql").toString());
++  assert.equal((sql.match(/begin transaction read only;/g)||[]).length,1);assert.equal((sql.match(/rollback;/g)||[]).length,1);
++  assert.doesNotMatch(sql,/from public\.(?:products|feedback_ledger|profiles|user_events)\b|from storage\.objects\b|from auth\.sessions\b/i);
++  assert.doesNotMatch(sql,/\b(?:insert into|update public\.|delete from|alter table|create table|drop table)\b/i);
++ }
++ for(const [phase,paths] of [["schema",["scripts/staging/read-optional-candidate-capabilities.sql","scripts/staging/read-private-ledger-owner-metadata.sql","scripts/staging/read-photo-upload-barcode-schema.sql","scripts/staging/read-photo-session-proof-readiness.sql","scripts/staging-photo-upload-readiness.sql"]],["catalog",["scripts/staging-photo-barcode-readiness.sql","scripts/staging-variant-barcode-readiness.sql","scripts/staging/read-reviewed-fashion-catalog-readiness.sql","catalog-data/taxonomy.json"]]]){
++  for(const path of paths)assert.throws(()=>preparePhotoLedCoreReview(phase,p=>p===path?Buffer.concat([read(p),Buffer.from("\n")]):read(p)),/source changed/);
++ }
++ assert.throws(()=>preparePhotoLedCoreReview("apply"));assert.equal(coreTaxonomyPaths().length,99);assert.ok(coreTaxonomyPaths().some(r=>r.path.length===3));
++});
++test("schema phase works before catalog tables exist, flags bucket and grant drift without reading any private records",async t=>{
++ const db=await openFeedbackLedgerFixture();t.after(()=>db.close());
++ await db.exec(`create schema storage;
++ create table storage.buckets(id text primary key,public boolean,file_size_limit bigint,allowed_mime_types text[]);
++ create table storage.objects(bucket_id text,name text);
++ create table public.products(id uuid primary key,title text,catalog_product_id uuid,catalog_variant_id uuid);
++ alter table public.products enable row level security;grant select,insert,update on public.products to authenticated;
++ insert into public.products values(gen_random_uuid(),'private-post-sentinel',null,null);
++ insert into storage.objects values('product-images','private-photo-sentinel');
++ insert into storage.buckets values('product-images',true,10000000,array['image/jpeg']);
++ alter table storage.objects enable row level security;grant insert on storage.objects to authenticated;`);
++ let receipt=await parse(db,"schema"),summary=summarizePhotoLedCoreReview("schema",receipt);
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(summary.groups.length,8);assert.equal(summary.catalogPhaseShapeReportedReady,false);
++ assert.equal(groups(summary)["Creator optional product label"].status,"reported-mismatch");
++ assert.equal(groups(summary)["Private Ledger operator boundary"].status,"reported-checks-match");
++ assert.equal(groups(summary)["Private photo bucket configuration"].status,"reported-mismatch");
++ assert.equal(groups(summary)["Direct barcode index structure"].status,"reported-mismatch");assert.equal(groups(summary)["Public catalog read shape"].status,"reported-mismatch");
++ assert.doesNotMatch(JSON.stringify([receipt,summary]),/private-(post|photo)-sentinel/);
++ // Review the schema first: absent catalog tables make phase 2 fail closed.
++ await assert.rejects(parse(db,"catalog"));await db.exec("rollback;");
++ await db.exec(read("supabase/migrations/20261222000100_add_photo_product_label.sql").toString());
++ await db.exec(`create table catalog_categories(id uuid,slug text,name text);
++ create table catalog_subcategories(id uuid,category_id uuid,parent_subcategory_id uuid,slug text,name text);
++ create table catalog_brands(id uuid,slug text,name text);
++ create table catalog_products(id uuid,slug text,name text,brand_id uuid,subcategory_id uuid,model_number text,status text,attributes jsonb,upc text,gtin text);
++ create table catalog_product_variants(id uuid,product_id uuid,upc text,gtin text);`);
++ await db.exec("update storage.buckets set public=false where id='product-images';grant select(body) on public.feedback_ledger to authenticated;create policy penchant_stage_product_image_insert on storage.objects for insert to authenticated with check (true);create policy penchant_stage_product_image_scope on storage.objects as restrictive for all to public using (true) with check (true)");
++ receipt=await parse(db,"schema");summary=summarizePhotoLedCoreReview("schema",[{private_photo_led_core_review:receipt}]);
++ assert.equal(groups(summary)["Creator optional product label"].status,"reported-checks-match");
++ assert.equal(groups(summary)["Private Ledger operator boundary"].status,"reported-mismatch");
++ assert.equal(groups(summary)["Private photo bucket configuration"].status,"reported-checks-match");
++ assert.equal(groups(summary)["Storage upload policy structure"].status,"reported-checks-match");assert.equal(summary.catalogPhaseShapeReportedReady,true);assert.equal(groups(summary)["Private photo bucket configuration"].reportedBucketMaxBytes,10000000);
++ assert.equal(receipt.probes.uploadBarcodeSchema.functional_upload_verified,false);assert.ok(flags.every(k=>summary[k]===false));
++ for(const altered of [
++  {...receipt,projectVerified:true},
++  {...receipt,probes:{...receipt.probes,extra:{raw:"private"}}},
++  {...receipt,probes:{...receipt.probes,uploadBarcodeSchema:{...receipt.probes.uploadBarcodeSchema,functional_upload_verified:true}}},
++  {...receipt,probes:{...receipt.probes,uploadBarcodeSchema:{...receipt.probes.uploadBarcodeSchema,user_id:"private"}}},
++  {...receipt,probes:{...receipt.probes,bucket:{...receipt.probes.bucket,raw:"private"}}}
++ ])assert.throws(()=>summarizePhotoLedCoreReview("schema",altered));
++});
++const code=s=>{const sum=[...s].reduce((n,c,i)=>n+Number(c)*(i%2===0?3:1),0);return s+((10-sum%10)%10);};
++test("catalog phase checks every depth-three taxonomy path, reviewed fashion roster and aggregate code collisions only",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ await db.exec(`create table catalog_categories(id uuid primary key default gen_random_uuid(),slug text,name text);
++ create table catalog_subcategories(id uuid primary key default gen_random_uuid(),category_id uuid,parent_subcategory_id uuid,slug text,name text);
++ create table catalog_brands(id uuid primary key default gen_random_uuid(),slug text,name text);
++ create table catalog_products(id uuid primary key default gen_random_uuid(),slug text,name text,brand_id uuid,subcategory_id uuid,model_number text,status text,attributes jsonb,upc text,gtin text);
++ create table catalog_product_variants(id uuid primary key default gen_random_uuid(),product_id uuid,upc text,gtin text);
++ create index catalog_products_upc_idx on catalog_products(upc);
++ create index catalog_products_gtin_idx on catalog_products(gtin);
++ create index catalog_product_variants_upc_idx on catalog_product_variants(upc);
++ create index catalog_product_variants_gtin_idx on catalog_product_variants(gtin);`);
++ let receipt=await parse(db,"catalog");let summary=summarizePhotoLedCoreReview("catalog",receipt);
++ assert.equal(summary.groups.length,4);assert.ok(summary.groups.every(g=>g.status==="reported-mismatch"));
++ assert.ok(flags.every(k=>summary[k]===false));assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.expected_paths,99);
++ const categoryIds=new Map(),paths=new Map();
++ for(const p of coreTaxonomyPaths()){
++  if(!categoryIds.has(p.category)){const r=await db.query("insert into catalog_categories(slug,name) values($1,$2) returning id",[p.category,p.categoryName]);categoryIds.set(p.category,r.rows[0].id);}
++  const parent=p.path.length>1?paths.get(p.category+"/"+p.path.slice(0,-1).join("/")):null;assert.ok(p.path.length===1||parent);
++  const r=await db.query("insert into catalog_subcategories(category_id,parent_subcategory_id,slug,name) values($1,$2,$3,$4) returning id",[categoryIds.get(p.category),parent,p.path.at(-1),p.titles.at(-1)]);paths.set(p.category+"/"+p.path.join("/"),r.rows[0].id);
++ }
++ const brands=new Map();
++ for(const p of fashionReadinessRoster(readRepositoryVisualCatalog())){
++  if(!brands.has(p.brand)){const r=await db.query("insert into catalog_brands(slug,name) values($1,$2) returning id",[p.brand,p.brandName]);brands.set(p.brand,r.rows[0].id);}
++  const r=await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,model_number,status,attributes) values($1,$2,$3,$4,$5,'active',$6) returning id",[p.slug,p.name,brands.get(p.brand),paths.get("fashion/"+p.path.join("/")),p.model,JSON.stringify({penchant_fashion_v1:{audience:p.audience,garment:p.garment}})]);assert.ok(r.rows[0].id);
++ }
++ const brand=(await db.query("insert into catalog_brands(slug,name) values('fixture','Synthetic Fixture') returning id")).rows[0].id,c1=code("01234567890"),c2=code("01234567891");
++ const prod=(await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-coded','Synthetic coded parent',$1,$2,'active',$3) returning id",[brand,paths.get("electronics/printers-and-scanners/printing-supplies/ink-cartridges"),c1])).rows[0].id;
++ await db.query("insert into catalog_product_variants(product_id,upc) values($1,$2)",[prod,c2]);
++ receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",[{private_photo_led_core_review:receipt}]);
++ assert.equal(summary.matching,4);assert.equal(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths,99);
++ assert.equal(groups(summary)["Reviewed Fashion catalog"].exactCount,fashionReadinessRoster(readRepositoryVisualCatalog()).length);
++ assert.equal(groups(summary)["Direct barcode catalog coverage"].counts.distinct_products_with_an_unambiguous_direct_code,1);
++ assert.equal(groups(summary)["Variant barcode catalog coverage"].counts.variant_rows_with_codes,1);
++ assert.doesNotMatch(JSON.stringify(summary),new RegExp(c1+"|"+c2+"|fixture-coded|Synthetic coded parent"));
++ assert.ok(summary.remainingOperatorChecks.includes("verify-disposable-creator-viewer-canonical-and-fashion-photos"));assert.ok(flags.every(k=>summary[k]===false));
++ // Cross-category path drift and collision are visible; neither creates an attestation.
++ await db.query("update catalog_subcategories set name='Drift' where id=$1",[paths.get("electronics/printers-and-scanners/printing-supplies")]);
++ await db.query("insert into catalog_products(slug,name,brand_id,subcategory_id,status,upc) values('fixture-other','Other',$1,null,'active',$2)",[brand,c1]);
++ receipt=await parse(db,"catalog");summary=summarizePhotoLedCoreReview("catalog",receipt);
++ assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.exact_paths<99);
++ assert.ok(groups(summary)["Canonical taxonomy path coverage"].counts.active_products_outside_exact_paths>=2);
++ assert.equal(groups(summary)["Direct barcode catalog coverage"].status,"reported-mismatch");
++ assert.equal(groups(summary)["Variant barcode catalog coverage"].status,"reported-mismatch");
++ for(const altered of [
++  {...receipt,physicalDeviceVerified:true},
++  {...receipt,probes:{...receipt.probes,taxonomyPaths:{...receipt.probes.taxonomyPaths,exact_paths:100}}},
++  {...receipt,probes:{...receipt.probes,directBarcode:{...receipt.probes.directBarcode,product_count:1}}},
++  {...receipt,probes:{...receipt.probes,variantBarcode:{...receipt.probes.variantBarcode,codes_with_conflicting_variants:"raw"}}}
++ ])assert.throws(()=>summarizePhotoLedCoreReview("catalog",altered));
++});
++
++test("CLI only emits fixed reviewed phases or safe summaries, never performs SQL or echoes rejected input",()=>{
++ const script=new URL("./photo-led-core-review.mjs",import.meta.url).pathname;
++ const run=(args,input)=>spawnSync(process.execPath,[script,...args],{input,encoding:"utf8",env:{...process.env,SUPABASE_ACCESS_TOKEN:"private-sentinel",EXPO_PUBLIC_SUPABASE_URL:"https://example.invalid"}});
++ for(const phase of ["schema","catalog"]){const r=run(["prepare",phase]);assert.equal(r.status,0);assert.equal(r.stdout,preparePhotoLedCoreReview(phase));assert.doesNotMatch(r.stdout,/private-sentinel|example\.invalid/);}
++ for(const args of [["apply","schema"],["prepare","production"],["prepare","schema","--deploy"],["summarize","catalog"]]){
++  const r=run(args,'{"private":"private-sentinel"}');assert.notEqual(r.status,0);assert.equal(r.stdout,"");assert.doesNotMatch(r.stderr,/private-sentinel/);
++ }
++});

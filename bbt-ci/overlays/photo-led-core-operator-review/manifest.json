@@ -1,0 +1,33 @@
+{
+  "baseSource": "07395b823960f305f48eabf0c61adb8c0429e01b",
+  "candidateSource": "b049edbc59f3c680f0e97753321097b685709667",
+  "baseOverlaySha256": "50f3daf9a656e95574cdb0f8c6498af3cd4feb00a5ff08c548d7120d46d724b7",
+  "patchSha256": "f783398f7157afc5aded1bd099b08b9bb93f4b71cd53d8eb546b074ccf8302c1",
+  "files": [
+    {
+      "path": "scripts/README-photo-led-core-review.md",
+      "beforeSha256": null,
+      "afterSha256": "4750747bdf8b33b654406b36de39987e8e330ff83ff944a6ca62318f98506d73"
+    },
+    {
+      "path": "scripts/photo-led-core-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "60c7c8c6b68702d0169582c42e7b79a9d5d1013156dcdd8a19b0563f67da782a"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-catalog.sql",
+      "beforeSha256": null,
+      "afterSha256": "4ee9bb4d453e95e325c983f41ced08358a656a90c7b7cd763b96d543dde75b9f"
+    },
+    {
+      "path": "scripts/staging/read-photo-led-core-schema.sql",
+      "beforeSha256": null,
+      "afterSha256": "7d6fbaf7a31375c6f0d9b4e3aaa147b89aeed71ff00af9720f0cc2a1b0dc0c4d"
+    },
+    {
+      "path": "scripts/test-photo-led-core-review.mjs",
+      "beforeSha256": null,
+      "afterSha256": "b252d7faf65c3eb57a6e5bc1ed40ea6dc1eb66d3b43ddc9fe0b10095c9c542c7"
+    }
+  ]
+}
