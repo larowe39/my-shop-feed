@@ -1,0 +1,78 @@
+{
+  "baseSource": "e468606c4c6128492f7f511aff3427b02c8e23b1",
+  "candidateSource": "5769d5b252ee4aa8997266bfe02ebff10cceefcc",
+  "baseOverlaySha256": "46576f47718ea71f02b834c8fafe7f6f928b61a323115cf104c2ddcca61d66ab",
+  "patchSha256": "8312cf8b102fd44abadc6eb02a7a8d43444a2915c5c4fac81121a036d91ec236",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "e0eedfbf566907adf6dea1641a541d23d12a8dcf47d8946800704b65e3a04328",
+      "afterSha256": "4b221e7ae1d8bed254b8118eb7127ae410fbfab58f617273a268c8a9079adf24"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "76bfce44eb696d3793ab282c4d7f60fc7402ea00e76046d4c2055c05f023ad07",
+      "afterSha256": "43b3e3e854625dd8e63c092ff85c1b8057345c56509a3117e632f89a02282767"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelRoster.json",
+      "beforeSha256": "12c4fc6cb34a3d70a839278b17449d381d175d06654b9f9628c7eddbc5492a0a",
+      "afterSha256": "8fe994b62e76755dcb1088859765af11b4ddf0c225b753123c636f6c9e84d561"
+    },
+    {
+      "path": "lib/reviewedManufacturerModelText.ts",
+      "beforeSha256": "1ae53651dbdf21e58f64e6102b78539d6cefd8958019a3f632832cea409eef3e",
+      "afterSha256": "0999d89df48aa2f2211ff69c932507e04b0c954f995cc6bd22b8be69a56c58d4"
+    },
+    {
+      "path": "scripts/build-reviewed-manufacturer-model-roster.mjs",
+      "beforeSha256": "e1ab4e40296b5d7389f26108105cd68fc738da6ab7dffffdc5bfea5bf045c488",
+      "afterSha256": "fa01ac9ad919c11750db20df8f880e6ce79d9833dd90f50d77543567223124ea"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "4b1e90604fb4d8e11d9071e95df123ff555b8912d4a26dacef7e18738478f27a",
+      "afterSha256": "608c62e24d6cfe153aea841cfbb3bdc0c2288f1ae981d48fd5b87331aea7ad41"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "b4ebee43e2065efe5d70b3f73f1e7450751fa07f0c3ea35f619f24f0ddec399f",
+      "afterSha256": "bc52b470b4832df90d879ef5fcbb7915e790d99df3f5c4e44ca4715d24f7bc66"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "83d89d3d1e53d58c2bb1584d9368cc309ca4f37eab345ecccb305ff33fdcb188",
+      "afterSha256": "b0fa6f89280d09a2a63ec540bb514dabf86bbdfcdf0e5b9c76acfed61c6d174a"
+    },
+    {
+      "path": "scripts/test-browser-ikea-article-label.mjs",
+      "beforeSha256": null,
+      "afterSha256": "82291d22a6d397ef3e9998f54e32e8cdb37600e8d40419c48a8f573088b577d4"
+    },
+    {
+      "path": "scripts/test-canonical-mode-routing.mjs",
+      "beforeSha256": "ff1cf6ece9a68d23d5122e78a791db3e73580072beaba16e6d4ff9a913f84078",
+      "afterSha256": "3a13049430059215bd19d021a06ec2707b5c280feecf6440318b84a5f6536149"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3ba3bec728e86e5380d06a8abe512b421f52725f7d1dca99f70b16311af596a6",
+      "afterSha256": "8c6b7f093542da4d58bf93c2e6198457b9d1914dca932203c9bfcd5a036e1898"
+    },
+    {
+      "path": "scripts/test-reviewed-ikea-article-text.mjs",
+      "beforeSha256": null,
+      "afterSha256": "bbd0f55b1689cda9205837b99e65e892952d5709d55a288c0dbcef9d0d0a38eb"
+    },
+    {
+      "path": "scripts/test-reviewed-ikea-furniture-catalog.mjs",
+      "beforeSha256": "9cfac1e5fe9794345fe8cead19a9747a997b19d97e168f80e8757a0f7a3b1616",
+      "afterSha256": "e70281ad3100128ab9bb4b66f29665565f6fae6bc8a8937e960c1559a0cd3140"
+    },
+    {
+      "path": "scripts/test-reviewed-manufacturer-model-text.mjs",
+      "beforeSha256": "5dc324320523b2f5654952633696db3b54d2fcf5cecc909bdd4c7d839fd3321c",
+      "afterSha256": "37542474cd97105e96ebb0af69b7cbdb0bf35e922c0422793cb097a79f1961a9"
+    }
+  ]
+}

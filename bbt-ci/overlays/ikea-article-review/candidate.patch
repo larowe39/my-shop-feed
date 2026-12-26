@@ -1,0 +1,369 @@
+diff --git a/components/LocalNativeLabelReview.ios.tsx b/components/LocalNativeLabelReview.ios.tsx
+index 51b92ff..8b32b43 100644
+--- a/components/LocalNativeLabelReview.ios.tsx
++++ b/components/LocalNativeLabelReview.ios.tsx
+@@ -226,7 +226,7 @@ export function LocalNativeLabelReview({photo,accountMarker,disabled:externallyD
+      </>}
+      {status==="unavailable"&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>The local label reader couldn't finish. Your photo and caption are unchanged.</Text>}
+      {status==="review"&&pick&&<>
+-       <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?"Exact printed manufacturer model; confirm the object. No variant or link is inferred.":("source" in pick&&pick.source==="fishing-printed-parent")?"Exact printed parent name; confirm the reel. No size, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++       <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?"Exact printed parent name; confirm the reel. No size, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+        <Pressable accessibilityRole="button" disabled={disabled} onPress={()=>{if(active.current&&!request.current&&!disabled&&onApply(pick))cancel();}} style={styles.button}>
+          <Text style={themedText(styles.buttonText)}>Use local label suggestion</Text>
+        </Pressable>
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index 34d9703..c046e82 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -548,7 +548,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+       {pick && status === "review" ? (
+         <View>
+           {extraReview&&<Text style={themedText(styles.hint)}>A possible printed label was recovered locally. Confirm the product before using this suggestion.</Text>}
+-          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?"Exact printed manufacturer model; confirm the object. No variant or link is inferred.":("source" in pick&&pick.source==="fishing-printed-parent")?"Exact printed parent name; confirm the reel. No size, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?"Exact printed parent name; confirm the reel. No size, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+           <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={() => {
+             if (!active.current || disabled) return;
+             onApply(pick);
+diff --git a/lib/reviewedManufacturerModelRoster.json b/lib/reviewedManufacturerModelRoster.json
+index 4592e26..2daa7fd 100644
+--- a/lib/reviewedManufacturerModelRoster.json
++++ b/lib/reviewedManufacturerModelRoster.json
+@@ -167,6 +167,42 @@
+     "model": "957431-C6",
+     "category": "automotive"
+   },
++  {
++    "brand": "ikea",
++    "product": "ikea-alex-00473546",
++    "model": "004.735.46",
++    "category": "home"
++  },
++  {
++    "brand": "ikea",
++    "product": "ikea-billy-20522046",
++    "model": "205.220.46",
++    "category": "home"
++  },
++  {
++    "brand": "ikea",
++    "product": "ikea-hemnes-70576193",
++    "model": "705.761.93",
++    "category": "home"
++  },
++  {
++    "brand": "ikea",
++    "product": "ikea-kallax-20631663",
++    "model": "206.316.63",
++    "category": "home"
++  },
++  {
++    "brand": "ikea",
++    "product": "ikea-lack-80104268",
++    "model": "801.042.68",
++    "category": "home"
++  },
++  {
++    "brand": "ikea",
++    "product": "ikea-strandmon-90359829",
++    "model": "903.598.29",
++    "category": "home"
++  },
+   {
+     "brand": "jbl",
+     "product": "jbl-clip-5",
+diff --git a/lib/reviewedManufacturerModelText.ts b/lib/reviewedManufacturerModelText.ts
+index b136bbf..9708caf 100644
+--- a/lib/reviewedManufacturerModelText.ts
++++ b/lib/reviewedManufacturerModelText.ts
+@@ -76,6 +76,19 @@ export function reviewedManufacturerModelText(lines:readonly WebLabelLine[],cate
+  const strong=observed.filter(l=>l.strong).map(l=>l.text);
+  const matches=reviewed.filter(row=>{
+   const maker=normal(row.brand.name),model=normal(row.product.model);
++  if(row.brand.slug==="ikea"){
++    // A number is not an article unless the complete field and maker are
++    // visible. Preserve the literal dotted 3-3-2 number and require strong
++    // adjacent text; no digit repair, bare numbers, package or automatic tag.
++    const readable=lines.filter(line=>line&&Number.isFinite(line.confidence)&&line.confidence>=.75);
++    if(readable.length<1||readable.length>2||readable.some(line=>!valid(line)||line.confidence<.94))return false;
++    const literal=(value:string)=>value.normalize("NFKC").trim().replace(/\s+/gu," ").toLowerCase();
++    const code=row.product.model;
++    if(!/^\d{3}\.\d{3}\.\d{2}$/.test(code))return false;
++    const fields=["article number","article no","article no."].flatMap(prefix=>[prefix+" "+code,prefix+": "+code]);
++    return readable.length===1?fields.some(field=>literal(readable[0].text)==="ikea "+field):
++      fields.some(field=>literal(readable[0].text)==="ikea"&&literal(readable[1].text)===field&&calibratedStylePair(readable[0].bounds,readable[1].bounds));
++  }
+   if(row.product.category==="home"){
+     // A complete explicit model field plus exact, strong maker. A bare E310
+     // or NC301 can be unrelated text, and a distant label may be another item.
+diff --git a/scripts/build-reviewed-manufacturer-model-roster.mjs b/scripts/build-reviewed-manufacturer-model-roster.mjs
+index 3ff817c..2b9b0a0 100644
+--- a/scripts/build-reviewed-manufacturer-model-roster.mjs
++++ b/scripts/build-reviewed-manufacturer-model-roster.mjs
+@@ -18,7 +18,9 @@ const WITHHELD_GENERIC_MODEL_KEYS=new Set(["jbl/jbl-charge-5","jbl/jbl-boombox-3
+ // identifiers, not distinct reference images or model-specific URLs. Dial
+ // E/T kit suffixes may be absent from the instrument; keep those typed-only.
+ const mitutoyoManualModelKeys=new Set(["mitutoyo-500-196-32","mitutoyo-500-197-32","mitutoyo-293-340-32","mitutoyo-293-341-32"]);
+-const homeModelKeys=new Set(["vitamix/vitamix-e310","ninja/ninja-creami-nc301","ninja/ninja-foodi-dz550"]);
++const homeModelKeys=new Set(["vitamix/vitamix-e310","ninja/ninja-creami-nc301","ninja/ninja-foodi-dz550",
++ "ikea/ikea-billy-20522046","ikea/ikea-kallax-20631663","ikea/ikea-lack-80104268",
++ "ikea/ikea-strandmon-90359829","ikea/ikea-alex-00473546","ikea/ikea-hemnes-70576193"]);
+ const normalize=value=>value.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,starterProducts=products){
+  const plan=planVisualReferenceAcquisition(docs),approved=new Set(plan.rows.filter(row=>row.publisherProductPageReviewable).map(row=>row.key));
+@@ -33,6 +35,7 @@ export function buildReviewedManufacturerModelRoster(docs,starterBrands=brands,s
+    /^\d{4}-\d{2}-\d{2}$/.test(item.source.lastVerifiedAt);
+   if((!approved.has(doc.brand.slug+"/"+item.slug)&&!reviewedOrderTable)||WITHHELD_GENERIC_MODEL_KEYS.has(doc.brand.slug+"/"+item.slug)||!["automotive","fashion","electronics"].includes(doc.category)&&!(doc.category==="home"&&homeModelKeys.has(doc.brand.slug+"/"+item.slug)&&item.source?.market==="US"))continue;
+   const model=item.modelNumber;
++  if(doc.brand.slug==="ikea"&&(!/^\d{3}\.\d{3}\.\d{2}$/.test(model??"")||!item.source?.url?.endsWith("-"+model.replaceAll(".","")+"/")||item.variants?.length!==0))continue;
+   if(typeof model!=="string"||!/^[-A-Za-z0-9 .\/]{4,32}$/.test(model)||!/[0-9]/.test(model)||normalize(model).replace(/ /g,"").length<4||/^\d{10,}$/.test(model))continue;
+   const brand=starterBrands.filter(b=>b.slug===doc.brand.slug&&b.name===doc.brand.name);
+   const product=starterProducts.filter(p=>p.brand===doc.brand.slug&&p.slug===item.slug&&p.model===model&&p.category===doc.category);
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 5495bcc..86defa6 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -23,7 +23,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off"].includes(knownBrandMode))return knownBrandMode;
+-  if(["home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode))return manufacturerModelMode;
++  if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(officialPageMode==="home-kitchen")return officialPageMode;
+  }
+  if(mode==="rep-fitness-tagged"&&repCreatorViewerJourney&&officialPageMode==="rep-fitness")return officialPageMode;
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index a8889ff..8ff0804 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -197,15 +197,15 @@
+     ]
+   },
+   "modelReviewed": {
+-    "parents": 81,
+-    "brands": 17,
++    "parents": 87,
++    "brands": 18,
+     "byCategory": {
+       "automotive": 35,
+       "electronics": 18,
+       "fashion": 25,
+-      "home": 3
++      "home": 9
+     },
+-    "sha256": "81530eee3845e2fbcd4d572e2b55c34e95e789c5290e97163fdbb2601d662aef"
++    "sha256": "ca1bf086dbac598f7d7ed39762035517f5fbd761a85b75da5000603b59155117"
+   },
+   "providerRead": false,
+   "databaseRead": false,
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 3730ad8..0754707 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -59,6 +59,8 @@ const suites = Object.freeze({
+   manufacturerRalphStyleOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"ralph-style-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerRalphStyleOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"ralph-style-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerAcneStyleOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"acne-style-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  manufacturerIkeaArticleOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  manufacturerIkeaArticleOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"ikea-article-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerHomeModelOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"home-model-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerHomeModelOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"home-model-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerNinjaAirFryerCreatorJourney:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"home-ninja-air-on",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-browser-ikea-article-label.mjs b/scripts/test-browser-ikea-article-label.mjs
+new file mode 100644
+index 0000000..a6c4c2a
+--- /dev/null
++++ b/scripts/test-browser-ikea-article-label.mjs
+@@ -0,0 +1,59 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reviews exact IKEA article fields only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  for(const entry of [
++   {lines:["IKEA ARTICLE NO. 205.220.46"],font:120,key:"ikea-billy-20522046"},
++   {lines:["IKEA","ARTICLE NUMBER 206.316.63"],font:120,key:"ikea-kallax-20631663"},
++   {lines:["IKEA ARTICLE NO. 004.735.46"],font:120,key:"ikea-alex-00473546"},
++   {lines:["IKEA","801.042.68"],font:120,key:null},
++   {lines:["IKEA ARTICLE NO. 903.598.28"],font:120,key:null},
++   {lines:["IKEA","ARTICLE NUMBER 705.761.93","NINJA"],font:120,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedManufacturerModelText(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;}
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  assert.ok(confirmed>=1,"No exact positive was recognized; keep this candidate unverified.");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index c8093ba..bc3e26c 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -14,6 +14,8 @@ test("named creator journeys require an exact terminal endpoint marker, not a ge
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{knownBrandMode:"mitutoyo-legacy"}),"mitutoyo-legacy");
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{knownBrandMode:"starrett-manual"}),"starrett-manual");
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{knownBrandMode:"starrett-manual-off"}),"starrett-manual-off");
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{manufacturerModelMode:"ikea-article-on",homeCreatorViewerJourney:true}),"ikea-article-on");
++ assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{manufacturerModelMode:"ikea-article-off",homeCreatorViewerJourney:true}),"ikea-article-off");
+  assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"ikea-manual",officialPageMode:"ikea-source",homeCreatorViewerJourney:true}),"ikea-source");
+  assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"ikea-manual-off",officialPageMode:"ikea-source-off",homeCreatorViewerJourney:true}),"ikea-source-off");
+  assert.equal(requiredCreatorJourneyEndpoint("home-tagged",{knownBrandMode:"libbey-manual",officialPageMode:"libbey-source",homeCreatorViewerJourney:true}),"libbey-source");
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a3946de..421d75d 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -709,7 +709,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"1"}:{}),
+       ...(["on","frame"].includes(process.env.PENCHANT_SMOKE_PADDED_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_PADDED_CURVED_LABEL_REVIEW:"1"}:{}),
+       ...(["on","cancel","conflict","account"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
+-      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","home-model-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
++      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","home-model-on","ikea-article-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
+       ...(["on","ocr-on","split-ocr-on","split-confirm-on"].includes(levisCareLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_LEVIS_CARE_LABEL_REVIEW:"1"}:{}),
+       ...(["review","review-package","review-dewalt-package","review-milwaukee-package","review-knipex-part"].includes(workshopLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_LABEL_REVIEW:"1"}:{}),
+       ...(photoProductLabel?{EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL:"1"}:{}),
+@@ -13037,7 +13037,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -16145,6 +16145,34 @@ test(discoveryPhotoRecovery
+             return;
+           }
+ 
++          if(manufacturerModelMode.startsWith("ikea-article-")){
++            const maker="IKEA",model="205.220.46",product="BILLY Bookcase, white, 31 1/2 x 11 x 79 1/2 in";
++            const render=async wording=>Buffer.from(await page.evaluate(wording=>{
++              const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++              let n=120;g.font="bold "+n+"px Arial";while(g.measureText(wording).width>1590){n-=4;g.font="bold "+n+"px Arial";}g.fillText(wording,850,350);return c.toDataURL("image/png").split(",")[1];
++            },wording),"base64");
++            const read=page.getByRole("button",{name:"Read label privately",exact:true}),noMatch=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++            const scan=async(text)=>{await labelFile.setInputFiles({name:"fixture-ikea-article.png",mimeType:"image/png",buffer:await render(text)});await read.press("Enter");};
++            for(const text of ["IKEA "+model,"IKEA SERIAL NO. "+model,"IKEA ARTICLE NO. 205.220.45"]){
++              await scan(text);await noMatch.waitFor();assert.equal(await apply.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++            }
++            await scan("IKEA ARTICLE NO. "+model);
++            if(manufacturerModelMode.endsWith("-off")){
++              await noMatch.waitFor();assert.equal(await apply.count(),0);assert.equal(await brand.inputValue(),"");
++              await brand.fill(maker);await page.getByRole("button",{name:"Brand suggestion: "+maker,exact:true}).press("Enter");
++              const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(model);
++              const choice=page.getByRole("button",{name:"Product suggestion: "+product+", "+model,exact:true});await choice.waitFor();await choice.press("Enter");
++            }else{
++              await visibleText("Suggested from the label: "+product+" · Home. Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.").waitFor();
++              assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);await apply.press("Enter");
++            }
++            assert.equal(await brand.inputValue(),maker);await visibleText("Home · Filled from the product").waitFor();
++            await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++            assert.equal(await caption.inputValue(),postTitle);
++            const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
++            await publishPhotoOnlyFromUnrecognizedLabel(fixtureAvatarPng,true,maker,product,{id:null,category:"home",creatorLeaf:"Furniture"});
++            assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);completeCreatorEndpoint(manufacturerModelMode);return;
++          }
+           if(manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on"){
+             const air=manufacturerModelMode==="home-ninja-air-on",collect=manufacturerModelMode==="home-ninja-collection-on",ninja=manufacturerModelMode==="home-ninja-on"||air||collect,model=air?"DZ550":ninja?"NC301":"E310",maker=ninja?"Ninja":"Vitamix",product=air?"Foodi DZ550 DualZone Air Fryer":ninja?"CREAMi NC301":"Explorian E310";
+             const label=async(words)=>Buffer.from(await page.evaluate(lines=>{
+diff --git a/scripts/test-reviewed-ikea-article-text.mjs b/scripts/test-reviewed-ikea-article-text.mjs
+new file mode 100644
+index 0000000..09d585d
+--- /dev/null
++++ b/scripts/test-reviewed-ikea-article-text.mjs
+@@ -0,0 +1,32 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/home/ikea.json" with {type:"json"};
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localWebLabelSuggestion,localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {reviewNativeVisionPhoto} from "../lib/nativeVisionLabelPolicy.ts";
++const line=(text,confidence=.98)=>({text,confidence});
++const maker={...line("IKEA"),bounds:{left:.35,top:.17,right:.65,bottom:.28}};
++const field=text=>({...line(text),bounds:{left:.15,top:.32,right:.85,bottom:.43}});
++test("exact manufacturer article field and strong adjacent maker offer only the reviewed local configuration",()=>{
++ for(const p of doc.products){
++  const article="ARTICLE NUMBER "+p.modelNumber,code=field(article);
++  const pick=reviewedManufacturerModelText([maker,code],"home");
++  assert.equal(pick?.product.key,p.slug);assert.equal(pick.product.id,null);assert.equal(pick.product.model,p.modelNumber);assert.equal(pick.product.barcodeVariant,undefined);
++  assert.equal(reviewedManufacturerModelText([line("IKEA ARTICLE NO. "+p.modelNumber)])?.product.key,p.slug);
++  assert.equal(reviewedManufacturerModelText([maker,code],"electronics"),null);
++  for(const bad of [[maker,field(p.modelNumber)],[code],[line("IKEA"),line(article)],[maker,field("MODEL NO. "+p.modelNumber)],
++    [maker,field("ARTICLE NUMBER "+p.modelNumber.replaceAll(".",""))],[maker,field("ARTICLE NUMBER "+p.modelNumber.slice(0,-1))],
++    [maker,field(article+" WHITE")],[maker,{...code,confidence:.93}],[{...maker,confidence:.93},code],
++    [maker,{...code,bounds:{...code.bounds,top:.70,bottom:.81}}],[maker,code,line("NINJA",.78)],
++    [maker,code,line("ARTICLE NUMBER 999.999.99",.82)],[maker,code,line("MODEL 12345678",.95)]])
++    assert.equal(reviewedManufacturerModelText(bad),null,JSON.stringify(bad));
++ }
++});
++test("article review stays manual and default off, including native label review",async()=>{
++ const obs=[maker,field("ARTICLE NUMBER 205.220.46")],enabled=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW==="1";
++ assert.equal(localAutomaticLabelPick(obs),null);
++ assert.equal(localWebLabelSuggestion(obs)?.product.key,enabled?"ikea-billy-20522046":undefined);
++ const state=await reviewNativeVisionPhoto({photo:{uri:"file:///private/fixture.jpg",width:600,height:600,fileSize:10000},stillCurrent:()=>true,signal:new AbortController().signal,read:async()=>({labels:obs}),automatic:true,autoFill:true});
++ assert.equal(state.state,enabled?"ready":"empty");
++ if(enabled){assert.equal(state.automatic,false);assert.equal(state.pick.product.key,"ikea-billy-20522046");}
++});
+diff --git a/scripts/test-reviewed-ikea-furniture-catalog.mjs b/scripts/test-reviewed-ikea-furniture-catalog.mjs
+index 0d162c9..7df9026 100644
+--- a/scripts/test-reviewed-ikea-furniture-catalog.mjs
++++ b/scripts/test-reviewed-ikea-furniture-catalog.mjs
+@@ -26,7 +26,7 @@ const review=[
+ test("six exact IKEA configurations remain manually selected, with article numbers not UPCs",()=>{
+  assert.equal(doc.products.length,6);assert.equal(search("ikea","").length,6);
+  assert.equal(brands.filter(b=>b.slug==="ikea"&&b.name==="IKEA").length,1);
+- assert.ok(!barcode.some(b=>b.brand==="ikea"));assert.ok(!models.some(m=>m.brand==="ikea"));
++ assert.ok(!barcode.some(b=>b.brand==="ikea"));assert.equal(models.filter(m=>m.brand==="ikea").length,6);
+  for(const [family,sku,path] of review){
+   const p=doc.products.find(p=>p.family===family);assert.equal(p.modelNumber,sku);
+   assert.deepEqual(p.subcategoryPath,["furniture"]);assert.deepEqual(p.variants,[]);
+diff --git a/scripts/test-reviewed-manufacturer-model-text.mjs b/scripts/test-reviewed-manufacturer-model-text.mjs
+index 1f66249..68618df 100644
+--- a/scripts/test-reviewed-manufacturer-model-text.mjs
++++ b/scripts/test-reviewed-manufacturer-model-text.mjs
+@@ -251,7 +251,7 @@ test("Polo parent numeric style fields require the complete maker and exact expl
+ 
+ 
+ test("Home exact manufacturer model fields require explicit code, strong aligned maker or complete line; no generic model or variant inference",()=>{
+- const entries=buildReviewedManufacturerModelRoster(readRepositoryVisualCatalog()).filter(r=>r.category==="home");
++ const entries=buildReviewedManufacturerModelRoster(readRepositoryVisualCatalog()).filter(r=>r.category==="home"&&r.brand!=="ikea");
+  assert.deepEqual(entries.map(r=>[r.brand,r.model]),[["ninja","NC301"],["ninja","DZ550"],["vitamix","E310"]]);
+  for(const r of entries){
+   const maker=r.brand==="ninja"?"NINJA":"VITAMIX",field="MODEL NO. "+r.model;
