@@ -1,0 +1,70 @@
+diff --git a/scripts/test-browser-mitutoyo-model-label.mjs b/scripts/test-browser-mitutoyo-model-label.mjs
+new file mode 100644
+index 0000000..b1b45e0
+--- /dev/null
++++ b/scripts/test-browser-mitutoyo-model-label.mjs
+@@ -0,0 +1,64 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR reviews complete precision model fields only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  for(const entry of [
++   {lines:["MITUTOYO MODEL NO 500-196-32"],font:120,key:"mitutoyo-500-196-32"},
++   {lines:["MITUTOYO MODEL NO. 500-197-32"],font:120,key:"mitutoyo-500-197-32"},
++   {lines:["MITUTOYO MODEL NO. 293-340-32"],font:120,key:"mitutoyo-293-340-32"},
++   {lines:["MITUTOYO MODEL NO. 293-341-32"],font:120,key:"mitutoyo-293-341-32"},
++   {lines:["MITUTOYO","MODEL NO. 500-196-32"],font:120,key:"mitutoyo-500-196-32"},
++   {lines:["MITUTOYO","MODEL NO. 293-340-32"],font:120,key:"mitutoyo-293-340-32"},
++   {lines:["MITUTOYO MODEL NO. 500-196-30"],font:120,key:null},
++   {lines:["MITUTOYO SERIAL NO. 500-196-32"],font:120,key:null},
++   {lines:["MITUTOYO MODEL NO. 513-402-10E"],font:120,key:null},
++   {lines:["MITUTOYO","MODEL NO. 293-340-32","BOSCH"],font:120,key:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1900;c.height=650;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1900,650);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1790){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,950,lines.length===1?335:185+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=reviewedManufacturerModelText(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,matched:pick?.product.key??null}));
++   if(entry.key===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.equal(pick.product.key,entry.key,JSON.stringify(result.labels));confirmed++;}
++   if(pick){assert.equal(pick.product.id,null);assert.equal(pick.product.barcodeVariant,undefined);}
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedSyntheticModels:confirmed,expectedPositiveFixtures:6,knownNegatives:4,physicalDeviceTested:false}));
++  assert.ok(confirmed>=1,"No exact positive was recognized; keep this candidate unverified.");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});

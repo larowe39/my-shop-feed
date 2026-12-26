@@ -15,21 +15,21 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Cross-category exact model and style recovery - ${{ matrix.group }}
+    name: Precision maker local model rehearsal - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Numeric clothing style manual and disabled
-            suites: --suite manufacturerRalphStyleOn --suite manufacturerRalphStyleOff
-          - group: Long clothing style manual and disabled
-            suites: --suite manufacturerAcneStyleOn --suite manufacturerAcneStyleOff
-          - group: Workshop exact model and reviewed source
-            suites: --suite manufacturerMitutoyoModelCreatorViewerOn --suite manufacturerBoschSourcePublish
-          - group: Electronics model and brand separation
-            suites: --suite manufacturerElectronicsOn --suite manufacturerSonyAudioOn
+          - group: Actual synthetic precision model OCR
+            suites: "worker"
+          - group: Typed model recovery and prior maker code
+            suites: --suite manufacturerMitutoyoModelCreatorViewerOff --suite mitutoyoLegacyMakerRecoveryOn
+          - group: Existing Bosch exact product and optional reference
+            suites: --suite manufacturerBoschSourcePublish
+          - group: Exact public metadata and manual policy
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -649,6 +649,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file test-only confirmed article overlay.")
           PYOVERLAY
+      - name: Verify exact precision model worker test overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/mitutoyo-worker-rehearsal")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="ee9ceddbc8e3a047a8adaa045cc83348e52434d361b4250a8cbc4b98fd88e2a5" and len(m["files"])==1
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="99e15fef47bd4ebef53a4a94ea7318a56f66aa30b77bf6ca9bc3459077e8703e"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact one-file precision worker rehearsal.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -658,13 +679,24 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
+      - name: Verify exact maker policy and disposable metadata
+        if: matrix.group == 'Exact public metadata and manual policy'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --experimental-strip-types --test scripts/test-reviewed-mitutoyo-catalog.mjs scripts/test-staging-mitutoyo-catalog-readiness.mjs
+          EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW=1 node --experimental-strip-types --test scripts/test-reviewed-mitutoyo-catalog.mjs
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify distinct synthetic exact model and style journeys
-        if: matrix.suites != ''
+      - name: Verify actual precision model label OCR
+        if: matrix.suites == 'worker'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --experimental-strip-types --test scripts/test-browser-mitutoyo-model-label.mjs
+      - name: Verify synthetic typed fallback and optional reference
+        if: matrix.suites != '' && matrix.suites != 'worker'
         env:
           SUITES: ${{ matrix.suites }}
         run: |

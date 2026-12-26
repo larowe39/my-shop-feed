@@ -1,0 +1,13 @@
+{
+  "baseSource": "a392cd57286bfe47208b610902cd889336ca918d",
+  "candidateSource": "a5a1d6cdd3e6a7f88a10672917735d30074f2871",
+  "baseOverlaySha256": "ee9ceddbc8e3a047a8adaa045cc83348e52434d361b4250a8cbc4b98fd88e2a5",
+  "patchSha256": "99e15fef47bd4ebef53a4a94ea7318a56f66aa30b77bf6ca9bc3459077e8703e",
+  "files": [
+    {
+      "path": "scripts/test-browser-mitutoyo-model-label.mjs",
+      "beforeSha256": null,
+      "afterSha256": "14a1ddacef690eeab2bb1e06de6571e49b56a87f2850d48d86c5d77f0450e3a4"
+    }
+  ]
+}
