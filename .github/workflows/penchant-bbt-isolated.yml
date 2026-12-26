@@ -22,13 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Full private practice niches and disabled boundary in Chromium
+          - group: Coffee equipment typed choices and explicit source on off
             engine: chromium
-            suites: --suite discoveryPracticePhotoWall --suite discoveryPracticePhotoWallOff
-          - group: Practice niches in Linux WebKit dark mode and disabled boundary
+            suites: --suite coffeeEquipmentTypedSourceOn --suite coffeeEquipmentTypedSourceOff
+          - group: Coffee equipment typed choices in Linux WebKit
             engine: webkit
-            suites: --suite webkitDiscoveryPracticeDark --suite webkitDiscoveryPracticeOff
-          - group: Practice policies and all 72 exact paired native assets
+            suites: --suite webkitCoffeeEquipmentTypedSourceOn
+          - group: Coffee catalog readiness and paired source
             engine: native
             suites: ""
     steps:
@@ -3128,6 +3128,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 27-file full-practice-niches overlay.")
           PYOVERLAY
+      - name: Verify exact reviewed-coffee-equipment overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/reviewed-coffee-equipment")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="c7fab55398561d84e5263363b209998d816cf0d492cd81ecaa09b67ce4b121ee" and len(m["files"])==18
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="baf0776f8a6f392add6732c77c5aa021dc0fdcdf6bdb1da973ed8a84c025800a"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 18-file reviewed-coffee-equipment overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3141,9 +3162,13 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-discovery-practice.mjs scripts/test-verify-fashion-practice-artwork.mjs scripts/test-pilot-regressions.mjs scripts/test-fashion-practice.mjs scripts/test-native-pilot-receipt.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-app-account-route-coverage.mjs
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node --experimental-strip-types scripts/reviewed-catalog-baseline.mjs --check
+          node scripts/build-reviewed-coffee-equipment-readiness.mjs baratza --check
+          node scripts/build-reviewed-coffee-equipment-readiness.mjs cuisinart --check
+          node --experimental-strip-types --test scripts/test-reviewed-coffee-equipment-parents.mjs scripts/test-reviewed-coffee-equipment-readiness.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-reviewed-keurig-coffee-parents.mjs scripts/test-reviewed-named-home-readiness.mjs scripts/test-catalog-data.js scripts/test-catalog-family-drift.mjs scripts/test-catalog-family-audit.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --discovery-practice-fixture app/practice-discover.tsx app/_layout.tsx components/DiscoveryPracticePanel.tsx components/ProductGrid.tsx lib/discoveryPractice.ts lib/discoveryPracticeArtwork.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/upload.tsx" lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

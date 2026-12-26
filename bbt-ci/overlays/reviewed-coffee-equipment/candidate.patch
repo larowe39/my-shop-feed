@@ -1,0 +1,889 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index e84f9418..50db4362 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1972,6 +1972,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official case family page only. Confirm the compatible phone model yourself. Your photo does not establish compatibility, color or variant.</Text>}
+                 {officialSource&&taggedBrand?.slug==="keurig"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official brewer family page only. Confirm the exact named brewer yourself; a photo does not establish the generation, color or bundle.</Text>}
++                {officialSource&&["baratza","cuisinart"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official named coffee equipment page only. Confirm the exact product; the maker may display a default color or configuration. No variant is inferred from your photo.</Text>}
+                 {officialSource&&taggedBrand?.slug==="jbl"&&taggedProduct?.model===null&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official home-audio family page only. Confirm the named speaker or soundbar yourself; a photo does not establish color, package or configuration.</Text>}
+                 {officialSource&&taggedBrand?.slug==="shark"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/catalog-data/home/baratza.json b/catalog-data/home/baratza.json
+new file mode 100644
+index 00000000..8fb46e93
+--- /dev/null
++++ b/catalog-data/home/baratza.json
+@@ -0,0 +1,159 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "baratza",
++    "name": "Baratza",
++    "websiteUrl": "https://www.baratza.com/",
++    "description": "Coffee grinding equipment"
++  },
++  "families": [
++    {
++      "slug": "coffee-grinders",
++      "name": "Coffee Grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "baratza-encore",
++      "name": "Encore",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "baratza-encore-esp",
++      "name": "Encore ESP",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "baratza-virtuoso-plus",
++      "name": "Virtuoso+",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.baratza.com/en-us/product/virtuoso-coffee-grinder-zcg587",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "baratza-sette-30",
++      "name": "Sette 30",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.baratza.com/en-us/product/sette-30-zcg1130",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "baratza-sette-270",
++      "name": "Sette 270",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.baratza.com/en-us/product/sette-270-zcg1270",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "baratza-sette-270wi",
++      "name": "Sette 270Wi",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.baratza.com/en-us/product/sette-270wi-zcg1279",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "baratza-vario-plus",
++      "name": "Vario+",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.baratza.com/en-us/product/vario-plus-zcg887",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "baratza-vario-w-plus",
++      "name": "Vario W+",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.baratza.com/en-us/product/vario-w-plus-zcg987",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/home/cuisinart.json b/catalog-data/home/cuisinart.json
+new file mode 100644
+index 00000000..42f2d7b4
+--- /dev/null
++++ b/catalog-data/home/cuisinart.json
+@@ -0,0 +1,57 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "cuisinart",
++    "name": "Cuisinart",
++    "websiteUrl": "https://www.cuisinart.com/",
++    "description": "Programmable coffee makers"
++  },
++  "families": [
++    {
++      "slug": "coffee-makers",
++      "name": "Coffee Makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "cuisinart-14-cup-programmable",
++      "name": "14 Cup Programmable Coffee Maker",
++      "family": "coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.cuisinart.com/14-cup-programmable-coffee-maker/DCC-3200NAS.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "cuisinart-brew-central-12-cup",
++      "name": "Brew Central 12 Cup Programmable Coffee Maker",
++      "family": "coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.cuisinart.com/brew-central-12-cup-programmable-coffee-maker/DCC-1200NAS.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 136caa93..fc7fe79d 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -27,6 +27,8 @@ import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
+ import riedel from "../catalog-data/home/riedel.json" with {type:"json"};
+ import oxo from "../catalog-data/home/oxo.json" with {type:"json"};
+ import keurig from "../catalog-data/home/keurig.json" with {type:"json"};
++import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
++import cuisinart from "../catalog-data/home/cuisinart.json" with {type:"json"};
+ import shark from "../catalog-data/home/shark.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+ import vitamix from "../catalog-data/home/zz-batch-2/vitamix.json" with {type:"json"};
+@@ -255,7 +257,7 @@ for(const maker of reviewedFragranceMakers)for(const p of maker.products){
+ }
+ const kitchen=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="kitchen");
+ const kitchenLeaves=new Map(kitchen?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel,oxo,keurig];
++const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel,oxo,keurig,baratza,cuisinart];
+ for(const maker of reviewedHomeMakers)for(const p of maker.products){
+  const type=p.subcategoryPath[1],equipmentName=kitchenLeaves.get(type);
+  if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="kitchen"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 5aac1f91..5f0a7ce2 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -257,6 +257,18 @@ const reviewedHomeKitchenPages:Readonly<Record<string,readonly [string,string]>>
+   "keurig-k-elite":["www.keurig.com","/Single-Serve-Coffee-Makers/K-Elite%C2%AE-Single-Serve-Coffee-Maker/p/K-Elite-Single-Serve-Coffee-Maker"],
+   "keurig-k-mini-mate":["www.keurig.com","/Home-Coffee-Makers/K-Mini-Mate%C2%AE-Coffee-Maker/p/Keurig-Mini-Mate"],
+ 
++  // Reviewed coffee equipment parent pages, not color or SKU claims.
++  "baratza-encore":["www.baratza.com","/en-us/product/encore-coffee-grinder-zcg485"],
++  "baratza-encore-esp":["www.baratza.com","/en-us/product/encore-esp-coffee-grinder-zcg495"],
++  "baratza-virtuoso-plus":["www.baratza.com","/en-us/product/virtuoso-coffee-grinder-zcg587"],
++  "baratza-sette-30":["www.baratza.com","/en-us/product/sette-30-zcg1130"],
++  "baratza-sette-270":["www.baratza.com","/en-us/product/sette-270-zcg1270"],
++  "baratza-sette-270wi":["www.baratza.com","/en-us/product/sette-270wi-zcg1279"],
++  "baratza-vario-plus":["www.baratza.com","/en-us/product/vario-plus-zcg887"],
++  "baratza-vario-w-plus":["www.baratza.com","/en-us/product/vario-w-plus-zcg987"],
++  "cuisinart-14-cup-programmable":["www.cuisinart.com","/14-cup-programmable-coffee-maker/DCC-3200NAS.html"],
++  "cuisinart-brew-central-12-cup":["www.cuisinart.com","/brew-central-12-cup-programmable-coffee-maker/DCC-1200NAS.html"],
++
+   // These exact set pages are independent user choices, never a loose glass identity.
+   "libbey-classic-can-4":["shop.libbey.com","/products/libbey-classic-can-tumbler-glasses-set-of-4"],
+   "libbey-gibraltar-duratuff-12":["shop.libbey.com","/products/libbey-gibraltar-duratuff-cooler-glasses-16-ounce-set-of-12-durable-restaurant-quality-beverage-glassware-dishwasher-safe"],
+@@ -414,7 +426,7 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="ikea"){const exact=reviewedIkeaArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.ikea.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="riedel"){const exact=reviewedRiedelArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.riedel.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+-  const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(row.brand!=="keurig"||row.model===null)?row.url:null;
++  const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["keurig","baratza","cuisinart"].includes(row.brand)||row.model===null)?row.url:null;
+  }
+  if(row.brand==="otterbox"&&row.category==="electronics"&&row.model===null&&host==="www.otterbox.com"&&reviewedOtterBoxCasePaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="jbl"&&row.category==="electronics"&&row.model===null&&host==="www.jbl.com"&&reviewedJblHomeAudioPaths[row.key]===url.pathname)return row.url;
+@@ -440,7 +452,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["baratza","cuisinart","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 85be0251..6d6cd92b 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2239,5 +2239,95 @@
+     "model": null,
+     "category": "electronics",
+     "url": "https://www.jbl.com/BAR-700MK2.html"
++  },
++  {
++    "brand": "baratza",
++    "brandName": "Baratza",
++    "key": "baratza-encore",
++    "name": "Encore",
++    "model": null,
++    "category": "home",
++    "url": "https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485"
++  },
++  {
++    "brand": "baratza",
++    "brandName": "Baratza",
++    "key": "baratza-encore-esp",
++    "name": "Encore ESP",
++    "model": null,
++    "category": "home",
++    "url": "https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495"
++  },
++  {
++    "brand": "baratza",
++    "brandName": "Baratza",
++    "key": "baratza-virtuoso-plus",
++    "name": "Virtuoso+",
++    "model": null,
++    "category": "home",
++    "url": "https://www.baratza.com/en-us/product/virtuoso-coffee-grinder-zcg587"
++  },
++  {
++    "brand": "baratza",
++    "brandName": "Baratza",
++    "key": "baratza-sette-30",
++    "name": "Sette 30",
++    "model": null,
++    "category": "home",
++    "url": "https://www.baratza.com/en-us/product/sette-30-zcg1130"
++  },
++  {
++    "brand": "baratza",
++    "brandName": "Baratza",
++    "key": "baratza-sette-270",
++    "name": "Sette 270",
++    "model": null,
++    "category": "home",
++    "url": "https://www.baratza.com/en-us/product/sette-270-zcg1270"
++  },
++  {
++    "brand": "baratza",
++    "brandName": "Baratza",
++    "key": "baratza-sette-270wi",
++    "name": "Sette 270Wi",
++    "model": null,
++    "category": "home",
++    "url": "https://www.baratza.com/en-us/product/sette-270wi-zcg1279"
++  },
++  {
++    "brand": "baratza",
++    "brandName": "Baratza",
++    "key": "baratza-vario-plus",
++    "name": "Vario+",
++    "model": null,
++    "category": "home",
++    "url": "https://www.baratza.com/en-us/product/vario-plus-zcg887"
++  },
++  {
++    "brand": "baratza",
++    "brandName": "Baratza",
++    "key": "baratza-vario-w-plus",
++    "name": "Vario W+",
++    "model": null,
++    "category": "home",
++    "url": "https://www.baratza.com/en-us/product/vario-w-plus-zcg987"
++  },
++  {
++    "brand": "cuisinart",
++    "brandName": "Cuisinart",
++    "key": "cuisinart-14-cup-programmable",
++    "name": "14 Cup Programmable Coffee Maker",
++    "model": null,
++    "category": "home",
++    "url": "https://www.cuisinart.com/14-cup-programmable-coffee-maker/DCC-3200NAS.html"
++  },
++  {
++    "brand": "cuisinart",
++    "brandName": "Cuisinart",
++    "key": "cuisinart-brew-central-12-cup",
++    "name": "Brew Central 12 Cup Programmable Coffee Maker",
++    "model": null,
++    "category": "home",
++    "url": "https://www.cuisinart.com/brew-central-12-cup-programmable-coffee-maker/DCC-1200NAS.html"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index ad5322c9..93912015 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -59,6 +59,10 @@
+     "slug": "audio-technica",
+     "name": "Audio-Technica"
+   },
++  {
++    "slug": "baratza",
++    "name": "Baratza"
++  },
+   {
+     "slug": "barbour",
+     "name": "Barbour"
+@@ -183,6 +187,10 @@
+     "slug": "crocs",
+     "name": "Crocs"
+   },
++  {
++    "slug": "cuisinart",
++    "name": "Cuisinart"
++  },
+   {
+     "slug": "daiwa",
+     "name": "Daiwa"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index e0b41e1b..767e79fe 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -177,6 +177,14 @@
+   {"brand":"audio-technica","slug":"audio-technica-ath-anc900bt","name":"ATH-ANC900BT","model":"ATH-ANC900BT","category":"electronics"},
+   {"brand":"audio-technica","slug":"audio-technica-ath-m40x","name":"ATH-M40x","model":"ATH-M40x","category":"electronics"},
+   {"brand":"audio-technica","slug":"audio-technica-ath-m50x","name":"ATH-M50x","model":null,"category":"electronics"},
++  {"brand":"baratza","slug":"baratza-encore","name":"Encore","model":null,"category":"home"},
++  {"brand":"baratza","slug":"baratza-encore-esp","name":"Encore ESP","model":null,"category":"home"},
++  {"brand":"baratza","slug":"baratza-sette-270","name":"Sette 270","model":null,"category":"home"},
++  {"brand":"baratza","slug":"baratza-sette-270wi","name":"Sette 270Wi","model":null,"category":"home"},
++  {"brand":"baratza","slug":"baratza-sette-30","name":"Sette 30","model":null,"category":"home"},
++  {"brand":"baratza","slug":"baratza-vario-plus","name":"Vario+","model":null,"category":"home"},
++  {"brand":"baratza","slug":"baratza-vario-w-plus","name":"Vario W+","model":null,"category":"home"},
++  {"brand":"baratza","slug":"baratza-virtuoso-plus","name":"Virtuoso+","model":null,"category":"home"},
+   {"brand":"barbour","slug":"barbour-ashby-waxed-jacket","name":"Ashby Waxed Jacket","model":null,"category":"fashion"},
+   {"brand":"barbour","slug":"barbour-beaufort-waxed-jacket","name":"Beaufort Waxed Jacket","model":null,"category":"fashion"},
+   {"brand":"barbour","slug":"barbour-bedale-waxed-jacket","name":"Bedale Waxed Jacket","model":null,"category":"fashion"},
+@@ -356,6 +364,8 @@
+   {"brand":"crocs","slug":"crocs-echo-clog","name":"Echo Clog","model":null,"category":"shoes"},
+   {"brand":"crocs","slug":"crocs-mellow-slide","name":"Mellow Slide","model":null,"category":"shoes"},
+   {"brand":"crocs","slug":"crocs-yukon-vista-ii-clog","name":"Yukon Vista II Clog","model":null,"category":"shoes"},
++  {"brand":"cuisinart","slug":"cuisinart-14-cup-programmable","name":"14 Cup Programmable Coffee Maker","model":null,"category":"home"},
++  {"brand":"cuisinart","slug":"cuisinart-brew-central-12-cup","name":"Brew Central 12 Cup Programmable Coffee Maker","model":null,"category":"home"},
+   {"brand":"daiwa","slug":"daiwa-fuego-lt","name":"Fuego LT","model":null,"category":"outdoors"},
+   {"brand":"daiwa","slug":"daiwa-regal-lt","name":"Regal LT","model":null,"category":"outdoors"},
+   {"brand":"daiwa","slug":"daiwa-tatula-mq-lt","name":"Tatula MQ LT","model":null,"category":"outdoors"},
+diff --git a/scripts/build-reviewed-coffee-equipment-readiness.mjs b/scripts/build-reviewed-coffee-equipment-readiness.mjs
+new file mode 100644
+index 00000000..af2d5540
+--- /dev/null
++++ b/scripts/build-reviewed-coffee-equipment-readiness.mjs
+@@ -0,0 +1,31 @@
++// Reviewed named Home coffee metadata only. No live DB, product photos or accounts.
++import {readFileSync,writeFileSync,openSync,readSync,closeSync,fstatSync} from "node:fs";
++import {pathToFileURL} from "node:url";
++import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
++import cuisinart from "../catalog-data/home/cuisinart.json" with {type:"json"};
++import {buildNamedHomeReadiness,summarizeNamedHomeReadiness} from "./build-reviewed-named-home-readiness.mjs";
++const docs={baratza,cuisinart};
++export function coffeeEquipmentRoster(maker){
++ if(!Object.hasOwn(docs,maker))throw Error("Unsupported reviewed coffee equipment maker");
++ return docs[maker];
++}
++export function buildCoffeeEquipmentReadiness(maker){return buildNamedHomeReadiness(coffeeEquipmentRoster(maker));}
++export function summarizeCoffeeEquipmentReadiness(maker,input){return summarizeNamedHomeReadiness(input,coffeeEquipmentRoster(maker));}
++if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
++ try{
++  const maker=process.argv[2],mode=process.argv[3],sql=buildCoffeeEquipmentReadiness(maker);
++  const output=new URL("./staging/read-"+maker+"-coffee-readiness.sql",import.meta.url);
++  if(mode==="--summarize"&&process.argv.length===5){
++   const fd=openSync(process.argv[4],"r");let input;
++   try{if(!fstatSync(fd).isFile())throw Error();const buffer=Buffer.alloc(65537);let size=0,n;
++    while(size<buffer.length&&(n=readSync(fd,buffer,size,buffer.length-size,null))>0)size+=n;
++    if(size>65536)throw Error();input=new TextDecoder("utf-8",{fatal:true}).decode(buffer.subarray(0,size));
++   }finally{closeSync(fd);}
++   console.log(JSON.stringify(summarizeCoffeeEquipmentReadiness(maker,JSON.parse(input)),null,2));
++  }else if(process.argv.length===4&&(mode==="--check"||mode==="--write")){
++   if(mode==="--check"){if(readFileSync(output,"utf8")!==sql)throw Error();}
++   else writeFileSync(output,sql);
++   console.log("Verified named Home coffee parent worksheet. No SQL executed.");
++  }else throw Error();
++ }catch{console.error("Invalid maker, command or unreadable reviewed coffee metadata receipt.");process.exitCode=1;}
++}
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index d4bc2445..df5d6f17 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "11b14b7fd1f3ed65d9e41141a33a733f5ce5061906e09b0eb5097018d41e9f3c",
+-  "starterSha256": "fd4344b84ce95096a2bf9a5a5337d3070b1a2e0894b233ca17ea5aed131dd3e6",
++  "manifestSha256": "7a821d35047971bf96f7d5f9d5ffeac89ccc7c1f3832dc1d17d5cc03d1c8349c",
++  "starterSha256": "12c14805c68e303264362dc6db2fc89d46a32d5e6b83d394f8220c6fea33f937",
+   "manifest": {
+-    "files": 226,
+-    "brands": 220,
+-    "products": 1443,
+-    "sourceBackedProducts": 381,
++    "files": 228,
++    "brands": 222,
++    "products": 1453,
++    "sourceBackedProducts": 391,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 220,
+-    "products": 1443,
++    "brands": 222,
++    "products": 1453,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1322,
++    "noSupportedCodes": 1332,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 96,
++        "products": 106,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 91,
++        "noSupportedCodes": 101,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f558d7ba..43d3447f 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -400,6 +400,9 @@ const suites = Object.freeze({
+   webkitJblHomeAudioSourceOn:{PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   jblHomeAudioBrowse:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"audio",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitJblHomeAudioBrowse:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"audio",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  coffeeEquipmentTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"on"},
++  coffeeEquipmentTypedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"off"},
++  webkitCoffeeEquipmentTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"on"},
+   keurigTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"on"},
+   keurigTypedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"off"},
+   webkitKeurigTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"on"},
+diff --git a/scripts/staging/read-baratza-coffee-readiness.sql b/scripts/staging/read-baratza-coffee-readiness.sql
+new file mode 100644
+index 00000000..f49e7007
+--- /dev/null
++++ b/scripts/staging/read-baratza-coffee-readiness.sql
+@@ -0,0 +1,53 @@
++-- Public reviewed named Home parent metadata only; designated Staging
++-- requires separate authorization. No model, variant, actual photo or device proof.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(maker_slug,maker_name,product_slug,product_name,family_slug,family_name,root_slug,root_name,leaf_slug,leaf_name) as (
++ values
++ ('baratza','Baratza','baratza-encore','Encore','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders'),
++ ('baratza','Baratza','baratza-encore-esp','Encore ESP','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders'),
++ ('baratza','Baratza','baratza-virtuoso-plus','Virtuoso+','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders'),
++ ('baratza','Baratza','baratza-sette-30','Sette 30','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders'),
++ ('baratza','Baratza','baratza-sette-270','Sette 270','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders'),
++ ('baratza','Baratza','baratza-sette-270wi','Sette 270Wi','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders'),
++ ('baratza','Baratza','baratza-vario-plus','Vario+','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders'),
++ ('baratza','Baratza','baratza-vario-w-plus','Vario W+','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug=e.maker_slug) as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug=e.maker_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.maker_slug and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug=e.root_slug and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.maker_slug,e.product_slug,e.product_name,e.family_slug,e.root_slug,e.leaf_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug=e.maker_slug and b.name=e.maker_name and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public named Home parent metadata only; no model, color, package, photo or device identity',
++ 'expected_parents',8,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=8 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as named_home_parent_readiness
++from observed;
++rollback;
+diff --git a/scripts/staging/read-cuisinart-coffee-readiness.sql b/scripts/staging/read-cuisinart-coffee-readiness.sql
+new file mode 100644
+index 00000000..06757306
+--- /dev/null
++++ b/scripts/staging/read-cuisinart-coffee-readiness.sql
+@@ -0,0 +1,47 @@
++-- Public reviewed named Home parent metadata only; designated Staging
++-- requires separate authorization. No model, variant, actual photo or device proof.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(maker_slug,maker_name,product_slug,product_name,family_slug,family_name,root_slug,root_name,leaf_slug,leaf_name) as (
++ values
++ ('cuisinart','Cuisinart','cuisinart-14-cup-programmable','14 Cup Programmable Coffee Maker','coffee-makers','Coffee Makers','kitchen','Kitchen','coffee-makers','Coffee Makers'),
++ ('cuisinart','Cuisinart','cuisinart-brew-central-12-cup','Brew Central 12 Cup Programmable Coffee Maker','coffee-makers','Coffee Makers','kitchen','Kitchen','coffee-makers','Coffee Makers')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug=e.maker_slug) as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug=e.maker_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.maker_slug and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug=e.root_slug and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.maker_slug,e.product_slug,e.product_name,e.family_slug,e.root_slug,e.leaf_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug=e.maker_slug and b.name=e.maker_name and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public named Home parent metadata only; no model, color, package, photo or device identity',
++ 'expected_parents',2,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=2 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as named_home_parent_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b96d7e0a..4ebf9f7b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -230,6 +230,7 @@ const otterBoxMode=!!otterBoxSourceJourney;
+ const sharkSourceJourney=process.env.PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY;
+ const sharkPrintedMode=process.env.PENCHANT_SMOKE_SHARK_PRINTED_MODEL;
+ const keurigTypedSource=process.env.PENCHANT_SMOKE_KEURIG_TYPED_SOURCE;
++const coffeeEquipmentTypedSource=process.env.PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE;
+ const jblHomeAudioSource=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE;
+ const jblHomeAudioCreator=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_CREATOR;
+ const keurigCreatorJourney=process.env.PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY;
+@@ -685,7 +686,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorCampingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+-      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||coffeeEquipmentTypedSource==="on"||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(yetiCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1",...(yetiPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_YETI_PRINTED_PARENT_REVIEW:"1"}:{})}:{}),
+       ...(m12PrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW:"1"}:{}),
+       ...(michelinPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MICHELIN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -13748,7 +13749,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -15024,6 +15025,34 @@ test(discoveryPhotoRecovery
+         }else{assert.equal(await add.count(),0);assert.equal(await replace.count(),0);}
+         assert.equal(await caption.inputValue(),"Synthetic home speaker photo");assert.equal(await brand.inputValue(),"JBL");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(coffeeEquipmentTypedSource){
++        const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-coffee-equipment-photo.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
++        await caption.fill("Synthetic coffee equipment photo");await brand.fill("Baratza");await button("Brand suggestion: Baratza").press("Enter");
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true}),product=name=>button("Product suggestion: "+name);
++        await search.fill("Encore");for(const name of ["Encore","Encore ESP"])await product(name).waitFor();assert.equal(await product("Sette 270").count(),0);
++        await search.fill("Encore ESP");await product("Encore ESP").waitFor();assert.equal(await product("Encore").count(),0);
++        await search.fill("Encore ESP White");await visibleText("No matching products for Baratza. You can still post.").waitFor();
++        await search.fill("Encore");await product("Encore").press("Enter");await visibleText("Home · Filled from the product").waitFor();
++        await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();assert.equal(await link.inputValue(),"");
++        const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product"),on=coffeeEquipmentTypedSource==="on";
++        if(on){
++          await visibleText("Official named coffee equipment page only. Confirm the exact product; the maker may display a default color or configuration. No variant is inferred from your photo.").waitFor();
++          await add.press("Enter");assert.equal(await link.inputValue(),"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485");
++        }else assert.equal(await add.count(),0);
++        await change.press("Enter");await search.fill("Encore ESP");await product("Encore ESP").press("Enter");
++        if(on){
++          assert.equal(await link.inputValue(),"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485");await replace.press("Enter");
++          assert.equal(await link.inputValue(),"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495");
++          await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");
++        }else assert.equal(await replace.count(),0);
++        await brand.fill("Cuisinart");await button("Brand suggestion: Cuisinart").press("Enter");
++        await search.fill("Brew Central");await product("Brew Central 12 Cup Programmable Coffee Maker").waitFor();assert.equal(await product("Encore ESP").count(),0);
++        await product("Brew Central 12 Cup Programmable Coffee Maker").press("Enter");await visibleText("Home · Filled from the product").waitFor();assert.equal(await link.inputValue(),"");
++        if(on){await add.press("Enter");assert.equal(await link.inputValue(),"https://www.cuisinart.com/brew-central-12-cup-programmable-coffee-maker/DCC-1200NAS.html");}
++        else assert.equal(await add.count(),0);
++        assert.equal(await brand.inputValue(),"Cuisinart");assert.equal(await caption.inputValue(),"Synthetic coffee equipment photo");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++      }
+       if(keurigTypedSource){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const mini="K-Mini Single Serve Coffee Maker",plus="K-Mini Plus Single Serve Coffee Maker",mate="K-Mini Mate Coffee Maker",elite="K-Elite Single Serve Coffee Maker";
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index f6860ffb..3ae968b4 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,249);
+- assert.equal(new Set(rows.map(r=>r.url)).size,249);
++ assert.equal(rows.length,259);
++ assert.equal(new Set(rows.map(r=>r.url)).size,259);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -180,7 +180,7 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,39);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,49);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+   assert.equal(officialProductSource(b,p),r.url);
+diff --git a/scripts/test-reviewed-coffee-equipment-parents.mjs b/scripts/test-reviewed-coffee-equipment-parents.mjs
+new file mode 100644
+index 00000000..eda206e1
+--- /dev/null
++++ b/scripts/test-reviewed-coffee-equipment-parents.mjs
+@@ -0,0 +1,50 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
++import cuisinart from "../catalog-data/home/cuisinart.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import reviewedModels from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {reviewedNamedHomeExpectedRows} from "./build-reviewed-named-home-readiness.mjs";
++const docs=[baratza,cuisinart],id=n=>"86c00000-0000-4000-8000-"+String(n).padStart(12,"0");
++const maker=d=>({id:null,slug:d.brand.slug,name:d.brand.name});
++test("ten named source-backed coffee equipment parents, with no model, code, image or inferred variant",()=>{
++ assert.deepEqual(docs.map(d=>d.products.length),[8,2]);
++ for(const d of docs){
++  const b=maker(d);assert.deepEqual(brands.find(r=>r.slug===b.slug),{slug:b.slug,name:b.name});
++  assert.deepEqual(localKnownPrintedBrand([{text:b.name.toUpperCase(),confidence:.99}]),b);
++  assert.equal(reviewedModels.some(r=>r.brand===b.slug),false);
++  assert.equal(reviewedNamedHomeExpectedRows(d).length,d.products.length);
++  for(const p of d.products){
++   assert.deepEqual(p.variants,[]);assert.deepEqual(p.subcategoryPath,["kitchen",d===baratza?"coffee-grinders":"coffee-makers"]);
++   for(const field of ["modelNumber","upc","gtin","mpn","imageUrl"])assert.equal(p[field],undefined);
++   assert.deepEqual(products.find(r=>r.slug===p.slug),{brand:b.slug,slug:p.slug,name:p.name,model:null,category:"home"});
++   const exact={id:null,key:p.slug,name:p.name,model:null,category:"home"};
++   assert.equal(officialProductSource(b,exact),p.source.url);
++   for(const wrong of [{...exact,model:"fixture"},{...exact,name:p.name+" Black"},{...exact,barcodeVariant:{id:"fixture",name:"Blue"}},{...exact,id:id(1),key:id(1)},{...exact,category:"food-drink"}])assert.equal(officialProductSource(b,wrong),null);
++   assert.equal(officialProductSource({...b,id:id(2)},{...exact,id:id(3),key:id(3)}),null);
++   assert.equal(localAutomaticLabelPick([{text:b.name.toUpperCase(),confidence:.99},{text:p.name.toUpperCase(),confidence:.99}]),null);
++  }
++ }
++ assert.equal(reviewedSourceForDifferentProduct(baratza.products[0].source.url,baratza.products[1].source.url),true);
++});
++test("creator-written exact names preserve plus, espresso, and distinct maker and equipment paths",()=>{
++ let count=0;
++ const photo=(d,label,extra={})=>{const photoId=id(++count);return {id:photoId,title:"Synthetic coffee photo "+count,category:"home",brand:d.brand.name,price:null,url:null,image_url:"https://fixture.invalid/coffee-"+count+".png",user_id:id(99),catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:photoId,status:"approved",is_hidden:false,is_blurred:false},...extra};};
++ const valid=docs.flatMap(d=>d.products.map(p=>photo(d,p.name))),same=photo(baratza,"Encore"),hidden=photo(baratza,"Vario+");
++ hidden.moderation.is_hidden=true;
++ const unverified=[photo(baratza,"Virtuoso"),photo(baratza,"Vario"),photo(baratza,"Sette"),photo(baratza,"Encore ESP White"),photo(cuisinart,"Encore"),photo(baratza,"Encore",{catalog_product_id:id(98)}),hidden];
++ const all=[...valid,same,...unverified];const rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"home");
++ assert.equal(rows.length,11);
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>[x.label,x.count]),[["Coffee Grinders",9],["Coffee Makers",2]]);
++ let selection=chooseCreatorTaggedFitnessStep(rows,{},"coffee-grinders");selection=chooseCreatorTaggedFitnessStep(rows,selection,"baratza");
++ selection=chooseCreatorTaggedFitnessStep(rows,selection,"baratza-encore");assert.deepEqual(creatorTaggedFitnessPhotos(rows,selection).map(x=>x.id),[valid[0].id,same.id]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[0],all,new Set(),()=>true,null,true),[same]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[1],all,new Set(),()=>true,null,true),[]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),false,"home"),[]);
++});
+diff --git a/scripts/test-reviewed-coffee-equipment-readiness.mjs b/scripts/test-reviewed-coffee-equipment-readiness.mjs
+new file mode 100644
+index 00000000..c8e2cbef
+--- /dev/null
++++ b/scripts/test-reviewed-coffee-equipment-readiness.mjs
+@@ -0,0 +1,47 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync,mkdtempSync,writeFileSync,rmSync} from "node:fs";
++import {tmpdir} from "node:os";
++import {join} from "node:path";
++import {spawnSync} from "node:child_process";
++import {fileURLToPath} from "node:url";
++import {PGlite} from "@electric-sql/pglite";
++import {coffeeEquipmentRoster,buildCoffeeEquipmentReadiness,summarizeCoffeeEquipmentReadiness} from "./build-reviewed-coffee-equipment-readiness.mjs";
++const makers=["baratza","cuisinart"];
++test("two fixed metadata worksheets use exact reviewed names and read-only DB boundaries",()=>{
++ assert.throws(()=>buildCoffeeEquipmentReadiness("unreviewed"));
++ for(const maker of makers){
++  const sql=readFileSync(new URL("./staging/read-"+maker+"-coffee-readiness.sql",import.meta.url),"utf8");
++  assert.equal(sql,buildCoffeeEquipmentReadiness(maker));assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++  assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ }
++});
++test("disposable exact ten parent receipts reject cross-maker and lookalike identity, leaf and variant drift",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'coffee-grinders','Coffee Grinders'),(3,1,1,'coffee-makers','Coffee Makers');insert into catalog_brands values(1,'baratza','Baratza'),(2,'cuisinart','Cuisinart');insert into catalog_product_families values(1,1,2,'coffee-grinders','Coffee Grinders'),(2,2,3,'coffee-makers','Coffee Makers');");
++ const read=async maker=>{const rows=(await db.exec(buildCoffeeEquipmentReadiness(maker))).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].named_home_parent_readiness;};
++ for(const m of makers){const r=await read(m);assert.equal(r.exact_parents,0);assert.equal(r.ready,false);}
++ let n=0;
++ for(const [i,m] of makers.entries())for(const p of coffeeEquipmentRoster(m).products)
++  await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,$4,$5,$4,'active')",[++n,p.slug,p.name,i+1,i+2]);
++ let r=await read("baratza"),s=await read("cuisinart");
++ assert.deepEqual([r.exact_parents,s.exact_parents,r.ready,s.ready,r.apply_approved,s.physical_device_tested],[8,2,true,true,false,false]);
++ assert.equal(summarizeCoffeeEquipmentReadiness("baratza",r).exactProducts,8);assert.throws(()=>summarizeCoffeeEquipmentReadiness("cuisinart",r));
++ assert.throws(()=>summarizeCoffeeEquipmentReadiness("baratza",{...r,parents:[r.parents[0],...r.parents.slice(0,-1)]}));
++ await db.exec("update catalog_products set name='Virtuoso' where slug='baratza-virtuoso-plus';update catalog_products set brand_id=2 where slug='baratza-encore';update catalog_products set subcategory_id=2 where slug='cuisinart-14-cup-programmable';insert into catalog_product_variants values(1,2,'unverified-color','unverified-color')");
++ r=await read("baratza");s=await read("cuisinart");
++ const outcome=(receipt,key)=>receipt.parents.find(p=>p.product_slug===key).outcome;
++ assert.equal(outcome(r,"baratza-virtuoso-plus"),"identity-mismatch");
++ assert.equal(outcome(r,"baratza-encore"),"identity-mismatch");assert.equal(outcome(r,"baratza-encore-esp"),"unexpected-variant");
++ assert.equal(outcome(s,"cuisinart-14-cup-programmable"),"path-family-mismatch");assert.doesNotMatch(JSON.stringify(r),/unverified-color/);
++ assert.equal(r.ready,false);assert.equal(s.ready,false);
++});
++test("receipt CLI rejects other maker, invalid UTF-8 and oversize without leaking input",t=>{
++ const folder=mkdtempSync(join(tmpdir(),"coffee-receipts-"));t.after(()=>rmSync(folder,{recursive:true,force:true}));
++ const file=join(folder,"receipt.json"),script=fileURLToPath(new URL("./build-reviewed-coffee-equipment-readiness.mjs",import.meta.url));
++ const run=maker=>spawnSync(process.execPath,[script,maker,"--summarize",file],{encoding:"utf8"});
++ writeFileSync(file,'{"marker":"synthetic-secret-marker"}');let r=run("baratza");assert.equal(r.status,1);assert.doesNotMatch(r.stdout+r.stderr,/synthetic-secret-marker/);
++ writeFileSync(file,Buffer.from([0xc3,0x28]));assert.equal(run("baratza").status,1);
++ writeFileSync(file," ".repeat(65537));assert.equal(run("cuisinart").status,1);
++ assert.equal(run("../not-reviewed").status,1);
++});
+diff --git a/scripts/test-reviewed-home-kitchen-catalog.mjs b/scripts/test-reviewed-home-kitchen-catalog.mjs
+index 7ec5c975..0f055025 100644
+--- a/scripts/test-reviewed-home-kitchen-catalog.mjs
++++ b/scripts/test-reviewed-home-kitchen-catalog.mjs
+@@ -4,12 +4,12 @@ import {homeKitchenCategoryFixture} from "./fixtures/home-kitchen-category-facet
+ import {readCanonicalCategoryFacet,canonicalPhotosAt,canonicalCategoryChoices} from "../lib/canonicalCategoryFunnel.ts";
+ import sources from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
+ import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
+-test("39 reviewed Home parent names match starter rows, not unreviewed variants",()=>{
+- const cohort=sources.filter(r=>r.category==="home");assert.equal(cohort.length,39);
++test("49 reviewed Home parent names match starter rows, not unreviewed variants",()=>{
++ const cohort=sources.filter(r=>r.category==="home");assert.equal(cohort.length,49);
+  for(const row of cohort){const p=products.filter(p=>p.brand===row.brand&&p.slug===row.key);
+   assert.deepEqual(p,[{brand:row.brand,slug:row.key,name:row.name,model:row.model,category:"home"}]);
+  }
+- assert.equal(new Set(cohort.map(r=>r.url)).size,39);
++ assert.equal(new Set(cohort.map(r=>r.url)).size,49);
+ });
+ test("four kitchen leaves narrow only linked canonical photos; general and furniture remain available",()=>{
+  const {root,canonical,posts}=homeKitchenCategoryFixture();

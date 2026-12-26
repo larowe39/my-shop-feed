@@ -1,0 +1,98 @@
+{
+  "baseSource": "e7852df62178dc995d653742d67838d708802169",
+  "candidateSource": "dd592fe66f29a143c52ae77257519f259b440c1f",
+  "baseOverlaySha256": "c7fab55398561d84e5263363b209998d816cf0d492cd81ecaa09b67ce4b121ee",
+  "patchSha256": "baf0776f8a6f392add6732c77c5aa021dc0fdcdf6bdb1da973ed8a84c025800a",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "ce45228b4906532b8338cc92e706cd216884e76cf38fd47e4a5b4c85c0f7be2c",
+      "afterSha256": "27be9c64768e719701ca5b03245c8667fd34e0f5c9df6d93f7c3f202762bfa4d"
+    },
+    {
+      "path": "catalog-data/home/baratza.json",
+      "beforeSha256": null,
+      "afterSha256": "2d8c79439fdf92e8582a99e0f089d5a460ada854f46cd60ceddc3b460427663e"
+    },
+    {
+      "path": "catalog-data/home/cuisinart.json",
+      "beforeSha256": null,
+      "afterSha256": "e2334a0d1f36b34ef12091edbd47f27364bc63da036ceec6088380142ad13c28"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "c0973c1e31df0ab6aea7865cea3de82c50737800bcceca15b480635050da961b",
+      "afterSha256": "97d1c6f25d9c6f74384cd0afdb848014a77704702b467118fd46a9485c8a960d"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "aab1f8827417075325269c22c25f6dad4ad56c50bd83ea32b842c0ac3e6468e8",
+      "afterSha256": "8987acb7592c95454b1c3fe4e453e68b588eadf316fa5d7a90264792a0135a67"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "24d30e735a2881ef8a457d21eb482f6fdc9e91f9d0659d9cb479969e21e61c96",
+      "afterSha256": "60d5f874bd83dd7935fb6d2def22aa246fb873c9090984aee7912549bc4fd698"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "4a0a5e66093404fd3a078645babd874c2a658985bc818955ea5a1d4bf26e055f",
+      "afterSha256": "33b2d7fbe2b986d4a2deeb971289c3b133818874bc04c742c6a535236a7771c8"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "442531a67655e487ba7f5f04aed8ac8b5c1d77613afd290215b8f41053de0928",
+      "afterSha256": "be464b9f9d0863a12ee4144b92fd69bf6888681e0802b1b1fca6416f779856a1"
+    },
+    {
+      "path": "scripts/build-reviewed-coffee-equipment-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "197bb6f97ff12542157372a10cdaf5cc878de589416b53ea555afb20aa8c95b9"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "ff732881766e01015c5114a49b5383651321e88098f7e17172158c41192671ac",
+      "afterSha256": "6ea505fdd4acc75be6993f6f6635a3b84e98add8044db8655ec44504d7b4d5af"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "857e3e87a24cc9167f527823edd295da758b903940be5560631bc7d1b13de7e2",
+      "afterSha256": "751cd712f5c92fc6612fccc12175b73c5868939cd730323fdce532868a661170"
+    },
+    {
+      "path": "scripts/staging/read-baratza-coffee-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "9b946b96d1d07870c41b6c1af88dbe1e054a2323de52550137de25d27a959bfd"
+    },
+    {
+      "path": "scripts/staging/read-cuisinart-coffee-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "4b1aa60b670dc9a369ed5eb2547a6fa16563798f91eba88eb4f94488ba874bde"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "9a1e968af072aa41108244e843884879f28ecde4b08338265ae71295409acb05",
+      "afterSha256": "1bc57ca90f3e06c236bef968ca182402085d49d5b3ccf3a3c397817662e0a5a7"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "ffc4dfe75f338194952e3ad191daf616c6873371640e5f69bcb65b5dea6d2009",
+      "afterSha256": "ffb1b8aecdfa5a393862b6c424a673756797944257c57bc0823f1689447f3799"
+    },
+    {
+      "path": "scripts/test-reviewed-coffee-equipment-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "0f44ce7feeb059584ac4a16317e62648d70012c11057388e8e1b51f7a84cede7"
+    },
+    {
+      "path": "scripts/test-reviewed-coffee-equipment-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a63f4a86e63a58a5f447408a35de82a7fa6f56168f6b9810b8b11a30cf70a8b1"
+    },
+    {
+      "path": "scripts/test-reviewed-home-kitchen-catalog.mjs",
+      "beforeSha256": "75e8d62aaed855bbff5e0f17e11db3d97a2adb7c69158213b571229e4ab2a695",
+      "afterSha256": "8cb3776d718585f9a93e14e4631b3922aa70aba2973eacafd9c71730bcef4e14"
+    }
+  ]
+}
