@@ -22,16 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Bowers headphone creator returning viewer with optional source
+          - group: Actual named headphone local label and disabled fallback
             engine: chromium
-            suites: --suite bowersHeadphoneCreatorOn
-          - group: Bowers headphone creator returning viewer without source
-            engine: chromium
-            suites: --suite bowersHeadphoneCreatorOff
-          - group: Bowers headphone creator in Linux WebKit
+            suites: --suite bowersPrintedParentOn --suite bowersPrintedParentOff
+          - group: Actual named headphone label in Linux WebKit
             engine: webkit
-            suites: --suite webkitBowersHeadphoneCreatorOn
-          - group: Bowers named parent metadata, policies and TypeScript
+            suites: --suite webkitBowersPrintedParentOn
+          - group: Exact printed parent policies and TypeScript
             engine: native
             suites: ""
     steps:
@@ -3362,6 +3359,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file bowers-wilkins-creator-viewer overlay.")
           PYOVERLAY
+      - name: Verify exact bowers-wilkins-printed-parent overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/bowers-wilkins-printed-parent")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="322d2e6e7cbffa1272dde8310cb183817512949b8499a840309f1e2bc0e9c228" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="d8b04e884c33e5f747ee36bd952f4eda65516704a027923d524dab643678fb6c"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file bowers-wilkins-printed-parent overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3375,7 +3393,7 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-bowers-wilkins-readiness.mjs scripts/test-reviewed-bowers-wilkins-parents.mjs scripts/test-pilot-regressions.mjs scripts/test-official-product-source.mjs scripts/test-creator-tagged-fitness-browse.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-bowers-wilkins-printed-parent.mjs scripts/test-reviewed-bowers-wilkins-parents.mjs scripts/test-reviewed-powerblock-printed-parent.mjs scripts/test-local-known-printed-brand.mjs scripts/test-recovered-label-autofill.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
