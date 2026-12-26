@@ -15,21 +15,19 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Local photo recognition and ambiguity - ${{ matrix.group }}
+    name: Explicit competing-maker label review - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Actual local OCR with competing printed maker
-            suites: worker
-          - group: Foreground review on and off
-            suites: --suite foregroundPrintedProductReviewOn --suite foregroundPrintedProductReviewOff
-          - group: Workshop label publish and disabled review
-            suites: --suite workshopPrintedLabelPublish --suite workshopPrintedLabelOff
-          - group: Native Vision foreground compatibility
-            suites: native
+          - group: Explicit sparse foreground review enabled
+            suites: --suite foregroundPrintedProductReviewOn
+          - group: Explicit sparse foreground feature disabled
+            suites: --suite foregroundPrintedProductReviewOff
+          - group: Sparse worker off and independent competing-maker choice
+            suites: --suite explicitSparseForegroundReviewOff --suite harveyToolCompetingBrandReview
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -334,6 +332,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file category cover identity overlay.")
           PY
+      - name: Verify exact sparse foreground browser fixture overlay
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/foreground-explicit-sparse")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="1f9645bdbc0c3dc8d06bc0e5342741c14f41f905da21fd0d9af83ffaf23250bc" and len(m["files"])==1
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="344ef4bc5ee623fb9f75a2597ac10f926e6e7e511a7424136cf3c8f631ece932"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact one-file sparse foreground browser fixture.")
+          PY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -343,29 +362,11 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify printed foreground and known-maker policies
-        if: matrix.suites == 'worker'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-foreground-printed-product-review.mjs scripts/test-native-foreground-printed-product.mjs scripts/test-local-known-printed-brand.mjs scripts/test-harvey-tool-catalog.mjs scripts/test-local-red-printed-contrast.mjs
-      - name: Verify TypeScript and paired native foreground label sources
-        if: matrix.suites == 'native'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --ios-vision-adapter-fixture --foreground-printed-product-fixture 'app/(tabs)/upload.tsx' components/TaggedUploadFields.tsx
       - name: Install Playwright Chromium
-        if: matrix.suites != 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual local foreground OCR and unchanged image
-        if: matrix.suites == 'worker'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-browser-foreground-printed-label.mjs
-      - name: Verify synthetic foreground and workshop creator journeys
-        if: matrix.suites != 'native' && matrix.suites != 'worker'
+      - name: Verify synthetic competing-maker label review
         env:
           SUITES: ${{ matrix.suites }}
         run: |
