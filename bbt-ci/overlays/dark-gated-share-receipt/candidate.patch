@@ -1,0 +1,37 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index fd5ce7b..6300eca 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1211,6 +1211,8 @@ const suites = Object.freeze({
+   sharePublicPost: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1" },
+   sharePublicPostDarkPanel:{PENCHANT_SMOKE_SHARE_PUBLIC_POST:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSharePublicPostDarkPanel:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SHARE_PUBLIC_POST:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  shareAccountPostDarkPanel:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  shareWithdrawnPostDarkPanel:{PENCHANT_SMOKE_ACCOUNT_SHARED_POST:"withdrawn",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharePublicPostImageProbe: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_POST_IMAGE_PROBE: "1" },
+   sharePublicPostDeadline: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE: "1" },
+   inviteGuestEmptyDiscovery: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE: "1", PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY: "1" },
+@@ -1458,6 +1460,7 @@ const suites = Object.freeze({
+   privatePhotoIgnoredAbortDeadline:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DEADLINE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   mockPrivatePhoto: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" },
+   mockReplacementDarkPanel:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1"},
++  mockTaggedReplacementLostReceiptDarkPanel:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK:"1",PENCHANT_SMOKE_TAGGED_REPLACEMENT:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1"},
+   mockReplacementLostReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "1" },
+   mockTaggedReplacementHeldReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT: "1", PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" },
+   mockTaggedReplacementLostReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "1", PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1bb87b6..d735c3c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -27038,9 +27038,11 @@ test(discoveryPhotoRecovery
+       await savePhoto.evaluate((button) => { button.click(); button.click(); });
+       if (replacementLostAck) {
+         await visibleText("Couldn’t confirm the replacement. Check the current photo before trying again.").waitFor({ timeout: 12000 });
++        if(actionPanelDark)await actionPanelContrast(visibleText("Couldn’t confirm the replacement. Check the current photo before trying again."),"Unconfirmed replacement","dark");
+         if (replacementHeldReceipt) assert.equal(replacementResponseReleased, false, "reconciliation starts before the old response is released");
+         assert.equal(await savePhoto.count(), 0, "an unconfirmed replacement cannot be submitted again");
+         const check = page.getByRole("button", { name: "Check replacement photo", exact: true });
++        if(actionPanelDark)await actionPanelContrast(check.getByText("Check replacement photo",{exact:true}),"Manual replacement receipt check","dark");
+         await check.press("Enter");
+         await visibleText("The latest photo doesn’t confirm this replacement. Nothing was submitted again.").waitFor();
+         assert.equal(await savePhoto.count(), 0);

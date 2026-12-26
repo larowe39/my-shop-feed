@@ -1,0 +1,30 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d735c3c..5909ae4 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -10875,7 +10875,24 @@ test(discoveryPhotoRecovery
+         for(let i=0;i<cases.length;i++){
+           const [path,name,surface,kindButton,kind,body]=cases[i];
+           if(i>0){
+-            await page.goto(origin+path);await ledger.press("Enter");await heading.waitFor();
++            if(browse&&appWebKit){
++              // The phone journey navigates Category in-app instead of
++              // initiating a cold document transition just before a keypress.
++              if(surface==="categories"){
++                await page.getByRole("tab",{name:/Categories$/}).tap();await page.waitForURL(origin+path);
++                await page.getByRole("button",{name:"Browse Shoes category",exact:true}).waitFor();
++              }else if(surface==="category"){
++                await page.getByRole("button",{name:"Browse Shoes category",exact:true}).tap();await page.waitForURL(origin+path);
++                await page.getByRole("heading",{name:"SHOES",exact:true}).waitFor();
++              }else{
++                await page.goto(origin+path);
++                if(surface==="brand")await page.getByRole("heading",{name:sellerName,exact:true}).waitFor();
++                if(surface==="creator")await page.getByRole("heading",{name:"Posts",exact:true}).waitFor();
++                if(surface==="saved_history")await page.getByRole("heading",{name:"Recently Viewed",exact:true}).waitFor();
++              }
++              await ledger.tap();
++            }else{await page.goto(origin+path);await ledger.press("Enter");}
++            await heading.waitFor();
+           }
+           await visibleText("Feedback about: "+name).waitFor();
+           await page.getByRole("button",{name:kindButton,exact:true}).press("Enter");await feedback.fill(body);await send.press("Enter");
