@@ -22,16 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Local maker identity retained during creator draft review
+          - group: First creator details and exact maker scope
             engine: chromium
-            suites: '--suite creatorDraftContextLocalScope'
-          - group: Local maker identity retained in actual WebKit
-            engine: webkit
-            suites: '--suite webkitParityCreatorDraftContextLocalScope'
-          - group: Manual composer review disabled unchanged
-            engine: chromium
-            suites: '--suite creatorDraftContextOff'
-          - group: Draft scope policy and paired native source
+            suites: '--suite creatorDraftContextFirst --suite creatorDraftContextBrand'
+          - group: Cross-engine local maker review evidence gates
             engine: native
             suites: ''
     steps:
@@ -4454,6 +4448,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file local-maker-draft-identity overlay.")
           PYOVERLAY
+      - name: Verify exact maker-draft-evidence overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/maker-draft-evidence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="edaf15a74c8fab7cad92c881011dacbb2155fb4b9fa7c9332ed3d83c416add40" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="76d190f99c50b5f7d75b945395a0bd4f1b3c82e18fe68467594bf8f24fdd5cfa"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file maker-draft-evidence overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4463,13 +4478,12 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify creator draft local maker identity
+      - name: Verify maker context evidence and fresh physical review gate
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-creator-draft-context-review.mjs scripts/test-pilot-regressions.mjs
+          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-creator-draft-context-review.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-post-context-edit-fixture 'app/(tabs)/upload.tsx' lib/creatorDraftContextReview.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit' || matrix.engine == 'webkit-worker'

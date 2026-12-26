@@ -1,0 +1,18 @@
+{
+  "baseSource": "209ef66f39341ed987e06e76e6b332a880b931d0",
+  "candidateSource": "43447d405d18be7c4659bd1511e70ed72bf1d718",
+  "baseOverlaySha256": "edaf15a74c8fab7cad92c881011dacbb2155fb4b9fa7c9332ed3d83c416add40",
+  "patchSha256": "76d190f99c50b5f7d75b945395a0bd4f1b3c82e18fe68467594bf8f24fdd5cfa",
+  "files": [
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "a6888e79f00e4f3e9a2e31272dace4a0efd6c6d8b2d3f83fdc886287c93bfc71",
+      "afterSha256": "efcf63bb9f97117324a98fafcd62f8d93ab1b368b6ef5f4da94fa03b1ae76c7e"
+    },
+    {
+      "path": "scripts/test-assess-private-pilot-evidence.mjs",
+      "beforeSha256": "743241709a0ebdd8dbb97a4ad8893eaf30c62e97e567f315330b41760f5f1dfd",
+      "afterSha256": "9ddb02857dd2162c035aae932924801a1f45fa33f131202e863280b0a86e2362"
+    }
+  ]
+}
