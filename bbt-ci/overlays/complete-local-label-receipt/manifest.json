@@ -1,0 +1,58 @@
+{
+  "baseSource": "fb9592716a16f146905b8917f8b5205924594576",
+  "candidateSource": "e9852318fb498d981d22a04ccc970bd7b75e13f3",
+  "baseOverlaySha256": "def6fce0d76c8c88793fff078258f848ad75d2c4af5cdf6ac8cb116d2486920c",
+  "patchSha256": "e79bbc3ff5b8ef6cc5ed9537a7146321bb0d245897164a4fe47743811bfff25c",
+  "files": [
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "d0ec8ad5d53170e6c2d72157fb0ce6d7dfe17ff489aa5bd14ad6573b6ce1dbea",
+      "afterSha256": "95d0a6b9a1cac08d19c6449edcebc33b2c97bf2efabec01d42c6491cfa82a6f3"
+    },
+    {
+      "path": "lib/readLocalWebLabel.ts",
+      "beforeSha256": "2c433636bb5e803c5031f3961a697423570729f1b467843ade4a86626d296371",
+      "afterSha256": "7ee082131966ad7f8b17b28053845ff7df707d81c3cc429f20d9ebecc72cd5bb"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "11721eb0f9c7d54f51a3126ce459d9580697c2148d29672b81e13d6db8210318",
+      "afterSha256": "79d81f190ec768d399c80c3161a446f993bb3afb863549129fbca0b4e1001d6d"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "7931adfa82ef0f577f5be580ed0194a817201ff02590617e6f7ee56f6adac53d",
+      "afterSha256": "3f6e2c99644a38c25d7125c68b5601819e0488da98319651931fab88c07d4038"
+    },
+    {
+      "path": "scripts/test-local-label-complete-receipt.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6e5082220c43ab85889291c1ef1d8913546672099eb2f685d7937a69d1ffd556"
+    },
+    {
+      "path": "scripts/test-local-web-label-input.mjs",
+      "beforeSha256": "408736748fe8d12cad52fe1da9bbb69ecc066c7888dd092309c041930df5055e",
+      "afterSha256": "ac6fa56001a7eb579bedb9ac1c7bbe11f5f11474678c1862e262ea126112bd39"
+    },
+    {
+      "path": "scripts/test-native-vision-label-policy.mjs",
+      "beforeSha256": "f6d77c408410614937a026a340e713688fdb343bbe8040f0686a68333ce0339a",
+      "afterSha256": "c699cae405b348d398f59a2fedeed2f829c83215d537cbc181c7a2fb5332dde7"
+    },
+    {
+      "path": "scripts/verify-sparse-local-label-assets.mjs",
+      "beforeSha256": "0669fd479c75db6b981f7d84464b5a7ff10b942990d9a3790e257a5556f10f86",
+      "afterSha256": "b1d787dc25d73745fe5b4834939887fdfee799b22c3241a2b17d7ba725b51597"
+    },
+    {
+      "path": "tools/local-label-ocr/recognize-worker.js",
+      "beforeSha256": "5b85d12052860bd64d79963dc6e0d07e678c8566db0a22ca8af7a923a1439b72",
+      "afterSha256": "a460133978b1de728dbea269c18312c6e2147ef584a9209a0e9031034babaf78"
+    },
+    {
+      "path": "tools/local-label-ocr/restore-fixture-assets.mjs",
+      "beforeSha256": "b4be3a4f440481bcec3ac51f5d1e3a93744cce39bf453651077bb654eb140120",
+      "afterSha256": "f4d71c3a57a493bf269da2ac7b60d8221cd252ede9f92dd66edef437656c2bfa"
+    }
+  ]
+}

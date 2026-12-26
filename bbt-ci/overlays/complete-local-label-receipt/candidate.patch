@@ -1,0 +1,264 @@
+diff --git a/lib/nativeVisionLabelPolicy.ts b/lib/nativeVisionLabelPolicy.ts
+index 88b41db..fe78340 100644
+--- a/lib/nativeVisionLabelPolicy.ts
++++ b/lib/nativeVisionLabelPolicy.ts
+@@ -58,6 +58,10 @@ export async function reviewNativeVisionPhoto({photo,stillCurrent,signal,read,au
+    if(signal.aborted||!stillCurrent())return {state:"stale"};
+    if(value==null)return {state:"unavailable"};
+    const lines=sanitizeNativeVisionLines(value);
++   // A safe projection is useful for inspecting valid rows, but using a
++   // partial result for recognition could erase competing evidence. Do not
++   // offer any brand, product or text choices from a malformed receipt.
++   if(!record(value)||!Array.isArray(value.labels)||value.labels.length!==lines.length)return {state:"empty"};
+    const nameHint=allowKnownBrandReview?reviewPrintedNameHint(lines):{state:"none" as const};
+    if(nameHint.state==="review")return {state:"empty",knownBrand:nameHint.brand};
+    if(nameHint.state==="ambiguous")return {state:"empty",uncertainPrintedName:true};
+@@ -68,9 +72,7 @@ export async function reviewNativeVisionPhoto({photo,stillCurrent,signal,read,au
+    }
+    const auto=automatic&&autoFill?localAutomaticLabelPick(lines,selectedCategory):null;
+    if(auto)return {state:"ready",pick:auto,automatic:true};
+-   const proposed=localWebLabelSuggestion(lines,selectedCategory);
+-   const needsAllObservations=proposed&&"source" in proposed&&["michelin-printed-parent","milwaukee-m12-printed-model"].includes(proposed.source);
+-   const pick=needsAllObservations&&record(value)&&Array.isArray(value.labels)&&value.labels.length!==lines.length?null:proposed;
++   const pick=localWebLabelSuggestion(lines,selectedCategory);
+    const knownBrand=!pick&&LOCAL_KNOWN_BRAND_REVIEW&&allowKnownBrandReview?localKnownPrintedBrand(lines):null;
+    return pick?{state:"ready",pick,automatic:false}:{
+      state:"empty",...(knownBrand?{knownBrand}:{}),...(!knownBrand&&hasCompetingReviewedMakerEvidence(lines)?{uncertainPrintedName:true as const}:{}),...(allowPrintedReview?{printedChoices:{brands:localPrintedTextChoices(lines),products:localPrintedProductChoices(lines)}}:{})};
+diff --git a/lib/readLocalWebLabel.ts b/lib/readLocalWebLabel.ts
+index 76c5fb3..62299a7 100644
+--- a/lib/readLocalWebLabel.ts
++++ b/lib/readLocalWebLabel.ts
+@@ -51,20 +51,25 @@ export function inspectWebLabelHeader(bytes: Uint8Array, mime: string, limits: H
+   return null;
+ }
+ 
+-function cleanWorkerLines(value: unknown): WebLabelLine[] {
+-  if (!Array.isArray(value) || value.length > 32) return [];
+-  return value.flatMap((item: unknown) => {
+-    if (!item || typeof item !== "object") return [];
++// Reject a malformed whole receipt. Silently dropping a line can erase
++// competing brand, size or variant evidence and turn a valid-looking subset
++// into an incorrect product suggestion (or an automatic pick).
++function cleanWorkerLines(value: unknown): WebLabelLine[] | null {
++  if (!Array.isArray(value) || value.length > 32) return null;
++  const lines: WebLabelLine[] = [];
++  for (const item of value) {
++    if (!item || typeof item !== "object") return null;
+     const { text, confidence, bounds } = item as Record<string, unknown>;
+-    if (typeof text !== "string" || text.length > 160 || !text.trim() ||
+-        typeof confidence !== "number" || !Number.isFinite(confidence) || confidence < 0 || confidence > 1) return [];
++    if (typeof text !== "string" || text.length > 160 || !text.trim() || /\p{C}/u.test(text.trim()) ||
++        typeof confidence !== "number" || !Number.isFinite(confidence) || confidence < 0 || confidence > 1) return null;
+     const b = bounds as WebLabelBounds | undefined;
+     const verified = b && [b.left, b.top, b.right, b.bottom].every(Number.isFinite) &&
+       b.left >= 0 && b.top >= 0 && b.right <= 1 && b.bottom <= 1 && b.left < b.right && b.top < b.bottom;
+-    return [{ text: text.trim(), confidence, ...(verified && {
++    lines.push({text: text.trim(), confidence, ...(verified && {
+       bounds: { left: b.left, top: b.top, right: b.right, bottom: b.bottom },
+-    }) }];
+-  });
++    })});
++  }
++  return lines;
+ }
+ 
+ // The caller invokes this only after a deliberate scan of a separate close-up.
+@@ -116,7 +121,10 @@ async function readLabelWithAsset(blob:Blob,signal:AbortSignal,timeoutMs:number,
+         coordinator = new Worker(new URL(asset, location.origin).href);
+         coordinator.onerror=()=>finish({state:"unavailable",reason:"worker"});
+         coordinator.onmessageerror=()=>finish({state:"unavailable",reason:"worker"});
+-        coordinator.onmessage=({data})=>finish(data?.type==="complete"?{state:"read",labels:cleanWorkerLines(data.labels)}:{state:"unavailable",reason:"worker"});
++        coordinator.onmessage=({data})=>{
++          const labels=data?.type==="complete"?cleanWorkerLines(data.labels):null;
++          finish(labels?{state:"read",labels}:{state:"unavailable",reason:"worker"});
++        };
+         coordinator.postMessage({...size,bytes},[bytes]);
+       }catch{finish(signal.aborted?{state:"cancelled"}:{state:"unavailable",reason:"worker"});}
+     })();
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index bd70566..a609e60 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -82,6 +82,8 @@ const suites = Object.freeze({
+   reviewedFeverTreeTypedCatalogOff:{PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot-off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedSnackTypedCatalogOn:{PENCHANT_SMOKE_SNACK_TYPED_CATALOG:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedSnackTypedCatalogOff:{PENCHANT_SMOKE_SNACK_TYPED_CATALOG:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot-off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  malformedLocalLabelReceiptRecovery:{PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitMalformedLocalLabelReceiptRecovery:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedSnackLabelsOn:{PENCHANT_SMOKE_REVIEWED_DRINK_LABELS:"snack-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedSnackLabelsOff:{PENCHANT_SMOKE_REVIEWED_DRINK_LABELS:"snack-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedDrinkLabelsOn:{PENCHANT_SMOKE_REVIEWED_DRINK_LABELS:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a321067..0889065 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1753,6 +1753,12 @@ test(discoveryPhotoRecovery
+         response.writeHead(404).end();
+         return;
+       }
++      if(process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"&&state.syntheticMalformedLabelReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
++        state.syntheticMalformedLabelReceipt=false;state.syntheticMalformedLabelResponses=(state.syntheticMalformedLabelResponses??0)+1;
++        response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'"});
++        response.end('self.onmessage=()=>self.postMessage({type:"complete",labels:[{text:"RED BULL ENERGY DRINK",confidence:.98},{text:"ZERO",confidence:NaN}]});');
++        return;
++      }
+       const data = url.pathname==="/penchant-local-label-v1/recognize-sparse-worker.js"&&["on","off","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)
+         ?await (async()=>{const original=await readFile(join(dist,"penchant-local-label-v1","recognize-worker.js"));
+           const packet=buildSparseLocalLabelWorker({source:original,expectedSha256:sparseFixtureHash("sha256").update(original).digest("hex"),explicitReviewOnly:true});
+@@ -15533,6 +15539,19 @@ test(discoveryPhotoRecovery
+         };
+         const caption=page.getByPlaceholder("e.g. The lamp over my workbench",{exact:true});
+         await caption.fill(postTitle);
++        if(process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"){
++          state.syntheticMalformedLabelReceipt=true;
++          await pickPhoto(await labelBytes(["RED BULL ENERGY DRINK","ZERO"]),"synthetic-malformed-worker-label.png");
++          await visibleText("The local label reader could not start or finish. Refresh the preview or enter the details.").waitFor();
++          assert.equal(state.syntheticMalformedLabelResponses,1);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);
++          assert.equal(await page.getByRole("button",{name:"Use label suggestion",exact:true}).count(),0);assert.equal(publishWrites,0);
++          await visibleText("Photo Ready").waitFor();
++          await pickPhoto(await labelBytes(["RED BULL ENERGY DRINK"]),"synthetic-real-worker-retry.png");
++          await visibleText("Food & Drink · Filled from the product").waitFor();
++          assert.equal(await brand.inputValue(),"Red Bull");assert.equal(await caption.inputValue(),postTitle);
++          assert.ok(state.syntheticLocalLabelRequests?.some(p=>p.endsWith("/eng.traineddata.gz")));assert.equal(state.syntheticMalformedLabelResponses,1);
++          assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++        }
+         if(knownBrandMode==="maker-veto-on"||knownBrandMode==="maker-veto-off"){
+           await page.evaluate(()=>{
+             globalThis.__syntheticMakerReads=[];const NativeWorker=globalThis.Worker;
+diff --git a/scripts/test-local-label-complete-receipt.mjs b/scripts/test-local-label-complete-receipt.mjs
+new file mode 100644
+index 0000000..8c7a12f
+--- /dev/null
++++ b/scripts/test-local-label-complete-receipt.mjs
+@@ -0,0 +1,34 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {createHash} from "node:crypto";
++import {runInNewContext} from "node:vm";
++import {buildSparseLocalLabelWorker} from "./build-sparse-local-label-worker.mjs";
++import {pinnedAssets} from "./verify-sparse-local-label-assets.mjs";
++import {pinnedLocalLabelDigests} from "../tools/local-label-ocr/restore-fixture-assets.mjs";
++const source=readFileSync(new URL("../tools/local-label-ocr/recognize-worker.js",import.meta.url));
++const digest=createHash("sha256").update(source).digest("hex");
++const sparse=buildSparseLocalLabelWorker({source,expectedSha256:digest,explicitReviewOnly:true});
++assert.equal(digest,pinnedAssets["recognize-worker.js"]);assert.equal(digest,pinnedLocalLabelDigests["recognize-worker.js"]);assert.ok(sparse);
++const full={text:"RED BULL ENERGY DRINK\n",confidence:98,bbox:{x0:5,y0:5,x1:90,y1:40}};
++async function run(bytes,lines){
++ const messages=[],assetReads=[],parameters=[],closed=[];
++ const self={location:{href:"http://127.0.0.1:4567/penchant-local-label-v1/recognize-worker.js"},
++  postMessage:message=>messages.push(JSON.parse(JSON.stringify(message))),
++  Tesseract:{createWorker:async()=>({setParameters:async p=>parameters.push(p.tessedit_pageseg_mode),recognize:async()=>({data:{blocks:[{paragraphs:[{lines}]}]}}),terminate:async()=>closed.push(true)})}};
++ runInNewContext(bytes.toString("utf8"),{self,URL,ArrayBuffer,Uint8Array,importScripts:url=>assetReads.push(url)});
++ await self.onmessage({data:{bytes:new ArrayBuffer(128),width:100,height:100}});
++ assert.equal(assetReads.length,1);assert.equal(assetReads[0],"http://127.0.0.1:4567/penchant-local-label-v1/tesseract.min.js");assert.deepEqual(closed,[true]);
++ assert.equal(messages.length,1);
++ return {message:messages[0],parameter:parameters[0]};
++}
++test("both same-origin worker modes preserve proper text and fail closed on corrupted competing evidence",async()=>{
++ for(const [bytes,parameter] of [[source,"6"],[sparse.worker,"11"]]){
++  const clean=await run(bytes,[full,{text:"  ",confidence:0}]);assert.equal(clean.parameter,parameter);assert.equal(clean.message.type,"complete");assert.equal(clean.message.labels[0].text,"RED BULL ENERGY DRINK");
++  for(const bad of [{text:"ZERO",confidence:NaN},{text:"ZERO",confidence:120},{text:"ZERO",confidence:"97"},{text:"ZERO\u0000",confidence:98},{text:11,confidence:98},null]){
++   assert.deepEqual((await run(bytes,[full,bad])).message,{type:"unavailable"});
++  }
++  assert.deepEqual((await run(bytes,Array(33).fill(full))).message,{type:"complete",labels:[]});
++  const conflicting=await run(bytes,[full,{text:"ZERO",confidence:40}]);assert.equal(conflicting.message.type,"complete");assert.equal(conflicting.message.labels.length,2);assert.equal(conflicting.message.labels[1].confidence,.4);
++ }
++});
+diff --git a/scripts/test-local-web-label-input.mjs b/scripts/test-local-web-label-input.mjs
+index 593acf7..ac5bf98 100644
+--- a/scripts/test-local-web-label-input.mjs
++++ b/scripts/test-local-web-label-input.mjs
+@@ -96,3 +96,25 @@ test("competing reviewed printed maker diagnosis is bounded and non-identifying"
+  const help=localLabelNoMatchHelp["competing-maker"];assert.match(help,/uncertain or competing/);assert.doesNotMatch(help,/RED BULL|LL BEAN|confidence/i);
+  assert.equal(localLabelNoMatchReason([{text:"REDBULL",confidence:.98},{text:"ZERO",confidence:.98}]),"unreviewed-match");
+ });
++test("malformed coordinator receipts cannot erase competing label evidence or become automatic picks",async()=>{
++ const previous={Worker:globalThis.Worker,location:globalThis.location};let reply,terminated=0;
++ globalThis.location=new URL("http://127.0.0.1:1234");
++ globalThis.Worker=class{
++   postMessage(){queueMicrotask(()=>this.onmessage({data:reply}));}
++   terminate(){terminated++;}
++ };
++ const read=()=>readLocalWebLabel(new Blob([jpeg],{type:"image/jpeg"}),new AbortController().signal,1000);
++ const correct={text:"RED BULL ENERGY DRINK",confidence:.98};
++ try{
++   reply={type:"complete",labels:[correct]};let result=await read();assert.deepEqual(result,{state:"read",labels:[correct]});
++   const {localAutomaticLabelPick}=await import("../lib/localWebLabelSuggestion.ts");
++   assert.equal(localAutomaticLabelPick(result.labels)?.product.key,"red-bull-energy-drink");
++   for(const dropped of [{text:"ZERO",confidence:NaN},{text:"ZERO",confidence:1.2},{text:"ZERO",confidence:".96"},{text:"ZERO\u0000",confidence:.98},{text:23,confidence:.96},null,{text:"",confidence:.99}]){
++     reply={type:"complete",labels:[correct,dropped]};
++     assert.deepEqual(await read(),{state:"unavailable",reason:"worker"},JSON.stringify(dropped));
++   }
++   reply={type:"complete",labels:[]};assert.deepEqual(await read(),{state:"read",labels:[]});
++   reply={type:"complete",labels:Array(33).fill(correct)};assert.deepEqual(await read(),{state:"unavailable",reason:"worker"});
++   assert.equal(terminated,10);
++ }finally{globalThis.Worker=previous.Worker;globalThis.location=previous.location;}
++});
+diff --git a/scripts/test-native-vision-label-policy.mjs b/scripts/test-native-vision-label-policy.mjs
+index fe11501..275677a 100644
+--- a/scripts/test-native-vision-label-policy.mjs
++++ b/scripts/test-native-vision-label-policy.mjs
+@@ -70,3 +70,9 @@ test("native unknown text can be explicitly checked using only the selected pair
+  const result=await requestPrintedExactCatalogReview({...request,catalogTextAuthorized:true});
+  assert.equal(result.verifiedProduct.key,"p");assert.deepEqual(calls,["NOVA FORGE","b","WORKBENCH FIXTURE"]);
+ });
++test("native auto and manual recognition reject whole malformed receipts rather than adopt a surviving Red Bull label",async()=>{
++ for(const conflict of [{text:"ZERO",confidence:NaN},{text:"SUGARFREE\u0000",confidence:.99},{text:"MONSTER ENERGY",confidence:2},null,{text:42,confidence:.99}]){
++  const result=await reviewNativeVisionPhoto({...options,automatic:true,autoFill:true,allowPrintedReview:true,allowKnownBrandReview:true,read:async()=>({labels:[...raw.labels,conflict]})});
++  assert.deepEqual(result,{state:"empty"},JSON.stringify(conflict));
++ }
++});
+diff --git a/scripts/verify-sparse-local-label-assets.mjs b/scripts/verify-sparse-local-label-assets.mjs
+index 6c4758b..f2cd6ba 100644
+--- a/scripts/verify-sparse-local-label-assets.mjs
++++ b/scripts/verify-sparse-local-label-assets.mjs
+@@ -7,7 +7,7 @@ import {buildSparseLocalLabelWorker} from "./build-sparse-local-label-worker.mjs
+ // Exact locally exercised asset set, not an upstream signature or deployed proof.
+ // A changed library/version must be deliberately reviewed and re-pinned.
+ export const pinnedAssets=Object.freeze({
+- "recognize-worker.js":"5b85d12052860bd64d79963dc6e0d07e678c8566db0a22ca8af7a923a1439b72",
++ "recognize-worker.js":"a460133978b1de728dbea269c18312c6e2147ef584a9209a0e9031034babaf78",
+  "tesseract.min.js":"10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b",
+  "worker.min.js":"38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842",
+  "tesseract-core-lstm.wasm.js":"775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687",
+diff --git a/tools/local-label-ocr/recognize-worker.js b/tools/local-label-ocr/recognize-worker.js
+index c4a082d..ebe2742 100644
+--- a/tools/local-label-ocr/recognize-worker.js
++++ b/tools/local-label-ocr/recognize-worker.js
+@@ -34,7 +34,8 @@ self.onmessage = async ({ data }) => {
+     for (const block of result.blocks ?? []) {
+       for (const paragraph of block.paragraphs) {
+         for (const line of paragraph.lines) {
+-          const text = typeof line.text === "string" ? line.text.trim() : "";
++          if (!line || typeof line.text !== "string") throw new Error("Invalid recognition receipt");
++          const text = line.text.trim();
+           if (!text) continue;
+           // Do not silently discard a competing line by taking the first N.
+           if (text.length > 160 || lines.length === 32) {
+@@ -43,7 +44,11 @@ self.onmessage = async ({ data }) => {
+           }
+           const confidence = line.confidence / 100;
+           const box = line.bbox;
+-          if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) continue;
++          // Never discard a nonempty observation while retaining another
++          // product-looking line. No raw text is returned on a malformed read.
++          if(typeof line.confidence !== "number" || !Number.isFinite(confidence) || confidence < 0 || confidence > 1 || /\p{C}/u.test(text)) {
++            throw new Error("Invalid recognition receipt");
++          }
+           const bounds = box && [box.x0, box.y0, box.x1, box.y1].every(Number.isFinite) &&
+             box.x0 >= 0 && box.y0 >= 0 && box.x1 <= width && box.y1 <= height &&
+             box.x0 < box.x1 && box.y0 < box.y1 ? {
+diff --git a/tools/local-label-ocr/restore-fixture-assets.mjs b/tools/local-label-ocr/restore-fixture-assets.mjs
+index 8b8b2f0..b541b94 100644
+--- a/tools/local-label-ocr/restore-fixture-assets.mjs
++++ b/tools/local-label-ocr/restore-fixture-assets.mjs
+@@ -13,7 +13,7 @@ export const pinnedLocalLabelDigests=Object.freeze({
+  "client-bundle-notices.txt":"cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2",
+  "core-license.txt":"c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+  "eng.traineddata.gz":"45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91",
+- "recognize-worker.js":"5b85d12052860bd64d79963dc6e0d07e678c8566db0a22ca8af7a923a1439b72",
++ "recognize-worker.js":"a460133978b1de728dbea269c18312c6e2147ef584a9209a0e9031034babaf78",
+  "tesseract-core-lstm.wasm.js":"775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687",
+  "tesseract-core-simd-lstm.wasm.js":"9d7c43fb206dc9f48475228b46bf35f888fa9e6259da2e67d5a75c77049f2dc7",
+  "tesseract-license.md":"b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",

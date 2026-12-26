@@ -22,19 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: M12 explicit tool model to returning viewer
+          - group: Chromium malformed receipt then actual clean Red Bull retry
             engine: chromium
-            suites: --suite creatorM12PrintedModelViewer
-          - group: M12 printed model disabled and kit rejected
-            engine: chromium
-            suites: --suite creatorM12PrintedModelOff
-          - group: Prior typed M12 tool and kit optional-source distinction
-            engine: chromium
-            suites: --suite reviewedMilwaukeeM12WorkshopCreatorViewerJourney --suite reviewedMilwaukeeM12WorkshopSourceOff
-          - group: Michelin WebKit actual local reader and disabled
+            suites: --suite malformedLocalLabelReceiptRecovery --suite creatorM12PrintedModelViewer
+          - group: WebKit malformed receipt then actual clean retry and tire review
             engine: webkit
-            suites: --suite webkitMichelinPrintedParentViewer --suite webkitMichelinPrintedParentOff
-          - group: Strict model and tire policies and native source maps
+            suites: --suite webkitMalformedLocalLabelReceiptRecovery --suite webkitMichelinPrintedParentViewer
+          - group: Exact pinned OCR and explicit sparse foreground pipeline
+            engine: chromium-worker
+            suites: --suite explicitSparseForegroundReviewOn --suite explicitSparseForegroundReviewOff
+          - group: Complete receipt policy and native adapter source maps
             engine: native
             suites: ""
     steps:
@@ -2147,6 +2144,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 11-file m12-manual-printed-model overlay.")
           PYOVERLAY
+      - name: Verify exact complete-local-label-receipt overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/complete-local-label-receipt")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="def6fce0d76c8c88793fff078258f848ad75d2c4af5cdf6ac8cb116d2486920c" and len(m["files"])==10
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="e79bbc3ff5b8ef6cc5ed9537a7146321bb0d245897164a4fe47743811bfff25c"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 10-file complete-local-label-receipt overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2160,9 +2178,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-milwaukee-m12-printed-model.mjs scripts/test-reviewed-michelin-printed-parent.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-local-known-printed-brand.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
+          node --experimental-strip-types --test scripts/test-restore-local-label-assets.mjs scripts/test-local-label-complete-receipt.mjs scripts/test-local-web-label-input.mjs scripts/test-native-vision-label-policy.mjs scripts/test-reviewed-michelin-printed-parent.mjs scripts/test-reviewed-milwaukee-m12-printed-model.mjs scripts/test-pilot-regressions.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture lib/reviewedMichelinPrintedParent.ts lib/reviewedMilwaukeeM12PrintedModel.ts "app/(tabs)/upload.tsx"
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture "app/(tabs)/upload.tsx"
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
@@ -2171,10 +2189,15 @@ jobs:
           npx --no-install playwright-core install --with-deps webkit
       - name: Install pinned Playwright Chromium
         timeout-minutes: 6
-        if: matrix.engine == 'chromium'
+        if: matrix.engine == 'chromium' || matrix.engine == 'chromium-worker'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
+      - name: Exercise actual pinned local worker and sparse engine
+        if: matrix.engine == 'chromium-worker'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node --experimental-strip-types --test scripts/test-local-web-label-reader.mjs scripts/test-browser-foreground-printed-label.mjs scripts/test-sparse-local-label-assets.mjs
       - name: Run offline discovery app journey
         if: matrix.engine != 'native'
         env:
