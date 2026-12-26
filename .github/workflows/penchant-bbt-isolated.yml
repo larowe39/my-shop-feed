@@ -15,18 +15,20 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Stanley model creator confirmation - ${{ matrix.group }}
+    name: Bounded upload diagnostics - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Actual model creator to viewer enabled
-            suites: --suite manufacturerStanleyModelCreatorViewerOn
-          - group: Actual model disabled and typed creator to viewer
-            suites: --suite manufacturerStanleyModelCreatorViewerOff
-          - group: Corrected platform-specific native source maps
+          - group: Conflicting raw code and draft recovery
+            suites: --suite stageStorageCaptureConflictAbstains
+          - group: Oversized raw receipt and draft recovery
+            suites: --suite stageStorageCaptureOversizeAbstains
+          - group: Known legacy and modern code behavior
+            suites: --suite stageStorageCaptureModernCodeOn --suite stageStorageCaptureModernCodeOff --suite stageStorageStructuredCode
+          - group: Bounded data and exact Storage SDK receipts
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1109,6 +1111,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact four-file Stanley model creator journey fixtures overlay.")
           PYOVERLAY
+      - name: Verify exact bounded Storage receipt overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/bounded-storage-receipt")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="ba6362f3de3ffe3d13f3f1ba6ff68ba6bfae9b2ba5d8ee219124d72c995ab0f1" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="87c64c05c24c74f424958ed6b03bb4b1c23b1fdc1ed5226e96a0266d42e32197"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact five-file bounded Storage error receipt and browser fixtures overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1118,18 +1141,19 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify platform-specific native sources and exact endpoint dispatch
+      - name: Verify bounded receipts and real SDK transport
         if: matrix.suites == ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-canonical-mode-routing.mjs
-          node scripts/check-native-pilot.mjs --manufacturer-model-fixture 'app/(tabs)/upload.tsx'
+          node --experimental-strip-types --test scripts/test-photo-storage-receipt-bounds.mjs scripts/test-photo-storage-receipt-code.mjs scripts/test-photo-storage-receipt-capture.mjs scripts/test-photo-upload-transport.mjs
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/photoStorageReceiptCode.ts lib/photoStorageReceiptCapture.ts lib/photoUploadTransport.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify user-confirmed or typed exact model creator and viewer
+      - name: Verify bounded diagnostic and preserved draft recovery
         if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}
