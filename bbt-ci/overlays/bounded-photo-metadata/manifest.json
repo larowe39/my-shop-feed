@@ -1,0 +1,33 @@
+{
+  "baseSource": "e94c45bcf06439c776d473f504b6c88e5ba36ac7",
+  "candidateSource": "c0f33095c4e299e93b9edf31c4bb41cf7b240064",
+  "baseOverlaySha256": "f475fee6b4ae64ad5dea8f37c6aa363447ab21e62725eb51022e1aac5c4911e1",
+  "patchSha256": "0cfc43ede40451b5202428847f0638bf4efbb2a14570e8baf0785766d7e06b78",
+  "files": [
+    {
+      "path": "lib/boundedPhotoJsonResponse.ts",
+      "beforeSha256": null,
+      "afterSha256": "d107fa804474db1ec711aa695777edc70927c91ce77041805ed3ec3920afb570"
+    },
+    {
+      "path": "lib/ownerBoundPhotoRead.ts",
+      "beforeSha256": "0d7dc0e84867b531adeef4597f9f720d31a6052a3e71868315e51dc258b37332",
+      "afterSha256": "4bad4157aeff02233be14be4bbf8b3594252acc7b5ce8e6fac14daf9fb3bf5e0"
+    },
+    {
+      "path": "lib/ownerBoundPhotoReceipt.ts",
+      "beforeSha256": "ee9f399d2e5346374c9c901c7a705f3a62c6f417b83023281ab403ac68698f04",
+      "afterSha256": "8f6db972de54f884269a810edefdc80569e478188d242f53036760aaab8e7c05"
+    },
+    {
+      "path": "scripts/test-owner-bound-photo-read.mjs",
+      "beforeSha256": "ceb236500338d586e3bf779104916c954237b25ebca42a9edaaa3255faa88aae",
+      "afterSha256": "57e5e6f656d25c36b01e61510ff023872d1e54a054bcef4a6f059151dbbfbc91"
+    },
+    {
+      "path": "scripts/test-owner-bound-photo-receipt.mjs",
+      "beforeSha256": "7d292e8b074219e9a07e523764699bae1775571e81b25c28d651d4d366c0d625",
+      "afterSha256": "3be2f8b685c5c52f8e975824340a6cd508162ff3563cf222e0e80fde6b1ecbbc"
+    }
+  ]
+}

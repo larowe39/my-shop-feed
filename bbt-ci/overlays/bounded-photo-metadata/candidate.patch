@@ -1,0 +1,139 @@
+diff --git a/lib/boundedPhotoJsonResponse.ts b/lib/boundedPhotoJsonResponse.ts
+new file mode 100644
+index 0000000..f351fff
+--- /dev/null
++++ b/lib/boundedPhotoJsonResponse.ts
+@@ -0,0 +1,47 @@
++// Metadata and earlier-post receipts must not buffer an arbitrarily large
++// response. Bounds are UTF-8 bytes, not UTF-16 characters. Browser streaming
++// cancels immediately at the limit or when the owning read deadline expires.
++export const PHOTO_METADATA_MAX_BYTES=256*1024;
++export const PHOTO_RECEIPT_MAX_BYTES=32*1024;
++const unavailable=()=>new Error("Photo response unavailable.");
++export async function boundedPhotoJsonResponse(response:Response,max:number,signal:AbortSignal):Promise<unknown>{
++ const length=response.headers.get("content-length");
++ const cancelBody=()=>{void response.body?.cancel?.().catch(()=>{});};
++ if(signal.aborted||!Number.isSafeInteger(max)||max<1||response.redirected||
++  (length!==null&&(!/^\d+$/.test(length)||Number(length)>max))){
++  cancelBody();throw unavailable();
++ }
++ let text="";
++ if(typeof TextDecoder!=="undefined"&&typeof response.body?.getReader==="function"){
++  const reader=response.body.getReader();const decoder=new TextDecoder("utf-8",{fatal:true});
++  const cancel=()=>{void reader.cancel().catch(()=>{});};
++  signal.addEventListener("abort",cancel,{once:true});
++  let bytes=0;
++  try{
++   for(;;){
++    if(signal.aborted)throw unavailable();
++    const next=await reader.read();
++    if(signal.aborted)throw unavailable();
++    if(next.done)break;
++    bytes+=next.value.byteLength;
++    if(bytes>max)throw unavailable();
++    text+=decoder.decode(next.value,{stream:true});
++   }
++   text+=decoder.decode();
++  }catch{cancel();throw unavailable();}
++  finally{signal.removeEventListener("abort",cancel);reader.releaseLock();}
++ }else{
++  // Native fetch may provide already-buffered text without a stream.
++  // Enforce the same byte cap before parsing or returning any metadata.
++  text=await response.text();
++  if(signal.aborted)throw unavailable();
++  let bytes=0;
++  for(const char of text){
++   const cp=char.codePointAt(0)!;
++   bytes+=cp<128?1:cp<2048?2:cp<65536?3:4;
++   if(bytes>max)throw unavailable();
++  }
++ }
++ if(signal.aborted)throw unavailable();
++ try{return JSON.parse(text);}catch{throw unavailable();}
++}
+diff --git a/lib/ownerBoundPhotoRead.ts b/lib/ownerBoundPhotoRead.ts
+index 822e15c..de67ae2 100644
+--- a/lib/ownerBoundPhotoRead.ts
++++ b/lib/ownerBoundPhotoRead.ts
+@@ -1,3 +1,4 @@
++import {boundedPhotoJsonResponse,PHOTO_METADATA_MAX_BYTES} from "./boundedPhotoJsonResponse.ts";
+ // Exact owner-scoped photo requests. Unlike a mutable shared client, fetch
+ // uses the captured token verified immediately before dispatch, never a
+ // replacement account's token. Revalidate after every response and retry.
+@@ -34,7 +35,7 @@ export function makeOwnerBoundPhotoReader(options:Options){
+    // Never use a new session token even if auth changes during dispatch.
+    const response=await request(url,{method:"GET",credentials:"omit",redirect:"error",signal,
+      headers:{apikey:publicKey,authorization:"Bearer "+token,accept:"application/json"}});
+-   const data:unknown=await response.json().catch(()=>null);
++   const data=await boundedPhotoJsonResponse(response,PHOTO_METADATA_MAX_BYTES,signal);
+    await ensureOwner(signal);
+    if(!response.ok){
+      const error=data&&typeof data==="object"&&!Array.isArray(data)?data as Record<string,unknown>:null;
+diff --git a/lib/ownerBoundPhotoReceipt.ts b/lib/ownerBoundPhotoReceipt.ts
+index 553d77f..cccfd49 100644
+--- a/lib/ownerBoundPhotoReceipt.ts
++++ b/lib/ownerBoundPhotoReceipt.ts
+@@ -1,3 +1,4 @@
++import {boundedPhotoJsonResponse,PHOTO_RECEIPT_MAX_BYTES} from "./boundedPhotoJsonResponse.ts";
+ // Earlier photo receipts are not feed searches. Bind the only permitted
+ // lookup to the requesting owner, exact original locator or replacement
+ // post ID, and the captured current session. Do not expose stale rows.
+@@ -33,7 +34,7 @@ export function makeOwnerBoundPhotoReceiptReader({endpoint,publicKey,actor,isCur
+   await ensureOwner(signal);
+   const response=await request(url.href,{method:"GET",credentials:"omit",redirect:"error",signal,
+     headers:{apikey:publicKey,authorization:"Bearer "+token,accept:"application/json"}});
+-  const result:unknown=await response.json().catch(()=>null);
++  const result=await boundedPhotoJsonResponse(response,PHOTO_RECEIPT_MAX_BYTES,signal).catch(()=>refuse());
+   await ensureOwner(signal);
+   if(!response.ok||!Array.isArray(result)||result.length>2)refuse();
+   return (result as unknown[]).map((value)=>{
+diff --git a/scripts/test-owner-bound-photo-read.mjs b/scripts/test-owner-bound-photo-read.mjs
+index a5fc5d0..72601fb 100644
+--- a/scripts/test-owner-bound-photo-read.mjs
++++ b/scripts/test-owner-bound-photo-read.mjs
+@@ -58,3 +58,27 @@ test("unsafe endpoint, identifier, overlarge batch and malformed response are re
+  await assert.rejects(read({kind:"thumbnails",ids:Array.from({length:25},(_,i)=>"00000000-0000-4000-8000-"+String(i).padStart(12,"0"))},signal()),/Invalid/);
+  assert.equal(n,0);await assert.rejects(read(detail,signal()),/Unexpected/);assert.equal(n,1);
+ });
++
++test("owner photo metadata reads cancel oversized chunked responses instead of buffering arbitrary bodies",async()=>{
++ let chunks=0,canceled=false;
++ const body=new ReadableStream({pull(controller){
++  chunks++;if(chunks>20){controller.enqueue(new TextEncoder().encode("]"));controller.close();return;}
++  controller.enqueue(new Uint8Array(64*1024).fill(32));
++ },cancel(){canceled=true;}});
++ const reader=makeOwnerBoundPhotoReader({...base,readSession:async()=>owner,request:async()=>new Response(body)});
++ await assert.rejects(reader(detail,signal()),/Photo response/);
++ assert.equal(canceled,true);assert.ok(chunks<20);
++});
++
++test("bounded photo JSON uses byte lengths on native buffered responses and rejects invalid UTF-8",async()=>{
++ const {boundedPhotoJsonResponse}=await import("../lib/boundedPhotoJsonResponse.ts");
++ const text=JSON.stringify({label:"éé"});
++ const bytes=new TextEncoder().encode(text).byteLength;
++ const native={headers:new Headers(),redirected:false,body:null,text:async()=>text};
++ assert.deepEqual(await boundedPhotoJsonResponse(native,bytes,signal()),{label:"éé"});
++ await assert.rejects(boundedPhotoJsonResponse(native,bytes-1,signal()),/Photo response/);
++ const bad=new Uint8Array([0x22,0xc3,0x22]);
++ await assert.rejects(boundedPhotoJsonResponse(new Response(bad),32,signal()),/Photo response/);
++ const exact=Response.json({label:"éé"});
++ assert.deepEqual(await boundedPhotoJsonResponse(exact,bytes,signal()),{label:"éé"});
++});
+diff --git a/scripts/test-owner-bound-photo-receipt.mjs b/scripts/test-owner-bound-photo-receipt.mjs
+index efc7805..2fda542 100644
+--- a/scripts/test-owner-bound-photo-receipt.mjs
++++ b/scripts/test-owner-bound-photo-receipt.mjs
+@@ -60,3 +60,13 @@ test("empty and ambiguous rows are distinct from safe single lookup; malformed o
+  }
+  data=[{...row,image_url:null}];assert.deepEqual(await read({kind:"replacement",listingId:id},signal()),data);
+ });
++
++test("receipt rows refuse oversized Unicode bytes and cancel a stalled metadata stream on deadline",async()=>{
++ const huge=JSON.stringify([{...row,unused:"é".repeat(20000)}]);
++ const oversized=make({request:async()=>new Response(huge)});
++ await assert.rejects(oversized(target,signal()),/receipt is unavailable/);
++ let canceled=false;
++ const stalled=make({request:async()=>new Response(new ReadableStream({pull(){return new Promise(()=>{});},cancel(){canceled=true;}}))});
++ await assert.rejects(boundedEarlierPostLookup(s=>stalled(target,s),15),/timed out/);
++ await new Promise(resolve=>setImmediate(resolve));assert.equal(canceled,true);
++});
