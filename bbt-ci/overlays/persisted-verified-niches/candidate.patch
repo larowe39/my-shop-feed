@@ -1,0 +1,321 @@
+diff --git a/lib/discoveryFeed.ts b/lib/discoveryFeed.ts
+index 39be3879..ad236a2a 100644
+--- a/lib/discoveryFeed.ts
++++ b/lib/discoveryFeed.ts
+@@ -12,12 +12,15 @@ type DiscoveryFeedOptions = RankFeedOptions & {
+ // visible catalog using the same viewer signals and fallback semantics.
+ export function rankDiscoveryFeed(products: readonly Product[], options: DiscoveryFeedOptions): Product[] {
+   const { affinityLookup, ...viewer } = options;
++  // The existing default-off structural discovery pilot now has one
++  // public-photo/department exposure rule even when a persisted graph loads.
++  const verifiedNiches = process.env.EXPO_PUBLIC_PENCHANT_FALLBACK_DISCOVERY_NICHES === "1";
+   if (affinityLookup && hasUsableTasteAffinities(affinityLookup)) {
+-    return rankForYouFeedV2(products, { affinityLookup, ...viewer });
++    return rankForYouFeedV2(products, { affinityLookup, ...viewer, verifiedPhotoExploration: verifiedNiches });
+   }
+   return rankForYouFeed(products, {
+     ...viewer,
+-    exploreFallbackNiches: process.env.EXPO_PUBLIC_PENCHANT_FALLBACK_DISCOVERY_NICHES === "1",
++    exploreFallbackNiches: verifiedNiches,
+     canonicalFallbackAffinity: process.env.EXPO_PUBLIC_PENCHANT_FALLBACK_CANONICAL_AFFINITY === "1",
+   });
+ }
+diff --git a/lib/feedRanking.ts b/lib/feedRanking.ts
+index 763205ba..036418b1 100644
+--- a/lib/feedRanking.ts
++++ b/lib/feedRanking.ts
+@@ -134,6 +134,23 @@ export function computeUserCategoryAffinity(
+   return categoryScores;
+ }
+ 
++// Intentional niche exposure is narrower than ordinary legacy visibility.
++// Both local and persisted taste paths use this public-photo evidence gate.
++export type ExplorationPhoto = {
++  id: string;
++  category?: string | null;
++  user_id?: string | null;
++  image_url?: string | null;
++  moderation?: Product["moderation"];
++};
++export function verifiedExplorationNiche(post: ExplorationPhoto, viewer: string | null, conflicts: ReadonlySet<string>): string {
++  const niche = resolveListingDepartment(post.category)?.id;
++  return niche && post.id && post.user_id && (!viewer || relatedPhotoIdentity(post.user_id) !== relatedPhotoIdentity(viewer)) &&
++    !conflicts.has(relatedPhotoIdentity(post.id)) && post.moderation?.status === "approved" &&
++    relatedPhotoModerationAgrees(post) && publicDiscoveryDisplaysPost({category:post.category??"",moderation:post.moderation}) &&
++    relatedPhotoPreview(post) ? niche : "";
++}
++
+ /**
+  * Ranks products for the "FOR YOU" feed.
+  *
+@@ -231,18 +248,9 @@ export function rankForYouFeed(
+   const niches = new Map<Product, string>();
+   if (exploreFallbackNiches) {
+     const conflicts = conflictingRelatedPhotoIdentities(products);
+-    const viewer = currentUserId ? relatedPhotoIdentity(currentUserId) : null;
+-    for (const candidate of scoredCandidates) {
+-      const post = candidate.product;
+-      const niche = resolveListingDepartment(post.category)?.id;
+-      // Structural exposure is more than ordinary legacy visibility; it must
+-      // be earned by an approved, public photo whose receipt belongs to the
+-      // exact listing and a distinct creator. A conflicting UUID or missing
+-      // approval can remain in the caller's ordinary list, not this slot.
+-      if (niche && post.user_id && (!viewer || relatedPhotoIdentity(post.user_id) !== viewer) &&
+-          !conflicts.has(relatedPhotoIdentity(post.id)) &&
+-          post.moderation?.status === "approved" && relatedPhotoModerationAgrees(post) &&
+-          publicDiscoveryDisplaysPost(post) && relatedPhotoPreview(post)) niches.set(post, niche);
++    for (const {product} of scoredCandidates) {
++      const niche = verifiedExplorationNiche(product,currentUserId,conflicts);
++      if(niche)niches.set(product,niche);
+     }
+   }
+ 
+diff --git a/lib/forYouV2.ts b/lib/forYouV2.ts
+index 3e6f6924..5bb3096a 100644
+--- a/lib/forYouV2.ts
++++ b/lib/forYouV2.ts
+@@ -25,19 +25,20 @@
+ 
+ import { normalizeEntityKey } from "./tasteSignals.ts";
+ import type { TasteEntityType } from "./tasteSignals.ts";
+-import { CATEGORIES, matchProductCategory } from "../constants/categories.ts";
++import { CATEGORIES, matchProductCategory, resolveListingDepartment } from "../constants/categories.ts";
+ import { isDiscoveryCategoryVisible } from "./discoveryTaxonomy.ts";
+ import {
+   computeQualityScore,
+   computeRecencyScore,
+-  hashStringToFloat,
++  hashStringToFloat, verifiedExplorationNiche, type ExplorationPhoto,
+ } from "./feedRanking.ts";
++import {conflictingRelatedPhotoIdentities} from "./relatedPhotoIdentity.ts";
+ import type { TasteAffinityLookup } from "./tasteAffinities.ts";
+ 
+ // Minimal structural product shape the ranker needs (the app's Product type
+ // satisfies it). Everything except id is optional and missing values simply
+ // contribute nothing — never invented.
+-export type ForYouProduct = {
++export type ForYouProduct = ExplorationPhoto & {
+   id: string;
+   brand?: string | null;
+   category?: string | null;
+@@ -138,6 +139,7 @@ export type RankForYouV2Options = {
+   savedIds?: readonly string[];
+   followingIds?: readonly string[];
+   currentUserId?: string | null;
++  verifiedPhotoExploration?: boolean;
+   // REQUIRED injected reference time. The ranker never reads Date.now().
+   nowMs: number;
+ };
+@@ -266,6 +268,7 @@ type ScoredCandidate = {
+   score: number;
+   exploreScore: number;
+   canExplore: boolean;
++  explorationCategory: string;
+   category: string;
+   sellerId: string;
+   brand: string;
+@@ -289,6 +292,7 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
+     savedIds = [],
+     followingIds = [],
+     currentUserId = null,
++    verifiedPhotoExploration = false,
+     nowMs,
+   } = options;
+ 
+@@ -296,6 +300,7 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
+   const likedSet = new Set(likedIds);
+   const savedSet = new Set(savedIds);
+   const followingSet = new Set(followingIds);
++  const conflicts = verifiedPhotoExploration ? conflictingRelatedPhotoIdentities(products) : new Set<string>();
+ 
+   // 1. Score each candidate. Every taste dimension is looked up by the SAME
+   //    normalizeEntityKey semantics the rebuild path used; missing dimensions
+@@ -311,9 +316,8 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
+       : 0;
+     const canonicalExcess = canonicalIdentityExcess(productSat, canonicalRaw);
+     const brandSat = lookupSaturated(affinityLookup, "brand", product.brand) ?? 0;
+-    const categorySat = combineCategorySignals(
+-      collectCategorySignals(product, affinityLookup)
+-    );
++    const categorySignals = collectCategorySignals(product, affinityLookup);
++    const categorySat = combineCategorySignals(categorySignals);
+     // Self-seller protection: a user's own listings NEVER receive their
+     // self-seller affinity. The graph itself is untouched (read-only); only
+     // this candidate's seller contribution is ignored.
+@@ -364,12 +368,17 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
+       ownItemPenalty;
+ 
+     const category = (product.category ?? "").toLowerCase().trim();
++    const explorationCategory = verifiedPhotoExploration ? resolveListingDepartment(product.category)?.id ?? "" : category;
++    const hasVerifiedExposure = !verifiedPhotoExploration ||
++      (!!verifiedExplorationNiche(product,currentUserId,conflicts) &&
++        productSat >= 0 && canonicalRaw >= 0 && categorySignals.every(signal=>signal.value>=0));
+     return {
+       product,
+       score: totalScore,
+       exploreScore,
+-      canExplore: category.length > 0 && identityTaste >= 0 &&
++      canExplore: hasVerifiedExposure && explorationCategory.length > 0 && identityTaste >= 0 &&
+         categorySat >= 0 && brandSat >= 0 && sellerSat >= 0,
++      explorationCategory,
+       category,
+       sellerId: (product.user_id ?? "").trim(),
+       brand: (product.brand ?? "").toLowerCase().trim(),
+@@ -443,7 +452,7 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
+   const pickExploration = (): boolean => {
+     const recentWindow = ranked.slice(-EXPLORATION_RECENT_WINDOW);
+     const recentCategories = new Set(
+-      recentWindow.map((c) => c.category).filter((c) => c.length > 0)
++      recentWindow.map((c) => c.explorationCategory).filter((c) => c.length > 0)
+     );
+ 
+     let bestIndex = -1;
+@@ -452,7 +461,7 @@ export function rankForYouFeedV2<T extends ForYouProduct>(
+ 
+     for (let i = 0; i < remaining.length; i++) {
+       const candidate = remaining[i];
+-      if (!candidate.canExplore || recentCategories.has(candidate.category)) continue;
++      if (!candidate.canExplore || recentCategories.has(candidate.explorationCategory)) continue;
+       if (
+         candidate.exploreScore > bestExploreScore ||
+         (candidate.exploreScore === bestExploreScore && candidate.score > bestTotal)
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 5a154b98..e9f3542b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1102,6 +1102,10 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   webkitFallbackDiscoveryNiches: {PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_FALLBACK_NICHES: "1", PENCHANT_SMOKE_DISCOVERY_NICHE_FLAGS: "1",
+     PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  persistedDiscoveryNiches:{PENCHANT_SMOKE_FALLBACK_NICHES:"1",PENCHANT_SMOKE_DISCOVERY_NICHE_FLAGS:"1",PENCHANT_SMOKE_PERSISTED_NICHE_GRAPH:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  persistedDiscoveryNichesOff:{PENCHANT_SMOKE_FALLBACK_NICHES:"1",PENCHANT_SMOKE_DISCOVERY_NICHE_FLAGS:"1",PENCHANT_SMOKE_PERSISTED_NICHE_GRAPH:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitPersistedDiscoveryNiches:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_FALLBACK_NICHES:"1",PENCHANT_SMOKE_DISCOVERY_NICHE_FLAGS:"1",PENCHANT_SMOKE_PERSISTED_NICHE_GRAPH:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitPersistedDiscoveryNichesOff:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_FALLBACK_NICHES:"1",PENCHANT_SMOKE_DISCOVERY_NICHE_FLAGS:"1",PENCHANT_SMOKE_PERSISTED_NICHE_GRAPH:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   stablePagedDiscoveryNiches: { PENCHANT_SMOKE_PAGED_NICHE_MIX: "1", PENCHANT_SMOKE_ACCOUNT_GATE: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   photoFirstTasteRanking:{PENCHANT_SMOKE_DISCOVERY_RANKING:"1",PENCHANT_SMOKE_PHOTO_FIRST_TASTE_MODE:"v3"},
+diff --git a/scripts/test-fallback-discovery-niches.mjs b/scripts/test-fallback-discovery-niches.mjs
+index 6bae56fc..9988627f 100644
+--- a/scripts/test-fallback-discovery-niches.mjs
++++ b/scripts/test-fallback-discovery-niches.mjs
+@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
+ import {test} from "node:test";
+ import {rankForYouFeed} from "../lib/feedRanking.ts";
+ import {rankDiscoveryFeed} from "../lib/discoveryFeed.ts";
++import {rankForYouFeedV2} from "../lib/forYouV2.ts";
+ const now=Date.parse("2026-12-21T20:00:00Z");
+ const photo="https://example.invalid/fixture.png";
+ const post=(id,category,created_at,extras={})=>({id,title:id,category,created_at,
+@@ -49,3 +50,28 @@ test("structural exploration only promotes a verified public photo with matching
+   assert.equal(ranked.length,rows.length,"normal legacy visibility is not changed by ranking");
+  }
+ });
++
++test("persisted taste exploration distinguishes actual departments rather than raw alias spellings",()=>{
++ const rows=[...fashion,post("alias","shirts",today),outdoors];
++ const graph=new Map([["category:fashion",{recentScore:12,longTermScore:12}]]);
++ const opt={affinityLookup:graph,nowMs:now,verifiedPhotoExploration:true};
++ assert.equal(rankForYouFeedV2(rows,{...opt,verifiedPhotoExploration:false})[8].id,"alias");
++ const result=rankForYouFeedV2(rows,opt);
++ assert.equal(result[8].id,outdoors.id);
++ assert.deepEqual(new Set(result.map(x=>x.id)),new Set(rows.map(x=>x.id)));
++});
++test("persisted structural exposure gives no priority to unverified, own, unclassified or negative-evidence photos",()=>{
++ const view="a0000000-0000-4000-8000-000000000001";
++ const old="2020-01-01T00:00:00Z";
++ const graph=new Map([["category:fashion",{recentScore:12,longTermScore:12}],["category:electronics",{recentScore:12,longTermScore:12}],["category:cameras",{recentScore:-1,longTermScore:-1}]]);
++ const unreviewed=post("legacy-high","home",today,{moderation:null});
++ const wrong=post("wrong-receipt","beauty",today,{moderation:{status:"approved",product_id:"other"}});
++ const own=post("own-case","fitness",today,{user_id:view.toUpperCase()});
++ const ambiguous=post("ambiguous","sneakers and jackets",today);
++ // Camera negative is real even though Electronics' overall taste is positive.
++ const camera=post("camera","cameras",old);
++ for(const extras of [[unreviewed],[wrong],[own],[ambiguous],[camera]]){
++  const rows=[...fashion,outdoors,...extras];
++  assert.equal(rankForYouFeedV2(rows,{affinityLookup:graph,nowMs:now,currentUserId:view,verifiedPhotoExploration:true})[8].id,outdoors.id);
++ }
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4cd1c06e..b309814b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -754,7 +754,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_RED_CONTRAST==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL_AUTO_PHOTO:"1",EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL_AUTO_FILL:"1",EXPO_PUBLIC_PENCHANT_LOCAL_RED_PRINTED_CONTRAST:"1",EXPO_PUBLIC_PENCHANT_LOCAL_RED_SPACED_LABEL_REVIEW:"1"}:{}),
+       ...(recoveredAutoLabel ? { EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL_AUTO_PHOTO:"1",
+         EXPO_PUBLIC_PENCHANT_LOCAL_WEB_LABEL_AUTO_FILL:["on","off","sparse","sparse-off"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?"0":"1", EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_TEXT_REVIEW:"1" } : {}),
+-      ...(process.env.PENCHANT_SMOKE_FALLBACK_NICHES==="1"||process.env.PENCHANT_SMOKE_DISCOVERY_NICHE_FLAGS==="1"?{EXPO_PUBLIC_PENCHANT_FALLBACK_DISCOVERY_NICHES:"1"}:{}),
++      ...((process.env.PENCHANT_SMOKE_FALLBACK_NICHES==="1"||process.env.PENCHANT_SMOKE_DISCOVERY_NICHE_FLAGS==="1")&&process.env.PENCHANT_SMOKE_PERSISTED_NICHE_GRAPH!=="off"?{EXPO_PUBLIC_PENCHANT_FALLBACK_DISCOVERY_NICHES:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_FALLBACK_CANONICAL_AFFINITY==="on"?{EXPO_PUBLIC_PENCHANT_FALLBACK_CANONICAL_AFFINITY:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_PAGED_NICHE_MIX==="1"||process.env.PENCHANT_SMOKE_DISCOVERY_NICHE_FLAGS==="1"?{EXPO_PUBLIC_PENCHANT_PAGED_NICHE_MIX:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_PAGED_FOLLOWING_FEED==="1"?{EXPO_PUBLIC_PENCHANT_PAGED_FOLLOWING_FEED:"1"}:{}),
+@@ -9643,15 +9643,27 @@ test(discoveryPhotoRecovery
+     if (process.env.PENCHANT_SMOKE_FALLBACK_NICHES === "1") {
+       const photo=origin+"/fixture-fallback-niche.png";
+       await page.route(photo,route=>route.fulfill({contentType:"image/png",body:fixtureAvatarPng}));
+-      let tasteReads=0;
++      let tasteReads=0,entityReads=0;
++      const graphMode=process.env.PENCHANT_SMOKE_PERSISTED_NICHE_GRAPH;
++      const graphIds=["86000000-0000-4000-8300-000000000001","86000000-0000-4000-8300-000000000002"];
+       await page.route((url)=>url.origin===origin && url.pathname==="/rest/v1/user_taste_affinities",route=>{
+         tasteReads++;
+-        return route.fulfill({status:404,json:{code:"PGRST205",message:"Synthetic missing taste fixture"}});
++        if(!graphMode)return route.fulfill({status:404,json:{code:"PGRST205",message:"Synthetic missing taste fixture"}});
++        assert.equal(new URL(route.request().url()).searchParams.get("user_id"),"eq."+commerceCreatorId);
++        return route.fulfill({json:graphIds.map((taste_entity_id,i)=>({taste_entity_id,
++          recent_score:i?-12:12,long_term_score:i?-12:12,positive_signal_count:i?0:3,negative_signal_count:i?3:0,
++          last_interaction_at:new Date(0).toISOString(),updated_at:new Date(0).toISOString()}))});
++      });
++      if(graphMode)await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/taste_entities",route=>{
++        entityReads++;
++        const ids=new URL(route.request().url()).searchParams.get("id")??"";
++        assert.ok(graphIds.every(id=>ids.includes(id)));
++        return route.fulfill({json:graphIds.map((id,i)=>({id,entity_type:"category",entity_key:i?"beauty":"fashion",display_name:null}))});
+       });
+       const nicheId=i=>"86000000-0000-4000-8000-"+String(i+1).padStart(12,"0");
+       const pics=Array.from({length:32},(_,i)=>({
+         id:nicheId(i),title:"Fixture dominant niche "+i,brand:"",price:null,url:null,
+-        category:"fashion",image_url:photo,user_id:sellerId,created_at:new Date().toISOString(),
++        category:"fashion",image_url:photo,user_id:sellerId,created_at:new Date(Date.now()-(graphMode?5*86400000:0)).toISOString(),
+         catalog_product_id:null,catalog_variant_id:null,
+         product_moderation:{status:"approved",is_hidden:false,is_blurred:false}
+       }));
+@@ -9661,7 +9673,12 @@ test(discoveryPhotoRecovery
+       // approved photo. It must not acquire the intentional exploration slot.
+       const legacyNiche={...rare,id:nicheId(799),title:"Fixture unreviewed electronics photo",category:"electronics",
+         product_moderation:null};
+-      state.collectionAdditions=[...pics,legacyNiche,rare];
++      // A raw Shirts alias is still Fashion. Positive Fashion and negative
++      // Beauty taste are real mocked persisted preferences, not local likes.
++      const alias={...pics[0],id:nicheId(990),title:"Fixture older fashion alias",category:"shirts",created_at:new Date(Date.now()-10*86400000).toISOString()};
++      const negative={...rare,id:nicheId(991),title:"Fixture freshly posted negative beauty",category:"beauty",created_at:new Date().toISOString()};
++      const expected=graphMode==="off"?alias:rare;
++      state.collectionAdditions=[...pics,legacyNiche,rare,...(graphMode?[alias,negative]:[])];
+       await page.goto(origin+"/sign-in");
+       await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);
+       await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
+@@ -9672,16 +9689,21 @@ test(discoveryPhotoRecovery
+       const first=page.locator('[data-testid^="feed-listing-"]').first();
+       await first.waitFor();
+       const initialOrder=async()=>page.locator('[data-testid^="feed-listing-"]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute("data-testid")));
+-      await page.waitForFunction(id=>[...document.querySelectorAll('[data-testid^="feed-listing-"]')].some(n=>n.getAttribute("data-testid")==="feed-listing-"+id),rare.id);
++      await page.waitForFunction(({id,negativeId,graph})=>{
++        const order=[...document.querySelectorAll('[data-testid^="feed-listing-"]')].map(n=>n.getAttribute("data-testid"));
++        return order[8]==="feed-listing-"+id&&(!graph||order[0]!=="feed-listing-"+negativeId);
++      },{id:expected.id,negativeId:negative.id,graph:!!graphMode});
+       const feedOrder=await initialOrder();
+-      assert.equal(feedOrder[8],"feed-listing-"+rare.id,"fallback Feed offers an approved different niche at slot nine");
++      assert.equal(feedOrder[8],"feed-listing-"+expected.id,"Home preserves exact expected structural exploration");
+       assert.notEqual(feedOrder[8],"feed-listing-"+legacyNiche.id);
+       assert.ok(tasteReads>0);
++      if(graphMode){assert.ok(entityReads>0);assert.notEqual(feedOrder[0],"feed-listing-"+negative.id,"persisted aversion outranks recency");}
+       await page.getByRole("tab",{name:/Search$/}).click();
+       const wall=page.getByTestId("paged-discover-wall");
+-      await wall.getByRole("button",{name:"Open "+rare.title,exact:true}).waitFor();
++      await wall.getByRole("button",{name:"Open "+expected.title,exact:true}).waitFor();
+       const ninth=wall.getByTestId("discover-wall-tile").nth(8);
+-      assert.equal(await ninth.getByRole("button",{name:"Open "+rare.title,exact:true}).count(),1,"Search wall shares fallback exploration");
++      await ninth.getByRole("button",{name:"Open "+expected.title,exact:true}).waitFor();
++      assert.equal(await ninth.getByRole("button",{name:"Open "+expected.title,exact:true}).count(),1,"Search wall shares exact structural exploration");
+       assert.equal(state.saveWrites+state.shopClicks+state.likeWrites,0);
+       assert.deepEqual(failures,[]);
+       return;
