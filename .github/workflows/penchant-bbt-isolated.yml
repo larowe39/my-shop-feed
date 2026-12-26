@@ -15,19 +15,21 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Curated feed and Discover continuity - ${{ matrix.group }}
+    name: Integrated native and fallback verification - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Continued Feed and Discover niche stability
-            suites: --suite continuedFeedNicheMix --suite stablePagedDiscoveryNiches
-          - group: Refresh cursor and Discover reset
-            suites: --suite feedRefreshReplacesCursor --suite feedRefreshAlsoResetsDiscover
-          - group: Category popularity order and unavailable fallback
-            suites: --suite categoryCuratedPhotoOrder --suite categoryCuratedPhotoOutage
+          - group: Paired native source export
+            suites: native
+          - group: TypeScript and source compatibility
+            suites: types
+          - group: Wordmark focus handoff and cross-tab refresh
+            suites: --suite feedRefreshAlsoResetsDiscover --suite signedInFeedPinnedWordmarkReturnToTop
+          - group: Disabled pagination and niche fallback
+            suites: --suite continuedFeedNicheFlagOff --suite continuousFeedFlagOff
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -269,11 +271,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact four-file feed head identity source overlay.")
           PY
-      - name: Verify niche curation and canonical photo identity policies
-        if: matrix.group == 'Continued Feed and Discover niche stability'
+      - name: Verify exact Feed wordmark focus handoff overlay
         run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-category-photo-curation.mjs scripts/test-discovery-page-niche-mix.mjs scripts/test-fallback-discovery-niches.mjs scripts/test-fallback-canonical-affinity.mjs scripts/test-feed-page-presentation.mjs
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/feed-wordmark-focus")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="442ae36771a47b5b238fdde29e0231130bcae59e9d396dfed549457b9cf4dd14" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="17eb457cecb3f777857e6833e2da839bd4dc4c24e93adb64024bd13bd8ae4a14"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact two-file wordmark focus handoff overlay.")
+          PY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -283,11 +301,23 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
+      - name: Verify TypeScript against exact candidate
+        if: matrix.suites == 'types'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install tsc --noEmit
+      - name: Verify paired offline iOS and Android source maps
+        if: matrix.suites == 'native'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture --catalog-navigation-fixture lib/feedPagePresentation.ts lib/discoveryPageNicheMix.ts lib/passwordRecoveryPolicy.ts lib/webRecoveryEntry.ts lib/supabase.ts
       - name: Install Playwright Chromium
+        if: matrix.suites != 'native' && matrix.suites != 'types'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic curated feed and Discover journeys
+      - name: Verify wordmark and fallback browser journeys
+        if: matrix.suites != 'native' && matrix.suites != 'types'
         env:
           SUITES: ${{ matrix.suites }}
         run: |

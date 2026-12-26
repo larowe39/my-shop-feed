@@ -1,0 +1,51 @@
+diff --git a/app/(tabs)/index.tsx b/app/(tabs)/index.tsx
+index 71afd43..e87eee5 100644
+--- a/app/(tabs)/index.tsx
++++ b/app/(tabs)/index.tsx
+@@ -172,10 +172,15 @@ export default function FeedScreen() {
+     if (!feedFocused.current || committedTopScope.current !== topScope) return;
+     const list = feedList.current;
+     if (!list) return;
++    const focusBefore = Platform.OS === "web" ? document.activeElement : null;
+     list.scrollToOffset({offset: 0, animated: false});
+     if (Platform.OS === "web") requestAnimationFrame(() => {
+       if (!feedFocused.current || committedTopScope.current !== topScope || feedList.current !== list ||
+           document.visibilityState === "hidden") return;
++      // Scrolling can yield to the next deliberate keyboard/pointer focus.
++      // Do not steal it back just because the account and Feed mode match.
++      const active = document.activeElement;
++      if (active && active !== document.body && active !== focusBefore) return;
+       const tab: unknown = (activeFeedMode === "following" ? followingTab : forYouTab).current;
+       if (tab instanceof HTMLElement && tab.isConnected) tab.focus({preventScroll:true});
+     });
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 522786b..edd8953 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -3829,8 +3829,24 @@ test(discoveryPhotoRecovery
+       assert.equal(detailReads,1);
+       await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await page.waitForURL(origin+"/");
+       await card(older.title).waitFor();assert.equal(olderAttempts,2);
+-      await page.getByRole("button",{name:"Back to top of Feed",exact:true}).press("Enter");
+-      await page.getByRole("tab",{name:"Following feed",exact:true}).press("Enter");
++      const top=page.getByRole("button",{name:"Back to top of Feed",exact:true});
++      const followingTab=page.getByRole("tab",{name:"Following feed",exact:true});
++      if(process.env.PENCHANT_SMOKE_DISCOVER_REFRESH_BOUNDARY==="1"){
++        // The user can move focus before the wordmark's queued animation frame.
++        // Make that race deterministic and exercise real keyboard activation.
++        await top.evaluate(async control=>{
++          const next=document.querySelector('[role="tab"][aria-label="Following feed"]');
++          if(!(control instanceof HTMLElement)||!(next instanceof HTMLElement))throw new Error("Missing Feed controls");
++          control.focus();control.click();next.focus();
++          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
++        });
++        await followingTab.and(page.locator(":focus")).waitFor();
++        await page.keyboard.press("Enter");
++      }else{
++        await top.press("Enter");
++        await followingTab.press("Enter");
++      }
++      await followingTab.and(page.locator('[aria-selected="true"]')).waitFor();
+       await card(older.title).waitFor({state:"hidden"});
+       assert.equal(await more.count(),0);assert.equal(await retry.count(),0);
+       await page.getByRole("tab",{name:"For You feed",exact:true}).press("Enter");
