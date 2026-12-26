@@ -1,0 +1,210 @@
+diff --git a/components/LocalWebLabelReview.web.tsx b/components/LocalWebLabelReview.web.tsx
+index ba312bb..12aa3d3 100644
+--- a/components/LocalWebLabelReview.web.tsx
++++ b/components/LocalWebLabelReview.web.tsx
+@@ -554,7 +554,7 @@ export function LocalWebLabelReview({ postPhoto, disabled, selectedCategory, aut
+       {pick && status === "review" ? (
+         <View>
+           {extraReview&&<Text style={themedText(styles.hint)}>A possible printed label was recovered locally. Confirm the product before using this suggestion.</Text>}
+-          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?"Exact printed parent name; confirm the reel. No size, variant or link is inferred.":("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
++          <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Suggested from the label: {pick.product.name} · {LOCAL_LABEL_CATEGORY_TITLES[pick.product.category]}. {("source" in pick&&pick.source==="knipex-printed-part")?"Exact printed part number; confirm the tool. No package or link is inferred.":("source" in pick&&pick.source==="manufacturer-model")?(pick.brand.slug==="ikea"?"Exact printed IKEA article number; confirm your furniture configuration. No link is inferred.":"Exact printed manufacturer model; confirm the object. No variant or link is inferred."):("source" in pick&&pick.source==="fishing-printed-parent")?"Exact printed parent name; confirm the reel. No size, variant or link is inferred.":("source" in pick&&pick.source==="milwaukee-m12-printed-model")?"Exact marked tool model; confirm the individual tool. No kit, package or link is inferred.":("source" in pick&&pick.source==="bang-olufsen-printed-parent")?"Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.":("source" in pick&&pick.source==="klipsch-printed-parent")?"Exact printed speaker generation; confirm the product. No finish, pair, package or link is inferred.":("source" in pick&&pick.source==="bowers-printed-parent")?"Exact printed headphone family; confirm the product. No finish, limited edition, package or link is inferred.":("source" in pick&&pick.source==="powerblock-printed-parent")?"Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.":("source" in pick&&pick.source==="coffee-printed-parent")?"Exact printed coffee equipment name; confirm the product. No color, package, SKU or link is inferred.":("source" in pick&&pick.source==="yeti-printed-parent")?"Exact printed drinkware name; confirm capacity and format. No color, variant, package or link is inferred.":("source" in pick&&pick.source==="michelin-printed-parent")?"Exact printed tire line; confirm it on your tire. No size, fitment, variant or link is inferred.":("source" in pick&&pick.source==="watch-printed-reference")?"Exact printed reference; confirm the watch. This does not verify authenticity or value.":("source" in pick&&pick.source==="fragrance-printed-format")?"Exact printed fragrance format; confirm the item. No bottle size, variant or link is inferred.":"No product link will be added."}</Text>
+           <Pressable accessibilityRole="button" disabled={disabled} style={styles.action} onPress={() => {
+             if (!active.current || disabled) return;
+             onApply(pick);
+diff --git a/lib/localWebLabelSuggestion.ts b/lib/localWebLabelSuggestion.ts
+index 1c8ca74..98cb97e 100644
+--- a/lib/localWebLabelSuggestion.ts
++++ b/lib/localWebLabelSuggestion.ts
+@@ -3,6 +3,7 @@ import {hasKnipexPrintedMaker,reviewedKnipexPrintedPart,type KnipexPrintedPartPi
+ import {LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW,reviewedFragrancePrintedFormat,type FragrancePrintedFormatPick} from "./reviewedFragrancePrintedFormat.ts";
+ import {LOCAL_WATCH_PRINTED_REFERENCE_REVIEW,reviewedWatchPrintedReference,type WatchPrintedReferencePick} from "./reviewedWatchPrintedReference.ts";
+ import {LOCAL_FISHING_PRINTED_PARENT_REVIEW,reviewedFishingPrintedParent,type FishingPrintedParentPick} from "./reviewedFishingPrintedParent.ts";
++import {LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW,reviewedBangOlufsenPrintedParent,hasWeakBangOlufsenPrintedParent,type BangOlufsenPrintedParentPick} from "./reviewedBangOlufsenPrintedParent.ts";
+ import {LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW,reviewedKlipschPrintedParent,hasWeakKlipschPrintedParent,needsKlipschGenerationConfirmation,type KlipschPrintedParentPick} from "./reviewedKlipschPrintedParent.ts";
+ import {LOCAL_BOWERS_PRINTED_PARENT_REVIEW,reviewedBowersWilkinsPrintedParent,hasWeakBowersPrintedParent,type BowersPrintedParentPick} from "./reviewedBowersWilkinsPrintedParent.ts";
+ import {LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW,reviewedPowerBlockPrintedParent,hasWeakPowerBlockPrintedParent,type PowerBlockPrintedParentPick} from "./reviewedPowerBlockPrintedParent.ts";
+@@ -64,7 +65,7 @@ export function hasOtherKnownPrintedBrand(lines:readonly WebLabelLine[], except:
+     names.some(name=>normalized(line.text)===name||(name.length>=4&&(" "+normalized(line.text)+" ").includes(" "+name+" "))));
+ }
+ export const LOCAL_LABEL_CATEGORY_TITLES = { "food-drink": "Food & Drink", electronics: "Electronics", automotive: "Automotive", fashion: "Fashion", beauty: "Beauty", home: "Home", fitness:"Fitness", outdoors:"Outdoors", watches:"Watches" } as const;
+-export type LocalWebLabelPick = KnipexPrintedPartPick | FragrancePrintedFormatPick | WatchPrintedReferencePick | FishingPrintedParentPick | MichelinPrintedParentPick | YetiPrintedParentPick | CoffeePrintedParentPick | PowerBlockPrintedParentPick | BowersPrintedParentPick | KlipschPrintedParentPick | MilwaukeeM12PrintedModelPick | ReviewedWaterCoffeeLabelPick | ReviewedSnackLabelPick | PersonalCareLabelPick | WorkshopLabelPick | ReviewedDrinkLabelPick | ManufacturerModelPick | {
++export type LocalWebLabelPick = KnipexPrintedPartPick | FragrancePrintedFormatPick | WatchPrintedReferencePick | FishingPrintedParentPick | MichelinPrintedParentPick | YetiPrintedParentPick | CoffeePrintedParentPick | PowerBlockPrintedParentPick | BowersPrintedParentPick | KlipschPrintedParentPick | BangOlufsenPrintedParentPick | MilwaukeeM12PrintedModelPick | ReviewedWaterCoffeeLabelPick | ReviewedSnackLabelPick | PersonalCareLabelPick | WorkshopLabelPick | ReviewedDrinkLabelPick | ManufacturerModelPick | {
+   brand: { id: null; slug: (typeof approvedBrands)[number]["key"]; name: (typeof approvedBrands)[number]["name"] };
+   product: { id: null; key: string; name: string; category: keyof typeof LOCAL_LABEL_CATEGORY_TITLES; model: string | null };
+ };
+@@ -76,6 +77,7 @@ function localWebLabelSuggestionCandidate(
+   if(LOCAL_FRAGRANCE_PRINTED_FORMAT_REVIEW){const fragrance=reviewedFragrancePrintedFormat(lines,selectedCategory);if(fragrance)return fragrance;}
+   if(LOCAL_WATCH_PRINTED_REFERENCE_REVIEW){const watch=reviewedWatchPrintedReference(lines,selectedCategory);if(watch)return watch;}
+   if(LOCAL_FISHING_PRINTED_PARENT_REVIEW){const parent=reviewedFishingPrintedParent(lines,selectedCategory);if(parent)return parent;}
++  if(LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW){const parent=reviewedBangOlufsenPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW){const parent=reviewedKlipschPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_BOWERS_PRINTED_PARENT_REVIEW){const parent=reviewedBowersWilkinsPrintedParent(lines,selectedCategory);if(parent)return parent;}
+   if(LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW){const parent=reviewedPowerBlockPrintedParent(lines,selectedCategory);if(parent)return parent;}
+@@ -154,6 +156,7 @@ export function localLabelNoMatchReason(lines:readonly WebLabelLine[],selectedCa
+   }
+   if(LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC&&LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW&&needsKlipschGenerationConfirmation(lines,selectedCategory))return "generation-confirmation-needed";
+   if(LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC&&(
++    LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW&&hasWeakBangOlufsenPrintedParent(lines,selectedCategory)||
+     LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW&&hasWeakKlipschPrintedParent(lines,selectedCategory)||
+     LOCAL_BOWERS_PRINTED_PARENT_REVIEW&&hasWeakBowersPrintedParent(lines,selectedCategory)||
+     LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW&&hasWeakPowerBlockPrintedParent(lines,selectedCategory)||
+diff --git a/lib/reviewedBangOlufsenPrintedParent.ts b/lib/reviewedBangOlufsenPrintedParent.ts
+new file mode 100644
+index 0000000..c4f4ec5
+--- /dev/null
++++ b/lib/reviewedBangOlufsenPrintedParent.ts
+@@ -0,0 +1,49 @@
++import bangOlufsen from "../catalog-data/electronics/bang-olufsen.json" with {type:"json"};
++import brands from "./uploadCatalogBrands.json" with {type:"json"};
++import products from "./uploadCatalogProducts.json" with {type:"json"};
++import type {WebLabelLine,WebLabelBounds} from "./readLocalWebLabel.ts";
++
++export const LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW=process.env.EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW==="1";
++export type BangOlufsenPrintedParentPick={source:"bang-olufsen-printed-parent";brand:{id:null;slug:string;name:string};product:{id:null;key:string;name:string;category:"electronics";model:null}};
++// Beosound 2 has multiple generations but the maker's current page is
++// family-only. Do not propose that parent from a partial printed read.
++const exact:Readonly<Record<string,string>>=Object.freeze({
++ "bang-olufsen-beoplay-h100":"beoplay h100","bang-olufsen-beoplay-hx":"beoplay hx","bang-olufsen-beoplay-h95":"beoplay h95","bang-olufsen-beoplay-eleven":"beoplay eleven",
++ "bang-olufsen-beosound-a1-3rd-gen":"beosound a1 3rd gen","bang-olufsen-beosound-explore":"beosound explore","bang-olufsen-beosound-a5":"beosound a5","bang-olufsen-beolit-20":"beolit 20",
++ "bang-olufsen-beosound-balance":"beosound balance","bang-olufsen-beosound-level":"beosound level","bang-olufsen-beosound-stage":"beosound stage",
++});
++const word=(text:string)=>text.trim().replace(/\s+/gu," ").toLowerCase();
++const makerForms=["bang & olufsen","bang olufsen"];
++const roster=bangOlufsen.products.flatMap(p=>{
++ const label=exact[p.slug];
++ if(!label||word(p.name)!==label||p.status!=="active"||p.source.type!=="manufacturer"||p.source.market!=="US"||!["audio/headphones","audio/portable-speakers","audio/home-audio"].includes(p.subcategoryPath.join("/"))||p.variants.length)return [];
++ const brand=brands.find(b=>b.slug==="bang-olufsen"&&b.name==="Bang & Olufsen"),product=products.find(r=>r.brand==="bang-olufsen"&&r.slug===p.slug&&r.name===p.name&&r.category==="electronics"&&r.model===null);
++ return brand&&product?[{label,brand:{id:null as null,slug:brand.slug,name:brand.name},product:{id:null as null,key:product.slug,name:product.name,category:"electronics" as const,model:null}}]:[];
++});
++const bounds=(b:WebLabelBounds|undefined)=>b&&[b.left,b.top,b.right,b.bottom].every(Number.isFinite)&&b.left>=0&&b.top>=0&&b.right<=1&&b.bottom<=1&&b.left<b.right&&b.top<b.bottom?b:null;
++function aligned(a:WebLabelLine,b:WebLabelLine){
++ const x=bounds(a.bounds),y=bounds(b.bounds);if(!x||!y)return false;
++ const gap=y.top-x.bottom,overlap=Math.min(x.right,y.right)-Math.max(x.left,y.left);
++ return gap>=0&&gap<=Math.min(.10,1.25*Math.max(x.bottom-x.top,y.bottom-y.top))&&overlap>=.65*Math.min(x.right-x.left,y.right-y.left);
++}
++/** Exact complete named family + full maker only. No "B&O", inferred generation, fuzzy
++ * characters, missing suffix, colour, edition or inferred model. */
++function matchExactParent(lines:readonly WebLabelLine[],category:string|undefined,minConfidence:number):BangOlufsenPrintedParentPick|null{
++ if(category&&category!=="electronics"||!Array.isArray(lines)||!lines.length||lines.length>32)return null;
++ if(lines.some(l=>!l||typeof l.text!=="string"||l.text.length>160||!Number.isFinite(l.confidence)||l.confidence<0||l.confidence>1||/[\p{C}]/u.test(l.text)))return null;
++ const relevant=lines.filter(l=>l.text.trim()).map(line=>({line,text:word(line.text)}));
++ if(!relevant.length||relevant.length>2||relevant.some(r=>r.line.confidence<minConfidence||!/^[a-z0-9 &]+$/.test(r.text)))return null;
++ const matches=roster.filter(row=>{
++  if(relevant.length===1)return makerForms.some(maker=>relevant[0].text===maker+" "+row.label);
++  const a=relevant.find(r=>makerForms.includes(r.text)),b=relevant.find(r=>row.label===r.text);
++  return !!a&&!!b&&aligned(a.line,b.line);
++ });
++ if(matches.length!==1)return null;
++ const {brand,product}=matches[0];return {source:"bang-olufsen-printed-parent",brand,product};
++}
++
++export function reviewedBangOlufsenPrintedParent(lines:readonly WebLabelLine[],category?:string):BangOlufsenPrintedParentPick|null{return matchExactParent(lines,category,.94);}
++// Diagnostic only: exports a boolean, never any product identity or relaxed selection.
++export function hasWeakBangOlufsenPrintedParent(lines:readonly WebLabelLine[],category?:string):boolean{
++ return !matchExactParent(lines,category,.94)&&!!matchExactParent(lines,category,.85);
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4b632f2..88bd734 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -448,6 +448,10 @@ const suites = Object.freeze({
+   klipschPrintedParentOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"off"},
+   webkitKlipschPrintedParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   klipschControlledGenerationOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"on",PENCHANT_SMOKE_KLIPSCH_CONTROLLED_RECEIPT:"1"},
++  boPrintedParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BO_PRINTED_PARENT:"on"},
++  boPrintedParentOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BO_PRINTED_PARENT:"off"},
++  webkitBoPrintedParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BO_PRINTED_PARENT:"on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  boControlledParentOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BO_PRINTED_PARENT:"on",PENCHANT_SMOKE_BO_CONTROLLED_RECEIPT:"1"},
+   klipschGenerationDiagnosticOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"on",PENCHANT_SMOKE_KLIPSCH_CONTROLLED_RECEIPT:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC:"on"},
+   klipschGenerationDiagnosticOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"on",PENCHANT_SMOKE_KLIPSCH_CONTROLLED_RECEIPT:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC:"off"},
+   webkitKlipschGenerationDiagnosticOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT:"on",PENCHANT_SMOKE_KLIPSCH_CONTROLLED_RECEIPT:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL_NO_MATCH_VIEWER:"1",PENCHANT_SMOKE_LEDGER_RECOGNITION_DIAGNOSTIC:"on",PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC:"on",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8eb17e2..0a549b7 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -234,6 +234,7 @@ const coffeeEquipmentTypedSource=process.env.PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYP
+ const coffeePrintedCreator=process.env.PENCHANT_SMOKE_COFFEE_PRINTED_CREATOR;
+ const bowersPrintedMode=process.env.PENCHANT_SMOKE_BOWERS_PRINTED_PARENT;
+ const klipschPrintedMode=process.env.PENCHANT_SMOKE_KLIPSCH_PRINTED_PARENT;
++const boPrintedMode=process.env.PENCHANT_SMOKE_BO_PRINTED_PARENT;
+ const powerBlockPrintedMode=process.env.PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT;
+ const coffeePrintedMode=process.env.PENCHANT_SMOKE_COFFEE_PRINTED_PARENT??(coffeePrintedCreator?"on":undefined);
+ const jblHomeAudioSource=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE;
+@@ -700,6 +701,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||coffeeEquipmentTypedSource==="on"||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"||coffeeEquipmentCreator==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC:"1"}:{}),
++      ...(boPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(klipschPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(bowersPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_BOWERS_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(powerBlockPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_POWERBLOCK_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -1794,6 +1796,12 @@ test(discoveryPhotoRecovery
+         response.writeHead(404).end();
+         return;
+       }
++      if(process.env.PENCHANT_SMOKE_BO_CONTROLLED_RECEIPT==="1"&&state.syntheticBoLabelReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
++        const text=state.syntheticBoLabelReceipt;state.syntheticBoLabelReceipt=null;assert.ok(["BANG OLUFSEN BEOSOUND A1","BANG OLUFSEN BEOPLAY H100"].includes(text));
++        state.syntheticBoLabelResponses=(state.syntheticBoLabelResponses??0)+1;
++        const labels=[{text,confidence:.99,bounds:{left:.1,right:.9,top:.35,bottom:.55}}];
++        response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'"});response.end("self.onmessage=()=>self.postMessage("+JSON.stringify({type:"complete",labels})+");");return;
++      }
+       if(process.env.PENCHANT_SMOKE_KLIPSCH_CONTROLLED_RECEIPT==="1"&&state.syntheticKlipschLabelReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
+         const text=state.syntheticKlipschLabelReceipt;state.syntheticKlipschLabelReceipt=null;assert.ok(["KLIPSCH RP-500M","KLIPSCH RP-5103M"].includes(text));
+         state.syntheticKlipschLabelResponses=(state.syntheticKlipschLabelResponses??0)+1;
+@@ -13781,7 +13789,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"||bowersPrintedMode||klipschPrintedMode||powerBlockPrintedMode||coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"||bowersPrintedMode||klipschPrintedMode||boPrintedMode||powerBlockPrintedMode||coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -15183,6 +15191,21 @@ test(discoveryPhotoRecovery
+         }else{assert.equal(await add.count(),0);assert.equal(await replace.count(),0);}
+         assert.equal(await caption.inputValue(),"Synthetic home speaker photo");assert.equal(await brand.inputValue(),"JBL");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(boPrintedMode){
++        const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const controlled=process.env.PENCHANT_SMOKE_BO_CONTROLLED_RECEIPT==="1";
++        const {reviewedBangOlufsenPrintedParent}=await import("../lib/reviewedBangOlufsenPrintedParent.ts");
++        await page.evaluate(()=>{globalThis.__boWorkerReceipts=[];const NativeWorker=globalThis.Worker;globalThis.Worker=class extends NativeWorker{constructor(url,options){super(url,options);if(String(url).includes("/penchant-local-label-v1/recognize-worker.js"))this.addEventListener("message",event=>{if(event.data?.type==="complete")globalThis.__boWorkerReceipts.push(event.data.labels);});}};});
++        const labelBytes=async (label,offset=0)=>Buffer.from(await page.evaluate(({text,offset})=>{const canvas=document.createElement("canvas");canvas.width=1400;canvas.height=620;const ctx=canvas.getContext("2d");ctx.fillStyle="white";ctx.fillRect(0,0,1400,620);ctx.fillStyle="black";ctx.textAlign="center";let size=118;ctx.font="bold "+size+"px Arial";while(ctx.measureText(text).width>1320){size-=4;ctx.font="bold "+size+"px Arial";}ctx.fillText(text,700,320+offset);return canvas.toDataURL("image/png").split(",")[1];},{text:label,offset}),"base64");
++        const select=async(text,change=false,offset=0)=>{const before=await page.evaluate(()=>globalThis.__boWorkerReceipts.length);if(controlled)state.syntheticBoLabelReceipt=text;const bytes=await labelBytes(text,offset);const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-speaker-label.png",mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();await page.waitForFunction(n=>globalThis.__boWorkerReceipts.length>n,before);return await page.evaluate(()=>globalThis.__boWorkerReceipts.at(-1));};
++        const denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),suggest=button("Use label suggestion"),hint=visibleText("Suggested from the label: Beoplay H100 · Electronics. Exact printed audio family; confirm the product. No finish, edition, package or link is inferred.");
++        await caption.fill("Synthetic audio family caption");const original=await select("BANG OLUFSEN BEOSOUND A1");assert.equal(reviewedBangOlufsenPrintedParent(original,"electronics"),null);await denied.waitFor();assert.equal(await suggest.count(),0);assert.equal(await brand.inputValue(),"");
++        const actual=await select("BANG OLUFSEN BEOPLAY H100",true);const allowed=reviewedBangOlufsenPrintedParent(actual,"electronics");if(controlled)assert.equal(allowed?.product.key,"bang-olufsen-beoplay-h100");console.log(JSON.stringify({syntheticBoFixture:controlled?"controlled receipt":"actual local raster",recognized:allowed?.product.key??null,labels:actual.map(r=>({text:r.text,confidence:r.confidence}))}));
++        if(boPrintedMode==="on"&&allowed){await hint.waitFor();assert.equal(await button("Report recognition problem privately").count(),0);assert.equal(await brand.inputValue(),"");await select("BANG OLUFSEN BEOSOUND A1",true);await denied.waitFor();assert.equal(await hint.count(),0);assert.equal(await suggest.count(),0);const fresh=await select("BANG OLUFSEN BEOPLAY H100",true,9);if(reviewedBangOlufsenPrintedParent(fresh,"electronics")){await hint.waitFor();assert.equal(await brand.inputValue(),"");await suggest.press("Enter");}else await denied.waitFor();}
++        else await denied.waitFor();
++        if(await brand.inputValue()===""){assert.equal(await suggest.count(),0);await brand.fill("Bang & Olufsen");await button("Brand suggestion: Bang & Olufsen").press("Enter");await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Beoplay H100");await button("Product suggestion: Beoplay H100").press("Enter");}
++        await visibleText("Electronics · Filled from the product").waitFor();assert.equal(await brand.inputValue(),"Bang & Olufsen");assert.equal(await link.inputValue(),"");assert.equal(await caption.inputValue(),"Synthetic audio family caption");assert.equal(publishWrites,0);if(controlled)assert.ok(state.syntheticBoLabelResponses>=2);else assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));assert.deepEqual(failures,[]);return;
++      }
+       if(klipschPrintedMode){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const controlled=process.env.PENCHANT_SMOKE_KLIPSCH_CONTROLLED_RECEIPT==="1";
+diff --git a/scripts/test-reviewed-bang-olufsen-printed-parent.mjs b/scripts/test-reviewed-bang-olufsen-printed-parent.mjs
+new file mode 100644
+index 0000000..ffaf35e
+--- /dev/null
++++ b/scripts/test-reviewed-bang-olufsen-printed-parent.mjs
+@@ -0,0 +1,20 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {spawnSync} from "node:child_process";
++import doc from "../catalog-data/electronics/bang-olufsen.json" with {type:"json"};
++import {reviewedBangOlufsenPrintedParent,hasWeakBangOlufsenPrintedParent} from "../lib/reviewedBangOlufsenPrintedParent.ts";
++const L=(text,confidence=.99,bounds)=>({text,confidence,...(bounds?{bounds}:{})});
++test("full exact maker and named audio family only; a generic Beosound 2 and missing A1 generation are withheld",()=>{
++ for(const p of doc.products)for(const maker of ["BANG & OLUFSEN","BANG OLUFSEN"]){const pick=reviewedBangOlufsenPrintedParent([L(maker+" "+p.name)],"electronics");if(p.name==="Beosound 2")assert.equal(pick,null);else assert.deepEqual(pick,{source:"bang-olufsen-printed-parent",brand:{id:null,slug:"bang-olufsen",name:"Bang & Olufsen"},product:{id:null,key:p.slug,name:p.name,category:"electronics",model:null}});}
++ for(const lines of [[L("B&O BEOPLAY H100")],[L("BANG OLUFSEN BEOSOUND A1")],[L("BANG OLUFSEN BEOSOUND A1 2ND GEN")],[L("BANG OLUFSEN BEOSOUND 2 3RD GEN")],[L("BANG OLUFSEN BEOPLAY H100 GOLD TONE")],[L("BANG OLUFSEN BEOPLAY HX"),L("JBL")],[L("BEOPLAY H100")],[L("BANG OLUFSEN BEOPLAY H100",.93)]])assert.equal(reviewedBangOlufsenPrintedParent(lines),null);
++ assert.equal(reviewedBangOlufsenPrintedParent([L("BANG OLUFSEN BEOSOUND STAGE")],"home"),null);
++});
++test("complete aligned two-line label and weak boolean-only diagnostic",()=>{
++ const a=L("BANG & OLUFSEN",.96,{left:.2,top:.1,right:.8,bottom:.2}),b=L("BEOSOUND A1 3RD GEN",.94,{left:.15,top:.23,right:.85,bottom:.35});assert.equal(reviewedBangOlufsenPrintedParent([a,b]).product.key,"bang-olufsen-beosound-a1-3rd-gen");
++ for(const lines of [[a,L("BEOSOUND A1 3RD GEN",.95,{left:.2,top:.5,right:.8,bottom:.6})],[L("BANG OLUFSEN"),L("BEOPLAY H100")],[a,{...b,bounds:{left:.85,right:.95,top:.23,bottom:.33}}]])assert.equal(reviewedBangOlufsenPrintedParent(lines),null);
++ assert.equal(hasWeakBangOlufsenPrintedParent([L("BANG OLUFSEN BEOPLAY H100",.91)]),true);assert.equal(hasWeakBangOlufsenPrintedParent([L("BANG OLUFSEN BEOSOUND A1",.91)]),false);assert.equal(hasWeakBangOlufsenPrintedParent([L("BANG OLUFSEN BEOPLAY H100",.84)]),false);
++});
++test("gated manual review and weak diagnostic never become automatic identity",()=>{
++ const script=`import {localWebLabelSuggestion,localAutomaticLabelPick,localLabelNoMatchReason} from './lib/localWebLabelSuggestion.ts';const line=(text,confidence)=>[{text,confidence}];console.log(JSON.stringify({manual:localWebLabelSuggestion(line('BANG OLUFSEN BEOPLAY H100',.99))?.product.key??null,auto:localAutomaticLabelPick(line('BANG OLUFSEN BEOPLAY H100',.99)),original:localWebLabelSuggestion(line('BANG OLUFSEN BEOSOUND A1',.99)),weak:localLabelNoMatchReason(line('BANG OLUFSEN BEOPLAY H100',.91))}));`;
++ for(const flag of ["0","1"]){const r=spawnSync(process.execPath,["--experimental-strip-types","--input-type=module","-e",script],{encoding:"utf8",env:{PATH:process.env.PATH,EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW:flag,EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"1"}});assert.equal(r.status,0,r.stderr);assert.deepEqual(JSON.parse(r.stdout),{manual:flag==="1"?"bang-olufsen-beoplay-h100":null,auto:null,original:null,weak:flag==="1"?"weak-reviewed-label":"unreviewed-match"});}
++});

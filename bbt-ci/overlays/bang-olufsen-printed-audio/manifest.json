@@ -1,0 +1,38 @@
+{
+  "baseSource": "fb66299afeb837eec1b485e66b951c25464bea60",
+  "candidateSource": "2a7b5526a44bb3eb5ab935004b20eb7e070f7388",
+  "baseOverlaySha256": "5260e02341663cea96ab38c7124c4b3c92cb9c6269101ffe6d183d1edf49c4a2",
+  "patchSha256": "71189dafd8add78274c351c4d6ac383f59b3d90dd0c6572644904a1f7d843b80",
+  "files": [
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "d2127229a10ba21660371c064b5db2fe9afbb526b3ebd5137c192b35322a1b9c",
+      "afterSha256": "5772c13d024acdf10b70c4c1dacd870a865464d81c6938c6c90229f6032a7aa3"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "881a8de72061af9e401946fe74beccae7b71cc240eaf4b4eb5e5c617fdfa405b",
+      "afterSha256": "a2b9f89b02c08a6ed6a7229cd4180652da51e4e3f296aca53f54e46bdded6de3"
+    },
+    {
+      "path": "lib/reviewedBangOlufsenPrintedParent.ts",
+      "beforeSha256": null,
+      "afterSha256": "9ec40dae706767d56e8e7980e291c2a262bed4fb09a6303d3640dcdd9763c6fe"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "28b701eff7e617c0601cfc8392f052011b616a7241cb6292981c8f8ad2f4d7f0",
+      "afterSha256": "f39f4f20aa98f4a84117f53a0a6309f6b2f99b70cc07e03d86b2cdafa4bb6cef"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "fba3976e0a63109b53d7298183e6cdf514642a48770a4ba4ba8a63ca797f9b52",
+      "afterSha256": "9bcb5cedb9113b7f05bd651dd0f04539339ca9647130259605743a4d85624fda"
+    },
+    {
+      "path": "scripts/test-reviewed-bang-olufsen-printed-parent.mjs",
+      "beforeSha256": null,
+      "afterSha256": "543f6bbda20e10fc709b5248f0d6efab5012595a579c1a62116c312c0dbc106f"
+    }
+  ]
+}
