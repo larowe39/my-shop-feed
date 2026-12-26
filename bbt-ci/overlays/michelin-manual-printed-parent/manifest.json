@@ -1,0 +1,53 @@
+{
+  "baseSource": "08c14fadf5d37d0d5e0febadb3222a5880189265",
+  "candidateSource": "bbb38a5d019c65ce0738cae1f84306c542b6bbf3",
+  "baseOverlaySha256": "8627ca4bbd533ffd3338446a8ce84e150eb0bf8d72e6f409d24354f9b5e3a706",
+  "patchSha256": "879500f4b0d428ba4519aa228824ad5fbfa24dd80c63d4c7ca3e1b35b4741474",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "2843ef6568b3be811364653b5b95d7eea1c8e7283b83610aed7ec341c8d24f56",
+      "afterSha256": "704061394804c647c019222c8a9ab263feaf7c134a9ff10e96fdee1e9e081bc3"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "4b221e7ae1d8bed254b8118eb7127ae410fbfab58f617273a268c8a9079adf24",
+      "afterSha256": "980ad16ece9cc4ed703e24012618be3560f88ae99383c94e6d4c867929928f77"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "43b3e3e854625dd8e63c092ff85c1b8057345c56509a3117e632f89a02282767",
+      "afterSha256": "b4c996bdc60274eba9f0168bf871a4d3117593ebba1f803f39b68f8bc9133f7a"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "320841fa8077db1eeae8e98ea5038c5ab54be6f0aaac7d043f4e424b2d6008e7",
+      "afterSha256": "2c784d80f0dcd4f484fb91a66e10a7a4da5ed486fce880af250fe2d883ce9a81"
+    },
+    {
+      "path": "lib/reviewedMichelinPrintedParent.ts",
+      "beforeSha256": null,
+      "afterSha256": "020fbb1c6745dde5bbde2efa9233d2a2f2e8cfd30e420d8a4cc095d7e2fd1d84"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "7cbcaa4c6261e275b4283abcb0e69c7c2e83de141493b70099136759dee74f82",
+      "afterSha256": "d8a19455408d1cdc3813a063f4ec6c687de275cf2d9118b82d401d321e61e729"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6d6b1b5608a8585797fdd761538a6174f82c778a3f87c8abdedd531815068c3a",
+      "afterSha256": "5f06452cda388959bca3b668cf02e599585c477a12e36e035d9540b3261fb975"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "d356196af6f83f7d465739101818dd39d67ee269fa638e0c4eaa77260dbbc35a",
+      "afterSha256": "987c57662a515cc140d9467c4fbb518a1e29b31d6c523c3620ee041655aab4ec"
+    },
+    {
+      "path": "scripts/test-reviewed-michelin-printed-parent.mjs",
+      "beforeSha256": null,
+      "afterSha256": "10235f5b39822b890fc86cc8a4c396222a30942dfacd5f753606a5d1de5723c0"
+    }
+  ]
+}
