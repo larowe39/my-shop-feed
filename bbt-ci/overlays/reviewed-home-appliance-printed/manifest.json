@@ -1,0 +1,58 @@
+{
+  "baseSource": "8554f403371de90ab889be37b47bf910708d278c",
+  "candidateSource": "eacb0e6aea81de807a4ca3aa144f856b34980ed3",
+  "baseOverlaySha256": "9bd5ca2fe7228caab9fcf6c22d61a38864eee682e91b89caa4659eecc64ea20f",
+  "patchSha256": "2153ab0fcf27327328dbc59f6a09b34a4200ab382194bb3b4b479ad96b672f4c",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "acacdfa29e2b6ee050d9092b62183ed62a20e7bb94ad56bca5dd3e8bb2f02cf5",
+      "afterSha256": "ec5444e299980ec91079b3728b287f6ba82b6b3105107fa4541ecb4d1cfe74ed"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "6aaea4d4f49030ab794e87a1b58635dd1a2a4fc53c8dc96af8960b5823c8203a",
+      "afterSha256": "e14dfa7c4ba52b1269160ab08b787731d3eb56d9c7dd0bd1da8a886e9b76281c"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "8a2d88b74852cdaa5f3cd2e159bab21e11b1a0d9bfc4a1723e1ceac715ceae04",
+      "afterSha256": "f47d0a7f39cfcae7efee3fc1006b233e85ed209c55461ad084847cc955351211"
+    },
+    {
+      "path": "lib/reviewedHomeAppliancePrintedParent.ts",
+      "beforeSha256": null,
+      "afterSha256": "d1844fe6109b48468e68b4008ad35cd3d7eb9c09aae46954c36d0dc8bd23d4d0"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "4161ec146cadc8495635f73a86d321a4b4a5ff18d5345651f4c2e856801f1e71",
+      "afterSha256": "a3eaa8205f8523307f68416b74d9ad5fe804dcf4cc5e36d915bce2c765db948f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "0e9e82a04a8a02e14bd3277fe4ebe7e2123b0e52323c96123567e41b8b4480a7",
+      "afterSha256": "841c7e9280a7692e058144166a05c08b333ed6db1d14c8d8a2d1ad5b056ae18f"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "2593a3e2f9bf5a53d920b3fc0ca17df123835372789c19dc7b154d5caf6d4b5a",
+      "afterSha256": "73a83dbd7d33e99d1e464281a60d3ff8ca09dc5e1ee163e2159a782368032110"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "de6c8dbf99b1e7de1f7b94f2973374127d221b831c0fd0c7cbe1a82ed7cda5ec",
+      "afterSha256": "54f3fa2e345cd393ca4129611427cf72df378669040596e3260bc1874d4445b1"
+    },
+    {
+      "path": "scripts/test-pilot-regressions.mjs",
+      "beforeSha256": "b858b915891d98b29de5730eb20180561def8d5529616287c43e46f485d4e258",
+      "afterSha256": "aafb033f2e1fe47cf0d057e58841f6e0f0c0bdae583b48ca55a316c4c6273d96"
+    },
+    {
+      "path": "scripts/test-reviewed-home-appliance-printed-parent.mjs",
+      "beforeSha256": null,
+      "afterSha256": "31776248c2f99b67795f89b716f1f980606b4bb2b3ff623853a00107c3008c30"
+    }
+  ]
+}
