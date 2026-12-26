@@ -15,19 +15,21 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Optional source and photo-led trust - ${{ matrix.group }}
+    name: Private collection continuity - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Optional source safety on and off
-            suites: --suite publicSourceHostReviewOn --suite publicSourceHostReviewOff
-          - group: Creator and owner source recovery
-            suites: --suite publicSourceHostCreator --suite publicSourceHostOwnerRecovery
-          - group: Private feedback and reviewed viewer source
-            suites: --suite publicSourceHostPrivateLedgerAccountGate --suite reviewedViewerPhotoWithPublicSource
+          - group: Native collection compatibility
+            suites: native
+          - group: Private cloud collection drag and explicit import conflict
+            suites: --suite cloudPrivateCollectionsDrag --suite cloudPrivateCollectionsImportConflict
+          - group: Account continuity and separate Saved state
+            suites: --suite cloudPrivateCollectionsCrossDevice --suite touchCollectionWithoutSave
+          - group: Keyboard organizer and credential retirement
+            suites: --suite keyboardPhotoOrganizerAcrossSurfaces --suite organizerCredentialRotationAcrossSurfaces
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -290,6 +292,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file wordmark focus handoff overlay.")
           PY
+      - name: Verify exact private collection response cap overlay
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/collection-response-cap")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="17eb457cecb3f777857e6833e2da839bd4dc4c24e93adb64024bd13bd8ae4a14" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="89512dbce4c1eaf95f8d82eceabfa9cc400a814944f1fd8273ca200c19ef9a61"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact two-file private collection response cap overlay.")
+          PY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -299,16 +322,24 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify optional source and photo-led copy policies
-        if: matrix.group == 'Optional source safety on and off'
+      - name: Verify collection snapshot, transport and gesture policies
+        if: matrix.group == 'Private cloud collection drag and explicit import conflict'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-store-link.mjs scripts/test-public-source-host-review.mjs scripts/test-photo-social-copy.mjs
+          node --experimental-strip-types --test scripts/test-private-cloud-collection-client.mjs scripts/test-private-cloud-collection-transport.mjs scripts/test-private-collection-copy.mjs scripts/test-native-collection-drag.mjs scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-readiness.mjs
+      - name: Verify TypeScript and paired native private collection source
+        if: matrix.suites == 'native'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --cloud-private-collections-fixture lib/privateCloudCollectionTransport.ts lib/privateCloudCollectionSnapshot.ts hooks/use-cloud-saved-photo-lists.ts
       - name: Install Playwright Chromium
+        if: matrix.suites != 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic optional source and photo-led trust journeys
+      - name: Verify synthetic private collection continuity journeys
+        if: matrix.suites != 'native'
         env:
           SUITES: ${{ matrix.suites }}
         run: |

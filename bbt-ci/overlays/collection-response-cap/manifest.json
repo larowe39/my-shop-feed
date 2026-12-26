@@ -1,0 +1,18 @@
+{
+  "baseSource": "8c4af2ee5e0460c64365a4a147321f3eaf45deeb",
+  "candidateSource": "c82290e3503961837af5824d884dedddbeb5f647",
+  "baseOverlaySha256": "17eb457cecb3f777857e6833e2da839bd4dc4c24e93adb64024bd13bd8ae4a14",
+  "patchSha256": "89512dbce4c1eaf95f8d82eceabfa9cc400a814944f1fd8273ca200c19ef9a61",
+  "files": [
+    {
+      "path": "lib/privateCloudCollectionTransport.ts",
+      "beforeSha256": "b7dda5fb97a98cf581820a838f5d3cbceab1bc2db0862c963d9031820d8b0558",
+      "afterSha256": "c7f2d4157117e99b305a1a8132c0e48aad861209dffcb5a4a7ab261196b9f2ca"
+    },
+    {
+      "path": "scripts/test-private-cloud-collection-transport.mjs",
+      "beforeSha256": "7dd9d92a530112c554f21dc5802f2f3540d39fff2feb757b953b1ff4ddc8c81e",
+      "afterSha256": "290469a9ff910c22cf5c3e0baba3e357871a2aa552e9aeafe998f9d08e43c7f6"
+    }
+  ]
+}

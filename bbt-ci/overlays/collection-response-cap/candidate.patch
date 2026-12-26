@@ -1,0 +1,121 @@
+diff --git a/lib/privateCloudCollectionTransport.ts b/lib/privateCloudCollectionTransport.ts
+index 31301c5..8e5c3a8 100644
+--- a/lib/privateCloudCollectionTransport.ts
++++ b/lib/privateCloudCollectionTransport.ts
+@@ -11,6 +11,50 @@ function reviewedOrigin(raw:string,key:string){
+  }catch{/* unusable build configuration */}
+  return null;
+ }
++const MAX_COLLECTION_RESPONSE_BYTES=65536;
++const tooLarge=()=>new Error("Private collection response exceeds bound");
++const unavailable=()=>new Error("Private collection response unavailable");
++async function readCollectionResponse(response:Response,signal:AbortSignal):Promise<string>{
++ const length=response.headers.get("content-length");
++ if(length!==null&&(!/^\d+$/.test(length)||Number(length)>MAX_COLLECTION_RESPONSE_BYTES)){
++  void response.body?.cancel?.().catch(()=>{});
++  throw tooLarge();
++ }
++ if(signal.aborted){void response.body?.cancel?.().catch(()=>{});throw unavailable();}
++ // Browser streaming must stop at the actual UTF-8 byte limit, even when
++ // chunked or compressed responses lack a useful Content-Length.
++ if(typeof TextDecoder!=="undefined"&&typeof response.body?.getReader==="function"){
++  const reader=response.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});
++  const cancel=()=>{void reader.cancel().catch(()=>{});};
++  signal.addEventListener("abort",cancel,{once:true});
++  let size=0,text="";
++  try{
++   for(;;){
++    if(signal.aborted)throw unavailable();
++    const next=await reader.read();
++    if(signal.aborted)throw unavailable();
++    if(next.done)break;
++    size+=next.value.byteLength;
++    if(size>MAX_COLLECTION_RESPONSE_BYTES)throw tooLarge();
++    text+=decoder.decode(next.value,{stream:true});
++   }
++   return text+decoder.decode();
++  }catch(error){cancel();throw error;}
++  finally{signal.removeEventListener("abort",cancel);reader.releaseLock();}
++ }
++ // Native fetch may expose an already-buffered response but no stream.
++ // Preserve that compatibility while enforcing the same real byte limit
++ // before JSON parsing, rather than treating UTF-16 characters as bytes.
++ const text=await response.text();
++ if(signal.aborted)throw unavailable();
++ let size=0;
++ for(const char of text){
++  const cp=char.codePointAt(0)!;
++  size+=cp<0x80?1:cp<0x800?2:cp<0x10000?3:4;
++  if(size>MAX_COLLECTION_RESPONSE_BYTES)throw tooLarge();
++ }
++ return text;
++}
+ export function createPrivateCloudCollectionTransport({url,apiKey,fetchImpl=fetch}:{url:string;apiKey:string;fetchImpl?:typeof fetch}):CloudCollectionTransport{
+  const origin=reviewedOrigin(url,apiKey);
+  async function rpc(name:"read_private_photo_collections_v1"|"write_private_photo_collections_v1",body:unknown,signal:AbortSignal,owner:CloudCollectionOwner){
+@@ -18,9 +62,8 @@ export function createPrivateCloudCollectionTransport({url,apiKey,fetchImpl=fetc
+   const response=await fetchImpl(origin+"/rest/v1/rpc/"+name,{method:"POST",headers:{"Content-Type":"application/json",apikey:apiKey,Authorization:"Bearer "+owner.sessionMarker},
+    body:JSON.stringify(body),signal,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer"});
+   if(!response.ok||response.redirected||signal.aborted)throw Error("Private collection response unavailable");
+-  const length=response.headers.get("content-length");
+-  if(length!==null&&(!/^\d+$/.test(length)||Number(length)>65536))throw Error("Private collection response exceeds bound");
+-  const text=await response.text();if(signal.aborted||text.length>65536)throw Error("Private collection response unavailable");
++  const text=await readCollectionResponse(response,signal);
++  if(signal.aborted)throw unavailable();
+   return JSON.parse(text);
+  }
+  return {read:(signal,owner)=>rpc("read_private_photo_collections_v1",{},signal,owner),
+diff --git a/scripts/test-private-cloud-collection-transport.mjs b/scripts/test-private-cloud-collection-transport.mjs
+index 46f0119..5d51fe5 100644
+--- a/scripts/test-private-cloud-collection-transport.mjs
++++ b/scripts/test-private-cloud-collection-transport.mjs
+@@ -22,3 +22,49 @@ test("unapproved origin, cancellation and malformed owner token fail before any
+  const a=new AbortController();a.abort();await assert.rejects(t.read(a.signal,owner));await assert.rejects(t.read(new AbortController().signal,{...owner,sessionMarker:"bad\nheader"}));
+  assert.equal(calls,0);
+ });
++
++test("oversized streamed collection replies abort before reading the remainder",async()=>{
++ let reads=0,cancelled=false;
++ const stream=new ReadableStream({
++  pull(controller){reads++;if(reads<=4)controller.enqueue(new Uint8Array(32768).fill(32));else controller.close();},
++  cancel(){cancelled=true;}
++ },{highWaterMark:0});
++ const t=createPrivateCloudCollectionTransport({url:"https://fixture.invalid",apiKey:"fixture-public",
++  fetchImpl:async()=>new Response(stream,{status:200})});
++ await assert.rejects(t.read(new AbortController().signal,owner),/exceeds bound/);
++ assert.equal(cancelled,true);assert.ok(reads<5,"oversized body must stop before remainder");
++});
++test("bounded reply measures UTF-8 bytes, not only decoded character count",async()=>{
++ const oversized=JSON.stringify({name:"é".repeat(40000)});
++ const t=createPrivateCloudCollectionTransport({url:"https://fixture.invalid",apiKey:"fixture-public",
++  fetchImpl:async()=>new Response(oversized)});
++ await assert.rejects(t.read(new AbortController().signal,owner),/exceeds bound/);
++});
++test("normal multibyte JSON split between chunks still parses exactly",async()=>{
++ const expected={status:"ready",revision:"0",document:{nextId:2,lists:[{id:1,name:"Café 🎵",photoIds:[]}]}};
++ const bytes=new TextEncoder().encode(JSON.stringify(expected));
++ const stream=new ReadableStream({start(controller){for(const byte of bytes)controller.enqueue(new Uint8Array([byte]));controller.close();}});
++ const t=createPrivateCloudCollectionTransport({url:"https://fixture.invalid",apiKey:"fixture-public",fetchImpl:async()=>new Response(stream)});
++ assert.deepEqual(await t.read(new AbortController().signal,owner),expected);
++});
++test("buffered native-compatible replies use the byte cap and accept ordinary JSON",async()=>{
++ const small={status:"ready",revision:"0",document:{nextId:2,lists:[{id:1,name:"Café 🎵",photoIds:[]}]}};
++ const ownerSignal=new AbortController().signal;
++ const transport=text=>createPrivateCloudCollectionTransport({url:"https://fixture.invalid",apiKey:"fixture-public",
++  fetchImpl:async()=>({ok:true,redirected:false,headers:new Headers(),body:null,text:async()=>text})});
++ assert.deepEqual(await transport(JSON.stringify(small)).read(ownerSignal,owner),small);
++ await assert.rejects(transport(JSON.stringify({name:"é".repeat(40000)})).read(ownerSignal,owner),/exceeds bound/);
++});
++test("retiring the owner signal cancels a stalled response body",async()=>{
++ let cancelCount=0,started;
++ const began=new Promise(resolve=>{started=resolve;});
++ const stream=new ReadableStream({
++  pull(){started();return new Promise(()=>{});},
++  cancel(){cancelCount++;}
++ },{highWaterMark:0});
++ const t=createPrivateCloudCollectionTransport({url:"https://fixture.invalid",apiKey:"fixture-public",
++  fetchImpl:async()=>new Response(stream)});
++ const controller=new AbortController(),pending=t.read(controller.signal,owner);
++ await began;controller.abort();
++ await assert.rejects(pending,/unavailable/);assert.equal(cancelCount,1);
++});
