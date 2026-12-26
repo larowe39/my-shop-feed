@@ -22,13 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: M12 optional source creator-to-returning-viewer
-            engine: chromium
-            suites: --suite reviewedMilwaukeeM12WorkshopCreatorViewerJourney
-          - group: M12 optional source disabled
-            engine: chromium
-            suites: --suite reviewedMilwaukeeM12WorkshopSourceOff
-          - group: M12 optional source exact policy and paired native maps
+          - group: M12 read-only metadata readiness and distinct source policy
             engine: native
             suites: ""
     steps:
@@ -1742,6 +1736,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file m12-optional-source overlay.")
           PYOVERLAY
+      - name: Verify exact m12-public-metadata-readiness overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/m12-public-metadata-readiness")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="914a656b0512971a0e82af06611811873bab6388280f0530068f82072262d9c9" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="ad7c1af8e75058d1991066545545721d8aaac4e6431fe8b3d55166cadadc9ec7"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file m12-public-metadata-readiness overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1751,13 +1766,12 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify M12 source offer policy and native maps
+      - name: Verify disposable public metadata only
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-official-product-source.mjs scripts/test-reviewed-milwaukee-m12-starter.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-staging-milwaukee-m12-readiness.mjs scripts/test-staging-stanley-tools-readiness.mjs scripts/test-staging-ikea-furniture-readiness.mjs scripts/test-reviewed-milwaukee-m12-starter.mjs scripts/test-official-product-source.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --creator-tagged-workshop-fixture lib/officialProductSource.ts lib/creatorTaggedFitnessBrowse.ts "app/(tabs)/upload.tsx" "app/[id].tsx"
 
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6

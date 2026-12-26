@@ -1,0 +1,102 @@
+diff --git a/scripts/staging/read-milwaukee-m12-readiness.sql b/scripts/staging/read-milwaukee-m12-readiness.sql
+new file mode 100644
+index 0000000..ee9e31e
+--- /dev/null
++++ b/scripts/staging/read-milwaukee-m12-readiness.sql
+@@ -0,0 +1,52 @@
++-- Exact four maker-reviewed Milwaukee M12 tool and kit selections; public metadata only.
++-- Designated Staging SQL editor only after separate explicit approval.
++-- No posts, accounts, photos, feedback, user events, or mutation.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,article,leaf_slug,leaf_name) as (
++ values
++  ('milwaukee-3404-20','M12 FUEL Hammer Drill/Driver 3404-20','3404-20','drill-drivers','Drill/Drivers'),
++  ('milwaukee-3453-20','M12 FUEL Impact Driver 3453-20','3453-20','impact-drivers','Impact Drivers'),
++  ('milwaukee-3453-22','M12 FUEL Impact Driver Kit 3453-22','3453-22','impact-drivers','Impact Drivers'),
++  ('milwaukee-3497-22','M12 FUEL 2-Tool Combo Kit 3497-22','3497-22','tool-combo-kits','Tool Combo Kits')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug='milwaukee' and b.name='Milwaukee') as maker_count,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++    join public.catalog_categories c on c.id=s.category_id where c.slug='automotive' and c.name='Automotive' and
++    s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='tools' and root.name='Tools' and
++    root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where b.slug='milwaukee' and regexp_replace(upper(coalesce(p.model_number,'')),'[^A-Z0-9]','','g')=regexp_replace(e.article,'[^A-Z0-9]','','g')) as article_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where p.slug=e.product_slug and b.slug='milwaukee' and b.name='Milwaukee' and p.name=e.product_name and p.model_number=e.article) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++    join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='automotive'
++    and c.name='Automotive' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='tools' and root.name='Tools'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null
++    and f.brand_id=p.brand_id and f.slug='m12' and f.name='M12' and f.subcategory_id=root.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++    and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
++    and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,article,leaf_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when article_claims<>1 then 'article-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-selection' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public M12 tool and kit metadata only, not photo, package, authenticity or device identity',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-selection'),
++ 'milwaukee_m12_selections_present',count(*)=4 and bool_and(outcome='exact-reviewed-selection'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as milwaukee_m12_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-staging-milwaukee-m12-readiness.mjs b/scripts/test-staging-milwaukee-m12-readiness.mjs
+new file mode 100644
+index 0000000..5934039
+--- /dev/null
++++ b/scripts/test-staging-milwaukee-m12-readiness.mjs
+@@ -0,0 +1,38 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/automotive/milwaukee.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++test("read-only M12 metadata readiness distinguishes exact bare tool and kit, maker collision and wrong root family",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-milwaukee-m12-readiness.sql",import.meta.url),"utf8");
++ const parents=doc.products.filter(p=>p.family==="m12");
++ assert.equal(parents.length,4);
++ const family=doc.families.find(f=>f.slug==="m12");assert.deepEqual(family.subcategoryPath,["tools"]);
++ const category=taxonomy.categories.find(c=>c.slug==="automotive");
++ const root=category.subcategories.find(c=>c.slug==="tools");
++ const leafs=[...new Set(parents.map(p=>p.subcategoryPath[1]))].map(slug=>root.subcategories.find(c=>c.slug===slug));
++ for(const p of parents){assert.ok(sql.includes("'"+p.slug+"'"));assert.ok(sql.includes("'"+p.modelNumber+"'"));assert.ok(sql.includes("'"+p.name+"'"));}
++ for(const leaf of leafs)assert.ok(sql.includes("'"+leaf.name+"'"));
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'automotive','Automotive');insert into catalog_subcategories values(1,1,null,'tools','Tools');insert into catalog_brands values(1,'milwaukee','Milwaukee'),(2,'fixture-maker','Fixture Maker');insert into catalog_product_families values(1,1,1,'m12','M12'),(2,1,1,'m18','M18');");
++ for(const [i,leaf] of leafs.entries())await db.query("insert into catalog_subcategories values($1,1,1,$2,$3)",[i+2,leaf.slug,leaf.name]);
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].milwaukee_m12_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count],[4,0]);assert.ok(r.rows.every(x=>x.outcome==="missing-parent"));
++ for(const [i,p] of parents.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,1,$4,1,$5,'active')",[i+1,p.slug,p.name,leafs.findIndex(x=>x.slug===p.subcategoryPath[1])+2,p.modelNumber]);
++ r=await read();assert.equal(r.milwaukee_m12_selections_present,true);assert.deepEqual([r.expected_count,r.exact_count],[4,4]);assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="article,leaf_slug,outcome,product_slug"));
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(100,'fixture-other','Other maker',2,'3453-22','active')");
++ assert.equal((await read()).milwaukee_m12_selections_present,true);
++ // A same-maker normalized model collision, a wrong family, an invented package, and mismatch fail independently.
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(101,'fixture-collision','Same maker',1,'3404 20','active')");
++ await db.query("update catalog_products set family_id=2 where id=2");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(3,'fixture-size')");
++ await db.query("update catalog_products set name='Wrong kit' where id=4");
++ r=await read();assert.equal(r.milwaukee_m12_selections_present,false);assert.equal(r.exact_count,0);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["article-collision","identity-mismatch","path-family-mismatch","unexpected-package-or-status"]);
++ assert.doesNotMatch(JSON.stringify(r),/fixture-collision|fixture-size|Wrong kit|Other maker/);
++});

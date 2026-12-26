@@ -1,0 +1,18 @@
+{
+  "baseSource": "d22a74eefdd2313bc929fa9b39a55ce587ec7b5d",
+  "candidateSource": "a325e6b93b689bedeab2c519ba2e436720922ec9",
+  "baseOverlaySha256": "914a656b0512971a0e82af06611811873bab6388280f0530068f82072262d9c9",
+  "patchSha256": "ad7c1af8e75058d1991066545545721d8aaac4e6431fe8b3d55166cadadc9ec7",
+  "files": [
+    {
+      "path": "scripts/staging/read-milwaukee-m12-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "079029b950513e2d7f33ae39f6f553948d67e45187171a74d9bbea9c090d9b19"
+    },
+    {
+      "path": "scripts/test-staging-milwaukee-m12-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "6e0e95284617c1a470efdc8298d2179a1df9917ade34e450f73a514f4c87c940"
+    }
+  ]
+}
