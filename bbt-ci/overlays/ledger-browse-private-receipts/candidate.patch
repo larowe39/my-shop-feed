@@ -1,0 +1,69 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 90b12f7..844e978 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1240,6 +1240,8 @@ const suites = Object.freeze({
+   feedbackLedger: { PENCHANT_SMOKE_LEDGER: "1" },
+   ledgerCollectionTriage:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitLedgerCollectionTriage:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  ledgerBrowseTriage:{PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE:"browse",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitLedgerBrowseTriage:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_LEDGER:"1",PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE:"browse",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   feedbackLedgerDraftChoice: { PENCHANT_SMOKE_LEDGER: "1", PENCHANT_SMOKE_LEDGER_DRAFT_CHOICE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   commerceJourney: { PENCHANT_SMOKE_COMMERCE_JOURNEY: "1" },
+   sellerFirstListing: { PENCHANT_SMOKE_SELLER_FIRST_LISTING: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 9f8f7fb..f7cbb28 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -10754,7 +10754,7 @@ test(discoveryPhotoRecovery
+       await page.getByPlaceholder("Password", { exact: true }).fill(testerPassword);
+       await page.getByRole("button", { name: "Sign in", exact: true }).click();
+       await page.waitForURL(origin + "/");
+-      if(appWebKit&&process.env.PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE==="1"){
++      if(appWebKit&&["1","browse"].includes(process.env.PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE)){
+         await page.getByRole("tab",{name:/Search$/}).tap();await page.waitForURL(origin+"/search");
+       }else await page.goto(origin + "/search");
+       const requests = [];
+@@ -10814,8 +10814,16 @@ test(discoveryPhotoRecovery
+       await heading.waitFor();
+       await visibleText("Feedback about: Search").waitFor();
+       const send = page.getByRole("button", { name: "Send privately", exact: true });
+-      if(process.env.PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE==="1"){
+-        const cases=[
++      if(["1","browse"].includes(process.env.PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE)){
++        const browse=process.env.PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE==="browse";
++        const cases=browse?[
++          ["/search","Search","search","I got stuck","blocked","Couldn't open my private collection; collection change never confirmed."],
++          ["/categories","Categories","categories","I didn’t like something","disliked","The category layout was hard to browse."],
++          ["/category/shoes","Category","category","I didn’t like something","disliked","Private photo unavailable."],
++          ["/brand/"+encodeURIComponent(sellerName),"Brand","brand","I didn’t like something","disliked","Dragging my photo into my collection was awkward."],
++          ["/seller/"+sellerId,"Creator","creator","I got stuck","blocked","Double tapping a photo to like did not work."],
++          ["/recently-viewed","Recently viewed","saved_history","I got stuck","blocked","Recently viewed search by caption stopped working."],
++        ]:[
+           ["/search","Search","search","I got stuck","blocked","Couldn't open my private collection; collection change never confirmed."],
+           ["/profile","Profile","profile","I didn’t like something","disliked","Private photo unavailable."],
+           ["/"+productId,"Photo","photo","I didn’t like something","disliked","Dragging my photo into my collection was awkward."],
+@@ -10840,16 +10848,20 @@ test(discoveryPhotoRecovery
+           assert.equal(await page.getByText(body,{exact:true}).count(),0);
+         }
+         const rows=(await readOperatorLedger(db)).map(row=>({...row,created_at:new Date(row.created_at).toISOString()}));
+-        assert.equal(rows.length,4);assert.equal(minted.length,4);assert.equal(requests.length,5);
+-        const report=summarizeLedger(rows,{expected:4});const byTopic=Object.fromEntries(report.topicMentions.map(x=>[x.topic,x]));
++        assert.equal(rows.length,cases.length);assert.equal(minted.length,cases.length);assert.equal(requests.length,cases.length+1);
++        assert.deepEqual(rows.map(r=>r.surface).sort(),cases.map(c=>c[2]).sort());
++        const report=summarizeLedger(rows,{expected:cases.length});const byTopic=Object.fromEntries(report.topicMentions.map(x=>[x.topic,x]));
+         for(const name of ["collection-view-unavailable","collection-change-unconfirmed","private-photo-preview-unavailable","collection-photo-gesture","photo-double-tap-like"])
+           assert.equal(byTopic[name].count,1);
+         await assert.rejects(asLedgerViewer(db,commerceCreatorId,"select count(*) from public.feedback_ledger"),{code:"42501"});
+         await assert.rejects(asLedgerViewer(db,null,"select count(*) from public.feedback_ledger"),{code:"42501"});
+         for(const row of rows){assert.ok(!JSON.stringify(report).includes(row.body));assert.ok(!JSON.stringify(report).includes(row.id));}
+-        const brief=spawnSync(process.execPath,[fileURLToPath(new URL("./summarize-feedback-ledger.mjs",import.meta.url)),"--expected","4","--format","markdown"],{input:JSON.stringify(rows),encoding:"utf8"});
++        if(browse){assert.equal(byTopic["caption-find"].count,1);assert.ok(report.groups.some(g=>g.surface==="categories"));}
++        const brief=spawnSync(process.execPath,[fileURLToPath(new URL("./summarize-feedback-ledger.mjs",import.meta.url)),"--expected",String(cases.length),"--format","markdown"],{input:JSON.stringify(rows),encoding:"utf8"});
+         assert.equal(brief.status,0);assert.match(brief.stdout,/Private photo preview reported unavailable/);assert.match(brief.stdout,/Collection change awaiting confirmation or conflict/);
+         assert.match(brief.stdout,/Do not relax authorization/);for(const row of rows){assert.ok(!brief.stdout.includes(row.body));assert.ok(!brief.stdout.includes(row.id));}
++        if(browse){assert.match(brief.stdout,/Recently viewed/);assert.match(brief.stdout,/Category/);assert.match(brief.stdout,/Brand/);assert.match(brief.stdout,/Creator/);assert.ok(!brief.stdout.includes(sellerId));assert.ok(!brief.stdout.includes("/brand/"));}
++
+         assert.equal(state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
+       if (ledgerDraftChoice) {
