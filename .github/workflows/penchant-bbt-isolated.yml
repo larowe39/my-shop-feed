@@ -22,12 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium exact YETI barcode to returning viewer corrected synthetic alias read
+          - group: YETI local OCR optional source review and returning viewer
             engine: chromium
-            suites: --suite yetiPackageCreatorViewer
-          - group: WebKit exact YETI barcode to returning viewer corrected synthetic alias read
-            engine: webkit
-            suites: --suite webkitYetiPackageCreatorViewer
+            suites: --suite yetiOptionalSourceCreatorViewer
+          - group: YETI independent source disabled and original photo view
+            engine: chromium
+            suites: --suite yetiOptionalSourceCreatorViewerOff
+          - group: Exact YETI and all existing reviewed references and paired native maps
+            engine: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -2264,6 +2267,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file yeti-package-alias-fixture overlay.")
           PYOVERLAY
+      - name: Verify exact yeti-optional-source overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/yeti-optional-source")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="4eff709917d6765a8ea66572fd3baacf0f0a0762b7af56ac0a27f1e4bbd4c6d3" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="daf5b73dc13da28977d1c29cd989920cdd5733dd684f96d0351ffe7a971bc0a9"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file yeti-optional-source overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2277,9 +2301,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-staging-yeti-drinkware-readiness.mjs scripts/test-reviewed-local-outdoor-drinkware-barcode.mjs scripts/test-reviewed-yeti-printed-parent.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
+          node --experimental-strip-types --test scripts/test-official-product-source.mjs scripts/test-reviewed-yeti-printed-parent.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts "app/category/[category].tsx"
+          node scripts/check-native-pilot.mjs lib/officialProductSource.ts "app/(tabs)/upload.tsx"
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

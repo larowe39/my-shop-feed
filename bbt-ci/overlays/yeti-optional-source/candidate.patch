@@ -1,0 +1,193 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 44d9066..f4406cd 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1966,6 +1966,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official garment style page only. The maker may show a default color or size; your photo does not establish either.</Text>}
+                 {officialSource&&taggedProduct?.category==="beauty"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.</Text>}
++                {officialSource&&taggedBrand?.slug==="yeti"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official drinkware parent page only. The maker may display a default color; your photo does not establish a color, package or variant.</Text>}
+                 {officialSource&&taggedBrand?.slug==="ikea"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.</Text>}
+                 {officialSource&&taggedBrand?.slug==="riedel"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 0a670ca..bc4ae99 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -145,6 +145,12 @@ const arcticCat2027Paths:Readonly<Record<string,string>>=Object.freeze({
+   "arctic-cat-2027-m-858-sno-pro-alpha-one":"/snowmobile/2027/m-858-sno-pro-alpha-one",
+ });
+ 
++// Parent-level drinkware pages, not the displayed default color or a package.
++const reviewedYetiDrinkwareParentPaths:Readonly<Record<string,string>>=Object.freeze({
++  "yeti-rambler-20-oz-tumbler":"/drinkware/tumblers/rambler-20oz.html",
++  "yeti-rambler-30-oz-tumbler":"/drinkware/tumblers/rambler-30oz.html",
++  "yeti-rambler-20-oz-stackable-cup":"/drinkware/tumblers/rambler-stackable-20oz.html",
++});
+ // Exact model-year pages, including marketed ABS/trim names where specified.
+ // No VIN, fitment, manufacture date, or variant is inferred.
+ const kawasaki2026Paths:Readonly<Record<string,string>>=Object.freeze({
+@@ -372,6 +378,7 @@ function verifiedUrl(row:Row):string|null{
+   const ref=reviewedWatchReferencePages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+  if(row.category==="outdoors"&&row.model===null){
++  if(row.brand==="yeti")return host==="www.yeti.com"&&reviewedYetiDrinkwareParentPaths[row.key]===url.pathname?row.url:null;
+   const ref=reviewedFishingParentPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+  if(row.category==="home"){
+@@ -402,7 +409,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index dafb7d6..307fd3d 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2059,5 +2059,32 @@
+     "model": null,
+     "category": "automotive",
+     "url": "https://www.michelinman.com/motorcycle/tires/michelin-commander-iii-cruiser"
++  },
++  {
++    "brand": "yeti",
++    "brandName": "YETI",
++    "key": "yeti-rambler-20-oz-tumbler",
++    "name": "Rambler 20 oz Tumbler",
++    "model": null,
++    "category": "outdoors",
++    "url": "https://www.yeti.com/drinkware/tumblers/rambler-20oz.html"
++  },
++  {
++    "brand": "yeti",
++    "brandName": "YETI",
++    "key": "yeti-rambler-30-oz-tumbler",
++    "name": "Rambler 30 oz Tumbler",
++    "model": null,
++    "category": "outdoors",
++    "url": "https://www.yeti.com/drinkware/tumblers/rambler-30oz.html"
++  },
++  {
++    "brand": "yeti",
++    "brandName": "YETI",
++    "key": "yeti-rambler-20-oz-stackable-cup",
++    "name": "Rambler 20 oz Stackable Cup",
++    "model": null,
++    "category": "outdoors",
++    "url": "https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html"
+   }
+ ]
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 5563fcb..54618df 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -389,6 +389,8 @@ const suites = Object.freeze({
+   creatorTaggedFishingOff:{PENCHANT_SMOKE_CREATOR_TAGGED_FISHING:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingOptionalSourceViewer:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingOptionalSourceOff:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing-off",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  yetiOptionalSourceCreatorViewer:{PENCHANT_SMOKE_YETI_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_YETI_PRINTED_PARENT:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  yetiOptionalSourceCreatorViewerOff:{PENCHANT_SMOKE_YETI_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_YETI_PRINTED_PARENT:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   yetiPrintedParentCreatorViewer:{PENCHANT_SMOKE_YETI_PRINTED_PARENT:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   yetiPrintedParentManualFallback:{PENCHANT_SMOKE_YETI_PRINTED_PARENT:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitYetiPrintedParentCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_YETI_PRINTED_PARENT:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 958b955..8f0f5a8 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -225,6 +225,7 @@ const fragranceSourceJourney=process.env.PENCHANT_SMOKE_FRAGRANCE_SOURCE_JOURNEY
+ const watchSourceJourney=process.env.PENCHANT_SMOKE_WATCH_SOURCE_JOURNEY;
+ const kawasakiSourceJourney=process.env.PENCHANT_SMOKE_KAWASAKI_SOURCE_JOURNEY;
+ const fishingSourceJourney=process.env.PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY;
++const yetiSourceJourney=process.env.PENCHANT_SMOKE_YETI_SOURCE_JOURNEY;
+ const yetiPrintedMode=process.env.PENCHANT_SMOKE_YETI_PRINTED_PARENT;
+ const yetiCreatorJourney=!!yetiPrintedMode;
+ const michelinPrintedMode=process.env.PENCHANT_SMOKE_MICHELIN_PRINTED_PARENT;
+@@ -673,6 +674,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorCampingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
++      ...(yetiSourceJourney==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(yetiCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1",...(yetiPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_YETI_PRINTED_PARENT_REVIEW:"1"}:{})}:{}),
+       ...(m12PrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW:"1"}:{}),
+       ...(michelinPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MICHELIN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -13961,23 +13963,26 @@ test(discoveryPhotoRecovery
+           if(!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+           await chooser.setFiles({name:"synthetic-vehicle.png",mimeType:"image/png",buffer:publicationPhoto});await visibleText("Photo Ready").waitFor();}
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+-          const expectedSource=michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
+-          if(michelinSourceJourney||kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
++          const expectedSource=yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
++          if(yetiSourceJourney||michelinSourceJourney||kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
+             const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
+             if(expectedSource){
++              if(yetiSourceJourney)await visibleText("Official drinkware parent page only. The maker may display a default color; your photo does not establish a color, package or variant.").waitFor();
+               if(fragranceSourceJourney)await visibleText("Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.").waitFor();
+               await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
+               await change.press("Enter");
+-              if(michelinSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Road 6 GT");await button("Product suggestion: Road 6 GT").press("Enter");}
++              if(yetiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Rambler 20 oz Tumbler");await button("Product suggestion: Rambler 20 oz Tumbler").press("Enter");}
++              else if(michelinSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Road 6 GT");await button("Product suggestion: Road 6 GT").press("Enter");}
+               else if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 650");await button("Product suggestion: 2026 Ninja 650").press("Enter");}
+               else if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Bergamote 22");await button("Product suggestion: Bergamote 22 Eau de Parfum").press("Enter");}
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("NJ0150-56E");await button("Product suggestion: Tsuyosa NJ0150-56E, NJ0150-56E").press("Enter");}
+               else await button("Product suggestion: Regal LT").press("Enter");
+               assert.equal(await link.inputValue(),expectedSource);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
+-              await replace.press("Enter");assert.equal(await link.inputValue(),michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
++              await replace.press("Enter");assert.equal(await link.inputValue(),yetiSourceJourney?"https://www.yeti.com/drinkware/tumblers/rambler-20oz.html":michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
+               await link.fill("https://example.invalid/creator-fishing-source");
+               await change.press("Enter");
+-              if(michelinSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Road 6");await button("Product suggestion: Road 6").press("Enter");}
++              if(yetiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Rambler 20 oz Stackable Cup");await button("Product suggestion: Rambler 20 oz Stackable Cup").press("Enter");}
++              else if(michelinSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Road 6");await button("Product suggestion: Road 6").press("Enter");}
+               else if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 500");await button("Product suggestion: 2026 Ninja 500").press("Enter");}
+               else if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Santal 33");await button("Product suggestion: Santal 33 Eau de Parfum").press("Enter");}
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("BN0211-50E");await button("Product suggestion: Promaster Tough BN0211-50E, BN0211-50E").press("Enter");}
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 4094a36..5040c4f 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,229);
+- assert.equal(new Set(rows.map(r=>r.url)).size,229);
++ assert.equal(rows.length,232);
++ assert.equal(new Set(rows.map(r=>r.url)).size,232);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -195,7 +195,7 @@ test("Home maker references keep specific kitchen and furniture choices separate
+ });
+ 
+ test("six fishing parent references are exact, only unlinked starter choices; no inferred spool size or canonical product",()=>{
+- const fishing=rows.filter(r=>r.category==="outdoors");assert.equal(fishing.length,6);
++ const fishing=rows.filter(r=>r.category==="outdoors"&&(r.brand==="shimano"||r.brand==="daiwa"));assert.equal(fishing.length,6);
+  for(const row of fishing){
+   const b=brand(row),p=product(row);assert.equal(officialProductSource(b,p),row.url);
+   assert.equal(officialProductSource(b,{...p,name:p.name+" 2500"}),null);
+@@ -347,3 +347,19 @@ test("Michelin motorcycle-tire line page is optional only for exact typed parent
+  }
+  assert.equal(reviewedSourceForDifferentProduct(tires[0].url,tires[1].url),true);
+ });
++
++
++test("YETI source pages are exact optional parent references, not color, barcode variant or canonical identity",()=>{
++ const drinkware=rows.filter(r=>r.brand==="yeti");assert.equal(drinkware.length,3);
++ for(const r of drinkware){
++  const b=brand(r),p=product(r);assert.equal(officialProductSource(b,p),r.url);
++  assert.equal(officialProductSource(b,{...p,name:p.name+" Black"}),null);
++  assert.equal(officialProductSource(b,{...p,name:"Rambler 20 oz"}),null);
++  assert.equal(officialProductSource(b,{...p,barcodeVariant:{id:"fixture",name:"20 oz · Navy"}}),null);
++  assert.equal(officialProductSource(b,{...p,category:"home"}),null);
++  const id="00000000-0000-4000-8000-000000000001";
++  assert.equal(officialProductSource({...b,id},{...p,id,key:id}),null);
++  for(const other of drinkware.filter(x=>x!==r))assert.equal(reviewedSourceForDifferentProduct(r.url,other.url),true);
++  assert.equal(reviewedSourceForDifferentProduct(r.url+"?color=black",null),false);
++ }
++});
