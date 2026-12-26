@@ -1,0 +1,98 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a6390a197d782521c7db175be36bc404356a3d44..385e0c48937c743100e55825aa808b3e203d5d38 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1237,6 +1237,21 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   stageStorageCaptureModernCodeOn: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"on",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageCaptureModernCodeOff: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"off",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitAccountGateHistory: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_GATE: "history", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitFollowingPrivateRecovery:{ PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REVIEWED_FOLLOWING_PRIVATE_PHOTO:"recovery",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_FEED:"on",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitFollowingPrivateOff:{ PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REVIEWED_FOLLOWING_PRIVATE_PHOTO:"off",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"off",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"off",PENCHANT_SMOKE_REVIEWED_VIEWER_FEED:"off",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitKeyboardCollections: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_FEED_COLLECTION_HOLD: "1",
++    PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG: "1", PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1",
++    PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES: "1", PENCHANT_SMOKE_PHOTO_KEYBOARD_SURFACES: "1",
++    PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitCollectionCredentialRotation: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",
++    PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",
++    PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_PHOTO_KEYBOARD_SURFACES:"1",
++    PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitLocalSchemeLegacyProbe: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_SCHEME_PROBE:"legacy",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitLocalSchemeNumericStatus: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_SCHEME_PROBE:"local",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"status-conflict",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitLocalSchemeJpegDerivative: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_SCHEME_PROBE:"local",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitStagingFileFirstJpeg: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_SCHEME_PROBE:"local",PENCHANT_SMOKE_STAGE_FILE_FIRST:"1",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitStorageNumericStatusConflict: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"status-conflict",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitStagedBrowserJpegDerivative: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STAGED_WEB_JPEG_DERIVATIVE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitProductReplyCoherence: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0fbf44e0f9a826446a0cfedde39079aa14289901..84a6b75687ad16550a3834a93a39649d3be9e46c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -762,7 +762,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["local-classical-ambiguous","local-ambiguous","local-web-ambiguous","local-detail-ambiguous","local-shard-ambiguous","local-page-ambiguous"].includes(process.env.PENCHANT_SMOKE_VISUAL_REVIEW)?{EXPO_PUBLIC_PENCHANT_LOCAL_VISUAL_REFERENCE_AMBIGUOUS:"1"}:{}),
+       ...(["on","fallback","variant","variant-off","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode)||process.env.PENCHANT_SMOKE_REAL_SCAN_MANUAL_NAME==="1"||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_LABEL==="1"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_RETAIL_BARCODE:"1"}:{}),
+       ...(["variant","variant-file","variant-local","variant-local-off","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-off","variant-local-sports-auto","variant-local-water","variant-local-water-off","variant-local-water-auto","variant-local-coffee","variant-local-coffee-off","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-snack-off","variant-local-fever-tree","variant-local-fever-tree-off","variant-local-edition","variant-local-edition-off","variant-local-edge-auto","variant-workshop","variant-workshop-off","variant-electronics","variant-electronics-off","variant-personal-care","variant-personal-care-off","variant-outdoor-drinkware","variant-outdoor-drinkware-off","variant-home-drinkware","variant-home-drinkware-off","ordered","ordered-off"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_INDEXED_VARIANT_BARCODE:"1",EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:webRetailBarcodeMode==="variant-off"?{EXPO_PUBLIC_PENCHANT_FOOD_DRINK_DISCOVERY:"1"}:{}),
+-      ...((["on","copy","stalled"].includes(webPickedFileMode)||webRetailBarcodeMode==="variant-file")?{EXPO_PUBLIC_PENCHANT_WEB_PICKED_FILE_UPLOAD:"1"}:{}),
++      ...((["on","copy","stalled"].includes(webPickedFileMode)||webRetailBarcodeMode==="variant-file"||process.env.PENCHANT_SMOKE_STAGE_FILE_FIRST==="1")?{EXPO_PUBLIC_PENCHANT_WEB_PICKED_FILE_UPLOAD:"1"}:{}),
+       ...(["variant-local","variant-local-auto","variant-local-expanded","variant-local-expanded-auto","variant-local-sports","variant-local-sports-auto","variant-local-water","variant-local-water-auto","variant-local-coffee","variant-local-coffee-auto","variant-local-stok","variant-local-snack","variant-local-fever-tree","variant-local-edition","variant-local-edge-auto"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_FOOD_BARCODE:"1"}:{}),
+       ...(webRetailBarcodeMode==="variant-workshop"?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_WORKSHOP_BARCODE:"1"}:{}),
+       ...(webRetailBarcodeMode==="variant-electronics"?{EXPO_PUBLIC_PENCHANT_LOCAL_REVIEWED_ELECTRONICS_BARCODE:"1"}:{}),
+@@ -1793,8 +1793,18 @@ test(discoveryPhotoRecovery
+     });
+     // Leave the single loopback origin alone in local runs. Intercept all
+     // other destinations, including fake staging requests that need replay.
+-    await context.route((url) => (mockStagingHost&&!splitRecognitionOrigin) || url.origin !== origin, async (route) => {
++    const webKitSchemeProbe=appWebKit?process.env.PENCHANT_SMOKE_WEBKIT_SCHEME_PROBE:"";
++    const localSchemeRoutes={data:0,blob:0};
++    await context.route((url) => {
++      // Data is inline, and a same-origin blob cannot issue a network request.
++      // Keep the existing guard for HTTP(S), foreign blob URLs and every other
++      // scheme. This explicit test-only comparison changes no app transport.
++      if(webKitSchemeProbe==="local"&&(url.protocol==="data:"||(url.protocol==="blob:"&&url.origin===origin)))return false;
++      return (mockStagingHost&&!splitRecognitionOrigin) || url.origin !== origin;
++    }, async (route) => {
+       const url = new URL(route.request().url());
++      if(webKitSchemeProbe&&(url.protocol==="data:"||url.protocol==="blob:"))localSchemeRoutes[url.protocol.slice(0,-1)]++;
++
+       if (mockStagingHost && url.origin === stage) {
+         // Both origins are synthetic. A split loopback page can preflight
+         // the mocked backend; no request to that DNS name is forwarded.
+@@ -7710,8 +7720,37 @@ test(discoveryPhotoRecovery
+       const heicHint = visibleText("If this browser can’t open your photo, choose a JPEG or PNG copy or use the iPhone app.");
+       await heicHint.waitFor();
+       assert.equal(await visibleText("Photo Ready").count(), 0, "selection isn’t proof of compatibility");
++      if(webKitSchemeProbe){
++        const probe=await page.evaluate(async()=>{
++          const results={};const blob=URL.createObjectURL(new Blob([Uint8Array.of(1,2,3)],{type:"application/octet-stream"}));
++          try{
++            for(const [kind,uri] of [["data","data:application/octet-stream;base64,AQID"],["blob",blob]]){
++              try{const r=await fetch(uri);const bytes=new Uint8Array(await r.arrayBuffer());results[kind]=r.ok&&bytes.length===3&&bytes[0]===1&&bytes[1]===2&&bytes[2]===3;}
++              catch{results[kind]=false;}
++            }
++          }finally{URL.revokeObjectURL(blob);}
++          return results;
++        });
++        console.log("Synthetic local-scheme read probe",JSON.stringify({mode:webKitSchemeProbe,...probe,intercepted:localSchemeRoutes}));
++        if(webKitSchemeProbe==="local")assert.deepEqual(probe,{data:true,blob:true});
++      }
+       await publish.click();
+-      await visibleText("The photo wasn’t uploaded. To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy. Your draft is still here.").waitFor();
++      try{
++        await visibleText("The photo wasn’t uploaded. To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy. Your draft is still here.").waitFor();
++      }catch(error){
++        if(webKitSchemeProbe){
++          const statuses={};
++          for(const [key,label] of Object.entries({
++            read:"Couldn’t read the selected photo on this device. Your draft is still here. Choose the photo again or try a JPEG copy.",
++            unknown:"The photo wasn’t uploaded. This photo couldn’t be opened. Choose a JPEG or PNG copy. Your draft is still here.",
++            generic:"Couldn’t upload the photo. Your draft is still here. Try again or choose another photo.",
++            ready:"Photo Ready",
++            preparing:"Preparing photo…",
++          }))statuses[key]=await visibleText(label).count();
++          console.log("Synthetic HEIC fallback diagnostic",JSON.stringify({statuses,intercepted:localSchemeRoutes,requests,fixtureFailureCount:failures.length}));
++        }
++        throw error;
++      }
+       await page.getByText(/To upload this HEIC photo, use the iPhone app or choose a JPEG or PNG copy\.$/).filter({ visible: true }).waitFor();
+       assert.equal(await page.getByRole("button", { name: "Show upload details", exact: true }).count(), 0,
+         "local preparation failures are not Storage rejections");
