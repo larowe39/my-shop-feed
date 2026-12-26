@@ -1,0 +1,18 @@
+{
+  "baseSource": "c84795375985103b472dd806a5a60ec3d97adc5e",
+  "candidateSource": "1b0196d06477fca5596f8ac7eccd16218ece877a",
+  "baseOverlaySha256": "aadb315fa0d1ca37c5c42510639f453900e3b3786140e8892bcf42e685b38180",
+  "patchSha256": "3ad36d0007a171096a259d0a999c80b77fc6e4454348e1f714aa84579bf23e67",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "841c7e9280a7692e058144166a05c08b333ed6db1d14c8d8a2d1ad5b056ae18f",
+      "afterSha256": "ee846c3bf12f07d0202e7d687bd7123f789cc289f5f89e287e7102158fe9ee1c"
+    },
+    {
+      "path": "scripts/test-webkit-photo-pilot-parity.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7c0301a8af30cd7186199b7f2d9e5b7013b83f64edc01b2e6c15ff5bb495220e"
+    }
+  ]
+}

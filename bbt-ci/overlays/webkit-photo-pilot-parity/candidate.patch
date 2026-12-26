@@ -1,0 +1,83 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index fd73975..1717127 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -6,7 +6,7 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
+ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.mjs";
+ import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
+ 
+-const suites = Object.freeze({
++const baseSuites = Object.freeze({
+   contextualCreatorLabelOn:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
+   contextualCreatorLabelOff:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitContextualCreatorLabelOn:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+@@ -1714,7 +1714,28 @@ const suites = Object.freeze({
+   mockTaggedReplacementLostReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "1", PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" },
+ });
+ 
++// Explicit cross-engine parity only for non-CDP journeys; touch drag remains a physical-device gate.
++const webkitPhotoPilotParity = Object.freeze({
++  webkitParitySharedPhotoAfterRequiredSignIn: "sharedPhotoAfterRequiredSignIn",
++  webkitParitySignedInFeedPinnedWordmark: "signedInFeedPinnedWordmark",
++  webkitParityContinuedFeedNicheMix: "continuedFeedNicheMix",
++  webkitParityCanonicalCategoryBrowseDark: "canonicalCategoryBrowseDark",
++  webkitParityPagedDiscoverRetriesAndContinues: "pagedDiscoverRetriesAndContinues",
++  webkitParityStudioUnreadableBarcodePhotoOnlyViewer: "studioUnreadableBarcodePhotoOnlyViewer",
++  webkitParityStudioPublishEditViewerReceipts: "studioPublishEditViewerReceipts",
++  webkitParityPhotoDiscoveryKeepsSourceNotPrice: "photoDiscoveryKeepsSourceNotPrice",
++  webkitParityExternalSourceSession: "externalSourceSession",
++});
++const paritySuites = Object.fromEntries(Object.entries(webkitPhotoPilotParity).map(([name, source]) => {
++  if (!Object.hasOwn(baseSuites, source) || Object.hasOwn(baseSuites, name) || baseSuites[source].PENCHANT_SMOKE_WEBKIT_APP) {
++    throw new Error("Invalid cross-engine parity suite " + name);
++  }
++  return [name, Object.freeze({ ...baseSuites[source], PENCHANT_SMOKE_WEBKIT_APP: "1" })];
++}));
++const suites = Object.freeze({ ...baseSuites, ...paritySuites });
++
+ const groups = Object.freeze({
++  webkitPhotoPilotParityRehearsal: Object.keys(webkitPhotoPilotParity),
+   creatorPhotoToolsRehearsal:["knownPrintedBrandReview","knownPrintedBrandReviewOff","workshopPrintedLabelPublish","workshopPrintedLabelOff","workshopPrintedPackagePublish","workshopPrintedPackageOff","workshopDeWaltPackagePublish","workshopMilwaukeePackagePublish","stagingStaticPngFormatCopy","stagingStaticPngFormatCopyOff","recoveredPrintedPair","workshopCanonicalPhotoFunnel"],
+   foodDrinkExpandedStarterRehearsal:["foodDrinkExpandedStarterOn","foodDrinkExpandedStarterOff"],
+   printedExactCatalogRehearsal:["printedExactCatalogPublish","printedExactCatalogMissing","printedExactCatalogReplace","recoveredPrintedPair"],
+diff --git a/scripts/test-webkit-photo-pilot-parity.mjs b/scripts/test-webkit-photo-pilot-parity.mjs
+new file mode 100644
+index 0000000..a14a595
+--- /dev/null
++++ b/scripts/test-webkit-photo-pilot-parity.mjs
+@@ -0,0 +1,35 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { environmentForCheck, selectChecks } from "./pilot-regressions.mjs";
++
++const names = [
++  "sharedPhotoAfterRequiredSignIn", "signedInFeedPinnedWordmark", "continuedFeedNicheMix",
++  "canonicalCategoryBrowseDark", "pagedDiscoverRetriesAndContinues",
++  "studioUnreadableBarcodePhotoOnlyViewer", "studioPublishEditViewerReceipts",
++  "photoDiscoveryKeepsSourceNotPrice", "externalSourceSession",
++];
++const alias = (name) => "webkitParity" + name[0].toUpperCase() + name.slice(1);
++test("explicit parity covers nine distinct non-CDP photo journeys only", () => {
++  const result = selectChecks(["--group", "webkitPhotoPilotParityRehearsal", "--plan"]);
++  assert.deepEqual(result.names, names.map(alias));
++  assert.equal(result.plan, true);
++  assert.equal(new Set(result.names).size, 9);
++});
++test("each parity journey retains every original flag, adds actual WebKit, and strips inherited host keys", () => {
++  const inherited = {
++    SUPABASE_ACCESS_TOKEN: "synthetic-invalid",
++    EXPO_PUBLIC_SUPABASE_URL: "synthetic-invalid",
++    EXPO_PUBLIC_SUPABASE_ANON_KEY: "synthetic-invalid",
++    EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS: "1",
++    PENCHANT_SMOKE_WEBKIT_APP: "1",
++    PENCHANT_SMOKE_LEDGER: "1",
++  };
++  for (const name of names) {
++    const base = environmentForCheck(inherited, name);
++    const actual = environmentForCheck(inherited, alias(name));
++    assert.equal(base.PENCHANT_SMOKE_WEBKIT_APP, undefined);
++    assert.deepEqual(actual, { ...base, PENCHANT_SMOKE_WEBKIT_APP: "1" });
++    for (const flag of ["SUPABASE_ACCESS_TOKEN", "EXPO_PUBLIC_SUPABASE_URL", "EXPO_PUBLIC_SUPABASE_ANON_KEY", "EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS"]) assert.equal(actual[flag], undefined, name + ":" + flag);
++    assert.equal(actual.EXPO_OFFLINE, "1");
++  }
++});
