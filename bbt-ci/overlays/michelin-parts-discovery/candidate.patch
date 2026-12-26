@@ -1,0 +1,776 @@
+diff --git a/app/category/[category].tsx b/app/category/[category].tsx
+index d359940..951be4f 100644
+--- a/app/category/[category].tsx
++++ b/app/category/[category].tsx
+@@ -13,7 +13,7 @@ import {PAGED_CATEGORY_PHOTOS,PAGED_FASHION_PHOTOS,categoryPageProduct,categoryR
+ import {useDiscoveryCatalogPages} from "../../hooks/useDiscoveryCatalogPages";
+ import {useProgressiveCanonicalCategoryFacets} from "../../hooks/useProgressiveCanonicalCategoryFacets";
+ import {CANONICAL_CATEGORY_FUNNEL,supportsCanonicalCategory,canonicalPhotosAt,canonicalCategoryChoices,canonicalCategoryHeading,chooseCanonicalCategoryStep,retreatCanonicalCategoryStep,type CanonicalCategorySelection} from "../../lib/canonicalCategoryFunnel";
+-import {creatorTaggedFitnessBrowseEnabled,creatorTaggedWorkshopBrowseEnabled,creatorTaggedVehicleBrowseEnabled,creatorTaggedElectronicsBrowseEnabled,creatorTaggedFishingBrowseEnabled,creatorTaggedWatchBrowseEnabled,creatorTaggedFragranceBrowseEnabled,creatorTaggedHomeBrowseEnabled,creatorTaggedEnergyBrowseEnabled,creatorTaggedFoodBrowseEnabled,creatorTaggedClothingBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,creatorTaggedFitnessHeading,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep,type CreatorTaggedFitnessSelection} from "../../lib/creatorTaggedFitnessBrowse";
++import {creatorTaggedFitnessBrowseEnabled,creatorTaggedWorkshopBrowseEnabled,creatorTaggedVehicleBrowseEnabled,creatorTaggedPartsBrowseEnabled,creatorAutomotiveMode,creatorAutomotiveRoot,creatorTaggedElectronicsBrowseEnabled,creatorTaggedFishingBrowseEnabled,creatorTaggedWatchBrowseEnabled,creatorTaggedFragranceBrowseEnabled,creatorTaggedHomeBrowseEnabled,creatorTaggedEnergyBrowseEnabled,creatorTaggedFoodBrowseEnabled,creatorTaggedClothingBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,creatorTaggedFitnessHeading,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep,type CreatorTaggedFitnessSelection} from "../../lib/creatorTaggedFitnessBrowse";
+ import {useCanonicalCategoryFacets} from "../../hooks/useCanonicalCategoryFacets";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PHOTO_PRODUCT_LABEL_ENABLED,publicPhotoProductLabel} from "../../lib/photoProductLabel";
+@@ -199,10 +199,15 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,labelEnabled:PHOTO_PRODUCT_LABEL_ENABLED,
+     canonicalEnabled:realCanonical,category:categoryParam,
+   });
+-  const automotiveMode=vehicleCreatorTag?(workshopEnabled?"both":"vehicles"):"workshop";
+-  const creatorTaggedRoot=fragranceCreatorTag?"Creator-tagged fragrances":watchCreatorTag?"Creator-tagged watches":fishingCreatorTag?"Creator-tagged fishing reels":electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?(vehicleCreatorTag?(workshopEnabled?"Creator-tagged vehicles & tools":"Creator-tagged vehicles"):"Creator-tagged workshop tools"):"Creator-tagged equipment";
++  const partsCreatorTag=!!viewerId&&!!sessionMarker&&creatorTaggedPartsBrowseEnabled({
++    flag:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE,accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,
++    backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,labelEnabled:PHOTO_PRODUCT_LABEL_ENABLED,
++    canonicalEnabled:realCanonical,category:categoryParam,
++  });
++  const automotiveMode=creatorAutomotiveMode(workshopEnabled,vehicleCreatorTag,partsCreatorTag);
++  const creatorTaggedRoot=fragranceCreatorTag?"Creator-tagged fragrances":watchCreatorTag?"Creator-tagged watches":fishingCreatorTag?"Creator-tagged fishing reels":electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?creatorAutomotiveRoot(automotiveMode):"Creator-tagged equipment";
+   const creatorTaggedCategory=fragranceCreatorTag?"beauty":watchCreatorTag?"watches":fishingCreatorTag?"outdoors":electronicsCreatorTag?"electronics":clothingCreatorTag?"fashion":energyCreatorTag?"food-drink":homeCreatorTag?"home":workshopCreatorTag?"automotive":"fitness";
+-  const creatorTaggedEnabled=fragranceCreatorTag||watchCreatorTag||fishingCreatorTag||electronicsCreatorTag||vehicleCreatorTag||clothingCreatorTag||fullFoodCreatorTag||!!viewerId&&!!sessionMarker&&(energyCreatorTag?creatorTaggedEnergyBrowseEnabled:homeCreatorTag?creatorTaggedHomeBrowseEnabled:workshopCreatorTag?creatorTaggedWorkshopBrowseEnabled:creatorTaggedFitnessBrowseEnabled)({
++  const creatorTaggedEnabled=fragranceCreatorTag||watchCreatorTag||fishingCreatorTag||electronicsCreatorTag||vehicleCreatorTag||partsCreatorTag||clothingCreatorTag||fullFoodCreatorTag||!!viewerId&&!!sessionMarker&&(energyCreatorTag?creatorTaggedEnergyBrowseEnabled:homeCreatorTag?creatorTaggedHomeBrowseEnabled:workshopCreatorTag?creatorTaggedWorkshopBrowseEnabled:creatorTaggedFitnessBrowseEnabled)({
+     flag:energyCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ENERGY_BROWSE:homeCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:workshopCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FITNESS_BROWSE,
+     accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,
+     backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+@@ -504,7 +509,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+               style={{minHeight:44,justifyContent:"center",paddingHorizontal:14,backgroundColor:color("#e7ede5","background"),borderRadius:8}}>
+               <Text style={textStyle}>{creatorTaggedRoot} · {creatorTaggedRows.length}</Text>
+             </Pressable></View>}
+-          {creatorTaggedActive&&<View testID={fragranceCreatorTag?"creator-tagged-fragrance-funnel":watchCreatorTag?"creator-tagged-watch-funnel":fishingCreatorTag?"creator-tagged-fishing-funnel":electronicsCreatorTag?"creator-tagged-electronics-funnel":clothingCreatorTag?"creator-tagged-clothing-funnel":fullFoodCreatorTag?"creator-tagged-food-funnel":energyCreatorTag?"creator-tagged-energy-funnel":homeCreatorTag?"creator-tagged-home-funnel":vehicleCreatorTag?"creator-tagged-vehicle-funnel":workshopCreatorTag?"creator-tagged-workshop-funnel":"creator-tagged-fitness-funnel"} style={{padding:16,gap:8}}>
++          {creatorTaggedActive&&<View testID={fragranceCreatorTag?"creator-tagged-fragrance-funnel":watchCreatorTag?"creator-tagged-watch-funnel":fishingCreatorTag?"creator-tagged-fishing-funnel":electronicsCreatorTag?"creator-tagged-electronics-funnel":clothingCreatorTag?"creator-tagged-clothing-funnel":fullFoodCreatorTag?"creator-tagged-food-funnel":energyCreatorTag?"creator-tagged-energy-funnel":homeCreatorTag?"creator-tagged-home-funnel":partsCreatorTag?"creator-tagged-parts-funnel":vehicleCreatorTag?"creator-tagged-vehicle-funnel":workshopCreatorTag?"creator-tagged-workshop-funnel":"creator-tagged-fitness-funnel"} style={{padding:16,gap:8}}>
+             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.currentSelection}>
+               {creatorTaggedFitnessHeading(creatorTaggedRows,creatorTaggedSelection!,creatorTaggedRoot)}</Text>
+             <Text style={textStyle}>Creator labels, not verified product identities.</Text>
+diff --git a/catalog-data/automotive/michelin.json b/catalog-data/automotive/michelin.json
+new file mode 100644
+index 0000000..922a113
+--- /dev/null
++++ b/catalog-data/automotive/michelin.json
+@@ -0,0 +1,166 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "michelin",
++    "name": "Michelin",
++    "websiteUrl": "https://www.michelinman.com/"
++  },
++  "families": [
++    {
++      "slug": "road",
++      "name": "Road",
++      "subcategoryPath": [
++        "parts",
++        "motorcycle-tires"
++      ]
++    },
++    {
++      "slug": "power",
++      "name": "Power",
++      "subcategoryPath": [
++        "parts",
++        "motorcycle-tires"
++      ]
++    },
++    {
++      "slug": "anakee",
++      "name": "Anakee",
++      "subcategoryPath": [
++        "parts",
++        "motorcycle-tires"
++      ]
++    },
++    {
++      "slug": "commander",
++      "name": "Commander",
++      "subcategoryPath": [
++        "parts",
++        "motorcycle-tires"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "michelin-motorcycle-road-6",
++      "name": "Road 6",
++      "family": "road",
++      "subcategoryPath": [
++        "parts",
++        "motorcycle-tires"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.michelinman.com/motorcycle/tires/michelin-road-6",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Michelin Road 6"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "michelin-motorcycle-road-6-gt",
++      "name": "Road 6 GT",
++      "family": "road",
++      "subcategoryPath": [
++        "parts",
++        "motorcycle-tires"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Michelin Road 6 GT"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "michelin-motorcycle-power-6",
++      "name": "Power 6",
++      "family": "power",
++      "subcategoryPath": [
++        "parts",
++        "motorcycle-tires"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.michelinman.com/motorcycle/tires/michelin-power-6",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Michelin Power 6"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "michelin-motorcycle-power-gp2",
++      "name": "Power GP2",
++      "family": "power",
++      "subcategoryPath": [
++        "parts",
++        "motorcycle-tires"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.michelinman.com/motorcycle/tires/michelin-power-gp2",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Michelin Power GP2"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "michelin-motorcycle-anakee-adventure",
++      "name": "Anakee Adventure",
++      "family": "anakee",
++      "subcategoryPath": [
++        "parts",
++        "motorcycle-tires"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.michelinman.com/motorcycle/tires/michelin-anakee-adventure",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Michelin Anakee Adventure"
++      ],
++      "variants": []
++    },
++    {
++      "slug": "michelin-motorcycle-commander-iii-cruiser",
++      "name": "Commander III Cruiser",
++      "family": "commander",
++      "subcategoryPath": [
++        "parts",
++        "motorcycle-tires"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.michelinman.com/motorcycle/tires/michelin-commander-iii-cruiser",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "aliases": [
++        "Michelin Commander III Cruiser"
++      ],
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 12eada2..9b433e1 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -136,7 +136,14 @@
+             { "slug": "snowmobiles", "name": "Snowmobiles", "sortOrder": 20 }
+           ]
+         },
+-        { "slug": "parts", "name": "Parts", "sortOrder": 20 },
++        {
++          "slug": "parts",
++          "name": "Parts",
++          "sortOrder": 20,
++          "subcategories": [
++            { "slug": "motorcycle-tires", "name": "Motorcycle tires", "sortOrder": 10 }
++          ]
++        },
+         { "slug": "automotive-accessories", "name": "Accessories", "sortOrder": 30 },
+         {
+           "slug": "tools",
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index 2fa1d0e..eabc900 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -11,6 +11,7 @@ import canon from "../catalog-data/electronics/canon.json" with {type:"json"};
+ import nikon from "../catalog-data/electronics/nikon.json" with {type:"json"};
+ import harley from "../catalog-data/automotive/harley-davidson.json" with {type:"json"};
+ import indian from "../catalog-data/automotive/indian-motorcycle.json" with {type:"json"};
++import michelin from "../catalog-data/automotive/michelin.json" with {type:"json"};
+ import kawasaki from "../catalog-data/automotive/kawasaki.json" with {type:"json"};
+ import triumph from "../catalog-data/automotive/triumph-motorcycles.json" with {type:"json"};
+ import skiDoo from "../catalog-data/automotive/ski-doo.json" with {type:"json"};
+@@ -70,7 +71,23 @@ export function creatorTaggedWorkshopBrowseEnabled(options:{flag?:string;account
+ }
+ // Vehicles are a separately enabled creator-named model-family lane.
+ export const creatorTaggedVehicleBrowseEnabled=creatorTaggedWorkshopBrowseEnabled;
+-export type CreatorAutomotiveMode="workshop"|"vehicles"|"both";
++export const creatorTaggedPartsBrowseEnabled=creatorTaggedWorkshopBrowseEnabled;
++export type CreatorAutomotiveMode="workshop"|"vehicles"|"both"|"parts"|"vehicles-parts"|"workshop-parts"|"all";
++export function creatorAutomotiveMode(workshop:boolean,vehicles:boolean,parts:boolean):CreatorAutomotiveMode{
++ if(parts)return vehicles?(workshop?"all":"vehicles-parts"):workshop?"workshop-parts":"parts";
++ return vehicles?(workshop?"both":"vehicles"):"workshop";
++}
++export function creatorAutomotiveRoot(mode:CreatorAutomotiveMode):string{
++ switch(mode){
++  case "vehicles":return "Creator-tagged vehicles";
++  case "both":return "Creator-tagged vehicles & tools";
++  case "parts":return "Creator-tagged parts";
++  case "vehicles-parts":return "Creator-tagged vehicles & parts";
++  case "workshop-parts":return "Creator-tagged tools & parts";
++  case "all":return "Creator-tagged vehicles, tools & parts";
++  default:return "Creator-tagged workshop tools";
++ }
++}
+ // Reviewed exact electronics maker names and complete model parents only.
+ export function creatorTaggedElectronicsBrowseEnabled(options:{flag?:string;accountRequired?:string;backend?:string;key?:string;labelEnabled:boolean;canonicalEnabled:boolean;category:string}){
+  return options.flag==="1"&&options.labelEnabled&&options.canonicalEnabled&&options.category==="electronics"&&
+@@ -123,6 +140,7 @@ const equipment=new Map(training?.subcategories?.map(c=>[c.slug,c.name])??[]);
+ const localRows=new Map<string,Facet|null>();
+ const workshopRows=new Map<string,Facet|null>();
+ const vehicleRows=new Map<string,Facet|null>();
++const partRows=new Map<string,Facet|null>();
+ const electronicsRows=new Map<string,Facet|null>();
+ const fishingRows=new Map<string,Facet|null>();
+ const watchRows=new Map<string,Facet|null>();
+@@ -152,14 +170,28 @@ for(const maker of reviewedVehicleMakers)for(const p of maker.products){
+  const identity=key(maker.brand.name)+"\u0000"+key(p.name);
+  vehicleRows.set(identity,vehicleRows.has(identity)?null:{equipment,equipmentName,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name});
+ }
++const partsDepartment=taxonomy.categories.find(c=>c.slug==="automotive")?.subcategories?.find(c=>c.slug==="parts");
++const partLeaves=new Map(partsDepartment?.subcategories?.map(c=>[c.slug,c.name])??[]);
++const reviewedPartsMakers:typeof reviewedMakers=[michelin];
++for(const maker of reviewedPartsMakers)for(const p of maker.products){
++ const equipment=p.subcategoryPath[1],equipmentName=partLeaves.get(equipment);
++ if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="parts"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
++ const identity=key(maker.brand.name)+"\u0000"+key(p.name);
++ partRows.set(identity,partRows.has(identity)?null:{equipment,equipmentName,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name});
++}
+ function automotiveFacet(identity:string,mode:CreatorAutomotiveMode):Facet|null|undefined{
+- if(mode==="workshop")return workshopRows.get(identity);
+- if(mode==="vehicles")return vehicleRows.get(identity);
+- const tool=workshopRows.get(identity),vehicle=vehicleRows.get(identity);
+- // Never infer or resolve conflicting source names across departments.
+- if(workshopRows.has(identity)&&vehicleRows.has(identity))return null;
+- return tool?{...tool,department:"tools",departmentName:"Workshop tools"}:vehicle?{...vehicle,department:"vehicles",departmentName:"Vehicles"}:null;
++ const lanes=[
++  {enabled:mode==="workshop"||mode==="both"||mode==="workshop-parts"||mode==="all",rows:workshopRows,department:"tools",departmentName:"Workshop tools"},
++  {enabled:mode==="vehicles"||mode==="both"||mode==="vehicles-parts"||mode==="all",rows:vehicleRows,department:"vehicles",departmentName:"Vehicles"},
++  {enabled:mode==="parts"||mode==="workshop-parts"||mode==="vehicles-parts"||mode==="all",rows:partRows,department:"parts",departmentName:"Parts"},
++ ].filter(x=>x.enabled);
++ const matching=lanes.filter(x=>x.rows.has(identity));
++ // A source name collision across any enabled departments is ambiguous.
++ if(matching.length!==1)return null;
++ const row=matching[0],facet=row.rows.get(identity);
++ return facet&&lanes.length>1?{...facet,department:row.department,departmentName:row.departmentName}:facet;
+ }
++
+ const electronicsTaxonomy=taxonomy.categories.find(c=>c.slug==="electronics");
+ const electronicsDepartments=new Map(electronicsTaxonomy?.subcategories?.filter(d=>d.slug==="audio"||d.slug==="cameras").map(d=>[d.slug,d])??[]);
+ const reviewedElectronicsMakers:typeof reviewedMakers=[jbl,sony,canon,nikon];
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 6b84821..0a670ca 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -156,6 +156,16 @@ const kawasaki2026Paths:Readonly<Record<string,string>>=Object.freeze({
+   "kawasaki-2026-versys-650-lt-abs":"/en-us/motorcycle/versys/adventure-touring/versys-650/2026-versys-650-lt-abs",
+ });
+ 
++// Exact motorcycle-tire line references only; never size, axle, load, fitment or package.
++const michelinMotorcyclePaths:Readonly<Record<string,string>>=Object.freeze({
++  "michelin-motorcycle-road-6":"/motorcycle/tires/michelin-road-6",
++  "michelin-motorcycle-road-6-gt":"/motorcycle/tires/michelin-road-6-gt",
++  "michelin-motorcycle-power-6":"/motorcycle/tires/michelin-power-6",
++  "michelin-motorcycle-power-gp2":"/motorcycle/tires/michelin-power-gp2",
++  "michelin-motorcycle-anakee-adventure":"/motorcycle/tires/michelin-anakee-adventure",
++  "michelin-motorcycle-commander-iii-cruiser":"/motorcycle/tires/michelin-commander-iii-cruiser",
++});
++
+ // Direct US bare-tool pages independently checked for the complete marketed
+ // code. Different switch models have different product pages.
+ const reviewedBoschPaths:Readonly<Record<string,string>>=Object.freeze({
+@@ -350,6 +360,7 @@ function verifiedUrl(row:Row):string|null{
+    if(key&&row.brand==="carhartt"&&host==="www.carhartt.com"&&(path==="/product/"+key||path.startsWith("/product/"+key+"/")))return row.url;
+    return null;
+  }
++ if(row.brand==="michelin"&&row.category==="automotive"&&row.model===null&&host==="www.michelinman.com"&&michelinMotorcyclePaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="kawasaki"&&row.category==="automotive"&&row.model===null&&host==="www.kawasaki.com"&&kawasaki2026Paths[row.key]===url.pathname)return row.url;
+  if(row.brand==="arctic-cat"&&row.category==="automotive"&&row.model===null&&host==="www.arcticcat.com"&&arcticCat2027Paths[row.key]===path)return row.url;
+  if(row.brand==="rogue-fitness"&&row.category==="fitness"&&row.model===null&&host==="www.roguefitness.com"&&reviewedRogueFitnessPaths[row.key]===url.pathname)return row.url;
+@@ -391,7 +402,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index fed33b5..dafb7d6 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2005,5 +2005,59 @@
+     "model": null,
+     "category": "automotive",
+     "url": "https://www.kawasaki.com/en-us/motorcycle/versys/adventure-touring/versys-650/2026-versys-650-lt-abs"
++  },
++  {
++    "brand": "michelin",
++    "brandName": "Michelin",
++    "key": "michelin-motorcycle-road-6",
++    "name": "Road 6",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.michelinman.com/motorcycle/tires/michelin-road-6"
++  },
++  {
++    "brand": "michelin",
++    "brandName": "Michelin",
++    "key": "michelin-motorcycle-road-6-gt",
++    "name": "Road 6 GT",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt"
++  },
++  {
++    "brand": "michelin",
++    "brandName": "Michelin",
++    "key": "michelin-motorcycle-power-6",
++    "name": "Power 6",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.michelinman.com/motorcycle/tires/michelin-power-6"
++  },
++  {
++    "brand": "michelin",
++    "brandName": "Michelin",
++    "key": "michelin-motorcycle-power-gp2",
++    "name": "Power GP2",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.michelinman.com/motorcycle/tires/michelin-power-gp2"
++  },
++  {
++    "brand": "michelin",
++    "brandName": "Michelin",
++    "key": "michelin-motorcycle-anakee-adventure",
++    "name": "Anakee Adventure",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.michelinman.com/motorcycle/tires/michelin-anakee-adventure"
++  },
++  {
++    "brand": "michelin",
++    "brandName": "Michelin",
++    "key": "michelin-motorcycle-commander-iii-cruiser",
++    "name": "Commander III Cruiser",
++    "model": null,
++    "category": "automotive",
++    "url": "https://www.michelinman.com/motorcycle/tires/michelin-commander-iii-cruiser"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index e2b1a62..666f87b 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -443,6 +443,10 @@
+     "slug": "metabo-hpt",
+     "name": "Metabo HPT"
+   },
++  {
++    "slug": "michelin",
++    "name": "Michelin"
++  },
+   {
+     "slug": "microsoft",
+     "name": "Microsoft"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 4aa182c..e8da02f 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -777,6 +777,12 @@
+   {"brand":"metabo-hpt","slug":"metabo-hpt-wh18dex","name":"WH18DEX Impact Driver","model":"WH18DEX","category":"automotive"},
+   {"brand":"metabo-hpt","slug":"metabo-hpt-wh36dcq4","name":"WH36DCQ4 MultiVolt Impact Driver","model":"WH36DCQ4","category":"automotive"},
+   {"brand":"metabo-hpt","slug":"metabo-hpt-wr36dfq4","name":"WR36DFQ4 MultiVolt Impact Wrench","model":"WR36DFQ4","category":"automotive"},
++  {"brand":"michelin","slug":"michelin-motorcycle-anakee-adventure","name":"Anakee Adventure","model":null,"category":"automotive"},
++  {"brand":"michelin","slug":"michelin-motorcycle-commander-iii-cruiser","name":"Commander III Cruiser","model":null,"category":"automotive"},
++  {"brand":"michelin","slug":"michelin-motorcycle-power-6","name":"Power 6","model":null,"category":"automotive"},
++  {"brand":"michelin","slug":"michelin-motorcycle-power-gp2","name":"Power GP2","model":null,"category":"automotive"},
++  {"brand":"michelin","slug":"michelin-motorcycle-road-6","name":"Road 6","model":null,"category":"automotive"},
++  {"brand":"michelin","slug":"michelin-motorcycle-road-6-gt","name":"Road 6 GT","model":null,"category":"automotive"},
+   {"brand":"microsoft","slug":"microsoft-surface-laptop-7","name":"Surface Laptop 7","model":null,"category":"electronics"},
+   {"brand":"microsoft","slug":"microsoft-surface-laptop-go-4","name":"Surface Laptop Go 4","model":"Surface Laptop Go 4","category":"electronics"},
+   {"brand":"microsoft","slug":"microsoft-surface-pro-11","name":"Surface Pro 11","model":null,"category":"electronics"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index b5f8a26..c69778d 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "4f174b1897e8c367ce6c11c9692f5dfec10459e6e8614d61a35eb41c3da0a36a",
+-  "starterSha256": "451e5881f79c9931ddd40cee92de15bc666e4f5ab9cbe9d076f114c568d1dcde",
++  "manifestSha256": "10820525797bf0360a61896c1a78073b71fc15b06f81a450a7f19a15fc614176",
++  "starterSha256": "36d96cc5199c35f3ba7d98ce0daabbf6e61ad1f693f7a9ae978a2bf9a16a280d",
+   "manifest": {
+-    "files": 222,
+-    "brands": 216,
+-    "products": 1422,
+-    "sourceBackedProducts": 358,
++    "files": 223,
++    "brands": 217,
++    "products": 1428,
++    "sourceBackedProducts": 364,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 216,
+-    "products": 1422,
++    "brands": 217,
++    "products": 1428,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1301,
++    "noSupportedCodes": 1307,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -41,10 +41,10 @@
+       },
+       {
+         "category": "automotive",
+-        "products": 181,
++        "products": 187,
+         "directCodeProducts": 22,
+         "variantOnlyProducts": 0,
+-        "noSupportedCodes": 159,
++        "noSupportedCodes": 165,
+         "globallySuggestible": 22,
+         "globallySuggestibleWithVariantIndexes": 22,
+         "suggestibleWithinBrand": 22
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 120fb31..4472ad4 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -350,6 +350,8 @@ const suites = Object.freeze({
+   creatorTaggedHomeOff:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"older",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopAccountSwitch:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"switch",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorMichelinPartsSourceViewerOn:{PENCHANT_SMOKE_PARTS_CREATOR_JOURNEY:"on",PENCHANT_SMOKE_MICHELIN_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorMichelinPartsSourceViewerOff:{PENCHANT_SMOKE_PARTS_CREATOR_JOURNEY:"off",PENCHANT_SMOKE_MICHELIN_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorKawasakiSourceViewerOn:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorKawasakiSourceViewerOff:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorKawasakiPublishViewer:{PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_KAWASAKI_STARTER:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -385,6 +387,7 @@ const suites = Object.freeze({
+   creatorTaggedElectronicsOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_ELECTRONICS:"older",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedPrivateCreatorElectronicsTagsOn:{PENCHANT_SMOKE_REVIEWED_PRIVATE_CREATOR_TAGS:"electronics",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
+   creatorTaggedVehicleHead:{PENCHANT_SMOKE_CREATOR_TAGGED_VEHICLE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorTaggedVehicleAllDepartments:{PENCHANT_SMOKE_CREATOR_TAGGED_VEHICLE:"all",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedVehicleBoth:{PENCHANT_SMOKE_CREATOR_TAGGED_VEHICLE:"both",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedVehicleOff:{PENCHANT_SMOKE_CREATOR_TAGGED_VEHICLE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedPrivateCreatorVehicleTagsOn:{PENCHANT_SMOKE_REVIEWED_PRIVATE_CREATOR_TAGS:"vehicle",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index ab32088..11f8ffe 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -375,3 +375,26 @@ test("Kawasaki model-year and trim labels stay exact, not inferred from a photo,
+  assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),true,"automotive",undefined,false,undefined,"workshop"),[]);
+  assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),false,"automotive",undefined,false,undefined,"vehicles"),[]);
+ });
++
++test("exact Michelin tire line labels enter only the independently enabled parts lane and never infer size or fitment",async()=>{
++ const {creatorTaggedPartsBrowseEnabled,creatorAutomotiveMode,creatorAutomotiveRoot}=await import("../lib/creatorTaggedFitnessBrowse.ts");
++ const gate={...flags,category:"automotive"};
++ assert.equal(creatorTaggedPartsBrowseEnabled(gate),true);
++ for(const change of [{flag:"0"},{accountRequired:"0"},{labelEnabled:false},{canonicalEnabled:false},{category:"fitness"},{backend:"https://example.invalid"}])assert.equal(creatorTaggedPartsBrowseEnabled({...gate,...change}),false);
++ const v=(n,brand,label,extra={})=>photo(n,{category:"automotive",brand,product_label:label,...extra});
++ const names=["Road 6","Road 6 GT","Power 6","Power GP2","Anakee Adventure","Commander III Cruiser"];
++ const parts=names.map((name,i)=>v(i+1,"Michelin",name)),vehicle=v(20,"Kawasaki","2026 Ninja 500"),tool=v(21,"Makita","LXT Circular Saw XSH06Z");
++ const rejected=[v(7,"Michelin","Road 6 120/70 ZR17"),v(8,"Michelin","Road 6 rear"),v(9,"Other","Road 6"),v(10,"Michelin","Road 6",{catalog_product_id:id(99)}),v(11,"Michelin","Road 6",{moderation:{product_id:id(11),status:"pending",is_hidden:false,is_blurred:false}})];
++ const all=[...parts,vehicle,tool,...rejected],head=new Set(all.map(x=>x.id));
++ const rows=mode=>creatorTaggedFitnessRows(all,head,new Map(),true,"automotive",undefined,false,undefined,mode);
++ assert.deepEqual(rows("parts").map(x=>x.photo),parts);
++ assert.equal(creatorAutomotiveRoot(creatorAutomotiveMode(false,false,true)),"Creator-tagged parts");
++ assert.deepEqual(creatorTaggedFitnessChoices(rows("parts"),{}).map(c=>c.label),["Motorcycle tires"]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows("parts"),{equipment:"motorcycle-tires",brand:"michelin",product:"michelin-motorcycle-road-6"}),[parts[0]]);
++ assert.deepEqual(rows("both").map(x=>x.photo),[vehicle,tool]);
++ assert.equal(creatorAutomotiveMode(true,true,true),"all");assert.deepEqual(creatorTaggedFitnessChoices(rows("all"),{}).map(c=>c.label),["Parts","Vehicles","Workshop tools"]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows("all"),{department:"parts",equipment:"motorcycle-tires"}),parts);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows("vehicles-parts"),{department:"vehicles",equipment:"motorcycles"}),[vehicle]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows("workshop-parts"),{department:"tools",equipment:"circular-saws"}),[tool]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),false,"automotive",undefined,false,undefined,"parts"),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4675ca8..a225a14 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -235,6 +235,8 @@ const creatorWatchMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_WATCH;
+ const watchCreatorJourney=process.env.PENCHANT_SMOKE_WATCH_CREATOR_JOURNEY==="1";
+ const creatorFishingMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_FISHING;
+ const fishingCreatorJourney=process.env.PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY==="1";
++const partsCreatorJourney=process.env.PENCHANT_SMOKE_PARTS_CREATOR_JOURNEY;
++const michelinSourceJourney=process.env.PENCHANT_SMOKE_MICHELIN_SOURCE_JOURNEY;
+ const vehicleCreatorJourney=process.env.PENCHANT_SMOKE_VEHICLE_CREATOR_JOURNEY==="1";
+ const clothingCreatorJourney=process.env.PENCHANT_SMOKE_CLOTHING_CREATOR_JOURNEY==="1";
+ const clothingCreatorBrowseMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_CLOTHING;
+@@ -665,13 +667,14 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(fishingPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_FISHING_PRINTED_PARENT_REVIEW:"1"}:{}),
+       ...(fishingCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),
++      ...(partsCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(partsCreatorJourney==="on"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{})}:{}),
+       ...(vehicleCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),
+       ...(electronicsCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_PUBLISH_DETAILS_ECHO&&process.env.PENCHANT_SMOKE_PUBLISH_DETAILS_ECHO!=="off"?{EXPO_PUBLIC_PENCHANT_PUBLISH_DETAILS_RECEIPT:"1"}:{}),
+       ...(creatorDraftContextMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1",EXPO_PUBLIC_PENCHANT_PUBLISH_DETAILS_RECEIPT:"1",...(creatorDraftContextMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_DRAFT_CONTEXT_REVIEW:"1"}:{})}:{}),
+       ...(creatorContextEditMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1",EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1",...(creatorContextEditMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_EDIT_REVIEW:"1"}:{})}:{}),
+       ...(creatorElectronicsMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorElectronicsMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorElectronicsMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+-      ...(creatorVehicleMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorVehicleMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(creatorVehicleMode==="both"||creatorVehicleMode==="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{})}:{}),
++      ...(creatorVehicleMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorVehicleMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(creatorVehicleMode==="both"||creatorVehicleMode==="all"||creatorVehicleMode==="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1"}:{}),...(creatorVehicleMode==="all"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{})}:{}),
+       ...((workshopCreatorViewerJourney||["on","older","switch"].includes(creatorTaggedWorkshopMode))?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:"1",...(["older","switch"].includes(creatorTaggedWorkshopMode)?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(clothingCreatorJourney?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CLOTHING_BROWSE:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1"}:{}),
+       ...(olderClothingMode?{EXPO_PUBLIC_PENCHANT_CREATOR_FASHION_DETAILS:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_FASHION_CATALOG_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CLOTHING_BROWSE:"1",EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_FASHION_PHOTOS:"1",...(olderClothingMode!=="off"?{EXPO_PUBLIC_PENCHANT_OLDER_CREATOR_CLOTHING:"1"}:{})}:{}),
+@@ -790,7 +793,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","kawasaki","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","milwaukee-m12-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on"||kawasakiSourceJourney==="on"||michelinSourceJourney==="on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -5510,13 +5513,14 @@ test(discoveryPhotoRecovery
+       assert.equal(forbidden+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
+     if(creatorVehicleMode){
+-      const on=creatorVehicleMode!=="off",both=creatorVehicleMode==="both",id=n=>"93600000-0000-4000-8000-"+String(n).padStart(12,"0"),photo=origin+"/creator-vehicle-fixture.png",withheld=origin+"/creator-vehicle-hidden.png";
++      const on=creatorVehicleMode!=="off",all=creatorVehicleMode==="all",both=creatorVehicleMode==="both"||all,id=n=>"93600000-0000-4000-8000-"+String(n).padStart(12,"0"),photo=origin+"/creator-vehicle-fixture.png",withheld=origin+"/creator-vehicle-hidden.png";
+       const row=(n,title,brand,product_label,extra={})=>({id:id(n),title,brand,product_label,category:"automotive",price:null,url:null,image_url:photo,user_id:sellerId,created_at:"2026-12-24T07:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+       const harley=row(900,"Creator Harley photo","Harley-Davidson","Street Glide"),indian=row(899,"Creator Indian photo","Indian Motorcycle","Scout Bobber"),triumph=row(898,"Creator Triumph photo","Triumph Motorcycles","Trident 660");
+       const ski=row(897,"Creator Ski-Doo photo","Ski-Doo","2027 MXZ"),polaris=row(896,"Creator Polaris photo","Polaris","2027 INDY XC"),cat=row(895,"Creator Arctic Cat photo","Arctic Cat","2027 ZR 600");
+       const tool=row(894,"Creator workshop tool","Makita","LXT Circular Saw XSH06Z"),wrongMaker=row(893,"Wrong motorcycle maker","Indian Motorcycle","Street Glide"),year=row(892,"Different model year","Ski-Doo","2026 MXZ"),captionOnly=row(891,"Street Glide","Harley-Davidson",null),linked=row(890,"Canonical motorcycle photo","Harley-Davidson","Street Glide",{catalog_product_id:id(99)});
+       const hidden=row(889,"Hidden vehicle","Harley-Davidson","Street Glide",{image_url:withheld,product_moderation:{product_id:id(889),status:"hidden",is_hidden:true,is_blurred:false}});
+-      const posts=[harley,indian,triumph,ski,polaris,cat,tool,wrongMaker,year,captionOnly,linked,hidden];
++      const tire=row(888,"Creator Road 6 tire","Michelin","Road 6"),otherTire=row(887,"Creator Road 6 GT tire","Michelin","Road 6 GT"),size=row(886,"Unreviewed tire size","Michelin","Road 6 120/70 ZR17");
++      const posts=[harley,indian,triumph,ski,polaris,cat,tool,wrongMaker,year,captionOnly,linked,hidden,...(all?[tire,otherTire,size]:[])];
+       let forbidden=0,extraReads=0;await page.setViewportSize({width:360,height:590});await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+         if(r.request().method()!=="GET")return r.fallback();const q=new URL(r.request().url()).searchParams,exact=q.get("id")??"";
+@@ -5530,7 +5534,7 @@ test(discoveryPhotoRecovery
+       const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Automotive: "+label,exact:true}),entry=label=>page.getByRole("button",{name:"Browse Automotive: "+label,exact:true});
+       await tile(harley.title).waitFor();await tile(tool.title).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(hidden.title).count(),0);
+       if(!on){assert.equal(await entry("Creator-tagged vehicles").count(),0);await entry("Creator-tagged workshop tools").press("Enter");await tile(tool.title).waitFor();assert.equal(await tile(harley.title).count(),0);assert.equal(await choose("Motorcycles").count(),0);assert.deepEqual(failures,[]);return;}
+-      const root=both?"Creator-tagged vehicles & tools":"Creator-tagged vehicles",heading=page.getByTestId("creator-tagged-vehicle-funnel").getByRole("heading");
++      const root=all?"Creator-tagged vehicles, tools & parts":both?"Creator-tagged vehicles & tools":"Creator-tagged vehicles",heading=page.getByTestId(all?"creator-tagged-parts-funnel":"creator-tagged-vehicle-funnel").getByRole("heading");
+       await entry(root).press("Enter");
+       for(const p of [wrongMaker,year,captionOnly,linked,hidden])assert.equal(await tile(p.title).count(),0,p.title);
+       if(both){await choose("Vehicles").press("Enter");await heading.filter({hasText:"Vehicles"}).waitFor();}
+@@ -5544,6 +5548,12 @@ test(discoveryPhotoRecovery
+       await choose("Snowmobiles").press("Enter");await tile(polaris.title).waitFor();await tile(cat.title).waitFor();assert.equal(await tile(harley.title).count(),0);
+       await choose("Ski-Doo").press("Enter");await choose("2027 MXZ").press("Enter");await tile(ski.title).waitFor();assert.equal(await tile(year.title).count(),0);
+       if(both){for(let i=0;i<4;i++)await back.press("Enter");await choose("Workshop tools").press("Enter");await choose("Circular Saws").press("Enter");await choose("Makita").press("Enter");await tile(tool.title).waitFor();assert.equal(await tile(ski.title).count(),0);}
++      if(all){
++        for(let i=0;i<3;i++)await back.press("Enter");
++        await choose("Parts").press("Enter");await choose("Motorcycle tires").press("Enter");await choose("Michelin").press("Enter");
++        await tile(tire.title).waitFor();await tile(otherTire.title).waitFor();assert.equal(await tile(size.title).count(),0);assert.equal(await tile(tool.title).count(),0);
++        await choose("Road 6").press("Enter");await tile(tire.title).waitFor();assert.equal(await tile(otherTire.title).count(),0);
++      }
+       await page.getByRole("button",{name:"All Automotive",exact:true}).press("Enter");await tile(wrongMaker.title).waitFor();await tile(year.title).waitFor();await tile(linked.title).waitFor();
+       assert.equal(forbidden+extraReads+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
+@@ -13811,6 +13821,7 @@ test(discoveryPhotoRecovery
+           ["Indian Motorcycle","Indian Motorcycle",["Scout Bobber","Sport Scout","Chief Bobber"],"Chief Bobber"],
+           ["Triumph Motorcycles","Triumph Motorcycles",["Bonneville T120","Bonneville T120 Black","Trident 660","Speed Triple 1200 RS"],"Bonneville T120"],
+           ...(kawasaki?[["Kawasaki","Kawasaki",["2026 Ninja 500","2026 Ninja 650","2026 Z500 ABS","2026 Z650 S ABS","2026 Vulcan S","2026 Versys 650 LT ABS"],"2026 Ninja 500"]]:[]),
++          ...(partsCreatorJourney?[["Michelin","Michelin",["Road 6","Road 6 GT","Power 6","Power GP2","Anakee Adventure","Commander III Cruiser"],"Road 6"]]:[]),
+         ])){
+           await brand.fill(typed);
+           await button("Brand suggestion: "+maker).waitFor();
+@@ -13822,33 +13833,35 @@ test(discoveryPhotoRecovery
+           await visibleText(categoryName+" · Filled from the product").waitFor();
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");
+-          if(kawasakiSourceJourney==="on"&&maker==="Kawasaki")await button("Add official product page").waitFor();
++          if(kawasakiSourceJourney==="on"&&maker==="Kawasaki"||michelinSourceJourney==="on"&&maker==="Michelin")await button("Add official product page").waitFor();
+           else assert.equal(await button("Add official product page").count(),0);
+           assert.equal(publishWrites,0);
+         }
+-        if(vehicleCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
+-          const maker=fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":"Triumph Motorcycles",parent=fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":"Bonneville T120",otherParent=fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":"Bonneville T120 Black",leaf=fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":"Motorcycles";
++        if(vehicleCreatorJourney||partsCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
++          const maker=fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+           if(!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+           await chooser.setFiles({name:"synthetic-vehicle.png",mimeType:"image/png",buffer:publicationPhoto});await visibleText("Photo Ready").waitFor();}
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+-          const expectedSource=kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
+-          if(kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
++          const expectedSource=michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
++          if(michelinSourceJourney||kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
+             const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
+             if(expectedSource){
+               if(fragranceSourceJourney)await visibleText("Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.").waitFor();
+               await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
+               await change.press("Enter");
+-              if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 650");await button("Product suggestion: 2026 Ninja 650").press("Enter");}
++              if(michelinSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Road 6 GT");await button("Product suggestion: Road 6 GT").press("Enter");}
++              else if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 650");await button("Product suggestion: 2026 Ninja 650").press("Enter");}
+               else if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Bergamote 22");await button("Product suggestion: Bergamote 22 Eau de Parfum").press("Enter");}
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("NJ0150-56E");await button("Product suggestion: Tsuyosa NJ0150-56E, NJ0150-56E").press("Enter");}
+               else await button("Product suggestion: Regal LT").press("Enter");
+               assert.equal(await link.inputValue(),expectedSource);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
+-              await replace.press("Enter");assert.equal(await link.inputValue(),kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
++              await replace.press("Enter");assert.equal(await link.inputValue(),michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
+               await link.fill("https://example.invalid/creator-fishing-source");
+               await change.press("Enter");
+-              if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 500");await button("Product suggestion: 2026 Ninja 500").press("Enter");}
++              if(michelinSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Road 6");await button("Product suggestion: Road 6").press("Enter");}
++              else if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 500");await button("Product suggestion: 2026 Ninja 500").press("Enter");}
+               else if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Santal 33");await button("Product suggestion: Santal 33 Eau de Parfum").press("Enter");}
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("BN0211-50E");await button("Product suggestion: Promaster Tough BN0211-50E, BN0211-50E").press("Enter");}
+               else await button("Product suggestion: Fuego LT").press("Enter");
+@@ -13883,10 +13896,16 @@ test(discoveryPhotoRecovery
+           await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+           await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+           await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse "+categoryName+" category").click();await button("Open Synthetic canonical comparison").waitFor();
+-          await button("Browse "+categoryName+": "+(fragranceCreatorJourney?"Creator-tagged fragrances":watchCreatorJourney?"Creator-tagged watches":fishingCreatorJourney?"Creator-tagged fishing reels":"Creator-tagged vehicles")).press("Enter");assert.equal(await button("Open Synthetic canonical comparison").count(),0);
+-          if(fishingCreatorJourney)await button("Browse creator-tagged Outdoors: Fishing").press("Enter");
+-          await button("Browse creator-tagged "+categoryName+": "+leaf).press("Enter");await button("Browse creator-tagged "+categoryName+": "+maker).press("Enter");await button("Open Synthetic different model family").waitFor();
+-          await button("Browse creator-tagged "+categoryName+": "+parent).press("Enter");assert.equal(await button("Open Synthetic different model family").count(),0);
++          const lane=button("Browse "+categoryName+": "+(fragranceCreatorJourney?"Creator-tagged fragrances":watchCreatorJourney?"Creator-tagged watches":fishingCreatorJourney?"Creator-tagged fishing reels":partsCreatorJourney?"Creator-tagged parts":"Creator-tagged vehicles"));
++          if(partsCreatorJourney==="off"){
++            assert.equal(await lane.count(),0);
++            await button("Open Synthetic canonical comparison").waitFor();
++          }else{
++            await lane.press("Enter");assert.equal(await button("Open Synthetic canonical comparison").count(),0);
++            if(fishingCreatorJourney)await button("Browse creator-tagged Outdoors: Fishing").press("Enter");
++            await button("Browse creator-tagged "+categoryName+": "+leaf).press("Enter");await button("Browse creator-tagged "+categoryName+": "+maker).press("Enter");await button("Open Synthetic different model family").waitFor();
++            await button("Browse creator-tagged "+categoryName+": "+parent).press("Enter");assert.equal(await button("Open Synthetic different model family").count(),0);
++          }
+           const tile=button("Open "+captionText);await tile.waitFor();await tile.locator("img").evaluate(img=>img.decode());await tile.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedSellerListingId);
+           await page.getByRole("heading",{name:captionText,exact:true}).waitFor();await visibleText("Product named by creator: "+parent).waitFor();
+           assert.equal(await button("Edit Post").count(),0);assert.equal(await button("Show tagged product").count(),0);if(expectedSource)await button("Open Link").waitFor();else assert.equal(await button("Open Link").count(),0);
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index c1ee960..4094a36 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,223);
+- assert.equal(new Set(rows.map(r=>r.url)).size,223);
++ assert.equal(rows.length,229);
++ assert.equal(new Set(rows.map(r=>r.url)).size,229);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -334,3 +334,16 @@ test("Kawasaki year-specific reviewed references reject yearless, other-year, tr
+  }
+  assert.equal(reviewedSourceForDifferentProduct(kawasaki[0].url,kawasaki[1].url),true);
+ });
++
++
++test("Michelin motorcycle-tire line page is optional only for exact typed parent without fitment or variant inference",()=>{
++ const tires=rows.filter(r=>r.brand==="michelin");assert.equal(tires.length,6);
++ for(const r of tires){
++  const b=brand(r),p=product(r);assert.equal(officialProductSource(b,p),r.url);
++  assert.equal(officialProductSource(b,{...p,name:r.name+" 120/70 ZR17"}),null);
++  assert.equal(officialProductSource(b,{...p,barcodeVariant:{id:"fixture",name:"front"} }),null);
++  const id="00000000-0000-4000-8000-000000000001";
++  assert.equal(officialProductSource({...b,id},{...p,id,key:id}),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(tires[0].url,tires[1].url),true);
++});
+diff --git a/scripts/test-reviewed-michelin-parts-catalog.mjs b/scripts/test-reviewed-michelin-parts-catalog.mjs
+new file mode 100644
+index 0000000..bee07cd
+--- /dev/null
++++ b/scripts/test-reviewed-michelin-parts-catalog.mjs
+@@ -0,0 +1,39 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/automotive/michelin.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import official from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
++import modelRoster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {readCanonicalCategoryFacet,canonicalPhotosAt,canonicalCategoryChoices,chooseCanonicalCategoryStep} from "../lib/canonicalCategoryFunnel.ts";
++test("six source-reviewed tire lines are distinct parent labels under Parts/Motorcycle tires, not sizes or fitment",()=>{
++ assert.deepEqual(doc.products.map(p=>p.name),["Road 6","Road 6 GT","Power 6","Power GP2","Anakee Adventure","Commander III Cruiser"]);
++ assert.deepEqual(brands.find(b=>b.slug==="michelin"),{slug:"michelin",name:"Michelin"});
++ const parent=taxonomy.categories.find(c=>c.slug==="automotive").subcategories.find(c=>c.slug==="parts");
++ assert.equal(parent.subcategories.find(c=>c.slug==="motorcycle-tires").name,"Motorcycle tires");
++ for(const p of doc.products){
++  assert.deepEqual(p.subcategoryPath,["parts","motorcycle-tires"]);assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");
++  assert.match(p.source.url,/^https:\/\/www\.michelinman\.com\/motorcycle\/tires\/michelin-[a-z0-9-]+$/);
++  assert.equal(p.releaseYear,undefined);assert.equal(p.modelNumber,undefined);assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);assert.deepEqual(p.variants,[]);
++  assert.deepEqual(products.find(x=>x.slug===p.slug),{brand:"michelin",slug:p.slug,name:p.name,model:null,category:"automotive"});
++  assert.equal(official.find(x=>x.key===p.slug)?.url,p.source.url);assert.ok(!modelRoster.some(x=>x.product===p.slug));
++ }
++});
++const id=n=>"87700000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("linked canonical tire photos narrow through parts, leaf, maker and exact line without a vehicle mix",()=>{
++ const cat={id:id(1),slug:"automotive",name:"Automotive"};
++ const parts={id:id(2),slug:"parts",name:"Parts",parent_subcategory_id:null,category_id:cat.id};
++ const leaf={id:id(3),slug:"motorcycle-tires",name:"Motorcycle tires",category_id:cat.id,parent_subcategory_id:parts.id,parent_subcategory:parts,catalog_categories:cat};
++ const vehicles={...parts,id:id(4),slug:"vehicles",name:"Vehicles"},car={...leaf,id:id(5),slug:"motorcycles",name:"Motorcycles",parent_subcategory_id:vehicles.id,parent_subcategory:vehicles};
++ const brand={id:id(10),name:"Michelin",slug:"michelin"};
++ const raw=doc.products.map((p,i)=>({id:id(100+i),name:p.name,slug:p.slug,brand_id:brand.id,subcategory_id:leaf.id,catalog_brands:brand,catalog_subcategories:leaf}));
++ const other={id:id(200),name:"Fixture motorcycle",slug:"fixture-motorcycle",brand_id:id(11),subcategory_id:car.id,catalog_brands:{id:id(11),name:"Fixture maker",slug:"fixture-maker"},catalog_subcategories:car};
++ const photos=[...raw,other].map((r,i)=>({id:id(300+i),catalog_product_id:r.id,canonicalCategoryFacet:readCanonicalCategoryFacet(r)}));
++ let s=chooseCanonicalCategoryStep(photos,"automotive",{},parts.id);
++ assert.deepEqual(canonicalCategoryChoices(photos,"automotive",s).choices.map(c=>[c.label,c.count]),[["Motorcycle tires",6]]);
++ s=chooseCanonicalCategoryStep(photos,"automotive",s,leaf.id);s=chooseCanonicalCategoryStep(photos,"automotive",s,brand.id);
++ assert.equal(canonicalPhotosAt(photos,"automotive",s).length,6);
++ s=chooseCanonicalCategoryStep(photos,"automotive",s,raw[0].id);assert.deepEqual(canonicalPhotosAt(photos,"automotive",s),[photos[0]]);
++ assert.deepEqual(canonicalPhotosAt(photos,"automotive",{...s,productId:other.id}),[]);
++});

@@ -1,0 +1,78 @@
+{
+  "baseSource": "d953e8bb827093fb2c50a883cfae29134d0b7f54",
+  "candidateSource": "15f56de867a9ee532d35ef6483a4cde9f2f9925a",
+  "baseOverlaySha256": "58f91ae25b71a2d6ec89ef920fb3c722786b75480226b08c4cdfe8424c2036be",
+  "patchSha256": "98bf1d16f2a6cd04e52a86f11895daba4e5df39bc620888eef683a81e89e917c",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "2f51b1283d555f9bd974c929ca9f7506f1f8248eaee501e215808468449c05a2",
+      "afterSha256": "64aefe664b02f38865ac4b409b407147b6b1d31beff01c071e722a04e8a68cd1"
+    },
+    {
+      "path": "catalog-data/automotive/michelin.json",
+      "beforeSha256": null,
+      "afterSha256": "3c029a56158e773c85aba779124977d3a04c2de3e9fa697e5639f40d2f2bcfa7"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "ee1d2ee4ee2ab16bd25e1770e4829d32b91ce176b79f377024a86be383d4ac1e",
+      "afterSha256": "781a6539a40bb97abbb31fabeed6942c2c0f13a52cafd94229011621220b778e"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "cf8a02709cb60dce149b5fe6ddbf5b967f4d38f498f2818b9f46dd84b2035372",
+      "afterSha256": "96225cb2e38cdeec0d0833211df10f28ae90b4819fe9991e9b506b74dfd21749"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "636cb662cca15e32f4dd246203aacd9656a8b1582b5f0a2b70cede68aae5fe24",
+      "afterSha256": "d31ba58c4d0ade9c3246ca642d85cb663ca18c19f28b2161cf5aa58af62492d0"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "8ca305f7c984ab925d83f3bbbc21bdd8d0a4539d3b8a245c93d2ae075c3cd8f8",
+      "afterSha256": "769e1ceffefc65de139a64c22ca35ad8d82894bce334720034a471c1dda51b09"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "bced5a0515b7de0b79dadf6f12bfdf3e001b8009903f37a48b410ce6feb4463e",
+      "afterSha256": "5b921621d527baf3fa585f897e4731c55dc80396b632dfe44816346775d6b039"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "a01541aaef374d8916040a19257c12f7ef22ed70c268d8a4fe65a36d7a0f6987",
+      "afterSha256": "0293b9124093ae6c7cb35d29d2924d8fdc81fe674791dab07bb963a95f5e090d"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "c0d02d8315794dff6e347ac0ef5c5f8b508fc192a184d4c902d4a52bf3cb25c5",
+      "afterSha256": "0f39cd40bcb4e5b4c8012932080c1d1f9b296d76db3661a423974d9dddae1dc4"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3d1f9f07a55ac285bed0a63d659be769f48f184a64dfb8d57961fd3c1f3910bd",
+      "afterSha256": "33e8eaf374d599aeba2a90590a169957e0fc98b301a9ca86a5ae1183e3e71438"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "4864558dc3a557f376e7a4ba24cd1657d7e09009f937a542edb15360402465f5",
+      "afterSha256": "87f290ada944696f6154fadb21e748ffd81b3b74ee4433e8a65afc8d94f19eb7"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "154c9dbe8a60f1902c3fa7ae48b99b3fb2301f78901775870c00c3c2a6233f0a",
+      "afterSha256": "24ffd0160fe9a08f277edbbbfce62d910ffb27108b468883181e90c1e5acf5c7"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "e7b54aff0d21a80cde0d0310fe7867f0aa0357134acdbf6f966d9c8067867fa2",
+      "afterSha256": "0cc9eeba6842a5caf1aaede827e11911cf285c0695dbe2fe27c707ee486007d0"
+    },
+    {
+      "path": "scripts/test-reviewed-michelin-parts-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "df21f571ed07992219e38c1c5ac90676f15c8d0f253de593b5b6a9a34202a80d"
+    }
+  ]
+}

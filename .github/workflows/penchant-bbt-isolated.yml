@@ -22,16 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium local cleanup retry after reload
+          - group: Michelin parts creator to returning viewer with optional source
             engine: chromium
-            suites: --suite deletedAccountDeviceCleanupGatedReload
-          - group: WebKit local cleanup retry after reload
-            engine: webkit
-            suites: --suite webkitDeletedAccountDeviceCleanupGatedReload
-          - group: Ordinary confirmed deletion removes pending marker
+            suites: --suite creatorMichelinPartsSourceViewerOn
+          - group: Michelin creator posts remain available with parts lane disabled
             engine: chromium
-            suites: --suite deletedAccountDeviceCleanup
-          - group: Local cleanup journal policies and paired native source maps
+            suites: --suite creatorMichelinPartsSourceViewerOff
+          - group: Combined parts, vehicles and workshop plus legacy isolation
+            engine: chromium
+            suites: --suite creatorTaggedVehicleAllDepartments --suite creatorTaggedVehicleBoth --suite creatorTaggedVehicleOff
+          - group: Michelin parent policies and paired native source maps
             engine: native
             suites: ""
     steps:
@@ -2060,6 +2060,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 7-file deleted-account-cleanup-restart overlay.")
           PYOVERLAY
+      - name: Verify exact michelin-parts-discovery overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/michelin-parts-discovery")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="58f91ae25b71a2d6ec89ef920fb3c722786b75480226b08c4cdfe8424c2036be" and len(m["files"])==14
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="98bf1d16f2a6cd04e52a86f11895daba4e5df39bc620888eef683a81e89e917c"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 14-file michelin-parts-discovery overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2069,13 +2090,16 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify account device cleanup policies and native sources
+      - name: Verify Michelin parent and creator parts metadata and native sources
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-deleted-account-device-cleanup.mjs scripts/test-device-caption-draft.mjs scripts/test-device-publish-review.mjs scripts/test-account-deletion-ui.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-michelin-parts-catalog.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
+          node scripts/validate-catalog-data.js
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/reviewed-catalog-baseline.mjs --check
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/deletedAccountDeviceJournal.ts lib/accountDeviceMaintenance.ts lib/deletedAccountDeviceCleanup.ts components/DeviceCleanupNotice.tsx
+          node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts lib/uploadCatalog.ts 'app/category/[category].tsx'
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
