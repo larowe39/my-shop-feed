@@ -1,0 +1,49 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index eacd0c9..2d5c440 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -220,6 +220,7 @@ const suites = Object.freeze({
+   sourceReviewedStussyUnisexFashionFunnel:{PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL:"1",PENCHANT_SMOKE_REVIEWED_FASHION_FACETS:"stussy",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot"},
+   discoveryPracticePhotoWall:{PENCHANT_SMOKE_DISCOVERY_PRACTICE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   fashionPracticePhotoWall:{PENCHANT_SMOKE_RECOVERED_FASHION:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitDiscoveryPracticeKeyboard:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_DISCOVERY_PRACTICE:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   discoveryPracticePhotoWallOff:{PENCHANT_SMOKE_DISCOVERY_PRACTICE:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorBrandPngPublishLoop:{PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_STATIC_PNG_COPY:"brand",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   quickCurvedBrandRecoveryOn:{PENCHANT_SMOKE_QUICK_CURVED_BRAND:"on",PENCHANT_SMOKE_PADDED_CURVED_BRAND:"frame",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND:"on",PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND_PUBLISH:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_COMPACT_LOCAL_LABEL_RECOVERY:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c8371c3..118a688 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -7029,8 +7029,17 @@ test(discoveryPhotoRecovery
+       assert.equal(await tiles.count(),4);await tiles.nth(2).locator("img").evaluate(img=>img.decode());
+       await search.scrollIntoViewIfNeeded();await search.fill("workshop drill");
+       await tiles.nth(1).waitFor();assert.equal(await tiles.count(),2);
+-      const cdp=await context.newCDPSession(page);
+       await first.scrollIntoViewIfNeeded();
++      const dialog=page.getByRole("dialog");
++      const add=dialog.getByRole("button",{name:"Add to list: Practice favorites",exact:true});
++      if(appWebKit){
++        // No CDP touch emulation exists in Linux WebKit. Exercise the real
++        // keyboard fallback on the same local-only illustration store.
++        await first.press("Shift+F10");
++        await dialog.getByRole("heading",{name:"Organize photo",exact:true}).waitFor();
++        await add.waitFor();await add.press("Enter");
++      }else{
++      const cdp=await context.newCDPSession(page);
+       const point=async target=>{const r=await target.boundingBox();assert.ok(r?.width&&r?.height);return{x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)};};
+       const tap=async(hold=false)=>{const pos=await point(first);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{...pos,id:2}]});if(!hold)await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});};
+       const doubleTap=async()=>{
+@@ -7043,10 +7052,11 @@ test(discoveryPhotoRecovery
+         assert.ok(Date.now()-released<280,"practice fixture second contact must finish within the tap window");
+       };
+       await doubleTap();await practice.getByText(/Practice likes: 1/).waitFor();
+-      await tap(true);const dialog=page.getByRole("dialog");await dialog.getByRole("heading",{name:"Organize photo",exact:true}).waitFor();
+-      const add=dialog.getByRole("button",{name:"Add to list: Practice favorites",exact:true});await add.waitFor();
++      await tap(true);await dialog.getByRole("heading",{name:"Organize photo",exact:true}).waitFor();
++      await add.waitFor();
+       await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{...await point(add),id:2}]});
+       await dialog.getByTestId("collection-drag-ghost").waitFor();await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
++      }
+       await dialog.getByRole("button",{name:"Remove from list: Practice favorites",exact:true}).waitFor();
+       await dialog.getByRole("button",{name:"Done organizing",exact:true}).click();await dialog.waitFor({state:"hidden"});
+       await practice.getByRole("button",{name:"View Practice favorites",exact:true}).click();await first.waitFor();assert.equal(await tiles.count(),1);
