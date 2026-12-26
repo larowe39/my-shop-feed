@@ -1,0 +1,13 @@
+{
+  "baseSource": "295e1e2a8a76245991b5def3bb82db733403819f",
+  "candidateSource": "0281f15c43e1880110a8525814271587b0897c43",
+  "baseOverlaySha256": "344ef4bc5ee623fb9f75a2597ac10f926e6e7e511a7424136cf3c8f631ece932",
+  "patchSha256": "70c4aa35d39d095e7bb7dc93cb455a0a1b267324d772a40a91e1eb67c2984e43",
+  "files": [
+    {
+      "path": "scripts/test-classical-capture-worksheet.mjs",
+      "beforeSha256": "54a77c45111bd126ef824cd63ea36d7e46d632205886ed6ca4052b8d477db65f",
+      "afterSha256": "b4255620a08135d5d90bd9187c27e2989c7dbc3c3f9f4b9f0be50fe4940600d6"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+diff --git a/scripts/test-classical-capture-worksheet.mjs b/scripts/test-classical-capture-worksheet.mjs
+index 7530e03..e0f3d1d 100644
+--- a/scripts/test-classical-capture-worksheet.mjs
++++ b/scripts/test-classical-capture-worksheet.mjs
+@@ -28,8 +28,11 @@ test("reject duplicate catalog keys, malformed policy, and unreviewable source c
+ });
+ test("actual checked-in Red Bull metadata produces a bounded local capture worksheet, never a rights assertion",()=>{
+  const r=plan({catalog:planVisualReferenceAcquisition(readRepositoryVisualCatalog()),maker:"red-bull",category:"food-drink"});
+- assert.equal(r.knownBaseProducts,3);assert.equal(r.variantCoverageSlots,12);assert.equal(r.referenceCount,18);assert.equal(r.queryCount,915);
+- assert.deepEqual(r.queryBatches.map(x=>x.slots.length),[400,400,115]);assert.equal(r.referenceRightsVerified,false);assert.equal(r.releaseAuthorized,false);
++ assert.deepEqual(r.sourceKeys, ["red-bull/red-bull-amber-edition", "red-bull/red-bull-energy-drink", "red-bull/red-bull-red-edition", "red-bull/red-bull-sea-blue-edition", "red-bull/red-bull-sea-blue-edition-sugarfree", "red-bull/red-bull-sugarfree", "red-bull/red-bull-yellow-edition", "red-bull/red-bull-zero"]);
++ assert.equal(r.knownBaseProducts,8);assert.equal(r.variantCoverageSlots,28);assert.equal(r.referenceCount,44);assert.equal(r.queryCount,945);
++ assert.deepEqual(r.queryBatches.map(x=>x.slots.length),[400,400,145]);
++ for(const k of r.sourceKeys){assert.equal(r.referenceSlots.filter(x=>x.productKey===k&&x.view==="base").length,2);for(const group of ["known","difficult-known"])assert.equal(r.queryBatches.flatMap(b=>b.slots).filter(x=>x.expectedProductKey===k&&x.group===group).length,3);}
++ assert.equal(r.referenceRightsVerified,false);assert.equal(r.fullCohortVerified,false);assert.equal(r.independentCaptureVerified,false);assert.equal(r.variantAutofill,false);assert.equal(r.releaseAuthorized,false);
+ });
+ 
+ test("operator template has stable filenames but explicitly missing rights, capture and completeness attestations",()=>{
