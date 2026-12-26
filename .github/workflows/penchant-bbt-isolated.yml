@@ -22,13 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Michelin printed label to returning viewer
+          - group: M12 explicit tool model to returning viewer
             engine: chromium
-            suites: --suite creatorMichelinPrintedParentViewer
-          - group: Michelin printed label disabled and size rejected
+            suites: --suite creatorM12PrintedModelViewer
+          - group: M12 printed model disabled and kit rejected
             engine: chromium
-            suites: --suite creatorMichelinPrintedParentOff
-          - group: Michelin manual label policies and native source maps
+            suites: --suite creatorM12PrintedModelOff
+          - group: Prior typed M12 tool and kit optional-source distinction
+            engine: chromium
+            suites: --suite reviewedMilwaukeeM12WorkshopCreatorViewerJourney --suite reviewedMilwaukeeM12WorkshopSourceOff
+          - group: Michelin WebKit actual local reader and disabled
+            engine: webkit
+            suites: --suite webkitMichelinPrintedParentViewer --suite webkitMichelinPrintedParentOff
+          - group: Strict model and tire policies and native source maps
             engine: native
             suites: ""
     steps:
@@ -2120,6 +2126,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 9-file michelin-manual-printed-parent overlay.")
           PYOVERLAY
+      - name: Verify exact m12-manual-printed-model overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/m12-manual-printed-model")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="879500f4b0d428ba4519aa228824ad5fbfa24dd80c63d4c7ca3e1b35b4741474" and len(m["files"])==11
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="def6fce0d76c8c88793fff078258f848ad75d2c4af5cdf6ac8cb116d2486920c"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 11-file m12-manual-printed-model overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2133,9 +2160,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-michelin-printed-parent.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-local-known-printed-brand.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-milwaukee-m12-printed-model.mjs scripts/test-reviewed-michelin-printed-parent.mjs scripts/test-reviewed-fishing-printed-parent.mjs scripts/test-local-known-printed-brand.mjs scripts/test-assess-pilot-flag-plan.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture lib/reviewedMichelinPrintedParent.ts "app/(tabs)/upload.tsx"
+          node scripts/check-native-pilot.mjs --ios-vision-adapter-fixture lib/reviewedMichelinPrintedParent.ts lib/reviewedMilwaukeeM12PrintedModel.ts "app/(tabs)/upload.tsx"
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

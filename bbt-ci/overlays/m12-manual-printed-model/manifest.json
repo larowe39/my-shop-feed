@@ -1,0 +1,63 @@
+{
+  "baseSource": "bbb38a5d019c65ce0738cae1f84306c542b6bbf3",
+  "candidateSource": "fb9592716a16f146905b8917f8b5205924594576",
+  "baseOverlaySha256": "879500f4b0d428ba4519aa228824ad5fbfa24dd80c63d4c7ca3e1b35b4741474",
+  "patchSha256": "def6fce0d76c8c88793fff078258f848ad75d2c4af5cdf6ac8cb116d2486920c",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "704061394804c647c019222c8a9ab263feaf7c134a9ff10e96fdee1e9e081bc3",
+      "afterSha256": "b16b853f974aba38216a158e50bff8fc4db0c4328d5565c9e53e9f9aa56cb51b"
+    },
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "980ad16ece9cc4ed703e24012618be3560f88ae99383c94e6d4c867929928f77",
+      "afterSha256": "f291949e57cd722d9397fba38c1e38fad2c461012d223f0971c519184eb2b72a"
+    },
+    {
+      "path": "components/LocalWebLabelReview.web.tsx",
+      "beforeSha256": "b4c996bdc60274eba9f0168bf871a4d3117593ebba1f803f39b68f8bc9133f7a",
+      "afterSha256": "f80b5f68d11ef968937639aff65adade31bda91105272dcf99f6cd3ef320a9c0"
+    },
+    {
+      "path": "lib/localWebLabelSuggestion.ts",
+      "beforeSha256": "2c784d80f0dcd4f484fb91a66e10a7a4da5ed486fce880af250fe2d883ce9a81",
+      "afterSha256": "04aa2e59a6d464373b7b236eeb696db63770fd3bd425b4f959e6ce4a72ad4486"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "32ba5c8b9b21ddd9c7a06f53c8839da6180acf466409310edfa3ac3f4f54e949",
+      "afterSha256": "d0ec8ad5d53170e6c2d72157fb0ce6d7dfe17ff489aa5bd14ad6573b6ce1dbea"
+    },
+    {
+      "path": "lib/reviewedMilwaukeeM12PrintedModel.ts",
+      "beforeSha256": null,
+      "afterSha256": "57bb6603757b89e48036fcf29cd08a860eb64aa4a62cebc2d72b7ff12be1f35d"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "d8a19455408d1cdc3813a063f4ec6c687de275cf2d9118b82d401d321e61e729",
+      "afterSha256": "d75b032f6a1301eae4cfce120f657fcc47656397134f1365a20989e90f51872f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5f06452cda388959bca3b668cf02e599585c477a12e36e035d9540b3261fb975",
+      "afterSha256": "11721eb0f9c7d54f51a3126ce459d9580697c2148d29672b81e13d6db8210318"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "987c57662a515cc140d9467c4fbb518a1e29b31d6c523c3620ee041655aab4ec",
+      "afterSha256": "7931adfa82ef0f577f5be580ed0194a817201ff02590617e6f7ee56f6adac53d"
+    },
+    {
+      "path": "scripts/test-reviewed-michelin-printed-parent.mjs",
+      "beforeSha256": "10235f5b39822b890fc86cc8a4c396222a30942dfacd5f753606a5d1de5723c0",
+      "afterSha256": "4c6ac5fe20276293605f479113a5d499813093bf5145945ab2c7865dd7c7f4d9"
+    },
+    {
+      "path": "scripts/test-reviewed-milwaukee-m12-printed-model.mjs",
+      "beforeSha256": null,
+      "afterSha256": "171433913030cba699c9600e2d48e2414690cca018cac2fd2e3efb127d7dbe1c"
+    }
+  ]
+}
