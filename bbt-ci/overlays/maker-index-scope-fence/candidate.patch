@@ -1,0 +1,102 @@
+diff --git a/lib/uploadProductResponseCoherence.ts b/lib/uploadProductResponseCoherence.ts
+index 63e3caf6a72febad8097b3e75d471ce58adbadb8..3e8759aa52a7e7d08dbaab590308df6b73a20266 100644
+--- a/lib/uploadProductResponseCoherence.ts
++++ b/lib/uploadProductResponseCoherence.ts
+@@ -27,7 +27,11 @@ export function verifyUploadProductPage<P extends ProductIdentity>(value:unknown
+       scope.kind==="slug"?typeof row.slug==="string"&&row.slug.startsWith(scope.term):
+       scope.kind==="name"?literal(row.name).includes(literal(scope.term)):
+       typeof row.model_number==="string"&&literal(row.model_number).includes(literal(scope.term)));
+-    if(!matches){coherent=false;continue;}
++    if(!matches){
++      // A returned identity outside the exact requested maker index is not
++      // trusted simply because another index also returned its canonical ID.
++      coherent=false;conflicts.add(canonical);continue;
++    }
+     const item=read(row);
+     if(!item||item.id!==row.id){coherent=false;conflicts.add(canonical);continue;}
+     const old=seen.get(item.id);
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b2fcfd3cd02e0c45d8b4a5fae92e4f609fa0b2bd..281842e9f3ca6b4b78d78a7b400c3fb992741ce7 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14024,7 +14024,7 @@ test(discoveryPhotoRecovery
+             scope.push(q.get("brand_id"));
+             if(q.has("gtin")||q.has("upc")){
+               const index=q.has("upc")?"upc":"gtin";assert.ok(q.get(index)?.includes(code));
+-              return r.fulfill({json:index==="gtin"?[]:phase==="broken"?[make(2,"Wrong direct code",{[index]:"000000000000"})]:[make(7,"Verified direct code",{[index]:code})]});
++              return r.fulfill({json:index==="gtin"?[]:phase==="broken"?[make(2,"Wrong direct code",{[index]:"000000000000"})]:phase==="scope"?[make(6,"Verified package parent",{[index]:"000000000000"}),make(7,"Verified direct code",{[index]:code})]:[make(7,"Verified direct code",{[index]:code})]});
+             }
+             if(q.has("id")){
+               hydrated.push(q.get("id"));return r.fulfill({json:phase==="broken"?[make(8,"Wrong hydrated parent")]:[make(6,"Verified package parent")]});
+@@ -14040,6 +14040,11 @@ test(discoveryPhotoRecovery
+         assert.equal(await page.getByRole("button",{name:/^Product suggestion:/}).count(),0);
+         assert.equal(await visibleText("No matching products for Fixture Maker. You can still post.").count(),0);
+         assert.deepEqual(hydrated,["in.("+id(6)+")"]);
++        phase="scope";await retry.click();
++        await page.getByRole("button",{name:"Product suggestion: Verified direct code",exact:true}).waitFor();
++        await retry.waitFor();
++        assert.equal(await page.getByRole("button",{name:"Product suggestion: Verified package parent",exact:true}).count(),0,
++          "an out-of-scope direct code cannot re-enter by variant-parent hydration");
+         phase="correct";await retry.click();
+         await page.getByRole("button",{name:"Product suggestion: Verified direct code",exact:true}).waitFor();
+         await page.getByRole("button",{name:"Product suggestion: Verified package parent",exact:true}).waitFor();
+@@ -14048,7 +14053,7 @@ test(discoveryPhotoRecovery
+         await visibleText("Electronics · Filled from the product").waitFor();
+         assert.ok(scope.length&&scope.every(x=>x==="eq."+maker.id));
+         assert.ok(variantScope.length>=4&&variantScope.every(x=>x==="eq."+maker.id));
+-        assert.deepEqual(hydrated,["in.("+id(6)+")","in.("+id(6)+")"]);
++        assert.deepEqual(hydrated,Array(3).fill("in.("+id(6)+")"));
+         assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
+       if(process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE){
+@@ -14133,7 +14138,7 @@ test(discoveryPhotoRecovery
+             if(q.has("id"))return r.fulfill({json:[make(6,"Wrong alias result")]});
+             if(q.get("name")==="ilike.%Zephyr%"){
+               queries++;
+-              return r.fulfill({json:phase==="broken"?[make(2,"Unrelated same maker"),make(3,"Zephyr wrong maker",null,{brand_id:id(99)})]:phase==="case"?[make(4,"Zephyr contradictory",null,{id:id(4).toUpperCase()}),make(7,"Zephyr radio")]:[make(7,"Zephyr radio")]});
++              return r.fulfill({json:phase==="broken"?[make(2,"Unrelated same maker"),make(3,"Zephyr wrong maker",null,{brand_id:id(99)})]:phase==="scope"?[make(4,"Unrelated receiver revision",null),make(7,"Zephyr radio")]:phase==="case"?[make(4,"Zephyr contradictory",null,{id:id(4).toUpperCase()}),make(7,"Zephyr radio")]:[make(7,"Zephyr radio")]});
+             }
+             if(q.get("model_number")==="ilike.%Zephyr%")return r.fulfill({json:[make(4,"Fixture receiver","Zephyr-X")]});
+             if(q.get("slug")==="like.zephyr%")return r.fulfill({json:phase==="broken"?[make(8,"Wrong slug",null,{slug:"different"})]:[]});
+@@ -14158,6 +14163,16 @@ test(discoveryPhotoRecovery
+         await search.fill("Crowded");
+         await visibleText("Showing up to 20 product suggestions. Narrow your search.").waitFor();
+         assert.equal(await page.getByRole("button",{name:/^Product suggestion: Crowded fixture/}).count(),20);
++        phase="scope";await search.fill("Zephyr");await retry.waitFor();
++        await page.getByRole("button",{name:"Product suggestion: Zephyr radio",exact:true}).waitFor();
++        assert.equal(await page.getByRole("button",{name:"Product suggestion: Fixture receiver, Zephyr-X",exact:true}).count(),0,
++          "same canonical product returned outside the name scope cannot be selected via its model index");
++        assert.equal(await page.getByRole("button",{name:"Product suggestion: Unrelated receiver revision",exact:true}).count(),0);
++        phase="correct";await retry.click();
++        await page.getByRole("button",{name:"Product suggestion: Fixture receiver, Zephyr-X",exact:true}).waitFor();
++        assert.equal(await retry.count(),0);
++        await search.fill("Crowded");
++        await visibleText("Showing up to 20 product suggestions. Narrow your search.").waitFor();
+         phase="case";await search.fill("Zephyr");await retry.waitFor();
+         await page.getByRole("button",{name:"Product suggestion: Zephyr radio",exact:true}).waitFor();
+         assert.equal(await page.getByRole("button",{name:"Product suggestion: Fixture receiver, Zephyr-X",exact:true}).count(),0);
+diff --git a/scripts/test-upload-product-response-coherence.mjs b/scripts/test-upload-product-response-coherence.mjs
+index 12757c32deae7111dd88a7c111ae4003587037dc..336741acfeda2757a8260850621dd3429096318a 100644
+--- a/scripts/test-upload-product-response-coherence.mjs
++++ b/scripts/test-upload-product-response-coherence.mjs
+@@ -84,3 +84,20 @@ test("a case-variant or invalid exact variant receipt fences the same canonical
+  assert.deepEqual(mergeVariants([a,b]).ids,[]);assert.equal(mergeVariants([a,b]).coherent,false);
+  assert.deepEqual(new Set(mergeVariants([a,b]).conflictedIds),new Set([id(2),id(3)]));
+ });
++
++test("out-of-scope identity cannot reappear through another seemingly valid maker index",()=>{
++ const good=page([row(2),row(3)],{kind:"name",term:"fixture"});
++ for(const bad of [
++  page([row(2,{name:"Unrelated product",model_number:"WRONG"})],{kind:"name",term:"fixture"}),
++  page([row(2,{model_number:"WRONG"})],{kind:"model",term:"TX_12"}),
++  page([row(2,{slug:"unrelated"})],{kind:"slug",term:"fixture"}),
++  page([row(2)],{kind:"ids",ids:[id(99)]}),
++  page([row(2,{gtin:"00000000000000"})],{kind:"code",field:"gtin",forms:["00012345678905"]})
++ ]){
++  assert.equal(bad.coherent,false);
++  assert.deepEqual(merge([good,bad]).rows.map(r=>r.id),[id(3)]);
++  assert.deepEqual(merge([bad,good]).rows.map(r=>r.id),[id(3)]);
++ }
++ const duplicate=page([row(2),row(2,{name:"Unrelated",model_number:"WRONG"}),row(3)],{kind:"name",term:"fixture"});
++ assert.deepEqual(duplicate.rows.map(r=>r.id),[id(3)]);
++});

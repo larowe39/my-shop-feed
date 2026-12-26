@@ -15,20 +15,20 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Numeric Storage status - ${{ matrix.group }}
+    name: Maker product index scope - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Contradictory numeric receipt raw HTTP recovery
-            suites: --suite stageStorageNumericStatusConflict
-          - group: Existing structured and retired status recovery
-            suites: --suite stageStorageStructuredCode --suite stageStorageOversizeRetiresCopy
-          - group: Private Ledger with conflict
-            suites: --suite stageStorageConflictPrivateLedger
-          - group: Exact SDK and native status policy
+          - group: Product search name model slug scope and safe retry
+            suites: --suite productReplyCoherence
+          - group: Direct UPC and variant hydration scope conflict
+            suites: --suite makerBarcodeReplyFence
+          - group: Alias and typed product picker fallback
+            suites: --suite catalogAliasReceiptFence --suite taggedComposerProductSuggestionRank
+          - group: Exact identity policy and native maker picker
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -1174,6 +1174,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact eight-file numeric Storage status and raw HTTP recovery overlay.")
           PYOVERLAY
+      - name: Verify exact maker product index scope overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/maker-index-scope-fence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="d622c740b8b8e663d0b8fb7cea4b4761050761567e8f415df8052d9edf7fba7b" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="5748a152051bd1eeb63c27ed4457a23a9e1300f05bbf0f11e2e507c4927fa943"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact three-file maker product index scope fence and synthetic retry overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1183,19 +1204,19 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify bounded receipts and real SDK transport
+      - name: Verify maker product identity policies and native source
         if: matrix.suites == ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-photo-storage-receipt-bounds.mjs scripts/test-photo-storage-receipt-code.mjs scripts/test-photo-storage-receipt-capture.mjs scripts/test-photo-upload-transport.mjs scripts/test-upload-diagnostic-ledger.mjs scripts/test-photo-publish-receipt.mjs scripts/test-photo-publish-diagnostic.mjs
+          node --experimental-strip-types --test scripts/test-upload-product-response-coherence.mjs scripts/test-upload-catalog-alias-receipt.mjs scripts/test-upload-catalog-suggestion-index.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/photoStorageReceiptCode.ts lib/photoStorageReceiptCapture.ts lib/photoUploadTransport.ts lib/storeListingPhoto.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/uploadProductResponseCoherence.ts lib/uploadCatalog.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify bounded diagnostic and preserved draft recovery
+      - name: Verify product identity and manual picker recovery
         if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}
