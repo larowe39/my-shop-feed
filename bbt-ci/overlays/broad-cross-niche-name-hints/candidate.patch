@@ -1,0 +1,698 @@
+diff --git a/docs/reviewed-brand-name-hints.json b/docs/reviewed-brand-name-hints.json
+index c6b5b7b..6d293db 100644
+--- a/docs/reviewed-brand-name-hints.json
++++ b/docs/reviewed-brand-name-hints.json
+@@ -6,6 +6,13 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "all-clad",
++    "name": "All-Clad",
++    "source": "https://www.all-clad.com/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "allsaints",
+     "name": "ALLSAINTS",
+@@ -48,6 +55,13 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "big-agnes",
++    "name": "Big Agnes",
++    "source": "https://www.bigagnes.com/collections/tents",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "blackstone",
+     "name": "Blackstone",
+@@ -90,6 +104,27 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "cannondale",
++    "name": "Cannondale",
++    "source": "https://www.cannondale.com/en-us",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "canyon",
++    "name": "Canyon",
++    "source": "https://www.canyon.com/en-us/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "chemex",
++    "name": "CHEMEX",
++    "source": "https://chemexcoffeemaker.com/pages/about-us",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "chobani",
+     "name": "Chobani",
+@@ -111,6 +146,13 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "denon",
++    "name": "Denon",
++    "source": "https://www.denon.com/en/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "dickies",
+     "name": "Dickies",
+@@ -139,6 +181,13 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "ego",
++    "name": "EGO",
++    "source": "https://egopowerplus.com/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "elf-cosmetics",
+     "name": "e.l.f. Cosmetics",
+@@ -153,6 +202,20 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "first-aid-beauty",
++    "name": "First Aid Beauty",
++    "source": "https://www.firstaidbeauty.com/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "focal",
++    "name": "Focal",
++    "source": "https://www.focal.com/about-focal",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "gap",
+     "name": "Gap",
+@@ -174,6 +237,13 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "hario",
++    "name": "Hario",
++    "source": "https://www.hario-usa.com/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "harley-davidson",
+     "name": "Harley-Davidson",
+@@ -195,6 +265,13 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "husqvarna",
++    "name": "Husqvarna",
++    "source": "https://www.husqvarna.com/us/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "hydro-flask",
+     "name": "Hydro Flask",
+@@ -230,6 +307,13 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "karcher",
++    "name": "Kärcher",
++    "source": "https://www.karcher.com/us/en/company",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "kawasaki",
+     "name": "Kawasaki",
+@@ -237,6 +321,13 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "kef",
++    "name": "KEF",
++    "source": "https://us.kef.com/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "klipsch",
+     "name": "Klipsch",
+@@ -258,6 +349,13 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "la-roche-posay",
++    "name": "La Roche-Posay",
++    "source": "https://www.laroche-posay.us/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "ll-bean",
+     "name": "L.L.Bean",
+@@ -272,6 +370,20 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "mammut",
++    "name": "Mammut",
++    "source": "https://www.mammut.com/us/en/category/5818/clothing",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "marantz",
++    "name": "Marantz",
++    "source": "https://www.marantz.com/en-us/world-of-marantz/our-story.html",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "marine-layer",
+     "name": "Marine Layer",
+@@ -307,6 +419,13 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "olaplex",
++    "name": "OLAPLEX",
++    "source": "https://olaplex.com/",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "old-navy",
+     "name": "Old Navy",
+@@ -321,6 +440,13 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "outdoor-research",
++    "name": "Outdoor Research",
++    "source": "https://www.outdoorresearch.com/pages/our-story",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "owala",
+     "name": "Owala",
+@@ -391,6 +517,13 @@
+     "lastVerifiedAt": "2026-12-24",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "smeg",
++    "name": "Smeg",
++    "source": "https://www.smeg.com/us/company/about-us",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "snap-on",
+     "name": "Snap-on",
+@@ -398,6 +531,20 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "specialized",
++    "name": "Specialized",
++    "source": "https://www.specialized.com/us/en/shop/bikes",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "stihl",
++    "name": "STIHL",
++    "source": "https://www.stihlusa.com/en/support/about-stihl",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "taylor-stitch",
+     "name": "Taylor Stitch",
+@@ -412,6 +559,20 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "the-ordinary",
++    "name": "The Ordinary",
++    "source": "https://theordinary.com/en-us",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
++  {
++    "slug": "therm-a-rest",
++    "name": "Therm-a-Rest",
++    "source": "https://cascadedesigns.com/pages/thermarest",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "tonal",
+     "name": "Tonal",
+@@ -419,6 +580,13 @@
+     "lastVerifiedAt": "2026-12-26",
+     "kind": "manufacturer-name-only"
+   },
++  {
++    "slug": "trek",
++    "name": "Trek",
++    "source": "https://www.trekbikes.com/us/en_US",
++    "lastVerifiedAt": "2026-12-26",
++    "kind": "manufacturer-name-only"
++  },
+   {
+     "slug": "triumph-motorcycles",
+     "name": "Triumph Motorcycles",
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index c2c9f30..e0dbcee 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -108,6 +108,10 @@ const nameHints=roster.filter(row=>!catalogNameKeys.has(clean(row.name).replace(
+  // Generic short words (GAP, Igloo, Lodge) do not gain veto authority solely
+  // because they appear as typed/manual hints. Require the exact complete line
+  // and the same existing confidence threshold for the enumerated short names.
++// These common words have verified manufacturer names, but text extracted
++// from unrelated labels can use them descriptively. Keep their typed name
++// suggestions while withholding printed-name proposals and competing vetoes.
++const typedOnlyGenericNameHintSlugs=new Set(["name-hint-specialized","name-hint-canyon","name-hint-trek","name-hint-focal","name-hint-ego","name-hint-the-ordinary"]);
+ const distinctiveShortNameHintSlugs=new Set(["name-hint-owala","name-hint-wiha","name-hint-wera","name-hint-vuori","name-hint-bodum"]);
+ // Complete competing reviewed maker lines are a recognition safety veto,
+ // independently of whether the name-only suggestion UI is enabled. Catalog
+@@ -122,7 +126,7 @@ export function observedCompleteReviewedMakerSlugs(lines:readonly WebLabelLine[]
+    if(ambiguousStanley(form)){found.add("stanley");found.add("stanley-tools");continue;}
+    for(const choice of choices)if(choice.forms.includes(form))found.add(choice.brand.slug);
+    if(line.confidence>=.94)for(const hint of nameHints){
+-     if((hint.form.replace(/ /g,"").length>=6||distinctiveShortNameHintSlugs.has(hint.brand.slug))&&form===hint.form)found.add(hint.brand.slug);
++     if(!typedOnlyGenericNameHintSlugs.has(hint.brand.slug)&&(hint.form.replace(/ /g,"").length>=6||distinctiveShortNameHintSlugs.has(hint.brand.slug))&&form===hint.form)found.add(hint.brand.slug);
+    }
+  }
+  return [...found];
+@@ -155,7 +159,7 @@ export type PrintedNameHintReview={state:"none"}|{state:"ambiguous"}|{state:"rev
+ export function reviewPrintedNameHint(lines:readonly WebLabelLine[],enabled=LOCAL_PRINTED_NAME_HINT_REVIEW):PrintedNameHintReview{
+  if(!enabled||!Array.isArray(lines)||lines.length>32)return {state:"none"};
+  const observed=lines.filter(line=>validText(line)&&line.confidence>=.75).map(line=>({text:clean(line.text),confidence:line.confidence}));
+- const hints=nameHints.filter(({form})=>observed.some(line=>line.text===form||(form.length>=5&&contains(line.text,form))));
++ const hints=nameHints.filter(({form,brand})=>!typedOnlyGenericNameHintSlugs.has(brand.slug)&&observed.some(line=>line.text===form||(form.length>=5&&contains(line.text,form))));
+  if(!hints.length)return {state:"none"};
+  // Any distinct supported maker is a veto, including a weaker competing
+  // name, or a complete product label containing a catalog maker.
+diff --git a/lib/reviewedBrandNameHints.json b/lib/reviewedBrandNameHints.json
+index bb71b21..ae9ca37 100644
+--- a/lib/reviewedBrandNameHints.json
++++ b/lib/reviewedBrandNameHints.json
+@@ -3,6 +3,10 @@
+     "slug": "name-hint-abercrombie-fitch",
+     "name": "Abercrombie & Fitch"
+   },
++  {
++    "slug": "name-hint-all-clad",
++    "name": "All-Clad"
++  },
+   {
+     "slug": "name-hint-allsaints",
+     "name": "ALLSAINTS"
+@@ -27,6 +31,10 @@
+     "slug": "name-hint-bang-olufsen",
+     "name": "Bang & Olufsen"
+   },
++  {
++    "slug": "name-hint-big-agnes",
++    "name": "Big Agnes"
++  },
+   {
+     "slug": "name-hint-blackstone",
+     "name": "Blackstone"
+@@ -51,6 +59,18 @@
+     "slug": "name-hint-camelbak",
+     "name": "CamelBak"
+   },
++  {
++    "slug": "name-hint-cannondale",
++    "name": "Cannondale"
++  },
++  {
++    "slug": "name-hint-canyon",
++    "name": "Canyon"
++  },
++  {
++    "slug": "name-hint-chemex",
++    "name": "CHEMEX"
++  },
+   {
+     "slug": "name-hint-chobani",
+     "name": "Chobani"
+@@ -63,6 +83,10 @@
+     "slug": "name-hint-darn-tough",
+     "name": "Darn Tough"
+   },
++  {
++    "slug": "name-hint-denon",
++    "name": "Denon"
++  },
+   {
+     "slug": "name-hint-dickies",
+     "name": "Dickies"
+@@ -79,6 +103,10 @@
+     "slug": "name-hint-eddie-bauer",
+     "name": "Eddie Bauer"
+   },
++  {
++    "slug": "name-hint-ego",
++    "name": "EGO"
++  },
+   {
+     "slug": "name-hint-elf-cosmetics",
+     "name": "e.l.f. Cosmetics"
+@@ -87,6 +115,14 @@
+     "slug": "name-hint-everlane",
+     "name": "Everlane"
+   },
++  {
++    "slug": "name-hint-first-aid-beauty",
++    "name": "First Aid Beauty"
++  },
++  {
++    "slug": "name-hint-focal",
++    "name": "Focal"
++  },
+   {
+     "slug": "name-hint-gap",
+     "name": "Gap"
+@@ -99,6 +135,10 @@
+     "slug": "name-hint-glossier",
+     "name": "Glossier"
+   },
++  {
++    "slug": "name-hint-hario",
++    "name": "Hario"
++  },
+   {
+     "slug": "name-hint-harley-davidson",
+     "name": "Harley-Davidson"
+@@ -111,6 +151,10 @@
+     "slug": "name-hint-honda",
+     "name": "Honda"
+   },
++  {
++    "slug": "name-hint-husqvarna",
++    "name": "Husqvarna"
++  },
+   {
+     "slug": "name-hint-hydro-flask",
+     "name": "Hydro Flask"
+@@ -131,10 +175,18 @@
+     "slug": "name-hint-kamado-joe",
+     "name": "Kamado Joe"
+   },
++  {
++    "slug": "name-hint-karcher",
++    "name": "Kärcher"
++  },
+   {
+     "slug": "name-hint-kawasaki",
+     "name": "Kawasaki"
+   },
++  {
++    "slug": "name-hint-kef",
++    "name": "KEF"
++  },
+   {
+     "slug": "name-hint-klipsch",
+     "name": "Klipsch"
+@@ -147,6 +199,10 @@
+     "slug": "name-hint-la-colombe",
+     "name": "La Colombe"
+   },
++  {
++    "slug": "name-hint-la-roche-posay",
++    "name": "La Roche-Posay"
++  },
+   {
+     "slug": "name-hint-ll-bean",
+     "name": "L.L.Bean"
+@@ -155,6 +211,14 @@
+     "slug": "name-hint-lodge-cast-iron",
+     "name": "Lodge Cast Iron"
+   },
++  {
++    "slug": "name-hint-mammut",
++    "name": "Mammut"
++  },
++  {
++    "slug": "name-hint-marantz",
++    "name": "Marantz"
++  },
+   {
+     "slug": "name-hint-marine-layer",
+     "name": "Marine Layer"
+@@ -175,6 +239,10 @@
+     "slug": "name-hint-nemo-equipment",
+     "name": "NEMO Equipment"
+   },
++  {
++    "slug": "name-hint-olaplex",
++    "name": "OLAPLEX"
++  },
+   {
+     "slug": "name-hint-old-navy",
+     "name": "Old Navy"
+@@ -183,6 +251,10 @@
+     "slug": "name-hint-otterbox",
+     "name": "OtterBox"
+   },
++  {
++    "slug": "name-hint-outdoor-research",
++    "name": "Outdoor Research"
++  },
+   {
+     "slug": "name-hint-owala",
+     "name": "Owala"
+@@ -223,10 +295,22 @@
+     "slug": "name-hint-ski-doo",
+     "name": "Ski-Doo"
+   },
++  {
++    "slug": "name-hint-smeg",
++    "name": "Smeg"
++  },
+   {
+     "slug": "name-hint-snap-on",
+     "name": "Snap-on"
+   },
++  {
++    "slug": "name-hint-specialized",
++    "name": "Specialized"
++  },
++  {
++    "slug": "name-hint-stihl",
++    "name": "STIHL"
++  },
+   {
+     "slug": "name-hint-taylor-stitch",
+     "name": "Taylor Stitch"
+@@ -235,10 +319,22 @@
+     "slug": "name-hint-tekton",
+     "name": "TEKTON"
+   },
++  {
++    "slug": "name-hint-the-ordinary",
++    "name": "The Ordinary"
++  },
++  {
++    "slug": "name-hint-therm-a-rest",
++    "name": "Therm-a-Rest"
++  },
+   {
+     "slug": "name-hint-tonal",
+     "name": "Tonal"
+   },
++  {
++    "slug": "name-hint-trek",
++    "name": "Trek"
++  },
+   {
+     "slug": "name-hint-triumph-motorcycles",
+     "name": "Triumph Motorcycles"
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 88bd734..8df4b75 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -201,6 +201,9 @@ const suites = Object.freeze({
+   expandedCrossNicheHintsViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"2",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   expandedCrossNicheHintsOff:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-off",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"2",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitExpandedCrossNicheHintsViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"2",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  broadCrossNicheHintsViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"3",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  broadCrossNicheHintsOff:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-off",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"3",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitBroadCrossNicheHintsViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT:"3",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   expandedBrandNameHintsViewer:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   expandedBrandNameHintsOff:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"expanded-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedBrandNameHintsOn:{PENCHANT_SMOKE_BRAND_NAME_HINTS:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+@@ -314,6 +317,8 @@ const suites = Object.freeze({
+   distinctiveShortMakerVeto:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitDistinctiveShortMakerVeto:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   expandedDistinctiveShortMakerVeto:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"2",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  genericTypedOnlyNameNoFalseVeto:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"3",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitGenericTypedOnlyNameNoFalseVeto:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"3",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitExpandedDistinctiveShortMakerVeto:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_SHORT_MAKER_VETO:"2",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   completeCompetingMakerVetoOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   completeCompetingMakerVetoOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"maker-veto-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 0a549b7..16bdd38 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1816,8 +1816,8 @@ test(discoveryPhotoRecovery
+         response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'"});
+         response.end("self.onmessage=()=>self.postMessage("+JSON.stringify({type:"complete",labels})+");");return;
+       }
+-      if(["1","2"].includes(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO)&&state.syntheticShortMakerReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
+-        const name=state.syntheticShortMakerReceipt;state.syntheticShortMakerReceipt=null;assert.ok(["OWALA","WIHA","WERA","VUORI","BODUM"].includes(name));
++      if(["1","2","3"].includes(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO)&&state.syntheticShortMakerReceipt&&url.pathname==="/penchant-local-label-v1/recognize-worker.js"){
++        const name=state.syntheticShortMakerReceipt;state.syntheticShortMakerReceipt=null;assert.ok(["OWALA","WIHA","WERA","VUORI","BODUM","SPECIALIZED","THE ORDINARY"].includes(name));
+         state.syntheticShortMakerResponses=(state.syntheticShortMakerResponses??0)+1;
+         const labels=[{text:"RED BULL ENERGY DRINK",confidence:.98,bounds:{left:.15,right:.85,top:.1,bottom:.2}},{text:name,confidence:.96,bounds:{left:.15,right:.85,top:.3,bottom:.4}}];
+         response.writeHead(200,{"Content-Type":"text/javascript","Cache-Control":"no-store","Content-Security-Policy":"default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'"});
+@@ -14539,11 +14539,11 @@ test(discoveryPhotoRecovery
+       }
+       if(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS){
+         const on=["on","expanded-on"].includes(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS);
+-        const newNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="2",crossNiche=newNames||process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=newNames?"Vuori":crossNiche?"Darn Tough":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=newNames?"Fixture running shirt":crossNiche?"Fixture hiking socks":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=crossNiche?"fashion":expandedNameHints?"fashion":"automotive",categoryName=crossNiche?"Fashion":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
++        const broadNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="3",newNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="2",crossNiche=broadNames||newNames||process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=broadNames?"Hario":newNames?"Vuori":crossNiche?"Darn Tough":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=broadNames?"Fixture pour-over carafe":newNames?"Fixture running shirt":crossNiche?"Fixture hiking socks":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=broadNames?"home":crossNiche?"fashion":expandedNameHints?"fashion":"automotive",categoryName=broadNames?"Home":crossNiche?"Fashion":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const textName=page.getByRole("textbox",{name:"Product name (optional)",exact:true});
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+-        const captionText=newNames?"A fictional running shirt":crossNiche?"A fictional pair of hiking socks":expandedNameHints?"A fictional sweater on the shelf":"A fictional sled in the garage";await caption.fill(captionText);
++        const captionText=broadNames?"A fictional pour-over carafe":newNames?"A fictional running shirt":crossNiche?"A fictional pair of hiking socks":expandedNameHints?"A fictional sweater on the shelf":"A fictional sled in the garage";await caption.fill(captionText);
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+         await chooser.setFiles({name:"synthetic-sled.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+         let productReads=0,brandReads=0;
+@@ -14557,9 +14557,9 @@ test(discoveryPhotoRecovery
+           productReads++;return r.fulfill({json:[]});
+         });
+         const hint=button("Brand suggestion: "+name+" · name only");
+-        if(newNames){
++        if(newNames||broadNames){
+           const before=productReads;
+-          for(const [typed,label] of [["bang olufsen","Bang & Olufsen"],["e l f cosmetics","e.l.f. Cosmetics"],["matco tools","Matco Tools"],["nemo equipment","NEMO Equipment"]]){
++          for(const [typed,label] of broadNames?[["kef","KEF"],["karcher","Kärcher"],["all clad","All-Clad"],["therm a rest","Therm-a-Rest"],["la roche posay","La Roche-Posay"]]:[["alo","ALO"],["e l f cosmetics","e.l.f. Cosmetics"],["matco tools","Matco Tools"],["nemo equipment","NEMO Equipment"]]){
+             await brand.fill(typed);
+             const choice=button("Brand suggestion: "+label+" · name only");
+             if(on){await choice.waitFor();await choice.press("Enter");await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();assert.equal(await brand.inputValue(),label);assert.equal(await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).count(),0);assert.equal(await link.inputValue(),"");}
+@@ -14568,7 +14568,7 @@ test(discoveryPhotoRecovery
+           }
+           assert.equal(productReads,before);assert.equal(publishWrites,0);
+         }
+-        await brand.fill(newNames?"vuori":crossNiche?"darn tough":name);
++        await brand.fill(broadNames?"hario":newNames?"vuori":crossNiche?"darn tough":name);
+         if(!on){await visibleText("Can’t find it? Keep what you typed. You can still post without a product.").waitFor();assert.equal(await hint.count(),0);assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;}
+         await hint.waitFor();await hint.press("Enter");
+         await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();
+@@ -16490,6 +16490,14 @@ test(discoveryPhotoRecovery
+           assert.ok(state.syntheticLocalLabelRequests?.some(p=>p.endsWith("/eng.traineddata.gz")));assert.equal(state.syntheticMalformedLabelResponses,1);
+           assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+         }
++        if(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO==="3"){
++          // Controlled complete mixed receipt: generic typed-only words may
++          // not veto independent exact product evidence or infer a maker.
++          state.syntheticShortMakerReceipt="SPECIALIZED";const before=state.syntheticShortMakerResponses??0;
++          await pickPhoto(await labelBytes(["RED BULL ENERGY DRINK","SPECIALIZED"]),"synthetic-generic-word-with-red-bull.png");
++          await visibleText("Food & Drink · Filled from the product").waitFor();assert.equal(state.syntheticShortMakerResponses,before+1);assert.equal(await brand.inputValue(),"Red Bull");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++          assert.deepEqual(failures,[]);completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(["1","2"].includes(process.env.PENCHANT_SMOKE_SHORT_MAKER_VETO)){
+           // The three exact receipts deliberately isolate the UI confidence
+           // policy from a camera/OCR model; a later clean photo uses real OCR.
+diff --git a/scripts/test-local-known-printed-brand.mjs b/scripts/test-local-known-printed-brand.mjs
+index 4c52423..6171478 100644
+--- a/scripts/test-local-known-printed-brand.mjs
++++ b/scripts/test-local-known-printed-brand.mjs
+@@ -192,7 +192,7 @@ test("distinctive short reviewed competing names inhibit native automatic produc
+ });
+ 
+ test("expanded reviewed makers remain manual full-label name hints; competing makers suppress automatic recognition",()=>{
+- for(const [print,name,slug] of [["BANG & OLUFSEN","Bang & Olufsen","bang-olufsen"],["MATCO TOOLS","Matco Tools","matco-tools"],["NEMO EQUIPMENT","NEMO Equipment","nemo-equipment"],["VUORI","Vuori","vuori"],["BODUM","Bodum","bodum"]]){
++ for(const [print,name,slug] of [["OUTDOOR RESEARCH","Outdoor Research","outdoor-research"],["MATCO TOOLS","Matco Tools","matco-tools"],["NEMO EQUIPMENT","NEMO Equipment","nemo-equipment"],["VUORI","Vuori","vuori"],["BODUM","Bodum","bodum"]]){
+   assert.deepEqual(reviewPrintedNameHint(lines(print),true),{state:"review",brand:{id:null,name,slug:"name-hint-"+slug}});
+   assert.deepEqual(reviewPrintedNameHint(lines(print),false),{state:"none"});
+   assert.equal(localAutomaticLabelPick(lines(print)),null);
+@@ -200,3 +200,17 @@ test("expanded reviewed makers remain manual full-label name hints; competing ma
+  }
+  assert.equal(reviewPrintedNameHint(lines("ALO"),true).state!=="review",true);
+ });
++
++test("new reviewed brand names are explicit text choices, short generic OCR remains ambiguous",()=>{
++ assert.equal(reviewPrintedNameHint(lines("BANG & OLUFSEN"),true).state,"none");assert.deepEqual(localKnownPrintedBrand(lines("BANG & OLUFSEN")),{id:null,slug:"bang-olufsen",name:"Bang & Olufsen"});
++ for(const [print,name,slug] of [["KÄRCHER","Kärcher","karcher"],["ALL-CLAD","All-Clad","all-clad"],["THERM-A-REST","Therm-a-Rest","therm-a-rest"],["LA ROCHE POSAY","La Roche-Posay","la-roche-posay"],["HARIO","Hario","hario"]]){assert.deepEqual(reviewPrintedNameHint(lines(print),true),{state:"review",brand:{id:null,name,slug:"name-hint-"+slug}});assert.equal(localAutomaticLabelPick(lines(print)),null);assert.deepEqual(reviewPrintedNameHint(lines(print,"RED BULL"),true),{state:"ambiguous"});}
++ assert.deepEqual(reviewPrintedNameHint(lines("KEF"),true),{state:"ambiguous"});
++});
++
++test("ordinary words in new brand hints stay typed only and do not suppress independent exact Red Bull evidence",async()=>{
++ const {observedCompleteReviewedMakerSlugs}=await import("../lib/localKnownPrintedBrand.ts");
++ for(const name of ["SPECIALIZED","CANYON","TREK","FOCAL","EGO","THE ORDINARY"]){
++  assert.deepEqual(reviewPrintedNameHint(lines(name),true),{state:"none"});assert.deepEqual(observedCompleteReviewedMakerSlugs(lines(name)),[]);
++  const mixed=lines("RED BULL ENERGY DRINK",name);assert.equal(localAutomaticLabelPick(mixed)?.product.key,"red-bull-energy-drink");assert.deepEqual(reviewPrintedNameHint(mixed,true),{state:"none"});
++ }
++});
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index dcd73d7..358b994 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -7,13 +7,13 @@ import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
+ import food from "../lib/uploadFoodDrinkCatalog.json" with {type:"json"};
+ import {foldedBrandWords,matchesFoldedStarterBrand,rankUploadBrandSuggestions} from "../lib/uploadBrandSuggestionRank.ts";
+ const key=s=>foldedBrandWords(s).replace(/ /g,"");
+-test("69 manufacturer names have source evidence but no runtime URL, product or ID",()=>{
+- assert.equal(roster.length,69);
++test("93 manufacturer names have source evidence but no runtime URL, product or ID",()=>{
++ assert.equal(roster.length,93);
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+  const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen"]);
+- assert.equal(new Set(roster.map(r=>key(r.name))).size,69);
++ assert.equal(new Set(roster.map(r=>key(r.name))).size,93);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+   if(promoted.has(row.name))assert.deepEqual(merge(row.name,[],catalogRows,true),[]);
+@@ -99,3 +99,9 @@ test("28 additional verified names remain explicit text choices across niches, n
+  }
+  assert.deepEqual(merge("BW",[],[],true),[]);
+ });
++
++test("twenty-four additional cross-niche manufacturer names are local text-only and yield to canonical catalog rows",()=>{
++ const labels=["KEF","Focal","Marantz","Denon","Trek","Specialized","Cannondale","Canyon","Husqvarna","STIHL","EGO","Kärcher","Hario","CHEMEX","Smeg","All-Clad","Big Agnes","Therm-a-Rest","Mammut","Outdoor Research","La Roche-Posay","The Ordinary","First Aid Beauty","OLAPLEX"];assert.equal(labels.length,24);
++ for(const name of labels){const row=roster.find(r=>r.name===name);assert.ok(row,name);assert.deepEqual(merge(name,[],[],true),[{...row,id:null}]);assert.deepEqual(merge(name,[],[],false),[]);const canonical={id:"85000000-0000-4000-8000-000000000013",slug:row.slug.slice(10),name};assert.deepEqual(merge(name,[],[canonical],true),[]);assert.deepEqual(merge(name,[canonical],[canonical],true),[canonical]);}
++ for(const [query,name] of [["karcher","Kärcher"],["all clad","All-Clad"],["therm a rest","Therm-a-Rest"],["la roche posay","La Roche-Posay"]])assert.equal(merge(query,[],[],true)[0]?.name,name);
++});

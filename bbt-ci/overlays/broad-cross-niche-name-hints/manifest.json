@@ -1,0 +1,43 @@
+{
+  "baseSource": "3b05e6dfd5ef6426d2a66e203c5c841000345662",
+  "candidateSource": "4f7ffe321d3de6d7548444100d82b2c38ff48a51",
+  "baseOverlaySha256": "d32efcd02f383525c7a34cf348dedc51da5d11ba6c584125ae79e75b069dd026",
+  "patchSha256": "66cbaa9af4c4b8f85f56e7a2907e59596ff962833ca9045ea08fc274dc79a9c9",
+  "files": [
+    {
+      "path": "docs/reviewed-brand-name-hints.json",
+      "beforeSha256": "68d439c5ccc51f2a2a6736c7b3097eff9c566d00d00c420df89f6b55711d84c5",
+      "afterSha256": "edef37cdeaa97f9c4ad32cd0c461be1d0c673e36478090fb041132e9921d6a39"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "6e9a7c10eb1af7c31064681a5e3a45aa4484d474b05c1802597d6768831bc9f4",
+      "afterSha256": "1e96cb8d635dfdb5f0e3d2dadc57288cd52087b8eb221313fa518b359b462c6e"
+    },
+    {
+      "path": "lib/reviewedBrandNameHints.json",
+      "beforeSha256": "637ae6eabe55a1d2648d00e2bd92d1947d7169e0c552e283549d93589685b6a5",
+      "afterSha256": "de2c4fd2d6c524e6c745520de328222020b94b27b35cdc6c4bf70cd39631ce7a"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f39f4f20aa98f4a84117f53a0a6309f6b2f99b70cc07e03d86b2cdafa4bb6cef",
+      "afterSha256": "6846cb96976845f7295899eaf00345b296c8d03a3ec3a77d2810942b70f95793"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "9bcb5cedb9113b7f05bd651dd0f04539339ca9647130259605743a4d85624fda",
+      "afterSha256": "80f1619fa5ae248d21e6e212b4fe34e19993b2321c388f6a89f9ebeaeb885447"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "e2ac33402691f0cdbbf50f61efd3c27c3c9b3c009ee1fa265943f00b44476b4b",
+      "afterSha256": "fac7573d857120c7a6f46d20d5ab7859cb45d81c0c290be9a84e5fd9f24973d5"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "6c0fbc9d4a4fd8d337c439802e08864e032fe84996742bd23edcab5231d4ed1e",
+      "afterSha256": "c31b634dc3c3ffc11b28969b5e84fc78edac11039ae50d6001b1bc67c96ee7f9"
+    }
+  ]
+}
