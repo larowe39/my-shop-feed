@@ -15,19 +15,21 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Verified synthetic ALEX article fixture - ${{ matrix.group }}
+    name: Cross-category exact model and style recovery - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Exact ALEX article manual review on
-            suites: --suite manufacturerIkeaArticleOn
-          - group: Article off typed fallback
-            suites: --suite manufacturerIkeaArticleOff
-          - group: Actual matching ALEX OCR and safe abstentions
-            suites: "worker"
+          - group: Numeric clothing style manual and disabled
+            suites: --suite manufacturerRalphStyleOn --suite manufacturerRalphStyleOff
+          - group: Long clothing style manual and disabled
+            suites: --suite manufacturerAcneStyleOn --suite manufacturerAcneStyleOff
+          - group: Workshop exact model and reviewed source
+            suites: --suite manufacturerMitutoyoModelCreatorViewerOn --suite manufacturerBoschSourcePublish
+          - group: Electronics model and brand separation
+            suites: --suite manufacturerElectronicsOn --suite manufacturerSonyAudioOn
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -661,13 +663,8 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify actual local article OCR with no uploads or external reads
-        if: matrix.suites == 'worker'
-        run: |
-          cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-browser-ikea-article-label.mjs
-      - name: Verify article review and prior Home model journeys
-        if: matrix.suites != '' && matrix.suites != 'worker'
+      - name: Verify distinct synthetic exact model and style journeys
+        if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}
         run: |
