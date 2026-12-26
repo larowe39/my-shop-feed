@@ -1,0 +1,169 @@
+diff --git a/lib/photoStorageReceiptCapture.ts b/lib/photoStorageReceiptCapture.ts
+index 3a533d87f6eded5ef9773363d9c99eea3561eece..e68f39000b3047eb934c3bb56f12d97c7efe20d3 100644
+--- a/lib/photoStorageReceiptCapture.ts
++++ b/lib/photoStorageReceiptCapture.ts
+@@ -44,3 +44,11 @@ export function reconcilePhotoStorageCode(status:number|undefined,sdk:PhotoStora
+  if(status!==capture.status||sdk&&sdk!==capture.code)return undefined;
+  return capture.code;
+ }
++
++
++// Only the registered raw HTTP response can establish the actual HTTP status
++// when the SDK exposes conflicting payload fields. Its code is still subject
++// to the existing conservative SDK/raw agreement check.
++export function reconcilePhotoStorageReceipt(status:number|undefined,sdk:PhotoStorageCode|undefined,capture:Receipt|undefined){
++ return {status:capture?.status??status,code:status===undefined?undefined:reconcilePhotoStorageCode(status,sdk,capture)};
++}
+diff --git a/lib/photoUploadTransport.ts b/lib/photoUploadTransport.ts
+index 64dd5675080dcb86a983ae70d9c8be6dd0ce0b19..c22c69e13a629c060d5a60858f1d0009e5b11cff 100644
+--- a/lib/photoUploadTransport.ts
++++ b/lib/photoUploadTransport.ts
+@@ -38,11 +38,14 @@ export function photoStorageStatus(error: unknown): number | undefined {
+   const source = error as { statusCode?: unknown; status?: unknown; originalError?: unknown };
+   const nested = source.originalError && typeof source.originalError === "object"
+     ? source.originalError as { status?: unknown; statusCode?: unknown } : undefined;
++  const statuses = new Set<number>();
+   for (const raw of [source.status, source.statusCode, nested?.status, nested?.statusCode]) {
+     const value = typeof raw === "number" ? raw : typeof raw === "string" && /^[45]\d\d$/.test(raw) ? Number(raw) : 0;
+-    if (Number.isInteger(value) && value >= 400 && value <= 599) return value;
++    if (Number.isInteger(value) && value >= 400 && value <= 599) statuses.add(value);
+   }
+-  return undefined;
++  // Without a scoped raw HTTP receipt, disagreeing numeric failure statuses
++  // are not evidence for a particular recovery action.
++  return statuses.size === 1 ? [...statuses][0] : undefined;
+ }
+ 
+ export function preferNativePhotoFile(platform: string, uri: string): boolean {
+diff --git a/lib/storeListingPhoto.ts b/lib/storeListingPhoto.ts
+index 6496b32a4a1badd7e5a563f9b2dbd23caa332cc2..b0b1b09347fa830121d552464f6cc4c5d76aba45 100644
+--- a/lib/storeListingPhoto.ts
++++ b/lib/storeListingPhoto.ts
+@@ -8,7 +8,7 @@ import {
+   prepareStagingListingPhoto, StagingHeicUploadError,
+ } from "./stagingHeicUpload";
+ import { PRODUCT_BUCKET, type PhotoWriteClient,beginPhotoStorageReceiptCapture } from "./supabase";
+-import {reconcilePhotoStorageCode} from "./photoStorageReceiptCapture";
++import {reconcilePhotoStorageReceipt} from "./photoStorageReceiptCapture";
+ import { PhotoUploadTransferError, photoStorageStatus, photoUploadBody, preferNativePhotoFile, waitForPhotoStorageReceipt } from "./photoUploadTransport";
+ 
+ const PUBLISH_PHOTO_READ_DEADLINE_MS = 12_000;
+@@ -95,7 +95,8 @@ export async function storeListingPhoto(
+       const status=photoStorageStatus(error);
+       const captured=capture?.take();
+       const sdk=privateStage?await readPhotoStorageReceiptCode(error):undefined;
+-      throw new PhotoUploadTransferError("storage",status,format.contentType,false,reconcilePhotoStorageCode(status,sdk,captured));
++      const receipt=reconcilePhotoStorageReceipt(status,sdk,captured);
++      throw new PhotoUploadTransferError("storage",receipt.status,format.contentType,false,receipt.code);
+     }
+   }finally{capture?.dispose();}
+ 
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 8a98fb267212eefb3e1fe89c4f7c9ecb67fdd3e2..7ffeff0ac9aeab5642ea09cd7ba81d50ce1390de 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1237,6 +1237,7 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   stageStorageCaptureModernCodeOn: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"on",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageCaptureModernCodeOff: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"off",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  stageStorageNumericStatusConflict: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"status-conflict",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageConflictPrivateLedger: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"conflict",PENCHANT_SMOKE_STAGE_UPLOAD_DETAILS_LEDGER:"1",PENCHANT_SMOKE_STAGE_OPTIONAL_DIAGNOSTIC_LEDGER:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageOversizeRetiresCopy: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"oversize",PENCHANT_SMOKE_STAGE_COPY_RETIRED_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageCaptureConflictAbstains: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"conflict",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index e652d525339b6655e202632658f568061b5da0df..b2fcfd3cd02e0c45d8b4a5fae92e4f609fa0b2bd 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -784,7 +784,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+       ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","stanley-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","oxo-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+-      ...(["on","conflict","oversize"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
++      ...(["on","conflict","oversize","status-conflict"].includes(stageStorageCaptureMode)?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+       ...(barcodeRecognitionDiagnosticMode?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_RETAIL_BARCODE:"1"}:{}),
+@@ -7569,7 +7569,7 @@ test(discoveryPhotoRecovery
+             if (requests.jpeg === 1) {
+               firstResizedUpload = uploadBytes;
+               return route.fulfill({ status: 400, json: {
+-                statusCode: stageStructuredStorageCode||["conflict","oversize"].includes(stageStorageCaptureMode)?"InvalidMimeType":"400", ...(stageStorageCaptureMode?{code:stageStorageCaptureMode==="conflict"?"AccessDenied":"InvalidMimeType"}:{}), error: "SyntheticStorageCode", message: "Private synthetic backend diagnostic"+(stageStorageCaptureMode==="oversize"?"é".repeat(5000):""),
++                statusCode: stageStorageCaptureMode==="status-conflict"?"413":stageStructuredStorageCode||["conflict","oversize"].includes(stageStorageCaptureMode)?"InvalidMimeType":"400", ...(stageStorageCaptureMode?{code:stageStorageCaptureMode==="conflict"?"AccessDenied":"InvalidMimeType"}:{}), error: "SyntheticStorageCode", message: "Private synthetic backend diagnostic"+(stageStorageCaptureMode==="oversize"?"é".repeat(5000):""),
+               } });
+             }
+             assert.equal(requests.jpeg, 2);
+@@ -7579,7 +7579,7 @@ test(discoveryPhotoRecovery
+           return route.fulfill({ status: 200, json: { Key: "product-images/" + path } });
+         }
+         if (requests.jpeg === 1) return route.fulfill({ status: 400, json: {
+-          statusCode: stageStructuredStorageCode||["conflict","oversize"].includes(stageStorageCaptureMode)?"InvalidMimeType":"400", ...(stageStorageCaptureMode?{code:stageStorageCaptureMode==="conflict"?"AccessDenied":"InvalidMimeType"}:{}), error: "SyntheticStorageCode", message: "Private synthetic backend diagnostic"+(stageStorageCaptureMode==="oversize"?"é".repeat(5000):""),
++          statusCode: stageStorageCaptureMode==="status-conflict"?"413":stageStructuredStorageCode||["conflict","oversize"].includes(stageStorageCaptureMode)?"InvalidMimeType":"400", ...(stageStorageCaptureMode?{code:stageStorageCaptureMode==="conflict"?"AccessDenied":"InvalidMimeType"}:{}), error: "SyntheticStorageCode", message: "Private synthetic backend diagnostic"+(stageStorageCaptureMode==="oversize"?"é".repeat(5000):""),
+         } });
+         if (requests.jpeg === 2) return route.fulfill({ status: 503, json: { message: "Synthetic retry" } });
+         finalLocator = origin + "/storage/v1/object/public/product-images/" + path;
+diff --git a/scripts/test-photo-storage-receipt-bounds.mjs b/scripts/test-photo-storage-receipt-bounds.mjs
+index 255649a7c5357e5bae2ab908ba63a13a1afc87a5..0c9e1cd5d4728d58407537aba824931294290f5f 100644
+--- a/scripts/test-photo-storage-receipt-bounds.mjs
++++ b/scripts/test-photo-storage-receipt-bounds.mjs
+@@ -44,3 +44,15 @@ test("matched status-only capture prevents a lossy SDK code from overriding an u
+  }
+  assert.equal(reconcilePhotoStorageCode(400,"InvalidMimeType",undefined),"InvalidMimeType","unregistered SDK fallback is unchanged");
+ });
++
++
++test("a matching raw HTTP receipt supplies only its real status when SDK failure statuses disagree",async()=>{
++ const {reconcilePhotoStorageReceipt}=await import("../lib/photoStorageReceiptCapture.ts");
++ const {photoStorageStatus}=await import("../lib/photoUploadTransport.ts");
++ const conflicting=photoStorageStatus({status:400,statusCode:"413"});
++ assert.equal(conflicting,undefined);
++ assert.deepEqual(reconcilePhotoStorageReceipt(conflicting,"InvalidMimeType",{status:400,code:"InvalidMimeType"}),{status:400,code:undefined});
++ assert.deepEqual(reconcilePhotoStorageReceipt(413,"InvalidMimeType",{status:400,code:"InvalidMimeType"}),{status:400,code:undefined});
++ assert.deepEqual(reconcilePhotoStorageReceipt(conflicting,"InvalidMimeType",undefined),{status:undefined,code:undefined});
++ assert.deepEqual(reconcilePhotoStorageReceipt(400,undefined,{status:400,code:"InvalidMimeType"}),{status:400,code:"InvalidMimeType"});
++});
+diff --git a/scripts/test-photo-storage-receipt-capture.mjs b/scripts/test-photo-storage-receipt-capture.mjs
+index f5418ea89aa2f28a660618d18109df22caff7470..47c9b97d76724e5ccd82e495dddbb4fac31e1539 100644
+--- a/scripts/test-photo-storage-receipt-capture.mjs
++++ b/scripts/test-photo-storage-receipt-capture.mjs
+@@ -44,3 +44,21 @@ test("conflicting SDK/raw codes or HTTP status abstain; matching known code safe
+  assert.equal(reconcilePhotoStorageCode(400,"AccessDenied",captured),undefined);
+  assert.equal(reconcilePhotoStorageCode(403,undefined,captured),undefined);
+ });
++
++
++test("installed Storage SDK receives contradictory payload status, scoped raw response stays authoritative",async()=>{
++ const {reconcilePhotoStorageReceipt}=await import("../lib/photoStorageReceiptCapture.ts");
++ const {photoStorageStatus}=await import("../lib/photoUploadTransport.ts");
++ const capture=createPhotoStorageReceiptCapture(true,stage,async()=>new Response(JSON.stringify({
++   statusCode:"413",code:"InvalidMimeType",message:"synthetic contradictory response",
++ }),{status:400,headers:{"content-type":"application/json"}}));
++ const handle=capture.begin(path);
++ const client=new StorageClient(stage+"/storage/v1",{},capture.captureFetch);
++ const result=await client.from("product-images").upload(path,new Uint8Array([1]).buffer,{contentType:"image/png"});
++ assert.equal(result.error.status,400);
++ assert.equal(result.error.statusCode,"413");
++ const sdkStatus=photoStorageStatus(result.error),sdkCode=await readPhotoStorageReceiptCode(result.error);
++ assert.equal(sdkStatus,undefined);
++ assert.deepEqual(reconcilePhotoStorageReceipt(sdkStatus,sdkCode,handle.take()),{status:400,code:undefined});
++ assert.deepEqual(reconcilePhotoStorageReceipt(sdkStatus,sdkCode,undefined),{status:undefined,code:undefined});
++});
+diff --git a/scripts/test-photo-upload-transport.mjs b/scripts/test-photo-upload-transport.mjs
+index a69877c0a77c25b23082235297f63e7f96ed770b..400de3787da2e8544ac9c8ba235e9770eb640105 100644
+--- a/scripts/test-photo-upload-transport.mjs
++++ b/scripts/test-photo-upload-transport.mjs
+@@ -70,3 +70,15 @@ test("an explicit size rejection directs the creator to replace the post photo",
+   for (const staging of [true, false]) assert.equal(photoUploadNextStep(reply, { staging, jpeg: true }),
+     "Choose a smaller copy of the post photo. Your caption and product details will stay in this draft.");
+ });
++
++
++test("contradictory structured failure statuses cannot choose a misleading recovery action", () => {
++  for (const error of [{status:403,statusCode:"400"},{status:413,originalError:{status:400}},
++    {statusCode:"503",originalError:{status:429}}, {status:400,statusCode:413,originalError:{status:400}}]) {
++    const status=photoStorageStatus(error);
++    assert.equal(status,undefined);
++    assert.equal(photoUploadNextStep(new PhotoUploadTransferError("storage",status,"image/jpeg"),{staging:true,jpeg:true}),null);
++  }
++  assert.equal(photoStorageStatus({status:400,statusCode:"400",originalError:{status:400}}),400);
++  assert.equal(photoStorageStatus({status:400,statusCode:"InvalidMimeType"}),400);
++});

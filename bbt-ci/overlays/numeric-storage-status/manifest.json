@@ -1,0 +1,48 @@
+{
+  "baseSource": "43ffe73070af57aafae8dc3741678b1644edba72",
+  "candidateSource": "9a74d929a0a6229ea321d4c6de008e378f36bdda",
+  "baseOverlaySha256": "0d3dbb290c68035bde50c363c6bfeb4267f65dfdc22f042f1c7424a5fb487cb4",
+  "patchSha256": "d622c740b8b8e663d0b8fb7cea4b4761050761567e8f415df8052d9edf7fba7b",
+  "files": [
+    {
+      "path": "lib/photoStorageReceiptCapture.ts",
+      "beforeSha256": "daf382e347c8f8a9d6904b52a89ef3210336d5eff0cb5f965cedf31bb09e0ed3",
+      "afterSha256": "52cbb528a7c2a0c0312c3c3707adb7972ac83643e7cd00a2876ee1ea7aeb553b"
+    },
+    {
+      "path": "lib/photoUploadTransport.ts",
+      "beforeSha256": "1aadba8f105f5a99b4b7ad707aacb91ee246d5b3d76558247adf8d69b44e40ee",
+      "afterSha256": "3e690127ff77b707530bc7368bd7015a2e9670f81ae28d578d876d96a4fdc61b"
+    },
+    {
+      "path": "lib/storeListingPhoto.ts",
+      "beforeSha256": "2b45d62fbec26bddfec858cd7c718e71f66b590ae976d06a6564b01f5cb43901",
+      "afterSha256": "74e4f578b72d4c1052037987cd0f2cf3e97ba9728d1eba6b37944038fecd9568"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "1b743d62f4701ef5d29e649dd4f7e91d6215638f91589b7622de47d2915dc2af",
+      "afterSha256": "4f30e5d898479fb625affbef25e96462d45c39d505057ef6ccad685b46946a44"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "094a94bc3f240508ace8e5494cce42c90d2af08f7a6e31ad2e80b4400bf69694",
+      "afterSha256": "6852c5837ab83d0bd831160e5caac2bd9c652aed0cac64b2e43189f6f97c47d5"
+    },
+    {
+      "path": "scripts/test-photo-storage-receipt-bounds.mjs",
+      "beforeSha256": "96072b2e10f095261cfe3017acabfd3040e22fef9eeb5afedc35ed0a19ec3849",
+      "afterSha256": "af828f00a62d9b6927d7deef7456527c4ca23992739cddcc55310f765221a701"
+    },
+    {
+      "path": "scripts/test-photo-storage-receipt-capture.mjs",
+      "beforeSha256": "7a88b631be125cc893926b114283c86edbfaf95b7dbf40cc8589427b54bbf8b1",
+      "afterSha256": "ecd47f4e8d7d0a419e2513b8f4fb217826e72f754126da2e5317bf034e10dc5b"
+    },
+    {
+      "path": "scripts/test-photo-upload-transport.mjs",
+      "beforeSha256": "8efe0557d9fdb91cd6f5d57b48760b07b69fe8bb05743cf51037f55bb7baa5db",
+      "afterSha256": "499c0f96ca25bb041eee21b71fa78599d14cbb8eaad08acbc229c2decc3eff46"
+    }
+  ]
+}
