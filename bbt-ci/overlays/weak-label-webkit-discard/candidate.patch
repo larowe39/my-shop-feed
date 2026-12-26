@@ -1,0 +1,13 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4294532..7d8594f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -15174,7 +15174,7 @@ test(discoveryPhotoRecovery
+           if(process.env.PENCHANT_SMOKE_WEAK_LABEL_RETIREMENT==="1"){
+             const retired=expected,report=button("Report recognition problem privately");
+             await report.press("Enter");await heading.waitFor();await visibleText(retired).waitFor();await include.press("Enter");assert.equal(await feedback.inputValue(),retired);
+-            await button("Close").press("Enter");await visibleText("Discard this feedback draft?").waitFor();await button("Discard draft").press("Enter");await heading.waitFor({state:"hidden"});assert.deepEqual([mints,sends],[0,0]);
++            await button("Close").press("Enter");await visibleText("Discard this feedback draft?").waitFor();await button("Keep editing").and(page.locator(":focus")).waitFor();if(appWebKit)await button("Discard draft").tap();else await button("Discard draft").press("Enter");await heading.waitFor({state:"hidden"});assert.deepEqual([mints,sends],[0,0]);
+             const replacement=await select("NOVA FORGE WORKBENCH",true);assert.equal(hasWeakBowersPrintedParent(replacement,"electronics"),false);
+             await denied.waitFor();await visibleText("Text was detected, but no reviewed product matched confidently. Review extracted words or type the details.").waitFor();
+             assert.equal(await visibleText("The printed words resemble a reviewed product, but the read was not clear enough to confirm it. Crop closer or type the details.").count(),0);
