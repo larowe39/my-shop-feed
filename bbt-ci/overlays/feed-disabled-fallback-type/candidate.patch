@@ -1,0 +1,12 @@
+diff --git a/components/ProductFeedCard.tsx b/components/ProductFeedCard.tsx
+index 260722c4..05d04c33 100644
+--- a/components/ProductFeedCard.tsx
++++ b/components/ProductFeedCard.tsx
+@@ -381,7 +381,6 @@ export function ProductFeedCard({
+                 photoTap.press(photoControlId, event, open, canDoubleTap && onLikePhoto ? () => void runReaction(async () =>
+                   await onLikePhoto() ? "♥ Liked" : "Like not confirmed") : undefined);
+               } else {
+-                photoTap?.clear();
+                 open();
+               }
+             }}
