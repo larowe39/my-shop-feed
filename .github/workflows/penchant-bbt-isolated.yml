@@ -22,13 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact YETI camping related public siblings plus independent off
+          - group: Exact public hard coolers, drinkware and off
             engine: chromium
-            suites: --suite creatorLabelRelatedCampingOn --suite creatorLabelRelatedCampingOff
-          - group: Linux WebKit combined camping and fishing related photos
+            suites: --suite creatorCampingDrinkwareOn --suite creatorCampingDrinkwareOff
+          - group: Combined Camping and Fishing exact cooler filters
+            engine: chromium
+            suites: --suite creatorCampingFishingCombined
+          - group: Prior exact YETI barcode viewer compatibility
             engine: webkit
-            suites: --suite webkitCreatorLabelRelatedCampingFishing
-          - group: Exact related creator-tagged policies and paired native maps
+            suites: --suite webkitYetiPackageCreatorViewer
+          - group: Reviewed cooler catalog and paired native maps
             engine: native
             suites: ""
     steps:
@@ -2309,6 +2312,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file camping-related-photos overlay.")
           PYOVERLAY
+      - name: Verify exact yeti-cooler-parents overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/yeti-cooler-parents")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="2590a715057250a9de9d7ce404f0d205777534b4da690d96e51a2ea5eb6d88d1" and len(m["files"])==13
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2f1d673f7d35c459c9906295a47b0458434d17fbb6d712aecb2ab33dc07bc94c"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 13-file yeti-cooler-parents overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2322,9 +2346,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-creator-label-related-photos.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
+          node --experimental-strip-types --test scripts/test-official-product-source.mjs scripts/test-reviewed-yeti-cooler-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/creatorLabelRelatedPhotos.ts components/RelatedPhotoWall.tsx
+          node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts "app/category/[category].tsx"
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

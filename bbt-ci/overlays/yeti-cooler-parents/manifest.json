@@ -1,0 +1,73 @@
+{
+  "baseSource": "8f8a87cc7729216cac9078541ed1193c057a8cfb",
+  "candidateSource": "ee1a86faa74d028995e0efcaecef5652b64246b6",
+  "baseOverlaySha256": "2590a715057250a9de9d7ce404f0d205777534b4da690d96e51a2ea5eb6d88d1",
+  "patchSha256": "2f1d673f7d35c459c9906295a47b0458434d17fbb6d712aecb2ab33dc07bc94c",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "41db8b7e23e807bfdb68d50b8bea8c3cf67cfdaff95bd34e3d2072169e474a07",
+      "afterSha256": "48857da41390bd583b0219b0c891bd869c570fecbca20c04b44cd604a87e85c0"
+    },
+    {
+      "path": "catalog-data/outdoors/yeti.json",
+      "beforeSha256": "de7f728335bc53fff8b6e7e611838cbc440baed7363b9182cbf424698b401750",
+      "afterSha256": "33753c67d59e03bead150711919562b62ba2be303f7962e680d6cc96d9f5cb6d"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "4b02839195d2fdd43ebbc422acc0cf81ba907b8bc500b330aeb4b003bfee4831",
+      "afterSha256": "255a41b22035c8d881a3192415d992beb10a5c276f2647f4fb95859b7e4efacd"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "a937d227087b4fe262d14ce71dbadce6c5e52aaf5f50933718035a9439863766",
+      "afterSha256": "1ed1129a7ea1435bc0ad31cd88676d29664de0feb8127f072255a2ac2a0d76ae"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "54e562ce9cf3d06ce034f9cdfac2440cff08cc4102a563afa9cda5137c53b5ad",
+      "afterSha256": "abe16782fc1d2001d9400dc766be6f895e6e39545523808bd8678c2669ddae44"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "0293b9124093ae6c7cb35d29d2924d8fdc81fe674791dab07bb963a95f5e090d",
+      "afterSha256": "e6bc08f8dcca949384d03e439984c75b0edbd29f460d5e978b19105c08b9f51d"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "0f39cd40bcb4e5b4c8012932080c1d1f9b296d76db3661a423974d9dddae1dc4",
+      "afterSha256": "5be71e21f4a067b69672185618faf385a0eef65153ee4abea3b455f9a21d3432"
+    },
+    {
+      "path": "scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs",
+      "beforeSha256": "e61d27e0ad66cb68c0a3a8941353bd628998309329a4c47360278acbde37dc6d",
+      "afterSha256": "e3c153177ae4d3421f8b4255eb747fd70c0f98a94c9a76005e537cf6e9c1a124"
+    },
+    {
+      "path": "scripts/test-creator-label-related-photos.mjs",
+      "beforeSha256": "2a371611bb020f40de6347764807777da184e2cee020655abe0140364f891eed",
+      "afterSha256": "8e2a0041b618ec0e6875fda5fba60a35b56d92505c0dbc18edb6e2c6241ea0b0"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "ee072f285951419fbe44cfa0737783c5a412b937260dc3f54cbebd078e415a69",
+      "afterSha256": "00adc1c88659f2c86a39dc53455b40b4acd992f247a7a7ad211ec8e140d31707"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b42dcebf977b224b27cca5fba0c04848a8f3c1a47e7ceba474b57bf5c651191b",
+      "afterSha256": "350e3860961513fc3c3f7584ba1f9aac0b4a9be7e16bb43b36156c033d7fcb9c"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "d3dbe122fea4544c7270a90932df6513e9d2edd2ac8472f9649be7d4d994b7ff",
+      "afterSha256": "8c41d8d42176256f6e234df3094a4313cb96f1b8e8de54a5f18140490a95c3af"
+    },
+    {
+      "path": "scripts/test-reviewed-yeti-cooler-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "1e8dac20007836752f16b2c7a0108886f106d3df70ce95ed9e11e5229c234247"
+    }
+  ]
+}

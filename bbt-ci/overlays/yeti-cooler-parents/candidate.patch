@@ -1,0 +1,429 @@
+diff --git a/app/category/[category].tsx b/app/category/[category].tsx
+index 60ac2e7..a879945 100644
+--- a/app/category/[category].tsx
++++ b/app/category/[category].tsx
+@@ -211,7 +211,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     canonicalEnabled:realCanonical,category:categoryParam,
+   });
+   const automotiveMode=creatorAutomotiveMode(workshopEnabled,vehicleCreatorTag,partsCreatorTag);
+-  const creatorTaggedRoot=fragranceCreatorTag?"Creator-tagged fragrances":watchCreatorTag?"Creator-tagged watches":campingCreatorTag?(fishingCreatorTag?"Creator-tagged camping & fishing":"Creator-tagged camping drinkware"):fishingCreatorTag?"Creator-tagged fishing reels":electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?creatorAutomotiveRoot(automotiveMode):"Creator-tagged equipment";
++  const creatorTaggedRoot=fragranceCreatorTag?"Creator-tagged fragrances":watchCreatorTag?"Creator-tagged watches":campingCreatorTag?(fishingCreatorTag?"Creator-tagged camping & fishing":"Creator-tagged camping gear"):fishingCreatorTag?"Creator-tagged fishing reels":electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?creatorAutomotiveRoot(automotiveMode):"Creator-tagged equipment";
+   const creatorTaggedCategory=fragranceCreatorTag?"beauty":watchCreatorTag?"watches":(fishingCreatorTag||campingCreatorTag)?"outdoors":electronicsCreatorTag?"electronics":clothingCreatorTag?"fashion":energyCreatorTag?"food-drink":homeCreatorTag?"home":workshopCreatorTag?"automotive":"fitness";
+   const creatorTaggedEnabled=fragranceCreatorTag||watchCreatorTag||fishingCreatorTag||campingCreatorTag||electronicsCreatorTag||vehicleCreatorTag||partsCreatorTag||clothingCreatorTag||fullFoodCreatorTag||!!viewerId&&!!sessionMarker&&(energyCreatorTag?creatorTaggedEnergyBrowseEnabled:homeCreatorTag?creatorTaggedHomeBrowseEnabled:workshopCreatorTag?creatorTaggedWorkshopBrowseEnabled:creatorTaggedFitnessBrowseEnabled)({
+     flag:energyCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ENERGY_BROWSE:homeCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:workshopCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FITNESS_BROWSE,
+diff --git a/catalog-data/outdoors/yeti.json b/catalog-data/outdoors/yeti.json
+index ae2fab7..ecefe2e 100644
+--- a/catalog-data/outdoors/yeti.json
++++ b/catalog-data/outdoors/yeti.json
+@@ -22,38 +22,55 @@
+       "subcategoryPath": [
+         "camping"
+       ]
++    },
++    {
++      "slug": "roadie",
++      "name": "Roadie",
++      "subcategoryPath": [
++        "camping"
++      ]
+     }
+   ],
+   "products": [
+     {
+       "slug": "yeti-tundra-45",
+-      "name": "Tundra 45",
++      "name": "Tundra 45 Hard Cooler",
+       "family": "tundra",
+       "subcategoryPath": [
+         "camping"
+       ],
+-      "modelNumber": "Tundra 45",
+-      "releaseYear": 2024,
+       "status": "active",
+       "aliases": [
+-        "YETI Tundra 45"
++        "YETI Tundra 45",
++        "Tundra 45"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      }
+     },
+     {
+       "slug": "yeti-tundra-65",
+-      "name": "Tundra 65",
++      "name": "Tundra 65 Hard Cooler",
+       "family": "tundra",
+       "subcategoryPath": [
+         "camping"
+       ],
+-      "modelNumber": "Tundra 65",
+-      "releaseYear": 2024,
+       "status": "active",
+       "aliases": [
+-        "YETI Tundra 65"
++        "YETI Tundra 65",
++        "Tundra 65"
+       ],
+-      "variants": []
++      "variants": [],
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.yeti.com/coolers/hard-coolers/tundra/tundra-65.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      }
+     },
+     {
+       "slug": "yeti-rambler-20",
+@@ -239,6 +256,22 @@
+           }
+         }
+       ]
++    },
++    {
++      "slug": "yeti-roadie-24",
++      "name": "Roadie 24 Hard Cooler",
++      "family": "roadie",
++      "subcategoryPath": [
++        "camping"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.yeti.com/coolers/hard-coolers/roadie/roadie-24.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
+     }
+   ]
+ }
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index e69457d..42a2335 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -222,11 +222,13 @@ for(const maker of reviewedFishingMakers)for(const p of maker.products){
+  fishingRows.set(identity,fishingRows.has(identity)?null:{department:fishingDepartment.slug,departmentName:fishingDepartment.name,equipment:spinningLeaf.slug,equipmentName:spinningLeaf.name,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name});
+ }
+ const campingDepartment=taxonomy.categories.find(c=>c.slug==="outdoors")?.subcategories?.find(d=>d.slug==="camping");
+-const reviewedCampingParents=new Set(["yeti-rambler-20-oz-tumbler","yeti-rambler-30-oz-tumbler","yeti-rambler-20-oz-stackable-cup"]);
++const reviewedCampingDrinkwareParents=new Set(["yeti-rambler-20-oz-tumbler","yeti-rambler-30-oz-tumbler","yeti-rambler-20-oz-stackable-cup"]);
++const reviewedCampingCoolerParents=new Set(["yeti-tundra-45","yeti-tundra-65","yeti-roadie-24"]);
+ for(const p of yeti.products){
+- if(!campingDepartment||!reviewedCampingParents.has(p.slug)||p.subcategoryPath.join("/")!=="camping"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
++ const lane=reviewedCampingDrinkwareParents.has(p.slug)?{equipment:"drinkware",equipmentName:"Drinkware"}:reviewedCampingCoolerParents.has(p.slug)?{equipment:"coolers",equipmentName:"Coolers"}:null;
++ if(!campingDepartment||!lane||p.subcategoryPath.join("/")!=="camping"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+  const identity=key(yeti.brand.name)+"\u0000"+key(p.name);
+- campingRows.set(identity,campingRows.has(identity)?null:{department:campingDepartment.slug,departmentName:campingDepartment.name,equipment:"drinkware",equipmentName:"Drinkware",brand:yeti.brand.slug,brandName:yeti.brand.name,product:p.slug,productName:p.name});
++ campingRows.set(identity,campingRows.has(identity)?null:{department:campingDepartment.slug,departmentName:campingDepartment.name,...lane,brand:yeti.brand.slug,brandName:yeti.brand.name,product:p.slug,productName:p.name});
+ }
+ function outdoorsFacet(identity:string,mode:CreatorOutdoorsMode){
+  const a=mode==="camping"?null:fishingRows.get(identity),b=mode==="fishing"?null:campingRows.get(identity);
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index bc4ae99..0b0a36c 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -146,10 +146,13 @@ const arcticCat2027Paths:Readonly<Record<string,string>>=Object.freeze({
+ });
+ 
+ // Parent-level drinkware pages, not the displayed default color or a package.
+-const reviewedYetiDrinkwareParentPaths:Readonly<Record<string,string>>=Object.freeze({
++const reviewedYetiParentPaths:Readonly<Record<string,string>>=Object.freeze({
+   "yeti-rambler-20-oz-tumbler":"/drinkware/tumblers/rambler-20oz.html",
+   "yeti-rambler-30-oz-tumbler":"/drinkware/tumblers/rambler-30oz.html",
+   "yeti-rambler-20-oz-stackable-cup":"/drinkware/tumblers/rambler-stackable-20oz.html",
++  "yeti-tundra-45":"/coolers/hard-coolers/tundra/tundra-45.html",
++  "yeti-tundra-65":"/coolers/hard-coolers/tundra/tundra-65.html",
++  "yeti-roadie-24":"/coolers/hard-coolers/roadie/roadie-24.html",
+ });
+ // Exact model-year pages, including marketed ABS/trim names where specified.
+ // No VIN, fitment, manufacture date, or variant is inferred.
+@@ -378,7 +381,7 @@ function verifiedUrl(row:Row):string|null{
+   const ref=reviewedWatchReferencePages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+  if(row.category==="outdoors"&&row.model===null){
+-  if(row.brand==="yeti")return host==="www.yeti.com"&&reviewedYetiDrinkwareParentPaths[row.key]===url.pathname?row.url:null;
++  if(row.brand==="yeti")return host==="www.yeti.com"&&reviewedYetiParentPaths[row.key]===url.pathname?row.url:null;
+   const ref=reviewedFishingParentPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+  if(row.category==="home"){
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index 307fd3d..2626e39 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2086,5 +2086,32 @@
+     "model": null,
+     "category": "outdoors",
+     "url": "https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html"
++  },
++  {
++    "brand": "yeti",
++    "brandName": "YETI",
++    "key": "yeti-tundra-45",
++    "name": "Tundra 45 Hard Cooler",
++    "model": null,
++    "category": "outdoors",
++    "url": "https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html"
++  },
++  {
++    "brand": "yeti",
++    "brandName": "YETI",
++    "key": "yeti-tundra-65",
++    "name": "Tundra 65 Hard Cooler",
++    "model": null,
++    "category": "outdoors",
++    "url": "https://www.yeti.com/coolers/hard-coolers/tundra/tundra-65.html"
++  },
++  {
++    "brand": "yeti",
++    "brandName": "YETI",
++    "key": "yeti-roadie-24",
++    "name": "Roadie 24 Hard Cooler",
++    "model": null,
++    "category": "outdoors",
++    "url": "https://www.yeti.com/coolers/hard-coolers/roadie/roadie-24.html"
+   }
+ ]
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index e8da02f..fb74a57 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1344,6 +1344,7 @@
+   {"brand":"yeti","slug":"yeti-rambler-20-oz-stackable-cup","name":"Rambler 20 oz Stackable Cup","model":null,"category":"outdoors"},
+   {"brand":"yeti","slug":"yeti-rambler-20-oz-tumbler","name":"Rambler 20 oz Tumbler","model":null,"category":"outdoors"},
+   {"brand":"yeti","slug":"yeti-rambler-30-oz-tumbler","name":"Rambler 30 oz Tumbler","model":null,"category":"outdoors"},
+-  {"brand":"yeti","slug":"yeti-tundra-45","name":"Tundra 45","model":"Tundra 45","category":"outdoors"},
+-  {"brand":"yeti","slug":"yeti-tundra-65","name":"Tundra 65","model":"Tundra 65","category":"outdoors"}
++  {"brand":"yeti","slug":"yeti-roadie-24","name":"Roadie 24 Hard Cooler","model":null,"category":"outdoors"},
++  {"brand":"yeti","slug":"yeti-tundra-45","name":"Tundra 45 Hard Cooler","model":null,"category":"outdoors"},
++  {"brand":"yeti","slug":"yeti-tundra-65","name":"Tundra 65 Hard Cooler","model":null,"category":"outdoors"}
+ ]
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index c69778d..ac637a3 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "10820525797bf0360a61896c1a78073b71fc15b06f81a450a7f19a15fc614176",
+-  "starterSha256": "36d96cc5199c35f3ba7d98ce0daabbf6e61ad1f693f7a9ae978a2bf9a16a280d",
++  "manifestSha256": "147a03d3c6ede96fefcd2d66a600a1ee3b6301a30773b39a648d1b96c9ef70a7",
++  "starterSha256": "fdff54322e63a681f3bea50c833e7a2f9bcd2025846dfc0b56890fb9750d2dc5",
+   "manifest": {
+     "files": 223,
+     "brands": 217,
+-    "products": 1428,
+-    "sourceBackedProducts": 364,
++    "products": 1429,
++    "sourceBackedProducts": 367,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+     "brands": 217,
+-    "products": 1428,
++    "products": 1429,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1307,
++    "noSupportedCodes": 1308,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -111,10 +111,10 @@
+       },
+       {
+         "category": "outdoors",
+-        "products": 50,
++        "products": 51,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 3,
+-        "noSupportedCodes": 47,
++        "noSupportedCodes": 48,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 3,
+         "suggestibleWithinBrand": 3
+diff --git a/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs b/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs
+index 04049c6..bb46f72 100644
+--- a/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs
++++ b/scripts/fixtures/web-local-reviewed-outdoor-drinkware-barcode.mjs
+@@ -78,7 +78,7 @@ export async function exerciseLocalReviewedOutdoorDrinkwareBarcode({page,origin,
+   await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+   await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(buyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+   await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse Outdoors category").click();await button("Open Synthetic canonical drinkware comparison").waitFor();
+-  await button("Browse Outdoors: Creator-tagged camping drinkware").press("Enter");assert.equal(await button("Open Synthetic canonical drinkware comparison").count(),0);
++  await button("Browse Outdoors: Creator-tagged camping gear").press("Enter");assert.equal(await button("Open Synthetic canonical drinkware comparison").count(),0);
+   for(const c of ["Camping","Drinkware","YETI"])await button("Browse creator-tagged Outdoors: "+c).press("Enter");
+   await button("Open Synthetic same capacity different format").waitFor();await button("Browse creator-tagged Outdoors: "+stackable.name).press("Enter");
+   assert.equal(await button("Open Synthetic same capacity different format").count(),0);
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index f289afa..2c46634 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -134,3 +134,12 @@ test("camping exact YETI related is independently gated, public only, and separa
+  assert.deepEqual(read(a,false,false),[]);assert.deepEqual(read(a,true,false),[]);assert.deepEqual(read(a,false,true),[b]);assert.deepEqual(read(a,true,true),[b]);assert.deepEqual(read(reel,false,true),[]);assert.deepEqual(read(reel,true,true),[reel2]);
+  assert.deepEqual(read(privatePhoto,true,true),[]);assert.deepEqual(read(a,true,true,new Set([b.id.toUpperCase()])),[]);
+ });
++
++test("cooler related photos require exact parent and never match size alone, canonical links or private originals",()=>{
++ const a=row(1,{category:"outdoors",brand:"YETI",product_label:"Tundra 45 Hard Cooler"}),b=row(2,{category:a.category,brand:a.brand,product_label:a.product_label});
++ const c=row(3,{category:a.category,brand:a.brand,product_label:"Tundra 65 Hard Cooler"}),d=row(4,{category:a.category,brand:a.brand,product_label:"Tundra 45"});
++ const e=row(5,{category:a.category,brand:a.brand,product_label:"Tundra 45 Hard Cooler White"}),f=row(6,{category:a.category,brand:a.brand,product_label:"Rambler 20 oz Tumbler"});
++ const g=row(7,{category:a.category,brand:a.brand,product_label:a.product_label,catalog_product_id:id(90)}),h=row(8,{category:a.category,brand:a.brand,product_label:a.product_label,image_url:stage+"/storage/v1/object/public/product-images/"+id(108)+"/1797850000000-a1.png"});
++ const data=[a,b,c,d,e,f,g,h],read=(fishing,camping)=>creatorLabelRelatedPhotos(a,data,new Set(),()=>true,null,true,false,false,fishing,false,false,false,camping);
++ assert.deepEqual(read(true,false),[]);assert.deepEqual(read(false,true),[b]);assert.deepEqual(read(true,true),[b]);
++});
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index ce46bcf..452e9b4 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -412,3 +412,17 @@ test("source-reviewed camping drinkware exact parents are isolated from fishing,
+  let selection={};for(const step of ["camping","drinkware","yeti","yeti-rambler-20-oz-stackable-cup"])selection=chooseCreatorTaggedFitnessStep(combined,selection,step);
+  assert.deepEqual(creatorTaggedFitnessPhotos(combined,selection),[c]);assert.equal(creatorTaggedFitnessHeading(combined,selection),"Rambler 20 oz Stackable Cup");
+ });
++
++test("reviewed hard coolers preserve exact parent and equipment separation without treating legacy sizes as identity",()=>{
++ const outdoor=(n,brand,product_label,extra={})=>photo(n,{category:"outdoors",brand,product_label,...extra});
++ const a=outdoor(51,"YETI","Tundra 45 Hard Cooler"),b=outdoor(52,"YETI","Tundra 65 Hard Cooler"),c=outdoor(53,"YETI","Roadie 24 Hard Cooler"),drink=outdoor(54,"YETI","Rambler 20 oz Tumbler"),reel=outdoor(55,"Shimano","Stradic FM");
++ const invalid=[outdoor(56,"YETI","Tundra 45"),outdoor(57,"YETI","Tundra 45 Hard Cooler White"),outdoor(58,"Other","Tundra 45 Hard Cooler"),outdoor(59,"YETI","Roadie 24 Hard Cooler",{catalog_product_id:id(999)}),outdoor(60,"YETI",null,{title:"Tundra 45 Hard Cooler"}),outdoor(61,"YETI","Tundra 45 Hard Cooler",{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/product-images/private.jpg"})];
++ const all=[a,b,c,drink,reel,...invalid],head=new Set(all.map(x=>x.id));
++ const rows=mode=>creatorTaggedFitnessRows(all,head,new Map(),true,"outdoors",undefined,false,undefined,"workshop",mode);
++ const camping=rows("camping"),both=rows("both");
++ assert.deepEqual(camping.map(x=>x.photo),[a,b,c,drink]);assert.deepEqual(rows("fishing").map(x=>x.photo),[reel]);
++ let s=chooseCreatorTaggedFitnessStep(both,{},"camping");assert.deepEqual(creatorTaggedFitnessChoices(both,s).map(x=>[x.label,x.count]),[["Coolers",3],["Drinkware",1]]);
++ s=chooseCreatorTaggedFitnessStep(both,s,"coolers");assert.deepEqual(creatorTaggedFitnessPhotos(both,s),[a,b,c]);
++ s=chooseCreatorTaggedFitnessStep(both,s,"yeti");s=chooseCreatorTaggedFitnessStep(both,s,"yeti-tundra-45");assert.deepEqual(creatorTaggedFitnessPhotos(both,s),[a]);assert.equal(creatorTaggedFitnessHeading(both,s),"Tundra 45 Hard Cooler");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows("fishing"),s),[]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 32b2d74..c7c470f 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -541,7 +541,7 @@ if(watchCreatorJourney||creatorWatchMode)routes.add("/category/watches");
+ if(fragranceCreatorJourney||creatorFragranceMode)routes.add("/category/beauty");
+ if(creatorFragranceMode){routes.add("/93510000-0000-4000-8000-000000000900");routes.add("/93510000-0000-4000-8000-000000000800");}
+ if(creatorWatchMode){routes.add("/93900000-0000-4000-8000-000000000900");routes.add("/93900000-0000-4000-8000-000000000800");}
+-if(creatorCampingMode)routes.add("/93800000-0000-4000-8000-000000000900");
++if(creatorCampingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000891");}
+ if(creatorFishingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000800");}
+ if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");}
+ if(creatorVehicleMode){routes.add("/category/automotive");routes.add("/93600000-0000-4000-8000-000000000900");}
+@@ -5447,19 +5447,25 @@ test(discoveryPhotoRecovery
+       const row=(n,title,brand,product_label,extra={})=>({id:id(n),title,brand,product_label,category:"outdoors",price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+       const a=row(900,"Creator 20 oz tumbler","YETI","Rambler 20 oz Tumbler"),b=row(899,"Creator 30 oz tumbler","YETI","Rambler 30 oz Tumbler"),c=row(898,"Creator stackable cup","YETI","Rambler 20 oz Stackable Cup"),reel=row(897,"Creator Shimano reel","Shimano","Stradic FM");
+       const wrong=row(896,"Wrong maker","Stanley","Rambler 20 oz Tumbler"),ambiguous=row(895,"Ambiguous Rambler","YETI","Rambler 20 oz"),variant=row(894,"Unreviewed color","YETI","Rambler 20 oz Tumbler Black"),linked=row(893,"Canonical tumbler","YETI","Rambler 20 oz Tumbler",{catalog_product_id:id(99)}),hidden=row(892,"Hidden cup","YETI","Rambler 20 oz Tumbler",{image_url:withheld,product_moderation:{product_id:id(892),status:"hidden",is_hidden:true,is_blurred:false}});
+-      const rows=[a,b,c,reel,wrong,ambiguous,variant,linked,hidden];let forbidden=0;
++      const hard45=row(891,"Creator Tundra 45","YETI","Tundra 45 Hard Cooler"),hard65=row(890,"Creator Tundra 65","YETI","Tundra 65 Hard Cooler"),roadie=row(889,"Creator Roadie 24","YETI","Roadie 24 Hard Cooler"),oldCooler=row(888,"Legacy partial cooler","YETI","Tundra 45"),coloredCooler=row(887,"Unreviewed cooler color","YETI","Tundra 45 Hard Cooler White"),linkedCooler=row(886,"Linked cooler","YETI","Tundra 45 Hard Cooler",{catalog_product_id:id(98)});
++      const rows=[a,b,c,reel,wrong,ambiguous,variant,linked,hidden,hard45,hard65,roadie,oldCooler,coloredCooler,linkedCooler];let forbidden=0;
+       await page.setViewportSize({width:360,height:590});
+       await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{if(r.request().method()!=="GET")return r.fallback();const q=new URL(r.request().url()).searchParams,exact=q.get("id")??"";if(exact.startsWith("eq."))return r.fulfill({json:rows.filter(p=>p.id===exact.slice(3))});return r.fulfill({json:rows});});
+       await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>r.fulfill({json:[]}));
+       await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
+       await page.getByRole("tab",{name:/Categories$/}).click();await page.getByRole("button",{name:"Browse Outdoors category",exact:true}).click();
+-      const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Outdoors: "+label,exact:true}),entry=page.getByRole("button",{name:"Browse Outdoors: "+(both?"Creator-tagged camping & fishing":"Creator-tagged camping drinkware"),exact:true});
+-      await tile(a.title).waitFor();await tile(linked.title).waitFor();await tile(reel.title).waitFor();assert.equal(await tile(hidden.title).count(),0);
++      const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Outdoors: "+label,exact:true}),entry=page.getByRole("button",{name:"Browse Outdoors: "+(both?"Creator-tagged camping & fishing":"Creator-tagged camping gear"),exact:true});
++      await tile(a.title).waitFor();await tile(linked.title).waitFor();await tile(reel.title).waitFor();await tile(hard45.title).waitFor();assert.equal(await tile(hidden.title).count(),0);
+       if(!on){assert.equal(await entry.count(),0);assert.equal(forbidden,0);assert.deepEqual(failures,[]);return;}
+-      await entry.press("Enter");for(const item of [wrong,ambiguous,variant,linked,hidden])assert.equal(await tile(item.title).count(),0);
++      await entry.press("Enter");for(const item of [wrong,ambiguous,variant,linked,hidden,oldCooler,coloredCooler,linkedCooler])assert.equal(await tile(item.title).count(),0);
+       assert.equal(await tile(reel.title).count(),both?1:0);
+-      await choose("Camping").press("Enter");assert.equal(await tile(reel.title).count(),0);await choose("Drinkware").press("Enter");await choose("YETI").press("Enter");
++      await choose("Camping").press("Enter");assert.equal(await tile(reel.title).count(),0);await choose("Coolers").press("Enter");await tile(hard45.title).waitFor();await tile(hard65.title).waitFor();await tile(roadie.title).waitFor();assert.equal(await tile(a.title).count(),0);
++      await choose("YETI").press("Enter");await choose("Tundra 45 Hard Cooler").press("Enter");await tile(hard45.title).waitFor();assert.equal(await tile(hard65.title).count(),0);assert.equal(await tile(roadie.title).count(),0);
++      await tile(hard45.title).locator("img").evaluate(img=>img.decode());await tile(hard45.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+hard45.id);await visibleText("Product named by creator: Tundra 45 Hard Cooler").waitFor();assert.equal(await page.getByRole("button",{name:"Show tagged product",exact:true}).count(),0);
++      await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await tile(hard45.title).waitFor();
++      const back=page.getByRole("button",{name:"Back one creator label level",exact:true});for(let i=0;i<3;i++)await back.press("Enter");
++      await choose("Drinkware").press("Enter");await choose("YETI").press("Enter");
+       await choose("Rambler 20 oz Tumbler").press("Enter");await tile(a.title).waitFor();assert.equal(await tile(b.title).count(),0);assert.equal(await tile(c.title).count(),0);
+       await tile(a.title).locator("img").evaluate(img=>img.decode());await tile(a.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+a.id);await visibleText("Product named by creator: Rambler 20 oz Tumbler").waitFor();
+       assert.equal(await page.getByRole("button",{name:"Show tagged product",exact:true}).count(),0);assert.equal(forbidden,0);assert.deepEqual(failures,[]);return;
+@@ -14019,7 +14025,7 @@ test(discoveryPhotoRecovery
+           await page.goto(origin+"/profile");await button("Sign Out").press("Enter");await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+           await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await button("Sign in").press("Enter");
+           await page.getByRole("tab",{name:/Categories$/}).click();await button("Browse "+categoryName+" category").click();await button("Open Synthetic canonical comparison").waitFor();
+-          const lane=button("Browse "+categoryName+": "+(yetiCreatorJourney?"Creator-tagged camping drinkware":fragranceCreatorJourney?"Creator-tagged fragrances":watchCreatorJourney?"Creator-tagged watches":fishingCreatorJourney?"Creator-tagged fishing reels":partsCreatorJourney?"Creator-tagged parts":"Creator-tagged vehicles"));
++          const lane=button("Browse "+categoryName+": "+(yetiCreatorJourney?"Creator-tagged camping gear":fragranceCreatorJourney?"Creator-tagged fragrances":watchCreatorJourney?"Creator-tagged watches":fishingCreatorJourney?"Creator-tagged fishing reels":partsCreatorJourney?"Creator-tagged parts":"Creator-tagged vehicles"));
+           if(partsCreatorJourney==="off"){
+             assert.equal(await lane.count(),0);
+             await button("Open Synthetic canonical comparison").waitFor();
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 5040c4f..74c1438 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,232);
+- assert.equal(new Set(rows.map(r=>r.url)).size,232);
++ assert.equal(rows.length,235);
++ assert.equal(new Set(rows.map(r=>r.url)).size,235);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -350,7 +350,7 @@ test("Michelin motorcycle-tire line page is optional only for exact typed parent
+ 
+ 
+ test("YETI source pages are exact optional parent references, not color, barcode variant or canonical identity",()=>{
+- const drinkware=rows.filter(r=>r.brand==="yeti");assert.equal(drinkware.length,3);
++ const drinkware=rows.filter(r=>r.brand==="yeti"&&r.name.startsWith("Rambler "));assert.equal(drinkware.length,3);
+  for(const r of drinkware){
+   const b=brand(r),p=product(r);assert.equal(officialProductSource(b,p),r.url);
+   assert.equal(officialProductSource(b,{...p,name:p.name+" Black"}),null);
+@@ -363,3 +363,17 @@ test("YETI source pages are exact optional parent references, not color, barcode
+   assert.equal(reviewedSourceForDifferentProduct(r.url+"?color=black",null),false);
+  }
+ });
++
++test("exact YETI hard cooler parent reference never guesses color, size units, model number or legacy partial identity",()=>{
++ const coolers=rows.filter(r=>r.brand==="yeti"&&r.name.endsWith("Hard Cooler"));assert.equal(coolers.length,3);
++ for(const r of coolers){
++  const b=brand(r),p=product(r);assert.equal(officialProductSource(b,p),r.url);
++  assert.equal(officialProductSource(b,{...p,name:p.name.replace(" Hard Cooler","")}),null);
++  assert.equal(officialProductSource(b,{...p,name:p.name+" White"}),null);
++  assert.equal(officialProductSource(b,{...p,model:p.name.replace(" Hard Cooler","")}),null);
++  assert.equal(officialProductSource(b,{...p,barcodeVariant:{id:"fixture",name:"Navy"}}),null);
++  assert.equal(officialProductSource(b,{...p,category:"home"}),null);
++  const id="00000000-0000-4000-8000-000000000001";assert.equal(officialProductSource({...b,id},{...p,id,key:id}),null);
++  for(const other of rows.filter(x=>x.brand==="yeti"&&x!==r))assert.equal(reviewedSourceForDifferentProduct(r.url,other.url),true);
++ }
++});
+diff --git a/scripts/test-reviewed-yeti-cooler-parents.mjs b/scripts/test-reviewed-yeti-cooler-parents.mjs
+new file mode 100644
+index 0000000..d60f7bf
+--- /dev/null
++++ b/scripts/test-reviewed-yeti-cooler-parents.mjs
+@@ -0,0 +1,23 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/outdoors/yeti.json" with {type:"json"};
++import starter from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import modelRoster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++const expected=[
++ ["yeti-tundra-45","Tundra 45 Hard Cooler","tundra","https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html"],
++ ["yeti-tundra-65","Tundra 65 Hard Cooler","tundra","https://www.yeti.com/coolers/hard-coolers/tundra/tundra-65.html"],
++ ["yeti-roadie-24","Roadie 24 Hard Cooler","roadie","https://www.yeti.com/coolers/hard-coolers/roadie/roadie-24.html"],
++];
++test("three manufacturer-reviewed hard cooler parents keep the existing Tundra slugs and do not infer codes, capacity, year or variant",()=>{
++ for(const [slug,name,family,url] of expected){
++  const matches=doc.products.filter(x=>x.slug===slug);assert.equal(matches.length,1);
++  const p=matches[0];assert.equal(p.name,name);assert.equal(p.family,family);assert.deepEqual(p.subcategoryPath,["camping"]);
++  assert.deepEqual(p.source,{type:"manufacturer",url,lastVerifiedAt:"2026-12-26",market:"US"});
++  for(const field of ["modelNumber","releaseYear","upc","gtin","capacity","imageUrl"])assert.equal(p[field],undefined);
++  assert.deepEqual(p.variants,[]);assert.ok(!modelRoster.some(x=>x.product===slug));
++  assert.deepEqual(starter.filter(x=>x.brand==="yeti"&&x.slug===slug),[{brand:"yeti",slug,name,model:null,category:"outdoors"}]);
++ }
++ assert.equal(doc.products.find(x=>x.slug==="yeti-tundra-45").aliases.includes("Tundra 45"),true);
++ assert.equal(doc.products.find(x=>x.slug==="yeti-tundra-65").aliases.includes("Tundra 65"),true);
++ assert.equal(doc.products.filter(x=>x.source?.type==="manufacturer"&&x.name.includes("Hard Cooler")).length,3);
++});
