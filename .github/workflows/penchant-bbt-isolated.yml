@@ -15,21 +15,21 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: WebKit guarded account and photo - ${{ matrix.group }}
+    name: WebKit credential and creator - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Corrected default WebKit upload numeric and JPEG
-            suites: --suite webkitStorageNumericStatusConflict --suite webkitStagedBrowserJpegDerivative
-          - group: WebKit signed-out account boundary and keyboard collection
-            suites: --suite webkitAccountGateHistory --suite webkitKeyboardCollections
-          - group: WebKit private photo viewer on recovery and off
-            suites: --suite webkitFollowingPrivateRecovery --suite webkitFollowingPrivateOff
-          - group: WebKit collection credential retirement
+          - group: Credential rotation and settled module loads
             suites: --suite webkitCollectionCredentialRotation
+          - group: Owner pending photo and context edit
+            suites: --suite webkitAuthorPendingEdit --suite webkitCreatorContextEdit
+          - group: Dark category funnel
+            suites: --suite webkitCanonicalCategoryDark
+          - group: Scoped typed private discovery
+            suites: --suite webkitScopedTypedPrivatePhotos
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -1279,6 +1279,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file WebKit local transport guard overlay.")
           PYOVERLAY
+      - name: Verify exact WebKit module settle overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/webkit-module-settle")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="dee5dc3691e46fc6e9e1d8e5c1d8b6f993f0e64f773dafa9768ca0eac229f932" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="e97baa63764db9ddd11e36b5509f2262f48b1a6285ef7cefeca2869d58f38cb0"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact two-file WebKit module settle overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1295,7 +1316,7 @@ jobs:
           node --input-type=module - <<'JS'
           import {environmentForCheck} from './scripts/pilot-regressions.mjs';
           import assert from 'node:assert/strict';
-          for(const suite of ['webkitStorageNumericStatusConflict','webkitStagedBrowserJpegDerivative','webkitAccountGateHistory','webkitKeyboardCollections','webkitFollowingPrivateRecovery','webkitFollowingPrivateOff','webkitCollectionCredentialRotation']) {
+          for(const suite of ['webkitCollectionCredentialRotation','webkitAuthorPendingEdit','webkitCreatorContextEdit','webkitCanonicalCategoryDark','webkitScopedTypedPrivatePhotos']) {
             assert.equal(environmentForCheck({},suite).PENCHANT_SMOKE_WEBKIT_APP,"1");
           }
           assert.equal(environmentForCheck({PENCHANT_SMOKE_WEBKIT_APP:"1"},"core").PENCHANT_SMOKE_WEBKIT_APP,undefined);

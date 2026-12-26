@@ -1,0 +1,54 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 385e0c48937c743100e55825aa808b3e203d5d38..f0333fb34581eb7b889dd7695c49ae1da3dd3d2d 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1237,6 +1237,10 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   stageStorageCaptureModernCodeOn: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"on",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageCaptureModernCodeOff: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"off",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitAuthorPendingEdit: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1", PENCHANT_SMOKE_STAGE_AUTHOR_PENDING_TEXT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitCreatorContextEdit:{ PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCanonicalCategoryDark: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_APPEARANCE:"1" },
++  webkitScopedTypedPrivatePhotos:{ PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SCOPED_TYPED_PHOTOS:"private",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_OLDER:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitAccountGateHistory: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_GATE: "history", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   webkitFollowingPrivateRecovery:{ PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REVIEWED_FOLLOWING_PRIVATE_PHOTO:"recovery",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_FEED:"on",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitFollowingPrivateOff:{ PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_REVIEWED_FOLLOWING_PRIVATE_PHOTO:"off",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"off",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"off",PENCHANT_SMOKE_REVIEWED_VIEWER_FEED:"off",PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_FOR_YOU_FEED:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8bc00100d07a404a5a3729515800ca3a8aec870e..1f066b67f712590ddc19ea16b5c7354c52536662 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -12701,8 +12701,21 @@ test(discoveryPhotoRecovery
+         const add = dialog.getByRole("button",{name:"Add to list: Fixture Drag List",exact:true});
+         const remove = dialog.getByRole("button",{name:"Remove from list: Fixture Drag List",exact:true});
+         if(process.env.PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION==="1"){
++          const moduleFailures=[],moduleResponses=[];
++          if(appWebKit){
++            const isFixtureModule=url=>{const u=new URL(url);return u.origin===origin&&u.pathname.startsWith("/_expo/static/js/web/");};
++            page.on("requestfailed",r=>{if(isFixtureModule(r.url()))moduleFailures.push({route:new URL(page.url()).pathname,error:r.failure()?.errorText??"unknown"});});
++            page.on("response",r=>{if(isFixtureModule(r.url())&&r.status()>=400)moduleResponses.push({status:r.status()});});
++          }
++          // Cold route changes in this fixture must not interrupt an unrelated
++          // module prefetch. The actual credential rotation and all retired
++          // organizer assertions remain unchanged; fail on every page error.
++          const moveTo=async path=>{
++            if(appWebKit)await page.waitForLoadState("networkidle");
++            if(new URL(page.url()).pathname!==path)await page.goto(origin+path,appWebKit?{waitUntil:"networkidle"}:undefined);
++          };
+           for(const [path,label] of [["/","View details for "],["/category/accessories","Open "],["/search","Open "]]){
+-            if(new URL(page.url()).pathname!==path)await page.goto(origin+path);
++            await moveTo(path);
+             const tile=page.getByRole("button",{name:label+fixtureTitle,exact:true});
+             await tile.waitFor();await tile.press("Shift+F10");
+             await dialog.getByText("Organize photo",{exact:true}).waitFor();await add.waitFor();
+@@ -12723,9 +12736,10 @@ test(discoveryPhotoRecovery
+             assert.equal(await remove.count(),0,"the retired hold never changed the private list");
+             await done.press("Enter");await dialog.waitFor({state:"hidden"});
+           }
+-          await page.goto(origin+"/profile");await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
++          await moveTo("/profile");await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
+           await page.getByRole("button",{name:"Open private list: Fixture Drag List",exact:true}).press("Enter");
+           await visibleText("No available photos in this collection").waitFor();
++          if(appWebKit){await page.waitForLoadState("networkidle");console.log("WebKit fixture module completion",JSON.stringify({moduleFailures,moduleResponses}));assert.deepEqual(moduleFailures,[]);assert.deepEqual(moduleResponses,[]);}
+           assert.equal(state.likeWrites+state.saveWrites,0);assert.deepEqual(failures,[]);return;
+         }
+         for (const [path,label,action] of [
