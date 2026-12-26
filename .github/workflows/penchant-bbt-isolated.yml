@@ -22,19 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Actual Chromium local cookware maker raster OCR
-            engine: chromium-worker
-            suites: ''
-          - group: Actual WebKit local cookware maker raster OCR
-            engine: webkit-worker
-            suites: ''
-          - group: Typed name-hint promotion regression
+          - group: Actual printed name-only fallback and weak-label abstention
             engine: chromium
-            suites: '--suite broadCrossNicheHintsViewer --suite broadCrossNicheHintsOff'
-          - group: Printed name-only fallback after maker promotion
+            suites: '--suite printedCrossNicheNameHintReview'
+          - group: Actual printed name-only fallback disabled boundary
             engine: chromium
-            suites: '--suite printedCrossNicheNameHintReview --suite printedCrossNicheNameHintOff'
-          - group: Read-only cookware metadata readiness and native-style printed policy
+            suites: '--suite printedCrossNicheNameHintOff'
+          - group: Physical pilot planning and exact paired native public gesture sources
             engine: native
             suites: ''
     steps:
@@ -4394,6 +4388,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file cookware-readiness-printed-maker overlay.")
           PYOVERLAY
+      - name: Verify exact core-photo-review-evidence overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/core-photo-review-evidence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="97ea7cc8a0ac0d8b557ad4879596faab0a1dd9e0c2c9f095941e024c4c814fd9" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="04550fcae5878fdc16b04d7a5c951659faabcd555b9c216b22ada8ba5cda9eeb"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file core-photo-review-evidence overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4403,14 +4418,12 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify read-only cookware and explicit native-style maker policy
+      - name: Verify whole photo-led review gate and required native source fixtures
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-reviewed-cookware-readiness.mjs scripts/test-reviewed-cookware-parents.mjs
-          EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW=1 node --test scripts/test-reviewed-cookware-parents.mjs
-          node scripts/build-reviewed-cookware-readiness.mjs all-clad --check
-          node scripts/build-reviewed-cookware-readiness.mjs lodge-cast-iron --check
+          node --test scripts/test-assess-pilot-flag-plan.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-check-native-pilot.mjs
+          node scripts/check-native-pilot.mjs --catalog-navigation-fixture --photo-first-feed-card-fixture --root-category-continuation-fixture --fashion-continuation-fixture --native-collection-drag-fixture --public-photo-gestures-fixture --reviewed-brand-name-hint-fixture --product-suggestion-rank-fixture 'app/(tabs)/upload.tsx' 'app/(tabs)/search.tsx' 'app/[id].tsx' components/SavedListControls.tsx components/CollectionNativeDrag.tsx components/DetailPhotoGestures.tsx components/FeedbackLedger.tsx lib/nativeCollectionDrag.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit' || matrix.engine == 'webkit-worker'
