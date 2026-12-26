@@ -1,0 +1,148 @@
+diff --git a/lib/profileWriteConfirmation.ts b/lib/profileWriteConfirmation.ts
+index 48d9a9a..f5fdc21 100644
+--- a/lib/profileWriteConfirmation.ts
++++ b/lib/profileWriteConfirmation.ts
+@@ -16,7 +16,10 @@ export function observeProfileWrite(start:()=>PromiseLike<unknown>):Attempt {
+   if(raw&&typeof raw==="object"&&!Array.isArray(raw)&&Object.hasOwn(raw,"error")){
+    const r=raw as {error:unknown;status?:number};
+    if(r.error===null)receipt={outcome:"confirmed",settled:true};
+-   else if(r.error&&typeof r.error==="object"&&typeof r.status==="number"&&r.status>=400&&r.status<=599)
++   // An explicit client/request refusal can safely return to editing.
++   // Gateway/server failures, timeouts and network status 0 can all hide
++   // an applied write; those require the same read-only confirmation path.
++   else if(r.error&&typeof r.error==="object"&&typeof r.status==="number"&&[400,401,403,404,405,406,409,410,413,415,422].includes(r.status))
+     receipt={outcome:"rejected",settled:true};
+    else receipt={outcome:"unknown",settled:true};
+   }else receipt={outcome:"unknown",settled:true};
+diff --git a/scripts/fixtures/iphone-beta-backend.mjs b/scripts/fixtures/iphone-beta-backend.mjs
+index 4cd079c..b430dc5 100644
+--- a/scripts/fixtures/iphone-beta-backend.mjs
++++ b/scripts/fixtures/iphone-beta-backend.mjs
+@@ -888,7 +888,7 @@ export function makeBetaBackend({ privatePhoto, historyPhotos = false, searchBro
+           });
+           state.profileSaveAttempts++;
+           if (state.profileSaveAttempts === 1) {
+-            sendJson(response, 503, { code: "fixture_unavailable" });
++            sendJson(response, 400, { code: "fixture_explicit_profile_rejection" });
+             return true;
+           }
+           state.profileBio = row.bio;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index b69110a..3ae0f73 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1582,6 +1582,8 @@ const suites = Object.freeze({
+   editProfileAvatarLocalReadRecovery:{PENCHANT_SMOKE_PROFILE_AVATAR_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_PROFILE_AVATAR_LOCAL_READ:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitEditProfileAvatarLocalReadRecovery:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PROFILE_AVATAR_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_PROFILE_AVATAR_LOCAL_READ:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   editProfileUnknownSaveApplied:{PENCHANT_SMOKE_PROFILE_UNKNOWN_SAVE:"applied",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  editProfileGatewaySaveReadback:{PENCHANT_SMOKE_PROFILE_UNKNOWN_SAVE:"gateway",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditProfileGatewaySaveReadback:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PROFILE_UNKNOWN_SAVE:"gateway",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   editProfileUnknownSaveMismatch:{PENCHANT_SMOKE_PROFILE_UNKNOWN_SAVE:"mismatch",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitEditProfileUnknownSaveLateRejection:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PROFILE_UNKNOWN_SAVE:"late-rejected",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   editProfilePendingSave: { PENCHANT_SMOKE_EDIT_PROFILE_PENDING_SAVE: "reject", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 6b8b9c1..185fb42 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -24531,22 +24531,25 @@ test(discoveryPhotoRecovery
+     }
+     if(process.env.PENCHANT_SMOKE_PROFILE_UNKNOWN_SAVE){
+       const mode=process.env.PENCHANT_SMOKE_PROFILE_UNKNOWN_SAVE;
+-      assert.ok(["applied","mismatch","late-rejected"].includes(mode));
++      assert.ok(["applied","mismatch","late-rejected","gateway"].includes(mode));
+       await signInFromProfile();await visibleText("Fixture Tester").waitFor();
+       await page.getByRole("button",{name:"Edit Profile",exact:true}).press("Enter");await page.waitForURL(origin+"/edit-profile");
+       const form=page.getByRole("textbox",{name:"Bio",exact:true}),save=page.getByRole("button",{name:"Save Changes",exact:true}),check=page.getByRole("button",{name:"Check saved changes",exact:true});
+       await form.waitFor();assert.equal(await form.inputValue(),"Fixture Bio");
+       const draft="Fixture exact delayed profile write";await form.fill(draft);
+       let writes=0,reads=0,row,release;const held=new Promise(r=>release=r);
+-      const response=mode==="late-rejected"?503:204;
++      const response=mode==="late-rejected"?400:204;
+       const match=u=>u.origin===origin&&u.pathname==="/rest/v1/user_profiles";
+-      let currentReadback=mode==="applied"?"exact":"mismatch";
++      let currentReadback=mode==="applied"||mode==="gateway"?"exact":"mismatch";
+       await page.route(match,async route=>{
+         const req=route.request(),u=new URL(req.url());
+         if(req.method()==="POST"&&u.searchParams.get("on_conflict")==="user_id"){
+           const data=req.postDataJSON();assert.equal(data.user_id,commerceCreatorId);assert.equal(data.bio,draft);
+           row={user_id:data.user_id,display_name:data.display_name,bio:data.bio,avatar_url:data.avatar_url};writes++;
+-          if(writes===1){await held;return route.fulfill(response===503?{status:503,json:{code:"fixture_explicit_rejection"}}:{status:204}).catch(()=>{});}
++          if(writes===1){
++            if(mode==="gateway")return route.fulfill({status:503,json:{message:"Synthetic gateway receipt unavailable"}});
++            await held;return route.fulfill(response===400?{status:400,json:{code:"fixture_explicit_rejection"}}:{status:204}).catch(()=>{});
++          }
+           assert.equal(mode,"late-rejected");assert.equal(writes,2);return route.fulfill({status:204});
+         }
+         if(req.method()==="GET"&&u.searchParams.get("select")==="user_id,display_name,bio,avatar_url"){
+@@ -24556,13 +24559,15 @@ test(discoveryPhotoRecovery
+         return route.fallback();
+       });
+       await page.clock.install();await save.press("Enter");
+-      await page.waitForFunction(()=>document.body.textContent.includes("Saving your profile changes"));
+-      await page.clock.runFor(25_250);
++      if(mode!=="gateway"){
++        await page.waitForFunction(()=>document.body.textContent.includes("Saving your profile changes"));
++        await page.clock.runFor(25_250);
++      }
+       const unknown=visibleText("Couldn’t confirm your profile save. Your edits are still here. Check saved changes before trying again.");
+       await unknown.waitFor();assert.equal(writes,1);assert.equal(reads,0);assert.equal(await form.inputValue(),draft);assert.equal(await form.isEditable(),false);
+       assert.equal(await page.getByRole("button",{name:"Change Photo",exact:true}).isDisabled(),true);assert.equal(await check.isEnabled(),true);
+       if(mode==="late-rejected"){
+-        const returned=page.waitForResponse(r=>match(new URL(r.url()))&&r.request().method()==="POST"&&r.status()===503);
++        const returned=page.waitForResponse(r=>match(new URL(r.url()))&&r.request().method()==="POST"&&r.status()===400);
+         release();await returned;await page.clock.runFor(300);
+         await check.press("Enter");await visibleText("Couldn’t save your profile. Your edits are still here. Try again.").waitFor();
+         assert.equal(writes,1);assert.equal(await form.inputValue(),draft);assert.equal(await form.isEditable(),true);
+@@ -24575,7 +24580,7 @@ test(discoveryPhotoRecovery
+           assert.equal(await form.isEditable(),false);assert.equal(writes,1);assert.equal(reads,1);
+           currentReadback="exact";await check.press("Enter");
+         }
+-        await visibleText("Profile saved.").waitFor();assert.equal(writes,1);assert.equal(reads,mode==="applied"?1:2);
++        await visibleText("Profile saved.").waitFor();assert.equal(writes,1);assert.equal(reads,mode==="mismatch"?2:1);
+         assert.equal(await form.isEditable(),true);release();
+       }
+       assert.equal(await unknown.count(),0);assert.deepEqual(failures,[]);return;
+@@ -24607,7 +24612,7 @@ test(discoveryPhotoRecovery
+           observed();
+           await pending;
+           if (editProfilePendingRejection) {
+-            return route.fulfill({ status: 503, json: { message: "Synthetic rejection" } });
++            return route.fulfill({ status: 400, json: { message: "Synthetic explicit rejection" } });
+           }
+         }
+         return route.fulfill({ status: 204 });
+@@ -29099,7 +29104,7 @@ test(discoveryPhotoRecovery
+       button.click();
+       button.click();
+     })]);
+-    assert.equal(profileRejected.status(), 503);
++    assert.equal(profileRejected.status(), 400);
+     await visibleText("Couldn’t save your profile. Your edits are still here. Try again.").waitFor();
+     assert.equal(state.profileSaveAttempts, 1);
+     assert.equal(state.profileWrites, 0);
+diff --git a/scripts/test-profile-write-confirmation.mjs b/scripts/test-profile-write-confirmation.mjs
+index e8f0aa2..12b9299 100644
+--- a/scripts/test-profile-write-confirmation.mjs
++++ b/scripts/test-profile-write-confirmation.mjs
+@@ -5,8 +5,8 @@ const row={user_id:"synthetic-owner",display_name:"Creator fixture",bio:"A synth
+ const exact={error:null,data:{...row,updated_at:"server-triggered-time"}};
+ test("normal accepted and explicit HTTP rejection retain distinct results",async()=>{
+  assert.equal(await waitForProfileWrite(observeProfileWrite(async()=>({error:null,status:201}))),"confirmed");
+- assert.equal(await waitForProfileWrite(observeProfileWrite(async()=>({error:{code:"fixture"},status:503}))),"rejected");
+- for(const bad of [null,{}, {error:{message:"transport"},status:0}]){
++ assert.equal(await waitForProfileWrite(observeProfileWrite(async()=>({error:{code:"fixture"},status:400}))),"rejected");
++ for(const bad of [null,{}, ...[0,408,425,429,499,500,502,503,504].map(status=>({error:{message:"synthetic unknown"},status}))]){
+   assert.equal(await waitForProfileWrite(observeProfileWrite(async()=>bad)),"unknown");
+  }
+  assert.equal(await waitForProfileWrite(observeProfileWrite(async()=>{throw Error("transport") })),"unknown");
+@@ -47,3 +47,10 @@ test("late explicit refusal ends unknown check without repeating the write",asyn
+  finish({error:{code:"fixture"},status:400});await attempt.response;
+  assert.equal(await checkProfileWrite(attempt,row,()=>{throw Error("no read needed")}),"rejected");assert.equal(calls,1);
+ });
++
++test("gateway error cannot authorize a repeated profile write when the row may already be saved",async()=>{
++ let writes=0;const attempt=observeProfileWrite(async()=>{writes++;return {error:{message:"synthetic gateway"},status:503}});
++ assert.equal(await waitForProfileWrite(attempt),"unknown");
++ assert.equal(await checkProfileWrite(attempt,row,async()=>({error:null,data:{...row,bio:"before"}})),"unknown");
++ assert.equal(await checkProfileWrite(attempt,row,async()=>exact),"confirmed");assert.equal(writes,1);
++});
