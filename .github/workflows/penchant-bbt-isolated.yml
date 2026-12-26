@@ -22,21 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Indexed search withheld identity retry
-            engine: chromium
-            suites: --suite indexedPublicLabelSearchDuplicate
-          - group: Indexed search ordinary and account retirement
-            engine: chromium
-            suites: --suite indexedPublicLabelSearch --suite indexedPublicLabelSession
-          - group: WebKit credential rotation from root gate
+          - group: WebKit credential rotation through ordinary signed-in tabs
             engine: webkit
-            suites: --suite webkitCollectionCredentialRotation
-          - group: WebKit credential rotation direct sign-in
-            engine: webkit
-            suites: --suite webkitCollectionCredentialDirectSignin
-          - group: Exact raw search policies and native source maps
-            engine: native
-            suites: ""
+            suites: --suite webkitCollectionCredentialRootTabs
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -1516,6 +1504,27 @@ jobs:
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file label-index-webkit-entry-proof overlay.")
+          PYOVERLAY
+      - name: Verify exact webkit-root-tab-entry overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/webkit-root-tab-entry")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="02fa775a5cd024bc4b763f44279186c69676b67dfab1101e82a40ce69fe1537b" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="18eec93338dacf8f6685ee7e0c4b8db2541187f829a7f7e3085771f25454f538"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file webkit-root-tab-entry overlay.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |

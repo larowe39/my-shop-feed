@@ -1,0 +1,38 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4570374..707b26a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1262,6 +1262,10 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",
+     PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_PHOTO_KEYBOARD_SURFACES:"1",
+     PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitCollectionCredentialRootTabs: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",
++    PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",
++    PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_PHOTO_KEYBOARD_SURFACES:"1",
++    PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION:"1",PENCHANT_SMOKE_WEBKIT_PROFILE_TAB:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitCollectionCredentialDirectSignin: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",
+     PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",
+     PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_PHOTO_KEYBOARD_SURFACES:"1",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 9008ad7..5221dbd 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -12746,7 +12746,17 @@ test(discoveryPhotoRecovery
+       if (collectionWebDrag) {
+         if(rotationWebKit)await page.waitForLoadState("networkidle");
+         rotationPhase="cold profile and create collection";
+-        await page.goto(origin + "/profile",rotationWebKit?{waitUntil:"networkidle"}:undefined);
++        if(rotationWebKit&&process.env.PENCHANT_SMOKE_WEBKIT_PROFILE_TAB==="1"){
++          // Exercise normal in-app navigation from the root gate, not an
++          // artificial full-document departure during Feed module prefetch.
++          // The independent root/cold diagnostic and direct sign-in modes
++          // remain intact; all errors still fail this new complete journey.
++          rotationPhase="wait for signed-in Feed and navigate Profile tab";
++          await page.getByRole("button",{name:"View details for "+fixtureTitle,exact:true}).waitFor();
++          await page.getByRole("tab",{name:/Profile$/}).tap();
++          await page.waitForURL(origin+"/profile");
++          await page.waitForLoadState("networkidle");
++        }else await page.goto(origin + "/profile",rotationWebKit?{waitUntil:"networkidle"}:undefined);
+         await page.getByRole("tab", { name: "Collections", exact: true }).tap();
+         await page.getByRole("button", { name: "New private list", exact: true }).tap();
+         await page.getByRole("textbox", { name: "Private list name", exact: true }).fill("Fixture Drag List");
