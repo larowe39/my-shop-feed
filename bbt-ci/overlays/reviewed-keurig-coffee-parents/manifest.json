@@ -1,0 +1,68 @@
+{
+  "baseSource": "482622313a377ef177773ddaeee3ed217be5d275",
+  "candidateSource": "0f6e2dc2d9c8d0f7532525a7833355214fb7ad5f",
+  "baseOverlaySha256": "6f1873545e02bbf9bc27f6c56d47778476dd63ef21deb9010942481c278c1acc",
+  "patchSha256": "25870205997956f106c4bbe6b9d2d4f3f997e9193dc1753b41d8ca30397b8583",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "174777c132b47bc40a47bcc12f196cd308b54d8d584409e0df4bc74d2403164c",
+      "afterSha256": "1cda01fb5caa12b9b62f57f45184ecc7121b2ceaabbddc915850302f74ff2296"
+    },
+    {
+      "path": "catalog-data/home/keurig.json",
+      "beforeSha256": null,
+      "afterSha256": "9ac1fbdf17f0179df32932b8f8da7a94206661db57edab5748756b4553dab54e"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "58f2d71aea7a8e4c524225750448cace9032accfce773ce42e285481c0b61054",
+      "afterSha256": "c0973c1e31df0ab6aea7865cea3de82c50737800bcceca15b480635050da961b"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "018508571445b2761536a60ffcda54a311bf0a027ccfbda5fa1bea90ee754f84",
+      "afterSha256": "6f6579382703cafda2ac88b4a00a39a7fa02c22217cee0a4c43cfd4e7f5b16ea"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "bab4ee0b898010e9bb10deb9ce6824718ed7c0167afc9b9c4f96f79ad4a54068",
+      "afterSha256": "e0173f2d4e95c49d6df0a9e1ea8c4f9181734143e7770c0298610267a865bba3"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "a4299d3cd667ec08bfe3ff7f4ab26032c664dbe5ec841271c808cf49a2ec00c1",
+      "afterSha256": "4a0a5e66093404fd3a078645babd874c2a658985bc818955ea5a1d4bf26e055f"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "003a528415d3c97df0ca3eec4766ccc654187fa8e95d16ba3dec9a9fa07b037c",
+      "afterSha256": "49518834da277bde58457983fd21a941405a425ea74d4e4b13a4808e39652a87"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ec4386a515e608b947594673dda7f71b8c0bd7511af5cab0a5dc1169b6188247",
+      "afterSha256": "a369c036ebe3e9bfe8019f541c346a8a0828fa01352789b3d6a2a1633e0ee0da"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "ac1bbc00801da5747a44d2e054a5f41af4bf5813d7ffd08150f05c056c4884c9",
+      "afterSha256": "e02f6b14d587ebad14405295b0642e3ee39a47a74a4620aae1014bd41d074e3c"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "60cd417993171fbc9b85414a57be10356a9650aef355afac3adc07752b53cf10",
+      "afterSha256": "26ea01479767783d549bf631a2abf8f060468c0c9e837cdf4fefe4c2529093ea"
+    },
+    {
+      "path": "scripts/test-reviewed-home-kitchen-catalog.mjs",
+      "beforeSha256": "046bcf2420eed0b7abc85183040298a87cedc8bea20b7b29b47ac7e2aee481da",
+      "afterSha256": "75e8d62aaed855bbff5e0f17e11db3d97a2adb7c69158213b571229e4ab2a695"
+    },
+    {
+      "path": "scripts/test-reviewed-keurig-coffee-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "5ad60d4590ecee6ba5387381a996f931f0fc84456e15bc4e083dbd073e489608"
+    }
+  ]
+}

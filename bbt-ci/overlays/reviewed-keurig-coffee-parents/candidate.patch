@@ -1,0 +1,463 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 1a0c1b69..5cc41ba8 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1970,6 +1970,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>{officialSource.startsWith("https://www.yeti.com/coolers/hard-coolers/")?"Official hard cooler parent page only. The maker may display a default color; confirm the model family. Your photo does not establish a color, capacity or variant.":"Official drinkware parent page only. The maker may display a default color; your photo does not establish a color, package or variant."}</Text>}
+                 {officialSource&&taggedBrand?.slug==="otterbox"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official case family page only. Confirm the compatible phone model yourself. Your photo does not establish compatibility, color or variant.</Text>}
++                {officialSource&&taggedBrand?.slug==="keurig"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official brewer family page only. Confirm the exact named brewer yourself; a photo does not establish the generation, color or bundle.</Text>}
+                 {officialSource&&taggedBrand?.slug==="shark"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact vacuum model. Check the maker model number yourself; a photo does not establish the color, package or configuration.</Text>}
+                 {officialSource&&taggedBrand?.slug==="ikea"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/catalog-data/home/keurig.json b/catalog-data/home/keurig.json
+new file mode 100644
+index 00000000..be3aba35
+--- /dev/null
++++ b/catalog-data/home/keurig.json
+@@ -0,0 +1,91 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "keurig",
++    "name": "Keurig",
++    "websiteUrl": "https://www.keurig.com/",
++    "description": "Single-serve coffee makers"
++  },
++  "families": [
++    {
++      "slug": "single-serve-coffee-makers",
++      "name": "Single Serve Coffee Makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "keurig-k-mini",
++      "name": "K-Mini Single Serve Coffee Maker",
++      "family": "single-serve-coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "keurig-k-mini-plus",
++      "name": "K-Mini Plus Single Serve Coffee Maker",
++      "family": "single-serve-coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keurig.com/Coffee-Makers/K-Mini-Plus-Single-Serve-Coffee-Maker/p/K-Mini-Plus-Coffee-Maker",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "keurig-k-elite",
++      "name": "K-Elite Single Serve Coffee Maker",
++      "family": "single-serve-coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keurig.com/Single-Serve-Coffee-Makers/K-Elite%C2%AE-Single-Serve-Coffee-Maker/p/K-Elite-Single-Serve-Coffee-Maker",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "keurig-k-mini-mate",
++      "name": "K-Mini Mate Coffee Maker",
++      "family": "single-serve-coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.keurig.com/Home-Coffee-Makers/K-Mini-Mate%C2%AE-Coffee-Maker/p/Keurig-Mini-Mate",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index ddea6a53..136caa93 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -26,6 +26,7 @@ import ikea from "../catalog-data/home/ikea.json" with {type:"json"};
+ import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
+ import riedel from "../catalog-data/home/riedel.json" with {type:"json"};
+ import oxo from "../catalog-data/home/oxo.json" with {type:"json"};
++import keurig from "../catalog-data/home/keurig.json" with {type:"json"};
+ import shark from "../catalog-data/home/shark.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+ import vitamix from "../catalog-data/home/zz-batch-2/vitamix.json" with {type:"json"};
+@@ -254,7 +255,7 @@ for(const maker of reviewedFragranceMakers)for(const p of maker.products){
+ }
+ const kitchen=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="kitchen");
+ const kitchenLeaves=new Map(kitchen?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel,oxo];
++const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel,oxo,keurig];
+ for(const maker of reviewedHomeMakers)for(const p of maker.products){
+  const type=p.subcategoryPath[1],equipmentName=kitchenLeaves.get(type);
+  if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="kitchen"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index fdde8989..b7406fba 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -243,6 +243,12 @@ const reviewedOxoSkuPaths:Readonly<Record<string,readonly [string,string]>>=Obje
+   "oxo-adjustable-pour-over-kettle":["8717100","/shop/coffee-beverage/coffee-beverage/tea-kettles/adjustable-temperature-pour-over-kettle.html"],
+ });
+ const reviewedHomeKitchenPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  // Explicit brewer parent pages only; no color, bundle or hardware model code.
++  "keurig-k-mini":["www.keurig.com","/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker"],
++  "keurig-k-mini-plus":["www.keurig.com","/Coffee-Makers/K-Mini-Plus-Single-Serve-Coffee-Maker/p/K-Mini-Plus-Coffee-Maker"],
++  "keurig-k-elite":["www.keurig.com","/Single-Serve-Coffee-Makers/K-Elite%C2%AE-Single-Serve-Coffee-Maker/p/K-Elite-Single-Serve-Coffee-Maker"],
++  "keurig-k-mini-mate":["www.keurig.com","/Home-Coffee-Makers/K-Mini-Mate%C2%AE-Coffee-Maker/p/Keurig-Mini-Mate"],
++
+   // These exact set pages are independent user choices, never a loose glass identity.
+   "libbey-classic-can-4":["shop.libbey.com","/products/libbey-classic-can-tumbler-glasses-set-of-4"],
+   "libbey-gibraltar-duratuff-12":["shop.libbey.com","/products/libbey-gibraltar-duratuff-cooler-glasses-16-ounce-set-of-12-durable-restaurant-quality-beverage-glassware-dishwasher-safe"],
+@@ -400,7 +406,7 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="ikea"){const exact=reviewedIkeaArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.ikea.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="riedel"){const exact=reviewedRiedelArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.riedel.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+-  const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
++  const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(row.brand!=="keurig"||row.model===null)?row.url:null;
+  }
+  if(row.brand==="otterbox"&&row.category==="electronics"&&row.model===null&&host==="www.otterbox.com"&&reviewedOtterBoxCasePaths[row.key]===url.pathname)return row.url;
+  if(!key)return null;
+@@ -425,7 +431,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index ef703a67..1ca68a5b 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2167,5 +2167,41 @@
+     "model": "RV2120AE",
+     "category": "home",
+     "url": "https://www.sharkninja.com/shark-navigator-robot-vacuum-self-empty-base/RV2120AE.html"
++  },
++  {
++    "brand": "keurig",
++    "brandName": "Keurig",
++    "key": "keurig-k-mini",
++    "name": "K-Mini Single Serve Coffee Maker",
++    "model": null,
++    "category": "home",
++    "url": "https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker"
++  },
++  {
++    "brand": "keurig",
++    "brandName": "Keurig",
++    "key": "keurig-k-mini-plus",
++    "name": "K-Mini Plus Single Serve Coffee Maker",
++    "model": null,
++    "category": "home",
++    "url": "https://www.keurig.com/Coffee-Makers/K-Mini-Plus-Single-Serve-Coffee-Maker/p/K-Mini-Plus-Coffee-Maker"
++  },
++  {
++    "brand": "keurig",
++    "brandName": "Keurig",
++    "key": "keurig-k-elite",
++    "name": "K-Elite Single Serve Coffee Maker",
++    "model": null,
++    "category": "home",
++    "url": "https://www.keurig.com/Single-Serve-Coffee-Makers/K-Elite%C2%AE-Single-Serve-Coffee-Maker/p/K-Elite-Single-Serve-Coffee-Maker"
++  },
++  {
++    "brand": "keurig",
++    "brandName": "Keurig",
++    "key": "keurig-k-mini-mate",
++    "name": "K-Mini Mate Coffee Maker",
++    "model": null,
++    "category": "home",
++    "url": "https://www.keurig.com/Home-Coffee-Makers/K-Mini-Mate%C2%AE-Coffee-Maker/p/Keurig-Mini-Mate"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 18745e71..ad5322c9 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -351,6 +351,10 @@
+     "slug": "kawasaki",
+     "name": "Kawasaki"
+   },
++  {
++    "slug": "keurig",
++    "name": "Keurig"
++  },
+   {
+     "slug": "keychron",
+     "name": "Keychron"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 79c3c518..4484aac1 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -622,6 +622,10 @@
+   {"brand":"kawasaki","slug":"kawasaki-2026-vulcan-s","name":"2026 Vulcan S","model":null,"category":"automotive"},
+   {"brand":"kawasaki","slug":"kawasaki-2026-z500-abs","name":"2026 Z500 ABS","model":null,"category":"automotive"},
+   {"brand":"kawasaki","slug":"kawasaki-2026-z650-s-abs","name":"2026 Z650 S ABS","model":null,"category":"automotive"},
++  {"brand":"keurig","slug":"keurig-k-elite","name":"K-Elite Single Serve Coffee Maker","model":null,"category":"home"},
++  {"brand":"keurig","slug":"keurig-k-mini","name":"K-Mini Single Serve Coffee Maker","model":null,"category":"home"},
++  {"brand":"keurig","slug":"keurig-k-mini-mate","name":"K-Mini Mate Coffee Maker","model":null,"category":"home"},
++  {"brand":"keurig","slug":"keurig-k-mini-plus","name":"K-Mini Plus Single Serve Coffee Maker","model":null,"category":"home"},
+   {"brand":"keychron","slug":"keychron-k2-pro","name":"K2 Pro","model":"K2 Pro","category":"electronics"},
+   {"brand":"keychron","slug":"keychron-k8-pro","name":"K8 Pro","model":"K8 Pro","category":"electronics"},
+   {"brand":"keychron","slug":"keychron-q1-pro","name":"Q1 Pro","model":"Q1 Pro","category":"electronics"},
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 4a5cd64b..41fdcd25 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -374,6 +374,12 @@ const suites = Object.freeze({
+   reviewedPrivateCreatorTagsDenied:{PENCHANT_SMOKE_REVIEWED_PRIVATE_CREATOR_TAGS:"denied",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
+   creatorTaggedHomeHead:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedHomeOff:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  keurigHomeCreatorOn:{PENCHANT_SMOKE_KEURIG_HOME_FIXTURE:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on"},
++  keurigHomeCreatorOff:{PENCHANT_SMOKE_KEURIG_HOME_FIXTURE:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off"},
++  webkitKeurigHomeCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_KEURIG_HOME_FIXTURE:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on"},
++  keurigTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"on"},
++  keurigTypedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"off"},
++  webkitKeurigTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KEURIG_TYPED_SOURCE:"on"},
+   sharkHomeCreatorOn:{PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkHomeCreatorOff:{PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSharkHomeCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index a6627eea..d0578131 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -229,6 +229,7 @@ const otterBoxSourceJourney=process.env.PENCHANT_SMOKE_OTTERBOX_SOURCE_JOURNEY;
+ const otterBoxMode=!!otterBoxSourceJourney;
+ const sharkSourceJourney=process.env.PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY;
+ const sharkPrintedMode=process.env.PENCHANT_SMOKE_SHARK_PRINTED_MODEL;
++const keurigTypedSource=process.env.PENCHANT_SMOKE_KEURIG_TYPED_SOURCE;
+ const sharkMode=!!sharkSourceJourney;
+ const yetiSourceJourney=process.env.PENCHANT_SMOKE_YETI_SOURCE_JOURNEY;
+ const yetiPrintedMode=process.env.PENCHANT_SMOKE_YETI_PRINTED_PARENT;
+@@ -680,7 +681,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorCampingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+-      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||keurigTypedSource==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(yetiCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1",...(yetiPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_YETI_PRINTED_PARENT_REVIEW:"1"}:{})}:{}),
+       ...(m12PrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW:"1"}:{}),
+       ...(michelinPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MICHELIN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -5858,22 +5859,22 @@ test(discoveryPhotoRecovery
+     }
+     if(creatorTaggedEnergyMode||creatorTaggedHomeMode||creatorTaggedFitnessMode||["older","switch"].includes(creatorTaggedWorkshopMode)){
+       const isEnergy=!!creatorTaggedEnergyMode,isHome=!!creatorTaggedHomeMode,isWorkshop=!!creatorTaggedWorkshopMode,mode=isEnergy?creatorTaggedEnergyMode:isHome?creatorTaggedHomeMode:isWorkshop?creatorTaggedWorkshopMode:creatorTaggedFitnessMode,on=mode!=="off",paged=mode==="older"||mode==="switch";
+-      const isShark=isHome&&process.env.PENCHANT_SMOKE_SHARK_HOME_FIXTURE==="1";
++      const isShark=isHome&&process.env.PENCHANT_SMOKE_SHARK_HOME_FIXTURE==="1",isKeurig=isHome&&process.env.PENCHANT_SMOKE_KEURIG_HOME_FIXTURE==="1";
+       const category=isEnergy?"food-drink":isHome?"home":isWorkshop?"automotive":"fitness",categoryLabel=isEnergy?"Food & Drink":isHome?"Home":isWorkshop?"Automotive":"Fitness",rootLabel=isEnergy?"Creator-tagged energy drinks":isHome?"Creator-tagged home items":isWorkshop?"Creator-tagged workshop tools":"Creator-tagged equipment";
+-      const selectedMaker=isEnergy?"Red Bull":isShark?"Shark":isHome?"Fellow":isWorkshop?"Makita":"REP Fitness",wrongBrand=isEnergy?"Monster Energy":isShark?"Dyson":isHome?"Vitamix":isWorkshop?"DeWalt":"Rogue Fitness",equipment=isEnergy?"Energy Drinks":isShark?"Upright Vacuums":isHome?"Coffee Grinders":isWorkshop?"Circular Saws":"Weight Benches";
+-      const selectedParent=isEnergy?"Red Bull Energy Drink":isShark?"Navigator Deluxe Upright Vacuum NV360":isHome?"Ode Brew Grinder Gen 2":isWorkshop?"LXT Circular Saw XSH06Z":"BlackWing Adjustable Weight Bench",olderParent=isEnergy?"Red Bull Sugarfree":isShark?"Detect Upright Vacuum LA492":isHome?"Opus 2 Conical Burr Grinder":isWorkshop?"LXT Circular Saw Kit XSH06PT":"Nighthawk Adjustable Bench";
+-      const otherParent=isEnergy?"Monster Energy Original Green":isShark?"Navigator Self-Emptying Robot Vacuum RV2120AE":isHome?"Aiden Precision Coffee Maker":isWorkshop?"LXT Angle Grinder XAG04Z":"PR-4000 Power Rack (Pre-Selected)";
++      const selectedMaker=isEnergy?"Red Bull":isShark?"Shark":isKeurig?"Keurig":isHome?"Fellow":isWorkshop?"Makita":"REP Fitness",wrongBrand=isEnergy?"Monster Energy":isShark?"Dyson":isKeurig?"Fellow":isHome?"Vitamix":isWorkshop?"DeWalt":"Rogue Fitness",equipment=isEnergy?"Energy Drinks":isShark?"Upright Vacuums":isKeurig?"Coffee Makers":isHome?"Coffee Grinders":isWorkshop?"Circular Saws":"Weight Benches";
++      const selectedParent=isEnergy?"Red Bull Energy Drink":isShark?"Navigator Deluxe Upright Vacuum NV360":isKeurig?"K-Mini Single Serve Coffee Maker":isHome?"Ode Brew Grinder Gen 2":isWorkshop?"LXT Circular Saw XSH06Z":"BlackWing Adjustable Weight Bench",olderParent=isEnergy?"Red Bull Sugarfree":isShark?"Detect Upright Vacuum LA492":isKeurig?"K-Mini Plus Single Serve Coffee Maker":isHome?"Opus 2 Conical Burr Grinder":isWorkshop?"LXT Circular Saw Kit XSH06PT":"Nighthawk Adjustable Bench";
++      const otherParent=isEnergy?"Monster Energy Original Green":isShark?"Navigator Self-Emptying Robot Vacuum RV2120AE":isKeurig?"Brew Conical Burr Coffee Grinder":isHome?"Aiden Precision Coffee Maker":isWorkshop?"LXT Angle Grinder XAG04Z":"PR-4000 Power Rack (Pre-Selected)";
+       await page.setViewportSize({width:360,height:590});
+       const photo=origin+"/creator-fitness-photo.png",withheld=origin+"/creator-fitness-withheld.png";
+       const id=n=>"93000000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-21T08:00:00.123456Z";
+       const row=(n,title,more={})=>({id:id(n),title,category,brand:selectedMaker,price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_label:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...more});
+-      const bench=row(900,"Creator bench photo",{product_label:selectedParent}),rack=row(899,"Creator rack photo",{product_label:otherParent,...(isEnergy?{brand:"Monster Energy"}:{})});
++      const bench=row(900,"Creator bench photo",{product_label:selectedParent}),rack=row(899,"Creator rack photo",{product_label:otherParent,...(isEnergy?{brand:"Monster Energy"}:isKeurig?{brand:"OXO"}:{})});
+       const wrongMaker=row(898,"Wrong maker photo",{brand:wrongBrand,product_label:selectedParent});
+-      const captionOnly=row(897,selectedParent),unknown=row(896,"Unrecognized model",{product_label:isEnergy?"Red Bull Energy Drink 12 fl oz":isShark?"Navigator":isHome?"Stagg EKG":"BlackWing"});
++      const captionOnly=row(897,selectedParent),unknown=row(896,"Unrecognized model",{product_label:isEnergy?"Red Bull Energy Drink 12 fl oz":isShark?"Navigator":isKeurig?"K-Mini":isHome?"Stagg EKG":"BlackWing"});
+       const pending=row(895,"Pending creator photo",{image_url:withheld,product_label:selectedParent,product_moderation:{product_id:id(895),status:"pending",is_hidden:false,is_blurred:false}});
+       const mixed=mode==="mixed",rogueBench=row(894,"Rogue creator bench photo",{brand:"Rogue Fitness",product_label:"Rogue Manta Ray Adjustable Bench"});
+-      const alternateShark=row(893,"Other upright vacuum photo",{product_label:olderParent});
+-      const head=[bench,rack,wrongMaker,captionOnly,unknown,pending,...(mixed?[rogueBench]:[]),...(isShark?[alternateShark]:[])];
++      const alternateShark=row(893,isKeurig?"Other exact coffee brewer photo":"Other upright vacuum photo",{product_label:olderParent});
++      const head=[bench,rack,wrongMaker,captionOnly,unknown,pending,...(mixed?[rogueBench]:[]),...(isShark||isKeurig?[alternateShark]:[])];
+       const older=row(800,"Older creator bench",{product_label:olderParent});
+       const olderWrong=row(799,"Older wrong maker",{brand:wrongBrand,product_label:selectedParent});
+       const olderHidden=row(798,"Hidden older creator photo",{image_url:withheld,product_label:olderParent,product_moderation:{product_id:id(798),status:"hidden",is_hidden:true,is_blurred:false}});
+@@ -5929,7 +5930,7 @@ test(discoveryPhotoRecovery
+         await page.getByRole("button",{name:"Back one creator label level",exact:true}).press("Enter");
+       }
+       await choose(selectedMaker).press("Enter");await heading.filter({hasText:selectedMaker}).waitFor();assert.equal(await tile(rack.title).count(),0);
+-      if(isShark)await tile(alternateShark.title).waitFor();
++      if(isShark||isKeurig)await tile(alternateShark.title).waitFor();
+       if(mixed)assert.equal(await tile(rogueBench.title).count(),0);
+       if(paged){
+         const more=page.getByRole("button",{name:"Load older category photos",exact:true});
+@@ -5958,7 +5959,7 @@ test(discoveryPhotoRecovery
+         assert.equal(pageReads,1);assert.equal(labelReads,2);
+       }else{
+         await choose(selectedParent).press("Enter");await tile(bench.title).waitFor();
+-        if(isShark)assert.equal(await tile(alternateShark.title).count(),0);
++        if(isShark||isKeurig)assert.equal(await tile(alternateShark.title).count(),0);
+         await tile(bench.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+bench.id);
+         await page.getByRole("heading",{name:bench.title,exact:true}).waitFor();await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");
+         await heading.filter({hasText:selectedParent}).waitFor();
+@@ -13637,7 +13638,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(keurigTypedSource||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -14865,6 +14866,29 @@ test(discoveryPhotoRecovery
+         assert.deepEqual(brandReads,["in.("+maker.id+")"]);assert.ok(aliasReads.length>0);
+         assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(keurigTypedSource){
++        const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const mini="K-Mini Single Serve Coffee Maker",plus="K-Mini Plus Single Serve Coffee Maker",mate="K-Mini Mate Coffee Maker",elite="K-Elite Single Serve Coffee Maker";
++        const miniUrl="https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker",plusUrl="https://www.keurig.com/Coffee-Makers/K-Mini-Plus-Single-Serve-Coffee-Maker/p/K-Mini-Plus-Coffee-Maker";
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-brewer-photo.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
++        await caption.fill("Synthetic kitchen brewer photo");await brand.fill("Keurig");await button("Brand suggestion: Keurig").press("Enter");
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true}),product=name=>button("Product suggestion: "+name);
++        await search.fill("K-Mini");for(const name of [mini,plus,mate])await product(name).waitFor();assert.equal(await product(elite).count(),0);
++        await search.fill("K-Mini Plus");await product(plus).waitFor();assert.equal(await product(mini).count(),0);assert.equal(await product(mate).count(),0);
++        await search.fill("K-Mini Plus Black");await visibleText("No matching products for Keurig. You can still post.").waitFor();assert.equal(await product(plus).count(),0);
++        await search.fill("K-Mini");await product(mini).press("Enter");await visibleText("Home · Filled from the product").waitFor();
++        await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();assert.equal(await link.inputValue(),"");assert.equal(await caption.inputValue(),"Synthetic kitchen brewer photo");
++        const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
++        if(keurigTypedSource==="on"){
++          await visibleText("Official brewer family page only. Confirm the exact named brewer yourself; a photo does not establish the generation, color or bundle.").waitFor();
++          await add.press("Enter");assert.equal(await link.inputValue(),miniUrl);
++          await change.press("Enter");await search.fill("K-Mini Plus");await product(plus).press("Enter");
++          assert.equal(await link.inputValue(),miniUrl);await replace.press("Enter");assert.equal(await link.inputValue(),plusUrl);
++          await link.fill("https://example.invalid/my-brewer");await change.press("Enter");await search.fill("K-Mini");await product(mini).press("Enter");assert.equal(await link.inputValue(),"https://example.invalid/my-brewer");assert.equal(await replace.count(),0);assert.equal(await add.count(),0);
++          await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");
++        }else{assert.equal(await add.count(),0);assert.equal(await replace.count(),0);}
++        assert.equal(await caption.inputValue(),"Synthetic kitchen brewer photo");assert.equal(await brand.inputValue(),"Keurig");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++      }
+       if(process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION){
+         const id=n=>"7c410000-0000-4000-8000-"+String(n).padStart(12,"0"),oldMaker={id:id(1),slug:"fixture-rotation-retired",name:"Rotation Fixture Maker Retired"},newMaker={id:id(2),slug:"fixture-rotation-current",name:"Rotation Fixture Maker Current"};
+         const oldProduct={id:id(3),brand_id:newMaker.id,name:"Receiver Retired",model_number:null,catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}},newProduct={...oldProduct,id:id(4),name:"Receiver Current"};
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 3d20bfaf..84302327 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,241);
+- assert.equal(new Set(rows.map(r=>r.url)).size,241);
++ assert.equal(rows.length,245);
++ assert.equal(new Set(rows.map(r=>r.url)).size,245);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -180,7 +180,7 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,35);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,39);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+   assert.equal(officialProductSource(b,p),r.url);
+diff --git a/scripts/test-reviewed-home-kitchen-catalog.mjs b/scripts/test-reviewed-home-kitchen-catalog.mjs
+index 2f3b315f..7ec5c975 100644
+--- a/scripts/test-reviewed-home-kitchen-catalog.mjs
++++ b/scripts/test-reviewed-home-kitchen-catalog.mjs
+@@ -4,12 +4,12 @@ import {homeKitchenCategoryFixture} from "./fixtures/home-kitchen-category-facet
+ import {readCanonicalCategoryFacet,canonicalPhotosAt,canonicalCategoryChoices} from "../lib/canonicalCategoryFunnel.ts";
+ import sources from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
+ import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
+-test("nine reviewed Home parent names match starter rows, not unreviewed variants",()=>{
+- const cohort=sources.filter(r=>r.category==="home");assert.equal(cohort.length,9);
++test("39 reviewed Home parent names match starter rows, not unreviewed variants",()=>{
++ const cohort=sources.filter(r=>r.category==="home");assert.equal(cohort.length,39);
+  for(const row of cohort){const p=products.filter(p=>p.brand===row.brand&&p.slug===row.key);
+   assert.deepEqual(p,[{brand:row.brand,slug:row.key,name:row.name,model:row.model,category:"home"}]);
+  }
+- assert.equal(new Set(cohort.map(r=>r.url)).size,9);
++ assert.equal(new Set(cohort.map(r=>r.url)).size,39);
+ });
+ test("four kitchen leaves narrow only linked canonical photos; general and furniture remain available",()=>{
+  const {root,canonical,posts}=homeKitchenCategoryFixture();
+diff --git a/scripts/test-reviewed-keurig-coffee-parents.mjs b/scripts/test-reviewed-keurig-coffee-parents.mjs
+new file mode 100644
+index 00000000..7a7321d9
+--- /dev/null
++++ b/scripts/test-reviewed-keurig-coffee-parents.mjs
+@@ -0,0 +1,45 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/home/keurig.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import reviewedModels from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++const id=n=>"86b00000-0000-4000-8000-"+String(n).padStart(12,"0");
++const maker={id:null,slug:"keurig",name:"Keurig"};
++test("four explicitly reviewed named Keurig brewers have optional family pages, no model code, color, UPC or product photo",()=>{
++ assert.deepEqual(doc.products.map(p=>p.slug),["keurig-k-mini","keurig-k-mini-plus","keurig-k-elite","keurig-k-mini-mate"]);
++ assert.deepEqual(brands.find(b=>b.slug==="keurig"),{slug:"keurig",name:"Keurig"});
++ assert.equal(reviewedModels.some(p=>p.brand==="keurig"),false);
++ const kitchen=taxonomy.categories.find(c=>c.slug==="home").subcategories.find(c=>c.slug==="kitchen");
++ assert.equal(kitchen.subcategories.find(c=>c.slug==="coffee-makers").name,"Coffee Makers");
++ assert.deepEqual(localKnownPrintedBrand([{text:"KEURIG",confidence:.99}]),maker);
++ for(const p of doc.products){
++  assert.deepEqual(p.variants,[]);assert.deepEqual(p.subcategoryPath,["kitchen","coffee-makers"]);assert.equal(p.source.market,"US");assert.equal(p.source.type,"manufacturer");
++  for(const key of ["modelNumber","upc","gtin","mpn","imageUrl"])assert.equal(p[key],undefined);
++  assert.equal(new URL(p.source.url).hostname,"www.keurig.com");assert.equal(new URL(p.source.url).search,"");
++  assert.deepEqual(products.find(r=>r.slug===p.slug),{brand:"keurig",slug:p.slug,name:p.name,model:null,category:"home"});
++  const exact={id:null,key:p.slug,name:p.name,model:null,category:"home"};assert.equal(officialProductSource(maker,exact),p.source.url);
++  for(const wrong of [{...exact,model:"UNREVIEWED"},{...exact,name:p.name+" Black"},{...exact,category:"food-drink"},{...exact,barcodeVariant:{id:"fixture",name:"Black"}},{...exact,id:id(2),key:id(2)}])assert.equal(officialProductSource(maker,wrong),null);
++  assert.equal(officialProductSource({...maker,id:id(1)},{...exact,id:id(2),key:id(2)}),null);
++  assert.equal(localAutomaticLabelPick([{text:"KEURIG",confidence:.99},{text:p.name.toUpperCase(),confidence:.99}]),null);
++ }
++});
++test("Home coffee creator lane and public exact related photos separate Mini, Mini Plus, Mate and Elite",()=>{
++ const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic coffee photo "+n,category:"home",brand:"Keurig",price:null,url:null,image_url:"https://fixture.invalid/coffee-"+n+".png",user_id:id(99),catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const valid=doc.products.map((p,i)=>photo(i+1,p.name)),same=photo(5,doc.products[0].name);
++ const rows=[...valid,same,photo(6,"K-Mini"),photo(7,valid[0].product_label,{brand:"Fellow"}),photo(8,valid[0].product_label,{catalog_product_id:id(70)}),photo(9,valid[0].product_label,{moderation:{product_id:id(9),status:"approved",is_hidden:true,is_blurred:false}}),photo(10,valid[0].product_label+" Black")];
++ const ids=new Set(rows.map(r=>r.id));const tagged=creatorTaggedFitnessRows(rows,ids,new Map(),true,"home");
++ assert.equal(tagged.length,5);assert.deepEqual(creatorTaggedFitnessChoices(tagged,{}).map(x=>[x.label,x.count]),[["Coffee Makers",5]]);
++ let selection=chooseCreatorTaggedFitnessStep(tagged,{},"coffee-makers");selection=chooseCreatorTaggedFitnessStep(tagged,selection,"keurig");
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,selection).map(x=>x.id),valid.concat(same).map(x=>x.id));
++ selection=chooseCreatorTaggedFitnessStep(tagged,selection,"keurig-k-mini");assert.deepEqual(creatorTaggedFitnessPhotos(tagged,selection).map(x=>x.id),[valid[0].id,same.id]);
++ assert.deepEqual(creatorTaggedFitnessRows(rows,ids,new Map(),false,"home"),[]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[0],rows,new Set(),()=>true,null,true),[same]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[0],rows,new Set(),()=>true,null,false),[]);
++});
