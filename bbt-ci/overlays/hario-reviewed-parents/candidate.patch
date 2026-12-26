@@ -1,0 +1,726 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 951dad4..6d62111 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1974,7 +1974,7 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official case family page only. Confirm the compatible phone model yourself. Your photo does not establish compatibility, color or variant.</Text>}
+                 {officialSource&&taggedBrand?.slug==="keurig"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official brewer family page only. Confirm the exact named brewer yourself; a photo does not establish the generation, color or bundle.</Text>}
+-                {officialSource&&["baratza","cuisinart"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                {officialSource&&["baratza","cuisinart","hario"].includes(taggedBrand?.slug??"")&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official named coffee equipment page only. Confirm the exact product; the maker may display a default color or configuration. No variant is inferred from your photo.</Text>}
+                 {officialSource&&taggedBrand?.slug==="jbl"&&taggedProduct?.model===null&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official home-audio family page only. Confirm the named speaker or soundbar yourself; a photo does not establish color, package or configuration.</Text>}
+diff --git a/catalog-data/home/hario.json b/catalog-data/home/hario.json
+new file mode 100644
+index 0000000..e215886
+--- /dev/null
++++ b/catalog-data/home/hario.json
+@@ -0,0 +1,175 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "hario",
++    "name": "Hario",
++    "websiteUrl": "https://www.hario-usa.com/",
++    "description": "Coffee brewing and grinding equipment"
++  },
++  "families": [
++    {
++      "slug": "coffee-makers",
++      "name": "Coffee Makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ]
++    },
++    {
++      "slug": "coffee-grinders",
++      "name": "Coffee Grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ]
++    },
++    {
++      "slug": "electric-kettles",
++      "name": "Electric Kettles",
++      "subcategoryPath": [
++        "kitchen",
++        "electric-kettles"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "hario-v60-glass-dripper-clover-base",
++      "name": "V60 Glass Dripper - Clover Base",
++      "family": "coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.hario-usa.com/products/v60-glass-coffee-dripper-02",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "hario-v60-ceramic-dripper-02-classic",
++      "name": "V60 Ceramic Dripper 02 - Classic Colors",
++      "family": "coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.hario-usa.com/products/v60-ceramic-coffee-dripper-02-classic",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "hario-v60-drip-coffee-decanter",
++      "name": "V60 Drip Coffee Decanter",
++      "family": "coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.hario-usa.com/products/v60-drip-decanter",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "hario-cold-brew-coffee-wine-bottle",
++      "name": "Cold Brew Coffee Wine Bottle",
++      "family": "coffee-makers",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-makers"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.hario-usa.com/products/cold-brew-coffee-wine-bottle-650ml",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "hario-skerton-pro",
++      "name": "Skerton Pro Ceramic Coffee Mill",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.hario-usa.com/products/ceramic-coffee-mill-skerton-pro",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "hario-mini-slim-plus",
++      "name": "Mini-Slim+ Ceramic Coffee Mill",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.hario-usa.com/products/ceramic-coffee-mill-mini-plus",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "hario-mini-slim-pro",
++      "name": "Mini-Slim Pro Ceramic Coffee Mill",
++      "family": "coffee-grinders",
++      "subcategoryPath": [
++        "kitchen",
++        "coffee-grinders"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.hario-usa.com/products/ceramic-coffee-mill-mini-pro",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "hario-v60-buono-electric-drip-kettle",
++      "name": "V60 Buono Electric Drip Kettle",
++      "family": "electric-kettles",
++      "subcategoryPath": [
++        "kitchen",
++        "electric-kettles"
++      ],
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.hario-usa.com/products/v60-buono-electric-drip-kettle",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index f4953e9..7934adc 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -33,6 +33,7 @@ import oxo from "../catalog-data/home/oxo.json" with {type:"json"};
+ import keurig from "../catalog-data/home/keurig.json" with {type:"json"};
+ import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
+ import cuisinart from "../catalog-data/home/cuisinart.json" with {type:"json"};
++import hario from "../catalog-data/home/hario.json" with {type:"json"};
+ import shark from "../catalog-data/home/shark.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+ import vitamix from "../catalog-data/home/zz-batch-2/vitamix.json" with {type:"json"};
+@@ -261,7 +262,7 @@ for(const maker of reviewedFragranceMakers)for(const p of maker.products){
+ }
+ const kitchen=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="kitchen");
+ const kitchenLeaves=new Map(kitchen?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel,oxo,keurig,baratza,cuisinart];
++const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel,oxo,keurig,baratza,cuisinart,hario];
+ for(const maker of reviewedHomeMakers)for(const p of maker.products){
+  const type=p.subcategoryPath[1],equipmentName=kitchenLeaves.get(type);
+  if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="kitchen"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 3240c0e..67b33df 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -302,6 +302,14 @@ const reviewedHomeKitchenPages:Readonly<Record<string,readonly [string,string]>>
+   "keurig-k-mini-mate":["www.keurig.com","/Home-Coffee-Makers/K-Mini-Mate%C2%AE-Coffee-Maker/p/Keurig-Mini-Mate"],
+ 
+   // Reviewed coffee equipment parent pages, not color or SKU claims.
++  "hario-v60-glass-dripper-clover-base":["www.hario-usa.com","/products/v60-glass-coffee-dripper-02"],
++  "hario-v60-ceramic-dripper-02-classic":["www.hario-usa.com","/products/v60-ceramic-coffee-dripper-02-classic"],
++  "hario-v60-drip-coffee-decanter":["www.hario-usa.com","/products/v60-drip-decanter"],
++  "hario-cold-brew-coffee-wine-bottle":["www.hario-usa.com","/products/cold-brew-coffee-wine-bottle-650ml"],
++  "hario-skerton-pro":["www.hario-usa.com","/products/ceramic-coffee-mill-skerton-pro"],
++  "hario-mini-slim-plus":["www.hario-usa.com","/products/ceramic-coffee-mill-mini-plus"],
++  "hario-mini-slim-pro":["www.hario-usa.com","/products/ceramic-coffee-mill-mini-pro"],
++  "hario-v60-buono-electric-drip-kettle":["www.hario-usa.com","/products/v60-buono-electric-drip-kettle"],
+   "baratza-encore":["www.baratza.com","/en-us/product/encore-coffee-grinder-zcg485"],
+   "baratza-encore-esp":["www.baratza.com","/en-us/product/encore-esp-coffee-grinder-zcg495"],
+   "baratza-virtuoso-plus":["www.baratza.com","/en-us/product/virtuoso-coffee-grinder-zcg587"],
+@@ -474,7 +482,7 @@ function verifiedUrl(row:Row):string|null{
+   if(row.brand==="ikea"){const exact=reviewedIkeaArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.ikea.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="riedel"){const exact=reviewedRiedelArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.riedel.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+-  const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["keurig","baratza","cuisinart"].includes(row.brand)||row.model===null)?row.url:null;
++  const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]&&(!["keurig","baratza","cuisinart","hario"].includes(row.brand)||row.model===null)?row.url:null;
+  }
+  if(row.brand==="otterbox"&&row.category==="electronics"&&row.model===null&&host==="www.otterbox.com"&&reviewedOtterBoxCasePaths[row.key]===url.pathname)return row.url;
+  if(row.brand==="jbl"&&row.category==="electronics"&&row.model===null&&host==="www.jbl.com"&&reviewedJblHomeAudioPaths[row.key]===url.pathname)return row.url;
+@@ -500,7 +508,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["baratza","cuisinart","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["baratza","cuisinart","hario","keurig","shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","powerblock","bowers-wilkins","klipsch","bang-olufsen","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index ed1e1e6..9e5be34 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2626,5 +2626,77 @@
+     "model": null,
+     "category": "electronics",
+     "url": "https://www.bang-olufsen.com/en/us/soundbars/beosound-stage"
++  },
++  {
++    "brand": "hario",
++    "brandName": "Hario",
++    "key": "hario-v60-glass-dripper-clover-base",
++    "name": "V60 Glass Dripper - Clover Base",
++    "model": null,
++    "category": "home",
++    "url": "https://www.hario-usa.com/products/v60-glass-coffee-dripper-02"
++  },
++  {
++    "brand": "hario",
++    "brandName": "Hario",
++    "key": "hario-v60-ceramic-dripper-02-classic",
++    "name": "V60 Ceramic Dripper 02 - Classic Colors",
++    "model": null,
++    "category": "home",
++    "url": "https://www.hario-usa.com/products/v60-ceramic-coffee-dripper-02-classic"
++  },
++  {
++    "brand": "hario",
++    "brandName": "Hario",
++    "key": "hario-v60-drip-coffee-decanter",
++    "name": "V60 Drip Coffee Decanter",
++    "model": null,
++    "category": "home",
++    "url": "https://www.hario-usa.com/products/v60-drip-decanter"
++  },
++  {
++    "brand": "hario",
++    "brandName": "Hario",
++    "key": "hario-cold-brew-coffee-wine-bottle",
++    "name": "Cold Brew Coffee Wine Bottle",
++    "model": null,
++    "category": "home",
++    "url": "https://www.hario-usa.com/products/cold-brew-coffee-wine-bottle-650ml"
++  },
++  {
++    "brand": "hario",
++    "brandName": "Hario",
++    "key": "hario-skerton-pro",
++    "name": "Skerton Pro Ceramic Coffee Mill",
++    "model": null,
++    "category": "home",
++    "url": "https://www.hario-usa.com/products/ceramic-coffee-mill-skerton-pro"
++  },
++  {
++    "brand": "hario",
++    "brandName": "Hario",
++    "key": "hario-mini-slim-plus",
++    "name": "Mini-Slim+ Ceramic Coffee Mill",
++    "model": null,
++    "category": "home",
++    "url": "https://www.hario-usa.com/products/ceramic-coffee-mill-mini-plus"
++  },
++  {
++    "brand": "hario",
++    "brandName": "Hario",
++    "key": "hario-mini-slim-pro",
++    "name": "Mini-Slim Pro Ceramic Coffee Mill",
++    "model": null,
++    "category": "home",
++    "url": "https://www.hario-usa.com/products/ceramic-coffee-mill-mini-pro"
++  },
++  {
++    "brand": "hario",
++    "brandName": "Hario",
++    "key": "hario-v60-buono-electric-drip-kettle",
++    "name": "V60 Buono Electric Drip Kettle",
++    "model": null,
++    "category": "home",
++    "url": "https://www.hario-usa.com/products/v60-buono-electric-drip-kettle"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 83b2389..723dd4b 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -283,6 +283,10 @@
+     "slug": "hamilton",
+     "name": "Hamilton"
+   },
++  {
++    "slug": "hario",
++    "name": "Hario"
++  },
+   {
+     "slug": "harley-davidson",
+     "name": "Harley-Davidson"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index e0814d9..f522c38 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -511,6 +511,14 @@
+   {"brand":"grand-seiko","slug":"grand-seiko-sbga459","name":"SBGA459","model":"SBGA459","category":"watches"},
+   {"brand":"hamilton","slug":"hamilton-khaki-aviation","name":"Khaki Aviation","model":"H76515131","category":"watches"},
+   {"brand":"hamilton","slug":"hamilton-khaki-field-mechanical","name":"Khaki Field Mechanical","model":"H69439931","category":"watches"},
++  {"brand":"hario","slug":"hario-cold-brew-coffee-wine-bottle","name":"Cold Brew Coffee Wine Bottle","model":null,"category":"home"},
++  {"brand":"hario","slug":"hario-mini-slim-plus","name":"Mini-Slim+ Ceramic Coffee Mill","model":null,"category":"home"},
++  {"brand":"hario","slug":"hario-mini-slim-pro","name":"Mini-Slim Pro Ceramic Coffee Mill","model":null,"category":"home"},
++  {"brand":"hario","slug":"hario-skerton-pro","name":"Skerton Pro Ceramic Coffee Mill","model":null,"category":"home"},
++  {"brand":"hario","slug":"hario-v60-buono-electric-drip-kettle","name":"V60 Buono Electric Drip Kettle","model":null,"category":"home"},
++  {"brand":"hario","slug":"hario-v60-ceramic-dripper-02-classic","name":"V60 Ceramic Dripper 02 - Classic Colors","model":null,"category":"home"},
++  {"brand":"hario","slug":"hario-v60-drip-coffee-decanter","name":"V60 Drip Coffee Decanter","model":null,"category":"home"},
++  {"brand":"hario","slug":"hario-v60-glass-dripper-clover-base","name":"V60 Glass Dripper - Clover Base","model":null,"category":"home"},
+   {"brand":"harley-davidson","slug":"harley-davidson-low-rider-s","name":"Low Rider S","model":null,"category":"automotive"},
+   {"brand":"harley-davidson","slug":"harley-davidson-road-glide","name":"Road Glide","model":null,"category":"automotive"},
+   {"brand":"harley-davidson","slug":"harley-davidson-street-glide","name":"Street Glide","model":null,"category":"automotive"},
+diff --git a/scripts/build-reviewed-coffee-equipment-readiness.mjs b/scripts/build-reviewed-coffee-equipment-readiness.mjs
+index af2d554..e21df1b 100644
+--- a/scripts/build-reviewed-coffee-equipment-readiness.mjs
++++ b/scripts/build-reviewed-coffee-equipment-readiness.mjs
+@@ -4,7 +4,8 @@ import {pathToFileURL} from "node:url";
+ import baratza from "../catalog-data/home/baratza.json" with {type:"json"};
+ import cuisinart from "../catalog-data/home/cuisinart.json" with {type:"json"};
+ import {buildNamedHomeReadiness,summarizeNamedHomeReadiness} from "./build-reviewed-named-home-readiness.mjs";
+-const docs={baratza,cuisinart};
++import hario from "../catalog-data/home/hario.json" with {type:"json"};
++const docs={baratza,cuisinart,hario};
+ export function coffeeEquipmentRoster(maker){
+  if(!Object.hasOwn(docs,maker))throw Error("Unsupported reviewed coffee equipment maker");
+  return docs[maker];
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 3254474..d093d61 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "8a82401d20f5beb0acf05bb7780e04a9b4fbcab19c1aadb6252f1e743fb7a3dc",
+-  "starterSha256": "435ff6d35a14f69316fb0282a00b52636539bc471d2e1cb7d882a06769b16f63",
++  "manifestSha256": "3eaa5762fe13a2aa8137d9b60c81d89bf3bdfeef5213695deea2f58a861a4f61",
++  "starterSha256": "429de6793328e9f7e9ba0dee077eaf6640e3a5245ac14211e6e332c38e0cbee1",
+   "manifest": {
+-    "files": 232,
+-    "brands": 226,
+-    "products": 1486,
+-    "sourceBackedProducts": 424,
++    "files": 233,
++    "brands": 227,
++    "products": 1494,
++    "sourceBackedProducts": 432,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 226,
+-    "products": 1486,
++    "brands": 227,
++    "products": 1494,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1365,
++    "noSupportedCodes": 1373,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 106,
++        "products": 114,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 101,
++        "noSupportedCodes": 109,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 8df4b75..336f902 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -470,6 +470,9 @@ const suites = Object.freeze({
+   webkitBowersPrintedParentOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_BOWERS_PRINTED_PARENT:"on"},
+   coffeeEquipmentCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_CREATOR:"on"},
+   coffeeEquipmentCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_CREATOR:"off"},
++  harioTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"hario-on"},
++  harioTypedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"hario-off"},
++  webkitHarioTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"hario-on"},
+   coffeeEquipmentTypedSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"on"},
+   coffeeEquipmentTypedSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"off"},
+   webkitCoffeeEquipmentTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_COFFEE_EQUIPMENT_TYPED_SOURCE:"on"},
+diff --git a/scripts/staging/read-hario-coffee-readiness.sql b/scripts/staging/read-hario-coffee-readiness.sql
+new file mode 100644
+index 0000000..5ba62ea
+--- /dev/null
++++ b/scripts/staging/read-hario-coffee-readiness.sql
+@@ -0,0 +1,53 @@
++-- Public reviewed named Home parent metadata only; designated Staging
++-- requires separate authorization. No model, variant, actual photo or device proof.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(maker_slug,maker_name,product_slug,product_name,family_slug,family_name,root_slug,root_name,leaf_slug,leaf_name) as (
++ values
++ ('hario','Hario','hario-v60-glass-dripper-clover-base','V60 Glass Dripper - Clover Base','coffee-makers','Coffee Makers','kitchen','Kitchen','coffee-makers','Coffee Makers'),
++ ('hario','Hario','hario-v60-ceramic-dripper-02-classic','V60 Ceramic Dripper 02 - Classic Colors','coffee-makers','Coffee Makers','kitchen','Kitchen','coffee-makers','Coffee Makers'),
++ ('hario','Hario','hario-v60-drip-coffee-decanter','V60 Drip Coffee Decanter','coffee-makers','Coffee Makers','kitchen','Kitchen','coffee-makers','Coffee Makers'),
++ ('hario','Hario','hario-cold-brew-coffee-wine-bottle','Cold Brew Coffee Wine Bottle','coffee-makers','Coffee Makers','kitchen','Kitchen','coffee-makers','Coffee Makers'),
++ ('hario','Hario','hario-skerton-pro','Skerton Pro Ceramic Coffee Mill','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders'),
++ ('hario','Hario','hario-mini-slim-plus','Mini-Slim+ Ceramic Coffee Mill','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders'),
++ ('hario','Hario','hario-mini-slim-pro','Mini-Slim Pro Ceramic Coffee Mill','coffee-grinders','Coffee Grinders','kitchen','Kitchen','coffee-grinders','Coffee Grinders'),
++ ('hario','Hario','hario-v60-buono-electric-drip-kettle','V60 Buono Electric Drip Kettle','electric-kettles','Electric Kettles','kitchen','Kitchen','electric-kettles','Electric Kettles')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug=e.maker_slug) as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug=e.maker_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.maker_slug and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='home' and root.slug=e.root_slug and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.maker_slug,e.product_slug,e.product_name,e.family_slug,e.root_slug,e.leaf_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug=e.maker_slug and b.name=e.maker_name and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='home' and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public named Home parent metadata only; no model, color, package, photo or device identity',
++ 'expected_parents',8,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=8 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as named_home_parent_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 16bdd38..cba90d5 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -698,7 +698,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorCampingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(process.env.PENCHANT_SMOKE_OUTDOOR_PACKAGE_VIEWER==="1"?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+-      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||coffeeEquipmentTypedSource==="on"||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"||coffeeEquipmentCreator==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...(yetiSourceJourney==="on"||otterBoxSourceJourney==="on"||sharkSourceJourney==="on"||(coffeeEquipmentTypedSource==="on"||coffeeEquipmentTypedSource==="hario-on")||keurigTypedSource==="on"||jblHomeAudioSource==="on"||jblHomeAudioCreator==="on"||keurigCreatorJourney==="on"||coffeeEquipmentCreator==="on"?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_WEAK_REVIEWED_LABEL_DIAGNOSTIC==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_WEAK_REVIEWED_LABEL_DIAGNOSTIC:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_KLIPSCH_GENERATION_DIAGNOSTIC==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_KLIPSCH_GENERATION_DIAGNOSTIC:"1"}:{}),
+       ...(boPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_BANG_OLUFSEN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -14539,7 +14539,7 @@ test(discoveryPhotoRecovery
+       }
+       if(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS){
+         const on=["on","expanded-on"].includes(process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS);
+-        const broadNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="3",newNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="2",crossNiche=broadNames||newNames||process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=broadNames?"Hario":newNames?"Vuori":crossNiche?"Darn Tough":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=broadNames?"Fixture pour-over carafe":newNames?"Fixture running shirt":crossNiche?"Fixture hiking socks":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=broadNames?"home":crossNiche?"fashion":expandedNameHints?"fashion":"automotive",categoryName=broadNames?"Home":crossNiche?"Fashion":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
++        const broadNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="3",newNames=process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="2",crossNiche=broadNames||newNames||process.env.PENCHANT_SMOKE_CROSS_NICHE_TYPED_HINT==="1",name=broadNames?"CHEMEX":newNames?"Vuori":crossNiche?"Darn Tough":expandedNameHints?"Taylor Stitch":"Yamaha",manualName=broadNames?"Fixture pour-over carafe":newNames?"Fixture running shirt":crossNiche?"Fixture hiking socks":expandedNameHints?"Fixture Cable Knit Sweater":"Fixture Trail Sled",category=broadNames?"home":crossNiche?"fashion":expandedNameHints?"fashion":"automotive",categoryName=broadNames?"Home":crossNiche?"Fashion":expandedNameHints?"Fashion":"Automotive",canonicalName=expandedNameHints?"PUMA":"Ducati";
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const textName=page.getByRole("textbox",{name:"Product name (optional)",exact:true});
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+@@ -14568,7 +14568,7 @@ test(discoveryPhotoRecovery
+           }
+           assert.equal(productReads,before);assert.equal(publishWrites,0);
+         }
+-        await brand.fill(broadNames?"hario":newNames?"vuori":crossNiche?"darn tough":name);
++        await brand.fill(broadNames?"chemex":newNames?"vuori":crossNiche?"darn tough":name);
+         if(!on){await visibleText("Can’t find it? Keep what you typed. You can still post without a product.").waitFor();assert.equal(await hint.count(),0);assert.equal(await caption.inputValue(),captionText);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;}
+         await hint.waitFor();await hint.press("Enter");
+         await visibleText("Brand name only. No catalog product is linked. Enter an optional product name below, or keep the photo and caption.").waitFor();
+@@ -15360,6 +15360,29 @@ test(discoveryPhotoRecovery
+         assert.equal(await brand.inputValue(),"Baratza");assert.equal(await caption.inputValue(),"Synthetic grinder label caption");assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+         assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));assert.deepEqual(failures,[]);return;
+       }
++      if(coffeeEquipmentTypedSource==="hario-on"||coffeeEquipmentTypedSource==="hario-off"){
++        const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const plus="Mini-Slim+ Ceramic Coffee Mill",pro="Mini-Slim Pro Ceramic Coffee Mill",plusUrl="https://www.hario-usa.com/products/ceramic-coffee-mill-mini-plus",proUrl="https://www.hario-usa.com/products/ceramic-coffee-mill-mini-pro";
++        const captionText="Synthetic Hario equipment photo";
++        const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-hario.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
++        await caption.fill(captionText);await brand.fill("Hario");await button("Brand suggestion: Hario").press("Enter");
++        assert.equal(await button("Brand suggestion: Hario · name only").count(),0);
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true}),product=name=>button("Product suggestion: "+name);
++        await search.fill("Mini-Slim");for(const name of [plus,pro])await product(name).waitFor();assert.equal(await product("Encore ESP").count(),0);
++        await search.fill("Mini-Slim Pro");await product(pro).waitFor();assert.equal(await product(plus).count(),0);
++        await search.fill("Mini-Slim Pro Blue");await visibleText("No matching products for Hario. You can still post.").waitFor();assert.equal(await product(pro).count(),0);
++        await search.fill("Mini-Slim");await product(plus).press("Enter");await visibleText("Home · Filled from the product").waitFor();
++        await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();assert.equal(await link.inputValue(),"");
++        const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product"),on=coffeeEquipmentTypedSource==="hario-on";
++        if(on){await visibleText("Official named coffee equipment page only. Confirm the exact product; the maker may display a default color or configuration. No variant is inferred from your photo.").waitFor();await add.press("Enter");assert.equal(await link.inputValue(),plusUrl);}
++        else assert.equal(await add.count(),0);
++        await change.press("Enter");await search.fill("Mini-Slim Pro");await product(pro).press("Enter");
++        if(on){assert.equal(await link.inputValue(),plusUrl);await replace.press("Enter");assert.equal(await link.inputValue(),proUrl);await button("Remove source link").press("Enter");assert.equal(await link.inputValue(),"");}
++        else assert.equal(await replace.count(),0);
++        await brand.fill("Baratza");await button("Brand suggestion: Baratza").press("Enter");
++        await search.fill("Encore ESP");await product("Encore ESP").waitFor();assert.equal(await product(pro).count(),0);
++        assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
++      }
+       if(coffeeEquipmentTypedSource){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);await chooser.setFiles({name:"synthetic-coffee-equipment-photo.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
+diff --git a/scripts/test-local-known-printed-brand.mjs b/scripts/test-local-known-printed-brand.mjs
+index 6171478..2a91ec1 100644
+--- a/scripts/test-local-known-printed-brand.mjs
++++ b/scripts/test-local-known-printed-brand.mjs
+@@ -203,7 +203,8 @@ test("expanded reviewed makers remain manual full-label name hints; competing ma
+ 
+ test("new reviewed brand names are explicit text choices, short generic OCR remains ambiguous",()=>{
+  assert.equal(reviewPrintedNameHint(lines("BANG & OLUFSEN"),true).state,"none");assert.deepEqual(localKnownPrintedBrand(lines("BANG & OLUFSEN")),{id:null,slug:"bang-olufsen",name:"Bang & Olufsen"});
+- for(const [print,name,slug] of [["KÄRCHER","Kärcher","karcher"],["ALL-CLAD","All-Clad","all-clad"],["THERM-A-REST","Therm-a-Rest","therm-a-rest"],["LA ROCHE POSAY","La Roche-Posay","la-roche-posay"],["HARIO","Hario","hario"]]){assert.deepEqual(reviewPrintedNameHint(lines(print),true),{state:"review",brand:{id:null,name,slug:"name-hint-"+slug}});assert.equal(localAutomaticLabelPick(lines(print)),null);assert.deepEqual(reviewPrintedNameHint(lines(print,"RED BULL"),true),{state:"ambiguous"});}
++ for(const [print,name,slug] of [["KÄRCHER","Kärcher","karcher"],["ALL-CLAD","All-Clad","all-clad"],["THERM-A-REST","Therm-a-Rest","therm-a-rest"],["LA ROCHE POSAY","La Roche-Posay","la-roche-posay"]]){assert.deepEqual(reviewPrintedNameHint(lines(print),true),{state:"review",brand:{id:null,name,slug:"name-hint-"+slug}});assert.equal(localAutomaticLabelPick(lines(print)),null);assert.deepEqual(reviewPrintedNameHint(lines(print,"RED BULL"),true),{state:"ambiguous"});}
++ assert.deepEqual(reviewPrintedNameHint(lines("HARIO"),true),{state:"none"});assert.deepEqual(localKnownPrintedBrand(lines("HARIO")),{id:null,slug:"hario",name:"Hario"});assert.equal(localAutomaticLabelPick(lines("HARIO")),null);assert.equal(localKnownPrintedBrand(lines("HARIO","RED BULL")),null);
+  assert.deepEqual(reviewPrintedNameHint(lines("KEF"),true),{state:"ambiguous"});
+ });
+ 
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 2425642..e7e3189 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,292);
+- assert.equal(new Set(rows.map(r=>r.url)).size,292);
++ assert.equal(rows.length,300);
++ assert.equal(new Set(rows.map(r=>r.url)).size,300);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -180,7 +180,7 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,49);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,57);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+   assert.equal(officialProductSource(b,p),r.url);
+diff --git a/scripts/test-reviewed-brand-name-hints.mjs b/scripts/test-reviewed-brand-name-hints.mjs
+index 358b994..aff7b72 100644
+--- a/scripts/test-reviewed-brand-name-hints.mjs
++++ b/scripts/test-reviewed-brand-name-hints.mjs
+@@ -12,7 +12,7 @@ test("93 manufacturer names have source evidence but no runtime URL, product or
+  assert.deepEqual(roster,sources.map(r=>({slug:"name-hint-"+r.slug,name:r.name})));
+  const catalogRows=[...brands,...food.brands].map(r=>({...r,id:null}));
+  const occupied=new Set(catalogRows.map(r=>key(r.name)));
+- const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen"]);
++ const promoted=new Set(["Harley-Davidson","Indian Motorcycle","Triumph Motorcycles","Arctic Cat","Ski-Doo","Polaris","Dickies","Ralph Lauren","L.L.Bean","REI Co-op","Buck Mason","Kawasaki","OtterBox","PowerBlock","Bowers & Wilkins","Klipsch","Bang & Olufsen","Hario"]);
+  assert.equal(new Set(roster.map(r=>key(r.name))).size,93);
+  for(const row of roster){
+   assert.equal(occupied.has(key(row.name)),promoted.has(row.name));
+diff --git a/scripts/test-reviewed-hario-parents.mjs b/scripts/test-reviewed-hario-parents.mjs
+new file mode 100644
+index 0000000..16525e6
+--- /dev/null
++++ b/scripts/test-reviewed-hario-parents.mjs
+@@ -0,0 +1,50 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import hario from "../catalog-data/home/hario.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import reviewedModels from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand,reviewPrintedNameHint} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {creatorLabelRelatedPhotos} from "../lib/creatorLabelRelatedPhotos.ts";
++import {reviewedNamedHomeExpectedRows} from "./build-reviewed-named-home-readiness.mjs";
++import {mergeReviewedBrandNameHints,isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints.ts";
++const brand={id:null,slug:"hario",name:"Hario"}, id=n=>"86d00000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("eight Hario reviewed named equipment parent choices cover three exact Home leaves without guessing a variant",()=>{
++ assert.deepEqual(brands.find(row=>row.slug==="hario"),{slug:"hario",name:"Hario"});
++ assert.deepEqual(hario.products.map(p=>p.subcategoryPath[1]),["coffee-makers","coffee-makers","coffee-makers","coffee-makers","coffee-grinders","coffee-grinders","coffee-grinders","electric-kettles"]);
++ assert.equal(reviewedNamedHomeExpectedRows(hario).length,8);
++ assert.equal(reviewedModels.some(r=>r.brand==="hario"),false);
++ assert.deepEqual(mergeReviewedBrandNameHints("Hario",[brand],[brand],true),[brand]);
++ assert.equal(isReviewedBrandNameHint(brand),false);
++ assert.equal(reviewPrintedNameHint([{text:"HARIO",confidence:.99}],true).state,"none");
++ assert.deepEqual(localKnownPrintedBrand([{text:"HARIO",confidence:.99}]),brand);
++ for(const p of hario.products){
++  assert.deepEqual(p.variants,[]);assert.equal(p.source.market,"US");assert.equal(p.source.type,"manufacturer");
++  assert.equal(new URL(p.source.url).host,"www.hario-usa.com");assert.equal(new URL(p.source.url).search,"");
++  for(const k of ["modelNumber","releaseYear","upc","gtin","mpn","imageUrl"])assert.equal(p[k],undefined);
++  assert.deepEqual(products.find(r=>r.slug===p.slug),{brand:"hario",slug:p.slug,name:p.name,model:null,category:"home"});
++  const exact={id:null,key:p.slug,name:p.name,model:null,category:"home"};
++  assert.equal(officialProductSource(brand,exact),p.source.url);
++  for(const wrong of [{...exact,name:p.name+" Black"},{...exact,model:"fixture"},{...exact,barcodeVariant:{id:"fixture",name:"Blue"}},{...exact,category:"food-drink"},{...exact,id:id(1),key:id(1)}])assert.equal(officialProductSource(brand,wrong),null);
++  assert.equal(officialProductSource({...brand,id:id(2)},{...exact,id:id(3),key:id(3)}),null);
++  assert.equal(localAutomaticLabelPick([{text:"HARIO",confidence:.99},{text:p.name.toUpperCase(),confidence:.99}]),null);
++ }
++ assert.equal(reviewedSourceForDifferentProduct(hario.products[5].source.url,hario.products[6].source.url),true);
++});
++test("creator-confirmed exact equipment names preserve size, material, generation and maker separation",()=>{
++ let n=0;
++ const photo=(name,extra={})=>{const photoId=id(++n);return {id:photoId,title:"Synthetic Hario photo "+n,category:"home",brand:"Hario",price:null,url:null,image_url:"https://fixture.invalid/hario-"+n+".png",user_id:id(99),catalog_product_id:null,catalog_variant_id:null,product_label:name,moderation:{product_id:photoId,status:"approved",is_hidden:false,is_blurred:false},...extra};};
++ const valid=hario.products.map(p=>photo(p.name)),same=photo(hario.products[5].name),hidden=photo(hario.products[5].name);hidden.moderation.is_hidden=true;
++ const incorrect=[photo("Mini-Slim Ceramic Coffee Mill"),photo("V60 Glass Dripper"),photo("V60 Buono Drip Kettle"),photo("Mini-Slim+ Ceramic Coffee Mill White"),photo(hario.products[5].name,{brand:"CHEMEX"}),photo(hario.products[5].name,{catalog_product_id:id(91)}),hidden];
++ const all=[...valid,same,...incorrect],rows=creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),true,"home");
++ assert.equal(rows.length,9);
++ assert.deepEqual(creatorTaggedFitnessChoices(rows,{}).map(x=>[x.label,x.count]),[["Coffee Grinders",4],["Coffee Makers",4],["Electric Kettles",1]]);
++ let state=chooseCreatorTaggedFitnessStep(rows,{},"coffee-grinders");state=chooseCreatorTaggedFitnessStep(rows,state,"hario");state=chooseCreatorTaggedFitnessStep(rows,state,"hario-mini-slim-plus");
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,state).map(x=>x.id),[valid[5].id,same.id]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[5],all,new Set(),()=>true,null,true),[same]);
++ assert.deepEqual(creatorLabelRelatedPhotos(valid[6],all,new Set(),()=>true,null,true),[]);
++ assert.deepEqual(creatorTaggedFitnessRows(all,new Set(all.map(p=>p.id)),new Map(),false,"home"),[]);
++});
+diff --git a/scripts/test-reviewed-hario-readiness.mjs b/scripts/test-reviewed-hario-readiness.mjs
+new file mode 100644
+index 0000000..8227904
+--- /dev/null
++++ b/scripts/test-reviewed-hario-readiness.mjs
+@@ -0,0 +1,27 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import {coffeeEquipmentRoster,buildCoffeeEquipmentReadiness,summarizeCoffeeEquipmentReadiness} from "./build-reviewed-coffee-equipment-readiness.mjs";
++const roster=coffeeEquipmentRoster("hario");
++test("Hario worksheet read-only, exact public named parent metadata and no user rows",()=>{
++ const sql=buildCoffeeEquipmentReadiness("hario");
++ assert.equal(readFileSync(new URL("./staging/read-hario-coffee-readiness.sql",import.meta.url),"utf8"),sql);
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++});
++test("eight synthetic Hario parents across three leaves reject missing, generation, maker, leaf, code and variant drift",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'coffee-grinders','Coffee Grinders'),(3,1,1,'coffee-makers','Coffee Makers'),(4,1,1,'electric-kettles','Electric Kettles');insert into catalog_brands values(1,'hario','Hario'),(2,'fixture','Fixture');insert into catalog_product_families values(2,1,2,'coffee-grinders','Coffee Grinders'),(3,1,3,'coffee-makers','Coffee Makers'),(4,1,4,'electric-kettles','Electric Kettles');");
++ const read=async()=>{const rows=(await db.exec(buildCoffeeEquipmentReadiness("hario"))).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].named_home_parent_readiness;};
++ let r=await read();assert.equal(r.exact_parents,0);assert.equal(r.ready,false);assert.ok(r.parents.every(p=>p.outcome==="missing-parent"));
++ const leaf={"coffee-grinders":2,"coffee-makers":3,"electric-kettles":4};
++ for(const [i,p] of roster.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,$4,$4,'active')",[i+1,p.slug,p.name,leaf[p.family]]);
++ r=await read();assert.deepEqual([r.expected_parents,r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[8,8,true,false,false]);
++ assert.equal(summarizeCoffeeEquipmentReadiness("hario",r).exactProducts,8);assert.throws(()=>summarizeCoffeeEquipmentReadiness("baratza",r));assert.throws(()=>summarizeCoffeeEquipmentReadiness("hario",{...r,parents:[r.parents[0],...r.parents.slice(0,-1)]}));
++ await db.exec("update catalog_products set name='Mini-Slim Ceramic Coffee Mill' where slug='hario-mini-slim-plus';update catalog_products set brand_id=2 where slug='hario-skerton-pro';update catalog_products set subcategory_id=2 where slug='hario-v60-buono-electric-drip-kettle';update catalog_products set upc='000000000000' where slug='hario-cold-brew-coffee-wine-bottle';insert into catalog_product_variants values(1,1,'unverified-size','unverified-size')");
++ r=await read();const outcome=k=>r.parents.find(p=>p.product_slug===k).outcome;
++ assert.equal(outcome("hario-mini-slim-plus"),"identity-mismatch");assert.equal(outcome("hario-skerton-pro"),"identity-mismatch");assert.equal(outcome("hario-v60-buono-electric-drip-kettle"),"path-family-mismatch");assert.equal(outcome("hario-cold-brew-coffee-wine-bottle"),"parent-code-or-status");assert.equal(outcome("hario-v60-glass-dripper-clover-base"),"unexpected-variant");
++ assert.equal(r.ready,false);assert.equal(r.exact_parents,3);assert.doesNotMatch(JSON.stringify(r),/000000000000|unverified-size/);
++});
+diff --git a/scripts/test-reviewed-home-kitchen-catalog.mjs b/scripts/test-reviewed-home-kitchen-catalog.mjs
+index 0f05502..49f7c8b 100644
+--- a/scripts/test-reviewed-home-kitchen-catalog.mjs
++++ b/scripts/test-reviewed-home-kitchen-catalog.mjs
+@@ -4,12 +4,12 @@ import {homeKitchenCategoryFixture} from "./fixtures/home-kitchen-category-facet
+ import {readCanonicalCategoryFacet,canonicalPhotosAt,canonicalCategoryChoices} from "../lib/canonicalCategoryFunnel.ts";
+ import sources from "../lib/reviewedOfficialProductPages.json" with {type:"json"};
+ import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
+-test("49 reviewed Home parent names match starter rows, not unreviewed variants",()=>{
+- const cohort=sources.filter(r=>r.category==="home");assert.equal(cohort.length,49);
++test("57 reviewed Home parent names match starter rows, not unreviewed variants",()=>{
++ const cohort=sources.filter(r=>r.category==="home");assert.equal(cohort.length,57);
+  for(const row of cohort){const p=products.filter(p=>p.brand===row.brand&&p.slug===row.key);
+   assert.deepEqual(p,[{brand:row.brand,slug:row.key,name:row.name,model:row.model,category:"home"}]);
+  }
+- assert.equal(new Set(cohort.map(r=>r.url)).size,49);
++ assert.equal(new Set(cohort.map(r=>r.url)).size,57);
+ });
+ test("four kitchen leaves narrow only linked canonical photos; general and furniture remain available",()=>{
+  const {root,canonical,posts}=homeKitchenCategoryFixture();

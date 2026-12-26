@@ -1,0 +1,98 @@
+{
+  "baseSource": "4f7ffe321d3de6d7548444100d82b2c38ff48a51",
+  "candidateSource": "d75d047a456e407a55bd7328b802fbfa464cff54",
+  "baseOverlaySha256": "66cbaa9af4c4b8f85f56e7a2907e59596ff962833ca9045ea08fc274dc79a9c9",
+  "patchSha256": "f9be9914ff8310286a0274b097312829ff1f78b66ee82d1b196354fbf1ae4a62",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "4102606f53cf85032a7a8da64090a4edabe23afaf7b22dab396bde817217a316",
+      "afterSha256": "1af3ba15b6f4bd00c286a41ec83043ac0c2ff935a960c74afc1cb2869e70bbde"
+    },
+    {
+      "path": "catalog-data/home/hario.json",
+      "beforeSha256": null,
+      "afterSha256": "29b20f7abef5523c89728b7ba8d1bfbf13f83490b690a58dd9d1c5dc08b09479"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "5b394a4124ee2cea7346669b1b604a99cd6c4a00e924d1fa02bf2d4a171dc0e9",
+      "afterSha256": "ed82e2158e4c16700e3774b25afadc23a0db8a732ac5c9eee10989aad3b02db9"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "03989a33be7603139a5a03d2344c24983e29e7ea6288e0586b88de6e33e12c6b",
+      "afterSha256": "7b82b4164a29d501eb8f37149c9798aff4b26794d8848061fcf33413df8e8027"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "f44a36095a26de5c96613f819271dccd04b758c07d02d78a5b36d8619ad29a96",
+      "afterSha256": "72f67a38173330f6fab4b7a45c8e992433e0ec01c4db2ea5c277b03917ed682b"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "b77cdbbdafb014ecc2445543f04ea8891f1febd2dff19ec3746675fb4bb72372",
+      "afterSha256": "651cc9da5df60df519b49b647cd489e9771c717ec70120f6042eff68365a0d4b"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "aa0ea2470b677467343114f1dd9ead23a998400a61bee490551ff09b8214da7f",
+      "afterSha256": "de83114f668e0e713723979f2357289628b4ca4640acca347affa8f821e3f344"
+    },
+    {
+      "path": "scripts/build-reviewed-coffee-equipment-readiness.mjs",
+      "beforeSha256": "197bb6f97ff12542157372a10cdaf5cc878de589416b53ea555afb20aa8c95b9",
+      "afterSha256": "485b9e7a5f07a617c914dff75e327c4bc234b55ddeceadf5e573066e977aa47f"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "4726c322079cc5baa26a0474694d49f373057f9d565d115c42d845cb429b479f",
+      "afterSha256": "a81f3c36260ac5ee15ec78f952ceb64624fe48c397db5d8327162644724eadef"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "6846cb96976845f7295899eaf00345b296c8d03a3ec3a77d2810942b70f95793",
+      "afterSha256": "38bf4e8134a56a11663e7a016ac71a218b1e22e1f335d0cae3280417bd39098f"
+    },
+    {
+      "path": "scripts/staging/read-hario-coffee-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "afe59abd9b21ca4a24dadbf68f66778f2264b720a2976a98ef4eae6d60f5db45"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "80f1619fa5ae248d21e6e212b4fe34e19993b2321c388f6a89f9ebeaeb885447",
+      "afterSha256": "a38b193fdcb10489a3bcd2f0d89cd8c59ddebcac7837dc8552802e15fdb37262"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "fac7573d857120c7a6f46d20d5ab7859cb45d81c0c290be9a84e5fd9f24973d5",
+      "afterSha256": "f70d46cd33ba513a93dd8d083a629a410042d89dc53bbbecc80bf20b108ff574"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "c25b57a5f295503dfa0359442e67bbf07cbce4990f0feb1102cf92d6b5c8e9fd",
+      "afterSha256": "a64bdebaaa5dabc0e23ca8b6b2136cd8146f51fefa1c26698010ad9309486908"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "c31b634dc3c3ffc11b28969b5e84fc78edac11039ae50d6001b1bc67c96ee7f9",
+      "afterSha256": "ca1e919e94d212e20c9ba81d5bc9ef585238479d439a901451b2b611000bfaf9"
+    },
+    {
+      "path": "scripts/test-reviewed-hario-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2504c461ec993729a93b72121b18efd657d979d4b4d373985a42aec1ab8ae302"
+    },
+    {
+      "path": "scripts/test-reviewed-hario-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "39a6721486f0bcbccba9ac0d40def0d9b545157abaca24c8724452015bd2aa3c"
+    },
+    {
+      "path": "scripts/test-reviewed-home-kitchen-catalog.mjs",
+      "beforeSha256": "8cb3776d718585f9a93e14e4631b3922aa70aba2973eacafd9c71730bcef4e14",
+      "afterSha256": "7871e94cd819cf1c8eec2305af89c55382a27bcacb93b9ab0e04629e229f071b"
+    }
+  ]
+}
