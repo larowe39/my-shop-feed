@@ -22,12 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact avatar receipt and visible confirmed preview
+          - group: Exact replacement photo and lost update recovery
+            engine: chromium
+            suites: '--suite mockReplacementStorageReceipt --suite mockTaggedReplacementLostReceipt'
+          - group: Exact profile avatar and saved preview
             engine: chromium
             suites: '--suite editProfileAvatarStorageReceipt'
-          - group: Exact avatar receipt and visible confirmed preview in WebKit
+          - group: Private upload confirmation diagnostic and feedback
+            engine: chromium
+            suites: '--suite studioStorageUnknownReceiptPrivateLedger'
+          - group: Exact replacement and avatar receipts in WebKit
             engine: webkit
-            suites: '--suite webkitEditProfileAvatarStorageReceipt'
+            suites: '--suite webkitMockReplacementStorageReceipt --suite webkitEditProfileAvatarStorageReceipt'
+          - group: Photo surface receipt native sources and count-only disposable inventory
+            engine: native
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -3902,6 +3911,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file avatar-preview-fixture overlay.")
           PYOVERLAY
+      - name: Verify exact photo-receipt-inventory-integrated overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/photo-receipt-inventory-integrated")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="694f248221823eb274e125fd5619a2278b4d0932748dd35c11d44c746efc7ec6" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="41f813d524ca60894dbb1ef238b5ea8780eac4fd7f0acd72f9996a15c08aac54"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file photo-receipt-inventory-integrated overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3915,7 +3945,7 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-upload-diagnostic-ledger.mjs scripts/test-feedback-topic-mentions.mjs scripts/test-photo-publish-diagnostic.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-staging-photo-replacement-client.mjs scripts/test-staging-replace-listing-photo.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-photo-upload-transport.mjs scripts/test-pilot-regressions.mjs scripts/test-profile-read-window.mjs
+          node --experimental-strip-types --test scripts/test-upload-diagnostic-ledger.mjs scripts/test-feedback-topic-mentions.mjs scripts/test-photo-publish-diagnostic.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-staging-photo-replacement-client.mjs scripts/test-staging-replace-listing-photo.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-photo-upload-transport.mjs scripts/test-pilot-regressions.mjs scripts/test-profile-read-window.mjs scripts/test-staging-photo-object-receipt-inventory.mjs
           npx --no-install tsc --noEmit
           node scripts/check-native-pilot.mjs --retail-barcode-fixture "app/(tabs)/upload.tsx" app/edit-profile.tsx components/StagingListingPhotoReplacement.tsx lib/uploadDiagnosticLedger.ts components/FeedbackLedger.tsx
       - name: Install pinned Playwright WebKit

@@ -1,0 +1,109 @@
+diff --git a/scripts/staging-photo-object-receipt-inventory.sql b/scripts/staging-photo-object-receipt-inventory.sql
+new file mode 100644
+index 0000000..a7e1d76
+--- /dev/null
++++ b/scripts/staging-photo-object-receipt-inventory.sql
+@@ -0,0 +1,55 @@
++-- READ ONLY: exact disposable fixture metadata, not a cleanup instruction.
++-- Independently verify the separately authorized Staging project and fixture
++-- before replacing the three placeholders. No raw object name, user ID,
++-- caption, URL, or individual record is returned. Older unattached objects
++-- only mean no matching reference was observed within this fixture.
++begin transaction read only;
++set local statement_timeout='5s';
++set local lock_timeout='2s';
++set local search_path=pg_catalog,public;
++
++with requested(ack,fixture_owner,fixture_email) as (
++ values ('REPLACE_WITH_STAGING_ACK','REPLACE_WITH_DISPOSABLE_OWNER_UUID','REPLACE_WITH_DISPOSABLE_EMAIL')
++), fixture as (
++ select u.id::text as owner_id
++ from requested r join auth.users u on u.id::text=r.fixture_owner and u.email=r.fixture_email
++ where r.ack='PENCHANT-PHOTO-RECEIPTS:vmyxehlsuxkgfebbbzmv'
++   and r.fixture_owner ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
++   and r.fixture_email ~ '^penchant-staging-[a-z0-9-]+@example\.com$'
++   and u.email_confirmed_at is not null
++), bucket as (
++ select b.id from storage.buckets b where b.id='product-images' and b.public is false
++), objects as (
++ select o.name,o.created_at,
++   (o.owner_id=f.owner_id and o.name ~ ('^'||f.owner_id||'/(avatar-)?[0-9]{13}-[a-f0-9]{1,32}\.(jpg|jpeg|png|webp|heic|heif)$')) is true as exact_generated
++ from fixture f join storage.objects o on o.bucket_id='product-images'
++   and (o.owner_id=f.owner_id or o.name like f.owner_id||'/%')
++ where exists(select 1 from bucket)
++), fixture_links as (
++ select p.image_url as locator from public.products p join fixture f on p.user_id::text=f.owner_id
++ where p.image_url is not null
++ union all
++ select p.avatar_url as locator from public.user_profiles p join fixture f on p.user_id::text=f.owner_id
++ where p.avatar_url is not null
++), classified as (
++ select o.exact_generated,
++   o.created_at,
++   exists(select 1 from fixture_links l where l.locator='https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/'||o.name) as exact_reference,
++   exists(select 1 from fixture_links l where position(lower('/product-images/'||o.name) in replace(lower(l.locator),'%2f','/'))>0) as possible_reference
++ from objects o
++)
++select jsonb_build_object(
++ 'scope','read-only disposable fixture Storage metadata; no removal or rollout approval',
++ 'fixture_verified',(select count(*)=1 from fixture),
++ 'private_bucket_verified',(select count(*)=1 from bucket),
++ 'counts_available',(select count(*)=1 from fixture) and (select count(*)=1 from bucket),
++ 'total_observed',case when (select count(*)=1 from fixture) and (select count(*)=1 from bucket) then count(*) end,
++ 'unknown_path_or_owner',case when (select count(*)=1 from fixture) and (select count(*)=1 from bucket) then count(*) filter(where not exact_generated) end,
++ 'exact_fixture_reference',case when (select count(*)=1 from fixture) and (select count(*)=1 from bucket) then count(*) filter(where exact_generated and exact_reference) end,
++ 'other_possible_fixture_reference',case when (select count(*)=1 from fixture) and (select count(*)=1 from bucket) then count(*) filter(where exact_generated and not exact_reference and possible_reference) end,
++ 'unattached_recent_or_unknown_age',case when (select count(*)=1 from fixture) and (select count(*)=1 from bucket) then count(*) filter(where exact_generated and not exact_reference and not possible_reference and (created_at is null or created_at>=now()-interval '7 days')) end,
++ 'older_no_observed_fixture_reference',case when (select count(*)=1 from fixture) and (select count(*)=1 from bucket) then count(*) filter(where exact_generated and not exact_reference and not possible_reference and created_at<now()-interval '7 days') end,
++ 'removal_approved',false
++) as photo_object_receipt_inventory
++from classified;
++rollback;
+diff --git a/scripts/test-staging-photo-object-receipt-inventory.mjs b/scripts/test-staging-photo-object-receipt-inventory.mjs
+new file mode 100644
+index 0000000..53aa01e
+--- /dev/null
++++ b/scripts/test-staging-photo-object-receipt-inventory.mjs
+@@ -0,0 +1,42 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++const sql=readFileSync(new URL("./staging-photo-object-receipt-inventory.sql",import.meta.url),"utf8");
++const owner="84000000-0000-4000-8000-000000000001",other="84000000-0000-4000-8000-000000000002",email="penchant-staging-photo-receipt@example.com";
++const mapped=sql.replace("REPLACE_WITH_STAGING_ACK","PENCHANT-PHOTO-RECEIPTS:vmyxehlsuxkgfebbbzmv").replace("REPLACE_WITH_DISPOSABLE_OWNER_UUID",owner).replace("REPLACE_WITH_DISPOSABLE_EMAIL",email);
++test("inventory is operator-only read-only and exposes no raw object identifiers",()=>{
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.match(sql,/'removal_approved',false/);
++});
++test("disposable exact references, old unknown attempts, recent drafts and mismatched ownership are distinct",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ await db.exec(`create schema auth;create schema storage;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);create table storage.buckets(id text,public boolean);create table storage.objects(bucket_id text,name text,owner_id text,created_at timestamptz);create table public.products(user_id uuid,image_url text);create table public.user_profiles(user_id uuid,avatar_url text);insert into auth.users values('${owner}','${email}',now()),('${other}','penchant-staging-other@example.com',now());`);
++ const read=async(script=mapped)=>{const rows=(await db.exec(script)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].photo_object_receipt_inventory;};
++ const blocked=await read();assert.equal(blocked.private_bucket_verified,false);assert.equal(blocked.counts_available,false);assert.equal(blocked.total_observed,null);assert.equal(blocked.removal_approved,false);
++ await db.exec("insert into storage.buckets values('product-images',false)");
++ const paths=["1798000000000-a1.jpg","avatar-1798000000001-a2.png","1798000000002-a3.jpg","1798000000003-a4.png","1798000000004-a5.webp","1798000000005-a6.jpg","legacy-object.png","1798000000007-a7.jpg"].map(p=>owner+"/"+p);
++ for(const [i,name] of paths.entries())await db.query("insert into storage.objects values('product-images',$1,$2,case when $3::int=4 then now() else now()-interval '8 days' end)",[name,i===7?other:owner,i]);
++ // Add an unrelated object's data, and a legacy cross-bucket object. Neither
++ // counts toward this fixture. Null-age attempts remain conservative.
++ await db.query("insert into storage.objects values('product-images',$1,$2,now()-interval '8 days'),('other',$3,$4,now()-interval '8 days')",[other+"/1798000000000-b1.jpg",other,owner+"/1798000000000-b2.jpg",owner]);
++ await db.query("update storage.objects set created_at=null where name=$1",[paths[5]]);
++ const base="https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/";
++ await db.query("insert into public.products values($1,$2),($1,$3)",[owner,base+paths[0],"https://fixture.invalid/storage/v1/object/sign/product-images/"+paths[2]+"?token=synthetic"]);
++ await db.query("insert into public.user_profiles values($1,$2)",[owner,base+paths[1]]);
++ const r=await read();assert.deepEqual([r.fixture_verified,r.private_bucket_verified,r.counts_available,r.total_observed,r.unknown_path_or_owner,r.exact_fixture_reference,r.other_possible_fixture_reference,r.unattached_recent_or_unknown_age,r.older_no_observed_fixture_reference,r.removal_approved],[true,true,true,8,2,2,1,2,1,false]);
++ assert.doesNotMatch(JSON.stringify(r),/84000000|legacy-object|1798000|synthetic|example\.com/);
++ const noAck=await read(sql);assert.equal(noAck.fixture_verified,false);assert.equal(noAck.total_observed,null);
++ for(const bad of [mapped.replace(email,"different@example.com"),mapped.replace(owner,other),mapped.replace("PENCHANT-PHOTO-RECEIPTS:vmyxehlsuxkgfebbbzmv","other-project")]){
++  const denied=await read(bad);assert.equal(denied.fixture_verified,false);assert.equal(denied.counts_available,false);assert.equal(denied.total_observed,null);assert.equal(denied.removal_approved,false);
++ }
++ await db.query("update auth.users set email_confirmed_at=null where id=$1",[owner]);const unconfirmed=await read();assert.equal(unconfirmed.fixture_verified,false);assert.equal(unconfirmed.total_observed,null);assert.equal(unconfirmed.removal_approved,false);
++ await db.query("update auth.users set email_confirmed_at=now() where id=$1",[owner]);
++ // Exact path without an owner and an owner-only object outside the exact
++ // namespace must not be classified as an older, unreferenced attempt.
++ const ownerless=owner+"/1798000000020-b3.jpg",wrongPrefix=other+"/1798000000021-b4.jpg";
++ await db.query("insert into storage.objects values('product-images',$1,null,now()-interval '15 days'),('product-images',$2,$3,now()-interval '15 days')",[ownerless,wrongPrefix,owner]);
++ const uncertainOwner=await read();assert.equal(uncertainOwner.total_observed,10);assert.equal(uncertainOwner.unknown_path_or_owner,4);assert.equal(uncertainOwner.older_no_observed_fixture_reference,1);assert.equal(uncertainOwner.removal_approved,false);
++ await db.exec("update storage.buckets set public=true where id='product-images'");const publicBucket=await read();assert.equal(publicBucket.private_bucket_verified,false);assert.equal(publicBucket.counts_available,false);assert.equal(publicBucket.total_observed,null);
++});

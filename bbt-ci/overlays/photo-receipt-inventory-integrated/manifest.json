@@ -1,0 +1,18 @@
+{
+  "baseSource": "9b22e110f168cf88bb0d22ee7f2329fbf94ba1db",
+  "candidateSource": "00906a5212248a7d2997d0777ca60104cf6f2a0e",
+  "baseOverlaySha256": "694f248221823eb274e125fd5619a2278b4d0932748dd35c11d44c746efc7ec6",
+  "patchSha256": "41f813d524ca60894dbb1ef238b5ea8780eac4fd7f0acd72f9996a15c08aac54",
+  "files": [
+    {
+      "path": "scripts/staging-photo-object-receipt-inventory.sql",
+      "beforeSha256": null,
+      "afterSha256": "b497b77dfb1a5550dcad8a6da5cfa3c36e6989497add8f571afb84a7a786eb8a"
+    },
+    {
+      "path": "scripts/test-staging-photo-object-receipt-inventory.mjs",
+      "beforeSha256": null,
+      "afterSha256": "efe18b9b0027aa6d9c3edb969cf7efa7c7998ddde986129a68b501ed71194b67"
+    }
+  ]
+}
