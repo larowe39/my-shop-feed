@@ -1,0 +1,331 @@
+diff --git a/hooks/SellerBlocksContext.tsx b/hooks/SellerBlocksContext.tsx
+index 84fe11c..bd02f96 100644
+--- a/hooks/SellerBlocksContext.tsx
++++ b/hooks/SellerBlocksContext.tsx
+@@ -3,7 +3,8 @@ import { useAuth } from "./AuthContext";
+ import { canShowSellerListing, type SellerBlockStatus } from "../lib/sellerListingVisibility";
+ import { confirmSellerBlockWrite, type SellerBlockWriteResult } from "../lib/sellerBlockWrite";
+ import { readSellerBlockSnapshot, SELLER_BLOCK_PAGE_SIZE } from "../lib/sellerBlocksRead";
+-import { supabase } from "../lib/supabase";
++import { createSellerBlockClient, supabase } from "../lib/supabase";
++import {protectSellerBlockResult,reconcileSellerBlockProtection,withSellerBlockSession} from "../lib/sellerBlockSession";
+ 
+ const EMPTY_IDS: ReadonlySet<string> = new Set<string>();
+ 
+@@ -13,7 +14,7 @@ type Snapshot = {
+   status: Exclude<SellerBlockStatus, "signed_out">;
+   ids: ReadonlySet<string>;
+ };
+-type Mutation = { viewerId: string; sellerId: string; blocked: boolean };
++type Mutation = { actor: object; viewerId: string; sellerId: string; blocked: boolean };
+ type MutationResult = SellerBlockWriteResult | "unavailable";
+ type BlocksContext = {
+   status: SellerBlockStatus;
+@@ -28,8 +29,9 @@ type BlocksContext = {
+ const Context = createContext<BlocksContext | null>(null);
+ 
+ export function SellerBlocksProvider({ children }: { children: React.ReactNode }) {
+-  const { user, loading: authLoading } = useAuth();
++  const { user, session, loading: authLoading } = useAuth();
+   const viewerId = user?.id ?? null;
++  const marker=session?.access_token??null;
+   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+   const [attempt, setAttempt] = useState(0);
+   const actorScope = useMemo(() => ({ viewerId, authLoading }), [viewerId, authLoading]);
+@@ -37,18 +39,27 @@ export function SellerBlocksProvider({ children }: { children: React.ReactNode }
+   useLayoutEffect(() => { currentActor.current = actorScope; }, [actorScope]);
+   const [protectedBlocks, setProtectedBlocks] = useState<{ actor: object; ids: ReadonlySet<string> }>();
+   const unconfirmedBlockIds = protectedBlocks?.actor === actorScope ? protectedBlocks.ids : EMPTY_IDS;
+-  const scope = useMemo(() => ({ actorScope, attempt }), [actorScope, attempt]);
++  const scope = useMemo(() => ({ actorScope, marker, attempt }), [actorScope, marker, attempt]);
++  const currentScope=useRef(scope);
++  useLayoutEffect(()=>{currentScope.current=scope;},[scope]);
++  const activeRead=useRef<AbortController|null>(null);
+   const [pending, setPending] = useState<Mutation | null>(null);
+   const pendingRef = useRef<Mutation | null>(null);
+ 
+-  useEffect(() => {
+-    if (!viewerId || authLoading) return;
++  const readSession=useCallback(async()=>{
++    const {data,error}=await supabase.auth.getSession();
++    return error||!data.session?null:{viewerId:data.session.user.id,marker:data.session.access_token};
++  },[]);
+ 
++  useEffect(() => {
++    if (!viewerId || !marker || authLoading) return;
+     const controller = new AbortController();
+-    const ownerId = viewerId;
++    activeRead.current=controller;
++    const ownerId = viewerId,actor={viewerId:ownerId,marker};
++    const client=createSellerBlockClient(marker);
+ 
+-    void readSellerBlockSnapshot(async (after, signal) => {
+-      let request = supabase
++    void readSellerBlockSnapshot(async (after, signal) => withSellerBlockSession(actor,readSession,async()=>{
++      let request = client
+         .from("seller_blocks")
+         .select("seller_id")
+         .eq("viewer_id", ownerId)
+@@ -60,55 +71,52 @@ export function SellerBlocksProvider({ children }: { children: React.ReactNode }
+       if (error) throw error;
+       if (!Array.isArray(data)) throw new Error("Seller block list was unavailable.");
+       return data.map(({ seller_id }) => seller_id);
+-    }, controller.signal).then((ids) => {
+-      if (!controller.signal.aborted) {
++    },signal), controller.signal).then((ids) => {
++      if (!controller.signal.aborted&&activeRead.current===controller&&currentScope.current===scope) {
++        // An authoritative snapshot containing a protected ID confirms it.
++        // Missing IDs remain protected after uncertain/confirmed Block writes.
++        if(ids)setProtectedBlocks(previous=>previous?.actor===actorScope?{actor:actorScope,ids:reconcileSellerBlockProtection(previous.ids,ids)}:previous);
+         setSnapshot({ scope, viewerId: ownerId, status: ids ? "ready" : "error", ids: ids ?? EMPTY_IDS });
+       }
+     });
+-    return () => controller.abort();
+-  }, [scope, authLoading, viewerId]);
++    return () => {controller.abort();if(activeRead.current===controller)activeRead.current=null;};
++  }, [scope, authLoading, viewerId, marker, actorScope, readSession]);
+ 
+   const status: SellerBlockStatus = authLoading ? "loading"
+     : !viewerId ? "signed_out"
+     : snapshot?.scope === scope && snapshot.viewerId === viewerId ? snapshot.status : "loading";
+   const blockedSellerIds = status === "ready" ? snapshot?.ids ?? EMPTY_IDS : EMPTY_IDS;
+-  const pendingSellerId = pending?.viewerId === viewerId ? pending?.sellerId ?? null : null;
++  const pendingSellerId = pending?.actor === actorScope ? pending.sellerId : null;
+   const retry = useCallback(() => setAttempt((previous) => previous + 1), []);
+-  const pendingBlockId = pending?.viewerId === viewerId && pending.blocked ? pending.sellerId : null;
++  const pendingBlockId = pending?.actor === actorScope && pending.blocked ? pending.sellerId : null;
+   const canShowSeller = useCallback((sellerId?: string | null) => (
+     (!sellerId || (sellerId !== pendingBlockId && !unconfirmedBlockIds.has(sellerId))) &&
+       canShowSellerListing(sellerId, viewerId, status, blockedSellerIds)
+   ), [blockedSellerIds, pendingBlockId, status, unconfirmedBlockIds, viewerId]);
+ 
+   const setSellerBlocked = useCallback(async (sellerId: string, blocked: boolean): Promise<MutationResult> => {
+-    if (!viewerId || !sellerId || sellerId === viewerId || status !== "ready" ||
+-        pendingRef.current?.viewerId === viewerId) return "unavailable";
++    if (!viewerId || !marker || !sellerId || sellerId === viewerId || status !== "ready" ||
++        currentActor.current!==actorScope||currentScope.current!==scope||pendingRef.current?.actor===actorScope) return "unavailable";
+ 
+-    const operation = { viewerId, sellerId, blocked };
++    const operation = { actor:actorScope, viewerId, sellerId, blocked };
+     pendingRef.current = operation;
+     setPending(operation);
++    const client=createSellerBlockClient(marker);
++    const actor={viewerId,marker};
+ 
+     try {
+-      const result = await confirmSellerBlockWrite(blocked, (signal) => blocked
+-        ? supabase.from("seller_blocks").insert({ viewer_id: viewerId, seller_id: sellerId }).abortSignal(signal)
+-        : supabase.from("seller_blocks").delete().eq("viewer_id", viewerId).eq("seller_id", sellerId).abortSignal(signal));
++      const result = await confirmSellerBlockWrite(blocked, signal=>withSellerBlockSession(actor,readSession,()=>blocked
++        ? client.from("seller_blocks").insert({ viewer_id: viewerId, seller_id: sellerId }).abortSignal(signal)
++        : client.from("seller_blocks").delete().eq("viewer_id", viewerId).eq("seller_id", sellerId).abortSignal(signal),signal));
+ 
+-      if (currentActor.current === actorScope && (result === "updated" || (result === "unconfirmed" && blocked))) {
+-        setProtectedBlocks((current) => {
+-          const ids = new Set(current?.actor === actorScope ? current.ids : EMPTY_IDS);
+-          if (result === "updated") ids.delete(sellerId);
+-          else ids.add(sellerId);
+-          return { actor: actorScope, ids };
+-        });
++      if(currentActor.current===actorScope&&result!=="error"){
++        setProtectedBlocks(previous=>({actor:actorScope,ids:protectSellerBlockResult(previous?.actor===actorScope?previous.ids:EMPTY_IDS,sellerId,blocked,result)}));
++        // A read may have started while this write was pending. Its result
++        // predates the mutation and cannot replace the new visibility state.
++        activeRead.current?.abort();activeRead.current=null;
++        if(result==="unconfirmed")setSnapshot({scope:currentScope.current,viewerId,status:"error",ids:EMPTY_IDS});
++        else setAttempt(n=>n+1); // fresh authoritative read, no replayed write
+       }
+-      if (result !== "error") setSnapshot((previous) => {
+-        if (previous?.scope !== scope || previous.viewerId !== viewerId || previous.status !== "ready") return previous;
+-        if (result === "unconfirmed") return { ...previous, status: "error", ids: EMPTY_IDS };
+-        const ids = new Set(previous.ids);
+-        if (blocked) ids.add(sellerId);
+-        else ids.delete(sellerId);
+-        return { ...previous, ids };
+-      });
+       return result;
+     } finally {
+       if (pendingRef.current === operation) {
+@@ -116,7 +124,7 @@ export function SellerBlocksProvider({ children }: { children: React.ReactNode }
+         setPending(null);
+       }
+     }
+-  }, [actorScope, scope, status, viewerId]);
++  }, [actorScope, scope, status, viewerId, marker, readSession]);
+ 
+   const value = useMemo(() => ({
+     status, blockedSellerIds, pendingSellerId, unconfirmedBlockIds, canShowSeller, retry, setSellerBlocked,
+diff --git a/lib/sellerBlockSession.ts b/lib/sellerBlockSession.ts
+new file mode 100644
+index 0000000..1dd74d6
+--- /dev/null
++++ b/lib/sellerBlockSession.ts
+@@ -0,0 +1,35 @@
++import type {SellerBlockWriteResult} from "./sellerBlockWrite.ts";
++
++export type SellerBlockActor={viewerId:string;marker:string};
++const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
++export function sameSellerBlockSession(expected:SellerBlockActor,current:SellerBlockActor|null){
++ return !!current&&uuid.test(expected.viewerId)&&current.viewerId===expected.viewerId&&
++  typeof expected.marker==="string"&&expected.marker.length>0&&current.marker===expected.marker;
++}
++// A captured-authorization client is passed to run(). Its result may arrive
++// after token refresh or logout; a revoked request never supplies visibility.
++export async function withSellerBlockSession<T>(actor:SellerBlockActor,readSession:()=>Promise<SellerBlockActor|null>,run:()=>PromiseLike<T>,signal:AbortSignal):Promise<T>{
++ const unavailable=()=>new Error("Seller block session was retired.");
++ if(signal.aborted)throw unavailable();
++ const before=await readSession();
++ if(signal.aborted||!sameSellerBlockSession(actor,before))throw unavailable();
++ const result=await run();
++ if(signal.aborted)throw unavailable();
++ const after=await readSession();
++ if(signal.aborted||!sameSellerBlockSession(actor,after))throw unavailable();
++ return result;
++}
++// Hold the intended block across a concurrent refresh until a new
++// authoritative snapshot actually contains it. An uncertain unblock must
++// never clear an earlier protective hold; a confirmed unblock may.
++export function protectSellerBlockResult(current:ReadonlySet<string>,sellerId:string,blocked:boolean,result:SellerBlockWriteResult):ReadonlySet<string>{
++ const ids=new Set(current);
++ if(blocked&&(result==="updated"||result==="unconfirmed"))ids.add(sellerId);
++ else if(!blocked&&result==="updated")ids.delete(sellerId);
++ return ids;
++}
++export function reconcileSellerBlockProtection(current:ReadonlySet<string>,verified:ReadonlySet<string>):ReadonlySet<string>{
++ const ids=new Set(current);
++ for(const id of verified)ids.delete(id);
++ return ids;
++}
+diff --git a/lib/supabase.ts b/lib/supabase.ts
+index 4850e60..ca3c13d 100644
+--- a/lib/supabase.ts
++++ b/lib/supabase.ts
+@@ -63,6 +63,16 @@ export function createOwnerBoundPhotoReceiptReader(viewerId:string,token:string,
+  });
+ }
+ 
++// Seller block reads and mutations use a captured bearer, never the mutable
++// singleton authorization. The caller independently checks that it remains
++// current before and after each bounded query.
++export function createSellerBlockClient(token:string){
++ return createClient(supabaseUrl,supabaseAnonKey,{
++  accessToken:async()=>token,
++  auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},
++ });
++}
++
+ export const PRODUCT_BUCKET = "product-images";
+ 
+ // Accepts either a full https URL OR a storage path like "userId/file.jpg"
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 196bd8d..b438539 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1012,6 +1012,7 @@ const suites = Object.freeze({
+   feedRecoveryPrivateLedger: { PENCHANT_SMOKE_FEED_RECOVERY: "1", PENCHANT_SMOKE_FEED_RECOVERY_PRIVATE_LEDGER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   sellerBlockWriteReceipt: { PENCHANT_SMOKE_SELLER_BLOCK_WRITE_RECEIPT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   sellerBlockReadDeadline: { PENCHANT_SMOKE_SELLER_BLOCK_READ_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  sellerBlockSessionRace: { PENCHANT_SMOKE_SELLER_BLOCK_SESSION_RACE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   feedRecovery: { PENCHANT_SMOKE_FEED_RECOVERY: "1" },
+   catalogRace: { PENCHANT_SMOKE_CATALOG_RACE: "1" },
+   emptyFeedFreshPhotos: { PENCHANT_SMOKE_EMPTY_FEED_FRESH_PHOTOS: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 9177359..193c99e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -24673,6 +24673,54 @@ test(discoveryPhotoRecovery
+       }
+       return;
+     }
++    if(process.env.PENCHANT_SMOKE_SELLER_BLOCK_SESSION_RACE==="1"){
++      await signInFromProfile();await page.goto(origin);
++      const tile=page.getByTestId(`feed-listing-${productId}`),allowed=page.getByTestId(`feed-listing-${otherProductId}`);
++      await tile.waitFor();
++      const token=()=>page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));return JSON.parse(localStorage.getItem(key)).access_token;});
++      const rotate=()=>page.evaluate(async({origin,email,password})=>{
++        const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));const old=JSON.parse(localStorage.getItem(key));
++        const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++        if(!response.ok)throw Error("Synthetic credential rotation failed");const issued=await response.json();
++        if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected fresh same-viewer session");
++        const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(next));
++        const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});
++        await new Promise(resolve=>setTimeout(resolve,80));channel.close();return issued.access_token;
++      },{origin,email:testerEmail,password:testerPassword});
++      const old=await token();let phase="read",mode="hold-old",heldRead,releaseOld,heldWrite,releaseWrite,seenRefresh;
++      const readStarted=new Promise(r=>heldRead=r),readHold=new Promise(r=>releaseOld=r),writeStarted=new Promise(r=>heldWrite=r),writeHold=new Promise(r=>releaseWrite=r),refreshStarted=new Promise(r=>seenRefresh=r);
++      const reads=[],writes=[];let newReadToken=null,postToken=null,serverBlocked=false;
++      const path=u=>u.origin===origin&&u.pathname==="/rest/v1/seller_blocks";
++      testContext.after(()=>{releaseOld();releaseWrite();});
++      await page.route(path,async r=>{
++        const req=r.request(),bearer=req.headers().authorization;
++        if(req.method()==="GET"){
++          assert.equal(new URL(req.url()).searchParams.get("viewer_id"),"eq."+commerceCreatorId);reads.push(bearer);
++          if(phase==="read"){
++            if(mode==="hold-old"&&bearer==="Bearer "+old){heldRead();await readHold;return r.fulfill({json:[]}).catch(()=>{});}
++            return r.fulfill({json:[{seller_id:sellerId}]});
++          }
++          if(phase==="write"&&postToken&&bearer!=="Bearer "+postToken){newReadToken=bearer;seenRefresh();}
++          return r.fulfill({json:serverBlocked?[{seller_id:sellerId}]:[]});
++        }
++        assert.equal(phase,"write");assert.equal(req.method(),"POST");assert.deepEqual(req.postDataJSON(),{viewer_id:commerceCreatorId,seller_id:sellerId});
++        assert.equal(bearer,"Bearer "+postToken);writes.push(bearer);heldWrite();await writeHold;serverBlocked=true;
++        return r.fulfill({status:201}).catch(()=>{});
++      });
++      try{
++        await page.goto(origin);await readStarted;await visibleText("Checking who you’ve blocked…").waitFor();assert.equal(await tile.count(),0);
++        const refreshed=await rotate();await allowed.waitFor();assert.ok(reads.includes("Bearer "+refreshed));assert.equal(await tile.count(),0);
++        releaseOld();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));assert.equal(await tile.count(),0);
++        // New independent creator page read represents an unblocked account.
++        // A Block that now races same-account token rotation must remain hidden.
++        phase="write";mode="normal";postToken=refreshed;await page.goto(origin+"/seller/"+sellerId);
++        const listing=page.getByRole("button",{name:`Open ${fixtureTitle}`,exact:true});await listing.waitFor();
++        const block=page.getByRole("button",{name:"Block creator",exact:true});await block.press("Enter");await writeStarted;await listing.waitFor({state:"hidden"});
++        const next=await rotate();await refreshStarted;assert.equal(newReadToken,"Bearer "+next);assert.equal(await listing.count(),0);
++        releaseWrite();const retry=page.getByRole("button",{name:"Retry block check",exact:true});await retry.waitFor();assert.equal(await listing.count(),0);
++        await retry.press("Enter");await page.getByRole("button",{name:"Unblock creator",exact:true}).waitFor();assert.equal(await listing.count(),0);assert.equal(writes.length,1);assert.deepEqual(failures,[]);return;
++      }finally{releaseOld();releaseWrite();}
++    }
+     if (sellerBlockWriteReceipt) {
+       await signInFromProfile();
+       await page.goto(origin + "/seller/" + sellerId);
+diff --git a/scripts/test-seller-block-session.mjs b/scripts/test-seller-block-session.mjs
+new file mode 100644
+index 0000000..10cd7af
+--- /dev/null
++++ b/scripts/test-seller-block-session.mjs
+@@ -0,0 +1,35 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {withSellerBlockSession,protectSellerBlockResult,reconcileSellerBlockProtection} from "../lib/sellerBlockSession.ts";
++import {readSellerBlockSnapshot,SELLER_BLOCK_PAGE_SIZE} from "../lib/sellerBlocksRead.ts";
++import {confirmSellerBlockWrite} from "../lib/sellerBlockWrite.ts";
++const id=n=>"00000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const actor={viewerId:id(1),marker:"synthetic-old"},fresh={...actor,marker:"synthetic-new"},other={viewerId:id(2),marker:"synthetic-other"};
++const sig=()=>new AbortController().signal;
++test("retired actor or marker cannot execute captured query or publish reply",async()=>{
++ for(const current of [null,fresh,other]){
++  let calls=0;await assert.rejects(withSellerBlockSession(actor,async()=>current,async()=>{calls++;return []},sig()));assert.equal(calls,0);
++  let checks=0;await assert.rejects(withSellerBlockSession(actor,async()=>checks++===0?actor:current,async()=>{calls++;return []},sig()));assert.equal(calls,1);
++ }
++ assert.deepEqual(await withSellerBlockSession(actor,async()=>actor,async()=>[id(3)],sig()),[id(3)]);
++});
++test("token change between pages never turns a partial block list into a ready snapshot",async()=>{
++ let calls=0,live=actor;
++ const first=Array.from({length:SELLER_BLOCK_PAGE_SIZE},(_,i)=>id(i+10));
++ const result=await readSellerBlockSnapshot((after,signal)=>withSellerBlockSession(actor,async()=>live,async()=>{calls++;if(after)live=fresh;return after?[id(210)]:first},signal),sig());
++ assert.equal(result,null);assert.equal(calls,2);
++});
++test("retired write is unconfirmed once, not retried; conservative hold survives missing readback",async()=>{
++ let live=actor,calls=0;
++ const result=await confirmSellerBlockWrite(true,signal=>withSellerBlockSession(actor,async()=>live,async()=>{calls++;live=fresh;return {error:null}},signal));
++ assert.equal(result,"unconfirmed");assert.equal(calls,1);
++ const held=protectSellerBlockResult(new Set(),id(3),true,result);
++ assert.deepEqual([...reconcileSellerBlockProtection(held,new Set())],[id(3)]);
++ assert.deepEqual([...protectSellerBlockResult(held,id(3),false,"unconfirmed")],[id(3)]);
++ assert.deepEqual([...reconcileSellerBlockProtection(held,new Set([id(3)]))],[]);
++});
++test("confirmed Block during refresh remains protected until actual snapshot; confirmed Unblock clears hold",()=>{
++ const hold=protectSellerBlockResult(new Set([id(4)]),id(3),true,"updated");
++ assert.deepEqual([...reconcileSellerBlockProtection(hold,new Set([id(4)]))],[id(3)]);
++ assert.deepEqual([...protectSellerBlockResult(hold,id(3),false,"updated")],[id(4)]);
++});
