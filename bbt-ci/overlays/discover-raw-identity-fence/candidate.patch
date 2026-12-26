@@ -1,0 +1,161 @@
+diff --git a/lib/discoveryCatalogPageFlow.ts b/lib/discoveryCatalogPageFlow.ts
+index 16146c5ebba076c28de4b272df225679b3f79c57..9b6b77086f931e4b4dbac3f685137c3291ce6638 100644
+--- a/lib/discoveryCatalogPageFlow.ts
++++ b/lib/discoveryCatalogPageFlow.ts
+@@ -26,7 +26,8 @@ export function createDiscoveryPageFlow<Row extends CatalogReference>(
+     owner = viewer;
+     after = viewer && boundary ? catalogMarker({ id: boundary.id, created_at: boundary.createdAt }) ?? undefined : undefined;
+     complete = false;
+-    seen = new Set();
++    // The supplied raw head boundary is itself an observed identity.
++    seen = new Set(after ? [after.id] : []);
+   }
+   async function next(viewer: string): Promise<DiscoveryPageDelta<Row>> {
+     if (!owner || !viewer || viewer !== owner || complete || running) return { status:"ignored" };
+@@ -40,16 +41,23 @@ export function createDiscoveryPageFlow<Row extends CatalogReference>(
+       if (marker.kind === "retry") return { status:"retry" };
+       const updates: Row[] = [];
+       // Do not write partial state if a photo-policy check fails.
+-      const nextSeen = new Set(seen);
++      const pageIds = new Set<string>();
++      // An ID and its creation time are one immutable cursor identity.
++      // Track every raw observed ID, including withheld photos. A later
++      // duplicate with a different timestamp is contradictory, not a new
++      // photo. Refuse the entire page so the preceding cursor can be retried.
+       for (const row of page.rows) {
+         const id = row.id!.toLowerCase();
+-        if (!nextSeen.has(id) && canShow(row)) {
+-          nextSeen.add(id);
+-          updates.push(row);
+-        }
++        if (seen.has(id) || pageIds.has(id)) return {status:"retry"};
++        pageIds.add(id);
++      }
++      for (const row of page.rows) {
++        if (canShow(row)) updates.push(row);
+       }
+       if (token !== epoch || owner !== viewer || active.signal.aborted) return {status:"stale"};
+-      seen = nextSeen;
++      // Commit only this bounded page after all policy and epoch checks.
++      // Avoid copying every prior ID on every continuation.
++      for (const id of pageIds) seen.add(id);
+       if (marker.kind === "more") after = marker.after;
+       else { after = marker.last; complete = true; }
+       return {status:"merged", rows:updates, more:!complete};
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 224fe194af01570a60ee89dabf1088cb828a629e..2f2fe6724fe99585fc1e5d6e68ecb058dd39ed69 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -744,6 +744,8 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_DISCOVER_INTERRUPTED_TAP: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   touchDiscoverDoubleLike: { PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   accountGateBlocksAppRoutesUntilSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  pagedDiscoverWithheldDuplicate: { PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_DUPLICATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitPagedDiscoverWithheldDuplicate: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_DUPLICATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   pagedDiscoverRetriesAndContinues: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   typedPhotoSearchDistinguishesUnpicturedResults: { PENCHANT_SMOKE_ACCOUNT_GATE: "1",
+     PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_PAGED_DISCOVER_WALL: "1",
+diff --git a/scripts/test-discovery-catalog-page-flow.mjs b/scripts/test-discovery-catalog-page-flow.mjs
+index 9f00bcf0b49a26f3f0c1eab70485d3be1d905ba9..20eb21ac4493950eae20c665bed1f9ec87eacc1e 100644
+--- a/scripts/test-discovery-catalog-page-flow.mjs
++++ b/scripts/test-discovery-catalog-page-flow.mjs
+@@ -60,3 +60,48 @@ test("ordered feed starts after its raw catalog boundary and retries exactly the
+   flow.reset("b");
+   await flow.next("b");assert.equal(calls[3],undefined);
+ });
++
++test("withheld canonical identities cannot reappear under an altered older timestamp",async()=>{
++ const calls=[];
++ const shifted=(n,hidden=false)=>({id:id(n),created_at:"2026-12-21T13:05:12.123455Z",hidden});
++ const flow=createDiscoveryPageFlow(async({after})=>{
++  calls.push(after?.id);
++  if(calls.length===1)return {rows:[row(5,true),row(4)],hasMore:true};
++  if(calls.length===2)return {rows:[shifted(5),shifted(3)],hasMore:false};
++  return {rows:[shifted(3),shifted(2)],hasMore:false};
++ },r=>!r.hidden,2);
++ flow.reset("account-a");
++ assert.deepEqual(await flow.next("account-a"),{status:"merged",rows:[row(4)],more:true});
++ assert.deepEqual(await flow.next("account-a"),{status:"retry"});
++ assert.deepEqual(await flow.next("account-a"),{status:"merged",rows:[shifted(3),shifted(2)],more:false});
++ assert.deepEqual(calls,[undefined,id(4),id(4)]);
++});
++
++test("conflicting duplicate photo rows or a changed boundary identity never partially merge",async()=>{
++ const shifted=(n,hidden=false)=>({id:id(n),created_at:"2026-12-21T13:05:12.123455Z",hidden});
++ const requests=[];
++ const flow=createDiscoveryPageFlow(async({after})=>{
++  requests.push(after?.id);
++  if(requests.length===1)return {rows:[row(5),shifted(5,true)],hasMore:false};
++  if(requests.length===2)return {rows:[shifted(7)],hasMore:false};
++  return {rows:[shifted(6)],hasMore:false};
++ },r=>!r.hidden,2);
++ flow.reset("account-a",{id:id(7),createdAt:"2026-12-21T13:05:12.123456Z"});
++ assert.deepEqual(await flow.next("account-a"),{status:"retry"});
++ assert.deepEqual(await flow.next("account-a"),{status:"retry"});
++ assert.deepEqual(await flow.next("account-a"),{status:"merged",rows:[shifted(6)],more:false});
++ assert.deepEqual(requests,[id(7),id(7),id(7)]);
++});
++
++
++test("case-variant identity across hidden and visible rows is rejected before photo policy runs",async()=>{
++ const upper="ABCDEFAB-0000-4000-8000-000000000001",lower=upper.toLowerCase();
++ let checked=0;
++ const flow=createDiscoveryPageFlow(async()=>({rows:[
++  {...row(1,true),id:upper},
++  {...row(1),id:lower,created_at:"2026-12-21T13:05:12.123455Z"},
++ ],hasMore:false}),()=>{checked++;return true;},2);
++ flow.reset("account-a");
++ assert.deepEqual(await flow.next("account-a"),{status:"retry"});
++ assert.equal(checked,0);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 2e8aa907468e345f559b0755684cd9128046a6b0..13c436e67c2ca59323e8d28e3eaddaba9c45a84c 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -19927,6 +19927,7 @@ test(discoveryPhotoRecovery
+         product_moderation:i===2 ? {status:"hidden",is_hidden:true} : null,
+       }));
+       const verifyDetail = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL === "1";
++      const contradictoryOlderPage=process.env.PENCHANT_SMOKE_PAGED_DISCOVER_DUPLICATE==="1";
+       let detailReads=0;
+       if (verifyDetail) await page.route((u)=>u.origin===origin && u.pathname==="/rest/v1/products" &&
+         u.searchParams.get("id")==="eq."+entries[120].id, (route)=>{
+@@ -19948,6 +19949,9 @@ test(discoveryPhotoRecovery
+         if(attempts===1) return route.fulfill({status:503,json:{message:"synthetic outage"}});
+         if(attempts===2) return route.fulfill({json:entries});
+         nextPaths.push(u.searchParams.get("or"));
++        if(contradictoryOlderPage&&attempts===3)return route.fulfill({json:[
++          entries[120],{...entries[2],title:"Withheld duplicate fixture",created_at:"2026-12-21T08:00:00.011111Z",product_moderation:null},
++        ]});
+         return route.fulfill({json:[entries[120]]});
+       });
+       await page.goto(origin + "/sign-in");
+@@ -19984,6 +19988,14 @@ test(discoveryPhotoRecovery
+           p.scrollTop=p.scrollHeight;
+         });
+         const older = page.getByRole("button",{name:"Open Paged photo 120",exact:true});
++        if(contradictoryOlderPage){
++          const retry=page.getByRole("button",{name:"Retry more photos",exact:true});
++          await retry.waitFor();
++          assert.equal(await older.count(),0,"no partial page from contradictory continuation");
++          assert.equal(await page.getByRole("button",{name:"Open Withheld duplicate fixture",exact:true}).count(),0);
++          assert.equal(await page.getByRole("button",{name:"Open Paged photo 2",exact:true}).count(),0);
++          await retry.press("Enter");
++        }
+         await older.waitFor();
+         if(nicheMix)assert.deepEqual(await names(),initialNames,"later page must not reshuffle the existing tiles");
+         await page.waitForFunction(({ label, top }) => {
+@@ -20053,10 +20065,11 @@ test(discoveryPhotoRecovery
+         await response.finished();
+         await more.waitFor({state:"hidden"});
+       }
+-      assert.equal(nextPaths.length, 1, "there should be one continuation request");
++      assert.equal(nextPaths.length, contradictoryOlderPage?2:1, "retry must retain the exact original continuation boundary");
++      if(contradictoryOlderPage)assert.equal(nextPaths[1],nextPaths[0]);
+       assert.match(nextPaths[0], /created_at\.lt\.2026-12-21T08:00:00\.011112Z/);
+       assert.ok(nextPaths[0].includes("id.lt." + entries[119].id), "same-timestamp rows retain a stable UUID tie-break");
+-      assert.equal(attempts,3);
++      assert.equal(attempts,contradictoryOlderPage?4:3);
+       assert.equal(state.saveWrites,0);
+       assert.deepEqual(failures,[]);
+       return;

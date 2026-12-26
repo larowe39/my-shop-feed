@@ -1,0 +1,114 @@
+diff --git a/scripts/summarize-independent-ci-receipts.mjs b/scripts/summarize-independent-ci-receipts.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7de0a9d74baa5561f4d5cf2e7272779eb4fcabae
+--- /dev/null
++++ b/scripts/summarize-independent-ci-receipts.mjs
+@@ -0,0 +1,59 @@
++// Summarize an explicitly supplied offline CI evidence snapshot, never
++// connect to GitHub, infer a live deployment, or echo raw logs/Library IDs.
++import {readFileSync,statSync} from "node:fs";
++import {resolve} from "node:path";
++import {pathToFileURL} from "node:url";
++const SCHEMA="penchant-independent-ci-receipt-v1";
++const sha=v=>typeof v==="string"&&/^[a-f0-9]{40}$/.test(v);
++const posInt=v=>Number.isSafeInteger(v)&&v>0;
++const object=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
++const tally=()=>({passed:0,failed:0,pending:0,unknown:0,other:0});
++function outcome(status,conclusion){
++ if(![undefined,null,"queued","in_progress","completed"].includes(status))throw Error("Unknown CI status");
++ if(![undefined,null,"success","failure","cancelled","skipped","neutral","timed_out","action_required","stale","startup_failure"].includes(conclusion))throw Error("Unknown CI conclusion");
++ const resolved=conclusion!=null;
++ if((status==="completed"&&!resolved)||((status==="queued"||status==="in_progress")&&resolved))throw Error("Contradictory CI state");
++ if(!resolved)return status==="queued"||status==="in_progress"?"pending":"unknown";
++ if(conclusion==="success")return "passed";
++ if(conclusion==="failure")return "failed";
++ return "other";
++}
++export function summarizeIndependentCI(snapshot){
++ if(!object(snapshot)||snapshot.schema!==SCHEMA||snapshot.physicalDeviceTested!==false||snapshot.hostedServicesTested!==false||
++   snapshot.deploymentAuthorized!==false||!Array.isArray(snapshot.runs)||!snapshot.runs.length||snapshot.runs.length>1000)throw Error("Expected bounded offline-only CI receipt snapshot");
++ const runs=tally(),jobs=tally(),runIds=new Set(),jobIds=new Set();
++ let mixedRuns=0,runsWithUnknownJobs=0,latest=null;
++ for(const r of snapshot.runs){
++  if(!object(r)||!posInt(r.runId)||runIds.has(r.runId)||!sha(r.remoteCommit))throw Error("Invalid or duplicate run identity");
++  runIds.add(r.runId);
++  const state=outcome(r.status,r.conclusion);runs[state]++;
++  const rows=Array.isArray(r.jobs)&&r.jobs.length?r.jobs:posInt(r.jobId)?[{jobId:r.jobId,status:r.status,conclusion:r.conclusion}]:[];
++  if(!rows.length||rows.length>100)throw Error("Missing or oversized job evidence");
++  const perRun=tally();
++  for(const j of rows){
++   if(!object(j)||!posInt(j.jobId)||jobIds.has(j.jobId))throw Error("Invalid or duplicate job identity");
++   jobIds.add(j.jobId);
++   const verdict=outcome(j.status,j.conclusion);jobs[verdict]++;perRun[verdict]++;
++  }
++  if(state==="passed"&&(perRun.failed||perRun.pending))throw Error("Run success conflicts with job evidence");
++  // Some historical run receipts lack explicit job verdicts. Preserve
++  // the reported run conclusion but never promote an unknown job to pass.
++  if(perRun.unknown)runsWithUnknownJobs++;
++  if(state==="failed"&&perRun.passed)mixedRuns++;
++  if(!latest||r.runId>latest.runId)latest={runId:r.runId,remoteCommit:r.remoteCommit,state,jobs:perRun};
++ }
++ const k=snapshot.latestPrivateSourceReview;
++ if(k!==undefined&&(!object(k)||!sha(k.sourceSha)||!sha(k.sourceTree)||!posInt(k.verifiedSourceFiles)||
++    !Number.isSafeInteger(k.readOnlyWorksheets)||k.readOnlyWorksheets<0||
++    k.independentExtractedVerifierPassed!==true||k.deliberateSourceTamperRejected!==true))throw Error("Invalid exact source review evidence");
++ return {schema:"penchant-independent-ci-summary-v1",runs,jobs,mixedRuns,runsWithUnknownJobs,latest,
++   latestVerifiedPrivateSourceReview:k?{sourceSha:k.sourceSha,sourceTree:k.sourceTree,verifiedSourceFiles:k.verifiedSourceFiles,readOnlyWorksheets:k.readOnlyWorksheets}:null,
++   physicalDeviceTested:false,hostedServicesTested:false,deploymentAuthorized:false,
++   scope:"Historical receipt snapshot, not current running status, unique app features, live device, hosted or deployment evidence."};
++}
++if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
++ try{
++  if(process.argv.length!==3||!statSync(process.argv[2]).isFile()||statSync(process.argv[2]).size>4_000_000)throw Error("Supply one bounded local receipt JSON file");
++  console.log(JSON.stringify(summarizeIndependentCI(JSON.parse(readFileSync(process.argv[2],"utf8"))),null,2));
++ }catch{console.error("Invalid or contradictory offline CI snapshot. No summary emitted.");process.exitCode=1;}
++}
+diff --git a/scripts/test-summarize-independent-ci-receipts.mjs b/scripts/test-summarize-independent-ci-receipts.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a9a0ea7deb563e8891f497bd041f62a8705e5cd
+--- /dev/null
++++ b/scripts/test-summarize-independent-ci-receipts.mjs
+@@ -0,0 +1,43 @@
++import assert from "node:assert/strict";
++import {test} from "node:test";
++import {summarizeIndependentCI as summarize} from "./summarize-independent-ci-receipts.mjs";
++const commit="a".repeat(40);
++const base={schema:"penchant-independent-ci-receipt-v1",physicalDeviceTested:false,hostedServicesTested:false,deploymentAuthorized:false};
++const run=(runId,status,conclusion,jobs)=>({runId,status,conclusion,remoteCommit:commit,jobs});
++const job=(jobId,status,conclusion)=>({jobId,status,conclusion,receipts:["private fixture ignored"]});
++test("separates mixed failures completed and unfinished or unknown jobs and never leaks raw logs",()=>{
++ const r=summarize({...base,runs:[
++  {runId:1,jobId:11,conclusion:"success",remoteCommit:commit},
++  run(2,"completed","failure",[job(21,"completed","success"),job(22,"completed","failure")]),
++  run(3,"in_progress",null,[job(31,"queued",null),job(32,undefined,null)]),
++ ]});
++ assert.deepEqual(r.runs,{passed:1,failed:1,pending:1,unknown:0,other:0});
++ assert.deepEqual(r.jobs,{passed:2,failed:1,pending:1,unknown:1,other:0});
++ assert.equal(r.mixedRuns,1);assert.equal(r.latest.runId,3);
++ assert.ok(!JSON.stringify(r).includes("private fixture"));
++ assert.equal(r.physicalDeviceTested,false);
++});
++test("contradictory or duplicated identities and a live verification claim never become a summary",()=>{
++ const r=run(1,"completed","success",[job(11,"completed","success")]);
++ for(const bad of [
++ {...base,runs:[r,r]},
++ {...base,runs:[r,run(2,"completed","success",[job(11,"completed","success")])]},
++ {...base,runs:[run(1,"completed","success",[job(11,"completed","failure")])]},
++ {...base,runs:[run(1,"in_progress","success",[job(11,"completed","success")])]},
++ {...base,physicalDeviceTested:true,runs:[r]},
++ {...base,hostedServicesTested:true,runs:[r]},
++ {...base,deploymentAuthorized:true,runs:[r]},
++ ])assert.throws(()=>summarize(bad));
++});
++test("private source evidence returns only verified hash and file counts",()=>{
++ const s={...base,runs:[run(1,"completed","success",[job(11,"completed","success")])],latestPrivateSourceReview:{sourceSha:commit,sourceTree:commit,verifiedSourceFiles:1770,readOnlyWorksheets:7,independentExtractedVerifierPassed:true,deliberateSourceTamperRejected:true,libraryFileId:"private fixture"}};
++ const r=summarize(s);assert.deepEqual(r.latestVerifiedPrivateSourceReview,{sourceSha:commit,sourceTree:commit,verifiedSourceFiles:1770,readOnlyWorksheets:7});assert.ok(!JSON.stringify(r).includes("private fixture"));
++ assert.throws(()=>summarize({...s,latestPrivateSourceReview:{...s.latestPrivateSourceReview,deliberateSourceTamperRejected:false}}));
++});
++
++
++test("older completed runs may retain unknown job details without inventing a pass",()=>{
++ const r=summarize({...base,runs:[run(1,"completed","success",[job(11,undefined,undefined)])]});
++ assert.equal(r.runs.passed,1);assert.equal(r.jobs.passed,0);assert.equal(r.jobs.unknown,1);
++ assert.equal(r.runsWithUnknownJobs,1);
++});

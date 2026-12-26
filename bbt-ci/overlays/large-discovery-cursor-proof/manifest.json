@@ -1,0 +1,13 @@
+{
+  "baseSource": "c6bf3e4b91f55ceb35d1811d46971593687f96b3",
+  "candidateSource": "93f843178a319747201e889b25e1f2cf210bd0c3",
+  "baseOverlaySha256": "38d339f0cc72835a91a4e9357e87ae8b6d18a4276da396c79806aa25e776040f",
+  "patchSha256": "5bd6c0b1f4930091b7b2a8d451861be73046fe9e902fff583e555b6ba2cb26eb",
+  "files": [
+    {
+      "path": "scripts/test-discovery-catalog-page-flow.mjs",
+      "beforeSha256": "f611e8222109eebc6c94bb48742b1d21d1ae2f5b29862ae14291781ffb9dc617",
+      "afterSha256": "b78fbedea3b4dc40af94593a2f87f085072d178940eb650b2e8ecaf6e09a3284"
+    }
+  ]
+}

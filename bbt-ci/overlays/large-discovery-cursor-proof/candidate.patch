@@ -1,0 +1,48 @@
+diff --git a/scripts/test-discovery-catalog-page-flow.mjs b/scripts/test-discovery-catalog-page-flow.mjs
+index 20eb21ac4493950eae20c665bed1f9ec87eacc1e..9ddf5161ff9a6477e76927bed9aaa554ae7d250f 100644
+--- a/scripts/test-discovery-catalog-page-flow.mjs
++++ b/scripts/test-discovery-catalog-page-flow.mjs
+@@ -105,3 +105,43 @@ test("case-variant identity across hidden and visible rows is rejected before ph
+  assert.deepEqual(await flow.next("account-a"),{status:"retry"});
+  assert.equal(checked,0);
+ });
++
++test("a large continuous catalog advances through raw hidden photos without duplication or skipped retry",async()=>{
++ const all=Array.from({length:1205},(_,i)=>row(1205-i,i%7===0));
++ let corrupt=true;
++ const calls=[];
++ const flow=createDiscoveryPageFlow(async({after,size})=>{
++  calls.push(after?.id);
++  const remaining=after?all.filter(photo=>photo.id<after.id):all;
++  const batch=remaining.slice(0,size);
++  if(after&&corrupt){
++   corrupt=false;
++   const prior=all.find(photo=>photo.id===after.id);
++   return {rows:[...batch.slice(0,-1),{...prior,created_at:"2026-12-21T13:05:12.123455Z",hidden:false}],hasMore:true};
++  }
++  return {rows:batch,hasMore:remaining.length>batch.length};
++ },photo=>!photo.hidden,120);
++ flow.reset("account-a");
++ let collected=[],retries=0,done=false;
++ for(let i=0;i<20;i++){
++  const result=await flow.next("account-a");
++  if(result.status==="retry"){retries++;continue;}
++  assert.equal(result.status,"merged");
++  collected.push(...result.rows);
++  if(!result.more){done=true;break;}
++ }
++ assert.equal(done,true);
++ assert.equal(retries,1);
++ assert.deepEqual(collected.map(p=>p.id),all.filter(p=>!p.hidden).map(p=>p.id));
++ assert.equal(new Set(collected.map(p=>p.id)).size,collected.length);
++ assert.equal(calls[1],calls[2],"retry preserves preceding raw cursor");
++});
++
++test("a new viewer may legitimately see a previously withheld photo after scope reset",async()=>{
++ let current="a";
++ const flow=createDiscoveryPageFlow(async()=>({rows:[row(5,current==="a")],hasMore:false}),photo=>!photo.hidden,2);
++ flow.reset("account-a");
++ assert.deepEqual(await flow.next("account-a"),{status:"merged",rows:[],more:false});
++ current="b";flow.reset("account-b");
++ assert.deepEqual(await flow.next("account-b"),{status:"merged",rows:[row(5)],more:false});
++});

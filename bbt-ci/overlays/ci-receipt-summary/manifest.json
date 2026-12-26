@@ -1,0 +1,18 @@
+{
+  "baseSource": "93f843178a319747201e889b25e1f2cf210bd0c3",
+  "candidateSource": "d54214caa3923067624f2013f8955b786288873c",
+  "baseOverlaySha256": "5bd6c0b1f4930091b7b2a8d451861be73046fe9e902fff583e555b6ba2cb26eb",
+  "patchSha256": "f2e56cb5676929e688ea232a8bf8d56b1e5746a98d6ff0c1b69b8924f5cd1df5",
+  "files": [
+    {
+      "path": "scripts/summarize-independent-ci-receipts.mjs",
+      "beforeSha256": null,
+      "afterSha256": "2cc3d2a7655dcc9698c0607ddc89bed1c68a59eab4ddbc9c77356a23230112e5"
+    },
+    {
+      "path": "scripts/test-summarize-independent-ci-receipts.mjs",
+      "beforeSha256": null,
+      "afterSha256": "d30fc7c7f9a9192eab9e3c6b7268d9f8eeafc3fbcdf6f1f4bf7b1c7df1a4231c"
+    }
+  ]
+}

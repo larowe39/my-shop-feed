@@ -1,0 +1,78 @@
+{
+  "baseSource": "d54214caa3923067624f2013f8955b786288873c",
+  "candidateSource": "ede5ce54210e9e3d5cd8aabfaeda63cd9bebc2b2",
+  "baseOverlaySha256": "f2e56cb5676929e688ea232a8bf8d56b1e5746a98d6ff0c1b69b8924f5cd1df5",
+  "patchSha256": "c7a7db8f442f40d7334f4a4ca6b10772ace06606670c8af8547bed0ceb275231",
+  "files": [
+    {
+      "path": "catalog-data/fashion/zz-batch-2/arcteryx.json",
+      "beforeSha256": "549897e4782afeced2a29b73d4f5db98be2cb21408fd16e4a9b0176ff490cda0",
+      "afterSha256": "4017973979eb0af3a76aa04cb5b40a39c5153dcd592fe2f1462ac6249d2c9939"
+    },
+    {
+      "path": "lib/reviewedFashionStarterDetails.json",
+      "beforeSha256": "75684d1af2a4b21fc5a03c56390d9c32885192c13a7a66864d607cfaec252539",
+      "afterSha256": "bd4284f446ddc9b69bd0b526813255b3f3b54e90469d52bc70325b2818a6a1e1"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "67a4ebeb49353a354fae8e236e59970d159ed1fa40355da435519ae571ec16a8",
+      "afterSha256": "b9920c24600a88c5e0044c56331a2923d2291c5425970563d9898d0616240990"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "caf5c208de456b09029d80f37fe7f3a71847fd63a0b0e3abaa868a531d153b7b",
+      "afterSha256": "6f16197db2199528e6c32404c11541584c48ad286bacfaa7ced7f8cf249f487e"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5f33136c0ae974c0984c0a6d96355a0969b0b5524b447a8a3ed381fd0b8ddc3d",
+      "afterSha256": "299a67e53cafb20b8cbf63206e34268b064c0d41317902bec06a15e75403c400"
+    },
+    {
+      "path": "scripts/review-parent-catalog-metadata.mjs",
+      "beforeSha256": "5f8c4f5c4f500db876f3e47291c00d9c81dfcb5f5e1a3bdbbd851e1a44a39527",
+      "afterSha256": "84e4cb5adfb195415aeb0dcf9f9fd9cb0c1891297969000b4f75026b68bd3565"
+    },
+    {
+      "path": "scripts/staging/read-reviewed-fashion-catalog-readiness.sql",
+      "beforeSha256": "589b2273cbdd819f705bd8cc91d5a2efb35e9c8e65b0935851f9c184ae9a45e6",
+      "afterSha256": "77eca60262d6ed3a79470e8c658931a710a7dba6db6ad0ef863c2aee4bd5e64e"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "10c7c864fb1e29966c4fa4fc186cb0103cd6d1a2783e763291f2db6c76f9ccc2",
+      "afterSha256": "8a154850d9974ca6a33704276f0ee9f7f2ef857285b7d533bf3120e0624efc90"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "91a8f5b302fc31d351a251ebff368817140facd820051ef3d61d6355e7d9b562",
+      "afterSha256": "e857ce96dcfaa3380db70c1ca2a0b4de95a105a24565e08e97c6d88536d15dd0"
+    },
+    {
+      "path": "scripts/test-review-parent-catalog-metadata.mjs",
+      "beforeSha256": "4a0d6601c277b1ea0d18fefe003162edeeef454a5d4396ede5d3809cd39dc5f7",
+      "afterSha256": "a8d6cc982cfe7f5f9b42fe894f1842579e928a56ddf7423c4e748f242879e91b"
+    },
+    {
+      "path": "scripts/test-reviewed-arcteryx-atom-starter.mjs",
+      "beforeSha256": null,
+      "afterSha256": "050b3cc4ff30f005a574f8b2bf192b6699195b84a5e3cd8fc7fea95bf228ee60"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-readiness.mjs",
+      "beforeSha256": "92b1f884121e2a44b4e734d1d7c121509a7d118186cc7f24c6074e7212bb12eb",
+      "afterSha256": "bab1dd1e10631962eecd429f4caa46fbfe14175542b232458d9f9a22b6f45163"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-source-facets.mjs",
+      "beforeSha256": "d8f841838f93409826eb0ebe915bca6324948eda4029f5e73680a731947d6551",
+      "afterSha256": "962b001979df6782cfa11e39cd60d208bea3d25d500371289704e379e1f97e77"
+    },
+    {
+      "path": "scripts/test-reviewed-fashion-starter-details.mjs",
+      "beforeSha256": "c154df9777db7d477613bc08a78dbe04f6d95423faf1f8bd210aa8ec85bfa6d7",
+      "afterSha256": "0b258fad9fa5c62ddee4ab65078eb26abbb49c9bbdc3a96910befed9371d86c3"
+    }
+  ]
+}

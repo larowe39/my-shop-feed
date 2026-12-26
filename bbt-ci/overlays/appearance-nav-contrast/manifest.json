@@ -1,0 +1,23 @@
+{
+  "baseSource": "3eb1ec011dff0b6f7159c69f903a74dbf98f9f9d",
+  "candidateSource": "c6bf3e4b91f55ceb35d1811d46971593687f96b3",
+  "baseOverlaySha256": "eab1f390f58ef87d875bcee5513479bcbda67d80278f1654523e0723a84f4a47",
+  "patchSha256": "38d339f0cc72835a91a4e9357e87ae8b6d18a4276da396c79806aa25e776040f",
+  "files": [
+    {
+      "path": "app/(tabs)/_layout.tsx",
+      "beforeSha256": "9c059a49ae6c19704479c7a1dcfbdf94c5a5382a388b48b90c49296aab83692e",
+      "afterSha256": "a34037be850a930f9c7fb2c2a8a262673a88614f2876daa0d15cc9261de5a1cc"
+    },
+    {
+      "path": "lib/penchantAppearance.ts",
+      "beforeSha256": "6457694ef33e4dd11e757bfd54a7f04b94a3b579459d8cc77e64c634948b8d27",
+      "afterSha256": "06bc997ddeb6b6ee5107899880b5eef956a5ba076deb7fb8b47e4ef4214343c6"
+    },
+    {
+      "path": "scripts/test-penchant-appearance.mjs",
+      "beforeSha256": "85b069f9d3e79eb03a683c4180a7a4ca0812d51fa7459f2e2e9a3097b111de3c",
+      "afterSha256": "8b2ba4754b3c0f6cba06363c0207d1d81a0b1332df01f3fc9b227bfb945fc6db"
+    }
+  ]
+}
