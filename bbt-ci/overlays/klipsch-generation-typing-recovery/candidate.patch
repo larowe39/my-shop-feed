@@ -1,0 +1,51 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f920e69..3da2630 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -184,6 +184,9 @@ const suites = Object.freeze({
+   localProductSpellingReviewOn:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1"},
+   localProductSpellingReviewOff:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING:"off"},
+   webkitLocalProductSpellingReviewOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1"},
++  klipschGenerationSpellingOn:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KLIPSCH_GENERATION_SPELLING:"1",PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1"},
++  klipschGenerationSpellingOff:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KLIPSCH_GENERATION_SPELLING:"1",PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING:"off"},
++  webkitKlipschGenerationSpellingOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KLIPSCH_GENERATION_SPELLING:"1",PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1"},
+   localBrandSpellingReviewOn:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_BRAND_SPELLING:"on",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1"},
+   localBrandSpellingReviewOff:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_BRAND_SPELLING:"off"},
+   webkitLocalBrandSpellingReviewOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_BRAND_SPELLING:"on",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index dd9eede..1f15657 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -15368,6 +15368,17 @@ test(discoveryPhotoRecovery
+         }else{assert.equal(await add.count(),0);assert.equal(await replace.count(),0);}
+         assert.equal(await caption.inputValue(),"Synthetic kitchen brewer photo");assert.equal(await brand.inputValue(),"Keurig");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(process.env.PENCHANT_SMOKE_KLIPSCH_GENERATION_SPELLING==="1"){
++        const on=process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING==="on",button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true}),link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const id=n=>"7c430000-0000-4000-8000-"+String(n).padStart(12,"0"),maker={id:id(1),slug:"klipsch",name:"Klipsch"};let phase=on?"unavailable":"empty",reads=0;
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{const u=new URL(r.request().url()),q=u.searchParams;assert.equal(r.request().method(),"GET");if(u.pathname==="/rest/v1/catalog_brands"&&q.get("slug")==="eq.klipsch")return r.fulfill({json:[maker]});if(u.pathname==="/rest/v1/catalog_products"&&q.get("brand_id")==="eq."+maker.id){reads++;if(phase==="unavailable")return r.fulfill({status:503,json:{message:"Synthetic catalog unavailable"}});}return r.fulfill({json:[]});});
++        await caption.fill("Synthetic typed speaker generation");await brand.fill("Klipsch");await button("Brand suggestion: Klipsch").press("Enter");const finder=page.getByRole("textbox",{name:"Search products for selected brand",exact:true}),possible=button("Use possible product spelling: The Fives II"),absent=visibleText("No matching products for Klipsch. You can still post.");
++        await finder.fill("The Fievs II");if(on){await button("Retry product suggestions").waitFor();assert.equal(await possible.count(),0);phase="empty";await button("Retry product suggestions").press("Enter");await possible.waitFor();}else{await absent.waitFor();assert.equal(await possible.count(),0);}
++        await finder.fill("The Fievs");await absent.waitFor();assert.equal(await possible.count(),0);assert.equal(await button("Use possible product spelling: The Fives").count(),0);
++        await finder.fill("The Fievs III");await absent.waitFor();assert.equal(await possible.count(),0);await finder.fill("The Fives");await button("Product suggestion: The Fives").waitFor();await button("Product suggestion: The Fives II").waitFor();assert.equal(await possible.count(),0);
++        await finder.fill("The Fievs II");if(on){await possible.waitFor();assert.equal(await finder.inputValue(),"The Fievs II");assert.equal(await button("Change selected product").count(),0);await possible.press("Enter");}else{await absent.waitFor();await finder.fill("The Fives II");await button("Product suggestion: The Fives II").press("Enter");}
++        await visibleText("The Fives II · Change").waitFor();await visibleText("Electronics · Filled from the product").waitFor();assert.equal(await link.inputValue(),"");assert.equal(await caption.inputValue(),"Synthetic typed speaker generation");assert.equal(await brand.inputValue(),"Klipsch");assert.ok(reads>0);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++      }
+       if(process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING){
+         const on=process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING==="on",button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const plus="K-Mini Plus Single Serve Coffee Maker",possible=button("Use possible product spelling: "+plus),retry=button("Retry product suggestions");
+diff --git a/scripts/test-local-product-spelling-review.mjs b/scripts/test-local-product-spelling-review.mjs
+index 98b72ea..b15c155 100644
+--- a/scripts/test-local-product-spelling-review.mjs
++++ b/scripts/test-local-product-spelling-review.mjs
+@@ -24,3 +24,10 @@ test("actual reviewed products are unlinked and fill category only; no cross-bra
+  assert.equal(uploadLocalProductSpelling(request,brand,true,false),null);
+  assert.equal(uploadLocalProductSpelling({...request,term:"Navigator Deluxe Uprigth Vacuum"}, {id:null,slug:"shark",name:"Shark"},true,true),null);
+ });
++
++test("exact speaker generation remains explicit when correcting typed spelling",()=>{
++ const selected={id:null,slug:"klipsch",name:"Klipsch"};const {enabled,...request}=ctx("The Fievs");assert.equal(uploadLocalProductSpelling(request,selected,true,enabled),null);
++ assert.deepEqual(uploadLocalProductSpelling({...request,term:"The Fievs II"},selected,true,enabled),{id:null,key:"klipsch-the-fives-ii",name:"The Fives II",model:null,category:"electronics"});
++ for(const term of ["The Fievs III","The Fievs 2","RP-500N II","The Fievs II Walnut"])assert.equal(uploadLocalProductSpelling({...request,term},selected,true,enabled),null);
++ for(const change of [{status:"error"},{limited:true},{remoteRows:1},{ordinaryChoices:1},{manualName:"authored"}])assert.equal(uploadLocalProductSpelling({...request,term:"The Fievs II",...change},selected,true,enabled),null);
++});

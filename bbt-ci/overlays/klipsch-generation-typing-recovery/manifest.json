@@ -1,0 +1,23 @@
+{
+  "baseSource": "58d9a5e09bb78d1b34cfc4a2be4615cb4245fe5c",
+  "candidateSource": "f35f45cd9a256402b62eb5a1d82e53c26cf92061",
+  "baseOverlaySha256": "f9d15fbc359938733de4f8e8a394b714119e679759908c3e3f68d18226d1e064",
+  "patchSha256": "b8b9efbbea2938a88c99969a8075abacb55acd94e8d620f895de6760862b5ec6",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "67f39bb965cc7688622438c0d77fc4382a0f297e2deadfa1cede65ba2e367586",
+      "afterSha256": "084e5514139f97c4a69ce861d1a70297bee659821204ec181415c59120960206"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3723df2ab23cfb8635b5d8853fff40060a7152d2a054adcf50de7ce0c3662fd8",
+      "afterSha256": "451b9aa7b926abef8f86b3b35c581644e2706dc68202e046149984abefa0d8e9"
+    },
+    {
+      "path": "scripts/test-local-product-spelling-review.mjs",
+      "beforeSha256": "9c17977f2ab68ccd52d946213651609c1bc20c87647c201615b3eed1380d90d7",
+      "afterSha256": "e4bfff7ab5f12eec34695a37d234fc21b64cd05b65f972f59f62bc2b5664fbd6"
+    }
+  ]
+}
