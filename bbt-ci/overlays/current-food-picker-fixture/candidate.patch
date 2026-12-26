@@ -1,0 +1,43 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d1452bca37bd1a28d325984ad8c8d9dd04a4425e..e1630ba0ddb8a4d3f5fdb9d2ef4e0315fa6873af 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13918,20 +13918,26 @@ test(discoveryPhotoRecovery
+       }
+       if(process.env.PENCHANT_SMOKE_FOOD_DRINK_EXPANDED_CATALOG==="1"){
+         const brands=[
+-          ["Red Bull",["Red Bull Energy Drink","Red Bull Sugarfree","Red Bull Zero"]],
+-          ["Monster Energy",["Monster Energy Original Green","Monster Energy Zero Sugar","Monster Ultra Zero Ultra"]],
+           ["CELSIUS",["CELSIUS Sparkling Orange"]],
+-          ["Coca-Cola",["Coca-Cola Original","Coca-Cola Zero Sugar","Coca-Cola Cherry","Coca-Cola Cherry Zero Sugar"]],
+-          ["Diet Coke",["Diet Coke","Diet Cherry Coke"]],
+-          ["Pepsi",["Pepsi","Pepsi Zero Sugar","Diet Pepsi","Pepsi Wild Cherry","Pepsi Zero Sugar Wild Cherry"]],
+-          ["Dr Pepper",["Dr Pepper","Diet Dr Pepper","Dr Pepper Zero Sugar","Dr Pepper Cherry"]],
++          ["Cheetos",["Cheetos Crunchy Cheese Flavored Snacks","Cheetos Crunchy Flamin' Hot Cheese Flavored Snacks","Cheetos Puffs Cheese Flavored Snacks"]],
++          ["Coca-Cola",["Coca-Cola Cherry","Coca-Cola Cherry Zero Sugar","Coca-Cola Original","Coca-Cola Zero Sugar"]],
++          ["Diet Coke",["Diet Cherry Coke","Diet Coke"]],
++          ["Doritos",["Doritos Cool Ranch Tortilla Chips","Doritos Nacho Cheese Tortilla Chips","Doritos Spicy Sweet Chili Tortilla Chips"]],
++          ["Dr Pepper",["Diet Dr Pepper","Dr Pepper Cherry","Dr Pepper","Dr Pepper Zero Sugar"]],
++          ["Fever-Tree",["Fever-Tree Light Premium Tonic Water","Fever-Tree Mediterranean Tonic Water","Fever-Tree Premium Club Soda","Fever-Tree Premium Ginger Ale","Fever-Tree Premium Ginger Beer","Fever-Tree Premium Tonic Water","Fever-Tree Sparkling Pink Grapefruit"]],
++          ["Gatorade",["Gatorade Thirst Quencher Cool Blue","Gatorade Thirst Quencher Fruit Punch","Gatorade Thirst Quencher Glacier Freeze","Gatorade Thirst Quencher Lemon-Lime","Gatorade Thirst Quencher Orange","Gatorade Zero Glacier Freeze"]],
++          ["LaCroix",["LaCroix Key Lime Sparkling Water","LaCroix Lemon Sparkling Water","LaCroix Lime Sparkling Water","LaCroix Orange Sparkling Water","LaCroix Pamplemousse (Grapefruit) Sparkling Water","LaCroix Pure Sparkling Water","LaCroix Sunshine Sparkling Water","LaCroix Tangerine Sparkling Water"]],
++          ["Lay's",["Lay's All Dressed Potato Chips","Lay's Classic Potato Chips","Lay's Sour Cream & Onion Potato Chips"]],
++          ["Liquid Death",["Liquid Death Cherry Obituary","Liquid Death Doctor Death","Liquid Death Killer Cola","Liquid Death Mountain Water (Sparkling)","Liquid Death Rootbeer Wrath","Liquid Death Severed Lime","Liquid Death Piña Killada"]],
++          ["Monster Energy",["Monster Energy Original Green","Monster Energy Zero Sugar","Monster Ultra Zero Ultra"]],
++          ["Pepsi",["Diet Pepsi","Pepsi","Pepsi Wild Cherry","Pepsi Zero Sugar","Pepsi Zero Sugar Wild Cherry"]],
++          ["POWERADE",["POWERADE Fruit Punch","POWERADE Mountain Berry Blast","POWERADE Zero Mixed Berry"]],
++          ["Pringles",["Pringles Cheddar Cheese Potato Crisps","Pringles Original Potato Crisps","Pringles Sour Cream & Onion Potato Crisps"]],
++          ["Red Bull",["Red Bull Amber Edition Strawberry Apricot","Red Bull Energy Drink","Red Bull Red Edition Watermelon","Red Bull Sea Blue Edition Juneberry","Red Bull Sea Blue Edition Sugarfree Juneberry","Red Bull Sugarfree","Red Bull Yellow Edition Tropical","Red Bull Zero"]],
+           ["Sprite",["Sprite Original","Sprite Zero Sugar"]],
+-          ["Gatorade",["Gatorade Thirst Quencher Lemon-Lime","Gatorade Thirst Quencher Fruit Punch","Gatorade Thirst Quencher Orange","Gatorade Thirst Quencher Cool Blue","Gatorade Thirst Quencher Glacier Freeze","Gatorade Zero Glacier Freeze"]],
+-          ["POWERADE",["POWERADE Mountain Berry Blast","POWERADE Fruit Punch","POWERADE Zero Mixed Berry"]],
+-          ["LaCroix",["LaCroix Lime Sparkling Water","LaCroix Key Lime Sparkling Water","LaCroix Lemon Sparkling Water","LaCroix Pamplemousse (Grapefruit) Sparkling Water","LaCroix Pure Sparkling Water","LaCroix Tangerine Sparkling Water","LaCroix Orange Sparkling Water","LaCroix Sunshine Sparkling Water"]],
+-          ["Liquid Death",["Liquid Death Mountain Water (Sparkling)","Liquid Death Killer Cola","Liquid Death Doctor Death","Liquid Death Severed Lime","Liquid Death Cherry Obituary","Liquid Death Rootbeer Wrath","Liquid Death Piña Killada"]],
+-          ["Starbucks",["Starbucks Frappuccino Mocha","Starbucks Frappuccino Vanilla","Starbucks Frappuccino Caramel","Starbucks Frappuccino Coffee"]],
+-          ["STōK",["STōK Un-Sweet Black Cold Brew Coffee","STōK Not Too Sweet Black Cold Brew Coffee","STōK Extra Bold Black Cold Brew Coffee","STōK Espresso Blend Black Cold Brew Coffee","STōK Bright & Mellow Black Cold Brew Coffee"]]];
++          ["Starbucks",["Starbucks Frappuccino Caramel","Starbucks Frappuccino Coffee","Starbucks Frappuccino Mocha","Starbucks Frappuccino Vanilla"]],
++          ["STōK",["STōK Bright & Mellow Black Cold Brew Coffee","STōK Espresso Blend Black Cold Brew Coffee","STōK Extra Bold Black Cold Brew Coffee","STōK Not Too Sweet Black Cold Brew Coffee","STōK Un-Sweet Black Cold Brew Coffee"]]];
++        assert.equal(brands.length,19);assert.equal(brands.reduce((n,row)=>n+row[1].length,0),81);
+         const productButtons=page.getByRole("button",{name:/^Product suggestion:/});
+         for(const [name,products] of brands){
+           await brand.fill("");await brand.fill(name==="STōK"?"SToK":name);
