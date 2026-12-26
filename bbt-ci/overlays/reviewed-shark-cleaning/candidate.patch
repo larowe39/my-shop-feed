@@ -1,0 +1,447 @@
+diff --git a/catalog-data/home/shark.json b/catalog-data/home/shark.json
+new file mode 100644
+index 00000000..f229ca57
+--- /dev/null
++++ b/catalog-data/home/shark.json
+@@ -0,0 +1,93 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "shark",
++    "name": "Shark",
++    "websiteUrl": "https://www.sharkninja.com/",
++    "description": "Household cleaning appliances"
++  },
++  "families": [
++    {
++      "slug": "navigator-upright",
++      "name": "Navigator Upright Vacuums",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ]
++    },
++    {
++      "slug": "detect-upright",
++      "name": "Detect Upright Vacuums",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ]
++    },
++    {
++      "slug": "navigator-robot",
++      "name": "Navigator Robot Vacuums",
++      "subcategoryPath": [
++        "cleaning",
++        "robot-vacuums"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "shark-nv360",
++      "name": "Navigator Deluxe Upright Vacuum NV360",
++      "family": "navigator-upright",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ],
++      "modelNumber": "NV360",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "shark-la492",
++      "name": "Detect Upright Vacuum LA492",
++      "family": "detect-upright",
++      "subcategoryPath": [
++        "cleaning",
++        "upright-vacuums"
++      ],
++      "modelNumber": "LA492",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.sharkninja.com/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "shark-rv2120ae",
++      "name": "Navigator Self-Emptying Robot Vacuum RV2120AE",
++      "family": "navigator-robot",
++      "subcategoryPath": [
++        "cleaning",
++        "robot-vacuums"
++      ],
++      "modelNumber": "RV2120AE",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.sharkninja.com/shark-navigator-robot-vacuum-self-empty-base/RV2120AE.html",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/catalog-data/taxonomy.json b/catalog-data/taxonomy.json
+index 2788449f..ee21aad8 100644
+--- a/catalog-data/taxonomy.json
++++ b/catalog-data/taxonomy.json
+@@ -188,6 +188,13 @@
+             { "slug": "air-fryers", "name": "Air Fryers", "sortOrder": 60 },
+             { "slug": "drinkware", "name": "Drinkware", "sortOrder": 70 }
+           ]
++        },
++        {
++          "slug": "cleaning", "name": "Cleaning", "sortOrder": 30,
++          "subcategories": [
++            { "slug": "upright-vacuums", "name": "Upright Vacuums", "sortOrder": 10 },
++            { "slug": "robot-vacuums", "name": "Robot Vacuums", "sortOrder": 20 }
++          ]
+         }
+       ]
+     },
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index aaf3d3f4..ddea6a53 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -26,6 +26,7 @@ import ikea from "../catalog-data/home/ikea.json" with {type:"json"};
+ import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
+ import riedel from "../catalog-data/home/riedel.json" with {type:"json"};
+ import oxo from "../catalog-data/home/oxo.json" with {type:"json"};
++import shark from "../catalog-data/home/shark.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+ import vitamix from "../catalog-data/home/zz-batch-2/vitamix.json" with {type:"json"};
+ import feverTree from "../catalog-data/food-drink/fever-tree.json" with {type:"json"};
+@@ -261,6 +262,16 @@ for(const maker of reviewedHomeMakers)for(const p of maker.products){
+  const facet={equipment:type,equipmentName,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name};
+  homeRows.set(identity,homeRows.has(identity)?null:facet);
+ }
++// Cleaning appliances use maker-reviewed model labels and explicit leaf paths.
++const cleaning=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="cleaning");
++const cleaningLeaves=new Map(cleaning?.subcategories?.map(c=>[c.slug,c.name])??[]);
++for(const p of shark.products){
++ const type=p.subcategoryPath[1],equipmentName=cleaningLeaves.get(type);
++ if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="cleaning"||p.source.type!=="manufacturer"||p.source.market!=="US")continue;
++ const identity=key(shark.brand.name)+"\u0000"+key(p.name);
++ const facet={equipment:type,equipmentName,brand:shark.brand.slug,brandName:shark.brand.name,product:p.slug,productName:p.name};
++ homeRows.set(identity,homeRows.has(identity)?null:facet);
++}
+ // Furniture is a distinct top-level taxonomy leaf; only exact reviewed
+ // creator labels (including the stated finish/size) enter this photo lane.
+ const furniture=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="furniture");
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index a6cf762b..fdde8989 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -350,6 +350,11 @@ const reviewedKnipexPaths:Readonly<Record<string,string>>=Object.freeze({
+   "knipex-87-01-250":"/products/pipe-wrenches-and-water-pump-pliers/knipex-cobra-water-pump-pliers/cobra-water-pump-pliers-1000v-insulated/8701250",
+   "knipex-74-01-250":"/products/diagonal-cutters/high-leverage-diagonal-cutters/high-leverage-diagonal-cutters/7401250",
+ });
++const reviewedSharkModelPaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "shark-nv360":["NV360","/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html"],
++  "shark-la492":["LA492","/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html"],
++  "shark-rv2120ae":["RV2120AE","/shark-navigator-robot-vacuum-self-empty-base/RV2120AE.html"],
++});
+ function verifiedUrl(row:Row):string|null{
+  const url=resolveStoreLink(row.url);
+  if(!url||url.protocol!=="https:"||url.search||url.hash||url.port||url.href!==row.url)return null;
+@@ -391,6 +396,7 @@ function verifiedUrl(row:Row):string|null{
+   const ref=reviewedFishingParentPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+  if(row.category==="home"){
++  if(row.brand==="shark"){const exact=reviewedSharkModelPaths[row.key];return exact&&row.model===exact[0]&&host==="www.sharkninja.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="ikea"){const exact=reviewedIkeaArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.ikea.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="riedel"){const exact=reviewedRiedelArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.riedel.com"&&url.pathname===exact[1]?row.url:null;}
+   if(row.brand==="oxo"){const exact=reviewedOxoSkuPaths[row.key];return exact&&row.model===exact[0]&&host==="www.oxo.com"&&url.pathname===exact[1]?row.url:null;}
+@@ -419,7 +425,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["shark","otterbox","yeti","michelin","kawasaki","fever-tree","knipex","stanley-tools","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","oxo","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index b4a45f5b..ef703a67 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -2140,5 +2140,32 @@
+     "model": null,
+     "category": "electronics",
+     "url": "https://www.otterbox.com/products/iphone-17-defender-series-pro-case"
++  },
++  {
++    "brand": "shark",
++    "brandName": "Shark",
++    "key": "shark-nv360",
++    "name": "Navigator Deluxe Upright Vacuum NV360",
++    "model": "NV360",
++    "category": "home",
++    "url": "https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html"
++  },
++  {
++    "brand": "shark",
++    "brandName": "Shark",
++    "key": "shark-la492",
++    "name": "Detect Upright Vacuum LA492",
++    "model": "LA492",
++    "category": "home",
++    "url": "https://www.sharkninja.com/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html"
++  },
++  {
++    "brand": "shark",
++    "brandName": "Shark",
++    "key": "shark-rv2120ae",
++    "name": "Navigator Self-Emptying Robot Vacuum RV2120AE",
++    "model": "RV2120AE",
++    "category": "home",
++    "url": "https://www.sharkninja.com/shark-navigator-robot-vacuum-self-empty-base/RV2120AE.html"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index 5853713f..18745e71 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -639,6 +639,10 @@
+     "slug": "sennheiser",
+     "name": "Sennheiser"
+   },
++  {
++    "slug": "shark",
++    "name": "Shark"
++  },
+   {
+     "slug": "shimano",
+     "name": "Shimano"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index f80b23d6..79c3c518 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1107,6 +1107,9 @@
+   {"brand":"sennheiser","slug":"sennheiser-momentum-4","name":"Momentum 4","model":"Momentum 4","category":"electronics"},
+   {"brand":"sennheiser","slug":"sennheiser-momentum-4-wireless","name":"Momentum 4 Wireless","model":null,"category":"electronics"},
+   {"brand":"sennheiser","slug":"sennheiser-momentum-true-wireless-3","name":"Momentum True Wireless 3","model":null,"category":"electronics"},
++  {"brand":"shark","slug":"shark-la492","name":"Detect Upright Vacuum LA492","model":"LA492","category":"home"},
++  {"brand":"shark","slug":"shark-nv360","name":"Navigator Deluxe Upright Vacuum NV360","model":"NV360","category":"home"},
++  {"brand":"shark","slug":"shark-rv2120ae","name":"Navigator Self-Emptying Robot Vacuum RV2120AE","model":"RV2120AE","category":"home"},
+   {"brand":"shimano","slug":"shimano-nasci-fc","name":"Nasci FC","model":null,"category":"outdoors"},
+   {"brand":"shimano","slug":"shimano-stradic-fm","name":"Stradic FM","model":null,"category":"outdoors"},
+   {"brand":"shimano","slug":"shimano-vanford-fa","name":"Vanford FA","model":null,"category":"outdoors"},
+diff --git a/scripts/fixtures/reviewed-catalog-baseline.json b/scripts/fixtures/reviewed-catalog-baseline.json
+index 96ef7269..7e921cda 100644
+--- a/scripts/fixtures/reviewed-catalog-baseline.json
++++ b/scripts/fixtures/reviewed-catalog-baseline.json
+@@ -1,23 +1,23 @@
+ {
+   "schema": "penchant-checked-in-catalog-review-baseline-v1",
+   "scope": "local public manifests and reviewed starter data only; not hosted or device coverage",
+-  "manifestSha256": "4e7f9bbab6dac3944b7eafafc0686bfa28403538d343576df5b01f73f60d834e",
+-  "starterSha256": "b991cb80ff5455d7c03a51f540c173fd7e507d6b341b1cc1dd521ab9daafa0a8",
++  "manifestSha256": "4d68e2cf3a916e46c3121e21bb284096355353327d1554e68133470ee5649c2c",
++  "starterSha256": "193840d5e3454d30331c52be47387d4f9210cc4703ed0e58f29691cbb5125ed9",
+   "manifest": {
+-    "files": 224,
+-    "brands": 218,
+-    "products": 1432,
+-    "sourceBackedProducts": 370,
++    "files": 225,
++    "brands": 219,
++    "products": 1435,
++    "sourceBackedProducts": 373,
+     "directCodeProducts": 22,
+     "variantCodeProducts": 99,
+     "reviewedVariantCodeRows": 180
+   },
+   "barcodeCoverage": {
+-    "brands": 218,
+-    "products": 1432,
++    "brands": 219,
++    "products": 1435,
+     "directCodeProducts": 22,
+     "variantOnlyProducts": 99,
+-    "noSupportedCodes": 1311,
++    "noSupportedCodes": 1314,
+     "globallySuggestible": 22,
+     "globallySuggestibleWithVariantIndexes": 121,
+     "suggestibleWithinBrand": 121,
+@@ -101,10 +101,10 @@
+       },
+       {
+         "category": "home",
+-        "products": 89,
++        "products": 92,
+         "directCodeProducts": 0,
+         "variantOnlyProducts": 5,
+-        "noSupportedCodes": 84,
++        "noSupportedCodes": 87,
+         "globallySuggestible": 0,
+         "globallySuggestibleWithVariantIndexes": 5,
+         "suggestibleWithinBrand": 5
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index e9f3542b..5fa6fcc1 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -372,6 +372,9 @@ const suites = Object.freeze({
+   reviewedPrivateCreatorTagsDenied:{PENCHANT_SMOKE_REVIEWED_PRIVATE_CREATOR_TAGS:"denied",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_REVIEWED_VIEWER_WALL:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
+   creatorTaggedHomeHead:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedHomeOff:{PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  sharkHomeCreatorOn:{PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  sharkHomeCreatorOff:{PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitSharkHomeCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SHARK_HOME_FIXTURE:"1",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopOlder:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"older",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorTaggedWorkshopAccountSwitch:{PENCHANT_SMOKE_CREATOR_TAGGED_WORKSHOP:"switch",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitMichelinPrintedParentViewer:{PENCHANT_SMOKE_MICHELIN_PRINTED_PARENT:"on",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PARTS_CREATOR_JOURNEY:"on",PENCHANT_SMOKE_MOTORCYCLE_STARTER:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index b309814b..ae4a15fa 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -5853,20 +5853,22 @@ test(discoveryPhotoRecovery
+     }
+     if(creatorTaggedEnergyMode||creatorTaggedHomeMode||creatorTaggedFitnessMode||["older","switch"].includes(creatorTaggedWorkshopMode)){
+       const isEnergy=!!creatorTaggedEnergyMode,isHome=!!creatorTaggedHomeMode,isWorkshop=!!creatorTaggedWorkshopMode,mode=isEnergy?creatorTaggedEnergyMode:isHome?creatorTaggedHomeMode:isWorkshop?creatorTaggedWorkshopMode:creatorTaggedFitnessMode,on=mode!=="off",paged=mode==="older"||mode==="switch";
++      const isShark=isHome&&process.env.PENCHANT_SMOKE_SHARK_HOME_FIXTURE==="1";
+       const category=isEnergy?"food-drink":isHome?"home":isWorkshop?"automotive":"fitness",categoryLabel=isEnergy?"Food & Drink":isHome?"Home":isWorkshop?"Automotive":"Fitness",rootLabel=isEnergy?"Creator-tagged energy drinks":isHome?"Creator-tagged home items":isWorkshop?"Creator-tagged workshop tools":"Creator-tagged equipment";
+-      const selectedMaker=isEnergy?"Red Bull":isHome?"Fellow":isWorkshop?"Makita":"REP Fitness",wrongBrand=isEnergy?"Monster Energy":isHome?"Vitamix":isWorkshop?"DeWalt":"Rogue Fitness",equipment=isEnergy?"Energy Drinks":isHome?"Coffee Grinders":isWorkshop?"Circular Saws":"Weight Benches";
+-      const selectedParent=isEnergy?"Red Bull Energy Drink":isHome?"Ode Brew Grinder Gen 2":isWorkshop?"LXT Circular Saw XSH06Z":"BlackWing Adjustable Weight Bench",olderParent=isEnergy?"Red Bull Sugarfree":isHome?"Opus 2 Conical Burr Grinder":isWorkshop?"LXT Circular Saw Kit XSH06PT":"Nighthawk Adjustable Bench";
+-      const otherParent=isEnergy?"Monster Energy Original Green":isHome?"Aiden Precision Coffee Maker":isWorkshop?"LXT Angle Grinder XAG04Z":"PR-4000 Power Rack (Pre-Selected)";
++      const selectedMaker=isEnergy?"Red Bull":isShark?"Shark":isHome?"Fellow":isWorkshop?"Makita":"REP Fitness",wrongBrand=isEnergy?"Monster Energy":isShark?"Dyson":isHome?"Vitamix":isWorkshop?"DeWalt":"Rogue Fitness",equipment=isEnergy?"Energy Drinks":isShark?"Upright Vacuums":isHome?"Coffee Grinders":isWorkshop?"Circular Saws":"Weight Benches";
++      const selectedParent=isEnergy?"Red Bull Energy Drink":isShark?"Navigator Deluxe Upright Vacuum NV360":isHome?"Ode Brew Grinder Gen 2":isWorkshop?"LXT Circular Saw XSH06Z":"BlackWing Adjustable Weight Bench",olderParent=isEnergy?"Red Bull Sugarfree":isShark?"Detect Upright Vacuum LA492":isHome?"Opus 2 Conical Burr Grinder":isWorkshop?"LXT Circular Saw Kit XSH06PT":"Nighthawk Adjustable Bench";
++      const otherParent=isEnergy?"Monster Energy Original Green":isShark?"Navigator Self-Emptying Robot Vacuum RV2120AE":isHome?"Aiden Precision Coffee Maker":isWorkshop?"LXT Angle Grinder XAG04Z":"PR-4000 Power Rack (Pre-Selected)";
+       await page.setViewportSize({width:360,height:590});
+       const photo=origin+"/creator-fitness-photo.png",withheld=origin+"/creator-fitness-withheld.png";
+       const id=n=>"93000000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-21T08:00:00.123456Z";
+       const row=(n,title,more={})=>({id:id(n),title,category,brand:selectedMaker,price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_label:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...more});
+       const bench=row(900,"Creator bench photo",{product_label:selectedParent}),rack=row(899,"Creator rack photo",{product_label:otherParent,...(isEnergy?{brand:"Monster Energy"}:{})});
+       const wrongMaker=row(898,"Wrong maker photo",{brand:wrongBrand,product_label:selectedParent});
+-      const captionOnly=row(897,selectedParent),unknown=row(896,"Unrecognized model",{product_label:isEnergy?"Red Bull Energy Drink 12 fl oz":isHome?"Stagg EKG":"BlackWing"});
++      const captionOnly=row(897,selectedParent),unknown=row(896,"Unrecognized model",{product_label:isEnergy?"Red Bull Energy Drink 12 fl oz":isShark?"Navigator":isHome?"Stagg EKG":"BlackWing"});
+       const pending=row(895,"Pending creator photo",{image_url:withheld,product_label:selectedParent,product_moderation:{product_id:id(895),status:"pending",is_hidden:false,is_blurred:false}});
+       const mixed=mode==="mixed",rogueBench=row(894,"Rogue creator bench photo",{brand:"Rogue Fitness",product_label:"Rogue Manta Ray Adjustable Bench"});
+-      const head=[bench,rack,wrongMaker,captionOnly,unknown,pending,...(mixed?[rogueBench]:[])];
++      const alternateShark=row(893,"Other upright vacuum photo",{product_label:olderParent});
++      const head=[bench,rack,wrongMaker,captionOnly,unknown,pending,...(mixed?[rogueBench]:[]),...(isShark?[alternateShark]:[])];
+       const older=row(800,"Older creator bench",{product_label:olderParent});
+       const olderWrong=row(799,"Older wrong maker",{brand:wrongBrand,product_label:selectedParent});
+       const olderHidden=row(798,"Hidden older creator photo",{image_url:withheld,product_label:olderParent,product_moderation:{product_id:id(798),status:"hidden",is_hidden:true,is_blurred:false}});
+@@ -5922,6 +5924,7 @@ test(discoveryPhotoRecovery
+         await page.getByRole("button",{name:"Back one creator label level",exact:true}).press("Enter");
+       }
+       await choose(selectedMaker).press("Enter");await heading.filter({hasText:selectedMaker}).waitFor();assert.equal(await tile(rack.title).count(),0);
++      if(isShark)await tile(alternateShark.title).waitFor();
+       if(mixed)assert.equal(await tile(rogueBench.title).count(),0);
+       if(paged){
+         const more=page.getByRole("button",{name:"Load older category photos",exact:true});
+@@ -5950,6 +5953,7 @@ test(discoveryPhotoRecovery
+         assert.equal(pageReads,1);assert.equal(labelReads,2);
+       }else{
+         await choose(selectedParent).press("Enter");await tile(bench.title).waitFor();
++        if(isShark)assert.equal(await tile(alternateShark.title).count(),0);
+         await tile(bench.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+bench.id);
+         await page.getByRole("heading",{name:bench.title,exact:true}).waitFor();await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");
+         await heading.filter({hasText:selectedParent}).waitFor();
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index 0a1f4f26..3d20bfaf 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,238);
+- assert.equal(new Set(rows.map(r=>r.url)).size,238);
++ assert.equal(rows.length,241);
++ assert.equal(new Set(rows.map(r=>r.url)).size,241);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -180,7 +180,7 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,32);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,35);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+   assert.equal(officialProductSource(b,p),r.url);
+diff --git a/scripts/test-reviewed-shark-cleaning-parents.mjs b/scripts/test-reviewed-shark-cleaning-parents.mjs
+new file mode 100644
+index 00000000..34a7f9c3
+--- /dev/null
++++ b/scripts/test-reviewed-shark-cleaning-parents.mjs
+@@ -0,0 +1,60 @@
++import test from "node:test";import assert from "node:assert/strict";
++import doc from "../catalog-data/home/shark.json" with {type:"json"};
++import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {officialProductSource} from "../lib/officialProductSource.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {readCanonicalCategoryFacet,canonicalPhotosAt,canonicalCategoryChoices,chooseCanonicalCategoryStep} from "../lib/canonicalCategoryFunnel.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++const id=n=>"86a00000-0000-4000-8000-"+String(n).padStart(12,"0");
++const maker={id:null,slug:"shark",name:"Shark"};
++test("three manufacturer-reviewed Shark vacuum parents have exact model codes and distinct appliance lanes without inferred color, UPC or variant",()=>{
++ assert.deepEqual(doc.products.map(p=>p.modelNumber),["NV360","LA492","RV2120AE"]);
++ assert.deepEqual(localKnownPrintedBrand([{text:"SHARK",confidence:.99}]),maker);
++ assert.equal(localKnownPrintedBrand([{text:"SHARK FIN",confidence:.99}]),null);
++ const cleaning=taxonomy.categories.find(c=>c.slug==="home").subcategories.find(x=>x.slug==="cleaning");
++ assert.deepEqual(cleaning.subcategories.map(x=>x.slug),["upright-vacuums","robot-vacuums"]);
++ assert.deepEqual(brands.find(x=>x.slug==="shark"),{slug:"shark",name:"Shark"});
++ for(const p of doc.products){
++  assert.deepEqual(p.variants,[]);assert.equal(p.source.market,"US");assert.equal(p.source.type,"manufacturer");
++  assert.ok(p.source.url.endsWith("/"+p.modelNumber+".html"));
++  for(const k of ["releaseYear","upc","gtin","mpn","imageUrl"])assert.equal(p[k],undefined);
++  const selected=products.find(r=>r.slug===p.slug);
++  assert.deepEqual(selected,{brand:"shark",slug:p.slug,name:p.name,model:p.modelNumber,category:"home"});
++  const exact={id:null,key:p.slug,name:p.name,model:p.modelNumber,category:"home"};
++  assert.equal(officialProductSource(maker,exact),p.source.url);
++  for(const wrong of [{...exact,model:p.modelNumber+"X"},{...exact,name:p.name+" Blue"},{...exact,category:"electronics"},{...exact,barcodeVariant:{id:"fixture",name:"Blue"}}])assert.equal(officialProductSource(maker,wrong),null);
++  assert.equal(officialProductSource({...maker,id:id(1)},{...exact,id:id(2),key:id(2)}),null);
++  assert.equal(localAutomaticLabelPick([{text:"SHARK",confidence:.99},{text:"MODEL "+p.modelNumber,confidence:.99}]),null,"no newly invented automatic model read");
++ }
++});
++test("explicit creator tags keep upright and robot photos separate with no partial, wrong maker, pending or linked leakage",()=>{
++ const photo=(n,label,extra={})=>({id:id(n),title:"Fixture "+n,category:"home",brand:"Shark",price:null,url:null,image_url:"https://fixture.invalid/photo.png",
++ user_id:id(99),catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const rows=[...doc.products.map((p,i)=>photo(i+1,p.name)),photo(4,"Navigator"),photo(5,doc.products[0].name,{brand:"Dyson"}),photo(6,doc.products[0].name,{catalog_product_id:id(70)}),photo(7,doc.products[0].name,{moderation:{status:"pending"}})];
++ const tagged=creatorTaggedFitnessRows(rows,new Set(rows.map(r=>r.id)),new Map(),true,"home");
++ assert.equal(tagged.length,3);
++ assert.deepEqual(creatorTaggedFitnessChoices(tagged,{}).map(x=>[x.label,x.count]),[["Robot Vacuums",1],["Upright Vacuums",2]]);
++ let s=chooseCreatorTaggedFitnessStep(tagged,{},"upright-vacuums");s=chooseCreatorTaggedFitnessStep(tagged,s,"shark");
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,s).map(x=>x.id),[id(1),id(2)]);
++ s=chooseCreatorTaggedFitnessStep(tagged,s,"shark-nv360");assert.deepEqual(creatorTaggedFitnessPhotos(tagged,s).map(x=>x.id),[id(1)]);
++ assert.deepEqual(creatorTaggedFitnessPhotos(tagged,{...s,product:"shark-rv2120ae"}),[]);
++ assert.deepEqual(creatorTaggedFitnessRows(rows,new Set(rows.map(r=>r.id)),new Map(),false,"home"),[]);
++});
++
++test("linked canonical cleaning root narrows separate upright and robot leaf identities",()=>{
++ const cat={id:id(10),slug:"home",name:"Home"},root={id:id(11),slug:"cleaning",name:"Cleaning",category_id:cat.id,parent_subcategory_id:null,parent_subcategory:null,catalog_categories:cat};
++ const leaf=(k,name,n)=>({id:id(n),slug:k,name,category_id:cat.id,parent_subcategory_id:root.id,parent_subcategory:root,catalog_categories:cat});
++ const upright=leaf("upright-vacuums","Upright Vacuums",12),robot=leaf("robot-vacuums","Robot Vacuums",13);
++ const b={id:id(14),slug:"shark",name:"Shark"};
++ const items=doc.products.map((p,i)=>{const sub=i===2?robot:upright;return {id:id(20+i),name:p.name,slug:p.slug,brand_id:b.id,subcategory_id:sub.id,catalog_brands:b,catalog_subcategories:sub};});
++ const photos=items.map((x,i)=>({id:id(30+i),catalog_product_id:x.id,canonicalCategoryFacet:readCanonicalCategoryFacet(x)}));
++ let s=chooseCanonicalCategoryStep(photos,"home",{},root.id);
++ assert.deepEqual(canonicalCategoryChoices(photos,"home",s).choices.map(x=>[x.label,x.count]),[["Robot Vacuums",1],["Upright Vacuums",2]]);
++ s=chooseCanonicalCategoryStep(photos,"home",s,upright.id);assert.deepEqual(canonicalPhotosAt(photos,"home",s),photos.slice(0,2));
++ s=chooseCanonicalCategoryStep(photos,"home",s,b.id);s=chooseCanonicalCategoryStep(photos,"home",s,items[0].id);
++ assert.deepEqual(canonicalPhotosAt(photos,"home",s),[photos[0]]);
++ assert.deepEqual(canonicalPhotosAt(photos,"home",{...s,productId:items[2].id}),[]);
++});

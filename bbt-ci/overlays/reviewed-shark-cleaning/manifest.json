@@ -1,0 +1,68 @@
+{
+  "baseSource": "dd99737796d08a2c3dfe6b909e2ad607d4a2fffb",
+  "candidateSource": "4cb4afc7bddf5f7a3be106894a8ea6760cef6e52",
+  "baseOverlaySha256": "0096a9309197a18a74bda2104f07f5bf4d3adb0394ff057ece315d230fcf8bff",
+  "patchSha256": "904185bf6e583be580ad376b6dfd7aeed4740d32b488d39d2352c32a51052e3b",
+  "files": [
+    {
+      "path": "catalog-data/home/shark.json",
+      "beforeSha256": null,
+      "afterSha256": "204aab77412323ed74fbdf83c19a55fe27191879626cb9236943e37fd2b74690"
+    },
+    {
+      "path": "catalog-data/taxonomy.json",
+      "beforeSha256": "773f5146f9337a5f47490de199c3e2d32bc663fec6870a42b6d7cff7152ad0a6",
+      "afterSha256": "541e08d5f5b87b4e2d302527bbacdd506fbb843e703fb36b22a3b0a008071e51"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "d5a3c3d6f32bc9e51726aa665622d7f2c51e22a6cd8af43f362db5085a96204d",
+      "afterSha256": "58f2d71aea7a8e4c524225750448cace9032accfce773ce42e285481c0b61054"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "9049b30535230959b7c3195bc4346f500416f8b4fdda0ce654197cd06ee9445d",
+      "afterSha256": "018508571445b2761536a60ffcda54a311bf0a027ccfbda5fa1bea90ee754f84"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "7e024f8946edbda1c264a1554649deabd3f66ee9bce350e97e175c02d9683307",
+      "afterSha256": "bab4ee0b898010e9bb10deb9ce6824718ed7c0167afc9b9c4f96f79ad4a54068"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "509f0234b8e0180bce2820cebac251651f861d98a183cb3f9cb1f32cdcdf5268",
+      "afterSha256": "a4299d3cd667ec08bfe3ff7f4ab26032c664dbe5ec841271c808cf49a2ec00c1"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "ce87a099e7a39766b357dc4b03fa1bc05e55fa1a27c807a4c456dcc0ebc92bda",
+      "afterSha256": "003a528415d3c97df0ca3eec4766ccc654187fa8e95d16ba3dec9a9fa07b037c"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "bb9f38c7cd4354261ab82896e63f1258cdc4c9bdfa2fb398f4147f9084699310",
+      "afterSha256": "99ec5d1148738304ab1e894b906dd301047156b5d01008af5fd0a7ade7c0102f"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "d8de0d5d8edfb9538b1801b766de15e21bc30f7b90bd6c4306d4d91b5f88f78d",
+      "afterSha256": "74d15c2f26872e19314bf7a71994689deea99fbc93744d60d06cacaa803e9f05"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "277a40d7be62bb08ccb6bd0e560517a941b78754901bb34a6426ae5c2025d34e",
+      "afterSha256": "6111660fcb5326c1de722c93740bae9d382ec8eacca1b8b63cc39122d7aa39a5"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "fd3f7002af69c6d1e3402ba51db0b85e66a9faf2d8c6fe7755bcd8c58f805849",
+      "afterSha256": "60cd417993171fbc9b85414a57be10356a9650aef355afac3adc07752b53cf10"
+    },
+    {
+      "path": "scripts/test-reviewed-shark-cleaning-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "afdfe3a00ad2b3d4a6846c1ce7b4404fce99ad875e1df5c6349c00730c3c5324"
+    }
+  ]
+}
