@@ -1,0 +1,129 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 07b3b486..8ed7f617 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -407,6 +407,12 @@ const suites = Object.freeze({
+   creatorTaggedFishingOff:{PENCHANT_SMOKE_CREATOR_TAGGED_FISHING:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingOptionalSourceViewer:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingOptionalSourceOff:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing-off",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  sharkPrintedModelCreatorViewer:{PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_SHARK_PRINTED_MODEL:"on",PENCHANT_SMOKE_MANUFACTURER_MODEL:"shark-model-on"},
++  sharkPrintedModelManualFallback:{PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_SHARK_PRINTED_MODEL:"off",PENCHANT_SMOKE_MANUFACTURER_MODEL:"shark-model-off"},
++  webkitSharkPrintedModelCreatorViewer:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_SHARK_PRINTED_MODEL:"on",PENCHANT_SMOKE_MANUFACTURER_MODEL:"shark-model-on"},
++  sharkExactRelatedPhotos:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  sharkExactRelatedPhotosOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitSharkExactRelatedPhotos:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"shark-related",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkTypedSourceOn:{PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharkTypedSourceOff:{PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitSharkTypedSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-creator-label-related-photos.mjs b/scripts/test-creator-label-related-photos.mjs
+index d30ec6ad..e8369fac 100644
+--- a/scripts/test-creator-label-related-photos.mjs
++++ b/scripts/test-creator-label-related-photos.mjs
+@@ -150,3 +150,14 @@ test("reviewed phone cases relate only the exact public case parent, not compati
+  const all=[a,b,...others],read=enabled=>creatorLabelRelatedPhotos(a,all,new Set(),()=>true,null,true,false,enabled);
+  assert.deepEqual(read(false),[]);assert.deepEqual(read(true),[b]);
+ });
++
++
++test("Shark exact public vacuum-model siblings reject robot, alternative, partial, variant, canonical and hidden/private material",()=>{
++ const label="Navigator Deluxe Upright Vacuum NV360",a=row(1,{category:"home",brand:"Shark",product_label:label}),b=row(2,{category:a.category,brand:a.brand,product_label:label}),alternate=row(3,{...a,id:id(3),image_url:"https://fixture.invalid/alternate.png",moderation:{product_id:id(3),status:"approved",is_hidden:false,is_blurred:false},product_label:"Detect Upright Vacuum LA492"});
++ const make=(n,extra)=>row(n,{category:a.category,brand:a.brand,product_label:label,...extra});
++ const bad=[alternate,make(4,{product_label:"NV360"}),make(5,{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),make(6,{product_label:label+" Black"}),make(7,{brand:"Dyson"}),make(8,{catalog_product_id:id(99)}),make(9,{catalog_variant_id:id(98)}),make(10,{moderation:{product_id:id(10),status:"approved",is_hidden:true,is_blurred:false}}),make(11,{image_url:stage+"/storage/v1/object/public/product-images/"+id(111)+"/1797850000000-a1.png"})];
++ const data=[a,b,...bad],show=()=>true,read=(anchor,decoded,enabled,withheld=new Set())=>creatorLabelRelatedPhotos(anchor,data,withheld,show,decoded,enabled);
++ assert.deepEqual(read(a,null,false),[]);assert.deepEqual(read(a,null,true),[b]);assert.deepEqual(read(a,null,true,new Set([b.id])),[]);
++ const privateAnchor={...a,image_url:stage+"/storage/v1/object/public/product-images/"+id(101)+"/1797850000000-a1.png"};
++ assert.deepEqual(read(privateAnchor,null,true),[]);assert.deepEqual(read(privateAnchor,"NV360",true),[]);assert.deepEqual(read(privateAnchor,label,true),[b]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5752b8f9..97e7c77a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -228,6 +228,7 @@ const fishingSourceJourney=process.env.PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY;
+ const otterBoxSourceJourney=process.env.PENCHANT_SMOKE_OTTERBOX_SOURCE_JOURNEY;
+ const otterBoxMode=!!otterBoxSourceJourney;
+ const sharkSourceJourney=process.env.PENCHANT_SMOKE_SHARK_SOURCE_JOURNEY;
++const sharkPrintedMode=process.env.PENCHANT_SMOKE_SHARK_PRINTED_MODEL;
+ const sharkMode=!!sharkSourceJourney;
+ const yetiSourceJourney=process.env.PENCHANT_SMOKE_YETI_SOURCE_JOURNEY;
+ const yetiPrintedMode=process.env.PENCHANT_SMOKE_YETI_PRINTED_PARENT;
+@@ -738,7 +739,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"1"}:{}),
+       ...(["on","frame"].includes(process.env.PENCHANT_SMOKE_PADDED_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_PADDED_CURVED_LABEL_REVIEW:"1"}:{}),
+       ...(["on","cancel","conflict","account"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
+-      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","ikea-article-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
++      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","shark-model-on","ikea-article-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
+       ...(["on","ocr-on","split-ocr-on","split-confirm-on"].includes(levisCareLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_LEVIS_CARE_LABEL_REVIEW:"1"}:{}),
+       ...(["review","review-package","review-dewalt-package","review-milwaukee-package","review-knipex-part"].includes(workshopLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_LABEL_REVIEW:"1"}:{}),
+       ...(photoProductLabel?{EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL:"1"}:{}),
+@@ -2461,10 +2462,10 @@ test(discoveryPhotoRecovery
+       return;
+     }
+     if(creatorLabelRelatedMode){
+-      const caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const sharkRelated=creatorLabelRelatedMode.startsWith("shark-related"),caseMode=creatorLabelRelatedMode.includes("electronics-case"),cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
+       let gatewayReads=0,entered,release,refreshGate=null,changed=false;const enteredPromise=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+-      const row=(n,title,extra={})=>({id:id(n),title,category:fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
++      const row=(n,title,extra={})=>({id:id(n),title,category:sharkRelated?"home":fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:sharkRelated?"Shark":fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":caseMode?"OtterBox":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:sharkRelated?"Navigator Deluxe Upright Vacuum NV360":fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":caseMode?"iPhone 17 Commuter Series Case":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:sharkRelated?"Detect Upright Vacuum LA492":fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":caseMode?"iPhone 17 Symmetry Series Case":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:sharkRelated?"Dyson":fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":caseMode?"Apple":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
+       const sameUri=row(8,"Duplicated sibling image",{image_url:same.image_url}),privateOther=row(9,"Private sibling",{user_id:otherOwner,image_url:stagingPath(otherOwner).replace("-a1.png","-a2.png")});
+       const hidden=row(10,"Hidden sibling",{product_moderation:{product_id:id(10),status:"hidden",is_hidden:true,is_blurred:false}});
+       const identityCase=creatorLabelRelatedMode.startsWith("identity");
+@@ -2475,10 +2476,11 @@ test(discoveryPhotoRecovery
+       const signed=row(24,"Signed sibling must not be loaded",{image_url:origin+"/storage/v1/object/sign/product-images/private.png?token=synthetic-fixture"});
+       const coolerNegatives=cooler?[row(25,"Legacy partial cooler",{product_label:"Tundra 45"}),row(26,"Unreviewed cooler color",{product_label:"Tundra 45 Hard Cooler White"}),row(27,"Different equipment drinkware",{product_label:"Rambler 20 oz Tumbler"}),row(28,"Different department fishing",{brand:"Shimano",product_label:"Stradic FM"})]:[];
+       const caseNegatives=caseMode?[row(25,"Unconfirmed phone model",{product_label:"iPhone 17 Pro Commuter Series Case"}),row(26,"Unreviewed case color",{product_label:"iPhone 17 Commuter Series Case Black"}),row(27,"Direct phone photo",{brand:"Apple",product_label:"iPhone 17"}),row(28,"Bare case line",{product_label:"Commuter Series"})]:[];
++      const sharkNegatives=sharkRelated?[row(25,"Bare vacuum model",{product_label:"NV360"}),row(26,"Unreviewed vacuum color",{product_label:"Navigator Deluxe Upright Vacuum NV360 Black"}),row(27,"Robot vacuum sibling",{product_label:"Navigator Self-Emptying Robot Vacuum RV2120AE"}),row(28,"Conflicting maker label",{brand:"Dyson"})]:[];
+       const additions=identityCase?[collision,collision2,mismatch,signed]:[];
+       let detailBadReads=0,checkingDetail=identityCase;
+       if(identityCase)await page.route(u=>u.origin===origin&&u.pathname==="/storage/v1/object/sign/product-images/private.png",r=>{if(checkingDetail)detailBadReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+-      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions,...coolerNegatives,...caseNegatives];
++      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions,...coolerNegatives,...caseNegatives,...sharkNegatives];
+       let pickerMediaGate=null;
+       await page.route(u=>u.origin===origin&&u.pathname.startsWith("/creator-related-photo-"),async r=>{
+         if(identityCase&&checkingDetail&&[collision.image_url,collision2.image_url,mismatch.image_url].includes(r.request().url()))detailBadReads++;
+@@ -2609,7 +2611,7 @@ test(discoveryPhotoRecovery
+         assert.equal(likes,1);assert.equal(state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
+ 
+-      for(const excluded of [wrong,wrongMaker,linked,unknown,sameUri,privateOther,hidden,...coolerNegatives,...caseNegatives])assert.equal(await tile(excluded.title,exact).count(),0,excluded.title);
++      for(const excluded of [wrong,wrongMaker,linked,unknown,sameUri,privateOther,hidden,...coolerNegatives,...caseNegatives,...sharkNegatives])assert.equal(await tile(excluded.title,exact).count(),0,excluded.title);
+       assert.equal(await tile(same.title).count(),1);assert.ok(await exact.getByText("Names supplied by creators, not verified product matches.",{exact:true}).isVisible());
+       if(privateAnchor){
+         const before=gatewayReads;
+@@ -13908,6 +13910,27 @@ test(discoveryPhotoRecovery
+           const select=async(bytes,name,change=false)=>{const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
+           const exact="Navigator Deluxe Upright Vacuum NV360",robot="Navigator Self-Emptying Robot Vacuum RV2120AE",other="Detect Upright Vacuum LA492";
+           const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          if(sharkPrintedMode){
++            const labelBytes=async lines=>Buffer.from(await page.evaluate(lines=>{
++              const canvas=document.createElement("canvas");canvas.width=1700;canvas.height=700;
++              const c=canvas.getContext("2d");c.fillStyle="white";c.fillRect(0,0,1700,700);c.fillStyle="black";c.textAlign="center";
++              lines.forEach((label,i)=>{let size=120;c.font="bold "+size+"px Arial";while(c.measureText(label).width>1590){size-=4;c.font="bold "+size+"px Arial";}c.fillText(label,850,210+i*150);});
++              return canvas.toDataURL("image/png").split(",")[1];
++            },lines),"base64");
++            const denied=visibleText("No supported product label was recognized. Your photo and caption are unchanged."),suggest=button("Use label suggestion");
++            const hint=name=>visibleText("Suggested from the label: "+name+" · Home. Exact printed manufacturer model; confirm the object. No variant or link is inferred.");
++            const unchanged=async()=>{assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);};
++            await select(await labelBytes(["SHARK SERIAL NO. NV360"]),"synthetic-vacuum-serial.png");await denied.waitFor();assert.equal(await suggest.count(),0);await unchanged();
++            await select(await labelBytes(["SHARK MODEL NO. NV360X"]),"synthetic-vacuum-suffix.png",true);await denied.waitFor();assert.equal(await suggest.count(),0);await unchanged();
++            await select(await labelBytes(["SHARK MODEL NO. LA492"]),"synthetic-vacuum-second-model.png",true);
++            if(sharkPrintedMode==="off"){await denied.waitFor();assert.equal(await suggest.count(),0);}else await hint(other).waitFor();
++            await unchanged();
++            publicationPhoto=await labelBytes(["SHARK MODEL NO. NV360"]);await select(publicationPhoto,"synthetic-vacuum-confirmed-model.png",true);
++            await unchanged();
++            if(sharkPrintedMode==="off"){await denied.waitFor();assert.equal(await suggest.count(),0);await brand.fill("Shark");await button("Brand suggestion: Shark").press("Enter");await search.fill("NV360");await button("Product suggestion: "+exact+", NV360").press("Enter");}
++            else{await hint(exact).waitFor();assert.equal(await hint(other).count(),0);await unchanged();await suggest.press("Enter");}
++            assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")),"actual on-device worker asset exercised");
++          }else{
+           await select(fixtureAvatarPng,"synthetic-vacuum-initial.png");
+           assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),captionText);
+           await brand.fill("shark");await button("Brand suggestion: Shark").waitFor();assert.equal(await button("Brand suggestion: Shark · name only").count(),0);await button("Brand suggestion: Shark").press("Enter");
+@@ -13918,6 +13941,7 @@ test(discoveryPhotoRecovery
+           await search.fill("NV360");await button("Product suggestion: "+exact+", NV360").press("Enter");
+           publicationPhoto=Buffer.from(await page.evaluate(()=>{const canvas=document.createElement("canvas");canvas.width=400;canvas.height=240;const ctx=canvas.getContext("2d");ctx.fillStyle="#37544a";ctx.fillRect(0,0,400,240);ctx.fillStyle="#d9cfb4";ctx.fillRect(143,52,114,148);ctx.fillStyle="#3e4147";ctx.fillRect(188,20,24,42);ctx.fillRect(111,190,178,26);return canvas.toDataURL("image/png").split(",")[1];}),"base64");
+           await select(publicationPhoto,"synthetic-vacuum-replacement.png",true);
++          }
+           await visibleText(exact+" · Change").waitFor();await visibleText("Home · Filled from the product").waitFor();
+           await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           assert.equal(await brand.inputValue(),"Shark");assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(publishWrites,0);

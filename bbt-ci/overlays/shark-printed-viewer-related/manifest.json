@@ -1,0 +1,23 @@
+{
+  "baseSource": "5b166d8b13fe98a4ef7b588d2eba151360baf31b",
+  "candidateSource": "79365c0a90c1ed6a4c872507e6e0602f629b6c19",
+  "baseOverlaySha256": "b199b43a1fa360d25578aadd648707dbf502f5ee86a6822c5291f639dcfeacb3",
+  "patchSha256": "735c60a95d43a2109dd2bfe31d3f24c7a0e2836c705d9a18d2e7d98a2d53e5b0",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "4a3bcae1aa6281e4abe4f550a055fffa88a23366292357873e2377cca2eb819d",
+      "afterSha256": "2c5d1a477e49cfd2e28781691467605de801983015717aed19ab1d546d80289d"
+    },
+    {
+      "path": "scripts/test-creator-label-related-photos.mjs",
+      "beforeSha256": "6294dd76cc5a72046602f59e313944a0bbd3a1305f48676928fb88fa5e9eba37",
+      "afterSha256": "cd328a8cc5798a168bea9e6a76954bae92aefe6313505ed55000cd69a49d1d52"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "42c3d8e7171eef9f648a6522697353af95313b4a7a1a4176bb5e91f863796a6a",
+      "afterSha256": "b9193b76ee10e9e12abfd7a8400a600d37fbf0409d2e9ffe088009ea6c58ae9c"
+    }
+  ]
+}
