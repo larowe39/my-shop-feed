@@ -1,0 +1,43 @@
+{
+  "baseSource": "531f2b7102d155e5b9e97cfc10049bb75e7b92fd",
+  "candidateSource": "d711687e3d48d543f88f0c299a3669220f791187",
+  "baseOverlaySha256": "fc45fd66b34b949e228eccdc868f440982d0c8fffed182378200f34c81094439",
+  "patchSha256": "a4abbe3020dca91c398a55eb0d3dca31b1fc65132d0e0dd5120729cb43ac165d",
+  "files": [
+    {
+      "path": "catalog-data/automotive/stanley-tools.json",
+      "beforeSha256": null,
+      "afterSha256": "06275b9bc6a355418f1885f7e37a90da1f6c54cb3327e0b4e125a2d636136fb9"
+    },
+    {
+      "path": "lib/localKnownPrintedBrand.ts",
+      "beforeSha256": "6769514ba0135f778426ae26e06b0c14049880bac3c8bee43f45f5c80c31692e",
+      "afterSha256": "6b22c39608236ddd91583e4c72a87a86de0b050b608a67ab9e15e978cd21bd0f"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "87412a2de7c843fd732c428ba1229eb37ed7c06aef0bf17591c64fa9cec50a3b",
+      "afterSha256": "76b18994f4de7ab80a905d62a91a7c1023cd8eb2627cfe4f90c2685ab08e946f"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "fa051d86a3ef42dee7d5556f37520d93964c21e06e57504e7b9bdabe97cf628b",
+      "afterSha256": "67a4ebeb49353a354fae8e236e59970d159ed1fa40355da435519ae571ec16a8"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "5953dc116de7c4d2fc07583ea9d7d4be930cb4335cf75c21f362be91271633ff",
+      "afterSha256": "4f3c2026358a421fdc97e44c027fb80005107e43bafe74ec0fdb26da4041cc53"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "28e29b1305caebfebe3b057e58b646a3c87153eabb0300cf9a46f4388ae65204",
+      "afterSha256": "54b7295b6a57abe63b4ff9b9bbe38e87699cf5874ff14e2d63aef15dba3d1a12"
+    },
+    {
+      "path": "scripts/test-reviewed-stanley-tools-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "f38be2e32b09a5495f12ad7a027ce3b87d4eaf223b918b863d299e755876ddce"
+    }
+  ]
+}

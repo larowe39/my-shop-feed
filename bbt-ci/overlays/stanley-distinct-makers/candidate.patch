@@ -1,0 +1,331 @@
+diff --git a/catalog-data/automotive/stanley-tools.json b/catalog-data/automotive/stanley-tools.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c7b8c5be483f4d4591e0b71f24b4f9524732b9da
+--- /dev/null
++++ b/catalog-data/automotive/stanley-tools.json
+@@ -0,0 +1,138 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "automotive",
++  "brand": {
++    "slug": "stanley-tools",
++    "name": "STANLEY Tools",
++    "websiteUrl": "https://www.stanleytools.com",
++    "description": "STANLEY hand tools; separate from Stanley drinkware"
++  },
++  "families": [
++    {
++      "slug": "tape-measures",
++      "name": "Tape Measures",
++      "subcategoryPath": [
++        "tools"
++      ]
++    },
++    {
++      "slug": "levels",
++      "name": "Levels",
++      "subcategoryPath": [
++        "tools"
++      ]
++    },
++    {
++      "slug": "squares",
++      "name": "Squares",
++      "subcategoryPath": [
++        "tools"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "stanley-tools-fmht38316s",
++      "name": "FATMAX 16-ft x 1-1/4-in Premium Tape Measure",
++      "family": "tape-measures",
++      "subcategoryPath": [
++        "tools"
++      ],
++      "modelNumber": "FMHT38316S",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.stanleytools.com/en-us/product/fmht38316s/16-ft-x-1-14-in-premium-tape-measure",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "stanley-tools-33-740",
++      "name": "FATMAX 40-ft Classic Tape Measure",
++      "family": "tape-measures",
++      "subcategoryPath": [
++        "tools"
++      ],
++      "modelNumber": "33-740",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.stanleytools.com/en-us/product/33-740/fatmax-40-ft-classic-tape-measure",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "stanley-tools-33-725",
++      "name": "FATMAX 25-ft Classic Tape Measure",
++      "family": "tape-measures",
++      "subcategoryPath": [
++        "tools"
++      ],
++      "modelNumber": "33-725",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.stanleytools.com/en-us/product/33-725/25-ft-classic-tape-measure",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "stanley-tools-43-572",
++      "name": "72-in (1800mm) Box Level",
++      "family": "levels",
++      "subcategoryPath": [
++        "tools"
++      ],
++      "modelNumber": "43-572",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.stanleytools.com/en-us/product/43-572/72-1800mm-box-level",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "stanley-tools-43-511",
++      "name": "Shock-Resistant Level",
++      "family": "levels",
++      "subcategoryPath": [
++        "tools"
++      ],
++      "modelNumber": "43-511",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.stanleytools.com/en-us/product/43-511/shock-resistant-level",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "stanley-tools-46-123",
++      "name": "12-in Combination Square",
++      "family": "squares",
++      "subcategoryPath": [
++        "tools"
++      ],
++      "modelNumber": "46-123",
++      "status": "active",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.stanleytools.com/en-us/product/46-123/12-combination-square",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index e2238026bc73f04464d876c2b75c28b00881b248..ce89d76c5a4602c64bb29dbd844dcc23add5d53c 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -12,6 +12,12 @@ const valid=(line:WebLabelLine)=>validText(line)&&line.confidence>=.85;
+ const unique=[...new Map([...brands,...food.brands].map(b=>[b.slug,b])).values()];
+ const choices=unique.map(brand=>({brand,forms:[clean(brand.name),...(brand.slug==="red-bull"?["redbull"]:brand.slug==="ski-doo"?["skidoo"]:brand.slug==="ll-bean"?["ll bean","llbean"]:[])].filter(v=>v.replace(/ /g,"").length>=3)}));
+ const contains=(line:string,phrase:string)=>(" "+line+" ").includes(" "+phrase+" ");
++// Stanley drinkware and STANLEY Tools are separate catalog scopes. A bare
++// printed name cannot identify which maker; only a complete explicit
++// STANLEY TOOLS line can be offered as a manual tools maker proposal.
++const ambiguousStanley=(form:string)=>form==="stanley";
++const otherForm=(text:string,form:string)=>!(text==="stanley tools"&&form==="stanley")&&
++ (text===form||(form.length>=4&&contains(text,form)));
+ // The pinned real local reader consistently transcribed synthetic SKI-DOO
+ // and SKIDOO exactly at .86–.89, below its usual .94 name threshold. Only
+ // this complete maker token may receive the lower-confidence *manual*
+@@ -34,13 +40,13 @@ export function localKnownPrintedBrand(lines:readonly WebLabelLine[]):LocalKnown
+  if(exact.length!==1)return null;
+  const current=exact[0];
+  const others=choices.filter(c=>c.brand.slug!==current.brand.slug);
+- if(others.some(({forms})=>observed.some(line=>forms.some(form=>line.text===form||(form.length>=4&&contains(line.text,form))))))return null;
++ if(others.some(({forms})=>observed.some(line=>forms.some(form=>otherForm(line.text,form)))))return null;
+  // Even a separately readable .75-.85 competing known maker can make
+  // a strong exact maker ambiguous. Never promote the weak name; abstain
+  // rather than offering a false single-maker recovery after a model veto.
+  // This applies consistently to both strong and calibrated Ski-Doo picks.
+  if(lines.some(line=>validText(line)&&line.confidence>=.75&&line.confidence<.85&&
+-   others.some(({forms})=>forms.some(form=>clean(line.text)===form||(form.length>=4&&contains(clean(line.text),form))))))return null;
++   others.some(({forms})=>forms.some(form=>otherForm(clean(line.text),form)))))return null;
+  // A clean synthetic two-maker label returned an exact OXO line at
+  // .63 and LIBBEY at .95. Short OXO OCR can be unusually weak. Treat
+  // the complete, bounded .60+ OXO line only as a competing-name veto,
+@@ -61,7 +67,9 @@ export function localKnownPrintedBrand(lines:readonly WebLabelLine[]):LocalKnown
+ export function observedPrintedMakerSlugs(lines:readonly WebLabelLine[]):readonly string[]{
+  if(!Array.isArray(lines)||lines.length>32)return [];
+  const observed=lines.filter(line=>validText(line)&&line.confidence>=.75).map(line=>clean(line.text));
+- return choices.filter(({forms})=>observed.some(text=>forms.some(form=>text===form||(form.length>=4&&contains(text,form))))).map(row=>row.brand.slug);
++ const found=new Set(choices.filter(({forms})=>observed.some(text=>forms.some(form=>otherForm(text,form)))).map(row=>row.brand.slug));
++ if(observed.some(ambiguousStanley))found.add("stanley-tools");
++ return [...found];
+ }
+ 
+ /** Distinct, independently exact high-confidence printed maker names. This
+@@ -74,6 +82,7 @@ export function localCompetingPrintedBrands(lines:readonly WebLabelLine[]):reado
+  for(const line of lines){
+   if(!line||!valid(line)||line.confidence<.94)continue;
+   const form=clean(line.text);
++  if(ambiguousStanley(form))continue;
+   const exact=choices.filter(choice=>choice.forms.includes(form));
+   // A colliding alias is not independent evidence for any brand.
+   if(exact.length!==1)continue;
+@@ -105,6 +114,7 @@ export function observedCompleteReviewedMakerSlugs(lines:readonly WebLabelLine[]
+  for(const line of lines){
+    if(!validText(line)||line.confidence<.75)continue;
+    const form=clean(line.text);
++   if(ambiguousStanley(form)){found.add("stanley");found.add("stanley-tools");continue;}
+    for(const choice of choices)if(choice.forms.includes(form))found.add(choice.brand.slug);
+    if(line.confidence>=.94)for(const hint of nameHints){
+      if(hint.form.replace(/ /g,"").length>=6&&form===hint.form)found.add(hint.brand.slug);
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index d274942f55901c3d6762b3503b319ad1a2d70081..49f2eaa4f1bddb20fcc9e0c582f952de495c431f 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -659,6 +659,10 @@
+     "slug": "stanley",
+     "name": "Stanley"
+   },
++  {
++    "slug": "stanley-tools",
++    "name": "STANLEY Tools"
++  },
+   {
+     "slug": "starrett",
+     "name": "Starrett"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index 6ad90a4b4b54edce9c2d05a86dbe48f1d5babe31..f597073837ea6399b8f9cc153d891cf21b7398de 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1144,6 +1144,12 @@
+   {"brand":"sony","slug":"sony-wh-1000xm5","name":"WH-1000XM5","model":"WH-1000XM5","category":"electronics"},
+   {"brand":"sony","slug":"sony-wh-1000xm6","name":"WH-1000XM6","model":"WH-1000XM6","category":"electronics"},
+   {"brand":"sony","slug":"sony-wh-xb910n","name":"WH-XB910N","model":"WHXB910N/B","category":"electronics"},
++  {"brand":"stanley-tools","slug":"stanley-tools-33-725","name":"FATMAX 25-ft Classic Tape Measure","model":"33-725","category":"automotive"},
++  {"brand":"stanley-tools","slug":"stanley-tools-33-740","name":"FATMAX 40-ft Classic Tape Measure","model":"33-740","category":"automotive"},
++  {"brand":"stanley-tools","slug":"stanley-tools-43-511","name":"Shock-Resistant Level","model":"43-511","category":"automotive"},
++  {"brand":"stanley-tools","slug":"stanley-tools-43-572","name":"72-in (1800mm) Box Level","model":"43-572","category":"automotive"},
++  {"brand":"stanley-tools","slug":"stanley-tools-46-123","name":"12-in Combination Square","model":"46-123","category":"automotive"},
++  {"brand":"stanley-tools","slug":"stanley-tools-fmht38316s","name":"FATMAX 16-ft x 1-1/4-in Premium Tape Measure","model":"FMHT38316S","category":"automotive"},
+   {"brand":"stanley","slug":"stanley-adventure-quencher-40oz","name":"Adventure Quencher 40 oz","model":null,"category":"home"},
+   {"brand":"stanley","slug":"stanley-classic-legendary-bottle-1-1qt","name":"Classic Legendary Bottle 1.1 qt","model":null,"category":"home"},
+   {"brand":"stanley","slug":"stanley-iceflow-flip-straw-tumbler-30oz","name":"IceFlow Flip Straw Tumbler 30 oz","model":null,"category":"home"},
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index e8a3c6e79b0ce8900ee8dac8b6b062bec8a325f6..529b6a3efda6a5701b359a870aeea01fcc61a0a0 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -394,6 +394,7 @@ const suites = Object.freeze({
+   workshopPrintedPackageOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_WORKSHOP_LABEL:"off-package",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   foodDrinkExpandedStarterOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_FOOD_DRINK_EXPANDED_CATALOG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   foodDrinkExpandedStarterRankAccents:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_FOOD_DRINK_EXPANDED_CATALOG:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  stanleyDistinctMakerScopes:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_STANLEY_MAKER_SCOPES:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   foodDrinkExpandedStarterOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot-off",PENCHANT_SMOKE_FOOD_DRINK_EXPANDED_CATALOG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   stagingUploadDiagnosticOptionalLedger:{PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STAGE_UPLOAD_DETAILS_LEDGER:"1",PENCHANT_SMOKE_STORAGE_STRUCTURED_REASON:"1",PENCHANT_SMOKE_STAGE_OPTIONAL_DIAGNOSTIC_LEDGER:"1"},
+   printedExactCatalogPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PRINTED_PRODUCT_PAIR:"1",PENCHANT_SMOKE_PRINTED_EXACT_CATALOG:"match"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index e1630ba0ddb8a4d3f5fdb9d2ef4e0315fa6873af..836ca10257a313838a185f7e193dd0b8b1d754ce 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13916,6 +13916,28 @@ test(discoveryPhotoRecovery
+         assert.equal(await link.inputValue(),"https://www.patagonia.com/product/mens-capilene-cool-daily-shirt/45216.html");
+         assert.equal(publishWrites,0);assert.equal(state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
++      if(process.env.PENCHANT_SMOKE_STANLEY_MAKER_SCOPES==="1"){
++        const button=name=>page.getByRole("button",{name,exact:true});
++        const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++        const source=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
++        const cup="Brand suggestion: Stanley",tools="Brand suggestion: STANLEY Tools";
++        const typed=async()=>{await brand.fill("");await brand.fill("Stanley");await button(cup).waitFor();await button(tools).waitFor();};
++        await typed();await button(cup).press("Enter");
++        await button("Product suggestion: Quencher H2.0 FlowState 40 oz").waitFor();
++        assert.equal(await button("Product suggestion: FATMAX 25-ft Classic Tape Measure, 33-725").count(),0);
++        await search.fill("33-725");await visibleText("No matching products for Stanley. You can still post.").waitFor();
++        await search.fill("Quencher");await button("Product suggestion: Quencher H2.0 FlowState 40 oz").press("Enter");
++        await visibleText("Home · Filled from the product").waitFor();
++        assert.equal(await source.inputValue(),"");
++        await typed();await button(tools).press("Enter");
++        await button("Product suggestion: FATMAX 25-ft Classic Tape Measure, 33-725").waitFor();
++        assert.equal(await button("Product suggestion: Quencher H2.0 FlowState 40 oz").count(),0);
++        await search.fill("33-725");await button("Product suggestion: FATMAX 25-ft Classic Tape Measure, 33-725").press("Enter");
++        await visibleText("Automotive · Filled from the product").waitFor();
++        await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++        assert.equal(await brand.inputValue(),"STANLEY Tools");assert.equal(await source.inputValue(),"");
++        assert.equal(await button("Add official product page").count(),0);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++      }
+       if(process.env.PENCHANT_SMOKE_FOOD_DRINK_EXPANDED_CATALOG==="1"){
+         const brands=[
+           ["CELSIUS",["CELSIUS Sparkling Orange"]],
+diff --git a/scripts/test-reviewed-stanley-tools-catalog.mjs b/scripts/test-reviewed-stanley-tools-catalog.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f0aa9a05a59d57b8e676934a3f169d802bfac89
+--- /dev/null
++++ b/scripts/test-reviewed-stanley-tools-catalog.mjs
+@@ -0,0 +1,44 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import manifest from "../catalog-data/automotive/stanley-tools.json" with {type:"json"};
++import drinkware from "../catalog-data/home/zz-batch-2/stanley.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import {matchesFoldedStarterBrand,mergeUploadBrandIdentities,rankUploadBrandSuggestions} from "../lib/uploadBrandSuggestionRank.ts";
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {localKnownPrintedBrand,localCompetingPrintedBrands,observedCompleteReviewedMakerSlugs,hasCompetingReviewedMakerEvidence,hasOtherCompleteReviewedMakerForName} from "../lib/localKnownPrintedBrand.ts";
++const maker={id:null,slug:"stanley-tools",name:"STANLEY Tools"},cup={id:null,slug:"stanley",name:"Stanley"};
++const expected=["FMHT38316S","33-740","33-725","43-572","43-511","46-123"];
++const line=(text,confidence=.96)=>({text,confidence});
++test("separate manufacturer reviewed scopes, six exact hand measurement tools, no fabricated SKU or barcode identity",()=>{
++ assert.deepEqual(brands.filter(b=>b.slug==="stanley"||b.slug==="stanley-tools"),[{slug:cup.slug,name:cup.name},{slug:maker.slug,name:maker.name}]);
++ assert.equal(drinkware.brand.websiteUrl,"https://www.stanley1913.com");assert.equal(manifest.brand.websiteUrl,"https://www.stanleytools.com");
++ assert.deepEqual(manifest.products.map(p=>p.modelNumber),expected);
++ for(const p of manifest.products){
++  assert.match(p.source.url,/^https:\/\/www\.stanleytools\.com\/en-us\/product\//);assert.equal(p.source.url.split("/")[5],p.modelNumber.toLowerCase());
++  assert.equal(p.source.type,"manufacturer");assert.equal(p.source.market,"US");assert.deepEqual(p.subcategoryPath,["tools"]);assert.deepEqual(p.variants,[]);assert.equal(p.upc,undefined);assert.equal(p.gtin,undefined);
++ }
++});
++test("typed Stanley offers both separate scopes; exact tool SKU and drinkware choices never cross makers",()=>{
++ const known=brands.filter(b=>matchesFoldedStarterBrand(b.name,"stanley")).map(b=>({...b,id:null}));
++ assert.deepEqual(rankUploadBrandSuggestions("stanley",mergeUploadBrandIdentities([],known)),[cup,maker]);
++ const index=indexUploadStarterProducts(products),fromStarter=r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category});
++ const picks=(brand,term)=>rankUploadProductSuggestions({brand,term,live:[],starter:index,fromStarter});
++ for(const sku of expected){const result=picks(maker.slug,sku);assert.equal(result[0].key,"stanley-tools-"+sku.toLowerCase());assert.equal(result[0].id,null);assert.deepEqual(picks(cup.slug,sku),[]);}
++ assert.equal(picks(cup.slug,"quencher").length,3);assert.deepEqual(picks(maker.slug,"quencher"),[]);
++});
++test("bare Stanley is ambiguous, never a single proposal or a false competing drinkware suggestion",()=>{
++ for(const confidence of [.75,.94,.99]){
++  const bare=[line("STANLEY",confidence)];
++  assert.equal(localKnownPrintedBrand(bare),null);
++  assert.deepEqual(observedCompleteReviewedMakerSlugs(bare),["stanley","stanley-tools"]);
++  assert.equal(hasCompetingReviewedMakerEvidence(bare),true);
++  assert.equal(hasOtherCompleteReviewedMakerForName(bare,cup.name),true);
++  assert.equal(hasOtherCompleteReviewedMakerForName(bare,maker.name),true);
++ }
++ assert.deepEqual(localCompetingPrintedBrands([line("STANLEY"),line("LIBBEY")]),[]);
++ assert.equal(localKnownPrintedBrand([line("STANLEY TOOLS")])?.slug,"stanley-tools");
++ assert.equal(localKnownPrintedBrand([line("STANLEY TOOLS"),line("STANLEY")]),null);
++ assert.equal(localKnownPrintedBrand([line("STANLEY TOOLS"),line("LIBBEY")]),null);
++ assert.equal(localKnownPrintedBrand([line("STANLEYISH")]),null);
++});
