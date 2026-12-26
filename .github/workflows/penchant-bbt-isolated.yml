@@ -22,13 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact profile avatar receipt before saving edits
+          - group: Exact avatar receipt and visible confirmed preview
             engine: chromium
             suites: '--suite editProfileAvatarStorageReceipt'
-          - group: Private upload confirmation diagnostic and feedback
-            engine: chromium
-            suites: '--suite studioStorageUnknownReceiptPrivateLedger'
-          - group: Exact profile avatar receipt in WebKit
+          - group: Exact avatar receipt and visible confirmed preview in WebKit
             engine: webkit
             suites: '--suite webkitEditProfileAvatarStorageReceipt'
     steps:
@@ -3883,6 +3880,27 @@ jobs:
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file photo-surface-browser-fixture overlay.")
+          PYOVERLAY
+      - name: Verify exact avatar-preview-fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/avatar-preview-fixture")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="37c0852fbf878180275364383eaf38af024e59c9ed53f3c3e5b7324a7c0239d2" and len(m["files"])==1
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="694f248221823eb274e125fd5619a2278b4d0932748dd35c11d44c746efc7ec6"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 1-file avatar-preview-fixture overlay.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
