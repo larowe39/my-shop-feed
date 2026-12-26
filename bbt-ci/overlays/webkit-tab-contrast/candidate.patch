@@ -1,0 +1,148 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index f0333fb34581eb7b889dd7695c49ae1da3dd3d2d..224fe194af01570a60ee89dabf1088cb828a629e 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1237,6 +1237,9 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   stageStorageCaptureModernCodeOn: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"on",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   stageStorageCaptureModernCodeOff: { PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT:"1",PENCHANT_SMOKE_STORAGE_CAPTURE:"off",PENCHANT_SMOKE_STAGE_COPY_UPLOAD_DETAILS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitPhoneTabContrast: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PHONE_TAB_SYMBOLS:"1",PENCHANT_SMOKE_PHONE_TAB_CONTRAST:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitInstallShellAppearance: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_APPEARANCE:"1",PENCHANT_SMOKE_RICHMOND_BRAND:"1",PENCHANT_SMOKE_WEB_INSTALL_SHELL:"on",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitInstallShellAppearanceOff: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_APPEARANCE:"1",PENCHANT_SMOKE_RICHMOND_BRAND:"1",PENCHANT_SMOKE_WEB_INSTALL_SHELL:"off",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitAuthorPendingEdit: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_STAGE_BROWSER_HEIC_DRAFT: "1", PENCHANT_SMOKE_STAGE_AUTHOR_PENDING_TEXT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   webkitCreatorContextEdit:{ PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_CONTEXT_EDIT:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCanonicalCategoryDark: { PENCHANT_SMOKE_WEBKIT_APP:"1", PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_APPEARANCE:"1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1f066b67f712590ddc19ea16b5c7354c52536662..2e8aa907468e345f559b0755684cd9128046a6b0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -638,7 +638,7 @@ function exportWeb(dir, origin, tempRoot) {
+         EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1",
+         EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1",
+       } : {}),
+-      ...(appearanceSmoke||process.env.PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME ? { EXPO_PUBLIC_PENCHANT_APPEARANCE_PILOT: "1" } : {}),
++      ...(appearanceSmoke||process.env.PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME||process.env.PENCHANT_SMOKE_PHONE_TAB_CONTRAST==="1" ? { EXPO_PUBLIC_PENCHANT_APPEARANCE_PILOT: "1" } : {}),
+       ...(process.env.PENCHANT_SMOKE_RICHMOND_BRAND==="1"?{EXPO_PUBLIC_PENCHANT_RICHMOND_BRAND:"1"}:{}),
+       ...(categoryPhotoWall || categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
+       ...(rootCategoryDirectoryMode&&rootCategoryDirectoryMode!=="off"?{EXPO_PUBLIC_PENCHANT_ROOT_CATEGORY_PHOTO_WALL:"1"}:{}),
+@@ -1854,7 +1854,18 @@ test(discoveryPhotoRecovery
+ 
+     page = await context.newPage();
+     page.setDefaultTimeout(12_000);
+-    page.on("pageerror", (error) => failures.push(error.message));
++    const rotationWebKit=appWebKit&&process.env.PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION==="1";
++    const rotationTrace={failed:[],badResponses:[],pageErrors:[]};
++    const isFixtureModule=url=>{const u=new URL(url);return u.origin===origin&&u.pathname.startsWith("/_expo/static/js/web/");};
++    const fixturePath=()=>new URL(page.url()).pathname;
++    if(rotationWebKit){
++      page.on("requestfailed",r=>{if(isFixtureModule(r.url()))rotationTrace.failed.push({route:fixturePath(),asset:new URL(r.url()).pathname,error:r.failure()?.errorText??"unknown"});});
++      page.on("response",r=>{if(isFixtureModule(r.url())&&r.status()>=400)rotationTrace.badResponses.push({route:fixturePath(),status:r.status(),asset:new URL(r.url()).pathname});});
++    }
++    page.on("pageerror", (error) => {
++      failures.push(error.message);
++      if(rotationWebKit)rotationTrace.pageErrors.push({route:fixturePath(),localModule:error.message.includes("/_expo/static/js/web/")});
++    });
+     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
+     const signInFromProfile = async () => {
+       await page.goto(origin + "/profile");
+@@ -7163,6 +7174,27 @@ test(discoveryPhotoRecovery
+       ];
+       // Feed also has the For You and Following tabs. Count only the bottom bar.
+       const tabs = page.getByRole("tab").filter({ has: page.getByTestId(/^pilot-tab-icon-/) });
++      const tabContrast=process.env.PENCHANT_SMOKE_PHONE_TAB_CONTRAST==="1";
++      const contrastFor=async (locator,kind)=>locator.evaluate((el,kind)=>{
++        const style=getComputedStyle(el);
++        const ink=kind==="icon"?style.stroke:style.color;
++        let node=el;
++        let background="";
++        while(node){
++          const bg=getComputedStyle(node).backgroundColor;
++          if(bg!=="transparent"&&bg!=="rgba(0, 0, 0, 0)"){background=bg;break;}
++          node=node.parentElement;
++        }
++        const rgb=css=>{
++          const match=/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*1)?\)$/.exec(css);
++          if(!match)throw Error("Expected opaque fixture color");
++          return match.slice(1,4).map(Number);
++        };
++        const linear=v=>{const x=v/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;};
++        const lum=rgb=>.2126*linear(rgb[0])+.7152*linear(rgb[1])+.0722*linear(rgb[2]);
++        const a=lum(rgb(ink)),b=lum(rgb(background));
++        return {ink,background,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
++      },kind);
+       const check = async (active) => {
+         const symbols = [];
+         for (const [route, label] of entries) {
+@@ -7176,6 +7208,12 @@ test(discoveryPhotoRecovery
+           assert.equal(await icon.evaluate(el=>el.tagName.toLowerCase()),"svg");
+           assert.ok(await icon.locator("path,rect,circle").count(), "the icon uses actual visible vector geometry");
+           symbols.push(await icon.getAttribute("data-penchant-icon"));
++          if(tabContrast){
++            const text=await contrastFor(tab.getByText(label,{exact:true}),"text"),glyph=await contrastFor(icon,"icon");
++            console.log("Synthetic tab contrast",JSON.stringify({route,active:route===active,text,glyph}));
++            assert.ok(text.ratio>=4.5,`${label} small tab label contrast ${text.ratio.toFixed(2)}`);
++            assert.ok(glyph.ratio>=3,`${label} tab glyph contrast ${glyph.ratio.toFixed(2)}`);
++          }
+         }
+         assert.equal(await tabs.count(), 5);
+         assert.equal(new Set(symbols).size, 5);
+@@ -7224,6 +7262,15 @@ test(discoveryPhotoRecovery
+       await page.getByRole("tab",{name:/^Upload$/}).click();
+       await checkIcon(page.getByRole("button",{name:"Photo Library",exact:true}),"images-outline");
+       await checkIcon(page.getByRole("button",{name:"Publish to Feed",exact:true}),"sparkles-outline");
++      if(tabContrast){
++        await page.getByRole("tab",{name:"Profile",exact:true}).click();
++        const dark=page.getByRole("radio",{name:"Dark",exact:true});await dark.waitFor();await dark.click();
++        await check("profile");
++        for(const [route,label] of entries.slice(0,4)){
++          await page.getByRole("tab",{name:label,exact:true}).click();
++          await check(route);
++        }
++      }
+       assert.deepEqual(failures, []);
+       return;
+     }
+@@ -12678,7 +12725,8 @@ test(discoveryPhotoRecovery
+         return;
+       }
+       if (collectionWebDrag) {
+-        await page.goto(origin + "/profile");
++        if(rotationWebKit)await page.waitForLoadState("networkidle");
++        await page.goto(origin + "/profile",rotationWebKit?{waitUntil:"networkidle"}:undefined);
+         await page.getByRole("tab", { name: "Collections", exact: true }).tap();
+         await page.getByRole("button", { name: "New private list", exact: true }).tap();
+         await page.getByRole("textbox", { name: "Private list name", exact: true }).fill("Fixture Drag List");
+@@ -12686,8 +12734,10 @@ test(discoveryPhotoRecovery
+         await page.getByRole("button", { name: "Open private list: Fixture Drag List", exact: true }).waitFor();
+       }
+       const holdRoute = feedCollectionWebDrag ? "/" : categoryCollectionHold ? "/category/accessories" : discoverCollectionHold ? "/search" : "/";
+-      if (holdRoute !== "/") await page.goto(origin + holdRoute);
++      if(rotationWebKit)await page.waitForLoadState("networkidle");
++      if (holdRoute !== "/") await page.goto(origin + holdRoute,rotationWebKit?{waitUntil:"networkidle"}:undefined);
+       else await page.getByRole("tab", { name: /Feed$/ }).tap();
++      if(rotationWebKit)await page.waitForLoadState("networkidle");
+       if(process.env.PENCHANT_SMOKE_WINDOWED_DISCOVER==="1"){
+         const root=page.getByTestId("paged-discover-wall");await root.waitFor();assert.equal(await root.evaluate(el=>getComputedStyle(el).overflowY),"auto","gesture fixture really uses the root list");
+       }
+@@ -12701,12 +12751,6 @@ test(discoveryPhotoRecovery
+         const add = dialog.getByRole("button",{name:"Add to list: Fixture Drag List",exact:true});
+         const remove = dialog.getByRole("button",{name:"Remove from list: Fixture Drag List",exact:true});
+         if(process.env.PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION==="1"){
+-          const moduleFailures=[],moduleResponses=[];
+-          if(appWebKit){
+-            const isFixtureModule=url=>{const u=new URL(url);return u.origin===origin&&u.pathname.startsWith("/_expo/static/js/web/");};
+-            page.on("requestfailed",r=>{if(isFixtureModule(r.url()))moduleFailures.push({route:new URL(page.url()).pathname,error:r.failure()?.errorText??"unknown"});});
+-            page.on("response",r=>{if(isFixtureModule(r.url())&&r.status()>=400)moduleResponses.push({status:r.status()});});
+-          }
+           // Cold route changes in this fixture must not interrupt an unrelated
+           // module prefetch. The actual credential rotation and all retired
+           // organizer assertions remain unchanged; fail on every page error.
+@@ -12739,7 +12783,7 @@ test(discoveryPhotoRecovery
+           await moveTo("/profile");await page.getByRole("tab",{name:"Collections",exact:true}).press("Enter");
+           await page.getByRole("button",{name:"Open private list: Fixture Drag List",exact:true}).press("Enter");
+           await visibleText("No available photos in this collection").waitFor();
+-          if(appWebKit){await page.waitForLoadState("networkidle");console.log("WebKit fixture module completion",JSON.stringify({moduleFailures,moduleResponses}));assert.deepEqual(moduleFailures,[]);assert.deepEqual(moduleResponses,[]);}
++          if(rotationWebKit){await page.waitForLoadState("networkidle");console.log("WebKit fixture module completion",JSON.stringify(rotationTrace));assert.deepEqual(rotationTrace.failed,[]);assert.deepEqual(rotationTrace.badResponses,[]);assert.deepEqual(rotationTrace.pageErrors,[]);}
+           assert.equal(state.likeWrites+state.saveWrites,0);assert.deepEqual(failures,[]);return;
+         }
+         for (const [path,label,action] of [
