@@ -22,12 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Weak label retirement after replacement and successful read
+          - group: Klipsch exact speaker generations with optional source
             engine: chromium
-            suites: --suite weakReviewedLabelRetirement
-          - group: Weak label retirement in Linux WebKit
+            suites: --suite klipschTypedOn --suite klipschTypedOff
+          - group: Klipsch typed generation source in Linux WebKit
             engine: webkit
-            suites: --suite webkitWeakReviewedLabelRetirement
+            suites: --suite webkitKlipschTypedOn
+          - group: Exact reviewed Klipsch parents, catalog and typed source policies
+            engine: native
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -3545,6 +3548,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file weak-label-webkit-discard overlay.")
           PYOVERLAY
+      - name: Verify exact klipsch-complete-parent-generations overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/klipsch-complete-parent-generations")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="5db6bcb93a692336409645b5572dbd1c8e316c22df6dfc813f2bea2725e79ce6" and len(m["files"])==13
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="3d112955be89b554cdf4b8d6583915846f2376d6fd3c9f8d025fab4579844df6"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 13-file klipsch-complete-parent-generations overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3558,7 +3582,7 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-recognition-diagnostic-ledger.mjs scripts/test-local-web-label-input.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-klipsch-parents.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-catalog-baseline.mjs
           npx --no-install tsc --noEmit
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6

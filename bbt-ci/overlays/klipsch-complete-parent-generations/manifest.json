@@ -1,0 +1,73 @@
+{
+  "baseSource": "b2dcedf9bd9f4edfc745f23caea6c3de4ee51c9e",
+  "candidateSource": "9e7ca76259b466a20ca0e52f8bb90cd441866f4a",
+  "baseOverlaySha256": "5db6bcb93a692336409645b5572dbd1c8e316c22df6dfc813f2bea2725e79ce6",
+  "patchSha256": "3d112955be89b554cdf4b8d6583915846f2376d6fd3c9f8d025fab4579844df6",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "bbd3860c4f61a220c3cf8b5aebc49cb01136ed30b18436ae4fd86e744cb46265",
+      "afterSha256": "34628b1c583389b9ab8ce15b9119251f4f38831143abf7c83ed62efddf164fd5"
+    },
+    {
+      "path": "catalog-data/electronics/klipsch.json",
+      "beforeSha256": null,
+      "afterSha256": "12b55780bd4280d4e63bf574e0f8a63541d37a45458a56a966b821c463d134ac"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "d9bc06a5bd00551a8b609c94f5ddf02d8c41d6acdb31767a8cec29a337bfe2e6",
+      "afterSha256": "8d6f4f085a3038a982ad985ab620e073660b99bf2d314b57f67a9345615859a5"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "b18c0be582076c01488e5dfce3dd59e00a236e852aca9e7469729dec00493e2f",
+      "afterSha256": "732b7636d5b44f248e20f9a3c1713b59372628a0c803583021150b623fa9e85b"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "577cf04bc2921b57c5e9a2880c6ff207ac6d39cc68c638969079cbe9cc21de53",
+      "afterSha256": "ec70aea0a26419775ed57e0857e89374233f7c2692a9403cec9fc702bb7e195c"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "d34f495617453cec4e1a635cb9ec7885089c75929074f2f0a70681ddca8a4bbb",
+      "afterSha256": "9f764568895e8d277eea1cfd3c3cda97243d5459e0cef06351ed1b4f96adb57b"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "2d88fc536c3d5d52676907f6633a5356dc7533883dfdd7ec1a966f41e32a84e6",
+      "afterSha256": "9ccda705425dc0976f6ed2e4796898ff7e0f583f397592d511ffffa052ae5ba0"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "997bf3c3ecdce9d7fb9c33ba8d061c6adc19fa7fac1873af91333e40d50917bd",
+      "afterSha256": "b2557f2e3f6858c671989137ee62b2b3fef8e5c173e53df42a3665e8c2f65894"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "e1b171485f539f7a416f93f581e1193475014d36002f9d1c49526a6f6f72b01e",
+      "afterSha256": "3d0b674a3255b09a4b53f3f2eb1764dfbcd680c4823fc7927c5fcb69be242717"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "da33683f04eb3d98e9b806e2288712b37ea6a77d9c2f3d10356e81b9b72e1de3",
+      "afterSha256": "a1138139eb5a0401598b60bcfc6010b0a55880ad642b0c83ea676bb97036f071"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "bf67377c4a49bba6c69222b8a85c84a4d4c1b6785cf0efa54f99449fbe83ed3c",
+      "afterSha256": "4fe5a2c33a4617ff6f920c4ad095d3ec5ae9394b0a20b4c86a71cc540e76f4de"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "c931f4bb4ea7e411744e13af7a136c458c6bcc3c767d6b49ac5886616910700e",
+      "afterSha256": "5b6746894f3c087155d65c051e66e01cea4e4d2cccccbba8c7299d600393b01c"
+    },
+    {
+      "path": "scripts/test-reviewed-klipsch-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a7439dfa1eb0ffd94dd54be494317a6c55f170ae42f2ab6bffef6612f0fe6329"
+    }
+  ]
+}
