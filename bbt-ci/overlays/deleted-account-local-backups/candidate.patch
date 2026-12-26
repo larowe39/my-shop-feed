@@ -1,0 +1,391 @@
+diff --git a/app/delete-account.tsx b/app/delete-account.tsx
+index 1204d1b..3f9e557 100644
+--- a/app/delete-account.tsx
++++ b/app/delete-account.tsx
+@@ -5,9 +5,9 @@ import React, { useRef, useState } from "react";
+ import { Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
+ import { useAuth } from "../hooks/AuthContext";
+ import { accountDeletionEnabled, isAccountDeletionConfirmed, isAccountDeletionSuccess } from "../lib/accountDeletion";
+-import { recentlyViewed } from "../lib/recentlyViewed";
+-import { recentSearchesStore } from "../lib/recentSearches";
+-import { savedPhotoLists } from "../lib/savedPhotoLists";
++import { deletedAccountDeviceCleanup } from "../lib/accountDeviceMaintenance";
++import { finishDeletedAccountSession } from "../lib/deletedAccountDeviceCleanup";
++import { DeviceCleanupNotice } from "../components/DeviceCleanupNotice";
+ import { supabase } from "../lib/supabase";
+ 
+ type Phase = "confirm" | "unconfirmed" | "deleted" | "cleanup_failed";
+@@ -17,6 +17,7 @@ export default function DeleteAccountScreen() {
+   const router = useRouter();
+   const { user, loading } = useAuth();
+   const inFlight = useRef(false);
++  const deletedOwner = useRef<string|null>(null);
+   const [confirmation, setConfirmation] = useState("");
+   const [password, setPassword] = useState("");
+   const [busy, setBusy] = useState(false);
+@@ -25,13 +26,16 @@ export default function DeleteAccountScreen() {
+ 
+   const returnToProfile = () => router.replace("/profile");
+ 
+-  const clearLocalSession = async () => {
+-    try {
+-      const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+-      setPhase(signOutError ? "cleanup_failed" : "deleted");
+-    } catch {
+-      setPhase("cleanup_failed");
+-    }
++  const clearLocalSession = async (owner:string) => {
++    const signedOut=await finishDeletedAccountSession(owner,async()=>{
++      const {data,error}=await supabase.auth.getSession();
++      if(error)throw error;
++      return data.session?.user.id??null;
++    },async()=>{
++      const {error}=await supabase.auth.signOut({scope:"local"});
++      if(error)throw error;
++    });
++    setPhase(signedOut?"deleted":"cleanup_failed");
+   };
+ 
+   const submit = async () => {
+@@ -78,12 +82,9 @@ export default function DeleteAccountScreen() {
+ 
+       // Only after a confirmed server deletion. A local storage error must
+       // not prevent the existing session cleanup from running.
+-      await Promise.allSettled([
+-        recentlyViewed.removeForDeletedAccount(user.id),
+-        recentSearchesStore.clear(user.id),
+-        savedPhotoLists.clear(user.id),
+-      ]);
+-      await clearLocalSession();
++      deletedOwner.current=user.id;
++      await deletedAccountDeviceCleanup.afterConfirmedDeletion(user.id);
++      await clearLocalSession(user.id);
+     } finally {
+       inFlight.current = false;
+       setBusy(false);
+@@ -91,11 +92,12 @@ export default function DeleteAccountScreen() {
+   };
+ 
+   const retryLocalSignOut = async () => {
+-    if (inFlight.current) return;
++    if (inFlight.current || !deletedOwner.current) return;
++    const owner=deletedOwner.current;
+     inFlight.current = true;
+     setBusy(true);
+     try {
+-      await clearLocalSession();
++      await clearLocalSession(owner);
+     } finally {
+       inFlight.current = false;
+       setBusy(false);
+@@ -124,6 +126,7 @@ export default function DeleteAccountScreen() {
+           <>
+             <Text accessibilityRole="header" style={themedText(styles.title)}>Account deleted</Text>
+             <Text style={textStyle}>Your PENCHANT account was permanently deleted.</Text>
++            <DeviceCleanupNotice />
+             {phase === "cleanup_failed" ? (
+               <>
+                 <Text style={textStyle} accessibilityRole="alert">This device couldn’t finish signing out. Try signing out again.</Text>
+diff --git a/app/sign-in.tsx b/app/sign-in.tsx
+index 36436a8..ca12e32 100644
+--- a/app/sign-in.tsx
++++ b/app/sign-in.tsx
+@@ -2,6 +2,7 @@ import {photoCopy} from "../lib/photoSocialCopy";
+ import {PasswordRecoveryRequest} from "../components/PasswordRecoveryRequest";
+ import {currentWebRecoveryRedirect} from "../lib/webPasswordRecoveryClient";
+ import {useColdDiscoveryReturn} from "../hooks/ColdDiscoveryReturn";
++import { DeviceCleanupNotice } from "../components/DeviceCleanupNotice";
+ import { AppearancePicker } from "../components/AppearancePicker";
+ import { useAppearanceStyles } from "../hooks/PenchantAppearance";
+ import { authAttemptFeedback,isUnconfirmedAuthAttempt } from "../lib/authAttemptFeedback";
+@@ -155,6 +156,7 @@ export default function SignInScreen() {
+               <Text accessible={false} style={styles.brandWordmark}>PENCHANT</Text>
+             </View>}
+             <AppearancePicker />
++            {!user && <DeviceCleanupNotice />}
+             {(!REQUIRE_APP_ACCOUNT || user) ? (
+             <Pressable accessibilityRole="button" accessibilityLabel="Back from sign-in"
+               accessibilityState={{ disabled: busy }} disabled={busy} onPress={leaveSignIn} style={styles.back}>
+diff --git a/components/DeviceCleanupNotice.tsx b/components/DeviceCleanupNotice.tsx
+new file mode 100644
+index 0000000..af8ce3c
+--- /dev/null
++++ b/components/DeviceCleanupNotice.tsx
+@@ -0,0 +1,23 @@
++import React,{useSyncExternalStore} from "react";
++import {Pressable,StyleSheet,Text,View} from "react-native";
++import {deletedAccountDeviceCleanup} from "../lib/accountDeviceMaintenance";
++import {useAppearanceStyles} from "../hooks/PenchantAppearance";
++
++export function DeviceCleanupNotice(){
++ const status=useSyncExternalStore(deletedAccountDeviceCleanup.subscribe,deletedAccountDeviceCleanup.status,deletedAccountDeviceCleanup.status);
++ const {styles,themedText}=useAppearanceStyles(baseStyles);
++ if(status==="idle")return null;
++ return <View style={styles.panel}>
++  <Text accessibilityRole={status==="pending"?"alert":undefined} accessibilityLiveRegion="polite" style={themedText(styles.text)}>
++   {status==="working"?"Clearing local app data…":"Some local app data still needs to be cleared on this device. Retry local cleanup."}
++  </Text>
++  <Pressable accessibilityRole="button" disabled={status==="working"} accessibilityState={{disabled:status==="working",busy:status==="working"}}
++   style={styles.button} onPress={()=>void deletedAccountDeviceCleanup.retry()}>
++   <Text style={themedText(styles.action)}>Retry device cleanup</Text>
++  </Pressable>
++ </View>;
++}
++const baseStyles=StyleSheet.create({
++ panel:{padding:12,borderRadius:10,borderWidth:1,borderColor:"#9cae9e",backgroundColor:"#f3f6f1",gap:6},
++ text:{fontSize:14,color:"#37473d"},button:{minHeight:44,justifyContent:"center"},action:{fontSize:14,fontWeight:"700",color:"#315743"},
++});
+diff --git a/lib/accountDeviceMaintenance.ts b/lib/accountDeviceMaintenance.ts
+new file mode 100644
+index 0000000..a858a6b
+--- /dev/null
++++ b/lib/accountDeviceMaintenance.ts
+@@ -0,0 +1,27 @@
++import {Platform} from "react-native";
++import {createDeletedAccountDeviceCleanup} from "./deletedAccountDeviceCleanup";
++import {recentlyViewed} from "./recentlyViewed";
++import {recentSearchesStore} from "./recentSearches";
++import {savedPhotoLists} from "./savedPhotoLists";
++import {nativeCaptionDraft,captionBackupFixture} from "./nativeCaptionDraft";
++import {nativePublishReview,publishReviewFixture} from "./nativePublishReview";
++
++const native=()=>Platform.OS==="ios"||Platform.OS==="android";
++const loopbackFixture=()=>Platform.OS==="web"&&
++ process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY==="offline-test-only"&&
++ /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.EXPO_PUBLIC_SUPABASE_URL??"");
++export const deletedAccountDeviceCleanup=createDeletedAccountDeviceCleanup({
++ history:owner=>recentlyViewed.removeForDeletedAccount(owner),
++ searches:owner=>recentSearchesStore.clear(owner),
++ lists:owner=>savedPhotoLists.clear(owner),
++ // A prior build may have stored these while enabled. Remove on native even
++ // when today's composer feature is off. Browser backups are fixture-only.
++ caption:async owner=>{
++  if(native())await nativeCaptionDraft.remove(owner);
++  else if(loopbackFixture()&&process.env.EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE==="1")await captionBackupFixture.remove(owner);
++ },
++ publishReview:async owner=>{
++  if(native())await nativePublishReview.clear(owner);
++  else if(loopbackFixture()&&process.env.EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE==="1")await publishReviewFixture.clear(owner);
++ },
++});
+diff --git a/lib/deletedAccountDeviceCleanup.ts b/lib/deletedAccountDeviceCleanup.ts
+new file mode 100644
+index 0000000..926f189
+--- /dev/null
++++ b/lib/deletedAccountDeviceCleanup.ts
+@@ -0,0 +1,54 @@
++// Local cleanup is deliberately separate from the irreversible server action.
++// Only a caller holding an explicit successful deletion receipt may enqueue
++// an owner. The retry path never calls an auth or hosted service.
++type CleanupTask = (owner: string) => Promise<unknown>;
++type CleanupTasks = Readonly<Record<string,CleanupTask>>;
++const ownerPattern=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++export type CleanupStatus="idle"|"working"|"pending";
++
++export function createDeletedAccountDeviceCleanup(tasks:CleanupTasks, deadlineMs=6_000) {
++ const pending=new Map<string,Set<string>>();
++ const lanes=new Map<string,Promise<void>>();
++ const listeners=new Set<()=>void>();
++ const status=():CleanupStatus=>lanes.size?"working":pending.size?"pending":"idle";
++ const emit=()=>listeners.forEach(fn=>fn());
++ const canonical=(owner:string)=>ownerPattern.test(owner)?owner.toLowerCase():null;
++ const run=(owner:string)=>{
++  const existing=lanes.get(owner);if(existing)return existing;
++  const names=[...(pending.get(owner)??[])];
++  if(!names.length)return Promise.resolve();
++  // Local storage APIs may stall on a locked device. Keep sign-out moving
++  // and leave only failed/unfinished owner-scoped removals for retry.
++  const bounded=(name:string)=>new Promise<unknown>((resolve,reject)=>{
++   const timer=setTimeout(()=>reject(Error("Local cleanup timed out")),deadlineMs);
++   Promise.resolve().then(()=>tasks[name](owner)).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});
++  });
++  const work=Promise.allSettled(names.map(bounded)).then(results=>{
++   const failures=new Set(names.filter((_,i)=>results[i].status==="rejected"));
++   if(failures.size)pending.set(owner,failures);else pending.delete(owner);
++  }).finally(()=>{lanes.delete(owner);emit();});
++  lanes.set(owner,work);emit();return work;
++ };
++ return {
++  status,
++  subscribe(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn);};},
++  // Must be called only after the exact server deletion receipt is confirmed.
++  afterConfirmedDeletion(owner:string){
++   const id=canonical(owner);if(!id)return Promise.reject(Error("Invalid deleted account"));
++   if(!pending.has(id)&&!lanes.has(id))pending.set(id,new Set(Object.keys(tasks)));
++   return run(id);
++  },
++  async retry(){await Promise.all([...pending.keys()].map(run));},
++ };
++}
++
++// A concurrent account switch is not permission to sign another user out.
++export async function finishDeletedAccountSession(owner:string,read:()=>Promise<string|null>,signOut:()=>Promise<void>){
++ if(!ownerPattern.test(owner))return false;
++ try {
++  const current=await read();
++  if(current===null||current.toLowerCase()!==owner.toLowerCase())return true;
++  await signOut();
++  return true;
++ }catch{return false;}
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 877c4c0..f7de11a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -633,6 +633,8 @@ const suites = Object.freeze({
+   studioJoinedBrandCaptionSuggestion: { PENCHANT_SMOKE_TAGGED_COMPOSER: "food-drink-pilot",
+     PENCHANT_SMOKE_JOINED_BRAND_CAPTION: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   core: {},
++  deletedAccountDeviceCleanup:{PENCHANT_SMOKE_DELETED_DEVICE_CLEANUP:"normal",PENCHANT_SMOKE_ACCOUNT_DELETION:"on"},
++  deletedAccountDeviceCleanupGatedRetry:{PENCHANT_SMOKE_DELETED_DEVICE_CLEANUP:"gated-retry",PENCHANT_SMOKE_ACCOUNT_DELETION:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   collectionBrowserTabScope: {
+     PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES: "1",
+     PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1", PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1",
+diff --git a/scripts/test-deleted-account-device-cleanup.mjs b/scripts/test-deleted-account-device-cleanup.mjs
+new file mode 100644
+index 0000000..7aed5e6
+--- /dev/null
++++ b/scripts/test-deleted-account-device-cleanup.mjs
+@@ -0,0 +1,41 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createDeletedAccountDeviceCleanup,finishDeletedAccountSession} from "../lib/deletedAccountDeviceCleanup.ts";
++import {createDeviceCaptionDraft} from "../lib/deviceCaptionDraft.ts";
++import {createDevicePublishReview} from "../lib/devicePublishReview.ts";
++const owner="a0000000-0000-4000-8000-000000000001",other="b0000000-0000-4000-8000-000000000002";
++test("confirmed deletion clears owner caption and publish reminder, preserves other account, retries only failed files",async()=>{
++ const values=new Map();let failCaption=true;
++ let attempts={caption:0,review:0};
++ const disk={get:async k=>values.get(k)??null,set:async(k,v)=>{values.set(k,v);},remove:async k=>{if(failCaption&&k.includes("caption-draft")&&k.endsWith(owner))throw Error("synthetic storage failure");values.delete(k);}};
++ const caption=createDeviceCaptionDraft(disk,()=>100),review=createDevicePublishReview(disk,()=>100);
++ await caption.save(owner,"synthetic owner caption");await caption.save(other,"synthetic other caption");
++ await review.mark(owner);await review.mark(other);
++ const cleanup=createDeletedAccountDeviceCleanup({caption:async id=>{attempts.caption++;await caption.remove(id);},review:async id=>{attempts.review++;await review.clear(id);}});
++ const states=[];const unsubscribe=cleanup.subscribe(()=>states.push(cleanup.status()));
++ await cleanup.retry();assert.equal(cleanup.status(),"idle");assert.deepEqual(attempts,{caption:0,review:0});
++ await cleanup.afterConfirmedDeletion(owner);assert.equal(cleanup.status(),"pending");
++ assert.equal(await caption.read(owner),"synthetic owner caption");assert.equal(await review.check(owner),false);
++ assert.equal(await caption.read(other),"synthetic other caption");assert.equal(await review.check(other),true);
++ failCaption=false;await Promise.all([cleanup.retry(),cleanup.retry()]);assert.equal(cleanup.status(),"idle");
++ assert.equal(await caption.read(owner),null);assert.deepEqual(attempts,{caption:2,review:1});
++ assert.equal(await caption.read(other),"synthetic other caption");assert.equal(await review.check(other),true);
++ assert.deepEqual(states,["working","pending","working","idle"]);unsubscribe();
++});
++test("stalled cleanup is bounded and retry is owner-only even after sign out",async()=>{
++ let release;const hold=new Promise(r=>release=r);let attempts=0;
++ const cleanup=createDeletedAccountDeviceCleanup({caption:async id=>{assert.equal(id,owner);if(++attempts===1)await hold;}},10);
++ await cleanup.afterConfirmedDeletion(owner);assert.equal(cleanup.status(),"pending");
++ let signOuts=0;assert.equal(await finishDeletedAccountSession(owner,async()=>owner,async()=>{signOuts++;}),true);
++ await cleanup.retry();assert.equal(cleanup.status(),"idle");assert.equal(signOuts,1);assert.equal(attempts,2);
++ release();await assert.rejects(cleanup.afterConfirmedDeletion("invalid"));
++});
++test("local session cleanup never signs out an observed different or absent account",async()=>{
++ let signOuts=0;const signOut=async()=>{signOuts++;};
++ assert.equal(await finishDeletedAccountSession(owner,async()=>other,signOut),true);
++ assert.equal(await finishDeletedAccountSession(owner,async()=>null,signOut),true);
++ assert.equal(await finishDeletedAccountSession(owner,async()=>{throw Error("no session read");},signOut),false);
++ assert.equal(signOuts,0);
++ assert.equal(await finishDeletedAccountSession(owner,async()=>owner,async()=>{throw Error("logout failed");}),false);
++ assert.equal(await finishDeletedAccountSession(owner,async()=>owner,signOut),true);assert.equal(signOuts,1);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 3308beb..2e61717 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -507,6 +507,7 @@ const rootCategoryDirectoryMode=process.env.PENCHANT_SMOKE_ROOT_CATEGORY_DIRECTO
+ const rootDirectoryPagedMode=["paged","paged-off","paged-sparse","paged-guards"].includes(rootCategoryDirectoryMode??"");
+ const detailPhotoGestureMode=process.env.PENCHANT_SMOKE_DETAIL_PHOTO_GESTURES;
+ const feedWordmarkScroll = process.env.PENCHANT_SMOKE_FEED_WORDMARK_SCROLL === "1";
++const deletedDeviceSmoke=process.env.PENCHANT_SMOKE_DELETED_DEVICE_CLEANUP;
+ const appAccountHistory = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "history";
+ const webInstallSmoke=process.env.PENCHANT_SMOKE_WEB_INSTALL_SHELL;
+ const appearanceCrossTab = process.env.PENCHANT_SMOKE_APPEARANCE_CROSS_TAB === "1";
+@@ -780,8 +781,8 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["ordered","variant-local-auto","variant-local-expanded-auto","variant-local-sports-auto","variant-local-water-auto","variant-local-coffee-auto","variant-local-edge-auto"].includes(webRetailBarcodeMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WEB_RETAIL_BARCODE_AUTO_PHOTO:"1"}:{}),
+       ...(process.env.PENCHANT_SMOKE_AUTOMATIC_BARCODE?{EXPO_PUBLIC_PENCHANT_LOCAL_RETAIL_BARCODE_AUTO_PHOTO:"1"}:{}),
+       ...(captionAfterUnreadableBarcode || ["photo-barcode", "photo-barcode-brand", "photo-barcode-label", "photo-barcode-label-retry", "photo-barcode-label-retry-viewer", "photo-barcode-label-retry-source", "photo-barcode-label-retry-size-viewer", "photo-barcode-label-retry-size-touch", "photo-barcode-viewer", "photo-scan-boundary", "separate-label-session-boundary"].includes(taggedComposer) ? { EXPO_PUBLIC_PENCHANT_RETAIL_BARCODE_FIXTURE: "1" } : {}),
+-      ...(taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
+-      ...(studioReceiptRestartReview || studioReceiptFreshReview || studioRestartDuringWrite || process.env.PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER === "1" ? { EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE: "1" } : {}),
++      ...(deletedDeviceSmoke || taggedComposer === "caption-backup" || ["matching", "different"].includes(process.env.PENCHANT_SMOKE_STUDIO_RECOVERED_CAPTION_BACKUP) ? { EXPO_PUBLIC_PENCHANT_CAPTION_BACKUP_FIXTURE: "1" } : {}),
++      ...(deletedDeviceSmoke || studioReceiptRestartReview || studioReceiptFreshReview || studioRestartDuringWrite || process.env.PENCHANT_SMOKE_PROBE_DEFINITE_TAG_MARKER === "1" ? { EXPO_PUBLIC_PENCHANT_PUBLISH_REVIEW_FIXTURE: "1" } : {}),
+       ...(stagingIndicatorSmoke ? { EXPO_PUBLIC_PENCHANT_PILOT_LAUNCH_SOURCE: "clean:0123456789ab" } : {}),
+       ...(stagedWebJpegDerivative ? { EXPO_PUBLIC_PENCHANT_STAGING_WEB_JPEG_DERIVATIVE: "1" } : {}),
+       ...(process.env.PENCHANT_SMOKE_RECOVERED_RECEIPT_OWNER?{EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",...(process.env.PENCHANT_SMOKE_RECOVERED_RECEIPT_OWNER==="on"?{EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1"}:{})}:{}),
+@@ -1913,6 +1914,77 @@ test(discoveryPhotoRecovery
+       await page.waitForURL(origin + "/profile");
+     };
+ 
++    if(deletedDeviceSmoke){
++      const gated=deletedDeviceSmoke==="gated-retry";
++      if(gated){
++        await page.goto(origin+"/sign-in");
++        await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++        await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);
++        await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);
++        await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
++        await page.getByRole("tab",{name:/Feed$/}).waitFor();
++        await page.getByRole("tab",{name:/Profile$/}).click();
++      } else await signInFromProfile();
++      const owner="00000000-0000-4000-8000-000000000001",other="00000000-0000-4000-8000-000000000099";
++      const localPrefix="penchant.recently-viewed.v1.";
++      const captionPrefix="penchant.caption-draft.v1.",reviewPrefix="penchant.publish-review.v1.",listPrefix="penchant.saved-photo-lists.v1.";
++      const localKeys=id=>[localPrefix+id,localPrefix+id+".permission",localPrefix+id+".reset"];
++      const sessionKeys=id=>[captionPrefix+id,reviewPrefix+id,listPrefix+id];
++      await page.evaluate(({owner,other,localPrefix,captionPrefix,reviewPrefix,listPrefix})=>{
++        for(const id of [owner,other]){
++          localStorage.setItem(localPrefix+id,JSON.stringify({revision:"p:r",ids:["fixture-id"]}));
++          localStorage.setItem(localPrefix+id+".permission","p");localStorage.setItem(localPrefix+id+".reset","r");
++          sessionStorage.setItem(captionPrefix+id,JSON.stringify({caption:"Synthetic private caption "+id.slice(-3),savedAt:Date.now()}));
++          sessionStorage.setItem(reviewPrefix+id,String(Date.now()));
++          sessionStorage.setItem(listPrefix+id,JSON.stringify({nextId:1,lists:[]}));
++        }
++      },{owner,other,localPrefix,captionPrefix,reviewPrefix,listPrefix});
++      const read=async id=>page.evaluate(({local,session})=>[...local.map(k=>localStorage.getItem(k)),...session.map(k=>sessionStorage.getItem(k))],{local:localKeys(id),session:sessionKeys(id)});
++      const before=await read(owner),otherBefore=await read(other);
++      assert.ok(before.every(Boolean));assert.ok(otherBefore.every(Boolean));
++      const enter=async()=>{const button=page.getByRole("button",{name:"Delete account",exact:true});await button.press("Enter");
++        await page.getByPlaceholder("DELETE",{exact:true}).fill("DELETE");await page.getByPlaceholder("Account password",{exact:true}).fill(testerPassword);
++        await page.getByRole("button",{name:"Permanently delete my account",exact:true}).press("Enter");};
++      for(let i=1;i<=2;i++){
++        await enter();await visibleText("Deletion not confirmed").waitFor();assert.equal(state.deletionAttempts,i);
++        assert.deepEqual(await read(owner),before);assert.deepEqual(await read(other),otherBefore);
++        assert.equal(state.localSignOuts,0);
++        await page.getByRole("button",{name:"Back to profile",exact:true}).press("Enter");
++      }
++      if(gated)await page.evaluate(key=>{
++        const original=Storage.prototype.removeItem;
++        window.fixtureCaptionCleanupBlocked=true;
++        Storage.prototype.removeItem=function(name){
++          if(name===key&&window.fixtureCaptionCleanupBlocked)throw Error("Synthetic local caption removal blocked");
++          return original.call(this,name);
++        };
++      },captionPrefix+owner);
++      await enter();await visibleText("Account deleted").waitFor();
++      await visibleText("This device couldn’t finish signing out. Try signing out again.").waitFor();
++      assert.equal(state.deletionAttempts,3);assert.equal(state.localSignOuts,1);
++      assert.deepEqual(await read(other),otherBefore);
++      if(gated){
++        await visibleText("Some local app data still needs to be cleared on this device. Retry local cleanup.").waitFor();
++        assert.deepEqual(await read(owner),[null,null,null,before[3],null,null]);
++      }else{
++        assert.deepEqual(await read(owner),[null,null,null,null,null,null]);
++        assert.equal(await page.getByRole("button",{name:"Retry device cleanup",exact:true}).count(),0);
++      }
++      await page.getByRole("button",{name:"Retry sign out",exact:true}).press("Enter");
++      if(gated){
++        await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
++        await page.getByRole("button",{name:"Retry device cleanup",exact:true}).waitFor();
++        assert.equal(await page.getByRole("tab").count(),0);
++        await page.evaluate(()=>{window.fixtureCaptionCleanupBlocked=false;});
++        await page.getByRole("button",{name:"Retry device cleanup",exact:true}).press("Enter");
++        await page.getByRole("button",{name:"Retry device cleanup",exact:true}).waitFor({state:"hidden"});
++        assert.deepEqual(await read(owner),[null,null,null,null,null,null]);
++        assert.equal(await page.getByRole("tab").count(),0);
++      }else await page.getByRole("button",{name:"Done",exact:true}).waitFor();
++      assert.deepEqual(await read(other),otherBefore);assert.equal(state.localSignOuts,2);assert.equal(state.deletionAttempts,3);
++      assert.equal(state.signIns,4);assert.deepEqual(failures,[]);return;
++    }
++
+     if(communityCategoryCoverMode){
+       const setup=communityCategoryCoverMode==="setup";
+       const id=n=>rootCategoryDirectoryMode==="gestures"&&n===1?productId:"00000000-0000-4000-8000-"+String(9600+n).padStart(12,"0");

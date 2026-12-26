@@ -1,0 +1,48 @@
+{
+  "baseSource": "2af20b1dc02561da1f2cfc90df9f65245894b1a6",
+  "candidateSource": "5eb1f31d50102766b20330a4b81187719c391355",
+  "baseOverlaySha256": "d00417ad5f4a597316ffec5d546df5b91557ff5a20e2c6029acda7285ed3c08b",
+  "patchSha256": "761c7c49a3ba465f2102d1b23949c3cbf4ce786d680d602e14f49b58066d1758",
+  "files": [
+    {
+      "path": "app/delete-account.tsx",
+      "beforeSha256": "97063419e4fe9761bc22e730803f5bcab2e277bd360df9b52431a410261da953",
+      "afterSha256": "cc4f65c4edded439f122d901a2f105ba5ce5e4deb396c185c8ea91c4ffb2bf69"
+    },
+    {
+      "path": "app/sign-in.tsx",
+      "beforeSha256": "ac5ee5f89e7b45307c56dc2f7833f529e455ef10a5668b3046eea2cb8608e1f3",
+      "afterSha256": "c9404a5b1b75db2ba3bb0631327c212ec9ddc700350f09390d6ef69efeb79dca"
+    },
+    {
+      "path": "components/DeviceCleanupNotice.tsx",
+      "beforeSha256": null,
+      "afterSha256": "4ef5d5334a50bd7f9bfecd5a46829ad1654d36c9d27aaac9a29cfaadfa34bdec"
+    },
+    {
+      "path": "lib/accountDeviceMaintenance.ts",
+      "beforeSha256": null,
+      "afterSha256": "9754bcf28b494bffb079e86d45aecc0929a06cf3ae427834aa6d094572eca79e"
+    },
+    {
+      "path": "lib/deletedAccountDeviceCleanup.ts",
+      "beforeSha256": null,
+      "afterSha256": "97d12c7e5f274479becab5e938c81f61d3c073470053f83bca2ba1c1a12cb7b2"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "03f8a482cb6bb09c487cbb62ed2f04587a04b9f0063cdbca05bb9609d2fca7d6",
+      "afterSha256": "3821d008d249abc6c521db9f5bf48d9c54cc7db02d7bc4f7e66c89379530687c"
+    },
+    {
+      "path": "scripts/test-deleted-account-device-cleanup.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c7e9eb8e417b6130fd88518f73810ed9150d42b96aa7d3b5c5d445a81e6a0fb1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "37d621fb28f360db2d0a4ccb202ea562d4c563dc68dd353beba135a843728337",
+      "afterSha256": "9db1dc6f87de4d28ab83efbc6e31c15a1ca2835a08ae64877b0b38b7910e1600"
+    }
+  ]
+}

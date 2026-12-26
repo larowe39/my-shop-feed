@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Changed appearance provider - Chromium dark photo share and private replacement
+          - group: Confirmed account deletion clears synthetic local backups
             engine: chromium
-            suites: --suite sharePublicPostDarkPanel --suite mockTaggedReplacementLostReceiptDarkPanel
-          - group: Changed appearance provider - WebKit share and mobile tabs
-            engine: webkit
-            suites: --suite webkitSharePublicPostDarkPanel --suite webkitPhoneTabContrast
-          - group: Changed appearance provider - WebKit discovery photo wall practice
-            engine: webkit
-            suites: --suite webkitDiscoveryPracticeDark --suite webkitDiscoveryPracticeOff
+            suites: --suite deletedAccountDeviceCleanup
+          - group: Account-gated local cleanup retry with no second deletion
+            engine: chromium
+            suites: --suite deletedAccountDeviceCleanupGatedRetry
+          - group: Device cleanup policies and paired native source maps
+            engine: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -2015,6 +2015,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file cross-tab-appearance overlay.")
           PYOVERLAY
+      - name: Verify exact deleted-account-local-backups overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/deleted-account-local-backups")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="d00417ad5f4a597316ffec5d546df5b91557ff5a20e2c6029acda7285ed3c08b" and len(m["files"])==8
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="761c7c49a3ba465f2102d1b23949c3cbf4ce786d680d602e14f49b58066d1758"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 8-file deleted-account-local-backups overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2024,13 +2045,13 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify appearance preference policies and native export
+      - name: Verify account device cleanup policies and native sources
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-penchant-appearance.mjs scripts/test-pilot-regressions.mjs scripts/test-local-label-control-appearance.mjs scripts/test-loopback-route-transport.mjs
+          node --experimental-strip-types --test scripts/test-deleted-account-device-cleanup.mjs scripts/test-device-caption-draft.mjs scripts/test-device-publish-review.mjs scripts/test-account-deletion-ui.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/penchantAppearance.ts hooks/PenchantAppearance.tsx components/AppearancePicker.tsx
+          node scripts/check-native-pilot.mjs app/delete-account.tsx app/sign-in.tsx lib/accountDeviceMaintenance.ts lib/deletedAccountDeviceCleanup.ts components/DeviceCleanupNotice.tsx
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
