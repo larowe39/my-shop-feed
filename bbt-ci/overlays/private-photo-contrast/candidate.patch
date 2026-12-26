@@ -1,0 +1,83 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 707b26a..eacd0c9 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1441,6 +1441,8 @@ const suites = Object.freeze({
+   reviewedViewerPhotoWithPublicSource:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_PUBLIC_SOURCE_HOST:"private",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedViewerPhotoOn:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedViewerPhotoOff:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  privatePhotoAppearanceContrast:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_CONTRAST:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitPrivatePhotoAppearanceContrast:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_CONTRAST:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   privatePhotoIgnoredAbortDeadline:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DEADLINE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   mockPrivatePhoto: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" },
+   mockReplacementLostReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5221dbd..a9bf218 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -115,6 +115,7 @@ const scopedPrivateTypedMode=process.env.PENCHANT_SMOKE_SCOPED_TYPED_PHOTOS==="p
+ const scopedPrivateDeniedId="00000000-0000-4000-8000-000000008322";
+ const reviewedViewerPhotoMode=process.env.PENCHANT_SMOKE_REVIEWED_VIEWER_PHOTOS;
+ const privatePhotoSmoke = process.env.PENCHANT_SMOKE_STAGING_LISTING_PHOTOS === "1";
++const privatePhotoContrast=privatePhotoSmoke&&process.env.PENCHANT_SMOKE_PRIVATE_PHOTO_CONTRAST==="1";
+ const privatePhotoDeadlineSmoke = process.env.PENCHANT_SMOKE_PRIVATE_PHOTO_DEADLINE === "1";
+ const sellerIndexTrialSmoke = process.env.PENCHANT_SMOKE_SELLER_INDEX_TRIAL === "1";
+ const sellerAccentSmoke = sellerIndexTrialSmoke || process.env.PENCHANT_SMOKE_ACCENT_SELLERS === "1";
+@@ -638,7 +639,7 @@ function exportWeb(dir, origin, tempRoot) {
+         EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1",
+         EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1",
+       } : {}),
+-      ...(appearanceSmoke||process.env.PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME||process.env.PENCHANT_SMOKE_PHONE_TAB_CONTRAST==="1" ? { EXPO_PUBLIC_PENCHANT_APPEARANCE_PILOT: "1" } : {}),
++      ...(appearanceSmoke||privatePhotoContrast||process.env.PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME||process.env.PENCHANT_SMOKE_PHONE_TAB_CONTRAST==="1" ? { EXPO_PUBLIC_PENCHANT_APPEARANCE_PILOT: "1" } : {}),
+       ...(process.env.PENCHANT_SMOKE_RICHMOND_BRAND==="1"?{EXPO_PUBLIC_PENCHANT_RICHMOND_BRAND:"1"}:{}),
+       ...(categoryPhotoWall || categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
+       ...(rootCategoryDirectoryMode&&rootCategoryDirectoryMode!=="off"?{EXPO_PUBLIC_PENCHANT_ROOT_CATEGORY_PHOTO_WALL:"1"}:{}),
+@@ -1854,6 +1855,7 @@ test(discoveryPhotoRecovery
+ 
+     page = await context.newPage();
+     page.setDefaultTimeout(12_000);
++    if(privatePhotoContrast)await page.emulateMedia({colorScheme:"dark"});
+     const rotationWebKit=appWebKit&&process.env.PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION==="1";
+     const rotationTrace={failed:[],badResponses:[],pageErrors:[]};
+     let rotationPhase="created page";
+@@ -26949,6 +26951,40 @@ test(discoveryPhotoRecovery
+       const retryPhoto = page.getByRole("button", { name: "Retry photo", exact: true });
+       const placeholder = visibleText("Private photo unavailable");
+       const productPage = `${origin}/${productId}`;
++      if(privatePhotoContrast){
++        const readability=async(target,theme,role)=>{
++          await target.waitFor();
++          const result=await target.evaluate(el=>{
++            const ink=getComputedStyle(el).color;let node=el,background="";
++            while(node){const bg=getComputedStyle(node).backgroundColor;
++              if(bg!=="transparent"&&bg!=="rgba(0, 0, 0, 0)"){background=bg;break;}node=node.parentElement;}
++            const rgb=css=>{const m=/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(css);if(!m)throw Error("Expected opaque text and background");return m.slice(1).map(Number);};
++            const y=css=>rgb(css).reduce((n,v,i)=>{const x=v/255;return n+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);},0);
++            const a=y(ink),b=y(background);return {ink,background,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
++          });
++          console.log("Synthetic private fallback contrast",JSON.stringify({theme,role,...result}));
++          assert.ok(result.ratio>=4.5,theme+" "+role+" contrast "+result.ratio);
++          return result;
++        };
++        const dark=await readability(placeholder.first(),"dark","denied Feed photo");
++        await page.emulateMedia({colorScheme:"light"});
++        await page.waitForFunction(c=>[...document.querySelectorAll("div,span")].some(el=>el.childElementCount===0&&el.textContent==="Private photo unavailable"&&getComputedStyle(el).color!==c),dark.ink);
++        const light=await readability(placeholder.first(),"light","denied Feed photo");
++        assert.notEqual(dark.background,light.background);assert.equal(privateReads,1,"theme change never requests denied photo bytes");
++        previewStatus=503;await page.goto(productPage);await placeholder.waitFor();await retryPhoto.waitFor();
++        const lightDetail=await readability(placeholder.first(),"light","temporarily unavailable owner photo");
++        await readability(retryPhoto.getByText("Retry photo",{exact:true}),"light","retry action");
++        await page.emulateMedia({colorScheme:"dark"});
++        await page.waitForFunction(c=>[...document.querySelectorAll("div,span")].some(el=>el.childElementCount===0&&el.textContent==="Private photo unavailable"&&getComputedStyle(el).color!==c),lightDetail.ink);
++        const darkDetail=await readability(placeholder.first(),"dark","temporarily unavailable owner photo");
++        await readability(retryPhoto.getByText("Retry photo",{exact:true}),"dark","retry action");
++        assert.notEqual(lightDetail.background,darkDetail.background);
++        assert.equal(privateReads,2,"theme changes neither retry nor broaden permissions");
++        previewStatus=200;await retryPhoto.press("Enter");
++        await page.waitForFunction(()=>[...document.images].some(i=>i.src.startsWith("blob:")&&i.naturalWidth===1));
++        assert.equal(privateReads,3);assert.equal(await retryPhoto.count(),0);
++        assert.deepEqual(failures,[]);return;
++      }
+       if(privatePhotoDeadlineSmoke){
+         await page.addInitScript(()=>{
+           const original=window.fetch.bind(window);
