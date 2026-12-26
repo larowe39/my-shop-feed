@@ -1,0 +1,73 @@
+{
+  "baseSource": "47ac7690229f84a7100e3de209dc6782bead1083",
+  "candidateSource": "8bc5b940620dc90000233d67b2da871c80c5505e",
+  "baseOverlaySha256": "ee17d6aaf819d5e52baa7346354618b42d85114f1e13495319cd63cfc178d89b",
+  "patchSha256": "5adb695cbe62179feaad3e7d2545d16520facbfbb43c855c6f67f996f97e1c82",
+  "files": [
+    {
+      "path": "components/LocalNativeLabelReview.ios.tsx",
+      "beforeSha256": "487cae94712b4d1e84ce4e1d89de2647ded980df44a174a99101d601ab2ec3a7",
+      "afterSha256": "57597c449854804741fd91a787be0c303a4b1fede3b83b64b3316d36bcb902d8"
+    },
+    {
+      "path": "lib/nativeVisionLabelPolicy.ts",
+      "beforeSha256": "4262021f9079357029ed3cf055ac57b874ae1f626e94dc299c2d90b9dec059a1",
+      "afterSha256": "2bec1b8ba69f54ac9611a8991138e1c82c0a5e9bfae7d9e59c7187d63d3f0ff8"
+    },
+    {
+      "path": "lib/nativeVisionMode.ts",
+      "beforeSha256": "39ec1f91a85f0b90081d4cc561732486512039ed80f1e48a969d234198e1aec9",
+      "afterSha256": "4703edaedf1ceee9410d2275b24ff4565f173ad4d907ca313eaf62a89dbc7f6d"
+    },
+    {
+      "path": "lib/recognitionDiagnosticLedger.ts",
+      "beforeSha256": "aa1be32a6e16300762312e722be07fec3c5357735a74ad6d33124cd7304ed805",
+      "afterSha256": "e2daa380d9d90096c311787ac866b1456491bd307cc244d57e0cf36b6cb208a2"
+    },
+    {
+      "path": "lib/reviewedCoffeePrintedParent.ts",
+      "beforeSha256": "9b13ec7e6ee86050f3e2d27961aa6a379147fdb2c61371d1efdfb428f8188a1c",
+      "afterSha256": "517a7af1b9cd8175b70d76e5dbe3f9ced7aa7b4321b69d587cf549cc4ed3b719"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "a261bcb222537bbf18adfa011edfef2a5b83277d0e9c46dd6249fffb68b7198c",
+      "afterSha256": "5d6607d5e25fcc04a5eb3b26a3b85ddf7c980abd964a930725f264d341682159"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "3333a7d6ac766261104d4878c7406d4ddf6961886d255c1ba7c8e5e427ce3301",
+      "afterSha256": "76acc2a0fe4a7cfc7346140a649101caed685d1cdc97f859c5f2cd8b75dc4ff7"
+    },
+    {
+      "path": "scripts/test-check-native-pilot.mjs",
+      "beforeSha256": "10d05250b3f0cdc59d3133644a5d483e0c6553cdb181db9750c8f6134b85bf90",
+      "afterSha256": "3b44d4d745b8aada628aaa9dcde30aaecb3090c5535bae854b68c0521f7483a5"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b7afc405ea2305ad9d25021997578529604a4dc72e3455dc7e36ec546a1087f7",
+      "afterSha256": "e4d02f24db899240e9ecba299f0edb06b44b214f77b2006dbaa5d9595a08afe9"
+    },
+    {
+      "path": "scripts/test-native-reviewed-hario-label-policy.mjs",
+      "beforeSha256": null,
+      "afterSha256": "93ee14437bd826c050244835ce47909cdbabb278f3fdf70317eb53577e8117b7"
+    },
+    {
+      "path": "scripts/test-recognition-diagnostic-ledger.mjs",
+      "beforeSha256": "0065fb04f5eb7365c442504176f2fd1cb61a64940f4c637099ba2351d8b039e4",
+      "afterSha256": "6a16af984321d3c08192faa12de90bd3d46a4dc6e926736e4d778378cca998b3"
+    },
+    {
+      "path": "scripts/test-reviewed-hario-printed-parent.mjs",
+      "beforeSha256": null,
+      "afterSha256": "917c2a230713ea558551cfe82848e334fb496a4417d76a4ce2fe57fcf8dddcd4"
+    },
+    {
+      "path": "scripts/test-summarize-feedback-ledger.mjs",
+      "beforeSha256": "e988326c74a77ef4226516ab735018987e4316b66ff86f96c2781d08a6f826a6",
+      "afterSha256": "35b6c41a05b58fe3362564599e6572a202e5c1523a172835eb55fec35d3e08b9"
+    }
+  ]
+}

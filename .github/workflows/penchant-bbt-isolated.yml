@@ -22,15 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Hario grinder creator replacement and returning viewer on and off
+          - group: Hario actual local printed label on and off
             engine: chromium
-            suites: '--suite harioGrinderCreatorOn --suite harioGrinderCreatorOff'
-          - group: Hario brewer creator and separate grinder leaf
+            suites: '--suite harioPrintedParentOn --suite harioPrintedParentOff'
+          - group: Hario controlled exact printed manual decision and retirement
             engine: chromium
-            suites: '--suite harioBrewerCreatorOn'
-          - group: Hario grinder creator and viewer in WebKit
+            suites: '--suite harioControlledParentOn'
+          - group: Hario actual local printed label in WebKit
             engine: webkit
-            suites: '--suite webkitHarioGrinderCreatorOn'
+            suites: '--suite webkitHarioPrintedParentOn'
+          - group: Hario electric kettle creator and separate equipment leaf
+            engine: chromium
+            suites: '--suite harioKettleCreatorOn'
+          - group: Hario native manual guidance and private aggregate isolation
+            engine: native
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -3800,6 +3806,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file hario-creator-viewer overlay.")
           PYOVERLAY
+      - name: Verify exact hario-printed-native-ledger-kettle overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/hario-printed-native-ledger-kettle")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="ee17d6aaf819d5e52baa7346354618b42d85114f1e13495319cd63cfc178d89b" and len(m["files"])==13
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="5adb695cbe62179feaad3e7d2545d16520facbfbb43c855c6f67f996f97e1c82"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 13-file hario-printed-native-ledger-kettle overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3813,8 +3840,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-hario-printed-parent.mjs scripts/test-reviewed-coffee-printed-parent.mjs scripts/test-reviewed-hario-parents.mjs scripts/test-local-known-printed-brand.mjs scripts/test-pilot-regressions.mjs scripts/test-native-reviewed-hario-label-policy.mjs scripts/test-native-vision-label-policy.mjs scripts/test-native-reviewed-audio-label-policy.mjs scripts/test-check-native-pilot.mjs scripts/test-native-export-sources.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-feedback-topic-mentions.mjs
           npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --reviewed-coffee-parent-label-fixture --ios-vision-adapter-fixture --retail-barcode-fixture "app/(tabs)/upload.tsx" lib/recognitionDiagnosticLedger.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
