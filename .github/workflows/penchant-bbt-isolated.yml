@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Cross-tab appearance in Chromium
+          - group: Changed appearance provider - Chromium dark photo share and private replacement
             engine: chromium
-            suites: --suite appearanceCrossTab
-          - group: Cross-tab appearance in WebKit
+            suites: --suite sharePublicPostDarkPanel --suite mockTaggedReplacementLostReceiptDarkPanel
+          - group: Changed appearance provider - WebKit share and mobile tabs
             engine: webkit
-            suites: --suite webkitAppearanceCrossTab
-          - group: Appearance preference policies and paired native source maps
-            engine: native
-            suites: ""
+            suites: --suite webkitSharePublicPostDarkPanel --suite webkitPhoneTabContrast
+          - group: Changed appearance provider - WebKit discovery photo wall practice
+            engine: webkit
+            suites: --suite webkitDiscoveryPracticeDark --suite webkitDiscoveryPracticeOff
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
