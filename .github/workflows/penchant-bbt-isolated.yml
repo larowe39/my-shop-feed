@@ -15,20 +15,20 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Settled brand catalog identity - ${{ matrix.group }}
+    name: Canonical product and barcode receipt identity - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Cross-index brand conflict and scoped coherence
-            suites: --suite brandCrossIndexConflict --suite brandSuggestionCoherence
-          - group: Starter hydration and exact alias fences
-            suites: --suite starterBrandIdentityFence --suite catalogAliasReceiptFence
-          - group: Short exact and prefix identity review
-            suites: --suite shortExactBrandIndexed --suite shortBrandPrefixSearchOn
-          - group: Brand policies and native source
+          - group: Typed product and maker barcode conflict fences
+            suites: --suite productReplyCoherence --suite makerBarcodeReplyFence
+          - group: Full parent barcode agreement and selected maker recovery
+            suites: --suite parentBarcodeIdentityConflict --suite makerPhotoBarcodeReplyFence
+          - group: Reviewed exact Sony and Red Bull package journeys
+            suites: --suite realWebReviewedSonyPackages --suite officialRedBullEditionSourcePublish
+          - group: Product barcode policies and native source
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -523,6 +523,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file cross-index brand conflict overlay.")
           PYOVERLAY
+      - name: Verify exact product and barcode identity overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/product-barcode-identity")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="2410ab5032f3f44e138b2a2acff287127eb1d3fd484cc5058b071a402b9a36c7" and len(m["files"])==9
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2ccf443e68859a3d25c00566e93a8e1c426c965ea9dcb60484e50893172c618f"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact nine-file product identity overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -532,19 +553,19 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify brand identity policies, disposable exact index and native source maps
-        if: matrix.group == 'Brand policies and native source'
+      - name: Verify product and barcode policies, disposable exact index and native source maps
+        if: matrix.group == 'Product barcode policies and native source'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-upload-brand-suggestion-rank.mjs scripts/test-upload-catalog-alias-receipt.mjs scripts/test-exact-brand-name-lookup.mjs scripts/test-exact-short-brand-index.mjs
+          node --experimental-strip-types --test scripts/test-upload-product-response-coherence.mjs scripts/test-upload-catalog-alias-receipt.mjs scripts/test-indexed-parent-barcode-receipt.mjs scripts/test-indexed-variant-barcode.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --reviewed-brand-name-hint-fixture lib/uploadBrandSuggestionRank.ts lib/uploadCatalog.ts components/TaggedUploadFields.tsx
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture --product-suggestion-rank-fixture lib/uploadCatalog.ts lib/uploadProductResponseCoherence.ts lib/indexedVariantBarcode.ts lib/uploadCatalogAliasReceipt.ts
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic brand identity and scoped catalog recovery
+      - name: Verify synthetic exact product and package receipt recovery
         if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}

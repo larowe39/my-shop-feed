@@ -1,0 +1,346 @@
+diff --git a/lib/indexedVariantBarcode.ts b/lib/indexedVariantBarcode.ts
+index 16a3b4d..b1872b3 100644
+--- a/lib/indexedVariantBarcode.ts
++++ b/lib/indexedVariantBarcode.ts
+@@ -1,7 +1,7 @@
+ export type IndexedBarcodeCandidate={brand:{id:string;slug:string;name:string},product:{id:string;name:string;model:string|null;category:string|null},variant?:{id:string;name:string}};
+ export type IndexedBarcodeResolution={state:"match";candidate:IndexedBarcodeCandidate}|{state:"missing"|"ambiguous"|"unavailable"};
+ 
+-const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
++const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+ function text(value:unknown):value is string{return typeof value==="string"&&value.trim().length>0&&value.length<=240&&!/[\u0000-\u001f\u007f]/.test(value);}
+ function sameProduct(a:IndexedBarcodeCandidate,b:IndexedBarcodeCandidate){
+  return a.brand.id===b.brand.id&&a.brand.slug===b.brand.slug&&a.brand.name===b.brand.name&&a.product.id===b.product.id&&a.product.name===b.product.name&&a.product.model===b.product.model&&a.product.category===b.product.category;
+@@ -28,6 +28,13 @@ export function reconcileIndexedBarcodeCandidates(pages:readonly (readonly Index
+  return {state:"match",candidate:{...first,...(variants[0]?{variant:variants[0]}:{})}};
+ }
+ 
++// The older parent-only lookup still requires both exact indexes to agree
++// on the full maker, model and category before presenting a unique match.
++export function reconcileIndexedParentBarcodeCandidates(pages:readonly (readonly IndexedBarcodeCandidate[]|null)[],limit=4):IndexedBarcodeResolution{
++ if(pages.length!==2||pages.some(page=>!Array.isArray(page)||page.some(hit=>!!hit?.variant)))return {state:"unavailable"};
++ return reconcileIndexedBarcodeCandidates([...pages,[],[]],limit);
++}
++
+ import {isStagingPhotoUpload} from "./stagingHeicUpload.ts";
+ export function variantBarcodeEnabled(flag?:string,backend?:string,anonKey?:string){
+  return flag==="1"&&(isStagingPhotoUpload(backend)||(anonKey==="offline-test-only"&&/^http:\/\/127\.0\.0\.1:\d+$/.test(backend??"")));
+diff --git a/lib/uploadCatalog.ts b/lib/uploadCatalog.ts
+index 595152d..d926bf5 100644
+--- a/lib/uploadCatalog.ts
++++ b/lib/uploadCatalog.ts
+@@ -3,7 +3,7 @@ import {VERIFIED_ALIAS_COLUMNS,verifyCatalogAliasReceipt} from "./uploadCatalogA
+ import {verifyUploadProductPage,mergeUploadProductPages,verifyMakerVariantCodePage,mergeMakerVariantCodePages} from "./uploadProductResponseCoherence";
+ import {PRODUCT_SUGGESTION_RANK,indexUploadStarterProducts,rankUploadProductSuggestions} from "./uploadProductSuggestionRank";
+ import {reviewedLocalBarcodeFallbackForPlatform,type LocalReviewedBarcodePick} from "./reviewedLocalBarcodeFallback";
+-import {INDEXED_VARIANT_BARCODE,reconcileIndexedBarcodeCandidates,type IndexedBarcodeCandidate} from "./indexedVariantBarcode";
++import {INDEXED_VARIANT_BARCODE,reconcileIndexedBarcodeCandidates,reconcileIndexedParentBarcodeCandidates,type IndexedBarcodeCandidate} from "./indexedVariantBarcode";
+ import {createVisualExactCatalog} from "./visualExactCatalogAdapter";
+ import { EXACT_BRAND_INDEX_LOOKUP,EXACT_SHORT_BRAND_INDEX_LOOKUP,exactBrandIndexTerm,parseExactBrandIds,verifiedExactBrandRows,EXACT_BRAND_ID_LIMIT } from "./exactBrandNameLookup";
+ import { EXACT_BRAND_SUGGESTION_RANK,exactTypedBrandName,foldedBrandWords,matchesFoldedStarterBrand,mergeUploadBrandIdentities,rankUploadBrandSuggestions,typedCompactBrandSlug,shortExactBrandName,shortExactBrandRows,shortBrandPrefixSearch,verifyUploadBrandPage,mergeUploadBrandPages,type UploadBrandPage,brandLiteralLookupTerm,verifiedStarterBrandId } from "./uploadBrandSuggestionRank";
+@@ -30,6 +30,9 @@ export type UploadCatalogOptions<T> = { rows: T[]; complete: boolean; limited?:b
+ 
+ const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+ const maxOptions = 12;
++const safeProductName=(value:unknown):value is string=>typeof value==="string"&&!!value.trim()&&value.length<=240&&!/[\p{C}]/u.test(value);
++const safeProductModel=(value:unknown):boolean=>value==null||typeof value==="string"&&value.length<=240&&!/[\p{C}]/u.test(value);
++const productModel=(value:unknown):string|null=>typeof value==="string"&&value.trim()?value:null;
+ const starterCaptionIndex = indexStarterCaptionTags(seeds, starterProducts);
+ const rankedStarterProducts=indexUploadStarterProducts(starterProducts);
+ 
+@@ -333,11 +336,10 @@ export async function findIndexedPhotoProduct(code: string, signal: AbortSignal,
+         const product=variant?relation(row.catalog_products):row;
+         const owner=readBrand(relation(product?.catalog_brands));
+         if(!product||!owner?.id||owner.id!==product.brand_id||typeof product.id!=="string"||!uuid.test(product.id)||
+-          typeof product.name!=="string"||!product.name.trim()||
+-          (product.model_number!==null&&product.model_number!==undefined&&typeof product.model_number!=="string"))return null;
+-        if(variant&&(typeof row.id!=="string"||!uuid.test(row.id)||row.product_id!==product.id||typeof row.name!=="string"||!row.name.trim()))return null;
++          !safeProductName(product.name)||!safeProductModel(product.model_number))return null;
++        if(variant&&(typeof row.id!=="string"||!uuid.test(row.id)||row.product_id!==product.id||!safeProductName(row.name)))return null;
+         hits.push({brand:{id:owner.id,slug:owner.slug,name:owner.name},product:{id:product.id,name:product.name,
+-          model:typeof product.model_number==="string"?product.model_number:null,category:department(product.catalog_subcategories,product.catalog_product_families)},
++          model:productModel(product.model_number),category:department(product.catalog_subcategories,product.catalog_product_families)},
+           ...(variant?{variant:{id:row.id as string,name:row.name as string}}:{})});
+       }
+       return hits;
+@@ -354,27 +356,23 @@ export async function findIndexedPhotoProduct(code: string, signal: AbortSignal,
+   }
+   if (reads.some((result) => (result?.data?.length ?? 0) >= limit)) return { state: "ambiguous" };
+ 
+-  const candidates = new Map<string, { brand: UploadBrand; product: UploadProduct }>();
+-  for (const [i, read] of reads.entries()) for (const row of read?.data ?? []) {
+-    const persistedCode = row[indexes[i]];
+-    const brand = readBrand(relation(row.catalog_brands));
+-    if (typeof persistedCode !== "string" || !forms.includes(persistedCode) ||
+-        !brand || brand.id !== row.brand_id || typeof row.id !== "string" || !uuid.test(row.id) ||
+-        typeof row.name !== "string" || !row.name.trim()) {
+-      // Don't turn a malformed or mis-scoped response into a unique match.
+-      return { state: "unavailable" };
++  const pages:IndexedBarcodeCandidate[][]=[];
++  for(const [i,read] of reads.entries()){
++    const candidates:IndexedBarcodeCandidate[]=[];
++    for(const raw of read?.data??[]){
++      const row=relation(raw);if(!row)return {state:"unavailable"};
++      const persistedCode=row[indexes[i]],brand=readBrand(relation(row.catalog_brands));
++      if(typeof persistedCode!=="string"||!forms.includes(persistedCode)||!brand?.id||brand.id!==row.brand_id||
++        typeof row.id!=="string"||!uuid.test(row.id)||!safeProductName(row.name)||!safeProductModel(row.model_number))return {state:"unavailable"};
++      candidates.push({brand:{id:brand.id,slug:brand.slug,name:brand.name},product:{id:row.id,name:row.name,
++        model:productModel(row.model_number),category:department(row.catalog_subcategories,row.catalog_product_families)}});
+     }
+-    const existing = candidates.get(row.id);
+-    if (existing) {
+-      if (existing.brand.id !== brand.id || existing.product.name !== row.name) return { state: "unavailable" };
+-      continue;
+-    }
+-    candidates.set(row.id, { brand, product: { id: row.id, key: row.id, name: row.name, model: row.model_number ?? null,
+-      category: department(row.catalog_subcategories, row.catalog_product_families) } });
++    pages.push(candidates);
+   }
+-  if (candidates.size > 1) return { state: "ambiguous" };
+-  const pick = candidates.values().next().value;
+-  return pick ? { state: "match", ...pick } : { state: "missing" };
++  const resolved=reconcileIndexedParentBarcodeCandidates(pages,limit);
++  if(resolved.state!=="match")return resolved;
++  const {brand,product}=resolved.candidate;
++  return {state:"match",brand,product:{...product,key:product.id}};
+ }
+ 
+ export async function findUploadProducts(
+@@ -414,8 +412,8 @@ export async function findUploadProducts(
+   const tradeCodes = catalogTradeItemForms(term);
+   const readProduct = (row: Record<string, unknown>): UploadProduct | null => {
+     if (row.brand_id !== activeBrand || typeof row.id !== "string" || !uuid.test(row.id) ||
+-        typeof row.name !== "string" || !row.name.trim()) return null;
+-    return { id: row.id, key: row.id, name: row.name, model: typeof row.model_number === "string" ? row.model_number : null,
++        !safeProductName(row.name)||!safeProductModel(row.model_number)) return null;
++    return { id: row.id, key: row.id, name: row.name, model: productModel(row.model_number),
+       category: department(row.catalog_subcategories, row.catalog_product_families) };
+   };
+   // The ranked composer may use verified text and alias suggestions without
+diff --git a/lib/uploadCatalogAliasReceipt.ts b/lib/uploadCatalogAliasReceipt.ts
+index 3245a40..dc97ad4 100644
+--- a/lib/uploadCatalogAliasReceipt.ts
++++ b/lib/uploadCatalogAliasReceipt.ts
+@@ -2,7 +2,7 @@
+ // catalog schema. Returned IDs alone cannot establish that an alias matched.
+ // A malformed or contradictory reply never proves catalog absence, and
+ // must not hydrate unrelated maker/product IDs.
+-const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
++const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+ export const VERIFIED_ALIAS_COLUMNS="entity_id,entity_type,normalized_alias" as const;
+ export function verifyCatalogAliasReceipt(value:unknown,entity:"brand"|"product",term:string,limit=8){
+  const unavailable={ids:[] as string[],coherent:false,limited:false};
+diff --git a/lib/uploadProductResponseCoherence.ts b/lib/uploadProductResponseCoherence.ts
+index 6f9a409..63e3caf 100644
+--- a/lib/uploadProductResponseCoherence.ts
++++ b/lib/uploadProductResponseCoherence.ts
+@@ -4,7 +4,10 @@ type ProductScope={kind:"all"}|{kind:"name"|"model"|"slug";term:string}|{kind:"i
+ type ProductIdentity={id:string;name:string;model:string|null;category:string|null};
+ type ReadProduct<P extends ProductIdentity>=(row:Record<string,unknown>)=>P|null;
+ export type ProductPage<P>={rows:P[];coherent:boolean;limited:boolean;conflictedIds?:readonly string[]};
+-const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
++const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
++const canonicalUuid=(value:unknown):string|null=>typeof value==="string"&&uuid.test(value.toLowerCase())?value.toLowerCase():null;
++const safeText=(value:unknown,max=240):value is string=>typeof value==="string"&&!!value.trim()&&value.length<=max&&!/[\p{C}]/u.test(value);
++const safeModel=(value:unknown):boolean=>value==null||typeof value==="string"&&value.length<=240&&!/[\p{C}]/u.test(value);
+ const literal=(text:string)=>text.normalize("NFC").toLocaleLowerCase("en-US");
+ const object=(row:unknown):row is Record<string,unknown>=>!!row&&typeof row==="object"&&!Array.isArray(row);
+ const same=(a:ProductIdentity,b:ProductIdentity)=>a.name===b.name&&a.model===b.model&&a.category===b.category;
+@@ -13,10 +16,10 @@ export function verifyUploadProductPage<P extends ProductIdentity>(value:unknown
+   let coherent=value.length<=limit;
+   const seen=new Map<string,P>(),conflicts=new Set<string>();
+   for(const row of value.slice(0,limit)){
+-    if(!object(row)||row.brand_id!==brandId||typeof row.id!=="string"||!uuid.test(row.id)||
+-      typeof row.name!=="string"||!row.name.trim()||
+-      (row.model_number!==undefined&&row.model_number!==null&&typeof row.model_number!=="string")){
+-      coherent=false;continue;
++    const canonical=object(row)?canonicalUuid(row.id):null;
++    if(!object(row)||row.brand_id!==brandId||!canonical||row.id!==canonical||!safeText(row.name)||
++      !safeModel(row.model_number)){
++      coherent=false;if(canonical)conflicts.add(canonical);continue;
+     }
+     const matches=scope.kind==="all"||
+       (scope.kind==="ids"?scope.ids.includes(row.id):
+@@ -26,7 +29,7 @@ export function verifyUploadProductPage<P extends ProductIdentity>(value:unknown
+       typeof row.model_number==="string"&&literal(row.model_number).includes(literal(scope.term)));
+     if(!matches){coherent=false;continue;}
+     const item=read(row);
+-    if(!item||item.id!==row.id){coherent=false;continue;}
++    if(!item||item.id!==row.id){coherent=false;conflicts.add(canonical);continue;}
+     const old=seen.get(item.id);
+     if(old){coherent=false;if(!same(old,item))conflicts.add(item.id);}
+     else seen.set(item.id,item);
+@@ -37,8 +40,10 @@ export function verifyUploadProductPage<P extends ProductIdentity>(value:unknown
+ export function mergeUploadProductPages<P extends ProductIdentity>(pages:readonly ProductPage<P>[],visibleLimit=20){
+   const rows=new Map<string,P>(),conflicts=new Set<string>();
+   let complete=pages.every(page=>page.coherent);
+-  for(const page of pages)for(const id of page.conflictedIds??[])conflicts.add(id);
++  for(const page of pages)for(const id of page.conflictedIds??[])conflicts.add(canonicalUuid(id)??id);
+   for(const page of pages)for(const row of page.rows){
++    const canonical=canonicalUuid(row.id);
++    if(!canonical||row.id!==canonical){complete=false;if(canonical)conflicts.add(canonical);continue;}
+     const previous=rows.get(row.id);
+     if(previous&&!same(previous,row)){complete=false;conflicts.add(row.id);}
+     else if(!previous)rows.set(row.id,row);
+@@ -51,32 +56,41 @@ export function mergeUploadProductPages<P extends ProductIdentity>(pages:readonl
+ // A variant query must prove both the returned code and its maker-scoped
+ // parent association. Hydration is a second read, not evidence of the code.
+ export function verifyMakerVariantCodePage(value:unknown,brandId:string,field:"gtin"|"upc",forms:readonly string[],limit:number){
+-  if(!Array.isArray(value)||!uuid.test(brandId)||!Number.isInteger(limit)||limit<1)return {ids:[] as string[],coherent:false,limited:false,links:[] as [string,string][],conflictedIds:[] as string[]};
++  if(!Array.isArray(value)||!uuid.test(brandId)||!Number.isInteger(limit)||limit<1)return {ids:[] as string[],coherent:false,limited:false,links:[] as [string,string][],conflictedIds:[] as string[],conflictedVariantIds:[] as string[]};
+   let coherent=value.length<=limit;
+-  const variants=new Map<string,string>(),ids=new Set<string>(),conflictedIds=new Set<string>();
++  const variants=new Map<string,string>(),ids=new Set<string>(),conflictedIds=new Set<string>(),conflictedVariantIds=new Set<string>();
+   for(const row of value.slice(0,limit)){
+-    if(!object(row)||typeof row.id!=="string"||!uuid.test(row.id)||typeof row.product_id!=="string"||!uuid.test(row.product_id)||
+-       typeof row[field]!=="string"||!forms.includes(row[field] as string)){
+-      coherent=false;continue;
++    const variant=object(row)?canonicalUuid(row.id):null,product=object(row)?canonicalUuid(row.product_id):null;
++    const parent=object(row)?(Array.isArray(row.catalog_products)?(row.catalog_products.length===1?row.catalog_products[0]:null):row.catalog_products):null;
++    if(!object(row)||!variant||!product||row.id!==variant||row.product_id!==product||
++       typeof row[field]!=="string"||!forms.includes(row[field] as string)||
++       !object(parent)||parent.brand_id!==brandId||parent.id!==product){
++      coherent=false;
++      // A malformed/case-variant receipt cannot certify a variant under
++      // another exact code index. Fence its canonical identity even when
++      // the contradictory parent is not itself an eligible product.
++      if(variant)conflictedVariantIds.add(variant);
++      if(product)conflictedIds.add(product);
++      continue;
+     }
+-    const parent=Array.isArray(row.catalog_products)?(row.catalog_products.length===1?row.catalog_products[0]:null):row.catalog_products;
+-    if(!object(parent)||parent.brand_id!==brandId||parent.id!==row.product_id){coherent=false;continue;}
+-    const prior=variants.get(row.id);
+-    if(prior){coherent=false;if(prior!==row.product_id){conflictedIds.add(prior);conflictedIds.add(row.product_id);}}
+-    else variants.set(row.id,row.product_id);
+-    ids.add(row.product_id);
++    const prior=variants.get(variant);
++    if(prior){coherent=false;if(prior!==product){conflictedIds.add(prior);conflictedIds.add(product);conflictedVariantIds.add(variant);}}
++    else variants.set(variant,product);
++    ids.add(product);
+   }
+-  return {ids:[...ids].filter(id=>!conflictedIds.has(id)),coherent,limited:value.length>=limit,conflictedIds:[...conflictedIds],links:[...variants.entries()]};
++  for(const [variant,product] of variants)if(conflictedVariantIds.has(variant))conflictedIds.add(product);
++  return {ids:[...ids].filter(id=>!conflictedIds.has(id)),coherent,limited:value.length>=limit,conflictedIds:[...conflictedIds],conflictedVariantIds:[...conflictedVariantIds],links:[...variants.entries()]};
+ }
+ 
+-
+ export function mergeMakerVariantCodePages(pages:readonly ReturnType<typeof verifyMakerVariantCodePage>[]){
+   const links=new Map<string,string>(),conflictedIds=new Set(pages.flatMap(page=>page.conflictedIds));
++  const conflictedVariants=new Set(pages.flatMap(page=>page.conflictedVariantIds));
+   let coherent=pages.every(page=>page.coherent);
+   for(const page of pages)for(const [variant,parent] of page.links){
+     const prior=links.get(variant);
+     if(prior&&prior!==parent){coherent=false;conflictedIds.add(prior);conflictedIds.add(parent);}
+     else links.set(variant,parent);
++    if(conflictedVariants.has(variant))conflictedIds.add(parent);
+   }
+   return {ids:[...new Set(links.values())].filter(id=>!conflictedIds.has(id)),
+     coherent,limited:pages.some(page=>page.limited),conflictedIds:[...conflictedIds]};
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index 2e824e1..0330208 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -503,6 +503,8 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+       if (photoCatalogPhase === "mismatched" && index === "upc") {
+         return route.fulfill({ status: 200, json: [{ ...canonical, catalog_brands: moto }] });
+       }
++      if(photoCatalogPhase==="same-parent-model"&&index==="upc")return route.fulfill({json:[{...canonical,model_number:"Conflicting model"}]});
++      if(photoCatalogPhase==="same-parent-category"&&index==="upc")return route.fulfill({json:[{...canonical,catalog_subcategories:{catalog_categories:{slug:"home",name:"Home"}}}]});
+       if (photoCatalogPhase === "hold") { indexEntered(); await indexHeld; }
+       return route.fulfill({ status: 200, json: [canonical] }).catch(() => {});
+     }
+@@ -1380,6 +1382,9 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+     photoCatalogPhase = "mismatched";
+     await tryScan();
+     await page.getByText(unavailable, { exact: true }).waitFor();
++    if(process.env.PENCHANT_SMOKE_PARENT_BARCODE_CONFLICT==="1")for(const phase of ["same-parent-model","same-parent-category"]){
++      photoCatalogPhase=phase;await tryScan();await page.getByText(unavailable,{exact:true}).waitFor();assert.equal(await use.count(),0);
++    }
+     photoCatalogPhase = "hold";
+     try {
+       await tryScan();
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 06fe6d3..17b9876 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -917,6 +917,7 @@ const suites = Object.freeze({
+   pickedBarcodeLabelUploadRecovery: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label-retry", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   pickedSeparateBarcodeLabel: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-label", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   pickedPhotoSuggestBrand: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-brand", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  parentBarcodeIdentityConflict: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode-brand", PENCHANT_SMOKE_PARENT_BARCODE_CONFLICT: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   pickedPhotoBarcodeSuggestion: { PENCHANT_SMOKE_TAGGED_COMPOSER: "photo-barcode", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   taggedComposerBarcodeLookup: { PENCHANT_SMOKE_TAGGED_COMPOSER: "barcode-lookup", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   olderDirectPhotoReady: { PENCHANT_SMOKE_OLDER_DIRECT_PHOTO: "ready", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-indexed-parent-barcode-receipt.mjs b/scripts/test-indexed-parent-barcode-receipt.mjs
+new file mode 100644
+index 0000000..9009e6d
+--- /dev/null
++++ b/scripts/test-indexed-parent-barcode-receipt.mjs
+@@ -0,0 +1,15 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {reconcileIndexedParentBarcodeCandidates as resolve,reconcileIndexedBarcodeCandidates} from "../lib/indexedVariantBarcode.ts";
++const id=n=>"7c400000-0000-4000-8000-"+String(n).padStart(12,"0");
++const base={brand:{id:id(1),slug:"fixture-brand",name:"Fixture Brand"},product:{id:id(2),name:"Fixture Product",model:"A-1",category:"electronics"}};
++test("two direct barcode indexes must agree on full product and brand identity before suggesting",()=>{
++ assert.deepEqual(resolve([[base],[]]),{state:"match",candidate:base});assert.deepEqual(resolve([[base],[base]]),{state:"match",candidate:base});
++ for(const conflict of [{...base,product:{...base.product,model:"B-2"}},{...base,product:{...base.product,category:"home"}},{...base,brand:{...base.brand,name:"Other Brand"}},{...base,brand:{...base.brand,slug:"other-brand"}},{...base,product:{...base.product,id:base.product.id.toUpperCase()}}])assert.deepEqual(resolve([[base],[conflict]]),{state:"unavailable"});
++ assert.deepEqual(resolve([[base],null]),{state:"unavailable"});assert.deepEqual(resolve([[],[]]),{state:"missing"});assert.deepEqual(resolve([[base],[{...base,product:{...base.product,id:id(3)}}]]),{state:"ambiguous"});
++});
++test("variant barcode indexes reject a noncanonical UUID and oversized or contradictory identity",()=>{
++ const variant={...base,variant:{id:id(3),name:"Single"}};
++ for(const invalid of [{...variant,variant:{...variant.variant,id:id(3).toUpperCase()}},{...base,brand:{...base.brand,id:id(1).toUpperCase()}},{...base,product:{...base.product,name:"x".repeat(241)}}])assert.deepEqual(reconcileIndexedBarcodeCandidates([[invalid],[],[],[]]),{state:"unavailable"});
++ assert.deepEqual(resolve([[variant],[]]),{state:"unavailable"});
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 13ba747..0b47304 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -14025,7 +14025,7 @@ test(discoveryPhotoRecovery
+             if(q.has("id"))return r.fulfill({json:[make(6,"Wrong alias result")]});
+             if(q.get("name")==="ilike.%Zephyr%"){
+               queries++;
+-              return r.fulfill({json:phase==="broken"?[make(2,"Unrelated same maker"),make(3,"Zephyr wrong maker",null,{brand_id:id(99)})]:[make(7,"Zephyr radio")]});
++              return r.fulfill({json:phase==="broken"?[make(2,"Unrelated same maker"),make(3,"Zephyr wrong maker",null,{brand_id:id(99)})]:phase==="case"?[make(4,"Zephyr contradictory",null,{id:id(4).toUpperCase()}),make(7,"Zephyr radio")]:[make(7,"Zephyr radio")]});
+             }
+             if(q.get("model_number")==="ilike.%Zephyr%")return r.fulfill({json:[make(4,"Fixture receiver","Zephyr-X")]});
+             if(q.get("slug")==="like.zephyr%")return r.fulfill({json:phase==="broken"?[make(8,"Wrong slug",null,{slug:"different"})]:[]});
+@@ -14050,7 +14050,11 @@ test(discoveryPhotoRecovery
+         await search.fill("Crowded");
+         await visibleText("Showing up to 20 product suggestions. Narrow your search.").waitFor();
+         assert.equal(await page.getByRole("button",{name:/^Product suggestion: Crowded fixture/}).count(),20);
+-        await search.fill("Zephyr");
++        phase="case";await search.fill("Zephyr");await retry.waitFor();
++        await page.getByRole("button",{name:"Product suggestion: Zephyr radio",exact:true}).waitFor();
++        assert.equal(await page.getByRole("button",{name:"Product suggestion: Fixture receiver, Zephyr-X",exact:true}).count(),0);
++        assert.equal(await page.getByRole("button",{name:"Product suggestion: Zephyr contradictory",exact:true}).count(),0);
++        phase="correct";await retry.click();await page.getByRole("button",{name:"Product suggestion: Fixture receiver, Zephyr-X",exact:true}).waitFor();
+         await page.getByRole("button",{name:"Product suggestion: Zephyr radio",exact:true}).click();
+         await visibleText("Electronics · Filled from the product").waitFor();
+         assert.equal(await brand.inputValue(),"Fixture Maker");
+diff --git a/scripts/test-upload-product-response-coherence.mjs b/scripts/test-upload-product-response-coherence.mjs
+index 12fab52..12757c3 100644
+--- a/scripts/test-upload-product-response-coherence.mjs
++++ b/scripts/test-upload-product-response-coherence.mjs
+@@ -67,3 +67,20 @@ test("variant identity conflicts across UPC and GTIN indexes cannot reintroduce
+  assert.deepEqual(mergeVariants([a,b]),{ids:[],coherent:false,limited:false,conflictedIds:[id(2),id(3)]});
+  assert.deepEqual(mergeVariants([a,a]),{ids:[id(2)],coherent:true,limited:false,conflictedIds:[]});
+ });
++
++test("case-variant product IDs and contradictory maker metadata cannot be reintroduced by a clean page",()=>{
++ const good=page([row(2),row(3)],{kind:"all"});
++ const upper=page([row(2,{id:id(2).toUpperCase(),model_number:"Different"})],{kind:"all"});
++ assert.equal(upper.coherent,false);assert.deepEqual(upper.conflictedIds,[id(2)]);
++ assert.deepEqual(merge([good,upper]).rows.map(r=>r.id),[id(3)]);
++ const wrongMaker=page([row(3,{brand_id:id(9)})],{kind:"all"});
++ assert.deepEqual(merge([good,upper,wrongMaker]).rows,[]);
++ const oversize=page([row(2,{name:"x".repeat(241)})],{kind:"all"});assert.equal(oversize.coherent,false);assert.deepEqual(oversize.rows,[]);
++});
++test("a case-variant or invalid exact variant receipt fences the same canonical variant across indexes",()=>{
++ const v=(p,field,more={})=>({id:id(10),product_id:id(p),[field]:"012345678905",catalog_products:{id:id(p),brand_id:brand},...more});
++ const a=variants([v(2,"upc")],brand,"upc",["012345678905"],8);
++ const b=variants([v(3,"gtin",{id:id(10).toUpperCase()})],brand,"gtin",["012345678905"],8);
++ assert.deepEqual(mergeVariants([a,b]).ids,[]);assert.equal(mergeVariants([a,b]).coherent,false);
++ assert.deepEqual(new Set(mergeVariants([a,b]).conflictedIds),new Set([id(2),id(3)]));
++});

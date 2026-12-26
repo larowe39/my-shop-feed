@@ -1,0 +1,53 @@
+{
+  "baseSource": "a85438e0f9ae42dda46485982794545ca49338aa",
+  "candidateSource": "85390309cea682bc5d5ec5d5ef5564c66f9963d2",
+  "baseOverlaySha256": "2410ab5032f3f44e138b2a2acff287127eb1d3fd484cc5058b071a402b9a36c7",
+  "patchSha256": "2ccf443e68859a3d25c00566e93a8e1c426c965ea9dcb60484e50893172c618f",
+  "files": [
+    {
+      "path": "lib/indexedVariantBarcode.ts",
+      "beforeSha256": "4cdad0d983cbda348d4da529cef785dcdc25bfa19a8cb14d188e40ef4a80ce83",
+      "afterSha256": "33cf1a908ce4bee0370ee1074cb2fd7a809ff219b5def9c5fef64de4feb6e99a"
+    },
+    {
+      "path": "lib/uploadCatalog.ts",
+      "beforeSha256": "563cb72d7cb4f736d233fa039f01e7672c1ad364f184ef270e8f80c2974ebe11",
+      "afterSha256": "7158f73161091d59b43bb6bc6e4d189923700a0a2b92f44772df114d640c7c38"
+    },
+    {
+      "path": "lib/uploadCatalogAliasReceipt.ts",
+      "beforeSha256": "b0b9af3c1dd84751fc938204a3dd04a9a691eaf7279cb29221abe9fb88ff3ecc",
+      "afterSha256": "27b91ee7b117544d867a1608943dce3fffbc1a086795a232c9dec28e4b722b5b"
+    },
+    {
+      "path": "lib/uploadProductResponseCoherence.ts",
+      "beforeSha256": "4bb5f9f58b0722adaa941a43a51f01293c766f4d6c80e659569fe566bbd55af3",
+      "afterSha256": "662354636b7c9e932b1476a6b8b9ed7fbf8ad080eecac73c0e2487978e8598d2"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-tagged-upload.mjs",
+      "beforeSha256": "f078b7436f24537265cc775bcb01974dab5512aee5a45b53cf7bf1af2ae571c2",
+      "afterSha256": "6ae9a629a81077ccb7a780a493a2c8e2ff63d3b70f38c9d7f21e0739c7ea66f5"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "8a6664ac2e8cea919de2fe1cd3c2c8545b072f67d10ae2b014133aeed93c7209",
+      "afterSha256": "2a4f68af4ef9d35896fe8da655198beae282ddc3375a6dfc0d2c782984b2cabc"
+    },
+    {
+      "path": "scripts/test-indexed-parent-barcode-receipt.mjs",
+      "beforeSha256": null,
+      "afterSha256": "a877e5bcca7fff9b08916d85809e8d47853be1c41eb0c14e21bdd9048b75dbb1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "5bb084c494fead856916738c2eafd26a6c7a2d6e5e3ad878403c4acd6b71f063",
+      "afterSha256": "1c9c5d7474b9e5d3e4ce962b988a970af219effa42c47d36ef2d3f94aa585d2a"
+    },
+    {
+      "path": "scripts/test-upload-product-response-coherence.mjs",
+      "beforeSha256": "bad98aac1ee506652bb21fa10eafb8c291a670fe57badde160ab4a9459151960",
+      "afterSha256": "cdc915c7b57f757ebffd74ecfaa037847a1a57ddf4a825de3a139c7d90e6bf5d"
+    }
+  ]
+}
