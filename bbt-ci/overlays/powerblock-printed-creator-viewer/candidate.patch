@@ -1,0 +1,116 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 123c7f3..2f33dd7 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -206,6 +206,8 @@ const suites = Object.freeze({
+   reviewedRepCreatorViewerJourney:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rep-fitness",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   powerBlockCreatorViewerOn:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   powerBlockCreatorViewerOff:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  powerBlockPrintedCreatorViewerOn:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_CREATOR:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  powerBlockPrintedCreatorViewerOff:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_CREATOR:"1",PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT:"on",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock-off",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitPowerBlockCreatorViewerOn:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_POWERBLOCK:"1",PENCHANT_SMOKE_REP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"powerblock",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"rep-fitness-tagged",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedRepFitnessSourcePublish:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"rep-fitness",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   reviewedRepFitnessStarterPublish:{PENCHANT_SMOKE_REP_STARTER:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index bc7569a..4b3095e 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13902,17 +13902,37 @@ test(discoveryPhotoRecovery
+       }
+       if(process.env.PENCHANT_SMOKE_REP_STARTER==="1"){
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+-        const powerBlock=process.env.PENCHANT_SMOKE_POWERBLOCK==="1",maker=powerBlock?"PowerBlock":"REP Fitness";
+-        const sourceOn=officialPageMode===(powerBlock?"powerblock":"rep-fitness"),expectedUrl=powerBlock?"https://powerblock.com/products/pro-100-exp-adjustable-dumbbells":"https://repfitness.com/products/blackwing-adjustable-bench";
++        const printedCreator=process.env.PENCHANT_SMOKE_POWERBLOCK_PRINTED_CREATOR==="1",powerBlock=process.env.PENCHANT_SMOKE_POWERBLOCK==="1",maker=powerBlock?"PowerBlock":"REP Fitness";
++        const sourceOn=officialPageMode===(powerBlock?"powerblock":"rep-fitness"),expectedUrl=printedCreator?"https://powerblock.com/products/pro-50-adjustable-dumbbells":powerBlock?"https://powerblock.com/products/pro-100-exp-adjustable-dumbbells":"https://repfitness.com/products/blackwing-adjustable-bench";
+         const firstUrl=powerBlock?"https://powerblock.com/products/pro-32-adjustable-dumbbells":"https://repfitness.com/products/pr-4000-power-rack-pre-selected";
+         const secondUrl=powerBlock?"https://powerblock.com/products/pro-50-adjustable-dumbbells":"https://repfitness.com/products/pr-5000-power-rack-pre-selected";
+-        const text=powerBlock?"Synthetic adjustable dumbbell photo":"Synthetic home gym photo";await caption.fill(text);
++        const text=printedCreator?"Synthetic printed dumbbell photo":powerBlock?"Synthetic adjustable dumbbell photo":"Synthetic home gym photo";await caption.fill(text);
++        let photoBytes=Buffer.from(fixtureAvatarPng),names=[];
++        if(printedCreator){
++          const raster=async (label,offset=0)=>Buffer.from(await page.evaluate(({text,offset})=>{
++            const canvas=document.createElement("canvas");canvas.width=1400;canvas.height=620;const ctx=canvas.getContext("2d");
++            ctx.fillStyle="white";ctx.fillRect(0,0,1400,620);ctx.fillStyle="black";ctx.textAlign="center";let size=118;ctx.font="bold "+size+"px Arial";
++            while(ctx.measureText(text).width>1320){size-=4;ctx.font="bold "+size+"px Arial";}ctx.fillText(text,700,320+offset);
++            return canvas.toDataURL("image/png").split(",")[1];
++          },{text:label,offset}),"base64");
++          const pick=async(label,change=false,offset=0)=>{photoBytes=await raster(label,offset);const [file]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await file.setFiles({name:"synthetic-dumbbell.png",mimeType:"image/png",buffer:photoBytes});await visibleText("Photo Ready").waitFor();};
++          const hint=visibleText("Suggested from the label: Pro 50 Adjustable Dumbbells · Fitness. Exact printed dumbbell family; confirm the product. No installed weight, expansion stage, color or link is inferred.");
++          await pick("POWERBLOCK PRO 50");await hint.waitFor();assert.equal(await brand.inputValue(),"");
++          await pick("POWERBLOCK PRO",true);await visibleText("No supported product label was recognized. Your photo and caption are unchanged.").waitFor();assert.equal(await hint.count(),0);
++          await pick("POWERBLOCK PRO 50",true,9);await hint.waitFor();assert.equal(await brand.inputValue(),"");await button("Use label suggestion").press("Enter");
++          names=[null,"Pro 50 Adjustable Dumbbells"];
++          await visibleText("Fitness · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});assert.equal(await link.inputValue(),"");assert.equal(await brand.inputValue(),maker);assert.equal(await caption.inputValue(),text);
++          if(sourceOn){await visibleText("Official adjustable dumbbell family page only. Your photo does not establish installed weight, expansion stage, handle or color.").waitFor();await button("Add official product page").press("Enter");assert.equal(await link.inputValue(),expectedUrl);}
++          else assert.equal(await button("Add official product page").count(),0);
++          assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));
++        }else{
+         const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+-        await chooser.setFiles({name:"synthetic-gym.png",mimeType:"image/png",buffer:fixtureAvatarPng});await visibleText("Photo Ready").waitFor();
++        await chooser.setFiles({name:"synthetic-gym.png",mimeType:"image/png",buffer:photoBytes});await visibleText("Photo Ready").waitFor();
+         await brand.fill(maker);await button("Brand suggestion: "+maker).waitFor();
+         assert.equal(await button("Brand suggestion: "+maker+" · name only").count(),0);
+         await button("Brand suggestion: "+maker).press("Enter");
+-        const names=powerBlock?["Elite USA 90 EXP Adjustable Dumbbells","Pro 100 EXP Adjustable Dumbbells","Sport 24 Adjustable Dumbbells","Pro 32 Adjustable Dumbbells","Pro 50 Adjustable Dumbbells"]:["AB-5200 2.0 Adjustable Weight Bench","BlackWing Adjustable Weight Bench","Nighthawk Adjustable Bench","PR-4000 Power Rack (Pre-Selected)","PR-5000 Power Rack (Pre-Selected)","Ares 2.0 Cable Machine Attachment (6-Post Series)","Colorado Bar - 20kg","Rubber Coated Dumbbells 2.0"];
++        names=powerBlock?["Elite USA 90 EXP Adjustable Dumbbells","Pro 100 EXP Adjustable Dumbbells","Sport 24 Adjustable Dumbbells","Pro 32 Adjustable Dumbbells","Pro 50 Adjustable Dumbbells"]:["AB-5200 2.0 Adjustable Weight Bench","BlackWing Adjustable Weight Bench","Nighthawk Adjustable Bench","PR-4000 Power Rack (Pre-Selected)","PR-5000 Power Rack (Pre-Selected)","Ares 2.0 Cable Machine Attachment (6-Post Series)","Colorado Bar - 20kg","Rubber Coated Dumbbells 2.0"];
+         const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
+         const choices=page.getByRole("button",{name:/^Product suggestion:/});
+         for(const n of names)await button("Product suggestion: "+n).waitFor();assert.equal(await choices.count(),names.length);
+@@ -13940,12 +13960,13 @@ test(discoveryPhotoRecovery
+         await button("Product suggestion: "+names[1]).press("Enter");await visibleText("Fitness · Filled from the product").waitFor();
+         assert.equal(await link.inputValue(),"");assert.equal(await caption.inputValue(),text);assert.equal(publishWrites,0);
+         if(sourceOn){await add.press("Enter");assert.equal(await link.inputValue(),expectedUrl);}else assert.equal(await add.count(),0);
++        }
+         let uploads=0,posts=0,moderation=0,locator="",published=null;
+         await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/product-images/"),r=>{
+           const req=r.request();assert.equal(req.method(),"POST");const key=new URL(req.url()).pathname.split("/object/")[1];
+-          assert.ok(key.startsWith("product-images/"+commerceCreatorId+"/"));assert.deepEqual(req.postDataBuffer(),Buffer.from(fixtureAvatarPng));uploads++;locator=origin+"/storage/v1/object/public/"+key;return r.fulfill({json:{Key:key}});
++          assert.ok(key.startsWith("product-images/"+commerceCreatorId+"/"));assert.deepEqual(req.postDataBuffer(),photoBytes);uploads++;locator=origin+"/storage/v1/object/public/"+key;return r.fulfill({json:{Key:key}});
+         });
+-        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/public/product-images/"),r=>r.request().url()===locator&&r.request().method()==="GET"?r.fulfill({contentType:"image/png",body:Buffer.from(fixtureAvatarPng)}):r.fallback());
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/storage/v1/object/public/product-images/"),r=>r.request().url()===locator&&r.request().method()==="GET"?r.fulfill({contentType:"image/png",body:photoBytes}):r.fallback());
+         await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{
+           if(r.request().method()!=="POST")return r.fallback();
+           const value=r.request().postDataJSON();posts++;
+@@ -13968,6 +13989,7 @@ test(discoveryPhotoRecovery
+           const linkedId="93000000-0000-4000-8000-000000001001";
+           state.collectionAdditions??=[];
+           state.collectionAdditions.push(published,{...published,id:linkedId,title:"Synthetic linked bench comparison",catalog_product_id:"93000000-0000-4000-8000-000000001002",product_moderation:{...published.product_moderation,product_id:linkedId}});
++          if(printedCreator){const siblingId="93000000-0000-4000-8000-000000001003";state.collectionAdditions.push({...published,id:siblingId,title:"Synthetic sibling dumbbell photo",product_label:"Pro 32 Adjustable Dumbbells",url:null,product_moderation:{...published.product_moderation,product_id:siblingId}});}
+           await page.goto(origin+"/profile");await button("Sign Out").press("Enter");
+           await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();
+           await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(commerceBuyerEmail);
+@@ -13979,18 +14001,19 @@ test(discoveryPhotoRecovery
+           await button("Browse creator-tagged Fitness: "+(powerBlock?"Free Weights":"Weight Benches")).press("Enter");
+           await button("Browse creator-tagged Fitness: "+maker).press("Enter");
+           await button("Browse creator-tagged Fitness: "+names[1]).press("Enter");
++          if(printedCreator)assert.equal(await button("Open Synthetic sibling dumbbell photo").count(),0);
+           const tile=button("Open "+text);await tile.waitFor();await tile.locator("img").evaluate(img=>img.decode());
+           await tile.press("Enter");await page.waitForURL(u=>u.pathname==="/"+publishedSellerListingId);
+           await page.getByRole("heading",{name:text,exact:true}).waitFor();
+           await visibleText("Product named by creator: "+names[1]).waitFor();if(sourceOn)await visibleText("Optional product source").waitFor();else assert.equal(await button("Open Link").count(),0);
+           assert.equal(await button("Edit Post").count(),0);assert.equal(await button("Show tagged product").count(),0);
+-          let buyerSaved=false,buyerSaves=0;
++          let buyerSaved=false,buyerSaves=0,buyerSaveAttempts=0;
+           await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/product_saves",r=>{
+             const req=r.request();if(req.method()==="GET")return r.fulfill({json:buyerSaved?[{product_id:publishedSellerListingId}]:[]});
+-            if(req.method()==="POST"){const v=req.postDataJSON();assert.equal(v.product_id,publishedSellerListingId);assert.equal(v.user_id,commerceBuyerId);buyerSaved=true;buyerSaves++;return r.fulfill({status:201,json:[]});}
++            if(req.method()==="POST"){const v=req.postDataJSON();assert.equal(v.product_id,publishedSellerListingId);assert.equal(v.user_id,commerceBuyerId);buyerSaveAttempts++;if(printedCreator&&buyerSaveAttempts===1)return r.fulfill({status:503,json:{message:"Synthetic retry"}});buyerSaved=true;buyerSaves++;return r.fulfill({status:201,json:[]});}
+             return r.fallback();
+           });
+-          await button("Save product").press("Enter");await button("Remove saved product").waitFor();
++          await button("Save product").press("Enter");if(printedCreator){await page.getByRole("alert").filter({hasText:/save/i}).waitFor();assert.equal(buyerSaves,0);await button("Save product").press("Enter");}await button("Remove saved product").waitFor();
+           await page.reload();await button("Remove saved product").waitFor();await visibleText("Product named by creator: "+names[1]).waitFor();
+           if(sourceOn){await visibleText("Optional product source").waitFor();await visibleText("External site: "+new URL(expectedUrl).hostname).waitFor();}else assert.equal(await button("Open Link").count(),0);
+           assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0,"view and save are not outbound attempts");
+@@ -14000,7 +14023,7 @@ test(discoveryPhotoRecovery
+           const clicked=page.waitForResponse(r=>r.url()===origin+"/rest/v1/user_events"&&r.request().method()==="POST"&&r.request().postDataJSON().event_type==="shop_click");
+           await button("Open Link").press("Enter");await clicked;
+           assert.deepEqual(await page.evaluate(()=>globalThis.__repSourceOpens),[expectedUrl]);}
+-          assert.equal(state.shopClicks,0);assert.equal(state.commerceBuyerShopClicks,sourceOn?1:0);assert.equal(state.commerceBuyerSignIns,1);assert.equal(buyerSaves,1);
++          assert.equal(state.shopClicks,0);assert.equal(state.commerceBuyerShopClicks,sourceOn?1:0);assert.equal(state.commerceBuyerSignIns,1);assert.equal(buyerSaves,1);assert.equal(buyerSaveAttempts,printedCreator?2:1);
+           assert.deepEqual([uploads,posts,moderation,publishWrites],[1,1,1,0]);
+         }
+         assert.deepEqual(failures,[]);completeCreatorEndpoint(officialPageMode);return;
