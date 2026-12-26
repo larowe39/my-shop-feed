@@ -1,0 +1,104 @@
+diff --git a/app/(tabs)/categories.tsx b/app/(tabs)/categories.tsx
+index d70c143b..f179c690 100644
+--- a/app/(tabs)/categories.tsx
++++ b/app/(tabs)/categories.tsx
+@@ -36,7 +36,7 @@ import {ROOT_CATEGORY_PHOTO_WALL} from "../../lib/rootCategoryPhotoWall";
+ import {CategoryDirectoryPhotoWall} from "../../components/CategoryDirectoryPhotoWall";
+ 
+ export default function CategoriesScreen() {
+-  const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
++  const { styles, color, textStyle, themedText, placeholder, enabled: appearanceEnabled } = useAppearanceStyles(baseStyles);
+   const router = useRouter();
+   const { width, fontScale } = useWindowDimensions();
+   const columns = width < 350 || fontScale >= 1.3 ? 1 : 2;
+@@ -204,7 +204,7 @@ export default function CategoriesScreen() {
+   </>;
+   return (
+     <SafeAreaView edges={["top","left","right"]} style={styles.safeArea}>
+-      <StatusBar barStyle="dark-content"/>
++      {!appearanceEnabled && <StatusBar barStyle="dark-content" />}
+       <View style={styles.container}>
+       {wall?<CategoryDirectoryPhotoWall header={wallHeader} categoryIds={filteredCategoryIds} filterQuery={filterQuery}
+         refreshing={refreshing||retryingCounts} onRefresh={()=>void onRefresh()} onClear={clearCategoryFilter}/>:
+diff --git a/app/(tabs)/index.tsx b/app/(tabs)/index.tsx
+index 7b2e01fb..05b922c4 100644
+--- a/app/(tabs)/index.tsx
++++ b/app/(tabs)/index.tsx
+@@ -65,7 +65,7 @@ const FEED_WORDMARK_ONLY = process.env.EXPO_PUBLIC_PENCHANT_FEED_WORDMARK_ONLY =
+ const IMPRESSION_VIEWABILITY = { minimumViewTime: 350, viewAreaCoveragePercentThreshold: 45 };
+ 
+ export default function FeedScreen() {
+-  const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
++  const { styles, color, textStyle, themedText, placeholder, enabled: appearanceEnabled } = useAppearanceStyles(baseStyles);
+   const router = useRouter();
+   const { status: blocksStatus, canShowSeller } = useSellerBlocks();
+   const { user, session } = useAuth();
+@@ -760,7 +760,7 @@ export default function FeedScreen() {
+   if (loading && products.length === 0 && !feedCatalogRetry.retrying) {
+     return (
+       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
+-        <StatusBar barStyle="dark-content" />
++        {!appearanceEnabled && <StatusBar barStyle="dark-content" />}
+         {FEED_WORDMARK_ONLY && renderPinnedWordmark()}
+         {renderHeader(FEED_WORDMARK_ONLY, true)}
+         <View nativeID={feedPanelId} {...feedPanel} style={styles.center}>
+@@ -776,7 +776,7 @@ export default function FeedScreen() {
+     const stagingSignInRequired = !checking && stagingCatalogRequiresSignIn(userId, catalogErrorCode);
+     return (
+       <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
+-        <StatusBar barStyle="dark-content" />
++        {!appearanceEnabled && <StatusBar barStyle="dark-content" />}
+         {FEED_WORDMARK_ONLY && renderPinnedWordmark()}
+         {renderHeader(FEED_WORDMARK_ONLY, true)}
+         <View nativeID={feedPanelId} {...feedPanel} style={styles.center}>
+@@ -812,7 +812,7 @@ export default function FeedScreen() {
+ 
+   return (
+     <SafeAreaView edges={["top", "left", "right"]} style={styles.container}>
+-      <StatusBar barStyle="dark-content" />
++      {!appearanceEnabled && <StatusBar barStyle="dark-content" />}
+ 
+       {FEED_WORDMARK_ONLY ? renderPinnedWordmark(true) : renderHeader()}
+ 
+diff --git a/app/category/[category].tsx b/app/category/[category].tsx
+index a8799454..907112c7 100644
+--- a/app/category/[category].tsx
++++ b/app/category/[category].tsx
+@@ -98,7 +98,7 @@ export default function CategoryProductsScreen() {
+ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashionPractice }: {
+   categoryParam: string; initialBrand: string; viewerId?: string; onFashionPractice?:()=>void;
+ }) {
+-  const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
++  const { styles, color, textStyle, themedText, placeholder, enabled: appearanceEnabled } = useAppearanceStyles(baseStyles);
+   const router = useRouter();
+   const navigation = useNavigation();
+   const [focused,setFocused]=useState(()=>navigation.isFocused());
+@@ -693,7 +693,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+   </>;
+   return (
+     <SafeAreaView style={styles.safeArea}>
+-      <StatusBar barStyle="dark-content" />
++      {!appearanceEnabled && <StatusBar barStyle="dark-content" />}
+       <View style={styles.wrapper} testID="category-photos-screen">
+         {/* Top Header */}
+         <View style={styles.header}>
+diff --git a/scripts/test-penchant-appearance.mjs b/scripts/test-penchant-appearance.mjs
+index 1689fba3..b20abb09 100644
+--- a/scripts/test-penchant-appearance.mjs
++++ b/scripts/test-penchant-appearance.mjs
+@@ -52,3 +52,15 @@ test("browser appearance accepts only the exact key and current valid preference
+  assert.equal(changedBrowserAppearance(null,null),"system");
+  for(const malformed of ["Dark"," dark","invalid",true,null,undefined,{}]) assert.equal(storedAppearance(malformed),undefined);
+ });
++test("the appearance owner controls status bar on all native photo browse screens",async()=>{
++ const {readFileSync}=await import("node:fs");
++ const root=readFileSync(new URL("../app/_layout.tsx",import.meta.url),"utf8");
++ assert.match(root,/return enabled \? <StatusBar style=\{dark \? "light" : "dark"\} \/> : null/);
++ for(const file of ["../app/(tabs)/index.tsx","../app/(tabs)/categories.tsx","../app/category/[category].tsx"]){
++  const source=readFileSync(new URL(file,import.meta.url),"utf8");
++  assert.match(source,/enabled: appearanceEnabled/);
++  const occurrences=[...source.matchAll(/<StatusBar barStyle="dark-content"\s*\/>/g)];
++  assert.ok(occurrences.length);
++  for(const match of occurrences)assert.match(source.slice(Math.max(0,match.index-28),match.index),/\{!appearanceEnabled &&\s*$/);
++ }
++});

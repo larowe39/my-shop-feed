@@ -22,15 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: JBL home audio creator publish and returning viewer on off
-            engine: chromium
-            suites: --suite jblHomeAudioCreatorOn --suite jblHomeAudioCreatorOff
-          - group: Linux WebKit home audio original photo and returning viewer
-            engine: webkit
-            suites: --suite webkitJblHomeAudioCreatorOn
-          - group: Read-only named JBL audio and unchanged Keurig metadata
+          - group: Native dark status bar owner and paired browse source
             engine: native
             suites: ""
+          - group: Chromium appearance and centered browse continuity
+            engine: chromium
+            suites: --suite appearanceCrossTab --suite gatedFeedToCategoryPhotoWall
+          - group: WebKit dark appearance and category continuity
+            engine: webkit
+            suites: --suite webkitAppearanceCrossTab --suite webkitCanonicalCategoryDark
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -2960,6 +2960,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file jbl-home-audio-creator-readiness overlay.")
           PYOVERLAY
+      - name: Verify exact native-dark-statusbar overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/native-dark-statusbar")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="29c5640a909423c17c51fb5aa2854ed57c58769747a885f623b99218983df1df" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="723bc1ec23c8e732c243c54877800f8e846d8e852177a20c760fb366976f93d7"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 4-file native-dark-statusbar overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2969,13 +2990,13 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify bounded named audio and unchanged Home metadata receipts
+      - name: Verify status bar ownership and paired browse source
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reviewed-named-audio-readiness.mjs scripts/test-reviewed-named-home-readiness.mjs scripts/test-pilot-regressions.mjs
-          node scripts/build-reviewed-named-home-readiness.mjs --check
-          node scripts/build-reviewed-named-audio-readiness.mjs --check
+          node --experimental-strip-types --test scripts/test-penchant-appearance.mjs scripts/test-local-label-control-appearance.mjs scripts/test-app-account-route-coverage.mjs scripts/test-pilot-regressions.mjs
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/index.tsx" "app/(tabs)/categories.tsx" "app/category/[category].tsx" app/_layout.tsx
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

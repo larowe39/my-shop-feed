@@ -1,0 +1,28 @@
+{
+  "baseSource": "f049639eb5d7451c5a05f57e83329b8ede3ffe6b",
+  "candidateSource": "6b3ac1c5f4d670142c2b5a4ec8ee45e15eab277c",
+  "baseOverlaySha256": "29c5640a909423c17c51fb5aa2854ed57c58769747a885f623b99218983df1df",
+  "patchSha256": "723bc1ec23c8e732c243c54877800f8e846d8e852177a20c760fb366976f93d7",
+  "files": [
+    {
+      "path": "app/(tabs)/categories.tsx",
+      "beforeSha256": "647b9140898760f868d398ba1cbc851eb87f7c0fe7f678707751a62ee115a0c6",
+      "afterSha256": "a13408f1777f4acf1080f1578e2734e1f379b37e293362a742ccc09ba59a7ee4"
+    },
+    {
+      "path": "app/(tabs)/index.tsx",
+      "beforeSha256": "96d2968ee8db3e905c2f77632b7d335f9e26ed5fbf25e2cfa72c8ebd9f125525",
+      "afterSha256": "3df9479be0eaf25b6d25c8c9c9fcc4bac0d6f2be23793ca41391888e615c7a7d"
+    },
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "48857da41390bd583b0219b0c891bd869c570fecbca20c04b44cd604a87e85c0",
+      "afterSha256": "5d25bc2566ace530953b31e9b083a5deebd93a9db3d97f49f86649df7cba0ab4"
+    },
+    {
+      "path": "scripts/test-penchant-appearance.mjs",
+      "beforeSha256": "4cb68fd78c0dfdb3ad570c64d95062f06747b00cc7901f8df03c456d4a47384b",
+      "afterSha256": "0ea0ef45a5fc69023665affdb1d991ea78135f262d9959a8bfed5177c026e00a"
+    }
+  ]
+}
