@@ -22,12 +22,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Detail photo credential rotation baseline
+          - group: Full private practice niches and disabled boundary in Chromium
             engine: chromium
-            suites: --suite detailPhotoGestureCredentialRotation
-          - group: Detail photo gestures feature on and off
-            engine: chromium
-            suites: --suite detailPhotoGesturesOn --suite detailPhotoGesturesOff
+            suites: --suite discoveryPracticePhotoWall --suite discoveryPracticePhotoWallOff
+          - group: Practice niches in Linux WebKit dark mode and disabled boundary
+            engine: webkit
+            suites: --suite webkitDiscoveryPracticeDark --suite webkitDiscoveryPracticeOff
+          - group: Practice policies and all 72 exact paired native assets
+            engine: native
+            suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -3104,6 +3107,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file detail-contact-credential-baseline overlay.")
           PYOVERLAY
+      - name: Verify exact full-practice-niches overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/full-practice-niches")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="bb6211b6f6bf3d49b4b0a31a91d4b4f2381f4354435be25e984ab923ac31f55e" and len(m["files"])==27
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c7fab55398561d84e5263363b209998d816cf0d492cd81ecaa09b67ce4b121ee"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 27-file full-practice-niches overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3117,9 +3141,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-feed-photo-tap-coordinator.mjs scripts/test-root-grid-contact.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-discovery-practice.mjs scripts/test-verify-fashion-practice-artwork.mjs scripts/test-pilot-regressions.mjs scripts/test-fashion-practice.mjs scripts/test-native-pilot-receipt.mjs scripts/test-assess-private-pilot-evidence.mjs scripts/test-app-account-route-coverage.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/index.tsx" components/ProductFeedCard.tsx components/ProductGrid.tsx hooks/use-feed-photo-tap.ts
+          node scripts/check-native-pilot.mjs --discovery-practice-fixture app/practice-discover.tsx app/_layout.tsx components/DiscoveryPracticePanel.tsx components/ProductGrid.tsx lib/discoveryPractice.ts lib/discoveryPracticeArtwork.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

@@ -1,0 +1,143 @@
+{
+  "baseSource": "978b561198bb115a2ce68adea2f707205f733970",
+  "candidateSource": "e7852df62178dc995d653742d67838d708802169",
+  "baseOverlaySha256": "bb6211b6f6bf3d49b4b0a31a91d4b4f2381f4354435be25e984ab923ac31f55e",
+  "patchSha256": "c7fab55398561d84e5263363b209998d816cf0d492cd81ecaa09b67ce4b121ee",
+  "files": [
+    {
+      "path": "assets/discovery-practice/discovery-33.png",
+      "beforeSha256": null,
+      "afterSha256": "05c97913956ab8f6cd854e1b549799c310b533d39263a7c5140498b7a6ff46f3"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-34.png",
+      "beforeSha256": null,
+      "afterSha256": "d087e9eef70cdc228c9ca489be295342e8659332c0bf09abbef786b6d1839c28"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-35.png",
+      "beforeSha256": null,
+      "afterSha256": "c4e2d6e6b9140f8b80a5f169fd816c9d33eeacae3926da042fa7539d9e542ea3"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-36.png",
+      "beforeSha256": null,
+      "afterSha256": "aa1865a98aa3fe30ec6f6027363bfc2ba3130ed73417daa48609b1102de65956"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-37.png",
+      "beforeSha256": null,
+      "afterSha256": "330b66d642461eae36d112fc79c03ca458fc643b2ba0cea4516c0bc5a22db009"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-38.png",
+      "beforeSha256": null,
+      "afterSha256": "f554ff9424d97647e3244205dc447df5c61dbb6c62e04a5d28b54554a0ce7c52"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-39.png",
+      "beforeSha256": null,
+      "afterSha256": "204907fc6b61561dfd9be47be854edc403985e6deab49458fef9d76c9afee3eb"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-40.png",
+      "beforeSha256": null,
+      "afterSha256": "5faad3685b4b922db03437b9f51fce2b687fc73ed8b4491436fefdf90a7e28ae"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-41.png",
+      "beforeSha256": null,
+      "afterSha256": "714e465705a9303467201ed3689cc70965d9a020c3689b38818d67b64e4511ab"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-42.png",
+      "beforeSha256": null,
+      "afterSha256": "cf492ea1fff2af97d6229fc658c353d58b3445543259d7f64f4fbd151227b2a4"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-43.png",
+      "beforeSha256": null,
+      "afterSha256": "b1faf17cc881055281d57ff247595adfe835ca7946a0ee1dd2b8761b26a01d2b"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-44.png",
+      "beforeSha256": null,
+      "afterSha256": "2045d1274594cc6e02d3549c898f5b2b2f2ed099f9d0bd22074d32367bfbc16e"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-45.png",
+      "beforeSha256": null,
+      "afterSha256": "d069a0dd9a1ddbdeb7667aebe66d7aa0adab889b6e850bdf6a3728c55543905c"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-46.png",
+      "beforeSha256": null,
+      "afterSha256": "fcffb54c855d89ec375551ec2bb0f0fe8a366ebc03342f0eeef918244a551edc"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-47.png",
+      "beforeSha256": null,
+      "afterSha256": "10d9740cb6750015074e59d67fd0b1fc55e8dd1506c830c4ffe32a856ed3bd1b"
+    },
+    {
+      "path": "assets/discovery-practice/discovery-48.png",
+      "beforeSha256": null,
+      "afterSha256": "52cc76ba6c8a3f23c75920b41c096f33ffb6f8280eff797def6219c2cd3608c4"
+    },
+    {
+      "path": "assets/discovery-practice/manifest.json",
+      "beforeSha256": "319462f0086adbe5c401109b39c38b30dd3b5771856e7ccd0577fe5e271c39c5",
+      "afterSha256": "186a61ae1a00d9f0f23b73fb076f85466d8419bbe117008debff7fccb4cefb90"
+    },
+    {
+      "path": "lib/discoveryPractice.ts",
+      "beforeSha256": "a602bb8eab6ed7444938a4d9f1f651e8a3c633756ea74518eabf2ff8236f7981",
+      "afterSha256": "726c3ae48857cf558e8d1d9dbfa0b56f063cffd2c350d5deaebd04594663e3a5"
+    },
+    {
+      "path": "lib/discoveryPracticeArtwork.ts",
+      "beforeSha256": "184a91960de5cd5fade928eb0dbfbe715e9738aaa5d5097efb23f975fe26546e",
+      "afterSha256": "60b25b051e5d92220b725052ea6667aaebf65795aa6d673e96929f1abeb3f8f1"
+    },
+    {
+      "path": "scripts/assess-pilot-flag-plan.mjs",
+      "beforeSha256": "9b3704f9485d17dff98dda514cee2a4f2d4f2a6652aca40516da6406413edc1f",
+      "afterSha256": "1aebc589787e858be968fc883cc1cee71ea68c50694c9564080b6182ee357daa"
+    },
+    {
+      "path": "scripts/assess-private-pilot-evidence.mjs",
+      "beforeSha256": "80ddc7d0a9f1a0edf8223210b061892c3ba111701771eb3d73636d97961f7973",
+      "afterSha256": "b44ae12be0027ba8a47a54c9e92fcbe66b5b5f438113b4441f5a41a7f6d64393"
+    },
+    {
+      "path": "scripts/check-native-pilot.mjs",
+      "beforeSha256": "2bb1834967f27d92c502359a9b3e72d5bdb7b081ebf7d1b25df5ee36001d927a",
+      "afterSha256": "816d44b27bad7cf5f52ba11c19385f91a14073d8b1403fdce6af23ca74ff7abb"
+    },
+    {
+      "path": "scripts/generate-discovery-practice-art.py",
+      "beforeSha256": "064b478912e1cfcea8245ea889ed2f41a56e9a030bc618792e46a472e59de864",
+      "afterSha256": "ca3347e69f3d6e30a9c9259c05d8791694ff933fbb0e59842b21d37909e7de7d"
+    },
+    {
+      "path": "scripts/test-discovery-practice.mjs",
+      "beforeSha256": "08dc72060ae19b624e003d60e4dbdf24d4f7390094b0df5970986f692fd646e8",
+      "afterSha256": "b326b0bbbf9dc6f1e6c10dcf1d4b2702e211dd2b7ce64f680c456a55a69df36f"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c017e019ab5914d58c55f222e3b745b146e35f3cd36b740cba0d7b9bccceda87",
+      "afterSha256": "9a1e968af072aa41108244e843884879f28ecde4b08338265ae71295409acb05"
+    },
+    {
+      "path": "scripts/test-verify-fashion-practice-artwork.mjs",
+      "beforeSha256": "0b97ed613b630e5544bf29d36c7b5e98d46c256dfe62607952770fe602719c38",
+      "afterSha256": "b309133c4fa6b69b891eb1a8bd773c50d099f5c54e4dfddd8245d27ea3dee91a"
+    },
+    {
+      "path": "scripts/verify-fashion-practice-artwork.mjs",
+      "beforeSha256": "df55f8832c0510b0d88745d967edb2acdb27f37bb0105c2b8aa8b28b3b1d5e8b",
+      "afterSha256": "657375381548332a933523ee5ccebb23a277311fbcd9d5787102883e6a8f70c5"
+    }
+  ]
+}
