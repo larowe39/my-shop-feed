@@ -1,0 +1,58 @@
+{
+  "baseSource": "7b31cb7e32dba72f24bb9ce532aeefbdaf87bd89",
+  "candidateSource": "e468606c4c6128492f7f511aff3427b02c8e23b1",
+  "baseOverlaySha256": "81be86a4f09b1923279128810c88caafc88d4b1c973f0ffe5b0013a3ea5cca48",
+  "patchSha256": "46576f47718ea71f02b834c8fafe7f6f928b61a323115cf104c2ddcca61d66ab",
+  "files": [
+    {
+      "path": "components/ModeratedProductImage.tsx",
+      "beforeSha256": "1ef497fd7d4d7a2cf75156322c1966c4736125f2503d5704dae971b62ceb0ac3",
+      "afterSha256": "12834da46fc330b67b42c12f733c01c3a822b644fe860163abfc39d208be7160"
+    },
+    {
+      "path": "hooks/ProductsContext.tsx",
+      "beforeSha256": "3e4232433a0fb5d7324a9dd1373278189c8f5591d28e998cb059118c33b06018",
+      "afterSha256": "083b1c33cb8c43419ffa56b325ed52ca9bad13a8f145dc8f65897da033773742"
+    },
+    {
+      "path": "lib/publicListingPhotoUri.ts",
+      "beforeSha256": null,
+      "afterSha256": "bfdab5354b30d7f49056777eeb07012a57b646fcd8371b4a7baea27c68dafb67"
+    },
+    {
+      "path": "lib/relatedListings.ts",
+      "beforeSha256": "aad2b5fdb6e4c33f50efe33967645657579e523cedee80e5062b45a190bd880d",
+      "afterSha256": "348445e95622a230d68fe069da42a9690926a47fe4076c808b830c4d380914b7"
+    },
+    {
+      "path": "lib/relatedPhotoIdentity.ts",
+      "beforeSha256": "5707e53b10d6b1ea1462611610d5374dc8a41f98e1b163ca405516231ae11e19",
+      "afterSha256": "d7456c6eb69d24fc876ad7f77384acdce60e74a40972aa5cf82e1519729bf26a"
+    },
+    {
+      "path": "lib/relatedPhotoWall.ts",
+      "beforeSha256": "76c43d6b912c375203dc3f5b95595883c80be37daf22a68b12ff06438f8e16db",
+      "afterSha256": "cea6326dcaa07482ff0c07741f66d4f5f55bbf0f24e0db173faa6f4bb40a15df"
+    },
+    {
+      "path": "scripts/staging/read-ikea-furniture-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "dab6c1d8d03f6797175cbae0aa2ea661a75fd6f1bbb1e3bbb339ff6f40b65fb0"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "c297f6e38d438f49f266eab06be8817364547b0cacd5fe8b3dcd9906719a1911",
+      "afterSha256": "3ba3bec728e86e5380d06a8abe512b421f52725f7d1dca99f70b16311af596a6"
+    },
+    {
+      "path": "scripts/test-public-listing-photo-uri.mjs",
+      "beforeSha256": null,
+      "afterSha256": "4812e376522e7ad105527fafae510226f04dca154216388c0ea089ac43a67bfc"
+    },
+    {
+      "path": "scripts/test-staging-ikea-furniture-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "9faa6bf89694e2055bf864c5e926bfb18bbe8d40e5a1c5e3ee6ed7243012ac34"
+    }
+  ]
+}

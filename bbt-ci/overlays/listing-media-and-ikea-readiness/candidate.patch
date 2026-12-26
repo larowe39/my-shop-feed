@@ -1,0 +1,341 @@
+diff --git a/components/ModeratedProductImage.tsx b/components/ModeratedProductImage.tsx
+index 2335b93..6cb60c4 100644
+--- a/components/ModeratedProductImage.tsx
++++ b/components/ModeratedProductImage.tsx
+@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+ import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+ import { useAuth } from "../hooks/AuthContext";
+ import { trackEvent } from "../lib/analytics";
+-import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
++import {listingPhotoLocator, type ListingPhotoLocator} from "../lib/publicListingPhotoUri";
+ import { PhotoRetryNotice } from "./PhotoRetryNotice";
+ import { finishPublicPhotoAttempt, MAX_PUBLIC_PHOTO_RETRIES, retryPublicPhotoAttempt, type PublicPhotoAttempt } from "../lib/publicPhotoAttempt";
+ import { StagingListingPhoto } from "./StagingListingPhoto";
+@@ -33,12 +33,13 @@ type Props = {
+ export function ModeratedProductImage(props: Props) {
+   const { user } = useAuth();
+   const visibility = listingMediaPolicy(props.moderation);
+-  const hidden = visibility === "hidden";
++  const hidden = visibility === "hidden"||!!(props.productId&&props.moderation?.product_id&&props.productId!==props.moderation.product_id);
+   const concealed = visibility === "covered";
+   // Disclosure applies to the exact photo and never carries over to a
+   // different listing, replacement photo, or moderation state.
+-  const surfaceKey = JSON.stringify([user?.id, props.productId, props.uri, hidden, concealed, props.allowReveal ?? true]);
+-  return <ListingImageSurface key={surfaceKey} hidden={hidden} concealed={concealed} expectedViewerId={user?.id} {...props} />;
++  const locator=listingPhotoLocator(props.uri);
++  const surfaceKey = JSON.stringify([user?.id, props.productId, locator?.uri, hidden, concealed, props.allowReveal ?? true]);
++  return <ListingImageSurface key={surfaceKey} hidden={hidden} concealed={concealed} expectedViewerId={user?.id} {...props} locator={locator} />;
+ }
+ 
+ function ListingImageSurface({
+@@ -61,14 +62,15 @@ function ListingImageSurface({
+   hidden,
+   concealed,
+   expectedViewerId,
+-}: Props & { hidden: boolean; concealed: boolean; expectedViewerId?:string }) {
++  locator,
++}: Props & { hidden: boolean; concealed: boolean; expectedViewerId?:string;locator:ListingPhotoLocator|null }) {
+   const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
+   const [revealed, setRevealed] = useState(false);
+   if (hidden || (concealed && (!allowReveal || !revealed))) {
+     return (
+       <View style={[style, styles.cover]}>
+         <Text style={themedText(styles.warning)}>{hidden ? "Image unavailable" : "Sensitive content"}</Text>
+-        {!hidden && allowReveal && !!uri && (
++        {!hidden && allowReveal && !!locator && (
+           <Pressable
+             accessibilityRole="button"
+             style={styles.revealButton}
+@@ -90,13 +92,14 @@ function ListingImageSurface({
+     );
+   }
+   if (!uri) return null;
+-  if (isPrivateStagingListingPhoto(uri)) {
+-    return <StagingListingPhoto uri={uri} sellerId={sellerId} productId={productId} moderation={moderation} style={style} resizeMode={resizeMode} allowRetry={allowPrivateRetry} onLoad={trackReviewedPrivatePhoto?onLoad:undefined} onError={trackReviewedPrivatePhoto?onError:undefined} onDecodedSource={trackReviewedPrivatePhoto?onDecodedPrivateSource:undefined} />;
++  if(!locator)return <View style={[style,styles.cover]}><Text style={themedText(styles.warning)}>Image unavailable</Text></View>;
++  if (locator.kind==="private") {
++    return <StagingListingPhoto uri={locator.uri} sellerId={sellerId} productId={productId} moderation={moderation} style={style} resizeMode={resizeMode} allowRetry={allowPrivateRetry} onLoad={trackReviewedPrivatePhoto?onLoad:undefined} onError={trackReviewedPrivatePhoto?onError:undefined} onDecodedSource={trackReviewedPrivatePhoto?onDecodedPrivateSource:undefined} />;
+   }
+-  if (allowPublicRetry) return <RetryablePublicListingImage uri={uri} style={style} resizeMode={resizeMode} onLoad={onLoad}
++  if (allowPublicRetry) return <RetryablePublicListingImage uri={locator.uri} style={style} resizeMode={resizeMode} onLoad={onLoad}
+     publicAccessibilityLabel={concealed ? undefined : publicAccessibilityLabel}
+     onReportPublicImageProblem={concealed ? undefined : onReportPublicImageProblem} />;
+-  return <Image source={{ uri, cache: publicCachePolicy }} style={style} resizeMode={resizeMode} onError={onError} onLoad={onLoad} />;
++  return <Image source={{ uri:locator.uri, cache: publicCachePolicy }} style={style} resizeMode={resizeMode} onError={onError} onLoad={onLoad} />;
+ }
+ 
+ function RetryablePublicListingImage({ uri, style, resizeMode, onLoad, onReportPublicImageProblem, publicAccessibilityLabel }:
+diff --git a/hooks/ProductsContext.tsx b/hooks/ProductsContext.tsx
+index cfd2a8d..51e896b 100644
+--- a/hooks/ProductsContext.tsx
++++ b/hooks/ProductsContext.tsx
+@@ -7,6 +7,7 @@ import { CREATOR_FASHION_DETAILS,missingCreatorFashionDetailsColumn } from "../l
+ import { REQUIRE_APP_ACCOUNT } from "../lib/requireAppAccount";
+ import { PHOTO_POST_CAPTION_ENABLED } from "../lib/photoPostCaption";
+ import { listingMediaPolicy } from "../lib/listingMediaPolicy";
++import {catalogHeadConflictingPhotoIds,relatedPhotoIdentitySet,relatedPhotoIdentity} from "../lib/relatedPhotoIdentity";
+ import { confirmListingEditWrite,listingEditReceiptMatchesPatch } from "../lib/listingEditWrite";
+ import { catalogReadWithDeadline } from "../lib/catalogReadDeadline";
+ import {MEMBERSHIP_PAGE_SIZE,readCompleteUuidMembership} from "../lib/completeUuidMembership";
+@@ -330,6 +331,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+     }));
+     const hiddenIds = new Set(mapped.filter((product) => listingMediaPolicy(product.moderation) === "hidden")
+       .map((product) => product.id));
++    for(const id of catalogHeadConflictingPhotoIds(mapped))hiddenIds.add(id);
+     const rows = mapped.filter((product) => !hiddenIds.has(product.id));
+     const catalogProductIds = Array.from(
+       new Set(rows.map((product) => product.catalog_product_id).filter(Boolean))
+@@ -1009,11 +1011,12 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
+         feedDetailWithheld?.revision===feedWindow.revision) {
+       for(const id of feedDetailWithheld.ids) withheld.add(id);
+     }
++    const withheldIdentities=relatedPhotoIdentitySet(withheld);
+     const visible = products.filter((product) => {
+-      if (!withheld.has(product.id) && canShowSeller(product.user_id)) return true;
++      if (!withheldIdentities.has(relatedPhotoIdentity(product.id)) && canShowSeller(product.user_id)) return true;
+       // Keep only the ID. No blocked seller photo or other listing fields
+       // are exposed to screens that need to distinguish absent from withheld.
+-      withheld.add(product.id);
++      withheld.add(product.id);withheldIdentities.add(relatedPhotoIdentity(product.id));
+       return false;
+     });
+     return { visibleProducts: visible, withheldCatalogProductIds: withheld };
+diff --git a/lib/publicListingPhotoUri.ts b/lib/publicListingPhotoUri.ts
+new file mode 100644
+index 0000000..4916450
+--- /dev/null
++++ b/lib/publicListingPhotoUri.ts
+@@ -0,0 +1,23 @@
++import {isPrivateStagingListingPhoto} from "./stagingListingPhotos.ts";
++export type ListingPhotoLocator={kind:"public"|"private";uri:string};
++/** A listing stores an ordinary public locator or the known private Staging
++ * locator. It must never pass signed/authenticated storage URLs or bearer-like
++ * query parameters directly to a platform image loader. */
++export function listingPhotoLocator(value:string|null|undefined):ListingPhotoLocator|null{
++ const uri=value?.trim();if(!uri)return null;
++ try{
++  const parsed=new URL(uri);
++  const safeTransport=parsed.protocol==="https:"||(parsed.protocol==="http:"&&["127.0.0.1","localhost"].includes(parsed.hostname));
++  if(!safeTransport||parsed.username||parsed.password)return null;
++  const storagePath=parsed.pathname.toLowerCase();
++  if(storagePath.includes("/storage/v1/")&&!storagePath.startsWith("/storage/v1/object/public/")&&!storagePath.startsWith("/storage/v1/render/image/public/"))return null;
++  let credentialQuery=false;
++  parsed.searchParams.forEach((_value,key)=>{if(/^(?:token|access_token|auth|authorization|signature|sig|x-amz-.+|x-goog-.+)$/i.test(key))credentialQuery=true;});
++  if(credentialQuery)return null;
++  if(isPrivateStagingListingPhoto(uri)){
++   if(parsed.search||parsed.hash)return null;
++   return {kind:"private",uri:parsed.href};
++  }
++  return {kind:"public",uri:parsed.href};
++ }catch{return null;}
++}
+diff --git a/lib/relatedListings.ts b/lib/relatedListings.ts
+index 412ae34..5a30c03 100644
+--- a/lib/relatedListings.ts
++++ b/lib/relatedListings.ts
+@@ -3,7 +3,7 @@ import { CATEGORIES, matchProductCategory, publicDiscoveryDisplaysPost } from ".
+ import type { Product } from "../hooks/ProductsContext";
+ import { resolveStoreLink } from "./storeLink.ts";
+ import { normalizeSearchQuery } from "./searchRanking.ts";
+-import { isPrivateStagingListingPhoto } from "./stagingListingPhotos.ts";
++import {listingPhotoLocator} from "./publicListingPhotoUri.ts";
+ import { publicPhotoPostCaption } from "./photoPostCaption.ts";
+ 
+ function isLimited(product: Product) {
+@@ -15,23 +15,8 @@ function isLimited(product: Product) {
+ export function relatedPhotoPreview(item: {image_url?:string|null;moderation?:ListingModerationFields}): string | null {
+   const status = item.moderation?.status;
+   if (listingMediaPolicy(item.moderation) !== "visible" || (status && status !== "approved")) return null;
+-  const uri = item.image_url?.trim();
+-  if (!uri || isPrivateStagingListingPhoto(uri)) return null;
+-  try {
+-    const parsed = new URL(uri);
+-    const safeTransport = parsed.protocol === "https:" ||
+-      (parsed.protocol === "http:" && ["127.0.0.1", "localhost"].includes(parsed.hostname));
+-    // Signed/authenticated object paths and credential-bearing links are
+-    // not public previews. Normal image-resize query parameters stay valid.
+-    const storagePath=parsed.pathname.toLowerCase();
+-    if(storagePath.includes("/storage/v1/")&&!storagePath.includes("/storage/v1/object/public/")&&!storagePath.includes("/storage/v1/render/image/public/"))return null;
+-    let credentialQuery=false;
+-    parsed.searchParams.forEach((_value,key)=>{if(/^(?:token|access_token|auth|authorization|signature|sig|x-amz-.+|x-goog-.+)$/i.test(key))credentialQuery=true;});
+-    if(credentialQuery)return null;
+-    return safeTransport && !parsed.username && !parsed.password ? parsed.href : null;
+-  } catch {
+-    return null;
+-  }
++  const locator=listingPhotoLocator(item.image_url);
++  return locator?.kind==="public"?locator.uri:null;
+ }
+ 
+ // Keep the related-row story short and only link it to the same public photo.
+diff --git a/lib/relatedPhotoIdentity.ts b/lib/relatedPhotoIdentity.ts
+index 8b32564..43e4406 100644
+--- a/lib/relatedPhotoIdentity.ts
++++ b/lib/relatedPhotoIdentity.ts
+@@ -16,3 +16,10 @@ export function relatedPhotoModerationAgrees(row:{id:string;moderation?:{product
+  // match the row exactly; never borrow another listing's approval.
+  return row.moderation?.product_id==null||row.moderation.product_id===row.id;
+ }
++
++/** The shared catalog head cannot pass conflicting or mismatched approval
++ * rows downstream even when a consumer does not use a photo wall. */
++export function catalogHeadConflictingPhotoIds<T extends {id:string;moderation?:{product_id?:string|null}|null}>(rows:readonly T[]):Set<string>{
++ const conflicts=conflictingRelatedPhotoIdentities(rows);
++ return new Set(rows.filter(row=>conflicts.has(relatedPhotoIdentity(row.id))||!relatedPhotoModerationAgrees(row)).map(row=>row.id));
++}
+diff --git a/lib/relatedPhotoWall.ts b/lib/relatedPhotoWall.ts
+index e4590ca..908e62d 100644
+--- a/lib/relatedPhotoWall.ts
++++ b/lib/relatedPhotoWall.ts
+@@ -2,7 +2,7 @@ import type { Product } from "../hooks/ProductsContext.tsx";
+ import { publicDiscoveryDisplaysPost, CATEGORIES, matchProductCategory } from "../constants/categories.ts";
+ import { listingMediaPolicy } from "./listingMediaPolicy.ts";
+ import { relatedPhotoPreview } from "./relatedListings.ts";
+-import { isPrivateStagingListingPhoto } from "./stagingListingPhotos.ts";
++import {listingPhotoLocator} from "./publicListingPhotoUri.ts";
+ import { normalizeSearchQuery } from "./searchRanking.ts";
+ import {relatedPhotoIdentity,relatedPhotoIdentitySet,conflictingRelatedPhotoIdentities,relatedPhotoModerationAgrees} from "./relatedPhotoIdentity.ts";
+ import { TAGGED_PHOTO_COMPOSER } from "./taggedComposerMode.ts";
+@@ -23,7 +23,7 @@ export function relatedPhotoBackCount(stack:Stack|undefined,anchor:string,canGoB
+ }
+ 
+ function candidatePhoto(row:Product){
+- return relatedPhotoModerationAgrees(row)&&(!!relatedPhotoPreview(row)||isPrivateStagingListingPhoto(row.image_url)&&row.moderation?.status==="approved"&&listingMediaPolicy(row.moderation)==="visible");
++ return relatedPhotoModerationAgrees(row)&&(!!relatedPhotoPreview(row)||listingPhotoLocator(row.image_url)?.kind==="private"&&row.moderation?.status==="approved"&&listingMediaPolicy(row.moderation)==="visible");
+ }
+ /** Photo-led relevance, not offer comparison. Distinct photos of the same
+  * canonical product are useful; destination equality and price are irrelevant. */
+diff --git a/scripts/staging/read-ikea-furniture-readiness.sql b/scripts/staging/read-ikea-furniture-readiness.sql
+new file mode 100644
+index 0000000..4df5297
+--- /dev/null
++++ b/scripts/staging/read-ikea-furniture-readiness.sql
+@@ -0,0 +1,51 @@
++-- Exact six reviewed IKEA furniture configurations, public metadata only.
++-- Designated Staging SQL editor only after separate explicit approval.
++-- No posts, accounts, photos, feedback or user event records.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,article, family_slug,family_name) as (
++ values
++  ('ikea-billy-20522046','BILLY Bookcase, white, 31 1/2 x 11 x 79 1/2 in','205.220.46','billy','BILLY'),
++  ('ikea-kallax-20631663','KALLAX Shelf Unit, white, 30 1/8 x 57 5/8 in','206.316.63','kallax','KALLAX'),
++  ('ikea-lack-80104268','LACK Side Table, black-brown, 21 5/8 x 21 5/8 in','801.042.68','lack','LACK'),
++  ('ikea-strandmon-90359829','STRANDMON Wing Chair, Nordvalla dark gray','903.598.29','strandmon','STRANDMON'),
++  ('ikea-alex-00473546','ALEX Drawer Unit, white, 14 1/8 x 27 1/2 in','004.735.46','alex','ALEX'),
++  ('ikea-hemnes-70576193','HEMNES 3-Drawer Dresser, white stain, 42 1/2 x 19 5/8 x 37 3/4 in','705.761.93','hemnes','HEMNES')
++), inspection as (
++ select e.*,
++   (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++   (select count(*) from public.catalog_brands b where b.slug='ikea' and b.name='IKEA') as maker_count,
++   (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++       where c.slug='home' and c.name='Home' and s.slug='furniture' and s.name='Furniture' and s.parent_subcategory_id is null) as path_count,
++   (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++       where b.slug='ikea' and regexp_replace(coalesce(p.model_number,''),'[^0-9]','','g')=replace(e.article,'.','')) as article_claims,
++   (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++       where p.slug=e.product_slug and b.slug='ikea' and b.name='IKEA' and p.name=e.product_name and p.model_number=e.article) as exact_identity,
++   (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++       join public.catalog_categories c on c.id=s.category_id join public.catalog_product_families f on f.id=p.family_id
++       where p.slug=e.product_slug and c.slug='home' and c.name='Home' and s.slug='furniture' and s.name='Furniture'
++         and s.parent_subcategory_id is null and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name
++         and f.subcategory_id=s.id) as exact_path_family,
++   (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++       and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
++       and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_unbundled_parent
++ from expected e
++), outcomes as (
++ select product_slug,article,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when article_claims<>1 then 'article-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_unbundled_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-configuration' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public furniture metadata only, not photo identity or device verification',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-configuration'),
++ 'ikea_configurations_present',count(*)=6 and bool_and(outcome='exact-reviewed-configuration'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as ikea_configuration_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 3650b79..a3946de 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -2297,7 +2297,7 @@ test(discoveryPhotoRecovery
+       const mismatch=row(23,"Wrong approval listing",{id:mismatchId,product_moderation:{product_id:anchor.id,status:"approved",is_hidden:false,is_blurred:false}});
+       const signed=row(24,"Signed sibling must not be loaded",{image_url:origin+"/storage/v1/object/sign/product-images/private.png?token=synthetic-fixture"});
+       const additions=identityCase?[collision,collision2,mismatch,signed]:[];
+-      let detailBadReads=0,checkingDetail=false;
++      let detailBadReads=0,checkingDetail=identityCase;
+       if(identityCase)await page.route(u=>u.origin===origin&&u.pathname==="/storage/v1/object/sign/product-images/private.png",r=>{if(checkingDetail)detailBadReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+       const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions];
+       let pickerMediaGate=null;
+diff --git a/scripts/test-public-listing-photo-uri.mjs b/scripts/test-public-listing-photo-uri.mjs
+new file mode 100644
+index 0000000..925fffb
+--- /dev/null
++++ b/scripts/test-public-listing-photo-uri.mjs
+@@ -0,0 +1,21 @@
++import test from "node:test";import assert from "node:assert/strict";
++import {listingPhotoLocator} from "../lib/publicListingPhotoUri.ts";
++import {catalogHeadConflictingPhotoIds} from "../lib/relatedPhotoIdentity.ts";
++test("only safe public locators or exact known gateway locators may enter a listing image surface",()=>{
++ const publicPhoto="https://images.example.invalid/photo.png?auto=format&fit=crop&w=900";
++ assert.deepEqual(listingPhotoLocator(publicPhoto),{kind:"public",uri:publicPhoto});
++ const localhost="http://127.0.0.1:56789/fixture.png";
++ assert.deepEqual(listingPhotoLocator(localhost),{kind:"public",uri:localhost});
++ const privatePhoto="https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/public/product-images/sample/photo.jpg";
++ assert.deepEqual(listingPhotoLocator(privatePhoto),{kind:"private",uri:privatePhoto});
++ for(const uri of [privatePhoto+"?token=fixture",privatePhoto+"#fragment",privatePhoto+"?resize=1","file:///private/sample.png",
++  "https://user:pw@example.invalid/p.jpg","http://example.invalid/p.jpg","https://example.invalid/storage/v1/object/authenticated/p.jpg",
++  "https://example.invalid/storage/v1/object/sign/photo.png?token=fixture","https://example.invalid/img.png?X-Goog-Signature=fixture",
++  "https://example.invalid/p.png?%74oken=fixture", "https://example.invalid/p.png?access_token=fixture"])
++  assert.equal(listingPhotoLocator(uri),null,uri);
++});
++test("catalog head removes duplicate UUIDs and explicitly wrong approval IDs, preserving legacy exact rows",()=>{
++ const a="a3400000-0000-4000-8000-000000000001",b="b3400000-0000-4000-8000-000000000002",c="c3400000-0000-4000-8000-000000000003";
++ const rows=[{id:a,moderation:{product_id:a}},{id:a.toUpperCase(),moderation:{product_id:a.toUpperCase()}},{id:b,moderation:{product_id:a}},{id:c,moderation:{product_id:c}},{id:"legacy",moderation:null}];
++ assert.deepEqual([...catalogHeadConflictingPhotoIds(rows)],[a,a.toUpperCase(),b]);
++});
+diff --git a/scripts/test-staging-ikea-furniture-readiness.mjs b/scripts/test-staging-ikea-furniture-readiness.mjs
+new file mode 100644
+index 0000000..13c21c2
+--- /dev/null
++++ b/scripts/test-staging-ikea-furniture-readiness.mjs
+@@ -0,0 +1,31 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/home/ikea.json" with {type:"json"};
++test("read-only IKEA metadata receipt distinguishes exact configuration from SKU collision and drift",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-ikea-furniture-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'furniture','Furniture'),(2,1,null,'kitchen','Kitchen');insert into catalog_brands values(1,'ikea','IKEA'),(2,'fixture','Fixture');");
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].ikea_configuration_readiness;};
++ let r=await read();assert.equal(r.exact_count,0);assert.equal(r.expected_count,6);assert.ok(r.rows.every(x=>x.outcome==="missing-parent"));
++ for(const [i,p] of doc.products.entries()){
++  const family=doc.families.find(f=>f.slug===p.family);
++  await db.query("insert into catalog_product_families(id,brand_id,subcategory_id,slug,name) values($1,1,1,$2,$3)",[i+1,family.slug,family.name]);
++  await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,1,1,$1,$4,'active')",[i+1,p.slug,p.name,p.modelNumber]);
++ }
++ r=await read();assert.equal(r.ikea_configurations_present,true);assert.deepEqual([r.expected_count,r.exact_count],[6,6]);
++ assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="article,outcome,product_slug"));
++ // A competitor can legitimately have the same numeric article; same-maker duplicates cannot.
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(100,'fixture-other','Other brand',2,$1,'active')",[doc.products[0].modelNumber]);
++ assert.equal((await read()).ikea_configurations_present,true);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(101,'fixture-collision','Same maker',1,$1,'active')",[doc.products[0].modelNumber.replaceAll(".","")]);
++ await db.query("update catalog_products set model_number='000.000.00' where id=2");
++ await db.query("update catalog_product_families set subcategory_id=2 where id=3");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(4,'fixture-size')");
++ await db.query("delete from catalog_products where id=5");
++ r=await read();assert.equal(r.ikea_configurations_present,false);assert.equal(r.exact_count,1);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["article-collision","exact-reviewed-configuration","identity-mismatch","missing-parent","path-family-mismatch","unexpected-package-or-status"]);
++});
