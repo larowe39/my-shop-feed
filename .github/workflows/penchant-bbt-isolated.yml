@@ -15,18 +15,16 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Source-reviewed OXO kitchen coffee catalog - ${{ matrix.group }}
+    name: OXO metadata and manual short maker rehearsal - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Exact OXO maker SKU and optional source
-            suites: --suite oxoExactSkuSourceOn
-          - group: Exact OXO typed fallback source disabled
-            suites: --suite oxoExactSkuSourceOff
-          - group: Exact OXO catalog and Home native maps
+          - group: Pinned local short printed maker worker
+            suites: worker
+          - group: Disposable public OXO product metadata worksheet
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -878,6 +876,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact twelve-file OXO coffee catalog overlay.")
           PYOVERLAY
+      - name: Verify exact OXO readiness and maker fixture overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/oxo-readiness-maker")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e468430126dfa3591deef41ebbaa930cac077a66f82bec44185503eda399faa8" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="05b3475abd4988a1b7231ed672156b95d29cb15cc7b7597c2f0d35a2dbe5fb63"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact three-file OXO readiness and maker fixture overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -887,24 +906,18 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify exact OXO catalog and Home native maps
-        if: matrix.group == 'Exact OXO catalog and Home native maps'
+      - name: Verify disposable public OXO product metadata
+        if: matrix.group == 'Disposable public OXO product metadata worksheet'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/validate-catalog-data.js
-          node --experimental-strip-types --test scripts/test-reviewed-oxo-catalog.mjs scripts/test-reviewed-riedel-catalog.mjs scripts/test-official-product-source.mjs scripts/test-canonical-mode-routing.mjs
-          npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture --official-product-source-fixture --creator-tagged-home-fixture 'app/(tabs)/upload.tsx' lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts
+          node --experimental-strip-types --test scripts/test-staging-oxo-coffee-readiness.mjs
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic OXO typed creator-to-viewer
-        if: matrix.suites != ''
-        env:
-          SUITES: ${{ matrix.suites }}
+      - name: Rehearse actual local synthetic short maker label
+        if: matrix.suites == 'worker'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node scripts/pilot-regressions.mjs $SUITES
+          node --experimental-strip-types --test scripts/test-browser-oxo-maker-label.mjs

@@ -1,0 +1,162 @@
+diff --git a/scripts/staging/read-oxo-coffee-readiness.sql b/scripts/staging/read-oxo-coffee-readiness.sql
+new file mode 100644
+index 0000000..52bb5bb
+--- /dev/null
++++ b/scripts/staging/read-oxo-coffee-readiness.sql
+@@ -0,0 +1,54 @@
++-- Exact six maker-reviewed OXO coffee equipment SKU selections; public metadata only.
++-- Designated Staging SQL editor only after separate explicit approval.
++-- No posts, accounts, photos, feedback, user events, or mutation.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,article,leaf_slug,family_name,leaf_name) as (
++ values
++  ('oxo-conical-burr-coffee-grinder','Brew Conical Burr Coffee Grinder','8717000','coffee-grinders','Brew Coffee Grinders','Coffee Grinders'),
++  ('oxo-manual-coffee-grinder','Brew Manual Coffee Grinder','11303600','coffee-grinders','Brew Coffee Grinders','Coffee Grinders'),
++  ('oxo-8-cup-coffee-maker','Brew 8-Cup Coffee Maker','8718800','coffee-makers','Brew Coffee Makers','Coffee Makers'),
++  ('oxo-9-cup-coffee-maker','Brew 9-Cup Coffee Maker','8710100','coffee-makers','Brew Coffee Makers','Coffee Makers'),
++  ('oxo-adjustable-temperature-kettle','Brew Adjustable Temperature Kettle','8716900','electric-kettles','Brew Electric Kettles','Electric Kettles'),
++  ('oxo-adjustable-pour-over-kettle','Brew Adjustable Temperature Pour-Over Kettle','8717100','electric-kettles','Brew Electric Kettles','Electric Kettles')
++), inspection as (
++ select e.*,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++  (select count(*) from public.catalog_brands b where b.slug='oxo' and b.name='OXO') as maker_count,
++  (select count(*) from public.catalog_subcategories s join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++    join public.catalog_categories c on c.id=s.category_id where c.slug='home' and c.name='Home' and
++    s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='kitchen' and root.name='Kitchen' and
++    root.category_id=s.category_id and root.parent_subcategory_id is null) as path_count,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where b.slug='oxo' and regexp_replace(coalesce(p.model_number,''),'[^0-9]','','g')=e.article) as article_claims,
++  (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++    where p.slug=e.product_slug and b.slug='oxo' and b.name='OXO' and p.name=e.product_name and p.model_number=e.article) as exact_identity,
++  (select count(*) from public.catalog_products p join public.catalog_subcategories s on s.id=p.subcategory_id
++    join public.catalog_subcategories root on root.id=s.parent_subcategory_id join public.catalog_categories c on c.id=s.category_id
++    join public.catalog_product_families f on f.id=p.family_id where p.slug=e.product_slug and c.slug='home'
++    and c.name='Home' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug='kitchen' and root.name='Kitchen'
++    and root.category_id=s.category_id and root.parent_subcategory_id is null
++    and f.brand_id=p.brand_id and f.slug=e.leaf_slug and f.name=e.family_name and f.subcategory_id=s.id) as exact_path_family,
++  (select count(*) from public.catalog_products p where p.slug=e.product_slug and p.status='active'
++    and p.release_year is null and p.upc is null and p.gtin is null and p.mpn is null
++    and not exists(select 1 from public.catalog_product_variants v where v.product_id=p.id)) as exact_parent
++ from expected e
++), outcomes as (
++ select product_slug,article,leaf_slug,
++ case when slug_count=0 then 'missing-parent'
++      when slug_count<>1 or maker_count<>1 then 'ambiguous-identity'
++      when exact_identity<>1 then 'identity-mismatch'
++      when article_claims<>1 then 'article-collision'
++      when path_count<>1 or exact_path_family<>1 then 'path-family-mismatch'
++      when exact_parent<>1 then 'unexpected-package-or-status'
++      else 'exact-reviewed-selection' end as outcome
++ from inspection
++)
++select jsonb_build_object('scope','public appliance metadata only, not photo, package or device identity',
++ 'expected_count',count(*),'exact_count',count(*) filter(where outcome='exact-reviewed-selection'),
++ 'oxo_selections_present',count(*)=6 and bool_and(outcome='exact-reviewed-selection'),
++ 'apply_approved',false,'physical_device_tested',false,
++ 'rows',jsonb_agg(to_jsonb(outcomes) order by product_slug)) as oxo_coffee_readiness
++from outcomes;
++rollback;
+diff --git a/scripts/test-browser-oxo-maker-label.mjs b/scripts/test-browser-oxo-maker-label.mjs
+new file mode 100644
+index 0000000..f0811fc
+--- /dev/null
++++ b/scripts/test-browser-oxo-maker-label.mjs
+@@ -0,0 +1,61 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {readFileSync} from "node:fs";
++import {chromium,webkit} from "playwright-core";
++import ts from "typescript";
++import {reviewedManufacturerModelText} from "../lib/reviewedManufacturerModelText.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {assertLocalLabelFixtureAssets} from "./fixtures/local-label-asset-preflight.mjs";
++import {fileURLToPath} from "node:url";
++const root=new URL("../",import.meta.url),assets=new URL("public/penchant-local-label-v1/",root);
++const allowed=new Set(["recognize-worker.js","tesseract.min.js","worker.min.js","tesseract-core-lstm.wasm.js","tesseract-core-simd-lstm.wasm.js","eng.traineddata.gz"]);
++test("actual isolated local OCR offers OXO manual maker only",{timeout:90000},async()=>{
++ assertLocalLabelFixtureAssets(fileURLToPath(root));
++ const adapter=ts.transpileModule(readFileSync(new URL("lib/readLocalWebLabel.ts",root),"utf8"),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
++ const unexpected=[],requests=[];
++ const server=createServer((req,res)=>{
++  const u=new URL(req.url,"http://127.0.0.1"),path=u.pathname;requests.push([req.method,path]);
++  res.setHeader("Content-Security-Policy","default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'");
++  if(req.method!=="GET"||u.search){unexpected.push("unexpected-method-or-query");return res.writeHead(404).end();}
++  if(path==="/"||path==="/favicon.ico"){res.setHeader("Content-Type","text/html");return res.end("<!doctype html><title>Fictional local maker fixture</title>");}
++  if(path==="/adapter.js"){res.setHeader("Content-Type","text/javascript");return res.end(adapter);}
++  const name=path.replace(/^\/penchant-local-label-v1\//,"");if(!path.startsWith("/penchant-local-label-v1/")||!allowed.has(name)){unexpected.push("unexpected-path");return res.writeHead(404).end();}
++  res.setHeader("Content-Type",name.endsWith(".gz")?"application/octet-stream":"text/javascript");res.end(readFileSync(new URL(name,assets)));
++ });
++ server.listen(0,"127.0.0.1");await once(server,"listening");const origin="http://127.0.0.1:"+server.address().port;let browser;
++ try{
++  const executablePath=process.env.PENCHANT_LOCAL_LABEL_WEBKIT_PATH;
++  browser=executablePath?await webkit.launch({executablePath,headless:true}):await chromium.launch({executablePath:process.env.PENCHANT_CHROMIUM_PATH||undefined,args:["--no-sandbox","--disable-background-networking","--host-resolver-rules=MAP * ~NOTFOUND,EXCLUDE 127.0.0.1"]});
++  const ctx=await browser.newContext();await ctx.route("**/*",r=>r.request().url().startsWith(origin+"/")&&r.request().method()==="GET"?r.continue():(unexpected.push("external-or-non-get"),r.abort()));
++  const page=await ctx.newPage();await page.goto(origin);
++  assert.ok(!requests.some(([,p])=>p.startsWith("/penchant-local-label-v1/")));
++  let confirmed=0;
++  for(const entry of [
++   {lines:["OXO"],font:120,maker:"oxo"},
++   {lines:["OXO","8718800"],font:118,maker:"oxo"},
++   {lines:["OXO","SKU 8710100"],font:100,maker:"oxo"},
++   {lines:["8718800"],font:120,maker:null},
++   {lines:["OXOISH"],font:120,maker:null},
++   {lines:["OXO","LIBBEY"],font:120,maker:null},
++  ]){
++   const result=await page.evaluate(async ({lines,font})=>{
++    const {readLocalWebLabel}=await import("/adapter.js");
++    const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++    lines.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,lines.length===1?335:210+i*150);});
++    const photo=await new Promise(resolve=>c.toBlob(resolve,"image/png"));return readLocalWebLabel(photo,new AbortController().signal);
++   },entry);
++   assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);
++   console.log(JSON.stringify({synthetic:entry.lines,lines:result.labels,manualMaker:pick?.slug??null}));
++   if(entry.maker===null)assert.equal(pick,null,JSON.stringify(result.labels));
++   else if(pick){assert.deepEqual(pick,{id:null,slug:"oxo",name:"OXO"});confirmed++;}
++   assert.equal(reviewedManufacturerModelText(result.labels),null);
++   assert.equal(localAutomaticLabelPick(result.labels),null);
++  }
++  console.log(JSON.stringify({confirmedManualMaker:confirmed,positiveFixtures:3,negativeFixtures:3,physicalDeviceTested:false}));
++  assert.ok(confirmed>=1,"No exact maker confirmed; do not lower confidence threshold.");
++  assert.deepEqual(unexpected,[]);assert.ok(requests.every(([m])=>m==="GET"));
++ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
++});
+diff --git a/scripts/test-staging-oxo-coffee-readiness.mjs b/scripts/test-staging-oxo-coffee-readiness.mjs
+new file mode 100644
+index 0000000..c1f2888
+--- /dev/null
++++ b/scripts/test-staging-oxo-coffee-readiness.mjs
+@@ -0,0 +1,29 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/home/oxo.json" with {type:"json"};
++test("public read-only OXO SKU readiness distinguishes exact kitchen scope, collision and variant drift",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ const sql=readFileSync(new URL("./staging/read-oxo-coffee-readiness.sql",import.meta.url),"utf8");
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text);insert into catalog_categories values(1,'home','Home');insert into catalog_subcategories values(1,1,null,'kitchen','Kitchen'),(2,1,1,'coffee-grinders','Coffee Grinders'),(3,1,1,'coffee-makers','Coffee Makers'),(4,1,1,'electric-kettles','Electric Kettles');insert into catalog_brands values(1,'oxo','OXO'),(2,'fixture','Fixture');");
++ for(const [i,f] of doc.families.entries())await db.query("insert into catalog_product_families values($1,1,$2,$3,$4)",[i+1,i+2,f.slug,f.name]);
++ const read=async()=>{const out=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(out.length,1);return out[0].oxo_coffee_readiness;};
++ let r=await read();assert.deepEqual([r.expected_count,r.exact_count],[6,0]);assert.ok(r.rows.every(x=>x.outcome==="missing-parent"));
++ for(const [i,p] of doc.products.entries()){
++  const family=doc.families.findIndex(f=>f.slug===p.family);
++  await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,model_number,status) values($1,$2,$3,1,$4,$5,$6,'active')",[i+1,p.slug,p.name,family+2,family+1,p.modelNumber]);
++ }
++ r=await read();assert.equal(r.oxo_selections_present,true);assert.deepEqual([r.expected_count,r.exact_count],[6,6]);assert.equal(r.apply_approved,false);assert.equal(r.physical_device_tested,false);
++ assert.ok(r.rows.every(x=>Object.keys(x).sort().join(",")==="article,leaf_slug,outcome,product_slug"));
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(100,'fixture-other','Other maker',2,$1,'active')",[doc.products[0].modelNumber]);
++ assert.equal((await read()).oxo_selections_present,true);
++ await db.query("insert into catalog_products(id,slug,name,brand_id,model_number,status) values(101,'fixture-collision','Same maker',1,$1,'active')",[doc.products[0].modelNumber]);
++ await db.query("update catalog_products set model_number='0000' where id=2");
++ await db.query("update catalog_products set subcategory_id=4 where id=3");
++ await db.query("insert into catalog_product_variants(product_id,slug) values(4,'fixture-size')");
++ await db.query("delete from catalog_products where id=5");
++ r=await read();assert.equal(r.oxo_selections_present,false);assert.equal(r.exact_count,1);
++ assert.deepEqual(r.rows.map(x=>x.outcome).sort(),["article-collision","exact-reviewed-selection","identity-mismatch","missing-parent","path-family-mismatch","unexpected-package-or-status"]);
++});

@@ -1,0 +1,23 @@
+{
+  "baseSource": "c532a3c01d4e2f307f7085e7db35ca706e8639f4",
+  "candidateSource": "fe37e2f264b4e4ab484eee378a7a6381b08c0016",
+  "baseOverlaySha256": "e468430126dfa3591deef41ebbaa930cac077a66f82bec44185503eda399faa8",
+  "patchSha256": "05b3475abd4988a1b7231ed672156b95d29cb15cc7b7597c2f0d35a2dbe5fb63",
+  "files": [
+    {
+      "path": "scripts/staging/read-oxo-coffee-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "368f76aac3e34d13ac3ee44aeecafd22c0d1463fbc8613dbb39d4854039c5e3f"
+    },
+    {
+      "path": "scripts/test-browser-oxo-maker-label.mjs",
+      "beforeSha256": null,
+      "afterSha256": "dc6933b043d1a3da0fc763b5db7fedb1496d9c46a914d68e994bc82088c9e92c"
+    },
+    {
+      "path": "scripts/test-staging-oxo-coffee-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ece6c8e8d2d42ea54e60ad5db787bee7aa2a8cf9802221387106f63ad74b18b4"
+    }
+  ]
+}
