@@ -1,0 +1,230 @@
+diff --git a/app/(tabs)/search.tsx b/app/(tabs)/search.tsx
+index 02dcc095..29ab6812 100644
+--- a/app/(tabs)/search.tsx
++++ b/app/(tabs)/search.tsx
+@@ -430,11 +430,11 @@ function SearchContent() {
+   },[scopedPhotos.rows,knownCatalogIds,visibleOlderRows,canShowPhotoInWall]);
+   const indexedSearch = useMemo(() => {
+     const base=wallEnabled?products.filter(product=>product.moderation?.status!=="pending"):products;
+-    if(!typedDefaultPhotos||!wallEnabled)return prepareProductSearchGroups(base,{includeApprovedCaptions:PHOTO_POST_CAPTION_ENABLED});
++    if(!typedDefaultPhotos||!wallEnabled)return prepareProductSearchGroups(base,{includeApprovedCaptions:PHOTO_POST_CAPTION_ENABLED,includeContextualCreatorLabelSpelling:wallEnabled});
+     const older=[...visibleOlderRows,...visibleScopedRows];
+     const labelRows=indexedLabelPhotos.rows.map((row):Product=>({...row,price:null,url:null,moderation:discoveryPageModeration(row)}));
+     const merged=labelIndexQuery?mergeDisposablePublicLabelRows(older,labelRows,knownCatalogIds,labelIndexQuery,canShowPhotoInWall):older;
+-    return prepareProductSearchGroups([...base,...merged],{includeApprovedCaptions:PHOTO_POST_CAPTION_ENABLED});
++    return prepareProductSearchGroups([...base,...merged],{includeApprovedCaptions:PHOTO_POST_CAPTION_ENABLED,includeContextualCreatorLabelSpelling:wallEnabled});
+   },[products,wallEnabled,typedDefaultPhotos,visibleOlderRows,visibleScopedRows,indexedLabelPhotos.rows,labelIndexQuery,knownCatalogIds,canShowPhotoInWall]);
+   const { matches: productResults, partialMatches } = useMemo(() => indexedSearch(catalogPending ? "" : query),
+     [catalogPending, indexedSearch, query]);
+diff --git a/lib/searchRanking.ts b/lib/searchRanking.ts
+index 1b56d814..94367e3e 100644
+--- a/lib/searchRanking.ts
++++ b/lib/searchRanking.ts
+@@ -1,6 +1,7 @@
+ import type { Product, SellerProfile } from "../hooks/ProductsContext";
+ import { publicPhotoPostCaption, PHOTO_POST_CAPTION_MAX_LENGTH } from "./photoPostCaption.ts";
+ import { PHOTO_PRODUCT_LABEL_ENABLED, publicPhotoProductLabel } from "./photoProductLabel.ts";
++import { listingPhotoLocator } from "./publicListingPhotoUri.ts";
+ 
+ export function normalizeSearchQuery(value?: string | null): string {
+   return (value ?? "")
+@@ -106,7 +107,17 @@ type PreparedProduct = {
+   combinedTokens: string[];
+ };
+ 
+-function prepareProduct(product: Product, includeApprovedCaptions: boolean): PreparedProduct {
++// Photo-first results should not infer an unlinked name from an unrelated
++// approval, missing catalog identity fields, or a signed/private photo.
++function contextualPublicCreatorLabel(product: Product): string | null {
++  if (product.catalog_product_id !== null || product.catalog_variant_id !== null ||
++      product.moderation?.product_id !== product.id || product.moderation?.status !== "approved" ||
++      product.moderation.is_hidden !== false || product.moderation.is_blurred !== false ||
++      listingPhotoLocator(product.image_url)?.kind !== "public") return null;
++  return publicPhotoProductLabel(product);
++}
++
++function prepareProduct(product: Product, includeApprovedCaptions: boolean, contextualLabels: boolean): PreparedProduct {
+   const title = normalizeSearchQuery(product.title);
+   const brand = normalizeSearchQuery(product.brand);
+   const category = normalizeSearchQuery(product.category);
+@@ -122,7 +133,7 @@ function prepareProduct(product: Product, includeApprovedCaptions: boolean): Pre
+     categoryTokens: uniqueWords(category),
+     publicCaptionTokens: publicCaption
+       ? uniqueWords(publicCaption.slice(0, PHOTO_POST_CAPTION_MAX_LENGTH)).filter((token) => token.length >= 3) : [],
+-    productLabelTokens: PHOTO_PRODUCT_LABEL_ENABLED ? uniqueWords(publicPhotoProductLabel(product) ?? "").filter(token=>token.length>=2) : [],
++    productLabelTokens: PHOTO_PRODUCT_LABEL_ENABLED ? uniqueWords((contextualLabels ? contextualPublicCreatorLabel(product) : publicPhotoProductLabel(product)) ?? "").filter(token=>contextualLabels || token.length>=2) : [],
+     combinedTokens: uniqueWords(`${brand} ${title} ${catalogTerms}`),
+   };
+ }
+@@ -136,13 +147,13 @@ type ProductSearchGroups = {
+   partialMatches: Product[];
+ };
+ 
+-export function prepareProductSearchGroups(products: Product[], { includeApprovedCaptions = false } = {}):
++export function prepareProductSearchGroups(products: Product[], { includeApprovedCaptions = false, includeContextualCreatorLabelSpelling = false } = {}):
+   (query: string) => ProductSearchGroups {
+   let rows: PreparedProduct[] | undefined;
+   return (query) => {
+     const tokens = uniqueWords(query);
+     if (!tokens.length) return { ranked: [], matches: [], partialMatches: [] };
+-    return rankPreparedProducts(rows ??= products.map((product) => prepareProduct(product, includeApprovedCaptions)), tokens);
++    return rankPreparedProducts(rows ??= products.map((product) => prepareProduct(product, includeApprovedCaptions, includeContextualCreatorLabelSpelling)), tokens, includeContextualCreatorLabelSpelling);
+   };
+ }
+ 
+@@ -155,17 +166,21 @@ export function rankSearchProducts(products: Product[], query: string): Product[
+   return prepareProductSearch(products)(query);
+ }
+ 
+-function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[]): ProductSearchGroups {
++function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[], contextualLabels: boolean): ProductSearchGroups {
+   const normalizedQuery = queryTokens.join(" ");
+   const candidates = rows.map((row, index) => {
+-    const { product, title, brand, combinedTokens, publicCaptionTokens, productLabelTokens } = row;
++    const { product, title, brand, combinedTokens, publicCaptionTokens } = row;
++    // A one-character name component is meaningful only in a multi-word
++    // query with another exact, ordinary label word, never by itself.
++    const productLabelTokens = queryTokens.some(token=>token.length>=3&&row.productLabelTokens.includes(token))&&queryTokens.length>1
++      ? row.productLabelTokens : row.productLabelTokens.filter(token=>token.length>=2);
+     // A caption is context, not item identification. Match whole words only;
+     // leave shorter fragments and typo recovery to the existing catalog fields.
+     const missing = queryTokens.filter((queryToken) =>
+       !combinedTokens.some((fieldToken) => containsToken(fieldToken, queryToken)) && !publicCaptionTokens.includes(queryToken) && !productLabelTokens.includes(queryToken)
+     );
+     const matchedTokenCount = queryTokens.length - missing.length;
+-    if (!matchedTokenCount) return { product, score: 0, missing, combinedTokens };
++    if (!matchedTokenCount) return { product, score: 0, missing, combinedTokens, productLabelTokens };
+ 
+     let score = matchedTokenCount * 180;
+     if (title === normalizedQuery) score += 1000;
+@@ -182,7 +197,7 @@ function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[]): P
+ 
+     // Feed position can break ties among textual matches, but never create a result.
+     score += (rows.length - index) / Math.max(1, rows.length);
+-    return { product, score, missing, combinedTokens };
++    return { product, score, missing, combinedTokens, productLabelTokens };
+   });
+ 
+   const literal = candidates.filter(({ score }) => score > 0).sort((a, b) => b.score - a.score);
+@@ -199,8 +214,10 @@ function rankPreparedProducts(rows: PreparedProduct[], queryTokens: string[]): P
+ 
+   // Only recover a typo if no listing covers every query word literally.
+   // Multi-word searches still require every other word to match unchanged.
+-  const recovered = candidates.filter(({ missing, combinedTokens }) => missing.length === 1 &&
+-    combinedTokens.some((token) => oneTypo(missing[0], token, queryTokens.length > 1))
++  const recovered = candidates.filter(({ missing, combinedTokens, productLabelTokens }) => missing.length === 1 &&
++    (combinedTokens.some((token) => oneTypo(missing[0], token, queryTokens.length > 1)) ||
++      (contextualLabels && queryTokens.some(token=>token.length>=3&&productLabelTokens.includes(token)) &&
++       productLabelTokens.some(token=>oneTypo(missing[0], token, true))))
+   ).sort((a, b) => b.score - a.score);
+   if (!recovered.length) return { ranked, matches: ranked, partialMatches: [] };
+   const matches = recovered.map(({ product }) => product);
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 04d48f37..88af3891 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -7,6 +7,10 @@ import { offlineFixtureParentEnvironment } from "./fixtures/offline-environment.
+ import { requireOfflineScratch } from "./fixtures/offline-scratch.mjs";
+ 
+ const suites = Object.freeze({
++  contextualCreatorLabelOn:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1"},
++  contextualCreatorLabelOff:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitContextualCreatorLabelOn:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_WEBKIT_APP:"1"},
++  webkitContextualCreatorLabelOff:{PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   indexedPublicLabelSearch:{PENCHANT_SMOKE_PUBLIC_LABEL_INDEX:"on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   indexedPublicLabelSearchDuplicate:{PENCHANT_SMOKE_PUBLIC_LABEL_INDEX:"duplicate",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   indexedPublicLabelSearchOff:{PENCHANT_SMOKE_PUBLIC_LABEL_INDEX:"off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_TYPED_DEFAULT_PHOTOS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-contextual-creator-photo-label-search.mjs b/scripts/test-contextual-creator-photo-label-search.mjs
+new file mode 100644
+index 00000000..7c237601
+--- /dev/null
++++ b/scripts/test-contextual-creator-photo-label-search.mjs
+@@ -0,0 +1,43 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++process.env.EXPO_PUBLIC_PENCHANT_TAGGED_COMPOSER="1";
++process.env.EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL="1";
++const {prepareProductSearchGroups}=await import("../lib/searchRanking.ts");
++const {STAGING_LISTING_PHOTO_ORIGIN}=await import("../lib/stagingListingPhotos.ts");
++const id=n=>"90000000-0000-4000-8000-"+String(n).padStart(12,"0");
++const photo=(n,label,extra={})=>({id:id(n),title:"Photo by window",brand:"Keurig",category:"home",price:null,url:null,image_url:"https://fixture.example.invalid/photo-"+n+".jpg",product_label:label,catalog_product_id:null,catalog_variant_id:null,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++const exact=photo(1,"K-Mini Plus Single Serve Coffee Maker"),other=photo(2,"K-Mini Mate"),code=photo(3,"Navigator NV360",{brand:"Shark"}),caption=photo(4,null,{title:"Cup by window",brand:"Fixture",caption:"K-Mini Plus"});
++const search=rows=>prepareProductSearchGroups(rows,{includeApprovedCaptions:true,includeContextualCreatorLabelSpelling:true});
++test("recover a contextual ordinary word typo in the same creator label, never a model code",()=>{
++ const r=search([other,caption,exact,code]);
++ assert.deepEqual(r("mini plsu").matches,[exact]);
++ assert.deepEqual(r("mini plsu").partialMatches,[other,caption]);
++ assert.deepEqual(r("K-Mini Plus").matches,[exact]);
++ assert.deepEqual(r("K-Mini Plsu").matches,[exact]);
++ assert.deepEqual(r("navgiator NV360").matches,[code]);
++ assert.deepEqual(r("plsu").matches,[]);
++ assert.deepEqual(search([photo(20,"Q-Mini Plus")])("q").matches,[]);
++ assert.deepEqual(r("keurig plsu").ranked,[other,exact],"unrelated brand name is not sufficient label context");
++ assert.deepEqual(r("navigator NV361").matches,[code],"existing partial fallback only, not a recovered numeric identity");
++ assert.deepEqual(r("NV361").ranked,[]);
++});
++test("literal complete matches win and disabled photo wall preserves original ranking",()=>{
++ const literal=photo(5,"Mini Plsu");
++ assert.deepEqual(search([exact,literal])("mini plsu").matches,[literal]);
++ const legacy=prepareProductSearchGroups([exact,other]);
++ assert.deepEqual(legacy("mini plsu").matches,[exact,other]);
++});
++test("creator label cannot affect search without exact public approval and null canonical fields",()=>{
++ const mismatch=photo(6,"K-Mini Plus",{moderation:{product_id:id(999),status:"approved",is_hidden:false,is_blurred:false}});
++ const signed=photo(7,"K-Mini Plus",{image_url:"https://fixture.example.invalid/storage/v1/object/sign/product-images/fake.jpg?token=offline"});
++ const privateRow=photo(8,"K-Mini Plus",{image_url:STAGING_LISTING_PHOTO_ORIGIN+"/storage/v1/object/public/product-images/synthetic/fixture.jpg"});
++ const pending=photo(9,"K-Mini Plus",{moderation:{product_id:id(9),status:"pending",is_hidden:false,is_blurred:false}});
++ const unknown=photo(10,"K-Mini Plus",{moderation:{product_id:id(10),status:"approved"}});
++ const canonical=photo(11,"K-Mini Plus",{catalog_product_id:id(100)});
++ const missingCanonical=photo(12,"K-Mini Plus",{catalog_product_id:undefined});
++ const bad=[mismatch,signed,privateRow,pending,unknown,canonical,missingCanonical];
++ // No creator label may add a match, even without any approved alternative.
++ assert.deepEqual(search(bad)("mini plus").ranked,[]);
++ assert.deepEqual(search(bad)("mini plsu").ranked,[]);
++ assert.deepEqual(search([...bad,exact])("mini plsu").matches,[exact]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 522a1df7..ccd25ea0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -574,6 +574,7 @@ if(reviewedRelatedWallMode)routes.add("/"+relatedAnchorId);
+ if(reviewedTaggedGalleryMode){routes.add("/tagged/"+reviewedTaggedCatalogId);routes.add("/"+reviewedOlderId);}
+ if(reviewedOlderDetailMode||reviewedGestureOlder||reviewedCreatorWallMode==="server"||scopedPrivateTypedMode)routes.add("/"+reviewedOlderId);
+ if(process.env.PENCHANT_SMOKE_PUBLIC_LABEL_INDEX)routes.add("/90000000-0000-4000-8000-000000000570");
++if(process.env.PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH)routes.add("/90000000-0000-4000-8000-000000000571");
+ if(process.env.PENCHANT_SMOKE_LOOPBACK_WORD_SCAN)routes.add("/90000000-0000-4000-8000-000000000095");
+ if(process.env.PENCHANT_SMOKE_SCOPED_TYPED_PHOTOS)routes.add("/90000000-0000-4000-8000-000000000576");
+ if(passwordRecoverySmoke)routes.add("/recover-password");
+@@ -4409,6 +4410,32 @@ test(discoveryPhotoRecovery
+       await page.getByRole("heading",{name:"PENCHANT · Account required",exact:true}).waitFor();assert.equal(await tile(second.title).count(),0);
+       assert.equal(hiddenReads,0);assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
++    if(process.env.PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH){
++      const enabled=process.env.PENCHANT_SMOKE_CONTEXTUAL_CREATOR_LABEL_SEARCH==="on";
++      const key=n=>"90000000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const row=(n,title,label,extra={})=>({id:key(n),title,brand:"Fixture",category:"home",price:null,url:null,user_id:sellerId,created_at:"2026-12-21T08:00:00.011112Z",image_url:"https://public.example.invalid/fixture-"+n+".jpg",catalog_product_id:null,catalog_variant_id:null,product_label:label,product_moderation:{product_id:key(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const target=row(571,"Creator brewer photo","K-Mini Plus Single Serve Coffee Maker"),other=row(572,"Another brewer photo","K-Mini Mate"),wrong=row(573,"Mismatched approval","K-Mini Plus",{product_moderation:{product_id:key(999),status:"approved",is_hidden:false,is_blurred:false}}),signed=row(574,"Signed fixture","K-Mini Plus",{image_url:"https://public.example.invalid/storage/v1/object/sign/product-images/fake.jpg?token=offline"}),pending=row(575,"Pending fixture","K-Mini Plus",{product_moderation:{product_id:key(575),status:"pending",is_hidden:false,is_blurred:false}});
++      let detailReads=0;const requests=[];
++      await page.route(u=>u.origin==="https://public.example.invalid",r=>{assert.equal(r.request().method(),"GET");const p=new URL(r.request().url()).pathname;requests.push(p);assert.match(p,/^\/fixture-\d+\.jpg$/);return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
++      const head=[target,other,wrong,signed,pending];
++      const project=rows=>enabled?rows:rows.map(({product_label,...rest})=>rest);
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.has("order"),r=>{
++        const q=new URL(r.request().url()).searchParams;assert.equal(r.request().method(),"GET");
++        return r.fulfill({json:q.has("or")||q.has("and")?[]:project(head)});
++      });
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products"&&u.searchParams.get("id")==="eq."+target.id,r=>{detailReads++;return r.fulfill({json:project([target])});});
++      await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");await page.getByRole("tab",{name:/Search$/}).click();
++      const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true});await tile(target.title).waitFor();await tile(other.title).waitFor();
++      const search=page.getByPlaceholder("Photos, creators, categories, brands",{exact:true});
++      await search.fill("Mini Plsu");
++      if(!enabled){await visibleText("No matches in the results checked so far.").waitFor();assert.equal(await tile(target.title).count(),0);assert.equal(await tile(other.title).count(),0);assert.equal(detailReads,0);assert.deepEqual(failures,[]);return;}
++      await tile(other.title).waitFor({state:"hidden"});await tile(target.title).waitFor();assert.equal(await tile(wrong.title).count(),0);assert.equal(await tile(signed.title).count(),0);assert.equal(await tile(pending.title).count(),0);
++      await search.fill("K-Mini Plus");await tile(target.title).waitFor();assert.equal(await tile(other.title).count(),0);
++      await tile(target.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+target.id&&u.searchParams.get("fromDiscover")==="1");await page.getByRole("heading",{name:target.title,exact:true}).waitFor();await visibleText("Product named by creator: K-Mini Plus Single Serve Coffee Maker").waitFor();
++      await page.getByRole("button",{name:"Back from listing",exact:true}).press("Enter");await page.waitForURL(origin+"/search");assert.equal(await search.inputValue(),"K-Mini Plus");
++      await search.fill("plsu");await visibleText("No matches in the results checked so far.").waitFor();assert.equal(await tile(target.title).count(),0);
++      assert.ok(!requests.includes("/fixture-574.jpg")&&!requests.includes("/fixture-575.jpg"));assert.equal(state.saveWrites+state.likeWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
++    }
+     if(process.env.PENCHANT_SMOKE_PUBLIC_LABEL_INDEX){
+       const mode=process.env.PENCHANT_SMOKE_PUBLIC_LABEL_INDEX,on=mode!=="off";
+       const when="2026-12-21T08:00:00.011112Z",key=n=>"90000000-0000-4000-8000-"+String(n).padStart(12,"0"),mark=n=>({photo_id:key(n),created_at:when});
