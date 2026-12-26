@@ -22,15 +22,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Coffee equipment typed choices and explicit source on off
+          - group: Coffee creator to returning viewer with explicit source
             engine: chromium
-            suites: --suite coffeeEquipmentTypedSourceOn --suite coffeeEquipmentTypedSourceOff
-          - group: Coffee equipment typed choices in Linux WebKit
-            engine: webkit
-            suites: --suite webkitCoffeeEquipmentTypedSourceOn
-          - group: Coffee catalog readiness and paired source
-            engine: native
-            suites: ""
+            suites: --suite coffeeEquipmentCreatorOn
+          - group: Coffee creator to returning viewer without source
+            engine: chromium
+            suites: --suite coffeeEquipmentCreatorOff
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -3148,6 +3145,27 @@ jobs:
           for f in m["files"]:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 18-file reviewed-coffee-equipment overlay.")
+          PYOVERLAY
+      - name: Verify exact coffee-creator-viewer overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/coffee-creator-viewer")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="baf0776f8a6f392add6732c77c5aa021dc0fdcdf6bdb1da973ed8a84c025800a" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="c29a268e8c07b8a10746e8d597441eea09c9f8321513caaffd8f1a771acfa7cd"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file coffee-creator-viewer overlay.")
           PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
