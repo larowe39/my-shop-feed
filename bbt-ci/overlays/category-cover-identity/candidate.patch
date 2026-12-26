@@ -1,0 +1,153 @@
+diff --git a/lib/communityCategoryCovers.ts b/lib/communityCategoryCovers.ts
+index 40ec6a7..3ce364b 100644
+--- a/lib/communityCategoryCovers.ts
++++ b/lib/communityCategoryCovers.ts
+@@ -3,6 +3,7 @@ import {isPrivateStagingListingPhoto} from "./stagingListingPhotos.ts";
+ import {PHOTO_FIRST_FEED_CARD} from "./taggedComposerMode.ts";
+ import {REQUIRE_APP_ACCOUNT} from "./requireAppAccount.ts";
+ import type {Product} from "../hooks/ProductsContext";
++import {discoveryPhotoIdentity} from "./discoveryPageNicheMix.ts";
+ 
+ // Part of the signed-in photo-first presentation, not an independent
+ // rollout or a new data collection. The legacy category covers stay intact.
+@@ -22,7 +23,7 @@ function trustedOrigin(endpoint:string|undefined):string|null{
+ function coverPhoto(row:Row,origin:string):CommunityCoverPhoto|null{
+  const {id,user_id:owner,image_url:uri,moderation}=row;
+  if(!UUID.test(id)||!owner||!UUID.test(owner)||!uri||isPrivateStagingListingPhoto(uri)||
+-  moderation?.status!=="approved"||moderation.is_hidden!==false||moderation.is_blurred!==false)return null;
++  moderation?.product_id!==id||moderation.status!=="approved"||moderation.is_hidden!==false||moderation.is_blurred!==false)return null;
+  try{
+   const url=new URL(uri),[folder,name,extra]=url.pathname.slice(prefix.length).split("/");
+   if(url.origin!==origin||url.username||url.password||url.search||url.hash||
+@@ -40,9 +41,13 @@ export function selectCommunityCategoryCovers(rows:readonly Row[],categoryIds:re
+  if(!enabled||!ready)return result;
+  const origin=trustedOrigin(endpoint);if(!origin)return result;
+  const allowed=new Set(categoryIds),best=new Map<string,{time:number;photo:CommunityCoverPhoto}>();
+- // Pick only from the existing authenticated, visible catalog window. No
+- // extra backend call, creator search, or image requests for rejected rows.
++ const seen=new Set<string>(),duplicates=new Set<string>();
++ for(const row of rows){const key=discoveryPhotoIdentity(row.id);if(seen.has(key))duplicates.add(key);seen.add(key);}
++ // Conflicting canonical identities cannot supply a decorative photo,
++ // even if each row independently looks like an approved image.
++ // No extra backend call, creator search, or image requests for rejected rows.
+  for(const row of rows){
++  if(duplicates.has(discoveryPhotoIdentity(row.id)))continue;
+   const category=resolveListingDepartment(row.category)?.id;
+   if(!category||!allowed.has(category))continue;
+   const photo=coverPhoto(row,origin);if(!photo)continue;
+diff --git a/lib/rootCategoryPhotoWall.ts b/lib/rootCategoryPhotoWall.ts
+index cc32953..ba68026 100644
+--- a/lib/rootCategoryPhotoWall.ts
++++ b/lib/rootCategoryPhotoWall.ts
+@@ -5,6 +5,7 @@ import {approvedCommunityPublicPhoto} from "./communityCategoryCovers.ts";
+ import {isPrivateStagingListingPhoto} from "./stagingListingPhotos.ts";
+ import {PHOTO_FIRST_FEED_CARD} from "./taggedComposerMode.ts";
+ import {REQUIRE_APP_ACCOUNT} from "./requireAppAccount.ts";
++import {discoveryPhotoIdentity} from "./discoveryPageNicheMix.ts";
+ 
+ export const ROOT_CATEGORY_PHOTO_WALL=PHOTO_FIRST_FEED_CARD&&REQUIRE_APP_ACCOUNT&&
+  process.env.EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL==="1"&&process.env.EXPO_PUBLIC_PENCHANT_ROOT_CATEGORY_PHOTO_WALL==="1";
+@@ -17,8 +18,9 @@ export function rootCategoryPhotoRows(rows:readonly Product[],categoryIds:readon
+  const categories=[...new Set(categoryIds)].filter(isDiscoveryCategoryVisible);
+  if(!categories.length)return [];
+  const seen=new Set<string>(),duplicates=new Set<string>();
+- for(const row of rows){if(seen.has(row.id))duplicates.add(row.id);seen.add(row.id);}
+- return rows.filter(row=>!duplicates.has(row.id)&&!withheld.has(row.id)&&!!row.user_id&&canShowSeller(row.user_id)&&
++ const withheldIds=new Set([...withheld].map(discoveryPhotoIdentity));
++ for(const row of rows){const key=discoveryPhotoIdentity(row.id);if(seen.has(key))duplicates.add(key);seen.add(key);}
++ return rows.filter(row=>!duplicates.has(discoveryPhotoIdentity(row.id))&&!withheldIds.has(discoveryPhotoIdentity(row.id))&&!!row.user_id&&canShowSeller(row.user_id)&&
+   row.moderation?.status==="approved"&&row.moderation.product_id===row.id&&row.moderation.is_hidden===false&&row.moderation.is_blurred===false&&
+   categories.some(id=>categoryDisplaysPost(row,id))&&
+   (Boolean(approvedCommunityPublicPhoto(row,endpoint))||isPrivateStagingListingPhoto(row.image_url)&&isReviewedPrivate(row)));
+diff --git a/scripts/test-community-category-covers.mjs b/scripts/test-community-category-covers.mjs
+index cf347d1..f8806bf 100644
+--- a/scripts/test-community-category-covers.mjs
++++ b/scripts/test-community-category-covers.mjs
+@@ -6,7 +6,7 @@ const endpoint="https://fixture-project.example.invalid";
+ const owner="00000000-0000-4000-8000-000000000001",other="00000000-0000-4000-8000-000000000002";
+ const id=n=>"00000000-0000-4000-8000-"+String(n).padStart(12,"0");
+ const url=(n,who=owner,base=endpoint)=>base+"/storage/v1/object/public/product-images/"+who+"/1790000000000-"+n.toString(16)+".png";
+-const row=(n,extra={})=>({id:id(n),user_id:owner,category:"fashion",image_url:url(n),created_at:"2026-12-01T12:00:00Z",moderation:{status:"approved",is_hidden:false,is_blurred:false},...extra});
++const row=(n,extra={})=>({id:id(n),user_id:owner,category:"fashion",image_url:url(n),created_at:"2026-12-01T12:00:00Z",moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+ const covers=(rows,enabled=true,ready=true)=>selectCommunityCategoryCovers(rows,["fashion","home","electronics","beauty","watches"],endpoint,enabled,ready);
+ 
+ test("approved exact community photo per unambiguous category, newest first with stable tie",()=>{
+@@ -42,3 +42,13 @@ test("photo-first setup excludes unseen, pending and unsafe transport items befo
+   row(4,{moderation:{status:"pending",is_hidden:false,is_blurred:false}}),row(5,{image_url:null})];
+  assert.deepEqual(selectOnboardingCandidates({products:rows,selectedCategoryIds:["fashion"],requireApprovedPublicMedia:true}).map(x=>x.id),[id(1)]);
+ });
++
++test("a cover cannot borrow another listing's approval or promote conflicting UUID duplicates",()=>{
++ const mismatch=row(20,{moderation:{product_id:id(21),status:"approved",is_hidden:false,is_blurred:false}});
++ const absent=row(21,{moderation:{status:"approved",is_hidden:false,is_blurred:false}});
++ const key="a0000000-0000-4000-8000-000000000001";
++ const a=row(22,{id:key,moderation:{product_id:key,status:"approved",is_hidden:false,is_blurred:false}});
++ const b=row(23,{id:key.toUpperCase(),category:"home",moderation:{product_id:key.toUpperCase(),status:"approved",is_hidden:false,is_blurred:false}});
++ const good=row(24,{category:"electronics"});
++ assert.deepEqual([...covers([mismatch,absent,a,b,good])],[["electronics",{id:good.id,uri:good.image_url}]]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index edd8953..987ad1a 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1871,6 +1871,14 @@ test(discoveryPhotoRecovery
+         rows.push({...approved(8,"accessories"),image_url:"https://outside.example.invalid/cover.png"});
+         rows.push({...approved(9,"fitness"),image_url:origin+photoPath(9,commerceCreatorId)});
+       }
++      if(!rootCategoryDirectoryMode&&!setup){
++        // A community tile never borrows approval from another listing or
++        // chooses between contradictory representations of the same UUID.
++        rows.push({...approved(32,"fitness"),product_moderation:{product_id:id(31),status:"approved",is_hidden:false,is_blurred:false}});
++        const duplicated="a0000000-0000-4000-8000-000000000001";
++        for(const [n,category,key] of [[33,"beauty",duplicated],[34,"accessories",duplicated.toUpperCase()]])
++          rows.push({...approved(n,category),id:key,product_moderation:{product_id:key,status:"approved",is_hidden:false,is_blurred:false}});
++      }
+       if(rootCategoryDirectoryMode&&rootCategoryDirectoryMode!=="off"&&!rootDirectoryPagedMode)for(let n=10;n<=31;n++)rows.push(approved(n,categories[n%categories.length]));
+       const oldWhen="2026-12-20T10:00:00.000000Z",headWhen="2026-12-21T10:00:00.000000Z";
+       const older=(n,category="uncurated-example")=>({...approved(n,category),created_at:oldWhen});
+@@ -1882,7 +1890,7 @@ test(discoveryPhotoRecovery
+       firstOlder[5]={...older(93,"fashion"),image_url:"https://outside.example.invalid/older.png"};
+       const finalOlder=[older(50,"fashion"),older(49,"home")],allOlder=[...firstOlder.slice(0,48),...finalOlder];
+       if(rootDirectoryPagedMode)rows.sort((a,b)=>b.id.localeCompare(a.id));
+-      let directoryReady=!rootCategoryDirectoryMode,catalogUnavailable=false,olderReads=0,detailReads=0,retired=false;
++      let directoryReady=setup,catalogUnavailable=false,olderReads=0,detailReads=0,retired=false;
+       const guards=rootCategoryDirectoryMode==="paged-guards";
+       let secondAccount=false,releaseHeld,seenHeld,secondOlderReads=0,oldMediaAfterSwitch=0;
+       const held=new Promise(resolve=>{seenHeld=resolve;});const responseHold=new Promise(resolve=>{releaseHeld=resolve;});
+@@ -2004,7 +2012,9 @@ test(discoveryPhotoRecovery
+         assert.equal(completions,1);
+       }else{
+         await page.waitForURL(origin+"/");
+-        if(rootCategoryDirectoryMode){directoryReady=true;photoReads.length=0;thirdParty.length=0;}
++        // Category-specific fixtures begin only after leaving the sign-in
++        // destination. Measure cover image requests in the intended directory.
++        directoryReady=true;photoReads.length=0;thirdParty.length=0;
+         await page.goto(origin+"/categories");
+         if(rootCategoryDirectoryMode){
+           const wall=page.getByTestId("category-directory-photo-wall"),selector=page.getByTestId("category-directory-selector");
+@@ -2123,6 +2133,7 @@ test(discoveryPhotoRecovery
+         await page.getByTestId("category-cover-fallback-watches").waitFor();
+         assert.equal(photoReads.includes(photoPath(7)),false);
+         assert.equal(photoReads.includes(photoPath(9,commerceCreatorId)),false);
++        if(!rootCategoryDirectoryMode)for(const n of [32,33,34])assert.equal(photoReads.includes(photoPath(n)),false,"mismatched or conflicting cover bytes never requested");
+         assert.equal(thirdParty.length,0);
+         // A withdrawn cover must disappear on catalog re-entry, not be
+         // revived from its previous image-load state.
+diff --git a/scripts/test-root-category-photo-wall.mjs b/scripts/test-root-category-photo-wall.mjs
+index bf6c268..7f41b03 100644
+--- a/scripts/test-root-category-photo-wall.mjs
++++ b/scripts/test-root-category-photo-wall.mjs
+@@ -27,3 +27,13 @@ test("outage, block, withheld row and unrevealed private media remain excluded",
+  assert.deepEqual(select([publicPhoto],["fashion"],true,new Set([id(2)])),[]);
+  assert.deepEqual(select([publicPhoto],["fashion"],true,new Set(),()=>false),[]);
+ });
++
++test("non-paged directory rejects canonical duplicates and case-variant withheld IDs",()=>{
++ const key="a0000000-0000-4000-8000-000000000001",held="b0000000-0000-4000-8000-000000000001";
++ const approved=id=>({product_id:id,status:"approved",is_hidden:false,is_blurred:false});
++ const original=row(21,"fashion",{id:key,moderation:approved(key)});
++ const copy=row(22,"electronics",{id:key.toUpperCase(),moderation:approved(key.toUpperCase())});
++ const withheld=row(23,"fashion",{id:held.toUpperCase(),moderation:approved(held.toUpperCase())});
++ const good=row(24,"fashion");
++ assert.deepEqual(select([original,copy,withheld,good],["fashion","electronics"],true,new Set([held])).map(r=>r.id),[good.id]);
++});

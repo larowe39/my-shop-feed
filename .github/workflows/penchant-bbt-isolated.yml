@@ -15,19 +15,21 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Category directory and funnel - ${{ matrix.group }}
+    name: Category cover and directory identity - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Root category pagination and sparse continuation
-            suites: --suite rootCategoryDirectoryPagedGuards --suite rootCategoryDirectoryPagedSparse
-          - group: Directory recovery and picture gestures
-            suites: --suite rootCategoryDirectoryRecovery --suite rootCategoryDirectoryGestures
-          - group: Canonical funnel dark and disabled fallback
-            suites: --suite canonicalCategoryBrowseDark --suite canonicalCategoryBrowseOff
+          - group: Native category cover compatibility
+            suites: native
+          - group: Cover identity and setup photo review
+            suites: --suite communityCategoryCoverOn --suite communityPhotoSetupOn
+          - group: Nonpaged category directory and disabled fallback
+            suites: --suite rootCategoryDirectoryOn --suite rootCategoryDirectoryOff
+          - group: Paged category directory receipt and guard
+            suites: --suite rootCategoryDirectoryPaged --suite rootCategoryDirectoryPagedOff
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -311,6 +313,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file private collection response cap overlay.")
           PY
+      - name: Verify exact category cover identity overlay
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/category-cover-identity")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="89512dbce4c1eaf95f8d82eceabfa9cc400a814944f1fd8273ca200c19ef9a61" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="1f9645bdbc0c3dc8d06bc0e5342741c14f41f905da21fd0d9af83ffaf23250bc"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"]
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact five-file category cover identity overlay.")
+          PY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -321,15 +344,23 @@ jobs:
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
       - name: Verify root and scoped category identity policies
-        if: matrix.group == 'Root category pagination and sparse continuation'
+        if: matrix.group == 'Cover identity and setup photo review'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-root-category-continuation.mjs scripts/test-root-category-photo-wall.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-category-sparse-continuation.mjs
+          node --experimental-strip-types --test scripts/test-community-category-covers.mjs scripts/test-root-category-continuation.mjs scripts/test-root-category-photo-wall.mjs scripts/test-owner-bound-category-facets.mjs scripts/test-category-sparse-continuation.mjs
+      - name: Verify TypeScript and paired native category sources
+        if: matrix.suites == 'native'
+        run: |
+          cd "$RUNNER_TEMP/penchant-source"
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --root-category-directory-fixture --root-category-continuation-fixture lib/communityCategoryCovers.ts lib/rootCategoryPhotoWall.ts lib/rootCategoryContinuation.ts
       - name: Install Playwright Chromium
+        if: matrix.suites != 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic root Category and funnel journeys
+      - name: Verify synthetic category cover and directory identity journeys
+        if: matrix.suites != 'native'
         env:
           SUITES: ${{ matrix.suites }}
         run: |

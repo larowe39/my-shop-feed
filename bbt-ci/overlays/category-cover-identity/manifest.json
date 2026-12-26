@@ -1,0 +1,33 @@
+{
+  "baseSource": "c82290e3503961837af5824d884dedddbeb5f647",
+  "candidateSource": "5a39c542a2f9aec855ecf404fcfda28cb2587fda",
+  "baseOverlaySha256": "89512dbce4c1eaf95f8d82eceabfa9cc400a814944f1fd8273ca200c19ef9a61",
+  "patchSha256": "1f9645bdbc0c3dc8d06bc0e5342741c14f41f905da21fd0d9af83ffaf23250bc",
+  "files": [
+    {
+      "path": "lib/communityCategoryCovers.ts",
+      "beforeSha256": "d8ab73b405e5fb46cb2ce768e3cc41d7c308f18eba510e8c505c984052763dfd",
+      "afterSha256": "202ecae7cf13918492141ad58455efe66fb9ec9db2fca1c6df5d3163a907fc06"
+    },
+    {
+      "path": "lib/rootCategoryPhotoWall.ts",
+      "beforeSha256": "a050b875eeebe0bb2ac35030c9953a6b254dcc50f8fe58a6681fce20a9887dfb",
+      "afterSha256": "ed009e04a6f74ba894a57152f380cb037c76df74f7f499e4aed2b50713d7ad12"
+    },
+    {
+      "path": "scripts/test-community-category-covers.mjs",
+      "beforeSha256": "35f4d338267b7924899027015f3bf156bb5eeabb2a43a5acaccedbcb17b2e09f",
+      "afterSha256": "f4dea6e91fc73a113daea36242cbc5c8801825ec64f303af64c5c1cf5d6ec9c1"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "4b2e152e2e255caa1259a841b7ec5c56a5a7846e55c4263d7338efe064f26a66",
+      "afterSha256": "1b2abb146b6c40cb44e019cf2e44c9413c581e3cd212ba160143aa86de91cc46"
+    },
+    {
+      "path": "scripts/test-root-category-photo-wall.mjs",
+      "beforeSha256": "dafbd8807f9ad75a9f71e8a420d3a2289fc487f8d0bef148d60ee09ae9a046eb",
+      "afterSha256": "68547e467ff6c18fb3af2aa8759474acaa47e58838e3d8c33ba690053bbbdefe"
+    }
+  ]
+}
