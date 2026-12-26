@@ -1,0 +1,92 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 1717127..90ecc3b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -965,6 +965,8 @@ const baseSuites = Object.freeze({
+   touchDiscoverInterruptedPhotoTap: { PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1",
+     PENCHANT_SMOKE_DISCOVER_INTERRUPTED_TAP: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   touchDiscoverDoubleLike: { PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  webkitDiscoverTrustedDoubleTap:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_TOUCH_TAP:"1",PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitFeedTrustedDoubleTap:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_WEBKIT_TOUCH_TAP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_FEED_COLLECTION_HOLD:"1",PENCHANT_SMOKE_FEED_DOUBLE_TAP_LIKE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   accountGateBlocksAppRoutesUntilSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   pagedDiscoverWithheldLookahead: { PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_LOOKAHEAD:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitPagedDiscoverWithheldLookahead: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_LOOKAHEAD:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c3fbf22..192daaa 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13506,9 +13506,23 @@ test(discoveryPhotoRecovery
+         assert.deepEqual(failures,[]);
+         return;
+       }
+-      const cdp = await context.newCDPSession(page);
++      const trustedWebKitTap = process.env.PENCHANT_SMOKE_WEBKIT_TOUCH_TAP === "1";
++      if(trustedWebKitTap){
++        assert.equal(appWebKit,true,"trusted WebKit tap runs only on the actual WebKit engine");
++        assert.ok(discoverWebDoubleTap || feedDoubleTap);
++        assert.equal(collectionWebDrag,false,"WebKit touchscreen supports a tap, not a synthetic claim of physical drag");
++        // Record browser-generated trusted single-contact events, not DOM-injected touch events.
++        await page.evaluate(()=>{
++          window.__penchantTrustedTapEvidence=[];
++          for(const type of ["touchstart","touchend"]){
++            document.addEventListener(type,e=>window.__penchantTrustedTapEvidence.push({type,trusted:e.isTrusted,changed:e.changedTouches.length}),{capture:true});
++          }
++        });
++      }
++      const cdp = trustedWebKitTap ? null : await context.newCDPSession(page);
+       const dialog = page.getByRole("dialog");
+       const hold = async (keepTouch = false) => {
++        assert.ok(cdp,"held physical-contact fixtures require Chromium CDP");
+         await photo.waitFor();
+         await page.waitForFunction((src) => [...document.images].some((im) =>
+           im.src === src && im.complete && im.naturalWidth > 0), image);
+@@ -13542,6 +13556,7 @@ test(discoveryPhotoRecovery
+         const x = Math.round(target.x + target.width / 2);
+         const y = Math.round(target.y + target.height / 2);
+         const fastTouch = async () => {
++          if(trustedWebKitTap) return page.touchscreen.tap(x,y);
+           await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
+           await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+         };
+@@ -13657,6 +13672,18 @@ test(discoveryPhotoRecovery
+         assert.equal(state.likeWrites, 1, "a repeat double tap must not undo a Like");
+         assert.equal(state.likeAttempts,2);
+         assert.equal(state.saveWrites,0);
++        if(trustedWebKitTap){
++          const taps = await page.evaluate(()=>window.__penchantTrustedTapEvidence);
++          assert.equal(taps.length,12,"three actual double-taps emit six start/end pairs");
++          for(let i=0;i<taps.length;i++) assert.deepEqual(taps[i],{type:i%2?"touchend":"touchstart",trusted:true,changed:1});
++          // A successful retry may not navigate or Save. A deliberate single tap still opens the same photo.
++          await fastTouch();
++          await page.waitForURL(origin + "/" + productId);
++          assert.equal(state.likeWrites,1);assert.equal(state.likeAttempts,2);assert.equal(state.saveWrites,0);
++          assert.deepEqual(failures,[]);
++          console.log("WebKit trusted tap evidence: six single-contact tap pairs; no CDP or injected touch; physical drag untested.");
++          return;
++        }
+         if (!feedGesturesCombined) {
+           await hold();
+           await dialog.getByRole("button", { name: "Done organizing", exact: true }).tap();
+diff --git a/scripts/test-webkit-photo-pilot-parity.mjs b/scripts/test-webkit-photo-pilot-parity.mjs
+index a14a595..0b3eb64 100644
+--- a/scripts/test-webkit-photo-pilot-parity.mjs
++++ b/scripts/test-webkit-photo-pilot-parity.mjs
+@@ -33,3 +33,18 @@ test("each parity journey retains every original flag, adds actual WebKit, and s
+     assert.equal(actual.EXPO_OFFLINE, "1");
+   }
+ });
++
++test("trusted WebKit tap fixtures are separate from CDP long-press and drag claims", () => {
++  for (const [name, base] of [
++    ["webkitDiscoverTrustedDoubleTap", "touchDiscoverDoubleLike"],
++    ["webkitFeedTrustedDoubleTap", "touchMainFeedDoubleLike"],
++  ]) {
++    assert.deepEqual(selectChecks(["--suite", name, "--plan"]).names, [name]);
++    const inherited = { PENCHANT_SMOKE_WEBKIT_TOUCH_TAP: "1", PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG: "1", SUPABASE_ACCESS_TOKEN: "not-a-fixture" };
++    const original = environmentForCheck(inherited, base);
++    const webkit = environmentForCheck(inherited, name);
++    assert.deepEqual(webkit, { ...original, PENCHANT_SMOKE_WEBKIT_APP: "1", PENCHANT_SMOKE_WEBKIT_TOUCH_TAP: "1" });
++    assert.equal(webkit.PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG, undefined);
++    assert.equal(webkit.SUPABASE_ACCESS_TOKEN, undefined);
++  }
++});

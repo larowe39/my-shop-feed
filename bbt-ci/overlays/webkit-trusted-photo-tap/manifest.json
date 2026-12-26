@@ -1,0 +1,23 @@
+{
+  "baseSource": "1b0196d06477fca5596f8ac7eccd16218ece877a",
+  "candidateSource": "39a85e68a802a57e68b32cafa5acedc30809733b",
+  "baseOverlaySha256": "3ad36d0007a171096a259d0a999c80b77fc6e4454348e1f714aa84579bf23e67",
+  "patchSha256": "b986f91f02cad4602b9dfc2ffcec07f242e34e58be2de81cca9c3d97e0645d1c",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ee846c3bf12f07d0202e7d687bd7123f789cc289f5f89e287e7102158fe9ee1c",
+      "afterSha256": "4f840f26f63a4282c81433e522711a49a6c242767366e090da71f0be6a25304c"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "0c394e83f58e228952e10772b2461dfe627e7ff25637ff5f08920ba239604193",
+      "afterSha256": "1368ed65aec3075ea099b516b3a39cc1fc5307e1c1e54e72718eed19ed6eadbf"
+    },
+    {
+      "path": "scripts/test-webkit-photo-pilot-parity.mjs",
+      "beforeSha256": "7c0301a8af30cd7186199b7f2d9e5b7013b83f64edc01b2e6c15ff5bb495220e",
+      "afterSha256": "86e0afad57396e37dc95ec38d48bbd371fe250da77a191780944271037b4c3ca"
+    }
+  ]
+}
