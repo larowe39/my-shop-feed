@@ -22,16 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Bounded local avatar read and exact retry in Chromium
+          - group: Lost profile confirmation with exact-state readback
             engine: chromium
-            suites: '--suite editProfileAvatarLocalReadRecovery'
-          - group: Bounded local avatar read and exact retry in WebKit
+            suites: '--suite editProfileUnknownSaveApplied'
+          - group: Wrong-owner readback cannot confirm profile save
+            engine: chromium
+            suites: '--suite editProfileUnknownSaveMismatch'
+          - group: Late definite rejection retains editable draft in WebKit
             engine: webkit
-            suites: '--suite webkitEditProfileAvatarLocalReadRecovery'
-          - group: Ordinary avatar receipt with confirmed preview regression
+            suites: '--suite webkitEditProfileUnknownSaveLateRejection'
+          - group: Confirmed avatar and ordinary profile save regression
             engine: chromium
-            suites: '--suite editProfileAvatarStorageReceipt'
-          - group: Avatar local read deadline and native sources
+            suites: '--suite editProfileAvatarStorageReceipt --suite editProfilePendingSaveConfirmed'
+          - group: Profile confirmation policies and native sources
             engine: native
             suites: ''
     steps:
@@ -3971,6 +3974,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file avatar-bounded-local-read overlay.")
           PYOVERLAY
+      - name: Verify exact profile-save-unknown-receipt overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/profile-save-unknown-receipt")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="ac1eb855831b3571d36c9d9f96366cbf069256ef5d2dbb96cfe117a623c935d4" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="8032c4b53a43915caadcd6e3a249901563f71f4a98600e7f1bb970f8a1cfe7db"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 5-file profile-save-unknown-receipt overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3984,9 +4008,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-avatar-photo-read.mjs scripts/test-catalog-read-deadline.mjs scripts/test-photo-upload-transport.mjs scripts/test-pilot-regressions.mjs scripts/test-web-picked-photo-read.mjs
+          node --experimental-strip-types --test scripts/test-profile-write-confirmation.mjs scripts/test-avatar-photo-read.mjs scripts/test-catalog-read-deadline.mjs scripts/test-photo-upload-transport.mjs scripts/test-pilot-regressions.mjs scripts/test-web-picked-photo-read.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture app/edit-profile.tsx lib/readAvatarPhoto.ts lib/webPickedPhotoRead.ts
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture app/edit-profile.tsx lib/readAvatarPhoto.ts lib/webPickedPhotoRead.ts lib/profileWriteConfirmation.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
