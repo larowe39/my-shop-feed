@@ -1,0 +1,200 @@
+diff --git a/lib/localKnownPrintedBrand.ts b/lib/localKnownPrintedBrand.ts
+index 523caf4..f5c8ac9 100644
+--- a/lib/localKnownPrintedBrand.ts
++++ b/lib/localKnownPrintedBrand.ts
+@@ -30,13 +30,33 @@ function calibratedSkiDooLine(line:WebLabelLine){
+   b.left>=0&&b.top>=0&&b.right<=1&&b.bottom<=1&&b.left<b.right&&b.top<b.bottom;
+ }
+ 
++// Both pinned local browser engines consistently read the complete
++// BIALETTI word at .90–.91 and separate MOKA EXPRESS at .96. Only this
++// exact, adjacent two-line observation can corroborate a weak maker.
++// It never identifies a product, cup count, URL, variant or canonical ID.
++// Other family words (including Brikka Induction) are not calibration.
++function corroboratedBialettiMaker(lines:readonly WebLabelLine[]):boolean{
++ const relevant=lines.filter(line=>validText(line)&&line.text.trim());
++ // A malformed or additional nonempty line makes this recovery ineligible.
++ if(relevant.length!==2||lines.some(line=>!validText(line)))return false;
++ const [maker,context]=relevant;
++ if(maker.confidence<.90||context.confidence<.95||!/^BIALETTI$/i.test(maker.text)||!/^MOKA EXPRESS$/i.test(context.text))return false;
++ const a=maker.bounds,b=context.bounds;
++ if(!a||!b||![a.left,a.right,a.top,a.bottom,b.left,b.right,b.top,b.bottom].every(Number.isFinite))return false;
++ const box=(v:typeof a)=>v.left>=0&&v.top>=0&&v.right<=1&&v.bottom<=1&&v.left<v.right&&v.top<v.bottom;
++ if(!box(a)||!box(b))return false;
++ const gap=b.top-a.bottom,overlap=Math.min(a.right,b.right)-Math.max(a.left,b.left);
++ return gap>=0&&gap<=Math.min(.12,1.35*Math.max(a.bottom-a.top,b.bottom-b.top))&&overlap>=.65*Math.min(a.right-a.left,b.right-b.left);
++}
++
+ /** Only reviewed local brand names, never an ID or a product inference.
+  * Exact complete high-confidence label line and no competing visible brand.
+  * This result is always a proposal, never an automatically applied tag. */
+ export function localKnownPrintedBrand(lines:readonly WebLabelLine[]):LocalKnownPrintedBrand|null{
+  if(!Array.isArray(lines)||lines.length>32)return null;
+  const observed=lines.filter(valid).map(line=>({text:clean(line.text),confidence:line.confidence,calibratedSkiDoo:calibratedSkiDooLine(line)})).filter(line=>line.text);
+- const exact=choices.filter(({brand,forms})=>observed.some(line=>forms.includes(line.text)&&(line.confidence>=.94||(brand.slug==="ski-doo"&&line.calibratedSkiDoo))));
++ const bialettiCorroborated=corroboratedBialettiMaker(lines);
++ const exact=choices.filter(({brand,forms})=>observed.some(line=>forms.includes(line.text)&&(line.confidence>=.94||(brand.slug==="ski-doo"&&line.calibratedSkiDoo)||(brand.slug==="bialetti"&&bialettiCorroborated))));
+  if(exact.length!==1)return null;
+  const current=exact[0];
+  const others=choices.filter(c=>c.brand.slug!==current.brand.slug);
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 2169349..e767ec9 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -22,7 +22,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+   if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off","oxo-source","oxo-source-off"].includes(officialPageMode))return officialPageMode;
+-  if(["libbey-manual","libbey-manual-off"].includes(knownBrandMode))return knownBrandMode;
++  if(["libbey-manual","libbey-manual-off","bialetti-manual","bialetti-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(officialPageMode==="home-kitchen")return officialPageMode;
+  }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 94fc9da..a962f95 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -423,6 +423,9 @@ const baseSuites = Object.freeze({
+   keurigHomeCreatorOn:{PENCHANT_SMOKE_KEURIG_HOME_FIXTURE:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on"},
+   keurigHomeCreatorOff:{PENCHANT_SMOKE_KEURIG_HOME_FIXTURE:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"off"},
+   webkitKeurigHomeCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_KEURIG_HOME_FIXTURE:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_CREATOR_TAGGED_HOME:"on"},
++  bialettiPrintedCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bialetti-manual"},
++  bialettiPrintedCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bialetti-manual-off"},
++  webkitBialettiPrintedCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"bialetti-manual",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   bialettiCreatorOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_BIALETTI_CREATOR:"on"},
+   bialettiCreatorOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_BIALETTI_CREATOR:"off"},
+   webkitBialettiCreatorOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_BIALETTI_CREATOR:"on"},
+diff --git a/scripts/test-browser-cookware-printed-maker.mjs b/scripts/test-browser-cookware-printed-maker.mjs
+index 6a0a3f7..6d55e6b 100644
+--- a/scripts/test-browser-cookware-printed-maker.mjs
++++ b/scripts/test-browser-cookware-printed-maker.mjs
+@@ -42,10 +42,10 @@ test("actual pinned local raster OCR keeps reviewed kitchen makers manual and ne
+    {lines:["CAST IRON"],maker:null,font:120},
+    {lines:["D3 STAINLESS 12 INCH"],maker:null,font:105},
+    {lines:["ALL-CLAD","LODGE CAST IRON"],maker:null,font:112,competing:["all-clad","lodge-cast-iron"]},
+-   {lines:["BIALETTI"],maker:"bialetti",font:120},
++   {lines:["BIALETTI"],maker:"bialetti",font:120,ordinaryThresholdOnly:true},
+    {lines:["BIALETTI","MOKA EXPRESS"],maker:"bialetti",font:108},
+    {lines:["MOKA EXPRESS"],maker:null,font:110},
+-   {lines:["BIALETTI","BRIKKA INDUCTION"],maker:"bialetti",font:100},
++   {lines:["BIALETTI","BRIKKA INDUCTION"],maker:"bialetti",font:100,ordinaryThresholdOnly:true},
+    {lines:["BIALETTI","LODGE CAST IRON"],maker:null,font:112,competing:["bialetti","lodge-cast-iron"]}
+   ];
+   const confirmed=new Set();
+@@ -58,6 +58,7 @@ test("actual pinned local raster OCR keeps reviewed kitchen makers manual and ne
+    },entry);
+    assert.equal(result.state,"read");const pick=localKnownPrintedBrand(result.labels);
+    console.log(JSON.stringify({engine:browser.browserType().name(),synthetic:entry.lines,lines:result.labels,manualMaker:pick?.slug??null}));
++   if(entry.ordinaryThresholdOnly&&result.labels.some(l=>l.text==="BIALETTI"&&l.confidence<.94))assert.equal(pick,null,"weak standalone or unreviewed context must abstain");
+    if(entry.maker===null)assert.equal(pick,null,JSON.stringify(result.labels));
+    else if(pick){assert.equal(pick.slug,entry.maker);assert.equal(pick.id,null);assert.deepEqual(Object.keys(pick).sort(),["id","name","slug"]);confirmed.add(pick.slug);}
+    if(entry.competing){assert.ok(hasCompetingReviewedMakerEvidence(result.labels),"both complete maker labels must actually be observed");const alternatives=localCompetingPrintedBrands(result.labels);if(alternatives.length)assert.deepEqual(new Set(alternatives.map(x=>x.slug)),new Set(entry.competing));}
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 1e256ed..b9189f6 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -775,7 +775,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["on","soda-on","sports-on","edition-on","water-coffee-on","water-coffee-source-on","water-coffee-source-off"].includes(reviewedDrinkLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_DRINK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedDrinkLabelMode==="snack-on"?{EXPO_PUBLIC_PENCHANT_LOCAL_SNACK_LABEL_REVIEW:"1"}:{}),
+       ...(reviewedPersonalCareLabelMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_PERSONAL_CARE_LABEL_REVIEW:"1"}:{}),
+-      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
++      ...(["on","harvey","snowmobile","bosch","mitutoyo-legacy","starrett-manual","libbey-manual","ikea-manual","riedel-manual","bialetti-manual","oxo-weak-veto","llbean-manual","maker-veto-on","namehint","namehint-off"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_KNOWN_BRAND_REVIEW:"1"}:{}),
+       ...(["namehint","namehint-off","llbean-manual","llbean-manual-off","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_BRAND_NAME_HINTS:"1"}:{}),
+       ...(["namehint","llbean-manual","maker-veto-on"].includes(knownBrandMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_PRINTED_NAME_HINT_REVIEW:"1"}:{}),
+       ...(["on","sparse"].includes(process.env.PENCHANT_SMOKE_FOREGROUND_LABEL)?{EXPO_PUBLIC_PENCHANT_FOREGROUND_PRINTED_PRODUCT_REVIEW:"1"}:{}),
+@@ -14064,7 +14064,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"||bowersPrintedMode||klipschPrintedMode||boPrintedMode||powerBlockPrintedMode||hydroPrintedMode||nalgenePrintedMode||homeAppliancePrintedMode||coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(process.env.PENCHANT_SMOKE_DIRECT_CROP_CREATOR==="1"||bowersPrintedMode||klipschPrintedMode||boPrintedMode||powerBlockPrintedMode||hydroPrintedMode||nalgenePrintedMode||homeAppliancePrintedMode||coffeePrintedMode||coffeeEquipmentTypedSource||keurigTypedSource||jblHomeAudioSource||jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("bialetti-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -17315,6 +17315,45 @@ test(discoveryPhotoRecovery
+           }else assert.equal(await add.count(),0);
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"L.L.Bean",name,{id:null,category:"fashion",...(sourceOn?{url:womenSource,sourceAttempt:true}:{})});completeCreatorEndpoint(sourceMode?officialPageMode:knownBrandMode);return;
+         }
++        if(knownBrandMode==="bialetti-manual"||knownBrandMode==="bialetti-manual-off"){
++          // The same exact raster as the independently pinned worker check.
++          const render=async(words,font)=>Buffer.from(await page.evaluate(({words,font})=>{
++            const c=document.createElement("canvas");c.width=1700;c.height=700;const g=c.getContext("2d");
++            g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++            words.forEach((label,i)=>{let size=font;g.font="bold "+size+"px Arial";while(g.measureText(label).width>1590){size-=4;g.font="bold "+size+"px Arial";}g.fillText(label,850,words.length===1?335:210+i*150);});
++            return c.toDataURL("image/png").split(",")[1];
++          },{words,font}),"base64");
++          const pair=await render(["BIALETTI","MOKA EXPRESS"],108),weak=await render(["BIALETTI"],120),mixed=await render(["BIALETTI","LODGE CAST IRON"],112);
++          const button=name=>page.getByRole("button",{name,exact:true}),use=button("Use printed brand: Bialetti");
++          const negative=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          await page.evaluate(()=>{globalThis.__bialettiTestReceipts=[];const OriginalWorker=globalThis.Worker;globalThis.Worker=class extends OriginalWorker{
++            constructor(url,options){super(url,options);if(String(url).includes("/penchant-local-label-v1/recognize-worker.js"))
++              this.addEventListener("message",event=>{if(event.data?.type==="complete")globalThis.__bialettiTestReceipts.push(event.data.labels);});}
++          };});
++          const pick=async(bytes,name)=>{const n=await page.evaluate(()=>globalThis.__bialettiTestReceipts.length);await pickPhoto(bytes,name);await page.waitForFunction(n=>globalThis.__bialettiTestReceipts.length>n,n);return page.evaluate(()=>globalThis.__bialettiTestReceipts.at(-1));};
++          const weakRead=await pick(weak,"synthetic-bialetti-weak-maker.png");assert.ok(weakRead.some(l=>l.text==="BIALETTI"));
++          if(knownBrandMode==="bialetti-manual-off"||weakRead.some(l=>l.text==="BIALETTI"&&l.confidence<.94)){await negative.waitFor();assert.equal(await use.count(),0);}
++          const pairRead=await pick(pair,"synthetic-bialetti-context.png");assert.ok(pairRead.some(l=>l.text==="BIALETTI"&&l.confidence>=.90));assert.ok(pairRead.some(l=>l.text==="MOKA EXPRESS"&&l.confidence>=.95));
++          if(knownBrandMode==="bialetti-manual"){
++            await use.waitFor();assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);assert.equal(await caption.inputValue(),postTitle);
++            await pick(mixed,"synthetic-bialetti-competing.png");
++            await use.waitFor({state:"hidden"});
++            assert.equal(await use.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++            await pick(pair,"synthetic-bialetti-restored.png");await use.waitFor();assert.equal(publishWrites,0);await use.press("Enter");
++          }else{
++            await negative.waitFor();assert.equal(await use.count(),0);assert.equal(await brand.inputValue(),"");
++            await brand.fill("Bialetti");await button("Brand suggestion: Bialetti").press("Enter");
++          }
++          assert.equal(await brand.inputValue(),"Bialetti");assert.equal(await button("Use label suggestion").count(),0);
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();assert.equal(await search.inputValue(),"");
++          await search.fill("Moka");await button("Product suggestion: Moka Express").waitFor();await button("Product suggestion: Moka Induction").waitFor();
++          await button("Product suggestion: Moka Express").press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();assert.equal(await caption.inputValue(),postTitle);
++          assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");
++          assert.equal(publishWrites,0);assert.ok(state.syntheticLocalLabelRequests?.some(path=>path.endsWith("/eng.traineddata.gz")));
++          await publishPhotoOnlyFromUnrecognizedLabel(pair,true,"Bialetti","Moka Express",{id:null,category:"home",creatorLeaf:"Coffee Makers"});
++          completeCreatorEndpoint(knownBrandMode);return;
++        }
+         if(knownBrandMode==="riedel-manual-off"||knownBrandMode==="riedel-manual"){
+           // Match the independent pinned-worker positive and competing geometry.
+           const exactRiedelLabel=async(lines)=>Buffer.from(await page.evaluate(lines=>{
+diff --git a/scripts/test-reviewed-bialetti-parents.mjs b/scripts/test-reviewed-bialetti-parents.mjs
+index af7c6a6..246ccd4 100644
+--- a/scripts/test-reviewed-bialetti-parents.mjs
++++ b/scripts/test-reviewed-bialetti-parents.mjs
+@@ -65,3 +65,36 @@ test("creator and actual WebKit tests isolate source flags and avoid inherited c
+   assert.equal(e.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);
+  }
+ });
++
++test("weak Bialetti maker requires the exact separately aligned high-confidence Moka Express label and remains manual",()=>{
++ const a={text:"BIALETTI",confidence:.90,bounds:{left:.36,right:.64,top:.194,bottom:.30}};
++ const b={text:"MOKA EXPRESS",confidence:.96,bounds:{left:.25,right:.75,top:.407,bottom:.515}};
++ const row=[a,b];
++ assert.deepEqual(localKnownPrintedBrand(row),maker);
++ assert.equal(localAutomaticLabelPick(row),null);assert.equal(reviewedCoffeePrintedParent(row,"home"),null);
++ for(const labels of [
++  [a],[b,a],[{...a,confidence:.89},b],[a,{...b,confidence:.94}],
++  [{...a,text:"BIALETTl"},b],[a,{...b,text:"MOKA EXPRESS 6 CUP"}],
++  [a,{...b,text:"BRIKKA INDUCTION"}],[a,{...b,text:"MOKA"}],
++  [a,{...b,bounds:undefined}],[{...a,bounds:{...a.bounds,right:1.1}},b],
++  [a,{...b,bounds:{...b.bounds,top:.6,bottom:.7}}],
++  [a,{...b,bounds:{...b.bounds,left:.70,right:.99}}],
++  [a,b,{text:"RED BULL",confidence:.96}],
++  [a,b,{text:"other text",confidence:.96}],
++  [a,b,{text:"",confidence:NaN}]
++ ]){
++  assert.equal(localKnownPrintedBrand(labels),null,JSON.stringify(labels));
++  assert.equal(localAutomaticLabelPick(labels),null);
++ }
++ assert.deepEqual(localKnownPrintedBrand([{text:"BIALETTI",confidence:.96}]),maker);
++});
++
++test("actual isolated maker-recognition creator routes require their named terminal checks",async()=>{
++ const {requiredCreatorJourneyEndpoint}=await import("./fixtures/canonical-mode-routing.mjs");
++ for(const [name,mode,webkit] of [["bialettiPrintedCreatorOn","bialetti-manual",undefined],["bialettiPrintedCreatorOff","bialetti-manual-off",undefined],["webkitBialettiPrintedCreatorOn","bialetti-manual","1"]]){
++  const e=environmentForCheck({SUPABASE_ACCESS_TOKEN:"fixture-invalid",EXPO_PUBLIC_SUPABASE_URL:"fixture-invalid",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"invalid"},name);
++  assert.equal(e.PENCHANT_SMOKE_KNOWN_PRINTED_BRAND,mode);assert.equal(e.PENCHANT_SMOKE_WEBKIT_APP,webkit);
++  assert.equal(e.PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER,"1");assert.equal(requiredCreatorJourneyEndpoint(e.PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL,{knownBrandMode:mode,homeCreatorViewerJourney:true}),mode);
++  assert.equal(e.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(e.EXPO_PUBLIC_SUPABASE_URL,undefined);
++ }
++});

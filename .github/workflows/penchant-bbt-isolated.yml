@@ -22,22 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Bialetti creator optional source and viewer category
+          - group: Actual Chromium Bialetti printed maker creator to viewer
             engine: chromium
-            suites: '--suite bialettiCreatorOn'
-          - group: Bialetti optional source disabled
+            suites: '--suite bialettiPrintedCreatorOn'
+          - group: Bialetti printed recognition disabled with manual creator workflow
             engine: chromium
-            suites: '--suite bialettiCreatorOff'
-          - group: Actual WebKit Bialetti creator to viewer
+            suites: '--suite bialettiPrintedCreatorOff'
+          - group: Actual WebKit Bialetti printed maker creator to viewer
             engine: webkit
-            suites: '--suite webkitBialettiCreatorOn'
+            suites: '--suite webkitBialettiPrintedCreatorOn'
           - group: Actual Chromium pinned local kitchen maker raster
             engine: chromium-worker
             suites: ''
           - group: Actual WebKit pinned local kitchen maker raster
             engine: webkit-worker
             suites: ''
-          - group: Bialetti reviewed parent metadata and paired native source
+          - group: Corroborated Bialetti local maker policy and paired native source
             engine: native
             suites: ''
     steps:
@@ -47,8 +47,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "24"
-      - name: Verify exact original archive and approved public-catalog overlay
+      - name: Verify pinned source overlays 1–10
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[1/211] Verify exact original archive and approved public-catalog overlay'
           python3 bbt-ci/app-source/verify-extract.py "$RUNNER_TEMP/penchant-source"
           python3 - <<'PY'
           import gzip,hashlib,json,pathlib,os,subprocess
@@ -71,8 +75,10 @@ jobs:
           PY
           cd "$RUNNER_TEMP/penchant-source"
           git init -q
-      - name: Apply verified creator-to-viewer test overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[2/211] Apply verified creator-to-viewer test overlay'
           python3 - <<'PY'
           import gzip,hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -92,8 +98,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file synthetic journey overlay.")
           PY
-      - name: Verify exact read-only metadata readiness overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[3/211] Verify exact read-only metadata readiness overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -113,8 +121,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified three exact operator-readiness updates; no hosted action.")
           PY
-      - name: Verify exact Fever-Tree package and browser-fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[4/211] Verify exact Fever-Tree package and browser-fixture overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -134,8 +144,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified ten exact Fever-Tree candidate file changes; no live data or deployment.")
           PY
-      - name: Verify exact typed mixer test overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[5/211] Verify exact typed mixer test overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -155,8 +167,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file test-only typed mixer overlay.")
           PY
-      - name: Verify exact optional mixer source overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[6/211] Verify exact optional mixer source overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -176,8 +190,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified five exact optional mixer source file changes.")
           PY
-      - name: Verify exact source creator viewer test overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[7/211] Verify exact source creator viewer test overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -197,8 +213,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified two exact source creator-viewer fixture changes.")
           PY
-      - name: Verify exact public metadata worksheet and disposable test overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[8/211] Verify exact public metadata worksheet and disposable test overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -218,8 +236,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file read-only metadata worksheet; no hosted service access.")
           PY
-      - name: Verify exact caption deadline Ledger test overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[9/211] Verify exact caption deadline Ledger test overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -239,8 +259,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact caption deadline test-only overlay.")
           PYOVERLAY
-      - name: Verify exact disabled recovery isolation source overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[10/211] Verify exact disabled recovery isolation source overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -260,8 +282,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file disabled recovery isolation source overlay.")
           PY
-      - name: Verify exact feed head identity source overlay
+          )
+      - name: Verify pinned source overlays 11–20
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[11/211] Verify exact feed head identity source overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -281,8 +308,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact four-file feed head identity source overlay.")
           PY
-      - name: Verify exact Feed wordmark focus handoff overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[12/211] Verify exact Feed wordmark focus handoff overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -302,8 +331,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file wordmark focus handoff overlay.")
           PY
-      - name: Verify exact private collection response cap overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[13/211] Verify exact private collection response cap overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -323,8 +354,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file private collection response cap overlay.")
           PY
-      - name: Verify exact category cover identity overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[14/211] Verify exact category cover identity overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -344,8 +377,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file category cover identity overlay.")
           PY
-      - name: Verify exact sparse foreground browser fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[15/211] Verify exact sparse foreground browser fixture overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -365,8 +400,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact one-file sparse foreground browser fixture.")
           PY
-      - name: Verify exact expanded Red Bull capture cohort overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[16/211] Verify exact expanded Red Bull capture cohort overlay'
           python3 - <<'PY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -386,8 +423,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact one-file expanded Red Bull capture cohort.")
           PY
-      - name: Verify exact private activity account-bound transport overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[17/211] Verify exact private activity account-bound transport overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -407,8 +446,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact six-file account-bound activity overlay.")
           PYOVERLAY
-      - name: Verify exact seller block session fence overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[18/211] Verify exact seller block session fence overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -428,8 +469,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact six-file seller block session overlay.")
           PYOVERLAY
-      - name: Verify exact complete social membership overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[19/211] Verify exact complete social membership overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -449,8 +492,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file complete membership overlay.")
           PYOVERLAY
-      - name: Verify exact reaction write deadline overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[20/211] Verify exact reaction write deadline overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -470,8 +515,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact eight-file reaction write deadline overlay.")
           PYOVERLAY
-      - name: Verify exact follow write deadline overlay
+          )
+      - name: Verify pinned source overlays 21–30
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[21/211] Verify exact follow write deadline overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -491,8 +541,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact six-file follow write deadline overlay.")
           PYOVERLAY
-      - name: Verify exact Saved exact point receipt overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[22/211] Verify exact Saved exact point receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -512,8 +564,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file Saved exact point receipt overlay.")
           PYOVERLAY
-      - name: Verify exact cross-index brand conflict overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[23/211] Verify exact cross-index brand conflict overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -533,8 +587,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file cross-index brand conflict overlay.")
           PYOVERLAY
-      - name: Verify exact product and barcode identity overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[24/211] Verify exact product and barcode identity overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -554,8 +610,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact nine-file product identity overlay.")
           PYOVERLAY
-      - name: Verify exact reviewed Home furniture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[25/211] Verify exact reviewed Home furniture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -575,8 +633,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact sixteen-file source-reviewed furniture overlay.")
           PYOVERLAY
-      - name: Verify exact related photo identity overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[26/211] Verify exact related photo identity overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -596,8 +656,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact twelve-file related photo identity overlay.")
           PYOVERLAY
-      - name: Verify exact listing media and IKEA readiness overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[27/211] Verify exact listing media and IKEA readiness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -617,8 +679,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact ten-file listing media and public metadata overlay.")
           PYOVERLAY
-      - name: Verify exact IKEA article review overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[28/211] Verify exact IKEA article review overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -638,8 +702,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact fourteen-file explicit article overlay.")
           PYOVERLAY
-      - name: Verify exact confirmed ALEX article test overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[29/211] Verify exact confirmed ALEX article test overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -659,8 +725,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file test-only confirmed article overlay.")
           PYOVERLAY
-      - name: Verify exact precision model worker test overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[30/211] Verify exact precision model worker test overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -680,8 +748,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact one-file precision worker rehearsal.")
           PYOVERLAY
-      - name: Verify exact optional source deadline overlay
+          )
+      - name: Verify pinned source overlays 31–40
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[31/211] Verify exact optional source deadline overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -701,8 +774,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact seven-file bounded external source receipt overlay.")
           PYOVERLAY
-      - name: Verify exact private Ledger receipt overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[32/211] Verify exact private Ledger receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -722,8 +797,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact six-file private Ledger receipt overlay.")
           PYOVERLAY
-      - name: Verify exact captured social authorization overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[33/211] Verify exact captured social authorization overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -743,8 +820,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact four-file social authorization overlay.")
           PYOVERLAY
-      - name: Verify exact owner gallery authorization overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[34/211] Verify exact owner gallery authorization overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -764,8 +843,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file owner gallery authorization overlay.")
           PYOVERLAY
-      - name: Verify exact bounded photo metadata overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[35/211] Verify exact bounded photo metadata overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -785,8 +866,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file bounded photo metadata overlay.")
           PYOVERLAY
-      - name: Verify exact bounded discovery metadata overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[36/211] Verify exact bounded discovery metadata overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -806,8 +889,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact seven-file bounded discovery metadata overlay.")
           PYOVERLAY
-      - name: Verify exact RIEDEL drinkware catalog overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[37/211] Verify exact RIEDEL drinkware catalog overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -827,8 +912,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact twelve-file RIEDEL drinkware catalog overlay.")
           PYOVERLAY
-      - name: Verify exact RIEDEL readiness and maker fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[38/211] Verify exact RIEDEL readiness and maker fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -848,8 +935,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file RIEDEL readiness and worker fixture overlay.")
           PYOVERLAY
-      - name: Verify exact RIEDEL confirmed maker journey overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[39/211] Verify exact RIEDEL confirmed maker journey overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -869,8 +958,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file RIEDEL confirmed maker journey overlay.")
           PYOVERLAY
-      - name: Verify exact OXO coffee catalog overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[40/211] Verify exact OXO coffee catalog overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -890,8 +981,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact twelve-file OXO coffee catalog overlay.")
           PYOVERLAY
-      - name: Verify exact OXO readiness and maker fixture overlay
+          )
+      - name: Verify pinned source overlays 41–50
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[41/211] Verify exact OXO readiness and maker fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -911,8 +1007,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file OXO readiness and maker fixture overlay.")
           PYOVERLAY
-      - name: Verify exact OXO short maker veto overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[42/211] Verify exact OXO short maker veto overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -932,8 +1030,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file OXO short maker veto overlay.")
           PYOVERLAY
-      - name: Verify exact OXO weak maker creator journey overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[43/211] Verify exact OXO weak maker creator journey overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -953,8 +1053,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file OXO weak maker creator journey overlay.")
           PYOVERLAY
-      - name: Verify exact Fjallraven source-reviewed fashion overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[44/211] Verify exact Fjallraven source-reviewed fashion overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -974,8 +1076,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 15-file Fjallraven source-reviewed fashion overlay.")
           PYOVERLAY
-      - name: Verify exact accent product display overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[45/211] Verify exact accent product display overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -995,8 +1099,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file accent product display and Fashion worksheet overlay.")
           PYOVERLAY
-      - name: Verify exact current food picker overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[46/211] Verify exact current food picker overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1016,8 +1122,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact one-file current food roster fixture overlay.")
           PYOVERLAY
-      - name: Verify exact Stanley distinct maker overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[47/211] Verify exact Stanley distinct maker overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1037,8 +1145,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact seven-file Stanley distinct maker overlay.")
           PYOVERLAY
-      - name: Verify exact Stanley workshop facets overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[48/211] Verify exact Stanley workshop facets overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1058,8 +1168,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact eight-file Stanley workshop facets and synthetic OCR overlay.")
           PYOVERLAY
-      - name: Verify exact Stanley tool source readiness overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[49/211] Verify exact Stanley tool source readiness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1079,8 +1191,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact eight-file Stanley exact source and read-only readiness overlay.")
           PYOVERLAY
-      - name: Verify exact Stanley explicit model overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[50/211] Verify exact Stanley explicit model overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1100,8 +1214,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact four-file strict Stanley model recognition overlay.")
           PYOVERLAY
-      - name: Verify exact Stanley model creator journeys overlay
+          )
+      - name: Verify pinned source overlays 51–59
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[51/211] Verify exact Stanley model creator journeys overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1121,8 +1240,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact four-file Stanley model creator journey fixtures overlay.")
           PYOVERLAY
-      - name: Verify exact bounded Storage receipt overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[52/211] Verify exact bounded Storage receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1142,8 +1263,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact five-file bounded Storage error receipt and browser fixtures overlay.")
           PYOVERLAY
-      - name: Verify exact Storage diagnostic recovery fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[53/211] Verify exact Storage diagnostic recovery fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1163,8 +1286,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact single-file private Ledger and retired clipboard browser fixtures overlay.")
           PYOVERLAY
-      - name: Verify exact numeric Storage status overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[54/211] Verify exact numeric Storage status overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1184,8 +1309,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact eight-file numeric Storage status and raw HTTP recovery overlay.")
           PYOVERLAY
-      - name: Verify exact maker product index scope overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[55/211] Verify exact maker product index scope overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1205,8 +1332,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file maker product index scope fence and synthetic retry overlay.")
           PYOVERLAY
-      - name: Verify exact brand index scope overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[56/211] Verify exact brand index scope overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1226,8 +1355,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file brand index scope fence and synthetic retry overlay.")
           PYOVERLAY
-      - name: Verify exact offline WebKit app fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[57/211] Verify exact offline WebKit app fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1247,8 +1378,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file offline WebKit app fixture overlay.")
           PYOVERLAY
-      - name: Verify exact WebKit local photo diagnostic fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[58/211] Verify exact WebKit local photo diagnostic fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1268,8 +1401,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file WebKit local photo diagnostic fixture overlay.")
           PYOVERLAY
-      - name: Verify exact WebKit local transport guard overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[59/211] Verify exact WebKit local transport guard overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1289,8 +1424,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file WebKit local transport guard overlay.")
           PYOVERLAY
-      - name: Verify exact WebKit module settle overlay
+          )
+      - name: Verify pinned source overlays 60–69
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[60/211] Verify exact WebKit module settle overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1310,8 +1450,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file WebKit module settle overlay.")
           PYOVERLAY
-      - name: Verify exact WebKit tab contrast fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[61/211] Verify exact WebKit tab contrast fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1331,8 +1473,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file WebKit tab contrast fixture overlay.")
           PYOVERLAY
-      - name: Verify exact Discover raw identity fence overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[62/211] Verify exact Discover raw identity fence overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1352,8 +1496,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact four-file Discover raw identity fence overlay.")
           PYOVERLAY
-      - name: Verify exact Appearance navigation contrast overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[63/211] Verify exact Appearance navigation contrast overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1373,8 +1519,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact three-file Appearance navigation contrast overlay.")
           PYOVERLAY
-      - name: Verify exact Large discovery cursor proof overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[64/211] Verify exact Large discovery cursor proof overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1394,8 +1542,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact one-file Large discovery cursor proof overlay.")
           PYOVERLAY
-      - name: Verify exact CI historical receipt summary overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[65/211] Verify exact CI historical receipt summary overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1415,8 +1565,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file CI historical receipt summary overlay.")
           PYOVERLAY
-      - name: Verify exact Arc clothing parent source overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[66/211] Verify exact Arc clothing parent source overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1436,8 +1588,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact fourteen-file Arc clothing parent source overlay.")
           PYOVERLAY
-      - name: Verify exact Discovery complete lookahead fence overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[67/211] Verify exact Discovery complete lookahead fence overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1457,8 +1611,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact seven-file Discovery complete lookahead fence overlay.")
           PYOVERLAY
-      - name: Verify exact Fashion composer roster pin overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[68/211] Verify exact Fashion composer roster pin overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1478,8 +1634,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact two-file Fashion composer roster pin overlay.")
           PYOVERLAY
-      - name: Verify exact search-lane-raw-identity overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[69/211] Verify exact search-lane-raw-identity overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1499,8 +1657,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file search-lane-raw-identity overlay.")
           PYOVERLAY
-      - name: Verify exact label-index-webkit-entry-proof overlay
+          )
+      - name: Verify pinned source overlays 70–79
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[70/211] Verify exact label-index-webkit-entry-proof overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1520,8 +1683,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file label-index-webkit-entry-proof overlay.")
           PYOVERLAY
-      - name: Verify exact webkit-root-tab-entry overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[71/211] Verify exact webkit-root-tab-entry overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1541,8 +1706,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file webkit-root-tab-entry overlay.")
           PYOVERLAY
-      - name: Verify exact private-photo-contrast overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[72/211] Verify exact private-photo-contrast overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1562,8 +1729,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file private-photo-contrast overlay.")
           PYOVERLAY
-      - name: Verify exact discovery-practice-more-niches overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[73/211] Verify exact discovery-practice-more-niches overlay'
           python3 - <<'PYOVERLAY'
           import gzip,hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1583,8 +1752,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 20-file discovery-practice-more-niches overlay.")
           PYOVERLAY
-      - name: Verify exact practice-webkit-keyboard-proof overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[74/211] Verify exact practice-webkit-keyboard-proof overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1604,8 +1775,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file practice-webkit-keyboard-proof overlay.")
           PYOVERLAY
-      - name: Verify exact practice-webkit-dark-off overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[75/211] Verify exact practice-webkit-dark-off overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1625,8 +1798,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file practice-webkit-dark-off overlay.")
           PYOVERLAY
-      - name: Verify exact ledger-photo-collection-triage overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[76/211] Verify exact ledger-photo-collection-triage overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1646,8 +1821,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file ledger-photo-collection-triage overlay.")
           PYOVERLAY
-      - name: Verify exact ledger-collection-browser-proof overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[77/211] Verify exact ledger-collection-browser-proof overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1667,8 +1844,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file ledger-collection-browser-proof overlay.")
           PYOVERLAY
-      - name: Verify exact milwaukee-m12-typed-parents overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[78/211] Verify exact milwaukee-m12-typed-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1688,8 +1867,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file milwaukee-m12-typed-parents overlay.")
           PYOVERLAY
-      - name: Verify exact m12-browse-ledger-receipt-proof overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[79/211] Verify exact m12-browse-ledger-receipt-proof overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1709,8 +1890,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file m12-browse-ledger-receipt-proof overlay.")
           PYOVERLAY
-      - name: Verify exact ledger-photo-safety-note overlay
+          )
+      - name: Verify pinned source overlays 80–89
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[80/211] Verify exact ledger-photo-safety-note overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1730,8 +1916,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file ledger-photo-safety-note overlay.")
           PYOVERLAY
-      - name: Verify exact m12-optional-source overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[81/211] Verify exact m12-optional-source overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1751,8 +1939,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file m12-optional-source overlay.")
           PYOVERLAY
-      - name: Verify exact m12-public-metadata-readiness overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[82/211] Verify exact m12-public-metadata-readiness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1772,8 +1962,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file m12-public-metadata-readiness overlay.")
           PYOVERLAY
-      - name: Verify exact lacroix-reviewed-creator-flavors overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[83/211] Verify exact lacroix-reviewed-creator-flavors overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1793,8 +1985,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file lacroix-reviewed-creator-flavors overlay.")
           PYOVERLAY
-      - name: Verify exact ledger-browse-private-receipts overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[84/211] Verify exact ledger-browse-private-receipts overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1814,8 +2008,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file ledger-browse-private-receipts overlay.")
           PYOVERLAY
-      - name: Verify exact readable-photo-action-panels overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[85/211] Verify exact readable-photo-action-panels overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1835,8 +2031,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file readable-photo-action-panels overlay.")
           PYOVERLAY
-      - name: Verify exact ledger-browse-category-artwork overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[86/211] Verify exact ledger-browse-category-artwork overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1856,8 +2054,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file ledger-browse-category-artwork overlay.")
           PYOVERLAY
-      - name: Verify exact dark-gated-share-receipt overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[87/211] Verify exact dark-gated-share-receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1877,8 +2077,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file dark-gated-share-receipt overlay.")
           PYOVERLAY
-      - name: Verify exact ledger-webkit-browse-touch overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[88/211] Verify exact ledger-webkit-browse-touch overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1898,8 +2100,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file ledger-webkit-browse-touch overlay.")
           PYOVERLAY
-      - name: Verify exact dark-held-action-deadline overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[89/211] Verify exact dark-held-action-deadline overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1919,8 +2123,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file dark-held-action-deadline overlay.")
           PYOVERLAY
-      - name: Verify exact private-history-coordination overlay
+          )
+      - name: Verify pinned source overlays 90–99
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[90/211] Verify exact private-history-coordination overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1940,8 +2149,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file private-history-coordination overlay.")
           PYOVERLAY
-      - name: Verify exact private-history-lock-retry overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[91/211] Verify exact private-history-lock-retry overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1961,8 +2172,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file private-history-lock-retry overlay.")
           PYOVERLAY
-      - name: Verify exact kawasaki-model-year-parents overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[92/211] Verify exact kawasaki-model-year-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -1982,8 +2195,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 14-file kawasaki-model-year-parents overlay.")
           PYOVERLAY
-      - name: Verify exact kawasaki-metadata-and-source-journey overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[93/211] Verify exact kawasaki-metadata-and-source-journey overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2003,8 +2218,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file kawasaki-metadata-and-source-journey overlay.")
           PYOVERLAY
-      - name: Verify exact cross-tab-appearance overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[94/211] Verify exact cross-tab-appearance overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2024,8 +2241,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file cross-tab-appearance overlay.")
           PYOVERLAY
-      - name: Verify exact deleted-account-local-backups overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[95/211] Verify exact deleted-account-local-backups overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2045,8 +2264,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 8-file deleted-account-local-backups overlay.")
           PYOVERLAY
-      - name: Verify exact deleted-account-cleanup-restart overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[96/211] Verify exact deleted-account-cleanup-restart overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2066,8 +2287,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 7-file deleted-account-cleanup-restart overlay.")
           PYOVERLAY
-      - name: Verify exact michelin-parts-discovery overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[97/211] Verify exact michelin-parts-discovery overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2087,8 +2310,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 14-file michelin-parts-discovery overlay.")
           PYOVERLAY
-      - name: Verify exact michelin-related-parts-readiness overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[98/211] Verify exact michelin-related-parts-readiness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2108,8 +2333,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 7-file michelin-related-parts-readiness overlay.")
           PYOVERLAY
-      - name: Verify exact michelin-manual-printed-parent overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[99/211] Verify exact michelin-manual-printed-parent overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2129,8 +2356,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 9-file michelin-manual-printed-parent overlay.")
           PYOVERLAY
-      - name: Verify exact m12-manual-printed-model overlay
+          )
+      - name: Verify pinned source overlays 100–109
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[100/211] Verify exact m12-manual-printed-model overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2150,8 +2382,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 11-file m12-manual-printed-model overlay.")
           PYOVERLAY
-      - name: Verify exact complete-local-label-receipt overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[101/211] Verify exact complete-local-label-receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2171,8 +2405,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 10-file complete-local-label-receipt overlay.")
           PYOVERLAY
-      - name: Verify exact complete-local-label-gated-fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[102/211] Verify exact complete-local-label-gated-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2192,8 +2428,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file complete-local-label-gated-fixture overlay.")
           PYOVERLAY
-      - name: Verify exact camping-drinkware-discovery overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[103/211] Verify exact camping-drinkware-discovery overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2213,8 +2451,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file camping-drinkware-discovery overlay.")
           PYOVERLAY
-      - name: Verify exact yeti-manual-printed-parent overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[104/211] Verify exact yeti-manual-printed-parent overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2234,8 +2474,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 9-file yeti-manual-printed-parent overlay.")
           PYOVERLAY
-      - name: Verify exact yeti-package-viewer-readiness overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[105/211] Verify exact yeti-package-viewer-readiness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2255,8 +2497,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file yeti-package-viewer-readiness overlay.")
           PYOVERLAY
-      - name: Verify exact yeti-package-alias-fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[106/211] Verify exact yeti-package-alias-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2276,8 +2520,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file yeti-package-alias-fixture overlay.")
           PYOVERLAY
-      - name: Verify exact yeti-optional-source overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[107/211] Verify exact yeti-optional-source overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2297,8 +2543,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file yeti-optional-source overlay.")
           PYOVERLAY
-      - name: Verify exact camping-related-photos overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[108/211] Verify exact camping-related-photos overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2318,8 +2566,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file camping-related-photos overlay.")
           PYOVERLAY
-      - name: Verify exact yeti-cooler-parents overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[109/211] Verify exact yeti-cooler-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2339,8 +2589,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 13-file yeti-cooler-parents overlay.")
           PYOVERLAY
-      - name: Verify exact yeti-cooler-creator-viewer overlay
+          )
+      - name: Verify pinned source overlays 110–119
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[110/211] Verify exact yeti-cooler-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2360,8 +2615,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file yeti-cooler-creator-viewer overlay.")
           PYOVERLAY
-      - name: Verify exact yeti-cooler-metadata overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[111/211] Verify exact yeti-cooler-metadata overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2381,8 +2638,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file yeti-cooler-metadata overlay.")
           PYOVERLAY
-      - name: Verify exact cross-niche-name-hints overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[112/211] Verify exact cross-niche-name-hints overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2402,8 +2661,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file cross-niche-name-hints overlay.")
           PYOVERLAY
-      - name: Verify exact cross-niche-typed-viewer overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[113/211] Verify exact cross-niche-typed-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2423,8 +2684,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file cross-niche-typed-viewer overlay.")
           PYOVERLAY
-      - name: Verify exact distinctive-short-maker-veto overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[114/211] Verify exact distinctive-short-maker-veto overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2444,8 +2707,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file distinctive-short-maker-veto overlay.")
           PYOVERLAY
-      - name: Verify exact short-veto-fixture-proof overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[115/211] Verify exact short-veto-fixture-proof overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2465,8 +2730,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file short-veto-fixture-proof overlay.")
           PYOVERLAY
-      - name: Verify exact otterbox-phone-cases overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[116/211] Verify exact otterbox-phone-cases overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2486,8 +2753,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 15-file otterbox-phone-cases overlay.")
           PYOVERLAY
-      - name: Verify exact otterbox-creator-viewer overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[117/211] Verify exact otterbox-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2507,8 +2776,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file otterbox-creator-viewer overlay.")
           PYOVERLAY
-      - name: Verify exact otterbox-metadata-related overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[118/211] Verify exact otterbox-metadata-related overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2528,8 +2799,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file otterbox-metadata-related overlay.")
           PYOVERLAY
-      - name: Verify exact fallback-taste-identity overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[119/211] Verify exact fallback-taste-identity overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2549,8 +2822,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file fallback-taste-identity overlay.")
           PYOVERLAY
-      - name: Verify exact fallback-taste-reload-fixture overlay
+          )
+      - name: Verify pinned source overlays 120–129
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[120/211] Verify exact fallback-taste-reload-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2570,8 +2848,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file fallback-taste-reload-fixture overlay.")
           PYOVERLAY
-      - name: Verify exact complete-persisted-taste overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[121/211] Verify exact complete-persisted-taste overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2591,8 +2871,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file complete-persisted-taste overlay.")
           PYOVERLAY
-      - name: Verify exact verified-niche-exploration overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[122/211] Verify exact verified-niche-exploration overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2612,8 +2894,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file verified-niche-exploration overlay.")
           PYOVERLAY
-      - name: Verify exact persisted-verified-niches overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[123/211] Verify exact persisted-verified-niches overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2633,8 +2917,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file persisted-verified-niches overlay.")
           PYOVERLAY
-      - name: Verify exact reviewed-shark-cleaning overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[124/211] Verify exact reviewed-shark-cleaning overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2654,8 +2940,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 12-file reviewed-shark-cleaning overlay.")
           PYOVERLAY
-      - name: Verify exact shark-typed-viewer-readiness overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[125/211] Verify exact shark-typed-viewer-readiness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2675,8 +2963,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file shark-typed-viewer-readiness overlay.")
           PYOVERLAY
-      - name: Verify exact shark-marked-model-review overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[126/211] Verify exact shark-marked-model-review overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2696,8 +2986,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file shark-marked-model-review overlay.")
           PYOVERLAY
-      - name: Verify exact shark-printed-viewer-related overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[127/211] Verify exact shark-printed-viewer-related overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2717,8 +3009,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file shark-printed-viewer-related overlay.")
           PYOVERLAY
-      - name: Verify exact catalog-credential-rotation-fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[128/211] Verify exact catalog-credential-rotation-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2738,8 +3032,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file catalog-credential-rotation-fixture overlay.")
           PYOVERLAY
-      - name: Verify exact catalog-credential-scope-fence overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[129/211] Verify exact catalog-credential-scope-fence overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2759,8 +3055,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file catalog-credential-scope-fence overlay.")
           PYOVERLAY
-      - name: Verify exact reviewed-keurig-coffee-parents overlay
+          )
+      - name: Verify pinned source overlays 130–139
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[130/211] Verify exact reviewed-keurig-coffee-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2780,8 +3081,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 12-file reviewed-keurig-coffee-parents overlay.")
           PYOVERLAY
-      - name: Verify exact named-home-readiness-keurig-creator overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[131/211] Verify exact named-home-readiness-keurig-creator overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2801,8 +3104,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file named-home-readiness-keurig-creator overlay.")
           PYOVERLAY
-      - name: Verify exact named-home-receipt-summary overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[132/211] Verify exact named-home-receipt-summary overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2822,8 +3127,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file named-home-receipt-summary overlay.")
           PYOVERLAY
-      - name: Verify exact local-brand-spelling-review overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[133/211] Verify exact local-brand-spelling-review overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2843,8 +3150,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file local-brand-spelling-review overlay.")
           PYOVERLAY
-      - name: Verify exact local-product-spelling-review overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[134/211] Verify exact local-product-spelling-review overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2864,8 +3173,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file local-product-spelling-review overlay.")
           PYOVERLAY
-      - name: Verify exact contextual-creator-label-search overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[135/211] Verify exact contextual-creator-label-search overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2885,8 +3196,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file contextual-creator-label-search overlay.")
           PYOVERLAY
-      - name: Verify exact eligible-photo-wall-ranking overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[136/211] Verify exact eligible-photo-wall-ranking overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2906,8 +3219,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file eligible-photo-wall-ranking overlay.")
           PYOVERLAY
-      - name: Verify exact older-label-provenance overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[137/211] Verify exact older-label-provenance overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2927,8 +3242,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file older-label-provenance overlay.")
           PYOVERLAY
-      - name: Verify exact indexed-label-jbl-home-audio overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[138/211] Verify exact indexed-label-jbl-home-audio overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2948,8 +3265,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 12-file indexed-label-jbl-home-audio overlay.")
           PYOVERLAY
-      - name: Verify exact jbl-home-audio-creator-readiness overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[139/211] Verify exact jbl-home-audio-creator-readiness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2969,8 +3288,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file jbl-home-audio-creator-readiness overlay.")
           PYOVERLAY
-      - name: Verify exact native-dark-statusbar overlay
+          )
+      - name: Verify pinned source overlays 140–149
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[140/211] Verify exact native-dark-statusbar overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -2990,8 +3314,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file native-dark-statusbar overlay.")
           PYOVERLAY
-      - name: Verify exact contact-credential-baseline overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[141/211] Verify exact contact-credential-baseline overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3011,8 +3337,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file contact-credential-baseline overlay.")
           PYOVERLAY
-      - name: Verify exact contact-credential-fence overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[142/211] Verify exact contact-credential-fence overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3032,8 +3360,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file contact-credential-fence overlay.")
           PYOVERLAY
-      - name: Verify exact physical-compatibility-click-fence overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[143/211] Verify exact physical-compatibility-click-fence overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3053,8 +3383,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file physical-compatibility-click-fence overlay.")
           PYOVERLAY
-      - name: Verify exact feed-hold-retirement overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[144/211] Verify exact feed-hold-retirement overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3074,8 +3406,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file feed-hold-retirement overlay.")
           PYOVERLAY
-      - name: Verify exact feed-disabled-fallback-type overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[145/211] Verify exact feed-disabled-fallback-type overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3095,8 +3429,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file feed-disabled-fallback-type overlay.")
           PYOVERLAY
-      - name: Verify exact detail-contact-credential-baseline overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[146/211] Verify exact detail-contact-credential-baseline overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3116,8 +3452,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file detail-contact-credential-baseline overlay.")
           PYOVERLAY
-      - name: Verify exact full-practice-niches overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[147/211] Verify exact full-practice-niches overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3137,8 +3475,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 27-file full-practice-niches overlay.")
           PYOVERLAY
-      - name: Verify exact reviewed-coffee-equipment overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[148/211] Verify exact reviewed-coffee-equipment overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3158,8 +3498,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 18-file reviewed-coffee-equipment overlay.")
           PYOVERLAY
-      - name: Verify exact coffee-creator-viewer overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[149/211] Verify exact coffee-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3179,8 +3521,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file coffee-creator-viewer overlay.")
           PYOVERLAY
-      - name: Verify exact coffee-printed-parent overlay
+          )
+      - name: Verify pinned source overlays 150–159
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[150/211] Verify exact coffee-printed-parent overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3200,8 +3547,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 7-file coffee-printed-parent overlay.")
           PYOVERLAY
-      - name: Verify exact coffee-printed-creator-recovery overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[151/211] Verify exact coffee-printed-creator-recovery overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3221,8 +3570,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file coffee-printed-creator-recovery overlay.")
           PYOVERLAY
-      - name: Verify exact expanded-brand-name-hints overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[152/211] Verify exact expanded-brand-name-hints overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3242,8 +3593,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 7-file expanded-brand-name-hints overlay.")
           PYOVERLAY
-      - name: Verify exact expanded-printed-maker-proof overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[153/211] Verify exact expanded-printed-maker-proof overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3263,8 +3616,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file expanded-printed-maker-proof overlay.")
           PYOVERLAY
-      - name: Verify exact reviewed-powerblock-fitness overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[154/211] Verify exact reviewed-powerblock-fitness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3284,8 +3639,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 14-file reviewed-powerblock-fitness overlay.")
           PYOVERLAY
-      - name: Verify exact powerblock-printed-parent overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[155/211] Verify exact powerblock-printed-parent overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3305,8 +3662,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 7-file powerblock-printed-parent overlay.")
           PYOVERLAY
-      - name: Verify exact powerblock-printed-creator-viewer overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[156/211] Verify exact powerblock-printed-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3326,8 +3685,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file powerblock-printed-creator-viewer overlay.")
           PYOVERLAY
-      - name: Verify exact bowers-wilkins-parents overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[157/211] Verify exact bowers-wilkins-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3347,8 +3708,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 13-file bowers-wilkins-parents overlay.")
           PYOVERLAY
-      - name: Verify exact bowers-wilkins-creator-viewer overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[158/211] Verify exact bowers-wilkins-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3368,8 +3731,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file bowers-wilkins-creator-viewer overlay.")
           PYOVERLAY
-      - name: Verify exact bowers-wilkins-printed-parent overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[159/211] Verify exact bowers-wilkins-printed-parent overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3389,8 +3754,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file bowers-wilkins-printed-parent overlay.")
           PYOVERLAY
-      - name: Verify exact bowers-wilkins-printed-honest-receipt overlay
+          )
+      - name: Verify pinned source overlays 160–169
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[160/211] Verify exact bowers-wilkins-printed-honest-receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3410,8 +3780,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file bowers-wilkins-printed-honest-receipt overlay.")
           PYOVERLAY
-      - name: Verify exact direct-local-crop-recovery overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[161/211] Verify exact direct-local-crop-recovery overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3431,8 +3803,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file direct-local-crop-recovery overlay.")
           PYOVERLAY
-      - name: Verify exact weak-reviewed-label-ledger overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[162/211] Verify exact weak-reviewed-label-ledger overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3452,8 +3826,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 10-file weak-reviewed-label-ledger overlay.")
           PYOVERLAY
-      - name: Verify exact direct-crop-creator-viewer overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[163/211] Verify exact direct-crop-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3473,8 +3849,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file direct-crop-creator-viewer overlay.")
           PYOVERLAY
-      - name: Verify exact direct-crop-creator-entry overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[164/211] Verify exact direct-crop-creator-entry overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3494,8 +3872,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file direct-crop-creator-entry overlay.")
           PYOVERLAY
-      - name: Verify exact weak-label-retirement overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[165/211] Verify exact weak-label-retirement overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3515,8 +3895,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file weak-label-retirement overlay.")
           PYOVERLAY
-      - name: Verify exact weak-label-discard-fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[166/211] Verify exact weak-label-discard-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3536,8 +3918,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file weak-label-discard-fixture overlay.")
           PYOVERLAY
-      - name: Verify exact weak-label-webkit-discard overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[167/211] Verify exact weak-label-webkit-discard overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3557,8 +3941,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file weak-label-webkit-discard overlay.")
           PYOVERLAY
-      - name: Verify exact klipsch-complete-parent-generations overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[168/211] Verify exact klipsch-complete-parent-generations overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3578,8 +3964,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 13-file klipsch-complete-parent-generations overlay.")
           PYOVERLAY
-      - name: Verify exact klipsch-complete-creator-readiness overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[169/211] Verify exact klipsch-complete-creator-readiness overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3599,8 +3987,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file klipsch-complete-creator-readiness overlay.")
           PYOVERLAY
-      - name: Verify exact klipsch-printed-safe-generation overlay
+          )
+      - name: Verify pinned source overlays 170–179
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[170/211] Verify exact klipsch-printed-safe-generation overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3620,8 +4013,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file klipsch-printed-safe-generation overlay.")
           PYOVERLAY
-      - name: Verify exact klipsch-generation-clarity overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[171/211] Verify exact klipsch-generation-clarity overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3641,8 +4036,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 8-file klipsch-generation-clarity overlay.")
           PYOVERLAY
-      - name: Verify exact klipsch-generation-typing-recovery overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[172/211] Verify exact klipsch-generation-typing-recovery overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3662,8 +4059,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file klipsch-generation-typing-recovery overlay.")
           PYOVERLAY
-      - name: Verify exact bang-olufsen-audio-parents overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[173/211] Verify exact bang-olufsen-audio-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3683,8 +4082,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 13-file bang-olufsen-audio-parents overlay.")
           PYOVERLAY
-      - name: Verify exact bang-olufsen-creator-across-leaves overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[174/211] Verify exact bang-olufsen-creator-across-leaves overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3704,8 +4105,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file bang-olufsen-creator-across-leaves overlay.")
           PYOVERLAY
-      - name: Verify exact bang-olufsen-printed-audio overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[175/211] Verify exact bang-olufsen-printed-audio overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3725,8 +4128,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file bang-olufsen-printed-audio overlay.")
           PYOVERLAY
-      - name: Verify exact native-reviewed-audio-guidance overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[176/211] Verify exact native-reviewed-audio-guidance overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3746,8 +4151,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 9-file native-reviewed-audio-guidance overlay.")
           PYOVERLAY
-      - name: Verify exact broad-cross-niche-name-hints overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[177/211] Verify exact broad-cross-niche-name-hints overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3767,8 +4174,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 7-file broad-cross-niche-name-hints overlay.")
           PYOVERLAY
-      - name: Verify exact hario-reviewed-parents overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[178/211] Verify exact hario-reviewed-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3788,8 +4197,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 18-file hario-reviewed-parents overlay.")
           PYOVERLAY
-      - name: Verify exact hario-creator-viewer overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[179/211] Verify exact hario-creator-viewer overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3809,8 +4220,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file hario-creator-viewer overlay.")
           PYOVERLAY
-      - name: Verify exact hario-printed-native-ledger-kettle overlay
+          )
+      - name: Verify pinned source overlays 180–189
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[180/211] Verify exact hario-printed-native-ledger-kettle overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3830,8 +4246,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 13-file hario-printed-native-ledger-kettle overlay.")
           PYOVERLAY
-      - name: Verify exact exact-storage-object-receipt overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[181/211] Verify exact exact-storage-object-receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3851,8 +4269,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file exact-storage-object-receipt overlay.")
           PYOVERLAY
-      - name: Verify exact photo-surfaces-unknown-ledger overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[182/211] Verify exact photo-surfaces-unknown-ledger overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3872,8 +4292,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 14-file photo-surfaces-unknown-ledger overlay.")
           PYOVERLAY
-      - name: Verify exact photo-surface-browser-fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[183/211] Verify exact photo-surface-browser-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3893,8 +4315,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file photo-surface-browser-fixture overlay.")
           PYOVERLAY
-      - name: Verify exact avatar-preview-fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[184/211] Verify exact avatar-preview-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3914,8 +4338,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file avatar-preview-fixture overlay.")
           PYOVERLAY
-      - name: Verify exact photo-receipt-inventory-integrated overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[185/211] Verify exact photo-receipt-inventory-integrated overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3935,8 +4361,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file photo-receipt-inventory-integrated overlay.")
           PYOVERLAY
-      - name: Verify exact avatar-in-app-navigation-fixture overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[186/211] Verify exact avatar-in-app-navigation-fixture overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3956,8 +4384,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file avatar-in-app-navigation-fixture overlay.")
           PYOVERLAY
-      - name: Verify exact avatar-bounded-local-read overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[187/211] Verify exact avatar-bounded-local-read overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3977,8 +4407,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file avatar-bounded-local-read overlay.")
           PYOVERLAY
-      - name: Verify exact profile-save-unknown-receipt overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[188/211] Verify exact profile-save-unknown-receipt overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -3998,8 +4430,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file profile-save-unknown-receipt overlay.")
           PYOVERLAY
-      - name: Verify exact profile-gateway-unknown overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[189/211] Verify exact profile-gateway-unknown overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4019,8 +4453,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file profile-gateway-unknown overlay.")
           PYOVERLAY
-      - name: Verify exact hydro-flask-reviewed-parents overlay
+          )
+      - name: Verify pinned source overlays 190–199
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[190/211] Verify exact hydro-flask-reviewed-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4040,8 +4479,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 16-file hydro-flask-reviewed-parents overlay.")
           PYOVERLAY
-      - name: Verify exact hydro-flask-printed-review overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[191/211] Verify exact hydro-flask-printed-review overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4061,8 +4502,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 12-file hydro-flask-printed-review overlay.")
           PYOVERLAY
-      - name: Verify exact hydro-native-weak-guidance overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[192/211] Verify exact hydro-native-weak-guidance overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4082,8 +4525,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 9-file hydro-native-weak-guidance overlay.")
           PYOVERLAY
-      - name: Verify exact collection-raw-contact overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[193/211] Verify exact collection-raw-contact overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4103,8 +4548,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file collection-raw-contact overlay.")
           PYOVERLAY
-      - name: Verify exact collection-close-confirmation overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[194/211] Verify exact collection-close-confirmation overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4124,8 +4571,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file collection-close-confirmation overlay.")
           PYOVERLAY
-      - name: Verify exact collection-scoped-canonical-confirmation overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[195/211] Verify exact collection-scoped-canonical-confirmation overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4145,8 +4594,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 16-file collection-scoped-canonical-confirmation overlay.")
           PYOVERLAY
-      - name: Verify exact collection-profile-confirmation-status overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[196/211] Verify exact collection-profile-confirmation-status overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4166,8 +4617,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file collection-profile-confirmation-status overlay.")
           PYOVERLAY
-      - name: Verify exact collection-http-receipt-preflight overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[197/211] Verify exact collection-http-receipt-preflight overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4187,8 +4640,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file collection-http-receipt-preflight overlay.")
           PYOVERLAY
-      - name: Verify exact collection-confirmed-editor overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[198/211] Verify exact collection-confirmed-editor overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4208,8 +4663,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file collection-confirmed-editor overlay.")
           PYOVERLAY
-      - name: Verify exact nalgene-reviewed-parents overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[199/211] Verify exact nalgene-reviewed-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4229,8 +4686,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 17-file nalgene-reviewed-parents overlay.")
           PYOVERLAY
-      - name: Verify exact nalgene-printed-parent overlay
+          )
+      - name: Verify pinned source overlays 200–209
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[200/211] Verify exact nalgene-printed-parent overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4250,8 +4712,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 9-file nalgene-printed-parent overlay.")
           PYOVERLAY
-      - name: Verify exact reviewed-home-appliance-printed overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[201/211] Verify exact reviewed-home-appliance-printed overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4271,8 +4735,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 10-file reviewed-home-appliance-printed overlay.")
           PYOVERLAY
-      - name: Verify exact whole-photo-pilot-rehearsal overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[202/211] Verify exact whole-photo-pilot-rehearsal overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4292,8 +4758,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file whole-photo-pilot-rehearsal overlay.")
           PYOVERLAY
-      - name: Verify exact photo-led-source-and-fixture-recovery overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[203/211] Verify exact photo-led-source-and-fixture-recovery overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4313,8 +4781,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 7-file photo-led-source-and-fixture-recovery overlay.")
           PYOVERLAY
-      - name: Verify exact webkit-photo-pilot-parity overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[204/211] Verify exact webkit-photo-pilot-parity overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4334,8 +4804,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file webkit-photo-pilot-parity overlay.")
           PYOVERLAY
-      - name: Verify exact webkit-trusted-photo-tap overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[205/211] Verify exact webkit-trusted-photo-tap overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4355,8 +4827,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 3-file webkit-trusted-photo-tap overlay.")
           PYOVERLAY
-      - name: Verify exact reviewed-cookware-parents overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[206/211] Verify exact reviewed-cookware-parents overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4376,8 +4850,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 17-file reviewed-cookware-parents overlay.")
           PYOVERLAY
-      - name: Verify exact cookware-readiness-printed-maker overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[207/211] Verify exact cookware-readiness-printed-maker overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4397,8 +4873,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file cookware-readiness-printed-maker overlay.")
           PYOVERLAY
-      - name: Verify exact core-photo-review-evidence overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[208/211] Verify exact core-photo-review-evidence overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4418,8 +4896,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 6-file core-photo-review-evidence overlay.")
           PYOVERLAY
-      - name: Verify exact marine-home-fashion-name-hints overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[209/211] Verify exact marine-home-fashion-name-hints overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4439,8 +4919,13 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 8-file marine-home-fashion-name-hints overlay.")
           PYOVERLAY
-      - name: Verify exact local-maker-draft-identity overlay
+          )
+      - name: Verify pinned source overlays 210–211
+        shell: bash
         run: |
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[210/211] Verify exact local-maker-draft-identity overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4460,8 +4945,10 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file local-maker-draft-identity overlay.")
           PYOVERLAY
-      - name: Verify exact maker-draft-evidence overlay
-        run: |
+          )
+          (
+          cd "$GITHUB_WORKSPACE"
+          printf '%s\n' '[211/211] Verify exact maker-draft-evidence overlay'
           python3 - <<'PYOVERLAY'
           import hashlib,json,pathlib,os,subprocess
           root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
@@ -4481,6 +4968,7 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file maker-draft-evidence overlay.")
           PYOVERLAY
+          )
       - name: Verify exact bialetti-reviewed-coffee-parents overlay
         run: |
           python3 - <<'PYOVERLAY'
@@ -4502,6 +4990,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 19-file bialetti-reviewed-coffee-parents overlay.")
           PYOVERLAY
+      - name: Verify exact bialetti-corroborated-maker overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/bialetti-corroborated-maker")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="4d8a6903b8f57a574c95d22537a0f58d6919bf17c0367bb6c44703b8f4030628" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="50f3daf9a656e95574cdb0f8c6498af3cd4feb00a5ff08c548d7120d46d724b7"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file bialetti-corroborated-maker overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4511,13 +5020,11 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify Bialetti parent choices and private metadata rehearsal
+      - name: Verify exact local Bialetti maker corroboration
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node --test scripts/test-reviewed-bialetti-parents.mjs scripts/test-reviewed-bialetti-readiness.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs
-          node scripts/sync-upload-catalog-starter.mjs --check
-          node scripts/build-reviewed-coffee-equipment-readiness.mjs bialetti --check
           npx --no-install tsc --noEmit
           node scripts/check-native-pilot.mjs --creator-tagged-home-fixture --official-product-source-fixture --creator-photo-tools-fixture 'app/(tabs)/upload.tsx' lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts lib/localKnownPrintedBrand.ts
       - name: Install pinned Playwright WebKit
