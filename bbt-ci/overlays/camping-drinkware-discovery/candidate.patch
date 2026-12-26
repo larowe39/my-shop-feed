@@ -1,0 +1,234 @@
+diff --git a/app/category/[category].tsx b/app/category/[category].tsx
+index 951be4f..60ac2e7 100644
+--- a/app/category/[category].tsx
++++ b/app/category/[category].tsx
+@@ -13,7 +13,7 @@ import {PAGED_CATEGORY_PHOTOS,PAGED_FASHION_PHOTOS,categoryPageProduct,categoryR
+ import {useDiscoveryCatalogPages} from "../../hooks/useDiscoveryCatalogPages";
+ import {useProgressiveCanonicalCategoryFacets} from "../../hooks/useProgressiveCanonicalCategoryFacets";
+ import {CANONICAL_CATEGORY_FUNNEL,supportsCanonicalCategory,canonicalPhotosAt,canonicalCategoryChoices,canonicalCategoryHeading,chooseCanonicalCategoryStep,retreatCanonicalCategoryStep,type CanonicalCategorySelection} from "../../lib/canonicalCategoryFunnel";
+-import {creatorTaggedFitnessBrowseEnabled,creatorTaggedWorkshopBrowseEnabled,creatorTaggedVehicleBrowseEnabled,creatorTaggedPartsBrowseEnabled,creatorAutomotiveMode,creatorAutomotiveRoot,creatorTaggedElectronicsBrowseEnabled,creatorTaggedFishingBrowseEnabled,creatorTaggedWatchBrowseEnabled,creatorTaggedFragranceBrowseEnabled,creatorTaggedHomeBrowseEnabled,creatorTaggedEnergyBrowseEnabled,creatorTaggedFoodBrowseEnabled,creatorTaggedClothingBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,creatorTaggedFitnessHeading,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep,type CreatorTaggedFitnessSelection} from "../../lib/creatorTaggedFitnessBrowse";
++import {creatorTaggedFitnessBrowseEnabled,creatorTaggedWorkshopBrowseEnabled,creatorTaggedVehicleBrowseEnabled,creatorTaggedPartsBrowseEnabled,creatorAutomotiveMode,creatorAutomotiveRoot,creatorTaggedElectronicsBrowseEnabled,creatorTaggedFishingBrowseEnabled,creatorTaggedCampingBrowseEnabled,creatorOutdoorsMode,creatorTaggedWatchBrowseEnabled,creatorTaggedFragranceBrowseEnabled,creatorTaggedHomeBrowseEnabled,creatorTaggedEnergyBrowseEnabled,creatorTaggedFoodBrowseEnabled,creatorTaggedClothingBrowseEnabled,creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,creatorTaggedFitnessHeading,chooseCreatorTaggedFitnessStep,retreatCreatorTaggedFitnessStep,type CreatorTaggedFitnessSelection} from "../../lib/creatorTaggedFitnessBrowse";
+ import {useCanonicalCategoryFacets} from "../../hooks/useCanonicalCategoryFacets";
+ import { useAppearanceStyles } from "../../hooks/PenchantAppearance";
+ import {PHOTO_PRODUCT_LABEL_ENABLED,publicPhotoProductLabel} from "../../lib/photoProductLabel";
+@@ -189,6 +189,12 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,labelEnabled:PHOTO_PRODUCT_LABEL_ENABLED,
+     canonicalEnabled:realCanonical,category:categoryParam,
+   });
++  const campingCreatorTag=!!viewerId&&!!sessionMarker&&creatorTaggedCampingBrowseEnabled({
++    flag:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE,accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,
++    backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,labelEnabled:PHOTO_PRODUCT_LABEL_ENABLED,
++    canonicalEnabled:realCanonical,category:categoryParam,
++  });
++  const outdoorsMode=creatorOutdoorsMode(fishingCreatorTag,campingCreatorTag);
+   const vehicleCreatorTag=!!viewerId&&!!sessionMarker&&creatorTaggedVehicleBrowseEnabled({
+     flag:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE,accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,
+     backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,labelEnabled:PHOTO_PRODUCT_LABEL_ENABLED,
+@@ -205,9 +211,9 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+     canonicalEnabled:realCanonical,category:categoryParam,
+   });
+   const automotiveMode=creatorAutomotiveMode(workshopEnabled,vehicleCreatorTag,partsCreatorTag);
+-  const creatorTaggedRoot=fragranceCreatorTag?"Creator-tagged fragrances":watchCreatorTag?"Creator-tagged watches":fishingCreatorTag?"Creator-tagged fishing reels":electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?creatorAutomotiveRoot(automotiveMode):"Creator-tagged equipment";
+-  const creatorTaggedCategory=fragranceCreatorTag?"beauty":watchCreatorTag?"watches":fishingCreatorTag?"outdoors":electronicsCreatorTag?"electronics":clothingCreatorTag?"fashion":energyCreatorTag?"food-drink":homeCreatorTag?"home":workshopCreatorTag?"automotive":"fitness";
+-  const creatorTaggedEnabled=fragranceCreatorTag||watchCreatorTag||fishingCreatorTag||electronicsCreatorTag||vehicleCreatorTag||partsCreatorTag||clothingCreatorTag||fullFoodCreatorTag||!!viewerId&&!!sessionMarker&&(energyCreatorTag?creatorTaggedEnergyBrowseEnabled:homeCreatorTag?creatorTaggedHomeBrowseEnabled:workshopCreatorTag?creatorTaggedWorkshopBrowseEnabled:creatorTaggedFitnessBrowseEnabled)({
++  const creatorTaggedRoot=fragranceCreatorTag?"Creator-tagged fragrances":watchCreatorTag?"Creator-tagged watches":campingCreatorTag?(fishingCreatorTag?"Creator-tagged camping & fishing":"Creator-tagged camping drinkware"):fishingCreatorTag?"Creator-tagged fishing reels":electronicsCreatorTag?"Creator-tagged electronics":clothingCreatorTag?"Creator-tagged clothing":fullFoodCreatorTag?"Creator-tagged food & drinks":energyCreatorTag?"Creator-tagged energy drinks":homeCreatorTag?"Creator-tagged home items":workshopCreatorTag?creatorAutomotiveRoot(automotiveMode):"Creator-tagged equipment";
++  const creatorTaggedCategory=fragranceCreatorTag?"beauty":watchCreatorTag?"watches":(fishingCreatorTag||campingCreatorTag)?"outdoors":electronicsCreatorTag?"electronics":clothingCreatorTag?"fashion":energyCreatorTag?"food-drink":homeCreatorTag?"home":workshopCreatorTag?"automotive":"fitness";
++  const creatorTaggedEnabled=fragranceCreatorTag||watchCreatorTag||fishingCreatorTag||campingCreatorTag||electronicsCreatorTag||vehicleCreatorTag||partsCreatorTag||clothingCreatorTag||fullFoodCreatorTag||!!viewerId&&!!sessionMarker&&(energyCreatorTag?creatorTaggedEnergyBrowseEnabled:homeCreatorTag?creatorTaggedHomeBrowseEnabled:workshopCreatorTag?creatorTaggedWorkshopBrowseEnabled:creatorTaggedFitnessBrowseEnabled)({
+     flag:energyCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ENERGY_BROWSE:homeCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_HOME_BROWSE:workshopCreatorTag?process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WORKSHOP_BROWSE:process.env.EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FITNESS_BROWSE,
+     accountRequired:process.env.EXPO_PUBLIC_PENCHANT_REQUIRE_APP_ACCOUNT,
+     backend:process.env.EXPO_PUBLIC_SUPABASE_URL,key:process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+@@ -251,11 +257,11 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+   const privateCreatorTags=useReviewedPrivateCreatorTagLabels({
+     rows:categoryHead,eligible:row=>reviewedHead.isEligible(row)&&canShowSeller(row.user_id)&&!withheldCatalogProductIds.has(row.id),
+     viewerId,sessionMarker,revision:feedCatalogWindow?.revision,category:categoryParam,
+-    active:categoryReady&&focused,creatorTagEnabled:creatorTaggedEnabled&&!fishingCreatorTag&&!watchCreatorTag&&!fragranceCreatorTag,isFocused:()=>navigation.isFocused(),
++    active:categoryReady&&focused,creatorTagEnabled:creatorTaggedEnabled&&!fishingCreatorTag&&!campingCreatorTag&&!watchCreatorTag&&!fragranceCreatorTag,isFocused:()=>navigation.isFocused(),
+     fullImageMode:!(Platform.OS==="web"&&windowedCategory&&reviewedThumbnailWallConfigured),
+   });
+-  const creatorTaggedRows=useMemo(()=>creatorTaggedFitnessRows(categoryProducts,knownCatalogIds,pager.labelsById,creatorTaggedEnabled,creatorTaggedCategory,privateCreatorTags.readLabel,fullFoodCreatorTag,pager.clothingDetailsById,automotiveMode),
+-    [categoryProducts,knownCatalogIds,pager.labelsById,creatorTaggedEnabled,creatorTaggedCategory,privateCreatorTags.readLabel,fullFoodCreatorTag,pager.clothingDetailsById,automotiveMode]);
++  const creatorTaggedRows=useMemo(()=>creatorTaggedFitnessRows(categoryProducts,knownCatalogIds,pager.labelsById,creatorTaggedEnabled,creatorTaggedCategory,privateCreatorTags.readLabel,fullFoodCreatorTag,pager.clothingDetailsById,automotiveMode,outdoorsMode),
++    [categoryProducts,knownCatalogIds,pager.labelsById,creatorTaggedEnabled,creatorTaggedCategory,privateCreatorTags.readLabel,fullFoodCreatorTag,pager.clothingDetailsById,automotiveMode,outdoorsMode]);
+   const creatorTaggedChoices=useMemo(()=>creatorTaggedActive?creatorTaggedFitnessChoices(creatorTaggedRows,creatorTaggedSelection!):[],
+     [creatorTaggedActive,creatorTaggedRows,creatorTaggedSelection]);
+ 
+@@ -509,7 +515,7 @@ function CategoryProductsContent({ categoryParam, initialBrand, viewerId,onFashi
+               style={{minHeight:44,justifyContent:"center",paddingHorizontal:14,backgroundColor:color("#e7ede5","background"),borderRadius:8}}>
+               <Text style={textStyle}>{creatorTaggedRoot} · {creatorTaggedRows.length}</Text>
+             </Pressable></View>}
+-          {creatorTaggedActive&&<View testID={fragranceCreatorTag?"creator-tagged-fragrance-funnel":watchCreatorTag?"creator-tagged-watch-funnel":fishingCreatorTag?"creator-tagged-fishing-funnel":electronicsCreatorTag?"creator-tagged-electronics-funnel":clothingCreatorTag?"creator-tagged-clothing-funnel":fullFoodCreatorTag?"creator-tagged-food-funnel":energyCreatorTag?"creator-tagged-energy-funnel":homeCreatorTag?"creator-tagged-home-funnel":partsCreatorTag?"creator-tagged-parts-funnel":vehicleCreatorTag?"creator-tagged-vehicle-funnel":workshopCreatorTag?"creator-tagged-workshop-funnel":"creator-tagged-fitness-funnel"} style={{padding:16,gap:8}}>
++          {creatorTaggedActive&&<View testID={fragranceCreatorTag?"creator-tagged-fragrance-funnel":watchCreatorTag?"creator-tagged-watch-funnel":campingCreatorTag?"creator-tagged-camping-funnel":fishingCreatorTag?"creator-tagged-fishing-funnel":electronicsCreatorTag?"creator-tagged-electronics-funnel":clothingCreatorTag?"creator-tagged-clothing-funnel":fullFoodCreatorTag?"creator-tagged-food-funnel":energyCreatorTag?"creator-tagged-energy-funnel":homeCreatorTag?"creator-tagged-home-funnel":partsCreatorTag?"creator-tagged-parts-funnel":vehicleCreatorTag?"creator-tagged-vehicle-funnel":workshopCreatorTag?"creator-tagged-workshop-funnel":"creator-tagged-fitness-funnel"} style={{padding:16,gap:8}}>
+             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.currentSelection}>
+               {creatorTaggedFitnessHeading(creatorTaggedRows,creatorTaggedSelection!,creatorTaggedRoot)}</Text>
+             <Text style={textStyle}>Creator labels, not verified product identities.</Text>
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index eabc900..e69457d 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -3,6 +3,7 @@ import leLabo from "../catalog-data/beauty/le-labo.json" with {type:"json"};
+ import rolex from "../catalog-data/watches/rolex.json" with {type:"json"};
+ import citizen from "../catalog-data/watches/zz-batch-2/citizen.json" with {type:"json"};
+ import tissot from "../catalog-data/watches/zz-batch-2/tissot.json" with {type:"json"};
++import yeti from "../catalog-data/outdoors/yeti.json" with {type:"json"};
+ import shimano from "../catalog-data/outdoors/shimano.json" with {type:"json"};
+ import daiwa from "../catalog-data/outdoors/daiwa.json" with {type:"json"};
+ import jbl from "../catalog-data/electronics/jbl.json" with {type:"json"};
+@@ -99,6 +100,15 @@ export function creatorTaggedFishingBrowseEnabled(options:{flag?:string;accountR
+  return options.flag==="1"&&options.labelEnabled&&options.canonicalEnabled&&options.category==="outdoors"&&
+   olderPublicPhotoLabelPilotEnabled({enabled:options.flag,accountRequired:options.accountRequired,backend:options.backend,key:options.key});
+ }
++// Independently gated, public-photo-only camping labels. A finite roster of
++// exact source-reviewed drinkware parents, never a guessed size/color/variant.
++export function creatorTaggedCampingBrowseEnabled(options:Parameters<typeof creatorTaggedFishingBrowseEnabled>[0]){
++ return creatorTaggedFishingBrowseEnabled(options);
++}
++export type CreatorOutdoorsMode="fishing"|"camping"|"both";
++export function creatorOutdoorsMode(fishing:boolean,camping:boolean):CreatorOutdoorsMode{
++ return camping?(fishing?"both":"camping"):"fishing";
++}
+ // Exact creator-supplied references on approved public watch photos. Never
+ // infer authenticity, condition, configuration, value or year.
+ export function creatorTaggedWatchBrowseEnabled(options:{flag?:string;accountRequired?:string;backend?:string;key?:string;labelEnabled:boolean;canonicalEnabled:boolean;category:string}){
+@@ -143,6 +153,7 @@ const vehicleRows=new Map<string,Facet|null>();
+ const partRows=new Map<string,Facet|null>();
+ const electronicsRows=new Map<string,Facet|null>();
+ const fishingRows=new Map<string,Facet|null>();
++const campingRows=new Map<string,Facet|null>();
+ const watchRows=new Map<string,Facet|null>();
+ const fragranceRows=new Map<string,Facet|null>();
+ const homeRows=new Map<string,Facet|null>();
+@@ -210,6 +221,17 @@ for(const maker of reviewedFishingMakers)for(const p of maker.products){
+  const identity=key(maker.brand.name)+"\u0000"+key(p.name);
+  fishingRows.set(identity,fishingRows.has(identity)?null:{department:fishingDepartment.slug,departmentName:fishingDepartment.name,equipment:spinningLeaf.slug,equipmentName:spinningLeaf.name,brand:maker.brand.slug,brandName:maker.brand.name,product:p.slug,productName:p.name});
+ }
++const campingDepartment=taxonomy.categories.find(c=>c.slug==="outdoors")?.subcategories?.find(d=>d.slug==="camping");
++const reviewedCampingParents=new Set(["yeti-rambler-20-oz-tumbler","yeti-rambler-30-oz-tumbler","yeti-rambler-20-oz-stackable-cup"]);
++for(const p of yeti.products){
++ if(!campingDepartment||!reviewedCampingParents.has(p.slug)||p.subcategoryPath.join("/")!=="camping"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
++ const identity=key(yeti.brand.name)+"\u0000"+key(p.name);
++ campingRows.set(identity,campingRows.has(identity)?null:{department:campingDepartment.slug,departmentName:campingDepartment.name,equipment:"drinkware",equipmentName:"Drinkware",brand:yeti.brand.slug,brandName:yeti.brand.name,product:p.slug,productName:p.name});
++}
++function outdoorsFacet(identity:string,mode:CreatorOutdoorsMode){
++ const a=mode==="camping"?null:fishingRows.get(identity),b=mode==="fishing"?null:campingRows.get(identity);
++ return a&&b?null:a??b??null;
++}
+ const watchTaxonomy=taxonomy.categories.find(c=>c.slug==="watches");
+ const watchLeaves=new Map(watchTaxonomy?.subcategories?.map(d=>[d.slug,d.name])??[]);
+ const reviewedWatchMakers:typeof reviewedMakers=[rolex,citizen,tissot];
+@@ -305,7 +327,7 @@ function publicUri(value:string|null|undefined){
+  * exact visible public-photo hydration receipt (which requires both IDs null).
+  * Private head labels require the separate current full-image decode receipt.
+  * No unknown/replaced/hidden or older private label is used. */
+-export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],headIds:ReadonlySet<string>,olderLabels:ReadonlyMap<string,string>,enabled:boolean,category:"fitness"|"automotive"|"home"|"food-drink"|"fashion"|"electronics"|"outdoors"|"watches"|"beauty"="fitness",privateLabel?:(photo:T)=>string|null,fullFood=false,olderClothing?:ReadonlyMap<string,OlderPublicClothingDetails>,automotiveMode:CreatorAutomotiveMode="workshop"):Row<T>[]{
++export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],headIds:ReadonlySet<string>,olderLabels:ReadonlyMap<string,string>,enabled:boolean,category:"fitness"|"automotive"|"home"|"food-drink"|"fashion"|"electronics"|"outdoors"|"watches"|"beauty"="fitness",privateLabel?:(photo:T)=>string|null,fullFood=false,olderClothing?:ReadonlyMap<string,OlderPublicClothingDetails>,automotiveMode:CreatorAutomotiveMode="workshop",outdoorsMode:CreatorOutdoorsMode="fishing"):Row<T>[]{
+  if(!enabled)return [];
+  const rows:Row<T>[]=[],seen=new Set<string>(),duplicates=conflictingRelatedPhotoIdentities(photos);
+  for(const photo of photos){
+@@ -326,7 +348,7 @@ export function creatorTaggedFitnessRows<T extends Product>(photos:readonly T[],
+     olderLabels.has(photo.id)?publicPhotoProductLabel({...photo,catalog_variant_id:null,product_label:olderLabels.get(photo.id)}):null;
+   if(!label||seen.has(identityKey))continue;
+   const identity=key(photo.brand)+"\u0000"+key(label);
+-  const facet=category==="automotive"?automotiveFacet(identity,automotiveMode):(category==="electronics"?electronicsRows:category==="outdoors"?fishingRows:category==="watches"?watchRows:category==="beauty"?fragranceRows:category==="home"?homeRows:category==="food-drink"?(fullFood?foodRows:energyRows):category==="fashion"?clothingRows:localRows).get(identity);
++  const facet=category==="automotive"?automotiveFacet(identity,automotiveMode):category==="outdoors"?outdoorsFacet(identity,outdoorsMode):(category==="electronics"?electronicsRows:category==="watches"?watchRows:category==="beauty"?fragranceRows:category==="home"?homeRows:category==="food-drink"?(fullFood?foodRows:energyRows):category==="fashion"?clothingRows:localRows).get(identity);
+   if(facet&&category==="fashion"){const declared=head?readCreatorFashionDetails(photo):olderPair;if(!declared||declared.audience!==facet.department||declared.garment!==facet.equipment)continue;}
+   if(facet){rows.push({photo,facet});seen.add(identityKey);}
+  }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index a609e60..a539072 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -387,6 +387,9 @@ const suites = Object.freeze({
+   creatorTaggedFishingOff:{PENCHANT_SMOKE_CREATOR_TAGGED_FISHING:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingOptionalSourceViewer:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingOptionalSourceOff:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing-off",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorCampingDrinkwareOn:{PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorCampingDrinkwareOff:{PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorCampingFishingCombined:{PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING:"both",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingPrintedParentViewer:{PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingPrintedParentOff:{PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"off",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingPublishViewer:{PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-creator-tagged-fitness-browse.mjs b/scripts/test-creator-tagged-fitness-browse.mjs
+index 11f8ffe..ce46bcf 100644
+--- a/scripts/test-creator-tagged-fitness-browse.mjs
++++ b/scripts/test-creator-tagged-fitness-browse.mjs
+@@ -398,3 +398,17 @@ test("exact Michelin tire line labels enter only the independently enabled parts
+  assert.deepEqual(creatorTaggedFitnessPhotos(rows("workshop-parts"),{department:"tools",equipment:"circular-saws"}),[tool]);
+  assert.deepEqual(creatorTaggedFitnessRows(all,head,new Map(),false,"automotive",undefined,false,undefined,"parts"),[]);
+ });
++test("source-reviewed camping drinkware exact parents are isolated from fishing, canonical IDs and private originals",async()=>{
++ const {creatorTaggedCampingBrowseEnabled,creatorOutdoorsMode}=await import("../lib/creatorTaggedFitnessBrowse.ts");
++ const gate={...flags,category:"outdoors"};assert.equal(creatorTaggedCampingBrowseEnabled(gate),true);
++ for(const change of [{flag:"0"},{accountRequired:"0"},{labelEnabled:false},{canonicalEnabled:false},{category:"fitness"},{backend:"https://other.supabase.co"}])assert.equal(creatorTaggedCampingBrowseEnabled({...gate,...change}),false);
++ const outdoor=(n,brand,product_label,extra={})=>photo(n,{category:"outdoors",brand,product_label,...extra});
++ const a=outdoor(1,"YETI","Rambler 20 oz Tumbler"),b=outdoor(2,"YETI","Rambler 30 oz Tumbler"),c=outdoor(3,"YETI","Rambler 20 oz Stackable Cup"),reel=outdoor(4,"Shimano","Stradic FM");
++ const invalid=[outdoor(5,"YETI","Rambler 20 oz"),outdoor(6,"YETI","Rambler 20 oz Tumbler Black"),outdoor(7,"Stanley","Rambler 20 oz Tumbler"),outdoor(8,"YETI",null,{title:"Rambler 20 oz Tumbler"}),outdoor(9,"YETI","Rambler 20 oz Tumbler",{catalog_product_id:id(99)}),outdoor(10,"YETI","Rambler 20 oz Tumbler",{catalog_variant_id:id(98)}),outdoor(11,"YETI","Rambler 20 oz Tumbler",{moderation:{product_id:id(11),status:"approved",is_hidden:true,is_blurred:false}}),outdoor(12,"YETI","Rambler 20 oz Tumbler",{image_url:"https://vmyxehlsuxkgfebbbzmv.supabase.co/storage/v1/object/product-images/private.jpg"})];
++ const data=[a,b,c,reel,...invalid],head=new Set(data.map(r=>r.id));let privateReads=0;
++ const rows=mode=>creatorTaggedFitnessRows(data,head,new Map(),true,"outdoors",()=>{privateReads++;return "Rambler 20 oz Tumbler"},false,undefined,"workshop",mode);
++ assert.deepEqual(rows(creatorOutdoorsMode(false,true)).map(r=>r.photo),[a,b,c]);assert.deepEqual(rows(creatorOutdoorsMode(true,false)).map(r=>r.photo),[reel]);
++ const combined=rows(creatorOutdoorsMode(true,true));assert.deepEqual(combined.map(r=>r.photo),[a,b,c,reel]);assert.equal(privateReads,0);
++ let selection={};for(const step of ["camping","drinkware","yeti","yeti-rambler-20-oz-stackable-cup"])selection=chooseCreatorTaggedFitnessStep(combined,selection,step);
++ assert.deepEqual(creatorTaggedFitnessPhotos(combined,selection),[c]);assert.equal(creatorTaggedFitnessHeading(combined,selection),"Rambler 20 oz Stackable Cup");
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index fd246e5..9ff0f19 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -234,6 +234,7 @@ const creatorFragranceMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_FRAGRANCE;
+ const fragranceCreatorJourney=process.env.PENCHANT_SMOKE_FRAGRANCE_CREATOR_JOURNEY==="1";
+ const creatorWatchMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_WATCH;
+ const watchCreatorJourney=process.env.PENCHANT_SMOKE_WATCH_CREATOR_JOURNEY==="1";
++const creatorCampingMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_CAMPING;
+ const creatorFishingMode=process.env.PENCHANT_SMOKE_CREATOR_TAGGED_FISHING;
+ const fishingCreatorJourney=process.env.PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY==="1";
+ const partsCreatorJourney=process.env.PENCHANT_SMOKE_PARTS_CREATOR_JOURNEY;
+@@ -532,11 +533,12 @@ const returnOtherPhotoTitle = "Fixture Another Creator’s Worktable";
+ const routes = new Set(["/90000000-0000-4000-8000-000000000680","/00000000-0000-4000-8000-000000005991","/edit/00000000-0000-4000-8000-000000005991","/" + returnNextPhotoId, "/" + returnOtherPhotoId, `/seller/${commerceCreatorId}`, `/${publishedSellerListingId}`, `/edit/${publishedSellerListingId}`, retiredBrandPath, "/", "/profile", "/recently-viewed", "/social-activity", "/edit-profile", "/seller-follows", "/seller-followers", "/seller-following", "/shoe-brands", "/category/shoes", "/sign-in", "/search", "/categories", "/category/accessories","/category/fashion", `/brand/${encodeURIComponent(sellerName)}`, "/category/all", "/category/automotive", "/category/home", "/category/electronics", "/upload", "/delete-account", "/onboarding", `/${productId}`, `/${otherProductId}`, `/${missingListingId}`, `/seller/${sellerId}`, `/seller/${missingSellerId}`, `/${ownedEditListingId}`, `/edit/${productId}`, `/edit/${otherProductId}`, `/edit/${ownedEditListingId}`]);
+ if(creatorTaggedWorkshopMode)routes.add("/94000000-0000-4000-8000-000000000899");
+ if(["older","switch"].includes(creatorTaggedWorkshopMode))routes.add("/93000000-0000-4000-8000-000000000800");
+-if(fishingCreatorJourney||creatorFishingMode)routes.add("/category/outdoors");
++if(fishingCreatorJourney||creatorFishingMode||creatorCampingMode)routes.add("/category/outdoors");
+ if(watchCreatorJourney||creatorWatchMode)routes.add("/category/watches");
+ if(fragranceCreatorJourney||creatorFragranceMode)routes.add("/category/beauty");
+ if(creatorFragranceMode){routes.add("/93510000-0000-4000-8000-000000000900");routes.add("/93510000-0000-4000-8000-000000000800");}
+ if(creatorWatchMode){routes.add("/93900000-0000-4000-8000-000000000900");routes.add("/93900000-0000-4000-8000-000000000800");}
++if(creatorCampingMode)routes.add("/93800000-0000-4000-8000-000000000900");
+ if(creatorFishingMode){routes.add("/93800000-0000-4000-8000-000000000900");routes.add("/93800000-0000-4000-8000-000000000800");}
+ if(creatorElectronicsMode){routes.add("/category/electronics");routes.add("/93700000-0000-4000-8000-000000000900");routes.add("/93700000-0000-4000-8000-000000000800");}
+ if(creatorVehicleMode){routes.add("/category/automotive");routes.add("/93600000-0000-4000-8000-000000000900");}
+@@ -666,6 +668,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(expandedNameHints?{EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1"}:{}),
+       ...(creatorFragranceMode||fragranceCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFragranceMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{}),...(creatorFragranceMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(creatorWatchMode||watchCreatorJourney?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorWatchMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),...(creatorWatchMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
++      ...(creatorCampingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorCampingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),...(creatorCampingMode==="both"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{})}:{}),
+       ...(creatorFishingMode?{EXPO_PUBLIC_PENCHANT_CANONICAL_CATEGORY_FUNNEL:"1",EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL:"1",EXPO_PUBLIC_PENCHANT_CENTERED_CATEGORY_SELECTION:"1",...(creatorFishingMode!=="off"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),...(creatorFishingMode==="older"?{EXPO_PUBLIC_PENCHANT_PAGED_FOR_YOU_FEED:"1",EXPO_PUBLIC_PENCHANT_PAGED_CATEGORY_PHOTOS:"1"}:{})}:{}),
+       ...(m12PrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MILWAUKEE_M12_PRINTED_MODEL_REVIEW:"1"}:{}),
+       ...(michelinPrintedMode==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_MICHELIN_PRINTED_PARENT_REVIEW:"1"}:{}),
+@@ -5432,6 +5435,28 @@ test(discoveryPhotoRecovery
+       await page.getByRole("button",{name:"All Watches",exact:true}).press("Enter");await tile(unreviewed.title).waitFor();await tile(linked.title).waitFor();assert.equal(await tile(olderHidden.title).count(),0);
+       assert.equal(forbidden+state.likeWrites+state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+     }
++    if(creatorCampingMode){
++      const on=creatorCampingMode!=="off",both=creatorCampingMode==="both",id=n=>"93800000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-24T07:00:00.123456Z",photo=origin+"/creator-camping-fixture.png",withheld=origin+"/creator-camping-hidden.png";
++      const row=(n,title,brand,product_label,extra={})=>({id:id(n),title,brand,product_label,category:"outdoors",price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const a=row(900,"Creator 20 oz tumbler","YETI","Rambler 20 oz Tumbler"),b=row(899,"Creator 30 oz tumbler","YETI","Rambler 30 oz Tumbler"),c=row(898,"Creator stackable cup","YETI","Rambler 20 oz Stackable Cup"),reel=row(897,"Creator Shimano reel","Shimano","Stradic FM");
++      const wrong=row(896,"Wrong maker","Stanley","Rambler 20 oz Tumbler"),ambiguous=row(895,"Ambiguous Rambler","YETI","Rambler 20 oz"),variant=row(894,"Unreviewed color","YETI","Rambler 20 oz Tumbler Black"),linked=row(893,"Canonical tumbler","YETI","Rambler 20 oz Tumbler",{catalog_product_id:id(99)}),hidden=row(892,"Hidden cup","YETI","Rambler 20 oz Tumbler",{image_url:withheld,product_moderation:{product_id:id(892),status:"hidden",is_hidden:true,is_blurred:false}});
++      const rows=[a,b,c,reel,wrong,ambiguous,variant,linked,hidden];let forbidden=0;
++      await page.setViewportSize({width:360,height:590});
++      await page.route(photo,r=>r.fulfill({contentType:"image/png",body:fixtureAvatarPng}));await page.route(withheld,r=>{forbidden++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
++      await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/products",r=>{if(r.request().method()!=="GET")return r.fallback();const q=new URL(r.request().url()).searchParams,exact=q.get("id")??"";if(exact.startsWith("eq."))return r.fulfill({json:rows.filter(p=>p.id===exact.slice(3))});return r.fulfill({json:rows});});
++      await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>r.fulfill({json:[]}));
++      await page.goto(origin+"/sign-in");await page.getByPlaceholder("Email",{exact:true}).fill(testerEmail);await page.getByPlaceholder("Password",{exact:true}).fill(testerPassword);await page.getByRole("button",{name:"Sign in",exact:true}).press("Enter");
++      await page.getByRole("tab",{name:/Categories$/}).click();await page.getByRole("button",{name:"Browse Outdoors category",exact:true}).click();
++      const tile=title=>page.getByRole("button",{name:"Open "+title,exact:true}),choose=label=>page.getByRole("button",{name:"Browse creator-tagged Outdoors: "+label,exact:true}),entry=page.getByRole("button",{name:"Browse Outdoors: "+(both?"Creator-tagged camping & fishing":"Creator-tagged camping drinkware"),exact:true});
++      await tile(a.title).waitFor();await tile(linked.title).waitFor();await tile(reel.title).waitFor();assert.equal(await tile(hidden.title).count(),0);
++      if(!on){assert.equal(await entry.count(),0);assert.equal(forbidden,0);assert.deepEqual(failures,[]);return;}
++      await entry.press("Enter");for(const item of [wrong,ambiguous,variant,linked,hidden])assert.equal(await tile(item.title).count(),0);
++      assert.equal(await tile(reel.title).count(),both?1:0);
++      await choose("Camping").press("Enter");assert.equal(await tile(reel.title).count(),0);await choose("Drinkware").press("Enter");await choose("YETI").press("Enter");
++      await choose("Rambler 20 oz Tumbler").press("Enter");await tile(a.title).waitFor();assert.equal(await tile(b.title).count(),0);assert.equal(await tile(c.title).count(),0);
++      await tile(a.title).locator("img").evaluate(img=>img.decode());await tile(a.title).press("Enter");await page.waitForURL(u=>u.pathname==="/"+a.id);await visibleText("Product named by creator: Rambler 20 oz Tumbler").waitFor();
++      assert.equal(await page.getByRole("button",{name:"Show tagged product",exact:true}).count(),0);assert.equal(forbidden,0);assert.deepEqual(failures,[]);return;
++    }
+     if(creatorFishingMode){
+       const on=creatorFishingMode!=="off",paged=creatorFishingMode==="older",id=n=>"93800000-0000-4000-8000-"+String(n).padStart(12,"0"),when="2026-12-24T07:00:00.123456Z",photo=origin+"/creator-fishing-fixture.png",withheld=origin+"/creator-fishing-hidden.png";
+       const row=(n,title,brand,product_label,extra={})=>({id:id(n),title,brand,product_label,category:"outdoors",price:null,url:null,image_url:photo,user_id:sellerId,created_at:when,catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});

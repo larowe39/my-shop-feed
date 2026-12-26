@@ -1,0 +1,33 @@
+{
+  "baseSource": "f3bc5a2ff3b87ec1bc817e589e70a3c7c0183784",
+  "candidateSource": "d329f357869f0eed5b8e0355d2bbdc9e7dfc5adf",
+  "baseOverlaySha256": "0a8c20ee55170a9ea59fd0e3ce7b3da1b04c986bdbf566a938196b79d7d66d8b",
+  "patchSha256": "974f55228f3ab7ed665fe0f8cadb12248973a2d9427feb982bdd618d8b9ca92d",
+  "files": [
+    {
+      "path": "app/category/[category].tsx",
+      "beforeSha256": "64aefe664b02f38865ac4b409b407147b6b1d31beff01c071e722a04e8a68cd1",
+      "afterSha256": "41db8b7e23e807bfdb68d50b8bea8c3cf67cfdaff95bd34e3d2072169e474a07"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "96225cb2e38cdeec0d0833211df10f28ae90b4819fe9991e9b506b74dfd21749",
+      "afterSha256": "4b02839195d2fdd43ebbc422acc0cf81ba907b8bc500b330aeb4b003bfee4831"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "79d81f190ec768d399c80c3161a446f993bb3afb863549129fbca0b4e1001d6d",
+      "afterSha256": "dd36f7c4ecf271f526a138e8befb6d3005a4a95727598b3f6ffd49d295b9daa2"
+    },
+    {
+      "path": "scripts/test-creator-tagged-fitness-browse.mjs",
+      "beforeSha256": "87f290ada944696f6154fadb21e748ffd81b3b74ee4433e8a65afc8d94f19eb7",
+      "afterSha256": "ee072f285951419fbe44cfa0737783c5a412b937260dc3f54cbebd078e415a69"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "b3997782c4f678fecc124aadb92f37bc2292fcdc82f4f7941a915f38d6d4f739",
+      "afterSha256": "b94322c7db39321f623cd6abb4327b1fa107023571f86d22c91729021086431b"
+    }
+  ]
+}
