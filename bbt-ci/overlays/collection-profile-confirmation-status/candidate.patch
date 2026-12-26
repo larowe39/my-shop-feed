@@ -1,0 +1,209 @@
+diff --git a/components/SavedListControls.tsx b/components/SavedListControls.tsx
+index 8031828..104e8ab 100644
+--- a/components/SavedListControls.tsx
++++ b/components/SavedListControls.tsx
+@@ -25,6 +25,22 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
+   const [editor, setEditor] = useState<{ listId: number | null } | null>(null);
+   const [confirming, setConfirming] = useState<number | null>(null);
+   const active = state.activeList;
++  // Profile and Saved use the same unknown-receipt policy as the photo picker.
++  // Keep navigation available but never present a second write as actionable.
++  const stateRef=useRef(state),workRef=useRef(false),mounted=useRef(false);
++  const [working,setWorking]=useState(false);
++  useLayoutEffect(()=>{stateRef.current=state;},[state]);
++  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
++  const getPolicy=(current:Lists,inFlight:boolean)=>collectionConfirmationPolicy({cloud:current.cloud,pending:current.pending,unconfirmed:current.hasUnconfirmed,inFlight,mediaReady:current.phase==="ready"});
++  const policy=getPolicy(state,working);
++  const run=async<T,>(kind:"mutate"|"check"|"load",work:(current:Lists)=>Promise<T>):Promise<T|undefined>=>{
++    const current=stateRef.current,p=getPolicy(current,workRef.current);
++    if(!mounted.current||workRef.current||(kind==="mutate"?!p.mutate:kind==="check"?!p.check:current.pending||current.phase==="loading"||p.unknown))return undefined;
++    workRef.current=true;setWorking(true);
++    try{return await work(current);}finally{workRef.current=false;if(mounted.current)setWorking(false);}
++  };
++  const mutationDisabled=!policy.mutate;
++
+   const resetEditor = () => { setEditor(null); setName(""); };
+   const changeList = (id: number | null) => {
+     resetEditor();
+@@ -42,13 +58,18 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
+         <Text style={themedText(styles.hint)}>{privateCollectionStorageCopy({ web: Platform.OS === "web", independent, cloud:state.cloud, surface: "profile" })}</Text>
+         {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Opening private lists…</Text>}
+         {state.message && <Text accessibilityRole="alert" style={themedText(styles.hint)}>{state.message}</Text>}
+-        {state.phase === "error" && (
+-          <Pressable accessibilityRole="button" style={styles.action} onPress={() => void state.load()}>
++        {state.phase === "error" && !policy.unknown && (
++          <Pressable accessibilityRole="button" style={styles.action} disabled={working||state.pending} onPress={() => void run("load",current=>current.load())}>
+             <Text style={themedText(styles.actionText)}>Retry private lists</Text>
+           </Pressable>
+         )}
+-        {state.cloud&&state.hasUnconfirmed&&<Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={()=>void state.retryUnconfirmed()}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>}
+-        {state.cloud&&state.canImportLocal&&standalone&&<Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={()=>void state.importLocal()}><Text style={themedText(styles.actionText)}>Import lists from this device</Text></Pressable>}
++        {policy.cloudBusy&&<Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Waiting for collection confirmation…</Text>}
++        {policy.unknown&&<View style={styles.section}>
++          <Text style={themedText(styles.hint)}>Check your saved collections before making another change.</Text>
++          <Pressable accessibilityRole="button" disabled={!policy.check} style={styles.action} onPress={()=>void run("check",current=>current.load())}><Text style={themedText(styles.actionText)}>Check collection change</Text></Pressable>
++          <Pressable accessibilityRole="button" disabled={!policy.check} style={styles.action} onPress={()=>void run("check",current=>current.retryUnconfirmed())}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>
++        </View>}
++        {state.cloud&&state.canImportLocal&&standalone&&<Pressable accessibilityRole="button" disabled={mutationDisabled} style={styles.action} onPress={()=>void run("mutate",current=>current.importLocal())}><Text style={themedText(styles.actionText)}>Import lists from this device</Text></Pressable>}
+         {state.phase === "ready" && <>
+           {!!state.lists.length && (!visualOverview||!!active) && (
+             <View style={styles.choices}>
+@@ -68,31 +89,31 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
+           )}
+           {editor ? (
+             <View style={styles.section}>
+-              <TextInput accessibilityLabel="Private list name" value={name} onChangeText={setName} editable={!state.pending}
++              <TextInput accessibilityLabel="Private list name" value={name} onChangeText={setName} editable={!mutationDisabled}
+                 maxLength={72} placeholder="For example, Workshop ideas" placeholderTextColor={color("#666")} style={themedText(styles.name)} />
+               <View style={styles.choices}>
+-                <Pressable accessibilityRole="button" disabled={!name.trim() || state.pending} style={styles.action}
++                <Pressable accessibilityRole="button" disabled={!name.trim() || mutationDisabled} style={styles.action}
+                   onPress={async () => {
+                     const draft = editor.listId === null ? { kind: "create" as const, name }
+                       : { kind: "rename" as const, listId: editor.listId, name };
+-                    if (await state.change(draft)) resetEditor();
++                    if (await run("mutate",current=>current.change(draft))&&mounted.current) resetEditor();
+                   }}>
+                   <Text style={themedText(styles.actionText)}>{editor.listId === null ? "Create list" : "Save list name"}</Text>
+                 </Pressable>
+-                <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={resetEditor}>
++                <Pressable accessibilityRole="button" disabled={working||state.pending} style={styles.action} onPress={resetEditor}>
+                   <Text style={themedText(styles.actionText)}>{editor.listId === null ? "Cancel new list" : "Cancel rename"}</Text>
+                 </Pressable>
+               </View>
+             </View>
+           ) : (
+             <View style={styles.choices}>
+-              <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action}
+-                onPress={() => { setConfirming(null); setEditor({ listId: null }); }}>
++              <Pressable accessibilityRole="button" disabled={mutationDisabled} style={styles.action}
++                onPress={() => { if(!getPolicy(stateRef.current,workRef.current).mutate)return;setConfirming(null); setEditor({ listId: null }); }}>
+                 <Text style={themedText(styles.actionText)}>New private list</Text>
+               </Pressable>
+               {active && (
+-                <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action}
+-                  onPress={() => { setConfirming(null); setName(active.name); setEditor({ listId: active.id }); }}>
++                <Pressable accessibilityRole="button" disabled={mutationDisabled} style={styles.action}
++                  onPress={() => { if(!getPolicy(stateRef.current,workRef.current).mutate)return;setConfirming(null); setName(active.name); setEditor({ listId: active.id }); }}>
+                   <Text style={themedText(styles.actionText)}>Rename this list</Text>
+                 </Pressable>
+               )}
+@@ -102,19 +123,19 @@ export function SavedListControls({ state, onChoose, standalone = false, indepen
+             <View>
+               <Text style={themedText(styles.hint)}>{independent ? "Remove this collection? This won’t change Saved." : "Remove this list? Your photos will stay in Saved."}</Text>
+               <View style={styles.choices}>
+-                <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action}
++                <Pressable accessibilityRole="button" disabled={mutationDisabled} style={styles.action}
+                   onPress={async () => {
+-                    if (await state.change({ kind: "delete", listId: active.id })) { setConfirming(null); onChoose(null); }
++                    if (await run("mutate",current=>current.change({ kind: "delete", listId: active.id }))&&mounted.current) { setConfirming(null); onChoose(null); }
+                   }}>
+                   <Text style={themedText(styles.actionText)}>Delete private list</Text>
+                 </Pressable>
+-                <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={() => setConfirming(null)}>
++                <Pressable accessibilityRole="button" disabled={working||state.pending} style={styles.action} onPress={() => setConfirming(null)}>
+                   <Text style={themedText(styles.actionText)}>Keep private list</Text>
+                 </Pressable>
+               </View>
+             </View>
+           ) : (
+-            <Pressable accessibilityRole="button" disabled={state.pending} style={styles.action} onPress={() => setConfirming(active.id)}>
++            <Pressable accessibilityRole="button" disabled={mutationDisabled} style={styles.action} onPress={() => {if(getPolicy(stateRef.current,workRef.current).mutate)setConfirming(active.id);}}>
+               <Text style={themedText(styles.actionText)}>Remove this list</Text>
+             </Pressable>
+           ))}
+@@ -252,8 +273,8 @@ export function SavedPhotoListPicker({ product, state, onClose, allowCreateList
+               <Pressable accessibilityRole="button" disabled={cloudBusy} style={styles.action} onPress={()=>{if(currentPolicy().check)void runCloudWork(()=>actions.current.retryUnconfirmed?.()??Promise.resolve());}}><Text style={themedText(styles.actionText)}>Retry unconfirmed collection change</Text></Pressable>
+             </View>}
+             {state.phase === "loading" && <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Opening private lists…</Text>}
+-            {state.phase === "error" && (
+-              <Pressable accessibilityRole="button" style={styles.action} onPress={() => void state.load()}>
++            {state.phase === "error" && !unknownCloud && (
++              <Pressable accessibilityRole="button" style={styles.action} disabled={cloudBusy} onPress={()=>void runCloudWork(()=>actions.current.load())}>
+                 <Text style={themedText(styles.actionText)}>Retry private lists</Text>
+               </Pressable>
+             )}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 02d9276..e235080 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -913,6 +913,7 @@ const suites = Object.freeze({
+   cloudPrivateCollectionsDrag:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   cloudPrivateCollectionsImportConflict:{PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_COLLECTION_IMPORT_CONFLICT:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   cloudPrivateCollectionsCrossDevice:{PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_PROFILE_COLLECTIONS:"1",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  cloudPrivateCollectionProfileCheck:{PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD:"1",PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS:"1",PENCHANT_SMOKE_PROFILE_COLLECTIONS:"1",PENCHANT_SMOKE_FEED_COLLECTION_OWNER_SWITCH:"1",PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS:"1",PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   touchCollectionWithoutSave: { PENCHANT_SMOKE_INDEPENDENT_COLLECTIONS: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   keyboardPhotoOrganizerAcrossSurfaces: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_FEED_COLLECTION_HOLD: "1",
+     PENCHANT_SMOKE_FEED_COLLECTION_WEB_DRAG: "1", PENCHANT_SMOKE_CATEGORY_COLLECTION_HOLD: "1",
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index d7cc688..aa94f69 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13721,9 +13721,15 @@ test(discoveryPhotoRecovery
+           let release,observed;const held=new Promise(r=>release=r),sawWrite=new Promise(r=>observed=r);
+           let writes=0;
+           const handler=async route=>{
+-            assert.equal(route.request().method(),"POST");assert.equal(++writes,1);
+-            const result=await fetchRoute(route),body=await result.text();assert.equal(result.status,200);observed();
+-            await held;return route.fulfill({status:200,contentType:"application/json",body}).catch(()=>{});
++            try{
++              assert.equal(route.request().method(),"POST");assert.equal(++writes,1);
++              const result=await fetchRoute(route),body=await result.text();assert.equal(result.status(),200);const receipt=JSON.parse(body);assert.equal(receipt.status,"applied");assert.equal(receipt.revision,"2");observed({ok:true});
++              await held;return route.fulfill({status:200,contentType:"application/json",body}).catch(()=>{});
++            }catch(error){
++              // Route callback faults must reach the bounded test body, not
++              // become an orphaned callback during Playwright cleanup.
++              observed({ok:false,error});await route.abort().catch(()=>{});
++            }
+           };
+           await page.route(matcher,handler);
+           try{
+@@ -13733,7 +13739,7 @@ test(discoveryPhotoRecovery
+             await cdp.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
+             await add.tap();
+             let deadline;
+-            try{await Promise.race([sawWrite,new Promise((_,reject)=>deadline=setTimeout(()=>reject(Error("Fixture collection write did not reach the disposable DB")),10_000))]);}
++            try{const receipt=await Promise.race([sawWrite,new Promise((_,reject)=>deadline=setTimeout(()=>reject(Error("Fixture collection write did not reach the disposable DB")),10_000))]);if(!receipt.ok)throw receipt.error;}
+             finally{clearTimeout(deadline);}
+             await dialog.getByText("Waiting for collection confirmation…",{exact:true}).waitFor();
+             assert.equal(await done.isDisabled(),true);
+@@ -13921,9 +13927,22 @@ test(discoveryPhotoRecovery
+         await page.getByRole("button", { name: "Save list name", exact: true }).tap();
+         if(cloudCollectionFixture){
+           await page.getByRole("alert").filter({hasText:"Couldn’t confirm your last collection change."}).waitFor();
+-          await page.getByRole("button",{name:"Retry unconfirmed collection change",exact:true}).tap();
++          const saveName=page.getByRole("button",{name:"Save list name",exact:true});
++          assert.equal(await saveName.isDisabled(),true);
++          assert.equal(await page.getByRole("textbox",{name:"Private list name",exact:true}).isEditable(),false);
++          const writesBefore=cloudCollectionFixture.requests.filter(r=>r.writing).length;
++          await saveName.evaluate(node=>node.click());
++          assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,writesBefore);
++          if(process.env.PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY==="1"){
++            const check=page.getByRole("button",{name:"Check collection change",exact:true});await check.tap();
++            await page.getByText("Collection change confirmed.",{exact:true}).waitFor();
++            assert.equal(cloudCollectionFixture.requests.filter(r=>r.writing).length,writesBefore);
++            assert.equal(cloudCollectionFixture.retriedExactly,false);
++          }else{
++            await page.getByRole("button",{name:"Retry unconfirmed collection change",exact:true}).tap();
++            assert.equal(cloudCollectionFixture.retriedExactly,true);
++          }
+           await page.getByRole("button",{name:"Retry unconfirmed collection change",exact:true}).waitFor({state:"hidden"});
+-          assert.equal(cloudCollectionFixture.retriedExactly,true);
+           // A fresh browser context has no device-local collection storage.
+           // It signs in independently, opens the same account collection, then
+           // signs into a second account which must see only its own collection.
+diff --git a/scripts/test-pilot-regressions.mjs b/scripts/test-pilot-regressions.mjs
+index e5b8bf2..3b8d534 100644
+--- a/scripts/test-pilot-regressions.mjs
++++ b/scripts/test-pilot-regressions.mjs
+@@ -1257,3 +1257,10 @@ test("stalled picked File recovery has explicit isolated flags and no inherited
+  assert.equal(env.EXPO_PUBLIC_PENCHANT_WEB_PICKED_FILE_UPLOAD,undefined);
+  assert.equal(env.EXPO_OFFLINE,"1");
+ });
++
++test("private profile confirmation separates read-only proof from exact retry and strips hosted settings",()=>{
++ const parent={SUPABASE_ACCESS_TOKEN:"not-for-fixture",EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY:"1"};
++ const check=environmentForCheck(parent,"cloudPrivateCollectionProfileCheck"),retry=environmentForCheck(parent,"cloudPrivateCollectionsCrossDevice");
++ assert.equal(check.PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY,"1");assert.equal(retry.PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY,undefined);
++ for(const env of [check,retry]){assert.equal(env.PENCHANT_SMOKE_PRIVATE_CLOUD_COLLECTIONS,"1");assert.equal(env.PENCHANT_SMOKE_PROFILE_COLLECTIONS,"1");assert.equal(env.EXPO_OFFLINE,"1");assert.equal(env.SUPABASE_ACCESS_TOKEN,undefined);assert.equal(env.EXPO_PUBLIC_SUPABASE_URL,undefined);}
++});
