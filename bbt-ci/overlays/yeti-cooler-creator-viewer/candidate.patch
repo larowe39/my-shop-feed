@@ -1,0 +1,114 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index f4406cd..d172372 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1967,7 +1967,7 @@ function SignedInUpload() {
+                 {officialSource&&taggedProduct?.category==="beauty"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.</Text>}
+                 {officialSource&&taggedBrand?.slug==="yeti"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+-                  <Text style={themedText(styles.captionHint)}>Official drinkware parent page only. The maker may display a default color; your photo does not establish a color, package or variant.</Text>}
++                  <Text style={themedText(styles.captionHint)}>{officialSource.startsWith("https://www.yeti.com/coolers/hard-coolers/")?"Official hard cooler parent page only. The maker may display a default color; confirm the model family. Your photo does not establish a color, capacity or variant.":"Official drinkware parent page only. The maker may display a default color; your photo does not establish a color, package or variant."}</Text>}
+                 {officialSource&&taggedBrand?.slug==="ikea"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.</Text>}
+                 {officialSource&&taggedBrand?.slug==="riedel"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 5f9bee6..e91fcaf 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -392,6 +392,9 @@ const suites = Object.freeze({
+   creatorTaggedFishingOff:{PENCHANT_SMOKE_CREATOR_TAGGED_FISHING:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingOptionalSourceViewer:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorFishingOptionalSourceOff:{PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"fishing-off",PENCHANT_SMOKE_FISHING_PRINTED_PARENT:"on",PENCHANT_SMOKE_FISHING_CREATOR_JOURNEY:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  yetiTypedCoolerSourceOn:{PENCHANT_SMOKE_YETI_TYPED_COOLER:"1",PENCHANT_SMOKE_YETI_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  yetiTypedCoolerSourceOff:{PENCHANT_SMOKE_YETI_TYPED_COOLER:"1",PENCHANT_SMOKE_YETI_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitYetiTypedCoolerSourceOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_YETI_TYPED_COOLER:"1",PENCHANT_SMOKE_YETI_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   yetiOptionalSourceCreatorViewer:{PENCHANT_SMOKE_YETI_SOURCE_JOURNEY:"on",PENCHANT_SMOKE_YETI_PRINTED_PARENT:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   yetiOptionalSourceCreatorViewerOff:{PENCHANT_SMOKE_YETI_SOURCE_JOURNEY:"off",PENCHANT_SMOKE_YETI_PRINTED_PARENT:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   yetiPrintedParentCreatorViewer:{PENCHANT_SMOKE_YETI_PRINTED_PARENT:"on",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index c7c470f..4e1ab91 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -227,7 +227,8 @@ const kawasakiSourceJourney=process.env.PENCHANT_SMOKE_KAWASAKI_SOURCE_JOURNEY;
+ const fishingSourceJourney=process.env.PENCHANT_SMOKE_FISHING_SOURCE_JOURNEY;
+ const yetiSourceJourney=process.env.PENCHANT_SMOKE_YETI_SOURCE_JOURNEY;
+ const yetiPrintedMode=process.env.PENCHANT_SMOKE_YETI_PRINTED_PARENT;
+-const yetiCreatorJourney=!!yetiPrintedMode;
++const yetiCoolerMode=process.env.PENCHANT_SMOKE_YETI_TYPED_COOLER==="1";
++const yetiCreatorJourney=!!yetiPrintedMode||yetiCoolerMode;
+ const michelinPrintedMode=process.env.PENCHANT_SMOKE_MICHELIN_PRINTED_PARENT;
+ const fishingPrintedMode=process.env.PENCHANT_SMOKE_FISHING_PRINTED_PARENT;
+ const expandedNameHints=process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS?.startsWith("expanded");
+@@ -13802,11 +13803,28 @@ test(discoveryPhotoRecovery
+         const button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
+         const snowmobile=process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER==="1",kawasaki=process.env.PENCHANT_SMOKE_KAWASAKI_STARTER==="1";
+         const category=fragranceCreatorJourney?"beauty":watchCreatorJourney?"watches":(fishingCreatorJourney||yetiCreatorJourney)?"outdoors":"automotive",categoryName=fragranceCreatorJourney?"Beauty":watchCreatorJourney?"Watches":(fishingCreatorJourney||yetiCreatorJourney)?"Outdoors":"Automotive";
+-        const captionText=yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
++        const captionText=yetiCoolerMode?"Fictional camping cooler photo":yetiCreatorJourney?"Fictional camping drinkware photo":fragranceCreatorJourney?"Fictional fragrance shelf photo":watchCreatorJourney?"Fictional watch collection photo":fishingCreatorJourney?"Fictional fishing reel photo":snowmobile?"Fictional garage snowmobile photo":"Fictional garage motorcycle photo";await caption.fill(captionText);
+         const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true});
+         const choices=page.getByRole("button",{name:/^Product suggestion:/});
+         let publicationPhoto=fixtureAvatarPng;
+-        if(yetiCreatorJourney){
++        if(yetiCoolerMode){
++          const select=async(bytes,name,change=false)=>{const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
++          await select(fixtureAvatarPng,"synthetic-cooler-initial.png");
++          assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),captionText);
++          await brand.fill("YETI");await button("Brand suggestion: YETI").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++          await search.fill("Tundra");await button("Product suggestion: Tundra 45 Hard Cooler").waitFor();await button("Product suggestion: Tundra 65 Hard Cooler").waitFor();assert.equal(await choices.count(),2);
++          await button("Product suggestion: Tundra 65 Hard Cooler").press("Enter");
++          await button("Change selected product").press("Enter");await search.fill("Roadie");await button("Product suggestion: Roadie 24 Hard Cooler").waitFor();assert.equal(await choices.count(),1);
++          await search.fill("Tundra 45");await button("Product suggestion: Tundra 45 Hard Cooler").press("Enter");
++          publicationPhoto=Buffer.from(await page.evaluate(()=>{const canvas=document.createElement("canvas");canvas.width=400;canvas.height=240;const ctx=canvas.getContext("2d");ctx.fillStyle="#385344";ctx.fillRect(0,0,400,240);ctx.fillStyle="#eedcb1";ctx.fillRect(100,80,200,120);ctx.fillStyle="#314c5c";ctx.fillRect(90,70,220,25);return canvas.toDataURL("image/png").split(",")[1];}),"base64");
++          await select(publicationPhoto,"synthetic-cooler-replacement.png",true);
++          assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(await button("Use label suggestion").count(),0);
++          // Photo replacement is independent; it must not invent a product or overwrite the manually selected tag.
++          await button("Change selected product").waitFor();await visibleText("Tundra 45 Hard Cooler · Change").waitFor();
++          await visibleText("Outdoors · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++          assert.equal(await brand.inputValue(),"YETI");assert.equal(publishWrites,0);
++        }else if(yetiCreatorJourney){
+           const labelBytes=async words=>Buffer.from(await page.evaluate(lines=>{
+             const canvas=document.createElement("canvas");canvas.width=1400;canvas.height=800;
+             const c=canvas.getContext("2d");c.fillStyle="white";c.fillRect(0,0,1400,800);c.fillStyle="black";c.textAlign="center";
+@@ -13964,31 +13982,34 @@ test(discoveryPhotoRecovery
+           assert.equal(publishWrites,0);
+         }
+         if(yetiCreatorJourney||vehicleCreatorJourney||partsCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
+-          const maker=yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
++          const maker=yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+-          if(!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
++          if(!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+           await chooser.setFiles({name:"synthetic-vehicle.png",mimeType:"image/png",buffer:publicationPhoto});await visibleText("Photo Ready").waitFor();}
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+-          const expectedSource=yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
++          const expectedSource=yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
+           if(yetiSourceJourney||michelinSourceJourney||kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
+             const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
+             if(expectedSource){
+-              if(yetiSourceJourney)await visibleText("Official drinkware parent page only. The maker may display a default color; your photo does not establish a color, package or variant.").waitFor();
++              if(yetiCoolerMode)await visibleText("Official hard cooler parent page only. The maker may display a default color; confirm the model family. Your photo does not establish a color, capacity or variant.").waitFor();
++              else if(yetiSourceJourney)await visibleText("Official drinkware parent page only. The maker may display a default color; your photo does not establish a color, package or variant.").waitFor();
+               if(fragranceSourceJourney)await visibleText("Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.").waitFor();
+               await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
+               await change.press("Enter");
+-              if(yetiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Rambler 20 oz Tumbler");await button("Product suggestion: Rambler 20 oz Tumbler").press("Enter");}
++              if(yetiCoolerMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Tundra 65");await button("Product suggestion: Tundra 65 Hard Cooler").press("Enter");}
++              else if(yetiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Rambler 20 oz Tumbler");await button("Product suggestion: Rambler 20 oz Tumbler").press("Enter");}
+               else if(michelinSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Road 6 GT");await button("Product suggestion: Road 6 GT").press("Enter");}
+               else if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 650");await button("Product suggestion: 2026 Ninja 650").press("Enter");}
+               else if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Bergamote 22");await button("Product suggestion: Bergamote 22 Eau de Parfum").press("Enter");}
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("NJ0150-56E");await button("Product suggestion: Tsuyosa NJ0150-56E, NJ0150-56E").press("Enter");}
+               else await button("Product suggestion: Regal LT").press("Enter");
+               assert.equal(await link.inputValue(),expectedSource);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
+-              await replace.press("Enter");assert.equal(await link.inputValue(),yetiSourceJourney?"https://www.yeti.com/drinkware/tumblers/rambler-20oz.html":michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
++              await replace.press("Enter");assert.equal(await link.inputValue(),yetiCoolerMode?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-65.html":yetiSourceJourney?"https://www.yeti.com/drinkware/tumblers/rambler-20oz.html":michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
+               await link.fill("https://example.invalid/creator-fishing-source");
+               await change.press("Enter");
+-              if(yetiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Rambler 20 oz Stackable Cup");await button("Product suggestion: Rambler 20 oz Stackable Cup").press("Enter");}
++              if(yetiCoolerMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Tundra 45");await button("Product suggestion: Tundra 45 Hard Cooler").press("Enter");}
++              else if(yetiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Rambler 20 oz Stackable Cup");await button("Product suggestion: Rambler 20 oz Stackable Cup").press("Enter");}
+               else if(michelinSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Road 6");await button("Product suggestion: Road 6").press("Enter");}
+               else if(kawasakiSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("2026 Ninja 500");await button("Product suggestion: 2026 Ninja 500").press("Enter");}
+               else if(fragranceSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("Santal 33");await button("Product suggestion: Santal 33 Eau de Parfum").press("Enter");}

@@ -22,16 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact public hard coolers, drinkware and off
+          - group: Typed hard cooler creator and returning viewer with source and off
             engine: chromium
-            suites: --suite creatorCampingDrinkwareOn --suite creatorCampingDrinkwareOff
-          - group: Combined Camping and Fishing exact cooler filters
-            engine: chromium
-            suites: --suite creatorCampingFishingCombined
-          - group: Prior exact YETI barcode viewer compatibility
+            suites: --suite yetiTypedCoolerSourceOn --suite yetiTypedCoolerSourceOff
+          - group: Linux WebKit typed cooler creator and returning viewer
             engine: webkit
-            suites: --suite webkitYetiPackageCreatorViewer
-          - group: Reviewed cooler catalog and paired native maps
+            suites: --suite webkitYetiTypedCoolerSourceOn
+          - group: Prior printed drinkware optional source compatibility
+            engine: chromium
+            suites: --suite yetiOptionalSourceCreatorViewer
+          - group: Reviewed source and creator policies paired native maps
             engine: native
             suites: ""
     steps:
@@ -2333,6 +2333,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 13-file yeti-cooler-parents overlay.")
           PYOVERLAY
+      - name: Verify exact yeti-cooler-creator-viewer overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/yeti-cooler-creator-viewer")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="2f1d673f7d35c459c9906295a47b0458434d17fbb6d712aecb2ab33dc07bc94c" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="f6adaef4fdfa133cb1f6cb581d57e65fcb2314651f8c775c25cdd5dba2eef33e"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 3-file yeti-cooler-creator-viewer overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2348,7 +2369,7 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           node --experimental-strip-types --test scripts/test-official-product-source.mjs scripts/test-reviewed-yeti-cooler-parents.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-creator-label-related-photos.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts "app/category/[category].tsx"
+          node scripts/check-native-pilot.mjs "app/(tabs)/upload.tsx" lib/officialProductSource.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
