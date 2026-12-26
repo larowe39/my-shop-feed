@@ -1,0 +1,212 @@
+diff --git a/lib/ownerPhotoRead.ts b/lib/ownerPhotoRead.ts
+index f7cd406..e93190c 100644
+--- a/lib/ownerPhotoRead.ts
++++ b/lib/ownerPhotoRead.ts
+@@ -3,7 +3,7 @@ import { supabase } from "./supabase";
+ import { catalogReadWithDeadline } from "./catalogReadDeadline";
+ import { missingCreatorFashionDetailsColumn, CREATOR_FASHION_DETAILS } from "./creatorFashionDetails";
+ import { PHOTO_POST_CAPTION_ENABLED } from "./photoPostCaption";
+-import { ownerPostsCursorFilter, OWNER_PROFILE_POST_PAGE, type OwnerPhotoRow } from "./ownerProfilePosts";
++import { ownerPhotoReadAuthorization, ownerPostsCursorFilter, OWNER_PROFILE_POST_PAGE, type OwnerPhotoRow } from "./ownerProfilePosts";
+ import type { CatalogMarker } from "./discoveryCatalogCursor";
+ 
+ export type OwnerSession = {id:string; marker:string};
+@@ -14,8 +14,9 @@ const columns="id,title,brand,price,url,category,image_url,user_id,created_at,ca
+ 
+ async function assertOwnerSession(expected:OwnerSession,signal:AbortSignal) {
+   const auth=await supabase.auth.getSession();
+-  if(signal.aborted||auth.error||auth.data.session?.user.id!==expected.id||
+-    auth.data.session?.access_token!==expected.marker) throw Error("Owner session unavailable");
++  const authorization=ownerPhotoReadAuthorization(expected,auth.data.session);
++  if(signal.aborted||auth.error||!authorization)throw Error("Owner session unavailable");
++  return authorization;
+ }
+ // A fixed owner/ID query; optional-column compatibility reads share one
+ // deadline. No anonymous/public lookup or account/session data is returned.
+@@ -24,14 +25,14 @@ export async function readOwnerPhotoRows(expected:OwnerSession,selection:{id:str
+   return catalogReadWithDeadline(async abort=>{
+     let caption=PHOTO_POST_CAPTION_ENABLED,clothing=CREATOR_FASHION_DETAILS,label=PHOTO_PRODUCT_LABEL_ENABLED;
+     for(let i=0;i<4;i++){
+-      await assertOwnerSession(expected,abort);
++      const authorization=await assertOwnerSession(expected,abort);
+       const query=supabase.from("products").select(columns+(caption?",caption":"")+(clothing?",creator_fashion_audience,creator_fashion_garment":"")+(label?",product_label":"")).eq("user_id",expected.id);
+       if("id" in selection)query.eq("id",selection.id).limit(1);
+       else{
+         query.order("created_at",{ascending:false}).order("id",{ascending:false}).limit(OWNER_PROFILE_POST_PAGE+1);
+         if(selection.after)query.or(ownerPostsCursorFilter(selection.after));
+       }
+-      const res=await query.abortSignal(abort).overrideTypes<OwnerPhotoRow[],{merge:false}>();
++      const res=await query.setHeader("Authorization",authorization).abortSignal(abort).overrideTypes<OwnerPhotoRow[],{merge:false}>();
+       await assertOwnerSession(expected,abort);
+       if(!res.error&&Array.isArray(res.data))return res.data;
+       if(caption&&res.error?.code==="42703"&&/(?:column (?:products\.)?caption does not exist)/i.test(res.error.message)){caption=false;continue;}
+diff --git a/lib/ownerProfilePosts.ts b/lib/ownerProfilePosts.ts
+index 27b7f7b..dd2c1f8 100644
+--- a/lib/ownerProfilePosts.ts
++++ b/lib/ownerProfilePosts.ts
+@@ -1,6 +1,18 @@
+ import type { Product } from "../hooks/ProductsContext";
+ import { catalogMarker, classifyDiscoveryCatalogPage, type CatalogMarker } from "./discoveryCatalogCursor.ts";
+ export const OWNER_PROFILE_POST_PAGE = 60;
++const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
++const identity=(id:string)=>uuid.test(id)?id.toLowerCase():id;
++// Require the same exact owner and token at every read boundary; the query
++// itself then uses this captured header rather than the SDK's mutable auth.
++export function ownerPhotoReadAuthorization(
++ expected:{id:string;marker:string},
++ active:{user?:{id?:unknown}|null;access_token?:unknown}|null|undefined,
++):string|null{
++ const token=expected.marker;
++ return uuid.test(expected.id)&&typeof token==="string"&&token.length>0&&token.length<=8192&&
++  !/[\s\u0000-\u001f\u007f]/u.test(token)&&active?.user?.id===expected.id&&active.access_token===token?"Bearer "+token:null;
++}
+ export type OwnerPhotoRow = Product & {product_moderation?:Product["moderation"]|Product["moderation"][]|null};
+ // Reject malformed or cross-owner responses, rather than rendering a
+ // foreign post or treating a mismatched response as an empty owner gallery.
+@@ -11,11 +23,11 @@ export function ownerProfilePosts(rows:readonly OwnerPhotoRow[],accountId:string
+   for(const row of rows){
+     if(!row||typeof row!=="object")return null;
+     const {product_moderation,...photo}=row;
+-    if(photo.user_id!==accountId||typeof photo.id!=="string"||!photo.id||seen.has(photo.id)||
++    if(photo.user_id!==accountId||typeof photo.id!=="string"||!photo.id||seen.has(identity(photo.id))||
+       typeof photo.title!=="string" || typeof photo.category!=="string" ||
+       [photo.brand,photo.price,photo.url,photo.image_url,photo.caption,photo.catalog_product_id,photo.catalog_variant_id,photo.creator_fashion_audience,photo.creator_fashion_garment,photo.product_label].some(value=>value!=null&&typeof value!=="string") ||
+       (Array.isArray(product_moderation)&&product_moderation.length>1))return null;
+-    seen.add(photo.id);
++    seen.add(identity(photo.id));
+     const moderation=Array.isArray(product_moderation)?product_moderation[0]??null:product_moderation??null;
+     if(moderation!==null&&(!moderation||typeof moderation!=="object"||
+       moderation.product_id!==photo.id||typeof moderation.is_hidden!=="boolean"||typeof moderation.is_blurred!=="boolean"||
+@@ -45,8 +57,9 @@ export function ownerPostsCursorFilter(after:CatalogMarker) {
+   return "created_at.lt."+createdAt+",and(created_at.eq."+createdAt+",id.lt."+id+")";
+ }
+ export function mergeOwnerPostPage(current:readonly Product[],page:OwnerPostPage):Product[]|null {
+-  const ids=new Set(current.map(p=>p.id));
+-  if(ids.size!==current.length||page.posts.some(p=>ids.has(p.id)))return null;
++  const ids=new Set(current.map(p=>identity(p.id)));
++  const incoming=new Set(page.posts.map(p=>identity(p.id)));
++  if(ids.size!==current.length||incoming.size!==page.posts.length||[...incoming].some(id=>ids.has(id)))return null;
+   return [...current,...page.posts];
+ }
+ 
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 0754707..c01be27 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -456,6 +456,8 @@ const suites = Object.freeze({
+   recoveredDeviceAppearance: { PENCHANT_SMOKE_APPEARANCE:"1" },
+   recoveredFashionDark: { PENCHANT_SMOKE_APPEARANCE:"1",PENCHANT_SMOKE_FASHION_CATALOG_FUNNEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot" },
+   recoveredOwnerGalleryLabel: { PENCHANT_SMOKE_RECOVERED_OWNER:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
++  recoveredOwnerGalleryRotation: { PENCHANT_SMOKE_RECOVERED_OWNER:"1",PENCHANT_SMOKE_OWNER_GALLERY_ROTATION:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
++  recoveredOwnerGalleryOff: { PENCHANT_SMOKE_RECOVERED_OWNER:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1" },
+   recoveredLargePngLabelPublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_LARGE_PNG_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   recoveredPrintedPair: { PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_PRINTED_PRODUCT_PAIR:"1" },
+   windowedCategoryCollections: {PENCHANT_SMOKE_CATEGORY_PAGED_WALL:"collections",PENCHANT_SMOKE_WINDOWED_CATEGORY:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_CATEGORY_PHOTO_GESTURES:"1",PENCHANT_SMOKE_DISCOVER_COLLECTION_WEB_DRAG:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5f2267c..de08646 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -6746,12 +6746,12 @@ test(discoveryPhotoRecovery
+       const labels=photoProductLabel,initialLabel="Owner draft model",updatedLabel="Updated owner model";let ownLabel=initialLabel;
+       await page.setViewportSize({width:360,height:650});
+       const photo=origin+"/owner-gallery-pagination.png";
+-      const uid=n=>"79000000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const uid=n=>"79a00000-0000-4000-8000-"+String(n).padStart(12,"0");
+       const oldId="00000000-0000-4000-8000-000000005991",buyerId="00000000-0000-4000-8000-000000005992";
+       const stamp="2026-12-19T00:00:00.000001Z",oldStamp="2026-12-19T00:00:00.000000Z";
+       const original="Oldest pending creator post",updated="Oldest creator caption revised";
+       let caption=original,firstReads=0,olderReads=0,buyerReads=0,editWrites=0,detailReads=0,wrongOwnerReads=0,foreignPublicReads=0;
+-      let hold=false,startedHold,releaseHold;
++      let hold=false,startedHold,releaseHold,rotation=null;
+       const held=new Promise(resolve=>{startedHold=resolve;});const release=new Promise(resolve=>{releaseHold=resolve;});
+       testContext.after(()=>releaseHold());
+       const make=(id,title,account,time=stamp,status="approved")=>({id,title,user_id:account,created_at:time,
+@@ -6768,11 +6768,24 @@ test(discoveryPhotoRecovery
+         assert.equal(req.method(),"GET");assert.equal(actor(req),account);assert.equal(q.get("order"),"created_at.desc,id.desc");
+         if(account===commerceBuyerId){buyerReads++;assert.equal(q.get("or"),null);return r.fulfill({json:[buyer()]});}
+         assert.equal(account,commerceCreatorId);
+-        if(!q.has("or")){firstReads++;return r.fulfill({json:head});}
++        if(!q.has("or")){
++          firstReads++;
++          if(rotation){
++            const bearer=req.headers().authorization;
++            if(bearer===rotation.before&&!rotation.held){
++              rotation.held=true;rotation.seen();
++              await rotation.release;
++              return r.fulfill({json:[{...head[0],title:"Retired session photo"}]}).catch(()=>{});
++            }
++            if(bearer!==rotation.before){rotation.after=bearer;rotation.fresh();}
++          }
++          return r.fulfill({json:head});
++        }
+         olderReads++;
+         assert.equal(q.get("or"),"(created_at.lt."+stamp+",and(created_at.eq."+stamp+",id.lt."+uid(61)+"))");
+         if(olderReads===1)return r.fulfill({status:503,json:{message:"Synthetic older page outage"}});
+         if(olderReads===2)return r.fulfill({json:[head[60],buyer()]});
++        if(olderReads===3)return r.fulfill({json:[head[60],{...head[0],id:head[0].id.toUpperCase(),created_at:oldStamp,product_moderation:{...head[0].product_moderation,product_id:head[0].id.toUpperCase()}}]});
+         if(hold){startedHold();await release;return r.fulfill({json:[head[60],old()]}).catch(()=>{});}
+         return r.fulfill({json:[head[60],old()]});
+       });
+@@ -6812,8 +6825,32 @@ test(discoveryPhotoRecovery
+       const open=title=>btn("Open "+title),load=btn("Load older posts"),retry=btn("Retry older posts");
+       const error=visibleText("Couldn’t load older posts. The posts above are still here.");
+       await load.waitFor();await open("Creator photo 120").waitFor();assert.equal(await open("Creator photo 60").count(),0);
++      if(process.env.PENCHANT_SMOKE_OWNER_GALLERY_ROTATION==="1"){
++        const before=await page.evaluate(()=>{const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));return "Bearer "+JSON.parse(localStorage.getItem(key)).access_token;});
++        let seen,fresh,release;
++        const priorStarted=new Promise(resolve=>seen=resolve),freshStarted=new Promise(resolve=>fresh=resolve),holdPrior=new Promise(resolve=>release=resolve);
++        rotation={before,held:false,seen,fresh,release:holdPrior,after:null};
++        testContext.after(()=>release());
++        await btn("Refresh your posts").press("Enter");await priorStarted;
++        const next=await page.evaluate(async({origin,email,password})=>{
++          const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));const old=JSON.parse(localStorage.getItem(key));
++          const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++          if(!response.ok)throw Error("Synthetic credential rotation failed");
++          const issued=await response.json();
++          if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected fresh same-viewer session");
++          const session={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(session));
++          const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session});
++          await new Promise(resolve=>setTimeout(resolve,80));channel.close();return "Bearer "+issued.access_token;
++        },{origin,email:testerEmail,password:testerPassword});
++        await freshStarted;assert.equal(rotation.after,next);
++        await open("Creator photo 120").waitFor();release();
++        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
++        assert.equal(await open("Retired session photo").count(),0);
++        rotation=null;
++      }
+       await load.press("Enter");await error.waitFor();assert.equal(await open("Creator photo 120").count(),1);
+       await retry.press("Enter");await error.waitFor();assert.equal(await open("Second account only photo").count(),0);
++      await retry.press("Enter");await error.waitFor();assert.equal(await open("Creator photo 120").count(),1);assert.equal(await open("Creator photo 60").count(),0);
+       await retry.press("Enter");await visibleText("You’ve reached your oldest posts.").waitFor();
+       await open("Creator photo 60").waitFor();await open(original).waitFor();assert.equal(await load.count(),0);
+       await open(original).press("Enter");await page.waitForURL(u=>u.pathname==="/"+oldId&&u.searchParams.get("fromOwner")==="1");
+diff --git a/scripts/test-owner-profile-posts.mjs b/scripts/test-owner-profile-posts.mjs
+index fe14912..6f6d2eb 100644
+--- a/scripts/test-owner-profile-posts.mjs
++++ b/scripts/test-owner-profile-posts.mjs
+@@ -54,3 +54,25 @@ test("owner continuation fails closed on foreign rows, malformed dates, wrong or
+   assert.throws(()=>ownerPostsCursorFilter({...after,id:"forged-filter"}),/Invalid owner posts boundary/);
+   assert.deepEqual(ownerProfilePostsPage([],owner,after),{posts:[],after:null});
+ });
++
++test("owner receipts reject canonical UUID duplicates even across different timestamps and pages",async()=>{
++ const {ownerProfilePostsPage,mergeOwnerPostPage}=await import("../lib/ownerProfilePosts.ts");
++ const key="7fa00000-0000-4000-8000-000000000010";
++ const first={...row(key),created_at:"2026-12-19T10:00:00.000002Z"};
++ const duplicate={...row(key.toUpperCase()),created_at:"2026-12-19T10:00:00.000001Z"};
++ assert.equal(ownerProfilePosts([first,duplicate],owner),null);
++ assert.equal(ownerProfilePostsPage([first,duplicate],owner),null);
++ assert.equal(mergeOwnerPostPage([first],{posts:[duplicate],after:null}),null);
++ assert.equal(mergeOwnerPostPage([],{posts:[first,duplicate],after:null}),null);
++});
++test("owner photo reads require the exact captured session bearer, including compatibility retries",async()=>{
++ const {ownerPhotoReadAuthorization}=await import("../lib/ownerProfilePosts.ts");
++ const expected={id:"7fa00000-0000-4000-8000-000000000010",marker:"synthetic-owner-token"};
++ const active={user:{id:expected.id},access_token:expected.marker};
++ assert.equal(ownerPhotoReadAuthorization(expected,active),"Bearer synthetic-owner-token");
++ assert.equal(ownerPhotoReadAuthorization(expected,{...active,access_token:"rotated"}),null);
++ assert.equal(ownerPhotoReadAuthorization(expected,{...active,user:{id:"another"}}),null);
++ assert.equal(ownerPhotoReadAuthorization(expected,null),null);
++ assert.equal(ownerPhotoReadAuthorization({...expected,marker:"bad\nheader"},{...active,access_token:"bad\nheader"}),null);
++ assert.equal(ownerPhotoReadAuthorization({...expected,id:"malformed"},{...active,user:{id:"malformed"}}),null);
++});

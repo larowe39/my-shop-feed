@@ -15,18 +15,20 @@ env:
   PENCHANT_METRO_WORKERS: "1"
 jobs:
   overlay-check:
-    name: Captured social writes and retry - ${{ matrix.group }}
+    name: Private owner gallery and edit recovery - ${{ matrix.group }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: Held Like and Save and exact-point recovery
-            suites: --suite reactionWriteDeadline --suite reactionSession
-          - group: Held Follow and signed-in account boundaries
-            suites: --suite followWriteDeadline --suite sellerFollowSession --suite completeMembershipPaging
-          - group: Reaction authorization, complete membership and native
+          - group: Owner gallery older posts and edit
+            suites: --suite recoveredOwnerGalleryLabel
+          - group: Owner gallery credential rotation
+            suites: --suite recoveredOwnerGalleryRotation
+          - group: Reserved private owner route disabled
+            suites: --suite recoveredOwnerGalleryOff
+          - group: Owner gallery identity policies and native
             suites: ""
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
@@ -731,6 +733,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact four-file social authorization overlay.")
           PYOVERLAY
+      - name: Verify exact owner gallery authorization overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/owner-gallery-authorization")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="1a31dae2b3d17252cc9580801d7e612a15e6d15665cb8b9adfcd2cfa049d82af" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="f475fee6b4ae64ad5dea8f37c6aa363447ab21e62725eb51022e1aac5c4911e1"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact five-file owner gallery authorization overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -740,19 +763,19 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify reaction authorization, complete membership and native maps
-        if: matrix.group == 'Reaction authorization, complete membership and native'
+      - name: Verify owner gallery identity policies and paired native maps
+        if: matrix.group == 'Owner gallery identity policies and native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-reaction-write-deadline.mjs scripts/test-complete-uuid-membership.mjs scripts/test-saved-receipt-point-read.mjs
+          node --experimental-strip-types --test scripts/test-owner-profile-posts.mjs scripts/test-owner-bound-photo-read.mjs scripts/test-discovery-catalog-cursor.mjs scripts/test-owner-bound-photo-write.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture hooks/ProductsContext.tsx lib/reactionWriteDeadline.ts
+          node scripts/check-native-pilot.mjs --creator-label-related-fixture lib/ownerPhotoRead.ts lib/ownerProfilePosts.ts hooks/useOwnerProfilePhoto.ts components/OwnerPostsPanel.tsx
       - name: Install Playwright Chromium
         if: matrix.suites != ''
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           npx --no-install playwright-core install --with-deps --only-shell chromium
-      - name: Verify synthetic reaction recovery journeys
+      - name: Verify synthetic private owner gallery journeys
         if: matrix.suites != ''
         env:
           SUITES: ${{ matrix.suites }}
