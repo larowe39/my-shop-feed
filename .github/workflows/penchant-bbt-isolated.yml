@@ -22,12 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Exact avatar receipt from settled in-app profile
+          - group: Bounded local avatar read and exact retry in Chromium
+            engine: chromium
+            suites: '--suite editProfileAvatarLocalReadRecovery'
+          - group: Bounded local avatar read and exact retry in WebKit
+            engine: webkit
+            suites: '--suite webkitEditProfileAvatarLocalReadRecovery'
+          - group: Ordinary avatar receipt with confirmed preview regression
             engine: chromium
             suites: '--suite editProfileAvatarStorageReceipt'
-          - group: Exact avatar receipt from settled in-app profile in WebKit
-            engine: webkit
-            suites: '--suite webkitEditProfileAvatarStorageReceipt'
+          - group: Avatar local read deadline and native sources
+            engine: native
+            suites: ''
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -3944,6 +3950,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 1-file avatar-in-app-navigation-fixture overlay.")
           PYOVERLAY
+      - name: Verify exact avatar-bounded-local-read overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/avatar-bounded-local-read")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="89a534ef0b210fd0879f59800815d9c88093c5f3b5c4ed1525d14f4def6cbd9d" and len(m["files"])==5
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="ac1eb855831b3571d36c9d9f96366cbf069256ef5d2dbb96cfe117a623c935d4"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 5-file avatar-bounded-local-read overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3957,9 +3984,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-upload-diagnostic-ledger.mjs scripts/test-feedback-topic-mentions.mjs scripts/test-photo-publish-diagnostic.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-staging-photo-replacement-client.mjs scripts/test-staging-replace-listing-photo.mjs scripts/test-owner-bound-photo-write.mjs scripts/test-owner-bound-photo-receipt.mjs scripts/test-photo-upload-transport.mjs scripts/test-pilot-regressions.mjs scripts/test-profile-read-window.mjs scripts/test-staging-photo-object-receipt-inventory.mjs
+          node --experimental-strip-types --test scripts/test-avatar-photo-read.mjs scripts/test-catalog-read-deadline.mjs scripts/test-photo-upload-transport.mjs scripts/test-pilot-regressions.mjs scripts/test-web-picked-photo-read.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --retail-barcode-fixture "app/(tabs)/upload.tsx" app/edit-profile.tsx components/StagingListingPhotoReplacement.tsx lib/uploadDiagnosticLedger.ts components/FeedbackLedger.tsx
+          node scripts/check-native-pilot.mjs --retail-barcode-fixture app/edit-profile.tsx lib/readAvatarPhoto.ts lib/webPickedPhotoRead.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

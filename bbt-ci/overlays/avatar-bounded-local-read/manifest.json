@@ -1,0 +1,33 @@
+{
+  "baseSource": "5336801d60435e6573f6fe667526c7ba925c8546",
+  "candidateSource": "d66008bda0813bdf0bf7017b0681ebe900b2e4ff",
+  "baseOverlaySha256": "89a534ef0b210fd0879f59800815d9c88093c5f3b5c4ed1525d14f4def6cbd9d",
+  "patchSha256": "ac1eb855831b3571d36c9d9f96366cbf069256ef5d2dbb96cfe117a623c935d4",
+  "files": [
+    {
+      "path": "app/edit-profile.tsx",
+      "beforeSha256": "0123eff5f32d1429ebad1371db1bfc4ace54203439a775539d9987d1e0ca4796",
+      "afterSha256": "cc4c3776a7417d6a5980825cc4d2b9caa03a086c6a096f3d223ff62bf164b0a0"
+    },
+    {
+      "path": "lib/readAvatarPhoto.ts",
+      "beforeSha256": null,
+      "afterSha256": "258bb437419089018b2bde623a7d8a9b4e76b54a7709c88a8f35f059a57e85be"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "ac65257e57eef0875d1a754b95e81699f01720b06cc70419140b4f94cbbe21d2",
+      "afterSha256": "205303dd5c678cc17182ea64f93ed4faff9a95562e0e16302b87c3f9a65fd6b3"
+    },
+    {
+      "path": "scripts/test-avatar-photo-read.mjs",
+      "beforeSha256": null,
+      "afterSha256": "30e5e138209d6781120faea35f91a2b9319a1d68c0642b0622b97344e4cdcf49"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "48a4b92df1713b6d26e0d9666ff71beff34ee8e2476a3c102c79fe1dca23ca9a",
+      "afterSha256": "46537e48a076cf6a72c764db5ac3e2507eb05c272f20bcdcb84429eb044f2127"
+    }
+  ]
+}

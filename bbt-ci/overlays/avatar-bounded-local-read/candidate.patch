@@ -1,0 +1,225 @@
+diff --git a/app/edit-profile.tsx b/app/edit-profile.tsx
+index 8e0eeee..ec08e63 100644
+--- a/app/edit-profile.tsx
++++ b/app/edit-profile.tsx
+@@ -29,6 +29,8 @@ import { getListingPhotoFormat } from "../lib/listingDraft";
+ import { confirmsPhotoStorageObject, PhotoUploadTransferError, photoUploadBody, waitForPhotoStorageReceipt } from "../lib/photoUploadTransport";
+ import { draftExitDecision } from "../lib/draftExit";
+ import { startProfileReadWindow } from "../lib/profileReadWindow";
++import { readAvatarPhoto } from "../lib/readAvatarPhoto";
++import { MAX_SDK_HEIC_INPUT_BYTES } from "../lib/stagingHeicUpload";
+ 
+ function makeFileName(ext: string) {
+   return `avatar-${Date.now()}-${Math.random().toString(16).slice(2)}.${ext}`;
+@@ -119,15 +121,17 @@ function OwnedProfileEditor({ user }: { user: User }) {
+   const [pickerOpen, setPickerOpen] = useState(false);
+   const pickerLock = useRef(false);
+   const editorActive = useRef(false);
++  const editorReadLifetime=useRef<AbortController|null>(null);
+   useLayoutEffect(() => {
+     editorActive.current = true;
+-    return () => { editorActive.current = false; };
++    const lifetime=new AbortController();editorReadLifetime.current=lifetime;
++    return () => { editorActive.current = false;lifetime.abort();editorReadLifetime.current=null; };
+   }, []);
+   const [loadStatus, setLoadStatus] = useState<"loading" | "error" | "ready">("loading");
+   const [loadAttempt, setLoadAttempt] = useState(0);
+   const [saving, setSaving] = useState(false);
+   const [slowSave, setSlowSave] = useState(false);
+-  const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "bad-avatar" | "bad-photo" | "upload-error" | "upload-unconfirmed" | "error" | "saved" | null>(null);
++  const [saveFeedback, setSaveFeedback] = useState<"missing-name" | "bad-avatar" | "bad-photo" | "photo-read-error" | "upload-error" | "upload-unconfirmed" | "error" | "saved" | null>(null);
+   const saveLock = useRef(false);
+   const nameInput = useRef<React.ComponentRef<typeof TextInput>>(null);
+   const avatarInput = useRef<React.ComponentRef<typeof TextInput>>(null);
+@@ -264,12 +268,19 @@ function OwnedProfileEditor({ user }: { user: User }) {
+     const cached = storedDraft.current;
+     if (cached?.photo === selected) return cached.url;
+ 
+-    const response = await fetch(selected.uri);
+-    if (!response.ok) throw new Error("Could not read the selected photo");
+-    const format = getListingPhotoFormat(selected, response.headers.get("content-type"));
+-    if (!format) throw new Error("Unsupported avatar format");
+-    const bytes = new Uint8Array(await response.arrayBuffer());
+-    if (bytes.length === 0 || !editorActive.current) throw new Error("No photo to upload");
++    const {raw:bytes,contentType}=await readAvatarPhoto(selected,{
++      platform:Platform.OS,isCurrent:()=>editorActive.current,ownerSignal:editorReadLifetime.current?.signal,
++      origin:Platform.OS==="web"&&typeof location!=="undefined"?location.origin:undefined,
++      nativeRead:async(uri,signal)=>{
++        const {File}=await import("expo-file-system");
++        if(signal.aborted||!editorActive.current)throw new PhotoUploadTransferError("read");
++        const file=new File(uri);
++        if((file.size??0)>MAX_SDK_HEIC_INPUT_BYTES)throw new PhotoUploadTransferError("read");
++        return {raw:await file.bytes(),contentType:file.type||null};
++      },
++    });
++    const format = getListingPhotoFormat(selected,contentType);
++    if (!format || !editorActive.current) throw new PhotoUploadTransferError("read");
+ 
+     const path = `${userId}/${makeFileName(format.extension)}`;
+     const bucket = supabase.storage.from("product-images");
+@@ -333,7 +344,10 @@ function OwnedProfileEditor({ user }: { user: User }) {
+       // A follow-up feed refresh cannot turn a confirmed write into a failure.
+       void refresh().catch(() => {});
+     } catch (error) {
+-      if (editorActive.current) setSaveFeedback(awaitingAvatar ? error instanceof PhotoUploadTransferError&&error.confirmationUnknown ? "upload-unconfirmed" : "upload-error" : "error");
++      if (editorActive.current) setSaveFeedback(awaitingAvatar
++        ? error instanceof PhotoUploadTransferError&&error.phase==="read" ? "photo-read-error"
++          : error instanceof PhotoUploadTransferError&&error.confirmationUnknown ? "upload-unconfirmed" : "upload-error"
++        : "error");
+     } finally {
+       saveLock.current = false;
+       if (editorActive.current) {
+@@ -514,6 +528,7 @@ function OwnedProfileEditor({ user }: { user: User }) {
+                 : saveFeedback === "missing-name" ? "Enter a display name before saving."
+                 : saveFeedback === "bad-avatar" ? "Enter a full HTTP or HTTPS image URL, or leave it blank."
+                 : saveFeedback === "bad-photo" ? "Choose a supported photo from your library."
++                : saveFeedback === "photo-read-error" ? "Couldn’t read the selected profile photo. Your edits are still here. Try again or choose another photo."
+                 : saveFeedback === "upload-unconfirmed" ? "Couldn’t confirm the photo upload. Your profile edits and selected photo are still here."
+                 : saveFeedback === "upload-error" ? "Couldn’t upload the photo. Your edits are still here. Try again."
+                 : "Couldn’t save your profile. Your edits are still here. Try again."}
+diff --git a/lib/readAvatarPhoto.ts b/lib/readAvatarPhoto.ts
+new file mode 100644
+index 0000000..c983352
+--- /dev/null
++++ b/lib/readAvatarPhoto.ts
+@@ -0,0 +1,47 @@
++import { catalogReadWithDeadline } from "./catalogReadDeadline.ts";
++import { PhotoUploadTransferError, preferNativePhotoFile } from "./photoUploadTransport.ts";
++import { MAX_SDK_HEIC_INPUT_BYTES } from "./stagingHeicUpload.ts";
++import { readWebPickedPhoto, type PickedWebPhoto } from "./webPickedPhotoRead.ts";
++
++export const AVATAR_PHOTO_READ_DEADLINE_MS=12_000;
++type NativePhotoReader=(uri:string,signal:AbortSignal)=>Promise<{raw:Uint8Array;contentType:string|null}>;
++type Options={
++  platform:string;isCurrent:()=>boolean;ownerSignal?:AbortSignal;origin?:string;
++  nativeRead?:NativePhotoReader;fetchLocal?:typeof fetch;timeout?:number;
++};
++
++// A selected local photo may be slow or unavailable. Never start Storage
++// using bytes that arrive after a timeout or after the editor is retired.
++export async function readAvatarPhoto(photo:PickedWebPhoto,{
++  platform,isCurrent,ownerSignal,origin,nativeRead,fetchLocal,timeout=AVATAR_PHOTO_READ_DEADLINE_MS,
++}:Options){
++  const current=(signal?:AbortSignal)=>{
++    if(signal?.aborted||ownerSignal?.aborted||!isCurrent())throw new PhotoUploadTransferError("read");
++  };
++  const size=(bytes:number)=>{
++    if(!Number.isSafeInteger(bytes)||bytes<=0||bytes>MAX_SDK_HEIC_INPUT_BYTES)throw new PhotoUploadTransferError("read");
++  };
++  try{
++    current();
++    if(photo.fileSize!==undefined)size(photo.fileSize);
++    const result=await catalogReadWithDeadline(async signal=>{
++      current(signal);
++      let picked:{raw:Uint8Array;contentType:string|null};
++      if(platform==="web"){
++        picked=await readWebPickedPhoto(photo,{signal,isCurrent,origin,fetchLocal});
++      }else{
++        if(!nativeRead||!preferNativePhotoFile(platform,photo.uri))throw new PhotoUploadTransferError("read");
++        picked=await nativeRead(photo.uri,signal);
++      }
++      current(signal);
++      if(!(picked.raw instanceof Uint8Array))throw new PhotoUploadTransferError("read");
++      size(picked.raw.byteLength);
++      if(photo.fileSize!==undefined&&picked.raw.byteLength!==photo.fileSize)
++        throw new PhotoUploadTransferError("read");
++      return picked;
++    },timeout,ownerSignal);
++    current();return result;
++  }catch{
++    throw new PhotoUploadTransferError("read");
++  }
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 7dcb8d1..87d992b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1579,6 +1579,8 @@ const suites = Object.freeze({
+   profileReadDeadline: { PENCHANT_SMOKE_PROFILE_READ_DEADLINE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   editProfileAvatarStorageReceipt:{PENCHANT_SMOKE_PROFILE_AVATAR_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitEditProfileAvatarStorageReceipt:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PROFILE_AVATAR_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  editProfileAvatarLocalReadRecovery:{PENCHANT_SMOKE_PROFILE_AVATAR_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_PROFILE_AVATAR_LOCAL_READ:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitEditProfileAvatarLocalReadRecovery:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_PROFILE_AVATAR_STORAGE_RECEIPT:"1",PENCHANT_SMOKE_PROFILE_AVATAR_LOCAL_READ:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   editProfilePendingSave: { PENCHANT_SMOKE_EDIT_PROFILE_PENDING_SAVE: "reject", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   editProfilePendingSavePrivateLedger: { PENCHANT_SMOKE_EDIT_PROFILE_PENDING_SAVE: "ledger", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   editProfilePendingSaveConfirmed: { PENCHANT_SMOKE_EDIT_PROFILE_PENDING_SAVE: "success", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-avatar-photo-read.mjs b/scripts/test-avatar-photo-read.mjs
+new file mode 100644
+index 0000000..e95e662
+--- /dev/null
++++ b/scripts/test-avatar-photo-read.mjs
+@@ -0,0 +1,39 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {readAvatarPhoto} from "../lib/readAvatarPhoto.ts";
++import {PhotoUploadTransferError} from "../lib/photoUploadTransport.ts";
++const bytes=new Uint8Array([1,2,3,4]),photo={uri:"file:///synthetic-avatar.png",fileSize:bytes.length};
++const isRead=e=>e instanceof PhotoUploadTransferError&&e.phase==="read"&&!e.confirmationUnknown;
++const native={platform:"ios",isCurrent:()=>true,nativeRead:async()=>({raw:bytes,contentType:"image/png"})};
++test("reads the exact selected native and browser bytes",async()=>{
++ assert.deepEqual(await readAvatarPhoto(photo,native),{raw:bytes,contentType:"image/png"});
++ const file=new Blob([bytes],{type:"image/png"});
++ assert.deepEqual(await readAvatarPhoto({uri:"blob:https://fixture.invalid/photo",file,fileSize:4},{platform:"web",isCurrent:()=>true,origin:"https://fixture.invalid",fetchLocal:()=>{throw Error("must use selected file")}}),{raw:bytes,contentType:"image/png"});
++});
++test("held native read ends, aborts, and its late bytes cannot become a receipt",async()=>{
++ let finish,signal;const task=readAvatarPhoto(photo,{...native,timeout:10,nativeRead:(_uri,s)=>{signal=s;return new Promise(r=>finish=r)}});
++ await assert.rejects(task,isRead);assert.equal(signal.aborted,true);
++ finish({raw:bytes,contentType:"image/png"});await Promise.resolve();
++ assert.deepEqual((await readAvatarPhoto(photo,native)).raw,bytes);
++});
++test("retired editor blocks late native bytes and never invokes an already aborted reader",async()=>{
++ let finish,invoked=0;const owner=new AbortController();
++ const task=readAvatarPhoto(photo,{...native,ownerSignal:owner.signal,nativeRead:()=>{invoked++;return new Promise(r=>finish=r)}});
++ await Promise.resolve();owner.abort();await assert.rejects(task,isRead);finish({raw:bytes,contentType:"image/png"});
++ await assert.rejects(readAvatarPhoto(photo,{...native,ownerSignal:owner.signal,nativeRead:()=>{invoked++;throw Error("never")}}),isRead);assert.equal(invoked,1);
++});
++test("blocks remote URI, mismatched byte count, empty or oversized native input",async()=>{
++ let calls=0;const reader=async()=>{calls++;return {raw:bytes,contentType:"image/png"}};
++ await assert.rejects(readAvatarPhoto({uri:"https://fixture.invalid/photo.png"},{...native,nativeRead:reader}),isRead);
++ await assert.rejects(readAvatarPhoto({...photo,fileSize:21*1024*1024},{...native,nativeRead:reader}),isRead);
++ assert.equal(calls,0);
++ await assert.rejects(readAvatarPhoto({...photo,fileSize:3},{...native,nativeRead:reader}),isRead);
++ await assert.rejects(readAvatarPhoto({uri:photo.uri},{...native,nativeRead:async()=>({raw:new Uint8Array(),contentType:"image/png"})}),isRead);
++ await assert.rejects(readAvatarPhoto({uri:"https://remote.invalid/avatar.png"},{platform:"web",origin:"https://fixture.invalid",isCurrent:()=>true,fetchLocal:()=>{calls++;throw Error("never")}}),isRead);assert.equal(calls,1);
++});
++test("browser body that arrives after local timeout cannot start an upload",async()=>{
++ let finish;const file=new Blob([bytes],{type:"image/png"});file.arrayBuffer=()=>new Promise(r=>finish=r);
++ const task=readAvatarPhoto({uri:"blob:https://fixture.invalid/photo",file,fileSize:4},{platform:"web",origin:"https://fixture.invalid",isCurrent:()=>true,timeout:10});
++ await assert.rejects(task,isRead);finish(bytes.buffer);
++ assert.deepEqual((await readAvatarPhoto({uri:"blob:https://fixture.invalid/photo",file:new Blob([bytes],{type:"image/png"})},{platform:"web",origin:"https://fixture.invalid",isCurrent:()=>true})).raw,bytes);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5653f71..8e20405 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -12649,6 +12649,30 @@ test(discoveryPhotoRecovery
+       const [chooser]=await Promise.all([page.waitForEvent("filechooser"),page.getByRole("button",{name:"Change Photo",exact:true}).click()]);await chooser.setFiles({name:"avatar.png",mimeType:"image/png",buffer:fixtureAvatarPng});
+       await visibleText("Photo selected. It uploads when you save.").waitFor();
+       const save=page.getByRole("button",{name:"Save Changes",exact:true}),notice=visibleText("Couldn’t confirm the photo upload. Your profile edits and selected photo are still here.");
++      if(process.env.PENCHANT_SMOKE_PROFILE_AVATAR_LOCAL_READ==="1"){
++        // Hold only this synthetic selected PNG body, not app or API reads.
++        await page.evaluate(bytes=>{
++          const actual=Blob.prototype.arrayBuffer;
++          window.avatarHold=true;window.avatarReadStarted=false;
++          Blob.prototype.arrayBuffer=function(){
++            if(window.avatarHold&&this.type==="image/png"&&this.size===bytes){
++              window.avatarReadStarted=true;
++              return new Promise((resolve,reject)=>{window.releaseAvatar=()=>actual.call(this).then(resolve,reject);});
++            }
++            return actual.call(this);
++          };
++        },fixtureAvatarPng.length);
++        await page.clock.install();
++        await save.click();await page.waitForFunction(()=>window.avatarReadStarted===true);
++        await page.clock.runFor(12_250);
++        await visibleText("Couldn’t read the selected profile photo. Your edits are still here. Try again or choose another photo.").waitFor();
++        assert.equal(paths.length,0);assert.equal(writes,0);
++        assert.equal(await name.inputValue(),"Fixture updated name");assert.equal(await bio.inputValue(),"Fixture updated bio");
++        await visibleText("Photo selected. It uploads when you save.").waitFor();
++        await page.evaluate(()=>{window.avatarHold=false;window.releaseAvatar();});
++        await page.clock.runFor(500);
++        assert.equal(paths.length,0);assert.equal(writes,0);
++      }
+       for(let n=1;n<=2;n++){await save.click();await notice.waitFor();assert.equal(paths.length,n);assert.equal(writes,0);assert.equal(await name.inputValue(),"Fixture updated name");assert.equal(await bio.inputValue(),"Fixture updated bio");await visibleText("Photo selected. It uploads when you save.").waitFor();}
+       const rendered=page.waitForResponse(r=>r.request().method()==="GET"&&r.status()===200&&new URL(r.url()).pathname===state.storedAvatarPath);
+       await save.click();await visibleText("Profile saved.").waitFor();await rendered;
