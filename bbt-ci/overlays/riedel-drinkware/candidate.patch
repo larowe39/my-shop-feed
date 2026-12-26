@@ -1,0 +1,460 @@
+diff --git a/app/(tabs)/upload.tsx b/app/(tabs)/upload.tsx
+index 735790e..9b62517 100644
+--- a/app/(tabs)/upload.tsx
++++ b/app/(tabs)/upload.tsx
+@@ -1965,6 +1965,8 @@ function SignedInUpload() {
+                   <Text style={themedText(styles.captionHint)}>Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.</Text>}
+                 {officialSource&&taggedBrand?.slug==="ikea"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
+                   <Text style={themedText(styles.captionHint)}>Official page for this exact furniture configuration. Check the finish, size and article number against your item before adding it.</Text>}
++                {officialSource&&taggedBrand?.slug==="riedel"&&(!url.trim()||differentOfficialSource||url.trim()===officialSource)&&
++                  <Text style={themedText(styles.captionHint)}>Official two-glass set page. Check the article number; identifying a loose glass from a photo does not establish its set.</Text>}
+                 {officialSource&&(!url.trim()||differentOfficialSource)&&!needsPublishReview&&(
+                   <TouchableOpacity accessibilityRole="button" style={styles.reviewButton}
+                     disabled={submitting||pickerPending} accessibilityState={{disabled:submitting||pickerPending}}
+diff --git a/catalog-data/home/riedel.json b/catalog-data/home/riedel.json
+new file mode 100644
+index 0000000..9f0e0a5
+--- /dev/null
++++ b/catalog-data/home/riedel.json
+@@ -0,0 +1,125 @@
++{
++  "kind": "catalog",
++  "version": 1,
++  "category": "home",
++  "brand": {
++    "slug": "riedel",
++    "name": "RIEDEL",
++    "websiteUrl": "https://www.riedel.com/en-us/",
++    "description": "Glassware"
++  },
++  "families": [
++    {
++      "slug": "drink-specific-glassware",
++      "name": "Drink Specific Glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ]
++    }
++  ],
++  "products": [
++    {
++      "slug": "riedel-drink-specific-neat-2",
++      "name": "Drink Specific Glassware Neat Glass, Set of 2",
++      "family": "drink-specific-glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "modelNumber": "6417/01",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-neat-glass/641700001",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "riedel-drink-specific-rocks-2",
++      "name": "Drink Specific Glassware Rocks Glass, Set of 2",
++      "family": "drink-specific-glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "modelNumber": "6417/02",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-rocks-glass/641700002",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "riedel-drink-specific-fizz-2",
++      "name": "Drink Specific Glassware Fizz Glass, Set of 2",
++      "family": "drink-specific-glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "modelNumber": "6417/03",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-fizz-glass/641700003",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "riedel-drink-specific-highball-2",
++      "name": "Drink Specific Glassware Highball Glass, Set of 2",
++      "family": "drink-specific-glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "modelNumber": "6417/04",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-highball-glass/641700004",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "riedel-drink-specific-double-rocks-2",
++      "name": "Drink Specific Glassware Double Rocks Glass, Set of 2",
++      "family": "drink-specific-glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "modelNumber": "6417/07",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-double-rocks-glass/641700007",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    },
++    {
++      "slug": "riedel-drink-specific-coffee-2",
++      "name": "Drink Specific Glassware Coffee Glass, Set of 2",
++      "family": "drink-specific-glassware",
++      "subcategoryPath": [
++        "kitchen",
++        "drinkware"
++      ],
++      "modelNumber": "6417/10",
++      "source": {
++        "type": "manufacturer",
++        "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-coffee-glass/641700010",
++        "lastVerifiedAt": "2026-12-26",
++        "market": "US"
++      },
++      "variants": []
++    }
++  ]
++}
+diff --git a/lib/creatorTaggedFitnessBrowse.ts b/lib/creatorTaggedFitnessBrowse.ts
+index edda7c5..ab79df4 100644
+--- a/lib/creatorTaggedFitnessBrowse.ts
++++ b/lib/creatorTaggedFitnessBrowse.ts
+@@ -20,6 +20,7 @@ import rogue from "../catalog-data/fitness/rogue-fitness.json" with {type:"json"
+ import fellow from "../catalog-data/home/fellow.json" with {type:"json"};
+ import ikea from "../catalog-data/home/ikea.json" with {type:"json"};
+ import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
++import riedel from "../catalog-data/home/riedel.json" with {type:"json"};
+ import ninja from "../catalog-data/home/zz-batch-2/ninja.json" with {type:"json"};
+ import vitamix from "../catalog-data/home/zz-batch-2/vitamix.json" with {type:"json"};
+ import feverTree from "../catalog-data/food-drink/fever-tree.json" with {type:"json"};
+@@ -191,7 +192,7 @@ for(const maker of reviewedFragranceMakers)for(const p of maker.products){
+ }
+ const kitchen=taxonomy.categories.find(c=>c.slug==="home")?.subcategories?.find(c=>c.slug==="kitchen");
+ const kitchenLeaves=new Map(kitchen?.subcategories?.map(c=>[c.slug,c.name])??[]);
+-const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey];
++const reviewedHomeMakers:typeof reviewedMakers=[fellow,vitamix,ninja,libbey,riedel];
+ for(const maker of reviewedHomeMakers)for(const p of maker.products){
+  const type=p.subcategoryPath[1],equipmentName=kitchenLeaves.get(type);
+  if(!equipmentName||p.subcategoryPath.length!==2||p.subcategoryPath[0]!=="kitchen"||p.source?.type!=="manufacturer"||p.source.market!=="US")continue;
+diff --git a/lib/officialProductSource.ts b/lib/officialProductSource.ts
+index 389c274..2ff9879 100644
+--- a/lib/officialProductSource.ts
++++ b/lib/officialProductSource.ts
+@@ -190,6 +190,14 @@ const reviewedIkeaArticlePaths:Readonly<Record<string,readonly [string,string]>>
+   "ikea-alex-00473546":["004.735.46","/us/en/p/alex-drawer-unit-white-00473546/"],
+   "ikea-hemnes-70576193":["705.761.93","/us/en/p/hemnes-3-drawer-dresser-white-stain-70576193/"],
+ });
++const reviewedRiedelArticlePaths:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
++  "riedel-drink-specific-neat-2":["6417/01","/en-us/riedel-drink-specific-glassware-neat-glass/641700001"],
++  "riedel-drink-specific-rocks-2":["6417/02","/en-us/riedel-drink-specific-glassware-rocks-glass/641700002"],
++  "riedel-drink-specific-fizz-2":["6417/03","/en-us/riedel-drink-specific-glassware-fizz-glass/641700003"],
++  "riedel-drink-specific-highball-2":["6417/04","/en-us/riedel-drink-specific-glassware-highball-glass/641700004"],
++  "riedel-drink-specific-double-rocks-2":["6417/07","/en-us/riedel-drink-specific-glassware-double-rocks-glass/641700007"],
++  "riedel-drink-specific-coffee-2":["6417/10","/en-us/riedel-drink-specific-glassware-coffee-glass/641700010"],
++});
+ const reviewedHomeKitchenPages:Readonly<Record<string,readonly [string,string]>>=Object.freeze({
+   // These exact set pages are independent user choices, never a loose glass identity.
+   "libbey-classic-can-4":["shop.libbey.com","/products/libbey-classic-can-tumbler-glasses-set-of-4"],
+@@ -323,6 +331,7 @@ function verifiedUrl(row:Row):string|null{
+  }
+  if(row.category==="home"){
+   if(row.brand==="ikea"){const exact=reviewedIkeaArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.ikea.com"&&url.pathname===exact[1]?row.url:null;}
++  if(row.brand==="riedel"){const exact=reviewedRiedelArticlePaths[row.key];return exact&&row.model===exact[0]&&host==="www.riedel.com"&&url.pathname===exact[1]?row.url:null;}
+   const ref=reviewedHomeKitchenPages[row.key];return ref&&host===ref[0]&&url.pathname===ref[1]?row.url:null;
+  }
+  if(!key)return null;
+@@ -345,7 +354,7 @@ function verifiedUrl(row:Row):string|null{
+ }
+ export function officialProductSource(brand:UploadBrand|null,product:UploadProduct|null){
+  if(!brand||!product||product.barcodeVariant)return null;
+- if(["fever-tree","knipex","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
++ if(["fever-tree","knipex","rep-fitness","rogue-fitness","fellow","vitamix","libbey","ikea","riedel","shimano","daiwa","citizen","tissot","jo-malone","le-labo","ll-bean","rei-co-op"].includes(brand.slug)&&product.id!==null)return null;
+  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  if(brand.id!==null&&!uuid.test(brand.id)||product.id!==null&&(!brand.id||!uuid.test(product.id)))return null;
+  const matching=rows.filter(row=>row.brand===brand.slug&&row.brandName===brand.name&&
+diff --git a/lib/reviewedOfficialProductPages.json b/lib/reviewedOfficialProductPages.json
+index f4fd696..8457d73 100644
+--- a/lib/reviewedOfficialProductPages.json
++++ b/lib/reviewedOfficialProductPages.json
+@@ -1753,5 +1753,59 @@
+     "model": "705.761.93",
+     "category": "home",
+     "url": "https://www.ikea.com/us/en/p/hemnes-3-drawer-dresser-white-stain-70576193/"
++  },
++  {
++    "brand": "riedel",
++    "brandName": "RIEDEL",
++    "key": "riedel-drink-specific-neat-2",
++    "name": "Drink Specific Glassware Neat Glass, Set of 2",
++    "model": "6417/01",
++    "category": "home",
++    "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-neat-glass/641700001"
++  },
++  {
++    "brand": "riedel",
++    "brandName": "RIEDEL",
++    "key": "riedel-drink-specific-rocks-2",
++    "name": "Drink Specific Glassware Rocks Glass, Set of 2",
++    "model": "6417/02",
++    "category": "home",
++    "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-rocks-glass/641700002"
++  },
++  {
++    "brand": "riedel",
++    "brandName": "RIEDEL",
++    "key": "riedel-drink-specific-fizz-2",
++    "name": "Drink Specific Glassware Fizz Glass, Set of 2",
++    "model": "6417/03",
++    "category": "home",
++    "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-fizz-glass/641700003"
++  },
++  {
++    "brand": "riedel",
++    "brandName": "RIEDEL",
++    "key": "riedel-drink-specific-highball-2",
++    "name": "Drink Specific Glassware Highball Glass, Set of 2",
++    "model": "6417/04",
++    "category": "home",
++    "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-highball-glass/641700004"
++  },
++  {
++    "brand": "riedel",
++    "brandName": "RIEDEL",
++    "key": "riedel-drink-specific-double-rocks-2",
++    "name": "Drink Specific Glassware Double Rocks Glass, Set of 2",
++    "model": "6417/07",
++    "category": "home",
++    "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-double-rocks-glass/641700007"
++  },
++  {
++    "brand": "riedel",
++    "brandName": "RIEDEL",
++    "key": "riedel-drink-specific-coffee-2",
++    "name": "Drink Specific Glassware Coffee Glass, Set of 2",
++    "model": "6417/10",
++    "category": "home",
++    "url": "https://www.riedel.com/en-us/riedel-drink-specific-glassware-coffee-glass/641700010"
+   }
+ ]
+diff --git a/lib/uploadCatalogBrands.json b/lib/uploadCatalogBrands.json
+index df66053..2f47b09 100644
+--- a/lib/uploadCatalogBrands.json
++++ b/lib/uploadCatalogBrands.json
+@@ -579,6 +579,10 @@
+     "slug": "ridgid",
+     "name": "Ridgid"
+   },
++  {
++    "slug": "riedel",
++    "name": "RIEDEL"
++  },
+   {
+     "slug": "rode",
+     "name": "Rode"
+diff --git a/lib/uploadCatalogProducts.json b/lib/uploadCatalogProducts.json
+index fa364a6..0449b18 100644
+--- a/lib/uploadCatalogProducts.json
++++ b/lib/uploadCatalogProducts.json
+@@ -1004,6 +1004,12 @@
+   {"brand":"ridgid","slug":"ridgid-r8657","name":"R8657 18V Circular Saw","model":"R8657","category":"automotive"},
+   {"brand":"ridgid","slug":"ridgid-rt1400","name":"RT1400 14 Gallon Wet Dry Vac","model":"RT1400","category":"automotive"},
+   {"brand":"ridgid","slug":"ridgid-wd4070","name":"WD4070 4 Gallon Wet Dry Vac","model":"WD4070","category":"automotive"},
++  {"brand":"riedel","slug":"riedel-drink-specific-coffee-2","name":"Drink Specific Glassware Coffee Glass, Set of 2","model":"6417/10","category":"home"},
++  {"brand":"riedel","slug":"riedel-drink-specific-double-rocks-2","name":"Drink Specific Glassware Double Rocks Glass, Set of 2","model":"6417/07","category":"home"},
++  {"brand":"riedel","slug":"riedel-drink-specific-fizz-2","name":"Drink Specific Glassware Fizz Glass, Set of 2","model":"6417/03","category":"home"},
++  {"brand":"riedel","slug":"riedel-drink-specific-highball-2","name":"Drink Specific Glassware Highball Glass, Set of 2","model":"6417/04","category":"home"},
++  {"brand":"riedel","slug":"riedel-drink-specific-neat-2","name":"Drink Specific Glassware Neat Glass, Set of 2","model":"6417/01","category":"home"},
++  {"brand":"riedel","slug":"riedel-drink-specific-rocks-2","name":"Drink Specific Glassware Rocks Glass, Set of 2","model":"6417/02","category":"home"},
+   {"brand":"rode","slug":"rode-nt-usb-plus","name":"NT-USB Plus","model":null,"category":"electronics"},
+   {"brand":"rode","slug":"rode-nt1-5th-generation","name":"NT1 5th Generation","model":null,"category":"electronics"},
+   {"brand":"rode","slug":"rode-podmic","name":"PodMic","model":null,"category":"electronics"},
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index 86defa6..f2cdc44 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -21,7 +21,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+   if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off"].includes(officialPageMode))return officialPageMode;
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+-  if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off"].includes(officialPageMode))return officialPageMode;
++  if(["libbey-source","libbey-source-off","ikea-source","ikea-source-off","riedel-source","riedel-source-off"].includes(officialPageMode))return officialPageMode;
+   if(["libbey-manual","libbey-manual-off"].includes(knownBrandMode))return knownBrandMode;
+   if(["home-ninja-air-on","home-ninja-collection-on","ikea-article-on","ikea-article-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(officialPageMode==="home-kitchen")return officialPageMode;
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 56eebad..4929be3 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -243,6 +243,8 @@ const suites = Object.freeze({
+   printedNameHintReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   printedNameHintReviewOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"namehint-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1"},
+   snowmobilePrintedMakerReview:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"snowmobile",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  riedelExactSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  riedelExactSetSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"riedel-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"riedel-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   ikeaExactConfigurationSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"ikea-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ikea-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   ikeaExactConfigurationSourceOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"ikea-manual-off",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"ikea-source-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   libbeyOptionalSetSourceOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_RECOVERED_AUTO_LABEL:"1",PENCHANT_SMOKE_KNOWN_PRINTED_BRAND:"libbey-manual",PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES:"libbey-source",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_HOME_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"home-tagged",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index ef16fa2..13e9d76 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -783,7 +783,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(stagePngCopyMode==="preflight"?{EXPO_PUBLIC_PENCHANT_STATIC_PNG_SIZE_PREFLIGHT:"1"}:{}),
+       ...(skipTasteSetupSmoke || coldStartPilot || taggedGallerySetupSmoke ? { EXPO_PUBLIC_OPTIONAL_TASTE_SETUP: "1" } : {}),
+       ...(taggedComposer === "caption-edit" || draftAccountBoundary || creatorCaptionBrowse || clearOptionalDetailsSmoke || collectionCaptionSearch || workshopCategoryHandoff || relatedCaptionPreview || stageBrowserHeicDraft || captionPilot || process.env.PENCHANT_SMOKE_REVIEWED_PRIVATE_STORY==="1" || captionFallbackSmoke || sharePublicCaptionSmoke || feedCaptionSmoke || captionEditConflict || postEditLostReceipt ? { EXPO_PUBLIC_PHOTO_POST_CAPTIONS: "1" } : {}),
+-      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","home-kitchen","libbey-source","ikea-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
++      ...((["on","fashion","carhartt-detroit","camera","jbl","food","fever-tree","food-publish","arctic-cat","bosch","rep-fitness","rogue-fitness","makita-workshop","knipex-workshop","home-kitchen","libbey-source","ikea-source","riedel-source","llbean-source","rei-style","fishing","watch","fragrance"].includes(process.env.PENCHANT_SMOKE_OFFICIAL_SOURCE_PAGES)||manufacturerModelMode==="bosch-source-on"||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode==="home-model-on")?{EXPO_PUBLIC_PENCHANT_OFFICIAL_PRODUCT_SOURCE:"1"}:{}),
+       ...(stageStorageCaptureMode==="on"?{EXPO_PUBLIC_PENCHANT_STAGING_STORAGE_RECEIPT_CAPTURE:"1"}:{}),
+       ...(stageOptionalDiagnosticLedger?{EXPO_PUBLIC_PENCHANT_LEDGER_UPLOAD_DIAGNOSTIC:"1"}:{}),
+       ...((recognitionDiagnosticMode==="on"||barcodeRecognitionDiagnosticMode||typedBarcodeLedgerMode==="on"||typedCatalogGapMode==="on")?{EXPO_PUBLIC_PENCHANT_LEDGER_RECOGNITION_DIAGNOSTIC:"1"}:{}),
+@@ -15367,6 +15367,34 @@ test(discoveryPhotoRecovery
+           }else assert.equal(await add.count(),0);
+           await publishPhotoOnlyFromUnrecognizedLabel(original,true,"L.L.Bean",name,{id:null,category:"fashion",...(sourceOn?{url:womenSource,sourceAttempt:true}:{})});completeCreatorEndpoint(sourceMode?officialPageMode:knownBrandMode);return;
+         }
++        if(knownBrandMode==="riedel-manual-off"){
++          const original=await labelBytes(["RIEDEL","6417/04"]);
++          const button=name=>page.getByRole("button",{name,exact:true});
++          const negative=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++          await pickPhoto(original,"fixture-riedel-article.png");await negative.waitFor();
++          assert.equal(await button("Use printed brand: RIEDEL").count(),0);assert.equal(await button("Use label suggestion").count(),0);
++          await brand.fill("RIEDEL");await button("Brand suggestion: RIEDEL").press("Enter");
++          const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.waitFor();assert.equal(await search.inputValue(),"");
++          const name="Drink Specific Glassware Highball Glass, Set of 2",otherName="Drink Specific Glassware Double Rocks Glass, Set of 2";
++          const suggestion=label=>button("Product suggestion: "+label+", "+(label===name?"6417/04":"6417/07"));
++          await search.fill("6417/04");await suggestion(name).waitFor();assert.equal(await suggestion(otherName).count(),0);await suggestion(name).press("Enter");
++          await visibleText("Home · Filled from the product").waitFor();assert.equal(await caption.inputValue(),postTitle);
++          const link=page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}),add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
++          await link.waitFor();assert.equal(await link.inputValue(),"");
++          const enabled=officialPageMode==="riedel-source";
++          const highball="https://www.riedel.com/en-us/riedel-drink-specific-glassware-highball-glass/641700004",rocks="https://www.riedel.com/en-us/riedel-drink-specific-glassware-double-rocks-glass/641700007";
++          const select=async(term,label)=>{await change.press("Enter");await search.fill(term);await suggestion(label).press("Enter");await visibleText("Home · Filled from the product").waitFor();};
++          if(enabled){await visibleText("Official two-glass set page. Check the article number; identifying a loose glass from a photo does not establish its set.").waitFor();await add.press("Enter");assert.equal(await link.inputValue(),highball);}else assert.equal(await add.count(),0);
++          await select("6417/07",otherName);
++          if(enabled){
++            assert.equal(await link.inputValue(),highball);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
++            await replace.press("Enter");assert.equal(await link.inputValue(),rocks);
++            await link.fill("https://example.invalid/my-glass-source");await select("6417/04",name);assert.equal(await link.inputValue(),"https://example.invalid/my-glass-source");assert.equal(await replace.count(),0);
++            await button("Remove source link").press("Enter");await select("6417/07",otherName);await add.press("Enter");assert.equal(await link.inputValue(),rocks);
++          }else{assert.equal(await link.inputValue(),"");assert.equal(await add.count(),0);}
++          await publishPhotoOnlyFromUnrecognizedLabel(original,true,"RIEDEL",otherName,{id:null,category:"home",creatorLeaf:"Drinkware",...(enabled?{url:rocks,sourceAttempt:true}:{})});
++          completeCreatorEndpoint(officialPageMode);return;
++        }
+         if(knownBrandMode==="ikea-manual"||knownBrandMode==="ikea-manual-off"){
+           const original=await labelBytes(["IKEA","205.220.46"]),competing=await labelBytes(["IKEA","NINJA"]);
+           const button=name=>page.getByRole("button",{name,exact:true}),useBrand=button("Use printed brand: IKEA");
+diff --git a/scripts/test-official-product-source.mjs b/scripts/test-official-product-source.mjs
+index a6192fa..199db5e 100644
+--- a/scripts/test-official-product-source.mjs
++++ b/scripts/test-official-product-source.mjs
+@@ -7,8 +7,8 @@ const brand=r=>({id:null,slug:r.brand,name:r.brandName});
+ const product=r=>({id:null,key:r.key,name:r.name,model:r.model,category:r.category});
+ const get=k=>rows.find(r=>r.key===k);
+ test("reviewed source pages map only exact manufacturer-backed starter identity",()=>{
+- assert.equal(rows.length,195);
+- assert.equal(new Set(rows.map(r=>r.url)).size,195);
++ assert.equal(rows.length,201);
++ assert.equal(new Set(rows.map(r=>r.url)).size,201);
+  for(const r of rows){
+    const manifest=JSON.parse(readFileSync(new URL("../catalog-data/"+r.category+"/"+(r.category==="fashion"||r.category==="watches"||r.brand==="vitamix"||r.brand==="jo-malone"?"zz-batch-2/":"")+r.brand+".json",import.meta.url),"utf8"));
+    const found=manifest.products.filter(p=>p.slug===r.key&&p.name===r.name&&(p.modelNumber??null)===r.model);
+@@ -180,7 +180,7 @@ test("Rogue Fitness source choices require exact reviewed parent, not finish, cu
+ });
+ 
+ test("Home maker references keep specific kitchen and furniture choices separate",()=>{
+- const home=rows.filter(r=>r.category==="home");assert.equal(home.length,20);
++ const home=rows.filter(r=>r.category==="home");assert.equal(home.length,26);
+  for(const r of home){
+   const b=brand(r),p=product(r);
+   assert.equal(officialProductSource(b,p),r.url);
+diff --git a/scripts/test-reviewed-riedel-catalog.mjs b/scripts/test-reviewed-riedel-catalog.mjs
+new file mode 100644
+index 0000000..4ddedfe
+--- /dev/null
++++ b/scripts/test-reviewed-riedel-catalog.mjs
+@@ -0,0 +1,59 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import doc from "../catalog-data/home/riedel.json" with {type:"json"};
++import libbey from "../catalog-data/home/libbey.json" with {type:"json"};
++import brands from "../lib/uploadCatalogBrands.json" with {type:"json"};
++import products from "../lib/uploadCatalogProducts.json" with {type:"json"};
++import barcode from "../lib/uploadReviewedHomeDrinkwareBarcodeCatalog.json" with {type:"json"};
++import roster from "../lib/reviewedManufacturerModelRoster.json" with {type:"json"};
++import {indexUploadStarterProducts,rankUploadProductSuggestions} from "../lib/uploadProductSuggestionRank.ts";
++import {officialProductSource,reviewedSourceForDifferentProduct} from "../lib/officialProductSource.ts";
++import {localKnownPrintedBrand} from "../lib/localKnownPrintedBrand.ts";
++import {localAutomaticLabelPick} from "../lib/localWebLabelSuggestion.ts";
++import {creatorTaggedFitnessRows,creatorTaggedFitnessChoices,creatorTaggedFitnessPhotos,chooseCreatorTaggedFitnessStep} from "../lib/creatorTaggedFitnessBrowse.ts";
++const brand={id:null,slug:"riedel",name:"RIEDEL"};
++const fromStarter=r=>({id:null,key:r.slug,name:r.name,model:r.model,category:r.category});
++const index=indexUploadStarterProducts(products),search=(maker,term)=>rankUploadProductSuggestions({brand:maker,term,live:[],starter:index,fromStarter});
++const review=[["neat","01"],["rocks","02"],["fizz","03"],["highball","04"],["double-rocks","07"],["coffee","10"]];
++test("reviewed RIEDEL article numbers identify exact two-glass maker selections, not a UPC or loose glass",()=>{
++ assert.equal(doc.products.length,6);assert.equal(search("riedel","").length,6);
++ assert.equal(brands.filter(b=>b.slug==="riedel"&&b.name==="RIEDEL").length,1);
++ assert.ok(!barcode.some(b=>b.brand==="riedel"));assert.ok(!roster.some(b=>b.brand==="riedel"));
++ for(const [slug,code] of review){
++  const p=doc.products.find(p=>p.slug===`riedel-drink-specific-${slug}-2`);
++  assert.equal(p.modelNumber,"6417/"+code);
++  assert.deepEqual(p.subcategoryPath,["kitchen","drinkware"]);
++  assert.deepEqual(p.variants,[]);assert.equal(p.upc,undefined);assert.equal(p.price,undefined);
++  assert.equal(p.source.url,`https://www.riedel.com/en-us/riedel-drink-specific-glassware-${slug}-glass/6417000${code}`);
++  assert.equal(p.source.market,"US");
++  const pick=search("riedel",p.modelNumber)[0];
++  assert.equal(pick.key,p.slug);
++  assert.equal(pick.id,null);assert.equal(pick.category,"home");
++  assert.equal(officialProductSource(brand,pick),p.source.url);
++  for(const changed of [{...pick,name:"Loose glass"},{...pick,model:null},{...pick,category:"electronics"},{...pick,barcodeVariant:{id:"synthetic",name:"variant"}},
++    {...pick,id:"95000000-0000-4000-8000-000000000001",key:"95000000-0000-4000-8000-000000000001"}])assert.equal(officialProductSource(brand,changed),null);
++ }
++ assert.deepEqual(search("libbey","6417/04"),[]);
++ assert.equal(reviewedSourceForDifferentProduct(doc.products[0].source.url,doc.products[1].source.url),true);
++});
++test("RIEDEL printed brand is a manual review, never product or article recognition",()=>{
++ const exact=(...text)=>text.map(text=>({text,confidence:.99}));
++ assert.deepEqual(localKnownPrintedBrand(exact("RIEDEL")),brand);
++ assert.deepEqual(localKnownPrintedBrand(exact("RIEDEL","6417/04")),brand);
++ assert.equal(localKnownPrintedBrand(exact("RIEDEL","LIBBEY")),null);
++ for(const lines of [exact("RIEDEL"),exact("RIEDEL","6417/04"),exact("RIEDEL","HIGHBALL GLASS")])assert.equal(localAutomaticLabelPick(lines),null);
++});
++test("Home drinkware photo funnel separates exact RIEDEL and Libbey reviewed labels without inferring the glass",()=>{
++ const id=n=>"95000000-0000-4000-8000-"+String(n).padStart(12,"0");
++ const photo=(n,label,extra={})=>({id:id(n),title:"Synthetic table photo",category:"home",brand:"RIEDEL",user_id:id(99),url:null,price:null,created_at:"2026-12-26T05:08:00Z",image_url:"https://fixture.invalid/post.png",catalog_product_id:null,catalog_variant_id:null,product_label:label,moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++ const exact=doc.products.map((p,i)=>photo(i+1,p.name));
++ const glass=photo(15,libbey.products[0].name,{brand:"Libbey"});
++ const data=[...exact,glass,photo(20,"Highball Glass"),photo(21,doc.products[0].name,{brand:"Libbey"}),photo(22,doc.products[0].name,{catalog_product_id:id(89)}),photo(23,doc.products[0].name,{moderation:{product_id:id(99),status:"approved",is_hidden:false,is_blurred:false}})];
++ const rows=creatorTaggedFitnessRows(data,new Set(data.map(p=>p.id)),new Map(),true,"home");
++ assert.deepEqual(rows.map(r=>r.photo.id),[...exact,glass].map(p=>p.id));
++ const leaf=chooseCreatorTaggedFitnessStep(rows,{},"drinkware");
++ const maker=chooseCreatorTaggedFitnessStep(rows,leaf,"riedel");
++ assert.equal(creatorTaggedFitnessChoices(rows,maker).length,6);
++ assert.deepEqual(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,maker,doc.products[3].slug)),[exact[3]]);
++ assert.equal(creatorTaggedFitnessPhotos(rows,chooseCreatorTaggedFitnessStep(rows,leaf,"libbey")).length,1);
++});

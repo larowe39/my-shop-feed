@@ -1,0 +1,68 @@
+{
+  "baseSource": "6419f0cdea66ee11ea160b4b2e89a7c869588b36",
+  "candidateSource": "efb05b60b9e4aea8fd4977db409a6a9ba24ac376",
+  "baseOverlaySha256": "da282888ec6a7f610f5d18b8570501cf74a169db4eee13e846131c234fca820b",
+  "patchSha256": "e6b4c3c6dd0ec7aa5d1653724c8f5bb8401bd94d3018d921a367e07b4a1173c2",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "1e7ba47940c703b804fd14004875865d5b10871de12f9f7bfe9421448b62cd82",
+      "afterSha256": "cac4f609bc5c55d18df3bd5727812c2a868bc1352c7e64e4073f42aab3dd2280"
+    },
+    {
+      "path": "catalog-data/home/riedel.json",
+      "beforeSha256": null,
+      "afterSha256": "4ba0e30e5eff829199fe2ecffa1b458a90b2e8cf8bc3c66c5355fe56c706af14"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "fb269630ec257f093addfc00fe6100a132c0e76099b012f1f4a55825d729ef4c",
+      "afterSha256": "ae33f968db9e3e99e69d9a10c7876b645adb9e3e22286529e678ded33965f9c1"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "e9dfb043dfccb09e9ee5a305d5a9afa58516cbcbed7a6a4a759f7708c9a3ba5c",
+      "afterSha256": "640eef46880a6db539099563ae2d03ca5157d7f6dd5b1099735582d3e783daf2"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "0d27917a169bc844cf5aac7a88c25426f7482547ba0d9e7ee9b3657171a29b64",
+      "afterSha256": "a1c895926d9f14b3383cde0f054f9eb5b8332aa6696dd14eaabb840b2eb66e2f"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "5d92e77490a74c805fbd901cbf08536b7aa24194c06f6039c8b6fdb12103e4a1",
+      "afterSha256": "c49489996af67ad89e3292cda52c275d8c45b04a2c95b86718dc011ba2d7f129"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "957f1820c0773095641c1f7e68be4816626a3b830da76e69550dbc5b5c5c7ff9",
+      "afterSha256": "96224aacad79128652c3889402c7b27a844012786d5b4db1304ca564e96a6b81"
+    },
+    {
+      "path": "scripts/fixtures/canonical-mode-routing.mjs",
+      "beforeSha256": "608c62e24d6cfe153aea841cfbb3bdc0c2288f1ae981d48fd5b87331aea7ad41",
+      "afterSha256": "bcc667a73e63e902d2412b5df7656d5801c4f8bbee14dd8a42d88ffd84b3b957"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "00338bbdb7b17c71cee925e4a2ac13f27933bf4acc9d052c45a2dfb3c4b96c32",
+      "afterSha256": "98be310824710a82ebeba2446b20df5814618f08b6cd6a473296265e35700b68"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "3f0d857026a5e9d8ed2f7be91aa9424ecdf64f1fa5cdd97cd4bd881387056ba8",
+      "afterSha256": "e84072cffdf15a85ec5fd0bfdae28b186bedf87892c60bc526b92b38ec29da67"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "ee85c4158bd085c57c8d825952689cdbad4104066e7e9f89d3dba5a536119605",
+      "afterSha256": "88d9d4b1f6785a7ce98ce3cd240b77790624abb26b7cd1de21be03a72fe425b6"
+    },
+    {
+      "path": "scripts/test-reviewed-riedel-catalog.mjs",
+      "beforeSha256": null,
+      "afterSha256": "7430364ccc50c6013c330521f134cf239aebbc5ab0456a55375f3bdd7472868e"
+    }
+  ]
+}
