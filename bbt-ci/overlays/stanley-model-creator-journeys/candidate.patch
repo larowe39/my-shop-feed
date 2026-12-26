@@ -1,0 +1,100 @@
+diff --git a/scripts/fixtures/canonical-mode-routing.mjs b/scripts/fixtures/canonical-mode-routing.mjs
+index b3867aa181c31d43386ee7224a2e5d211ec874c6..1cb7e7f423133f6e1ca6c53830f64b2566409c81 100644
+--- a/scripts/fixtures/canonical-mode-routing.mjs
++++ b/scripts/fixtures/canonical-mode-routing.mjs
+@@ -17,7 +17,7 @@ export function requiredCreatorJourneyEndpoint(mode,{officialPageMode="",manufac
+  if(["maker-veto-on","maker-veto-off"].includes(knownBrandMode))return knownBrandMode;
+  if(mode==="workshop-tagged"){
+   if(["mitutoyo-legacy","mitutoyo-legacy-off","starrett-manual","starrett-manual-off"].includes(knownBrandMode))return knownBrandMode;
+-  if(["mitutoyo-model-on","mitutoyo-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
++  if(["mitutoyo-model-on","mitutoyo-model-off","stanley-model-on","stanley-model-off"].includes(manufacturerModelMode))return manufacturerModelMode;
+   if(["knipex-workshop","knipex-workshop-off","makita-workshop","makita-workshop-off","stanley-workshop","stanley-workshop-off"].includes(officialPageMode))return officialPageMode;
+  }
+  if(mode==="home-tagged"&&homeCreatorViewerJourney){
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 91e1bc2f8118c1841851e4fee52131f9f82b96f5..a2c13293c9c3c174a2585c12dc60af7ea1a9c7a5 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -68,6 +68,8 @@ const suites = Object.freeze({
+   manufacturerNinjaHomeModelOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"home-ninja-on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerMitutoyoModelCreatorViewerOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"mitutoyo-model-on",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerMitutoyoModelCreatorViewerOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"mitutoyo-model-off",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  manufacturerStanleyModelCreatorViewerOn:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"stanley-model-on",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  manufacturerStanleyModelCreatorViewerOff:{PENCHANT_SMOKE_MANUFACTURER_MODEL:"stanley-model-off",PENCHANT_SMOKE_WORKSHOP_CREATOR_TO_VIEWER:"1",PENCHANT_SMOKE_CANONICAL_CATEGORY_FUNNEL:"workshop-tagged",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerBoschModelOn:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bosch-model-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerBoschSourcePublish:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bosch-source-on",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   manufacturerBoschModelOff:{PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_LOCAL_WEB_LABEL:"1",PENCHANT_SMOKE_MANUFACTURER_MODEL:"bosch-model-off",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-canonical-mode-routing.mjs b/scripts/test-canonical-mode-routing.mjs
+index bc3e26c92f4cab712c1f14db7f6b8c95ff5a6103..f6fbce4ea4237bbfd146b3401c8ffb1e5cbeaac4 100644
+--- a/scripts/test-canonical-mode-routing.mjs
++++ b/scripts/test-canonical-mode-routing.mjs
+@@ -11,6 +11,8 @@ test("creator-label flags cannot accidentally select general category fixture",(
+ test("named creator journeys require an exact terminal endpoint marker, not a generic category pass",()=>{
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{officialPageMode:"knipex-workshop-off"}),"knipex-workshop-off");
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{manufacturerModelMode:"mitutoyo-model-on"}),"mitutoyo-model-on");
++ assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{manufacturerModelMode:"stanley-model-on"}),"stanley-model-on");
++ assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{manufacturerModelMode:"stanley-model-off"}),"stanley-model-off");
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{knownBrandMode:"mitutoyo-legacy"}),"mitutoyo-legacy");
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{knownBrandMode:"starrett-manual"}),"starrett-manual");
+  assert.equal(requiredCreatorJourneyEndpoint("workshop-tagged",{knownBrandMode:"starrett-manual-off"}),"starrett-manual-off");
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 361c9dd3fec99a4ab739220377b47e46093622c4..efa09109e00f1b6af86bc1c7b8ef1b8307461984 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -709,7 +709,7 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(process.env.PENCHANT_SMOKE_POSSIBLE_PRINTED_BRAND==="on"?{EXPO_PUBLIC_PENCHANT_LOCAL_POSSIBLE_PRINTED_BRAND_REVIEW:"1",EXPO_PUBLIC_PENCHANT_SPARSE_LABEL_REVIEW:"1"}:{}),
+       ...(["on","frame"].includes(process.env.PENCHANT_SMOKE_PADDED_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_PADDED_CURVED_LABEL_REVIEW:"1"}:{}),
+       ...(["on","cancel","conflict","account"].includes(process.env.PENCHANT_SMOKE_QUICK_CURVED_BRAND)?{EXPO_PUBLIC_PENCHANT_LOCAL_QUICK_PRINTED_BRAND_REVIEW:"1"}:{}),
+-      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","home-model-on","ikea-article-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
++      ...(["on","category-on","coexist","electronics-on","electronics-sony-on","acne-style-on","ralph-style-on","bosch-model-on","bosch-source-on","bosch-fallback","mitutoyo-fallback","mitutoyo-model-on","stanley-model-on","home-model-on","ikea-article-on","home-ninja-on","home-ninja-air-on","home-ninja-collection-on"].includes(manufacturerModelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_MANUFACTURER_MODEL_REVIEW:"1"}:{}),
+       ...(["on","ocr-on","split-ocr-on","split-confirm-on"].includes(levisCareLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_LEVIS_CARE_LABEL_REVIEW:"1"}:{}),
+       ...(["review","review-package","review-dewalt-package","review-milwaukee-package","review-knipex-part"].includes(workshopLabelMode)?{EXPO_PUBLIC_PENCHANT_LOCAL_WORKSHOP_LABEL_REVIEW:"1"}:{}),
+       ...(photoProductLabel?{EXPO_PUBLIC_PENCHANT_PHOTO_PRODUCT_LABEL:"1"}:{}),
+@@ -13089,7 +13089,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -16431,6 +16431,38 @@ test(discoveryPhotoRecovery
+             await publishPhotoOnlyFromUnrecognizedLabel(fixtureAvatarPng,true,maker,product,{id:null,category:"automotive",creatorLeaf:"Calipers"});
+             assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);assert.deepEqual(failures,[]);completeCreatorEndpoint(manufacturerModelMode);return;
+           }
++          if(manufacturerModelMode.startsWith("stanley-model-")){
++            const model="33-725",maker="STANLEY Tools",product="FATMAX 25-ft Classic Tape Measure";
++            const label=async(words)=>Buffer.from(await page.evaluate(lines=>{
++              const c=document.createElement("canvas");c.width=1700;c.height=700;
++              const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,1700,700);g.fillStyle="black";g.textAlign="center";
++              lines.forEach((text,i)=>{let n=155;g.font="bold "+n+"px Arial";while(g.measureText(text).width>1590){n-=4;g.font="bold "+n+"px Arial";}g.fillText(text,850,210+i*150);});
++              return c.toDataURL("image/png").split(",")[1];
++            },words),"base64");
++            const read=page.getByRole("button",{name:"Read label privately",exact:true}),noMatch=visibleText("No supported product label was recognized. Your photo and caption are unchanged.");
++            for(const words of [["STANLEY TOOLS",model],["STANLEY","MODEL NO. "+model],["STANLEY TOOLS","MODEL NO. "+model,"LIBBEY"]]){
++              await labelFile.setInputFiles({name:"fixture-unconfirmed-stanley.png",mimeType:"image/png",buffer:await label(words)});
++              await read.click();await noMatch.waitFor();assert.equal(await apply.count(),0);assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);
++            }
++            await labelFile.setInputFiles({name:"fixture-exact-stanley-model.png",mimeType:"image/png",buffer:await label(["STANLEY TOOLS","MODEL NO. "+model])});
++            await read.click();
++            if(manufacturerModelMode.endsWith("-off")){
++              await noMatch.waitFor();assert.equal(await apply.count(),0);assert.equal(await brand.inputValue(),"");
++              await brand.fill(maker);await page.getByRole("button",{name:"Brand suggestion: "+maker,exact:true}).press("Enter");
++              const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(model);
++              const choice=page.getByRole("button",{name:"Product suggestion: "+product+", "+model,exact:true});await choice.waitFor();assert.equal(await page.getByRole("button",{name:/^Product suggestion:/}).count(),1);await choice.press("Enter");
++            }else{
++              await visibleText("Suggested from the label: "+product+" · Automotive. Exact printed manufacturer model; confirm the object. No variant or link is inferred.").waitFor();
++              assert.equal(await brand.inputValue(),"");assert.equal(await caption.inputValue(),postTitle);assert.equal(publishWrites,0);await apply.click();
++            }
++            assert.equal(await brand.inputValue(),maker);await visibleText("Automotive · Filled from the product").waitFor();
++            await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++            assert.equal(await caption.inputValue(),postTitle);assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.equal(publishWrites,0);
++            assert.equal(await page.getByRole("button",{name:"Add official product page",exact:true}).count(),0);
++            await publishPhotoOnlyFromUnrecognizedLabel(fixtureAvatarPng,true,maker,product,{id:null,category:"automotive",creatorLeaf:"Tape Measures"});
++            assert.equal(state.shopClicks+state.commerceBuyerShopClicks,0);assert.deepEqual(failures,[]);completeCreatorEndpoint(manufacturerModelMode);return;
++          }
++
+           if(manufacturerModelMode.startsWith("bosch-model-")||manufacturerModelMode==="bosch-source-on"){
+             const model="GWS18V-10PN",maker="Bosch",product="18V Paddle-Switch Angle Grinder GWS18V-10PN (Bare Tool)";
+             const label=async(words)=>Buffer.from(await page.evaluate(lines=>{
