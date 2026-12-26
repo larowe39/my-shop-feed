@@ -1,0 +1,204 @@
+diff --git a/lib/photoUploadTransport.ts b/lib/photoUploadTransport.ts
+index c22c69e..1c4ff65 100644
+--- a/lib/photoUploadTransport.ts
++++ b/lib/photoUploadTransport.ts
+@@ -93,3 +93,15 @@ export function photoUploadNextStep(
+   }
+   return null;
+ }
++
++// Storage-js synthesizes data.path from the requested path. The server
++// confirms the actual object through data.fullPath (its JSON Key). A 2xx
++// response with no error but missing or mismatched Key does not establish
++// that the exact selected photo is present at the intended locator.
++export function confirmsPhotoStorageObject(receipt:unknown,bucket:string,path:string):boolean{
++  if(!bucket||!path||typeof receipt!=="object"||receipt===null||Array.isArray(receipt))return false;
++  const result=receipt as Record<string,unknown>;
++  if(!Object.hasOwn(result,"error")||result.error!==null||!result.data||typeof result.data!=="object"||Array.isArray(result.data))return false;
++  const data=result.data as Record<string,unknown>;
++  return Object.hasOwn(data,"path")&&Object.hasOwn(data,"fullPath")&&data.path===path&&data.fullPath===bucket+"/"+path;
++}
+diff --git a/lib/storeListingPhoto.ts b/lib/storeListingPhoto.ts
+index b0b1b09..1a9a4c4 100644
+--- a/lib/storeListingPhoto.ts
++++ b/lib/storeListingPhoto.ts
+@@ -9,7 +9,7 @@ import {
+ } from "./stagingHeicUpload";
+ import { PRODUCT_BUCKET, type PhotoWriteClient,beginPhotoStorageReceiptCapture } from "./supabase";
+ import {reconcilePhotoStorageReceipt} from "./photoStorageReceiptCapture";
+-import { PhotoUploadTransferError, photoStorageStatus, photoUploadBody, preferNativePhotoFile, waitForPhotoStorageReceipt } from "./photoUploadTransport";
++import { PhotoUploadTransferError, photoStorageStatus, photoUploadBody, preferNativePhotoFile, waitForPhotoStorageReceipt, confirmsPhotoStorageObject } from "./photoUploadTransport";
+ 
+ const PUBLISH_PHOTO_READ_DEADLINE_MS = 12_000;
+ 
+@@ -85,19 +85,28 @@ export async function storeListingPhoto(
+   onProgress?.("uploading");
+   const capture=privateStage?beginPhotoStorageReceiptCapture(path):undefined;
+   try{
++    const readFailure=async(error:unknown)=>{
++      const status=photoStorageStatus(error);
++      const captured=capture?.take();
++      const sdk=privateStage?await readPhotoStorageReceiptCode(error):undefined;
++      const receipt=reconcilePhotoStorageReceipt(status,sdk,captured);
++      // No scoped failure status means acceptance is unknown; never turn a
++      // disconnected or malformed reply into a confirmed Storage rejection.
++      return new PhotoUploadTransferError("storage",receipt.status,format.contentType,receipt.status===undefined,receipt.code);
++    };
+     const response = bucket.upload(path, photoUploadBody(fileData), {
+       contentType: format.contentType,
+       cacheControl,
+       upsert: false,
+     });
+-    const { error } = requireTimelyReceipt ? await waitForPhotoStorageReceipt(response, format.contentType) : await response;
+-    if(error){
+-      const status=photoStorageStatus(error);
+-      const captured=capture?.take();
+-      const sdk=privateStage?await readPhotoStorageReceiptCode(error):undefined;
+-      const receipt=reconcilePhotoStorageReceipt(status,sdk,captured);
+-      throw new PhotoUploadTransferError("storage",receipt.status,format.contentType,false,receipt.code);
+-    }
++    const result = await (requireTimelyReceipt ? waitForPhotoStorageReceipt(response, format.contentType) : response).catch(async error=>{
++      if(error instanceof PhotoUploadTransferError)throw error;
++      throw await readFailure(error);
++    });
++    if(result?.error)throw await readFailure(result.error);
++    // Do not publish a locator synthesized from a 2xx reply with no Key or
++    // a different object's Key. Preserve the draft; no post row was attempted.
++    if(!confirmsPhotoStorageObject(result,PRODUCT_BUCKET,path))throw new PhotoUploadTransferError("storage",undefined,format.contentType,true);
+   }finally{capture?.dispose();}
+ 
+   const { data } = bucket.getPublicUrl(path);
+diff --git a/scripts/fixtures/studio-publish-receipt-deadline.mjs b/scripts/fixtures/studio-publish-receipt-deadline.mjs
+index 8ca7705..4285a18 100644
+--- a/scripts/fixtures/studio-publish-receipt-deadline.mjs
++++ b/scripts/fixtures/studio-publish-receipt-deadline.mjs
+@@ -586,6 +586,49 @@ export async function exerciseStudioPublishReceiptDeadline(page, origin, { fullL
+   }
+ }
+ 
++export async function exerciseStudioPhotoStorageSuccessReceipt(page,origin){
++  const title="Synthetic photo with exact storage receipt",storage="/storage/v1/object/product-images/";
++  const button=name=>page.getByRole("button",{name,exact:true});
++  const paths=[];let posts=0,moderation=0;
++  await page.route(url=>url.origin===origin&&url.pathname.startsWith(storage),async route=>{
++    const req=route.request();assert.equal(req.method(),"POST");assertSyntheticAuthor(req,commerceCreatorId);
++    assert.deepEqual(req.postDataBuffer(),fixtureAvatarPng);assert.equal(req.headers()["x-upsert"],"false");
++    const path=new URL(req.url()).pathname.slice(storage.length);assert.ok(path.startsWith(commerceCreatorId+"/"));paths.push(path);
++    assert.equal(new Set(paths).size,paths.length,"explicit retry must not overwrite an earlier unknown object");
++    if(paths.length===1)return route.fulfill({status:200,json:{Id:"synthetic-missing-key"}});
++    if(paths.length===2)return route.fulfill({status:200,json:{Key:"product-images/"+path.replace(commerceCreatorId,commerceBuyerId)}});
++    if(paths.length===3)return route.fulfill({status:200,json:{Key:"product-images/"+paths[0]}});
++    assert.equal(paths.length,4);
++    return route.fulfill({status:200,json:{Key:"product-images/"+path}});
++  });
++  await page.route(url=>url.origin===origin&&url.pathname==="/rest/v1/products",route=>{
++    if(route.request().method()!=="POST")return route.fallback();assertSyntheticAuthor(route.request(),commerceCreatorId);
++    const payload=route.request().postDataJSON();assert.equal(++posts,1);assert.equal(paths.length,4);
++    assert.equal(payload.title,title);assert.equal(payload.user_id,commerceCreatorId);assert.equal(payload.image_url,origin+"/storage/v1/object/public/product-images/"+paths[3]);
++    return route.fulfill({status:201,json:{...fixturePhotoPublishCore(route.request()),id:productId,catalog_product_id:null,catalog_variant_id:null}});
++  });
++  await page.route(url=>url.origin===origin&&["/functions/v1/moderate-product-image","/rest/v1/product_moderation"].includes(url.pathname),route=>{
++    assertSyntheticAuthor(route.request(),commerceCreatorId);if(route.request().method()==="POST"&&new URL(route.request().url()).pathname==="/rest/v1/product_moderation")moderation++;
++    return route.fulfill({status:201,json:{status:"approved"}});
++  });
++  await page.goto(origin+"/upload");
++  const draft=page.getByRole("textbox",{name:"Caption",exact:true});
++  await draft.fill(title);
++  const [picker]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
++  await picker.setFiles({name:"fixture-storage-receipt.png",mimeType:"image/png",buffer:fixtureAvatarPng});
++  const ready=page.getByText("Photo Ready",{exact:true});await ready.waitFor();
++  const notice=page.getByText("Couldn’t confirm the photo upload. No post was attempted. Your draft is still here.",{exact:true});
++  for(let n=1;n<=3;n++){
++    const started=page.waitForRequest(req=>req.method()==="POST"&&new URL(req.url()).pathname.startsWith(storage));
++    await button("Publish to Feed").press("Enter");await started;await notice.waitFor();
++    assert.equal(paths.length,n);assert.equal(posts,0);assert.equal(moderation,0);assert.equal(await ready.count(),1);assert.equal(await draft.inputValue(),title);
++    assert.equal(await page.getByText("Post saved.",{exact:true}).count(),0);
++  }
++  const marker=page.waitForResponse(r=>new URL(r.url()).pathname==="/rest/v1/product_moderation"&&r.request().method()==="POST");
++  await button("Publish to Feed").press("Enter");await page.getByText("Post saved.",{exact:true}).waitFor();await marker;
++  assert.equal(paths.length,4);assert.equal(posts,1);assert.equal(moderation,1);assert.equal(await notice.count(),0);
++}
++
+ export async function exerciseStudioPhotoStorageDeadline(page, origin, { switchOwner = null, rejectOldStorage = false } = {}) {
+   const title = "Synthetic lamp storage test";
+   const newTitle = "Different author and a new photo";
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index ea6c3b5..40a2940 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1356,6 +1356,8 @@ const suites = Object.freeze({
+   studioLocalPhotoReadAccountSwitch: { PENCHANT_SMOKE_STUDIO_LOCAL_PHOTO_READ_DEADLINE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"read-deadline",PENCHANT_SMOKE_STUDIO_STORAGE_ACCOUNT_SWITCH:"before",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   studioLocalPhotoReadDeadline: { PENCHANT_SMOKE_STUDIO_LOCAL_PHOTO_READ_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "read-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioRepickAfterFailure: { PENCHANT_SMOKE_STUDIO_REPICK_AFTER_FAILURE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "failure-repick", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  studioPhotoStorageSuccessReceipt:{PENCHANT_SMOKE_STUDIO_STORAGE_SUCCESS_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"storage-deadline",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitStudioPhotoStorageSuccessReceipt:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STUDIO_STORAGE_SUCCESS_RECEIPT:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"storage-deadline",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   studioPhotoStorageDeadline: { PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "storage-deadline", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioStorageSuccessAfterAccountSwitch: { PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "storage-deadline", PENCHANT_SMOKE_STUDIO_STORAGE_ACCOUNT_SWITCH: "accept", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   studioStorageRefusalAfterAccountSwitch: { PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE: "1", PENCHANT_SMOKE_TAGGED_COMPOSER: "storage-deadline", PENCHANT_SMOKE_STUDIO_STORAGE_ACCOUNT_SWITCH: "reject", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5fc1376..f344431 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -41,7 +41,7 @@ import { exerciseCatalogReview, exerciseSellerListing, publishedSellerListingId
+ import { reportBookmarkConfirmationProblem, reportPhotoPageReadProblem, reportPhotoImageProblem, reportFollowingReadProblem, reportForYouReadProblem, reportCreatorPageReadProblem, reportInvitedPhotoSearchProblem, reportProfileEditorReadProblem, reportProfileSaveConfirmationProblem } from "./fixtures/invite-ledger-recovery.mjs";
+ import { publishReturningCreatorPhoto } from "./fixtures/iphone-beta-creator-return.mjs";
+ import { collectCategoryPhotos, openCategoryCollection } from "./fixtures/category-wall-private-collection.mjs";
+-import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoReplacementAfterFailure, exerciseStudioPhotoStorageDeadline, exerciseStudioPublishReceiptDeadline, studioKeyboardReceiptFixtureId } from "./fixtures/studio-publish-receipt-deadline.mjs";
++import { exerciseStudioLocalPhotoReadDeadline, exerciseStudioPhotoReplacementAfterFailure, exerciseStudioPhotoStorageDeadline, exerciseStudioPhotoStorageSuccessReceipt, exerciseStudioPublishReceiptDeadline, studioKeyboardReceiptFixtureId } from "./fixtures/studio-publish-receipt-deadline.mjs";
+ import { exerciseTaggedComposer, taggedPhotoDiscoveryFixtureId, taggedBrowseProductFixtureId, taggedBrowseSiblingFixtureId, taggedBrowseNextFixtureId } from "./fixtures/iphone-beta-tagged-upload.mjs";
+ import { exerciseCaptionEditConflict, exerciseSellerEdit, exerciseTaggedCaptionEdit, ownedEditListingId } from "./fixtures/iphone-beta-seller-edit.mjs";
+ import {
+@@ -12604,6 +12604,11 @@ test(discoveryPhotoRecovery
+       assert.deepEqual(failures, []);
+       return;
+     }
++    if (process.env.PENCHANT_SMOKE_STUDIO_STORAGE_SUCCESS_RECEIPT === "1") {
++      await signInFromProfile();await exerciseStudioPhotoStorageSuccessReceipt(page,origin);
++      assert.equal(state.signIns,1);assert.deepEqual(failures,[]);return;
++    }
++
+     if (process.env.PENCHANT_SMOKE_STUDIO_PHOTO_STORAGE_DEADLINE === "1") {
+       await signInFromProfile();
+       const storageSwitch = studioStorageAccountSwitch;
+diff --git a/scripts/test-photo-upload-transport.mjs b/scripts/test-photo-upload-transport.mjs
+index 400de37..b195441 100644
+--- a/scripts/test-photo-upload-transport.mjs
++++ b/scripts/test-photo-upload-transport.mjs
+@@ -82,3 +82,37 @@ test("contradictory structured failure statuses cannot choose a misleading recov
+   assert.equal(photoStorageStatus({status:400,statusCode:"400",originalError:{status:400}}),400);
+   assert.equal(photoStorageStatus({status:400,statusCode:"InvalidMimeType"}),400);
+ });
++
++test("only the exact Storage server Key confirms the requested photo; synthesized path alone is not a receipt",async()=>{
++ const {confirmsPhotoStorageObject}=await import("../lib/photoUploadTransport.ts");
++ const bucket="product-images",path="84000000-0000-4000-8000-000000000001/1798000000000-a1b2.jpg";
++ const exact={error:null,data:{path,fullPath:bucket+"/"+path}};
++ assert.equal(confirmsPhotoStorageObject(exact,bucket,path),true);
++ assert.equal(confirmsPhotoStorageObject({...exact,data:{...exact.data,id:"synthetic-id"}},bucket,path),true);
++ for(const invalid of [undefined,null,{},[],{data:exact.data},{error:null,data:null},{error:null,data:{path}},
++ {error:null,data:{path,fullPath:path}},{error:null,data:{path,fullPath:"other-bucket/"+path}},
++ {error:null,data:{path,fullPath:bucket+"/"+path.replace("000000000001","000000000002")}},
++ {error:null,data:{path,fullPath:bucket+"/"+path.replace("a1b2.jpg","a1b3.jpg")}},
++ {error:null,data:{path,fullPath:bucket+"/"+path+"?x=1"}},
++ {error:null,data:{path:path+"/",fullPath:bucket+"/"+path}},
++ {error:{status:400},data:exact.data}])assert.equal(confirmsPhotoStorageObject(invalid,bucket,path),false);
++ assert.equal(confirmsPhotoStorageObject(exact,"",path),false);assert.equal(confirmsPhotoStorageObject(exact,bucket,""),false);
++});
++
++test("pinned Storage SDK can claim error null for a 2xx reply missing or contradicting the actual object Key",async()=>{
++ const {StorageClient}=await import("@supabase/storage-js");
++ const {confirmsPhotoStorageObject}=await import("../lib/photoUploadTransport.ts");
++ const path="84000000-0000-4000-8000-000000000001/1798000000000-a1b2.jpg",bucket="product-images",origin="http://127.0.0.1:54321";
++ const payloads=[{Id:"fixture"},{Key:bucket+"/"+path.replace("000000000001","000000000002")},{Key:bucket+"/"+path}];
++ let calls=0;
++ const storage=new StorageClient(origin+"/storage/v1",{},async(url,options)=>{
++  assert.equal(String(url),origin+"/storage/v1/object/"+bucket+"/"+path);assert.equal(options.method,"POST");
++  return new Response(JSON.stringify(payloads[calls++]),{status:200,headers:{"content-type":"application/json"}});
++ });
++ for(const expected of [false,false,true]){
++  const receipt=await storage.from(bucket).upload(path,Uint8Array.from([255,216,255]).buffer,{contentType:"image/jpeg",upsert:false});
++  assert.equal(receipt.error,null);assert.equal(receipt.data.path,path,"SDK synthesizes path regardless of server Key");
++  assert.equal(confirmsPhotoStorageObject(receipt,bucket,path),expected);
++ }
++ assert.equal(calls,3);
++});
