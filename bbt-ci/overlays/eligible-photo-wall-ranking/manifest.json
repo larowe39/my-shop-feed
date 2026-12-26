@@ -1,0 +1,28 @@
+{
+  "baseSource": "201251b2a03cb53aacaabc832f21b69d1b2b0c87",
+  "candidateSource": "9c320e82ae23b342262866e8a8988c4325888227",
+  "baseOverlaySha256": "8e346ee902482ad842feb810809f066f160e99c507853436e7c5e0a9fca85c60",
+  "patchSha256": "7f06fb820985615b51b5f846f7a339c36787b61da1e08ba2fcec563be02b2507",
+  "files": [
+    {
+      "path": "app/(tabs)/search.tsx",
+      "beforeSha256": "ab2bc68c7c3e679ceb72ef8f56271c567471a6cc97f22d5ca366966bfcd69ceb",
+      "afterSha256": "6b11615efd0f3b44b936342da8e489185272674a27d0477485cdc9bd555670b1"
+    },
+    {
+      "path": "lib/searchRanking.ts",
+      "beforeSha256": "02cbc39bda374ea5251f7a8bb84d9ff67408efa31dbca59284c2b7a781e4defd",
+      "afterSha256": "12ea5a4f61d951d6acd348320d95c35265198e335513970266c409b33585c6e4"
+    },
+    {
+      "path": "scripts/test-contextual-creator-photo-label-search.mjs",
+      "beforeSha256": "208404db316626cd4d70edd896f07702ca708f86df905f131548d04e574aa3ad",
+      "afterSha256": "330001299a711f738f66ee84917ce92cfd8aeca93884862825aecfec741ebe43"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "2a78a0508a39761314624961475d85e79a66c1af612f6e252d9c4a646c529f80",
+      "afterSha256": "77b4c0d056039a4d5408106b2a33c332c650aab59dbb7c9563affaf2cb9911b3"
+    }
+  ]
+}
