@@ -22,34 +22,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Account gate and share boundary
+          - group: Creator corroborated local photo publish with exact Storage receipt
             engine: chromium
-            suites: '--suite accountGateKeepsBackAndReloadSignedOut --suite sharedPhotoAfterRequiredSignIn --suite withdrawnSharedPhotoPrivateLedger'
-          - group: Photo-first Feed and ongoing niche mix
+            suites: '--suite cumulativeRootClassicalCorroborationJourney --suite cumulativeRootClassicalJourney'
+          - group: Discover retry and automatic continuation exact cursor
             engine: chromium
-            suites: '--suite signedInFeedPinnedWordmark --suite continuedFeedNicheMix --suite continuousFeedReviewBoundary'
-          - group: Three-column Discover continuation and return
+            suites: '--suite pagedDiscoverRetriesAndContinues --suite pagedDiscoverWallKeyboardReturn'
+          - group: Photo-led optional source and signed-in attempt session boundary
             engine: chromium
-            suites: '--suite pagedDiscoverWallKeyboardReturn --suite pagedDiscoverRetriesAndContinues'
-          - group: Category funnel, fashion and collection entry
+            suites: '--suite photoDiscoveryKeepsSourceNotPrice --suite externalSourceSession --suite outboundIntent'
+          - group: Creator recovery and exact catalog review upload receipt
             engine: chromium
-            suites: '--suite canonicalCategoryBrowseDark --suite recoveredFashionCatalog --suite categoryPagedWallCollections'
-          - group: Creator photo-only publishing and receipt recovery
-            engine: chromium
-            suites: '--suite studioUnreadableBarcodePhotoOnlyViewer --suite studioPublishEditViewerReceipts'
-          - group: Token-free corroborated creator-to-viewer journey
-            engine: chromium
-            suites: '--suite cumulativeRootClassicalCorroborationJourney'
-          - group: Photo touch gestures and private collection isolation
-            engine: chromium
-            suites: '--suite touchDiscoverDoubleLike --suite touchDiscoverCollectionDrop --suite touchCollectionAccountBoundary'
-          - group: Signed-in private Ledger and appearance
-            engine: chromium
-            suites: '--suite ledgerBrowseTriage --suite ledgerSessionBoundary --suite appearanceCrossTab'
-          - group: Offline WebKit appearance and home-screen shell
-            engine: webkit
-            suites: '--suite webkitAppearanceCrossTab --suite webkitInstallShellAppearance'
-          - group: Whole native source boundary and label policy rehearsal
+            suites: '--suite sellerRecoverReceipt'
+          - group: Whole pilot and partner evidence local proof with native boundaries
             engine: native
             suites: ''
     steps:
@@ -4304,6 +4289,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file whole-photo-pilot-rehearsal overlay.")
           PYOVERLAY
+      - name: Verify exact photo-led-source-and-fixture-recovery overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/photo-led-source-and-fixture-recovery")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e738d724edfe14abca9b1ce90b1727e18dae22137ba68bfd81f3040f77b1a5d7" and len(m["files"])==7
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="aadb315fa0d1ca37c5c42510639f453900e3b3786140e8892bcf42e685b38180"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 7-file photo-led-source-and-fixture-recovery overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4317,7 +4323,7 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-whole-photo-pilot-rehearsal.mjs scripts/test-reviewed-home-appliance-printed-parent.mjs scripts/test-reviewed-nalgene-printed-parent.mjs scripts/test-reviewed-nalgene-parents.mjs scripts/test-reviewed-nalgene-readiness.mjs scripts/test-reviewed-hydro-flask-printed-parent.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-hydro-flask-parents.mjs scripts/test-reviewed-hydro-flask-readiness.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-native-vision-label-policy.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-check-native-pilot.mjs
+          node --experimental-strip-types --test scripts/test-whole-photo-pilot-rehearsal.mjs scripts/test-reviewed-home-appliance-printed-parent.mjs scripts/test-reviewed-nalgene-printed-parent.mjs scripts/test-reviewed-nalgene-parents.mjs scripts/test-reviewed-nalgene-readiness.mjs scripts/test-reviewed-hydro-flask-printed-parent.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs scripts/test-reviewed-hydro-flask-parents.mjs scripts/test-reviewed-hydro-flask-readiness.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-native-vision-label-policy.mjs scripts/test-recognition-diagnostic-ledger.mjs scripts/test-check-native-pilot.mjs scripts/test-photo-led-source-rehearsal.mjs scripts/test-analytics-viewer.mjs scripts/test-partner-attempt-authority.mjs scripts/test-partner-attempt-scope.mjs scripts/test-private-partner-attempt-authority-handler.mjs scripts/test-private-partner-attempt-db.mjs scripts/test-private-partner-exact-destination-authority.mjs scripts/test-private-partner-exact-destination-handler.mjs scripts/test-private-partner-weekly-snapshot.mjs scripts/test-reconcile-frozen-partner-week.mjs scripts/test-reconcile-partner-traffic.mjs scripts/test-fixture-photo-storage-receipt.mjs
           npx --no-install tsc --noEmit
           node scripts/check-native-pilot.mjs --catalog-navigation-fixture --native-collection-drag-fixture --retail-barcode-fixture --recognition-ledger-fixture --ios-vision-adapter-fixture 'app/(tabs)/upload.tsx' components/SavedListControls.tsx components/FeedbackLedger.tsx lib/recognitionDiagnosticLedger.ts components/ProductGrid.tsx 'app/(tabs)/search.tsx'
       - name: Install pinned Playwright WebKit

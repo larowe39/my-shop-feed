@@ -1,0 +1,195 @@
+diff --git a/scripts/fixtures/fixture-photo-publish-core.mjs b/scripts/fixtures/fixture-photo-publish-core.mjs
+index 8c8792b..ff7417b 100644
+--- a/scripts/fixtures/fixture-photo-publish-core.mjs
++++ b/scripts/fixtures/fixture-photo-publish-core.mjs
+@@ -5,3 +5,14 @@ export function fixturePhotoPublishCore(request){
+  const {user_id,image_url,title,caption}=request.postDataJSON();
+  return {user_id,image_url,title,...(caption!==undefined?{caption}:{})};
+ }
++
++// The SDK constructs data.path from the request, but the server receipt
++// must echo the exact uploaded storage object. Successful synthetic upload
++// handlers may not return a fixed file name from an unrelated object.
++export function fixturePhotoStorageReceipt(request){
++ const url=new URL(request.url()),root="/storage/v1/object/product-images/";
++ if(request.method()!=="POST"||!url.pathname.startsWith(root)||url.search||url.hash)throw Error("Unexpected fixture photo upload path");
++ const path=url.pathname.slice(root.length);
++ if(!/^[a-f0-9-]+\/[a-z0-9-]+\.(?:png|jpe?g|webp|heic|heif)$/i.test(path))throw Error("Unexpected fixture photo object identity");
++ return {Key:"product-images/"+path};
++}
+diff --git a/scripts/fixtures/iphone-beta-seller-listing.mjs b/scripts/fixtures/iphone-beta-seller-listing.mjs
+index ffd11e5..59c3450 100644
+--- a/scripts/fixtures/iphone-beta-seller-listing.mjs
++++ b/scripts/fixtures/iphone-beta-seller-listing.mjs
+@@ -1,5 +1,5 @@
+ import {loopbackRouteTransport} from "./loopback-route-transport.mjs";
+-import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
++import {fixturePhotoPublishCore,fixturePhotoStorageReceipt} from "./fixture-photo-publish-core.mjs";
+ import assert from "node:assert/strict";
+ import { Buffer } from "node:buffer";
+ 
+@@ -806,7 +806,7 @@ export async function exerciseCatalogReview({ page, origin }) {
+   });
+   await addRoute((path) => path.startsWith(storageRoot + "/"), (route) => {
+     writes.push("photo");
+-    return browserJson(route, 200, { Key: "product-images/fixture.png" });
++    return browserJson(route, 200, fixturePhotoStorageReceipt(route.request()));
+   });
+   await addRoute((path) => path === productRoot, (route) => {
+     if (route.request().method() !== "POST") return route.fallback();
+diff --git a/scripts/fixtures/iphone-beta-tagged-upload.mjs b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+index 0330208..e98dc04 100644
+--- a/scripts/fixtures/iphone-beta-tagged-upload.mjs
++++ b/scripts/fixtures/iphone-beta-tagged-upload.mjs
+@@ -1,5 +1,5 @@
+ import {loopbackRouteTransport} from "./loopback-route-transport.mjs";
+-import {fixturePhotoPublishCore} from "./fixture-photo-publish-core.mjs";
++import {fixturePhotoPublishCore,fixturePhotoStorageReceipt} from "./fixture-photo-publish-core.mjs";
+ import {fixtureClassicalReferenceRaster} from "../../lib/syntheticClassicalReferenceFixture.ts";
+ import assert from "node:assert/strict";
+ import {createRequire} from "node:module";
+@@ -653,7 +653,7 @@ export async function exerciseTaggedComposer({ page, origin, fixtureOrigin, mode
+         json: { error: sizeRecovery ? "FixturePayloadTooLarge" : "FixtureBadRequest", message: "Synthetic unavailable upload" } });
+       if (recoveredViewer) uploadedReplacement = route.request().postDataBuffer();
+     }
+-    return route.fulfill({ status: 200, json: { Key: "product-images/fixture-upload.png" } });
++    return route.fulfill({ status: 200, json: fixturePhotoStorageReceipt(route.request()) });
+   });
+   if (discovery && !recoveredViewer) await page.route(at("/fixture-tagged-catalog-photo.png"), (route) =>
+     route.fulfill({ status: 200, contentType: "image/png", body: fixtureAvatarPng }));
+diff --git a/scripts/fixtures/photo-led-source-rehearsal.json b/scripts/fixtures/photo-led-source-rehearsal.json
+new file mode 100644
+index 0000000..7c463db
+--- /dev/null
++++ b/scripts/fixtures/photo-led-source-rehearsal.json
+@@ -0,0 +1,31 @@
++{
++  "schema": "penchant-private-photo-led-source-v1",
++  "scope": "isolated synthetic photo and source decisions, disposable database and operator-supplied aggregate fixtures only",
++  "browserSuites": ["photoDiscoveryKeepsSourceNotPrice", "externalSourceSession", "outboundIntent"],
++  "localTests": [
++    "scripts/test-analytics-viewer.mjs",
++    "scripts/test-partner-attempt-authority.mjs",
++    "scripts/test-partner-attempt-scope.mjs",
++    "scripts/test-private-partner-attempt-authority-handler.mjs",
++    "scripts/test-private-partner-attempt-db.mjs",
++    "scripts/test-private-partner-exact-destination-authority.mjs",
++    "scripts/test-private-partner-exact-destination-handler.mjs",
++    "scripts/test-private-partner-weekly-snapshot.mjs",
++    "scripts/test-reconcile-frozen-partner-week.mjs",
++    "scripts/test-reconcile-partner-traffic.mjs"
++  ],
++  "businessBoundary": {
++    "photoFirst": true,
++    "priceDisplayInPhotoLedViews": false,
++    "checkoutInApp": false,
++    "sourceLinkOptional": true,
++    "signedInAttemptIsMerchantVisit": false,
++    "merchantReportedSessionIsBillable": false,
++    "merchantSourceIndependentlyVerified": false,
++    "billableEventsEstablished": false,
++    "revenueCalculated": false,
++    "realMerchantTrafficAuthorized": false,
++    "shareAuthorized": false
++  },
++  "operatorGate": "For a real partner, separately agree destination/scope, independently attest merchant-side aggregate data, reject unverifiable or low-count windows, and approve privacy and billing terms before any external sharing or charge."
++}
+diff --git a/scripts/test-fixture-photo-storage-receipt.mjs b/scripts/test-fixture-photo-storage-receipt.mjs
+new file mode 100644
+index 0000000..27f7760
+--- /dev/null
++++ b/scripts/test-fixture-photo-storage-receipt.mjs
+@@ -0,0 +1,13 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {fixturePhotoStorageReceipt} from "./fixtures/fixture-photo-publish-core.mjs";
++import {confirmsPhotoStorageObject} from "../lib/photoUploadTransport.ts";
++const owner="00000000-0000-4000-8000-000000000001",path=owner+"/1790000000000-abc123.png";
++const route=(object=path,method="POST",query="")=>({url:()=>"http://127.0.0.1:32111/storage/v1/object/product-images/"+object+query,method:()=>method});
++test("synthetic success receipt echoes each actual requested owner object, not a fixed filename",()=>{
++ for(const object of [path,owner+"/1790000000001-deadbeef.jpg"]){const receipt=fixturePhotoStorageReceipt(route(object));assert.deepEqual(receipt,{Key:"product-images/"+object});assert.equal(confirmsPhotoStorageObject({error:null,data:{path:object,fullPath:receipt.Key}},"product-images",object),true);}
++ assert.equal(confirmsPhotoStorageObject({error:null,data:{path,fullPath:"product-images/fixture-upload.png"}},"product-images",path),false);
++});
++test("fixture object receipt refuses no object, non-upload or query drift",()=>{
++ for(const req of [route(""),route("fixture-upload.png"),route(path,"GET"),route(path,"POST","?x=unreviewed")])assert.throws(()=>fixturePhotoStorageReceipt(req));
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 8bce7c6..c3fbf22 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -21850,8 +21850,15 @@ test(discoveryPhotoRecovery
+       await page.getByRole("tab", {name:/Search$/}).click();
+       const wallMode = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_WALL === "1";
+       const more=page.getByRole("button",{name:"Load more discoveries",exact:true});
+-      if (!wallMode) await more.click();
+-      await page.getByRole("button",{name:"Retry more photos",exact:true}).click();
++      const retryMore=page.getByRole("button",{name:"Retry more photos",exact:true});
++      if (!wallMode) {
++        // Focusing a continuation control can itself scroll near the end and
++        // start the automatic load. Require the retry state rather than a
++        // second pointer click on a control that may already be detached.
++        const activation=more.press("Enter",{timeout:4000}).catch(()=>{});
++        await retryMore.waitFor();await activation;
++      }
++      await retryMore.press("Enter");
+       await page.getByRole("button",{name:"Open Paged photo 0",exact:true}).waitFor();
+       assert.equal(await page.getByRole("button",{name:"Open Paged photo 2",exact:true}).count(),0);
+       if (wallMode) {
+@@ -21952,9 +21959,13 @@ test(discoveryPhotoRecovery
+             url.searchParams.get("order") === "created_at.desc,id.desc" &&
+             url.searchParams.has("or") && response.request().method() === "GET";
+         });
+-        await more.click();
++        // Keyboard focus/scroll may already have dispatched the one expected
++        // continuation. Do not insist on clicking a disabled or removed
++        // button after that; the exact response and cursor assertions below
++        // still must pass and prove one successful continuation.
++        const activation=more.press("Enter",{timeout:4000}).catch(()=>{});
+         const response = await continuation;
+-        assert.equal(response.ok(), true);
++        await activation;assert.equal(response.ok(), true);
+         await response.finished();
+         await more.waitFor({state:"hidden"});
+       }
+diff --git a/scripts/test-photo-led-source-rehearsal.mjs b/scripts/test-photo-led-source-rehearsal.mjs
+new file mode 100644
+index 0000000..a65dab9
+--- /dev/null
++++ b/scripts/test-photo-led-source-rehearsal.mjs
+@@ -0,0 +1,36 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {existsSync} from "node:fs";
++import {fileURLToPath} from "node:url";
++import rehearsal from "./fixtures/photo-led-source-rehearsal.json" with {type:"json"};
++import {environmentForCheck,selectChecks} from "./pilot-regressions.mjs";
++import {discoveryPriceLabel,canSortDiscoveryPrices} from "../lib/discoveryPricePresentation.ts";
++import {getSignalDefinition} from "../lib/tasteSignals.ts";
++import {reconcilePartnerTraffic} from "./reconcile-partner-traffic.mjs";
++
++test("photo-led source rehearsal maps only isolated browser paths and approved local aggregate tests",()=>{
++ assert.deepEqual(rehearsal.browserSuites,["photoDiscoveryKeepsSourceNotPrice","externalSourceSession","outboundIntent"]);
++ assert.deepEqual(selectChecks(rehearsal.browserSuites.flatMap(s=>["--suite",s])).names,rehearsal.browserSuites);
++ assert.equal(rehearsal.localTests.length,10);assert.equal(new Set(rehearsal.localTests).size,10);
++ for(const file of rehearsal.localTests){assert.match(file,/^scripts\/test-[a-z0-9-]+\.mjs$/);assert.equal(existsSync(fileURLToPath(new URL("../"+file,import.meta.url))),true);}
++ const inherited={EXPO_PUBLIC_SUPABASE_URL:"not-for-fixture",EXPO_PUBLIC_SUPABASE_ANON_KEY:"not-for-fixture",SUPABASE_ACCESS_TOKEN:"not-for-fixture",EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_OUTBOUND_INTENT:"1"};
++ for(const suite of rehearsal.browserSuites){const e=environmentForCheck(inherited,suite);assert.equal(e.EXPO_OFFLINE,"1");for(const flag of ["EXPO_PUBLIC_SUPABASE_URL","EXPO_PUBLIC_SUPABASE_ANON_KEY","SUPABASE_ACCESS_TOKEN","EXPO_PUBLIC_ENABLE_STAGING_LISTING_PHOTOS"])assert.equal(e[flag],undefined);}
++ assert.equal(environmentForCheck({},rehearsal.browserSuites[0]).PENCHANT_SMOKE_PHOTO_DISCOVERY_PRICE_FREE,"1");assert.equal(environmentForCheck({},rehearsal.browserSuites[1]).PENCHANT_SMOKE_SOURCE_SESSION,"1");assert.equal(environmentForCheck({},rehearsal.browserSuites[2]).PENCHANT_SMOKE_OUTBOUND_INTENT,"1");
++});
++test("a photo-led optional source never becomes checkout, revenue, confirmed traffic or external share by assertion",()=>{
++ assert.deepEqual(rehearsal.businessBoundary,{photoFirst:true,priceDisplayInPhotoLedViews:false,checkoutInApp:false,sourceLinkOptional:true,signedInAttemptIsMerchantVisit:false,merchantReportedSessionIsBillable:false,merchantSourceIndependentlyVerified:false,billableEventsEstablished:false,revenueCalculated:false,realMerchantTrafficAuthorized:false,shareAuthorized:false});
++ assert.match(rehearsal.scope,/synthetic/);assert.match(rehearsal.operatorGate,/independently attest/);assert.match(rehearsal.operatorGate,/before any external sharing or charge/);
++});
++
++
++test("photo-led presentation, organic taste, and aggregate review preserve the business boundary",()=>{
++ for(const value of [5,"$19.95",null,"Free"]){assert.equal(discoveryPriceLabel(value,true),null);}
++ assert.equal(canSortDiscoveryPrices([{price:5},{price:15}],true),false);assert.equal(canSortDiscoveryPrices([{price:5},{price:15}],false),true);
++ assert.deepEqual(getSignalDefinition("shop_click","photo-first-v3"),{kind:"none",target:"none",weight:0});assert.ok(getSignalDefinition("product_save","photo-first-v3").weight>0);
++ const base={schema:"penchant-partner-aggregate-v1",partnerKey:"fixture-partner",scopeKey:"fixture-scope",startUtc:"2026-12-01",endUtc:"2026-12-07",timeZone:"UTC"};
++ const daily=(field,n)=>Array.from({length:7},(_,i)=>({day:"2026-12-0"+(i+1),[field]:n}));
++ const penchant={...base,basis:"signed-in-outbound-attempts",daily:daily("attempts",2)},merchant={...base,basis:"merchant-reported-attributed-sessions",daily:daily("sessions",3)};
++ const result=reconcilePartnerTraffic({penchant,merchant});assert.equal(result.signedInOutboundAttempts,14);assert.equal(result.merchantReportedAttributedSessions,21);
++ for(const flag of ["merchantSourceIndependentlyVerified","confirmedVisitsEstablished","billableEventsEstablished","revenueCalculated","shareAuthorized"])assert.equal(result[flag],false);
++ const small=reconcilePartnerTraffic({penchant,merchant:{...merchant,daily:daily("sessions",1)}});assert.equal(small.state,"suppressed-low-count");assert.equal(small.signedInOutboundAttempts,null);assert.equal(small.merchantReportedAttributedSessions,null);
++});

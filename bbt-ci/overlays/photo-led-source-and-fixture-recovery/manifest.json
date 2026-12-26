@@ -1,0 +1,43 @@
+{
+  "baseSource": "dfc1211e5e9594ede0c9ea9c2f65192fb77cf0ba",
+  "candidateSource": "c84795375985103b472dd806a5a60ec3d97adc5e",
+  "baseOverlaySha256": "e738d724edfe14abca9b1ce90b1727e18dae22137ba68bfd81f3040f77b1a5d7",
+  "patchSha256": "aadb315fa0d1ca37c5c42510639f453900e3b3786140e8892bcf42e685b38180",
+  "files": [
+    {
+      "path": "scripts/fixtures/fixture-photo-publish-core.mjs",
+      "beforeSha256": "44f3efa91afd6cff976fe1ab45d6ccdb6970a2d2e65f93bf39b58d1d558c9147",
+      "afterSha256": "ccd173fc35ae3ec365112d9d6978805db91a31c08068b1a005a045ad06f59b21"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-seller-listing.mjs",
+      "beforeSha256": "4570945fc307db5804a1a9812fd7879aa42a98c2f8dfe130f49898a6b91dd875",
+      "afterSha256": "ccaae054ff185217599b020d24f86279a404b309a49198122e077f41b159afbd"
+    },
+    {
+      "path": "scripts/fixtures/iphone-beta-tagged-upload.mjs",
+      "beforeSha256": "6ae9a629a81077ccb7a780a493a2c8e2ff63d3b70f38c9d7f21e0739c7ea66f5",
+      "afterSha256": "448ab0d20faa1df6423fa56c3e2ce06536700b6788ef392f1fe3572a7099f118"
+    },
+    {
+      "path": "scripts/fixtures/photo-led-source-rehearsal.json",
+      "beforeSha256": null,
+      "afterSha256": "496499b07138de762a07d3d9c8f952b231fdcfc84b51fd5cd1d7261bee16fe97"
+    },
+    {
+      "path": "scripts/test-fixture-photo-storage-receipt.mjs",
+      "beforeSha256": null,
+      "afterSha256": "5f72eb6dc2507a780ef0479c3db285f94ce20df2c79b1a7c0e281459f656a1ad"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "54f3fa2e345cd393ca4129611427cf72df378669040596e3260bc1874d4445b1",
+      "afterSha256": "0c394e83f58e228952e10772b2461dfe627e7ff25637ff5f08920ba239604193"
+    },
+    {
+      "path": "scripts/test-photo-led-source-rehearsal.mjs",
+      "beforeSha256": null,
+      "afterSha256": "884353b03fcb968f0ce8ead24384cb379602f8db462808e2383dce86dd214501"
+    }
+  ]
+}
