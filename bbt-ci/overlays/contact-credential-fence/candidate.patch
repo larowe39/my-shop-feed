@@ -1,0 +1,249 @@
+diff --git a/app/(tabs)/index.tsx b/app/(tabs)/index.tsx
+index 05b922c4..19ec895d 100644
+--- a/app/(tabs)/index.tsx
++++ b/app/(tabs)/index.tsx
+@@ -107,7 +107,7 @@ export default function FeedScreen() {
+   };
+   const feedControlsId = useId();
+   const rememberListingFocus = useListingReturnFocus(`${userId ?? "guest"}:${activeFeedMode}`);
+-  const gestureToken=process.env.EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTO_GESTURES==="1"?session?.access_token:undefined;
++  const gestureToken=session?.access_token;
+   const [gestureBinding,setGestureBinding]=useState({token:gestureToken,generation:0});
+   const gestureGeneration=gestureBinding.token===gestureToken?gestureBinding.generation:gestureBinding.generation+1;
+   if(gestureBinding.token!==gestureToken)setGestureBinding({token:gestureToken,generation:gestureGeneration});
+diff --git a/components/ProductFeedCard.tsx b/components/ProductFeedCard.tsx
+index 3bb1fc8e..09311134 100644
+--- a/components/ProductFeedCard.tsx
++++ b/components/ProductFeedCard.tsx
+@@ -15,7 +15,7 @@ import { PHOTO_FIRST_FEED_CARD } from "../lib/taggedComposerMode";
+ import { discoveryPriceLabel } from "../lib/discoveryPricePresentation";
+ import { avatarImageUrl } from "../lib/avatarImageUrl";
+ import { PenchantNavIcon } from "./PenchantNavIcon";
+-import React, { useId, useLayoutEffect, useRef, useState } from "react";
++import React, { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+ import {
+   ActivityIndicator,
+   Image,
+@@ -133,10 +133,20 @@ export function ProductFeedCard({
+       requestAnimationFrame(() => optionsTrigger.current?.focus());
+     }
+   };
++  const actionScope=useMemo(()=>({}),[viewerId,session?.access_token,product.id,product.image_url,product.user_id]);
++  const activeActionScope=useRef<object|null>(null);
++  const pressedScope=useRef<object|null>(null);
++  useLayoutEffect(()=>{
++    activeActionScope.current=actionScope;
++    setReactionMessage(null);
++    return ()=>{activeActionScope.current=null;};
++  },[actionScope]);
++  const sameActionScope=()=>activeActionScope.current===actionScope;
+   const runReaction = async (handler: () => Promise<string | null>) => {
++    if(!sameActionScope())return;
+     setReactionMessage(null);
+     const feedback = await handler();
+-    if (feedback) setReactionMessage(feedback);
++    if (feedback&&sameActionScope()) setReactionMessage(feedback);
+   };
+ 
+   const rawImageUri = safeImageUri(product.image_url);
+@@ -331,16 +341,21 @@ export function ProductFeedCard({
+             {...(canDoubleTap && Platform.OS === "web" ? { dataSet: { feedPhotoTap: "1" } } : {})}
+             testID={canDoubleTap ? "feed-double-tap-photo" : undefined}
+             {...photoOrganizerAccessibility(canHoldToOrganize && independentCollection ? (activator) => {
++              if(!sameActionScope())return;
+               heldPhoto.current = false;
+               photoTap?.clear();
+               onOrganizeSavedPhoto?.(activator, photoDetailsId);
+             } : undefined)}
+             onPressIn={canHoldToOrganize || canDoubleTap ? (event) => {
++              if(!sameActionScope())return;
+               heldPhoto.current = false;
++              pressedScope.current=actionScope;
+               if (canDoubleTap) photoTap?.begin(photoControlId, event);
+             } : undefined}
+             onTouchCancel={canDoubleTap ? () => photoTap?.cancelContact() : undefined}
+             onLongPress={canHoldToOrganize ? (event) => {
++              if(!sameActionScope())return;
++              if(pressedScope.current!==actionScope){photoTap?.cancelContact();return;}
+               heldPhoto.current = true;
+               photoTap?.clear();
+               const originalType = (event.nativeEvent as { type?: string }).type;
+@@ -353,9 +368,13 @@ export function ProductFeedCard({
+               } : undefined);
+             } : undefined}
+             onPress={(event) => {
++              if(!sameActionScope())return;
++              const keyboard=Platform.OS==="web"&&(event.nativeEvent as {detail?:number}).detail===0;
++              const pressed=pressedScope.current;pressedScope.current=null;
++              if(!keyboard&&pressed&&pressed!==actionScope){photoTap?.cancelContact();return;}
+               if (canHoldToOrganize && heldPhoto.current) { heldPhoto.current = false; return; }
+               const origin = event.target;
+-              const open = () => onProductPress(origin, photoDetailsId);
++              const open = () => {if(sameActionScope())onProductPress(origin, photoDetailsId);};
+               if (canDoubleTap && photoTap && onLikePhoto) {
+                 photoTap.press(photoControlId, event, open, () => void runReaction(async () =>
+                   await onLikePhoto() ? "♥ Liked" : "Like not confirmed"));
+diff --git a/components/ProductGrid.tsx b/components/ProductGrid.tsx
+index 435fc6c5..ebdc596f 100644
+--- a/components/ProductGrid.tsx
++++ b/components/ProductGrid.tsx
+@@ -9,7 +9,7 @@ import { isPrivateStagingListingPhoto } from "../lib/stagingListingPhotos";
+ import { missingListingPriceLabel } from "../lib/listingPrice";
+ import { discoveryPriceLabel } from "../lib/discoveryPricePresentation";
+ import { TAGGED_PHOTO_COMPOSER } from "../lib/taggedComposerMode";
+-import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
++import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+ import { useFocusEffect } from "expo-router";
+ import { isAppForeground, subscribeAppForeground } from "../hooks/foregroundVisibility";
+ import { FlatList, Image, Platform, Pressable, StyleSheet, Text, View, type FlatListProps } from "react-native";
+@@ -247,10 +247,15 @@ export function ProductGrid({
+   const photoFirst = requestedPhotoFirst || TAGGED_PHOTO_COMPOSER;
+   const {session,user}=useAuth();
+   const thumbnailMode=Platform.OS==="web"&&!!rootScroll&&photoWall&&reviewedThumbnailWall&&reviewedThumbnailWallConfigured;
+-  const gestureToken=canGestureReviewedPrivatePhoto?session?.access_token:undefined;
++  const gestureToken=session?.access_token;
+   const [gestureBinding,setGestureBinding]=useState({token:gestureToken,generation:0});
+   const gestureGeneration=gestureBinding.token===gestureToken?gestureBinding.generation:gestureBinding.generation+1;
+   if(gestureBinding.token!==gestureToken)setGestureBinding({token:gestureToken,generation:gestureGeneration});
++  // The credentials are only a local scope dependency. An opaque object
++  // guards delayed opens/holds/likes even if the same photo survives refresh.
++  const contactScope=useMemo(()=>({}),[user?.id,gestureToken]);
++  const activeContactScope=useRef<object|null>(null);
++  const physicalPress=useRef<{controlId:string;scope:object}|null>(null);
+   const consumedHold = useRef<string | null>(null);
+   const recentTouch = useRef<PhotoGridContact | null>(null);
+   const retiredTouch=useRef<{controlId:string;until:number}|null>(null);
+@@ -267,10 +272,26 @@ export function ProductGrid({
+     pendingTap.current = null;
+   }, []);
+   const clearTouch = useCallback(() => {
+-    if(recentTouch.current)retiredTouch.current={controlId:recentTouch.current.controlId,until:Date.now()+700};
++    const contact=recentTouch.current?.controlId??physicalPress.current?.controlId;
++    if(contact)retiredTouch.current={controlId:contact,until:Date.now()+700};
+     recentTouch.current = null;
++    physicalPress.current=null;
+     cancelTap();
+   }, [cancelTap]);
++  useLayoutEffect(()=>{
++    activeContactScope.current=contactScope;
++    interactionEpoch.current+=1;
++    clearTouch();
++    if(receiptTimer.current)clearTimeout(receiptTimer.current);
++    receiptTimer.current=null;
++    setLikeReceipt(null);
++    return ()=>{
++      activeContactScope.current=null;
++      interactionEpoch.current+=1;
++      clearTouch();
++      if(receiptTimer.current)clearTimeout(receiptTimer.current);
++    };
++  },[contactScope,clearTouch]);
+   const beginTouch=useCallback((controlId:string,contacts:number|undefined)=>{
+     const next=nativePhotoGridContact(controlId,contacts,Date.now(),pendingTap.current);
+     if(!next){clearTouch();return;}
+@@ -464,7 +485,9 @@ export function ProductGrid({
+                 const doubleTapEnabled = Boolean(onDoubleTapPhoto && canDoubleTapPhoto?.(item) &&
+                   media.phase !== "failed" && (practiceImage || relatedPhotoPreview(item) || privateGesture&&media.phase==="loaded"));
+                 const organizerAction = photoOrganizerActions && holdEnabled;
++                const currentScope=()=>activeContactScope.current===contactScope;
+                 const currentGestureMedia=()=>{
++                  if(!currentScope())return false;
+                   if(useThumbnail&&thumbnail&&!thumbnail.isCurrentEligible())return false;
+                   const rows=currentRows.current.filter(row=>row.id===item.id);
+                   if(practiceImage)return focusRef.current&&isAppForeground()&&rows.length===1&&
+@@ -474,7 +497,7 @@ export function ProductGrid({
+                   },rows.map(row=>({id:row.id,image_url:row.image_url,user_id:row.user_id,
+                     mediaVisible:listingMediaPolicy(row.moderation)==="visible"})),focusRef.current,isAppForeground());
+                 };
+-                const currentVisibleMedia=()=>!rootScroll||currentGestureMedia();
++                const currentVisibleMedia=()=>currentScope()&&(!rootScroll||currentGestureMedia());
+                 const openOrganizerWithoutTouch = () => {
+                   if (!organizerAction || !focusRef.current || !currentVisibleMedia() || !currentGestureMedia() ||
+                       !currentRows.current.some((row) => row.id === item.id)) return;
+@@ -495,12 +518,15 @@ export function ProductGrid({
+                     nativeID={onOpenFocus || onDoubleTapPhoto ? listingControlId : undefined}
+                     onPressIn={holdEnabled || doubleTapEnabled ? (event) => {
+                       consumedHold.current = null;
+-                      if (Platform.OS === "web") return;
+-                      beginTouch(listingControlId,event.nativeEvent.touches?.length);
++                      if(!currentScope())return;
++                      if(Platform.OS!=="web")beginTouch(listingControlId,event.nativeEvent.touches?.length);
++                      physicalPress.current={controlId:listingControlId,scope:contactScope};
++                      retiredTouch.current=null;
+                     } : undefined}
+                     onTouchCancel={doubleTapEnabled && Platform.OS !== "web" ? clearTouch : undefined}
+                     onLongPress={holdEnabled ? (event) => {
+-                      if(!currentVisibleMedia()||!currentGestureMedia()){clearTouch();return;}
++                      if(!currentScope())return;
++                      if(physicalPress.current?.scope!==contactScope||physicalPress.current?.controlId!==listingControlId||!currentVisibleMedia()||!currentGestureMedia()){clearTouch();return;}
+                       consumedHold.current = item.id;
+                       recentTouch.current = null;
+                       cancelTap();
+@@ -520,7 +546,9 @@ export function ProductGrid({
+                         : "Touch and hold to organize this photo."),
+                     ].filter(Boolean).join(" ") || undefined}
+                     onPress={(event) => {
++                      if(!currentScope())return;
+                       if(!currentVisibleMedia()){clearTouch();return;}
++                      physicalPress.current=null;
+                       if (consumedHold.current === item.id) { consumedHold.current = null; return; }
+                       const activator = event.target;
+                       const open = () => {
+diff --git a/hooks/use-feed-photo-tap.ts b/hooks/use-feed-photo-tap.ts
+index 10296d44..608bb1f7 100644
+--- a/hooks/use-feed-photo-tap.ts
++++ b/hooks/use-feed-photo-tap.ts
+@@ -25,7 +25,10 @@ export function useFeedPhotoTap(scope: string | object, enabled: boolean) {
+   useFocusEffect(useCallback(()=>{
+     coordinator.focus();return coordinator.blur;
+   },[coordinator]));
+-  useLayoutEffect(()=>clear,[clear,scope,enabled]);
++  // Retire, rather than forget, a physical contact when the same
++  // viewer's credential or browse scope changes. A late release after
++  // rotation must not become an ordinary immediate opener.
++  useLayoutEffect(()=>{cancelContact();return cancelContact;},[cancelContact,scope,enabled]);
+   useEffect(()=>{
+     if(!enabled)return;
+     return subscribeAppForeground(active=>{if(!active)clear();});
+diff --git a/scripts/test-feed-photo-tap-coordinator.mjs b/scripts/test-feed-photo-tap-coordinator.mjs
+index 7ca465f9..1a6269bf 100644
+--- a/scripts/test-feed-photo-tap-coordinator.mjs
++++ b/scripts/test-feed-photo-tap-coordinator.mjs
+@@ -39,3 +39,18 @@ test("canceled physical contact suppresses a stale release; next contact and key
+  f.c.begin("A",true);f.c.cancelContact();f.press("A",true);assert.deepEqual(f.actions,["open:A"]);
+  f.c.begin("A",true);f.press();f.advance(280);assert.deepEqual(f.actions,["open:A","open:A"]);
+ });
++test("credential scope cleanup retains the physical-contact retirement guard",async()=>{
++ const {readFileSync}=await import("node:fs");
++ const root=readFileSync(new URL("../app/(tabs)/index.tsx",import.meta.url),"utf8");
++ const hook=readFileSync(new URL("../hooks/use-feed-photo-tap.ts",import.meta.url),"utf8");
++ const card=readFileSync(new URL("../components/ProductFeedCard.tsx",import.meta.url),"utf8");
++ assert.match(root,/const gestureToken=session\?\.access_token;/);
++ assert.match(hook,/useLayoutEffect\(\(\)=>\{cancelContact\(\);return cancelContact;\},\[cancelContact,scope,enabled\]\)/);
++ assert.match(card,/pressed&&pressed!==actionScope/);
++ assert.match(card,/feedback&&sameActionScope\(\)/);
++ const f=fixture();f.c.begin("A",true);f.press();f.advance(10);f.c.begin("A",true);
++ // Effect cleanup and setup both cancel, so a subsequently delivered repeat
++ // press cannot run the old delayed navigation or Like.
++ f.c.cancelContact();f.c.cancelContact();f.press();f.advance(500);assert.deepEqual(f.actions,[]);
++ f.c.begin("A",true);f.press();f.advance(280);assert.deepEqual(f.actions,["open:A"]);
++});
+diff --git a/scripts/test-root-grid-contact.mjs b/scripts/test-root-grid-contact.mjs
+index a14488ae..155435dd 100644
+--- a/scripts/test-root-grid-contact.mjs
++++ b/scripts/test-root-grid-contact.mjs
+@@ -9,3 +9,14 @@ test("a delayed root-grid contact cannot open or organize a different image or r
+  assert.equal(currentGridMediaContact(a,[a],true,false),false);
+  assert.equal(currentGridMediaContact({...a,mediaVisible:false},[a],true,true),false);
+ });
++test("all public and private grid presses share an opaque current credential scope",async()=>{
++ const {readFileSync}=await import("node:fs");
++ const source=readFileSync(new URL("../components/ProductGrid.tsx",import.meta.url),"utf8");
++ assert.match(source,/const gestureToken=session\?\.access_token;/);
++ assert.match(source,/const contactScope=useMemo\(\(\)=>\(\{\}\),\[user\?\.id,gestureToken\]\)/);
++ assert.match(source,/activeContactScope\.current=null;[\s\S]*?clearTouch\(\);/);
++ assert.match(source,/const currentScope=\(\)=>activeContactScope\.current===contactScope/);
++ assert.match(source,/const currentVisibleMedia=\(\)=>currentScope\(\)&&/);
++ assert.match(source,/physicalPress\.current\?\.scope!==contactScope/);
++ assert.match(source,/interactionEpoch\.current !== epoch \|\| !currentGestureMedia\(\)/);
++});

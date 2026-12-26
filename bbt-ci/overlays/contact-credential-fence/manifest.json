@@ -1,0 +1,38 @@
+{
+  "baseSource": "c06fd00e477a0b00e2b20a86e5804182d1c9af51",
+  "candidateSource": "367369922fc39ca47da0d324df8209339573b79e",
+  "baseOverlaySha256": "79158cbe0cc5a3aff9032937ef8b8eb4dbfbe40cf2449af3e1f2c9e2127d00c7",
+  "patchSha256": "2d7fec67ac07657a8166bd56af654d8f33d4b3a1a4e0406d790bb109bd373705",
+  "files": [
+    {
+      "path": "app/(tabs)/index.tsx",
+      "beforeSha256": "3df9479be0eaf25b6d25c8c9c9fcc4bac0d6f2be23793ca41391888e615c7a7d",
+      "afterSha256": "8da786d8cf573bd4bf11d1b1e0e7aa01e5a16307d60944d9f4c62411b325cd80"
+    },
+    {
+      "path": "components/ProductFeedCard.tsx",
+      "beforeSha256": "52c6e51e4ae9acffeecbd830bfc2cd13f2a48021720daa1367951fcdb983e264",
+      "afterSha256": "9775115f4e1b93cd6f321b49b6eed59fcc9296ad5baafc422da2951e6032aa0a"
+    },
+    {
+      "path": "components/ProductGrid.tsx",
+      "beforeSha256": "bc50e8b216758a7b38284e270eb4e9fe65dc65dcaa39b5902ba0b5ccdf99fb98",
+      "afterSha256": "d725f38282f54a70221578da4aba892a51cb50ac8d52e250b17f9069bc196c36"
+    },
+    {
+      "path": "hooks/use-feed-photo-tap.ts",
+      "beforeSha256": "3f73e95db21acd9225267508aec5923c1b54b8c4e8be300f9205ab6b8ffa871c",
+      "afterSha256": "f2a07ca506e1fb17f2b26b676b9d5b805789b10583627937a0eb365fb0ddf3a7"
+    },
+    {
+      "path": "scripts/test-feed-photo-tap-coordinator.mjs",
+      "beforeSha256": "c1554712fd7e762b7e360a38c5099e69792fb29644b144aaebb45801461166e0",
+      "afterSha256": "2017d3bb4ab6d5331b1c9998f34ed5733407aade982e99ef629121acb722a4f0"
+    },
+    {
+      "path": "scripts/test-root-grid-contact.mjs",
+      "beforeSha256": "f79944f5ff6df329d8964208cd18d33468aa92b1173de945cd5111bde7c908b0",
+      "afterSha256": "543fc4c27863c5d9cbbef7b0394737f0ab0714eb5d3a163645dcf7e6a3673c4a"
+    }
+  ]
+}

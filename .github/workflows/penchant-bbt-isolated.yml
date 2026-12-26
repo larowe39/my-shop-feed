@@ -22,12 +22,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Baseline physical contact credential rotation in Discover
+          - group: Current credential rotation in Feed and Discover
             engine: chromium
-            suites: --suite windowedDiscoverContactCredentialRotation
-          - group: Baseline physical contact credential rotation in Feed
+            suites: --suite windowedDiscoverContactCredentialRotation --suite feedPhotoContactCredentialRotation
+          - group: Held second and canceled contacts across grid and Feed
             engine: chromium
-            suites: --suite feedPhotoContactCredentialRotation
+            suites: --suite windowedDiscoverHeldSecondContact --suite windowedDiscoverCancelledTap --suite touchMainFeedHeldSecondContact
+          - group: Native photo contact credential scope and paired source
+            engine: native
+            suites: ""
+          - group: Joint keyboard collection and credential retirement in WebKit
+            engine: webkit
+            suites: --suite webkitCollectionCredentialRotation
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -2999,6 +3005,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file contact-credential-baseline overlay.")
           PYOVERLAY
+      - name: Verify exact contact-credential-fence overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/contact-credential-fence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="79158cbe0cc5a3aff9032937ef8b8eb4dbfbe40cf2449af3e1f2c9e2127d00c7" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="2d7fec67ac07657a8166bd56af654d8f33d4b3a1a4e0406d790bb109bd373705"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file contact-credential-fence overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -3012,7 +3039,9 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-feed-photo-tap-coordinator.mjs scripts/test-root-grid-contact.mjs scripts/test-pilot-regressions.mjs
+          npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/index.tsx" components/ProductFeedCard.tsx components/ProductGrid.tsx hooks/use-feed-photo-tap.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'
