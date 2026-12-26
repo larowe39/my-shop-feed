@@ -1,0 +1,153 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index e91fcaf..3c272a7 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -327,6 +327,9 @@ const suites = Object.freeze({
+   creatorLabelVehicleRelated:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"vehicle",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelVehicleRelatedDisabled:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"vehicle-disabled",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelVehicleRelatedPrivate:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"private-vehicle",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorLabelRelatedCoolerOn:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"camping-cooler",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  creatorLabelRelatedCoolerOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"camping-cooler-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitCreatorLabelRelatedCoolerFishing:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"camping-cooler-fishing",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelRelatedCampingOn:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"camping",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   creatorLabelRelatedCampingOff:{PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"camping-off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitCreatorLabelRelatedCampingFishing:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_CREATOR_LABEL_RELATED_WALL:"camping-fishing",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-yeti-cooler-readiness.sql b/scripts/staging/read-yeti-cooler-readiness.sql
+new file mode 100644
+index 0000000..bf444f4
+--- /dev/null
++++ b/scripts/staging/read-yeti-cooler-readiness.sql
+@@ -0,0 +1,44 @@
++-- Reviewed public cooler parent metadata only. Execute against designated
++-- Staging only with separate authorization. No account, image or event data.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(product_slug,product_name,family_slug,family_name) as (
++ values ('yeti-tundra-45','Tundra 45 Hard Cooler','tundra','Tundra'),
++ ('yeti-tundra-65','Tundra 65 Hard Cooler','tundra','Tundra'),
++ ('yeti-roadie-24','Roadie 24 Hard Cooler','roadie','Roadie')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug='yeti' and b.name='YETI') as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug='yeti' and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug='yeti' and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  where c.slug='outdoors' and c.name='Outdoors' and s.slug='camping' and s.name='Camping' and s.parent_subcategory_id is null) as path_count
++ from expected e
++), observed as (
++ select e.product_slug,e.product_name,e.family_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug='yeti' and b.name='YETI' and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.family_count<>1 or
++ (c.slug='outdoors' and c.name='Outdoors' and s.slug='camping' and s.name='Camping' and s.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public cooler parent metadata only; no package, photo or device identity',
++ 'expected_parents',3,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=3 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as yeti_cooler_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 4e1ab91..1c226dc 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -829,8 +829,8 @@ function exportWeb(dir, origin, tempRoot) {
+       ...(["electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_RELATED_WALL_GESTURES:"1",EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_WEB_DRAG:"1",EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS:"1",EXPO_PUBLIC_PENCHANT_OWNER_PROFILE_POST_TABS:"1"}:{}),
+       ...(creatorLabelRelatedMode==="fragrance"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FRAGRANCE_BROWSE:"1"}:{}),
+       ...(creatorLabelRelatedMode==="watch"?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_WATCH_BROWSE:"1"}:{}),
+-      ...(["camping","camping-fishing"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
+-      ...(["fishing","camping-fishing"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),
++      ...(["camping","camping-fishing","camping-cooler","camping-cooler-fishing"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_CAMPING_BROWSE:"1"}:{}),
++      ...(["fishing","camping-fishing","camping-cooler-fishing"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_FISHING_BROWSE:"1"}:{}),
+       ...(creatorLabelRelatedMode?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1",...(creatorLabelRelatedMode!=="off"&&!creatorLabelRelatedMode.endsWith("-disabled")?{EXPO_PUBLIC_PENCHANT_CREATOR_LABEL_RELATED_WALL:"1"}:{}),...(["vehicle","private-vehicle"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_VEHICLE_BROWSE:"1"}:{}),...(["parts","private-parts"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_PARTS_BROWSE:"1"}:{}),...(["electronics","private-electronics","electronics-gestures","electronics-gesture-switch"].includes(creatorLabelRelatedMode)?{EXPO_PUBLIC_PENCHANT_CREATOR_TAGGED_ELECTRONICS_BROWSE:"1"}:{}),...(creatorLabelRelatedMode.startsWith("private")?{EXPO_PUBLIC_PENCHANT_REVIEWED_VIEWER_PHOTOS:"1"}:{})}:{}),
+       ...(["on","return","gestures","cold"].includes(reviewedRelatedWallMode)?{EXPO_PUBLIC_PENCHANT_PHOTO_FIRST_RELATED_WALL:"1"}:{}),
+       ...(reviewedRelatedWallMode==="gestures"?{EXPO_PUBLIC_PENCHANT_RELATED_WALL_GESTURES:"1"}:{}),
+@@ -2449,10 +2449,10 @@ test(discoveryPhotoRecovery
+       return;
+     }
+     if(creatorLabelRelatedMode){
+-      const camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
++      const cooler=creatorLabelRelatedMode.includes("cooler"),camping=creatorLabelRelatedMode.includes("camping"),fragrance=creatorLabelRelatedMode.includes("fragrance"),watch=creatorLabelRelatedMode.includes("watch"),fishing=creatorLabelRelatedMode.includes("fishing"),electronics=creatorLabelRelatedMode.includes("electronics"),vehicle=creatorLabelRelatedMode.includes("vehicle"),parts=creatorLabelRelatedMode.includes("parts"),on=creatorLabelRelatedMode!=="off"&&creatorLabelRelatedMode!=="parts-off"&&creatorLabelRelatedMode!=="camping-off"&&creatorLabelRelatedMode!=="camping-cooler-off"&&!creatorLabelRelatedMode.endsWith("-disabled"),privateAnchor=creatorLabelRelatedMode.startsWith("private"),refreshCase=creatorLabelRelatedMode==="private-refresh",id=n=>"93400000-0000-4000-8000-"+String(n).padStart(12,"0");
+       let gatewayReads=0,entered,release,refreshGate=null,changed=false;const enteredPromise=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+-      const row=(n,title,extra={})=>({id:id(n),title,category:fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
+-      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
++      const row=(n,title,extra={})=>({id:id(n),title,category:fragrance?"beauty":watch?"watches":camping||fishing?"outdoors":electronics?"electronics":vehicle||parts?"automotive":"food-drink",brand:fragrance?"Le Labo":watch?"Citizen":camping?"YETI":fishing?"Shimano":electronics?"Sony":vehicle?"Harley-Davidson":parts?"Michelin":"Red Bull",product_label:fragrance?"Santal 33 Eau de Parfum":watch?"Promaster Tough BN0211-50E":cooler?"Tundra 45 Hard Cooler":camping?"Rambler 20 oz Stackable Cup":fishing?"Stradic FM":electronics?"WH-1000XM6":vehicle?"Street Glide":parts?"Road 6":"Red Bull Energy Drink",price:null,url:null,image_url:origin+"/creator-related-photo-"+n+".png",user_id:sellerId,created_at:"2026-12-24T00:00:00Z",catalog_product_id:null,catalog_variant_id:null,product_moderation:{product_id:id(n),status:"approved",is_hidden:false,is_blurred:false},...extra});
++      const anchor=row(1,"Fixture anchor photo",privateAnchor?{image_url:stagingPath(otherOwner),user_id:otherOwner}:{}),same=row(2,"Exact public sibling",{user_id:otherOwner}),same2=row(3,"Another exact public sibling"),wrong=row(4,"Different parent public photo",{product_label:fragrance?"Bergamote 22 Eau de Parfum":watch?"Tsuyosa NJ0150-56E":cooler?"Tundra 65 Hard Cooler":camping?"Rambler 20 oz Tumbler":fishing?"Vanford FA":electronics?"WH-1000XM5":vehicle?"Road Glide":parts?"Road 6 GT":"Red Bull Sugarfree"}),wrongMaker=row(5,"Wrong maker photo",{brand:fragrance?"Jo Malone London":watch?"Rolex":camping?"STANLEY":fishing?"Daiwa":electronics?"JBL":vehicle?"Indian Motorcycle":parts?"Other tire maker":"Monster Energy"}),linked=row(6,"Linked public photo",{catalog_product_id:id(19)}),unknown=row(7,"Unconfirmed public label",{product_label:null});
+       const sameUri=row(8,"Duplicated sibling image",{image_url:same.image_url}),privateOther=row(9,"Private sibling",{user_id:otherOwner,image_url:stagingPath(otherOwner).replace("-a1.png","-a2.png")});
+       const hidden=row(10,"Hidden sibling",{product_moderation:{product_id:id(10),status:"hidden",is_hidden:true,is_blurred:false}});
+       const identityCase=creatorLabelRelatedMode.startsWith("identity");
+@@ -2461,10 +2461,11 @@ test(discoveryPhotoRecovery
+       const collision2=row(22,"Conflicting duplicate withdrawn",{id:collisionId.toUpperCase(),product_moderation:{product_id:collisionId.toUpperCase(),status:"hidden",is_hidden:true,is_blurred:false}});
+       const mismatch=row(23,"Wrong approval listing",{id:mismatchId,product_moderation:{product_id:anchor.id,status:"approved",is_hidden:false,is_blurred:false}});
+       const signed=row(24,"Signed sibling must not be loaded",{image_url:origin+"/storage/v1/object/sign/product-images/private.png?token=synthetic-fixture"});
++      const coolerNegatives=cooler?[row(25,"Legacy partial cooler",{product_label:"Tundra 45"}),row(26,"Unreviewed cooler color",{product_label:"Tundra 45 Hard Cooler White"}),row(27,"Different equipment drinkware",{product_label:"Rambler 20 oz Tumbler"}),row(28,"Different department fishing",{brand:"Shimano",product_label:"Stradic FM"})]:[];
+       const additions=identityCase?[collision,collision2,mismatch,signed]:[];
+       let detailBadReads=0,checkingDetail=identityCase;
+       if(identityCase)await page.route(u=>u.origin===origin&&u.pathname==="/storage/v1/object/sign/product-images/private.png",r=>{if(checkingDetail)detailBadReads++;return r.fulfill({contentType:"image/png",body:fixtureAvatarPng});});
+-      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions];
++      const posts=[anchor,same,same2,wrong,wrongMaker,linked,unknown,sameUri,...(privateAnchor?[privateOther]:[]),hidden,...additions,...coolerNegatives];
+       let pickerMediaGate=null;
+       await page.route(u=>u.origin===origin&&u.pathname.startsWith("/creator-related-photo-"),async r=>{
+         if(identityCase&&checkingDetail&&[collision.image_url,collision2.image_url,mismatch.image_url].includes(r.request().url()))detailBadReads++;
+@@ -2595,7 +2596,7 @@ test(discoveryPhotoRecovery
+         assert.equal(likes,1);assert.equal(state.saveWrites+state.shopClicks,0);assert.deepEqual(failures,[]);return;
+       }
+ 
+-      for(const excluded of [wrong,wrongMaker,linked,unknown,sameUri,privateOther,hidden])assert.equal(await tile(excluded.title,exact).count(),0,excluded.title);
++      for(const excluded of [wrong,wrongMaker,linked,unknown,sameUri,privateOther,hidden,...coolerNegatives])assert.equal(await tile(excluded.title,exact).count(),0,excluded.title);
+       assert.equal(await tile(same.title).count(),1);assert.ok(await exact.getByText("Names supplied by creators, not verified product matches.",{exact:true}).isVisible());
+       if(privateAnchor){
+         const before=gatewayReads;
+diff --git a/scripts/test-staging-yeti-cooler-readiness.mjs b/scripts/test-staging-yeti-cooler-readiness.mjs
+new file mode 100644
+index 0000000..cceef00
+--- /dev/null
++++ b/scripts/test-staging-yeti-cooler-readiness.mjs
+@@ -0,0 +1,32 @@
++import {test} from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import yeti from "../catalog-data/outdoors/yeti.json" with {type:"json"};
++const sql=readFileSync(new URL("./staging/read-yeti-cooler-readiness.sql",import.meta.url),"utf8");
++const parents=yeti.products.filter(p=>p.source?.type==="manufacturer"&&p.name.endsWith("Hard Cooler"));
++test("reviewed cooler readiness is a bounded read-only parent check, not a migration or device check",async t=>{
++ const db=new PGlite();t.after(()=>db.close());
++ assert.match(sql,/begin transaction read only;/i);assert.match(sql,/rollback;\s*$/i);
++ assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ assert.equal(parents.length,3);for(const p of parents){assert.ok(sql.includes("'"+p.slug+"'"));assert.ok(sql.includes("'"+p.name+"'"));assert.deepEqual(p.variants,[]);}
++ await db.exec("create table catalog_categories(id serial primary key,slug text,name text);create table catalog_subcategories(id serial primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id serial primary key,slug text,name text);create table catalog_product_families(id serial primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id serial primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id serial primary key,product_id int,slug text,name text,upc text,gtin text);insert into catalog_categories values(1,'outdoors','Outdoors');insert into catalog_subcategories values(1,1,null,'camping','Camping'),(2,1,null,'fishing','Fishing');insert into catalog_brands values(1,'yeti','YETI'),(2,'fixture-other','Synthetic maker');insert into catalog_product_families values(1,1,1,'tundra','Tundra'),(2,1,1,'roadie','Roadie'),(3,1,1,'ramblers','Ramblers');");
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].yeti_cooler_readiness;};
++ let r=await read();assert.deepEqual([r.exact_parents,r.ready],[0,false]);assert.ok(r.parents.every(p=>p.outcome==="missing-parent"));
++ for(const [i,p] of parents.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,1,$4,'active')",[i+1,p.slug,p.name,p.family==="roadie"?2:1]);
++ r=await read();assert.deepEqual([r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[3,true,false,false]);
++ const first=parents[0],second=parents[1],third=parents[2];
++ const outcome=(r,p)=>r.parents.find(x=>x.product_slug===p.slug).outcome;
++ // Legacy names and invented capacity/model year are not exact public metadata.
++ await db.query("update catalog_products set name='Tundra 45',model_number='45 qt',release_year=2024 where id=1");
++ await db.query("update catalog_products set family_id=3 where id=2");
++ await db.query("insert into catalog_product_variants(product_id,slug,name,upc) values(3,'private-fixture','Do not display this raw record','000000000000')");
++ r=await read();assert.equal(r.ready,false);assert.equal(outcome(r,first),"identity-mismatch");assert.equal(outcome(r,second),"path-family-mismatch");assert.equal(outcome(r,third),"unexpected-variant");assert.doesNotMatch(JSON.stringify(r),/45 qt|2024|private-fixture|Do not display|000000000000/);
++ await db.query("update catalog_products set name=$1,model_number=null,release_year=null where id=1",[first.name]);await db.exec("update catalog_products set family_id=1 where id=2;delete from catalog_product_variants");
++ await db.query("insert into catalog_products(id,slug,name,brand_id,status) values(99,'duplicate-name',$1,1,'active')",[first.name.replaceAll(" ","-")]);
++ await db.exec("update catalog_products set mpn='fictional' where id=2;update catalog_products set subcategory_id=2 where id=3");
++ r=await read();assert.equal(outcome(r,first),"label-collision");assert.equal(outcome(r,second),"parent-code-or-status");assert.equal(outcome(r,third),"path-family-mismatch");assert.equal(r.ready,false);assert.doesNotMatch(JSON.stringify(r),/duplicate-name|fictional/);
++ await db.exec("delete from catalog_products where id=99;update catalog_products set mpn=null where id=2;update catalog_products set subcategory_id=1 where id=3");
++ r=await read();assert.equal(r.ready,true);
++ await db.exec("insert into catalog_product_families(id,brand_id,subcategory_id,slug,name) values(99,1,1,'roadie','Roadie')");
++ r=await read();assert.equal(outcome(r,third),"path-family-mismatch");assert.equal(r.ready,false);
++});

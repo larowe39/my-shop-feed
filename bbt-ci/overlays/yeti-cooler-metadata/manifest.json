@@ -1,0 +1,28 @@
+{
+  "baseSource": "98f455c5e23a0f054030c7e322886981ba1d16e7",
+  "candidateSource": "e94c05652fc47d6b73cd423f9d626048e894c59b",
+  "baseOverlaySha256": "f6adaef4fdfa133cb1f6cb581d57e65fcb2314651f8c775c25cdd5dba2eef33e",
+  "patchSha256": "167b6dabbdc9905d181cfc06b19495374d683d9560a59a600f5223955d1bb0a5",
+  "files": [
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "9a84c6a8386c76f5391a2150ebee99537f15c468ee6be4e22e435475655e7e77",
+      "afterSha256": "c38b2346d01298b92a73330dde545ddb94360eafbdeaf7cf35e6f12633c062ea"
+    },
+    {
+      "path": "scripts/staging/read-yeti-cooler-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "41dec12cabba66415d08e33e83b70850811493a38fe1f057ad06d44ad9efad89"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "509ec20e8f17f05c113b69490efbb3ac30c0f6d3f65366191da99bbc84e24a3b",
+      "afterSha256": "c54446c55de1a424e784c14bd714d5e4da43fc68f5b2573d08060466ce04d9ad"
+    },
+    {
+      "path": "scripts/test-staging-yeti-cooler-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "463e97ecd6b9396efdfd9b39dd64bfade6fe49b5e0790c0e9dbce795e20e02d8"
+    }
+  ]
+}
