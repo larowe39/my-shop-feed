@@ -22,13 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Explicit local brand spelling and ordinary result precedence on and off
+          - group: Explicit selected-maker named product spelling on and off
             engine: chromium
-            suites: --suite localBrandSpellingReviewOn --suite localBrandSpellingReviewOff
-          - group: Linux WebKit explicit spelling and actual creator catalog credential refresh
+            suites: --suite localProductSpellingReviewOn --suite localProductSpellingReviewOff
+          - group: Linux WebKit named product spelling and exact product reply coherence
             engine: webkit
-            suites: --suite webkitLocalBrandSpellingReviewOn --suite webkitUploadCatalogSessionRotation
-          - group: Ranked catalog identity policy, spelling review and paired source
+            suites: --suite webkitLocalProductSpellingReviewOn --suite webkitProductReplyCoherence
+          - group: Ranked product spelling and native uploader source
             engine: native
             suites: ""
     steps:
@@ -2834,6 +2834,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file local-brand-spelling-review overlay.")
           PYOVERLAY
+      - name: Verify exact local-product-spelling-review overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/local-product-spelling-review")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e0fee42f8918ecd3fedac8c0fe92724c8a7ed07c5e5f7d366a355f7117fcdd39" and len(m["files"])==6
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="f4351281adb86bdfdcc8b671dc670a528dff7d461396686bdbf058624f37ea38"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 6-file local-product-spelling-review overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2843,13 +2864,13 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify local spelling boundary and native creator source
+      - name: Verify selected-maker spelling boundaries and native creator source
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-local-brand-spelling-review.mjs scripts/test-upload-brand-suggestion-rank.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-local-brand-spelling-review.mjs scripts/test-local-product-spelling-review.mjs scripts/test-upload-product-suggestion-rank.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/localBrandSpellingReview.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture "app/(tabs)/upload.tsx" components/TaggedUploadFields.tsx lib/localProductSpellingReview.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

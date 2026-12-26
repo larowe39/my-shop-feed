@@ -1,0 +1,233 @@
+diff --git a/components/TaggedUploadFields.tsx b/components/TaggedUploadFields.tsx
+index 76096457..79fb604f 100644
+--- a/components/TaggedUploadFields.tsx
++++ b/components/TaggedUploadFields.tsx
+@@ -1,5 +1,6 @@
+ import {isNameHintSlug,isReviewedBrandNameHint} from "../lib/reviewedBrandNameHints";
+ import {uploadLocalBrandSpelling} from "../lib/localBrandSpellingReview";
++import {uploadLocalProductSpelling} from "../lib/localProductSpellingReview";
+ import {FOOD_DRINK_DISCOVERY_PILOT} from "../lib/discoveryTaxonomy";
+ import {productSearchNameHandoff} from "../lib/photoProductLabel";
+ import {RecognitionFeedbackAction} from "./RecognitionFeedbackAction";
+@@ -271,6 +272,12 @@ export function TaggedUploadFields({
+   const productChoices = useMemo(() => selectedBrand && productRead.state !== "idle"
+     ? barcodeDecoded ? productRead.rows : combineUploadProducts(selectedBrand, productSearch, productRead.rows)
+     : [], [barcodeDecoded, productRead.rows, productRead.state, productSearch, selectedBrand]);
++  const possibleProductSpelling=useMemo(()=>barcodeAccountCurrent&&focused&&!disabled&&selectedBrand&&!selectedProduct&&!nameOnlyBrand
++    ?uploadLocalProductSpelling({term:manualProductSearch,status:productRead.state,limited:productRead.limited,
++      ordinaryChoices:productChoices.length,remoteRows:productRead.rows.length,barcodeActive:barcodeDecoded||barcodePending||!!currentBarcode,
++      manualName:manualProductName??""},selectedBrand,FOOD_DRINK_DISCOVERY_PILOT):null,
++    [barcodeAccountCurrent,focused,disabled,selectedBrand,selectedProduct,nameOnlyBrand,manualProductSearch,productRead.state,productRead.limited,
++      productRead.rows.length,productChoices.length,barcodeDecoded,barcodePending,currentBarcode,manualProductName]);
+   const nameHandoff=onUseManualProductName&&selectedBrand?productSearchNameHandoff({
+     search:manualProductSearch,existingName:manualProductName??"",barcodeDerived:barcodeDecoded||barcodePending,
+     selectedProduct:!!selectedProduct,choices:productChoices.length,
+@@ -716,6 +723,16 @@ export function TaggedUploadFields({
+                 <Text style={themedText(styles.hint)}>No matching products for {selectedBrand.name}. You can still post.</Text>}
+               {productRead.state === "ready" && productRead.limited && !barcodeDecoded &&
+                 <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Showing up to 20 product suggestions. Narrow your search.</Text>}
++              {!!possibleProductSpelling&&(
++                <>
++                  <Text accessibilityLiveRegion="polite" style={themedText(styles.hint)}>Possible spelling from local products for {selectedBrand.name}. Confirm the exact item; this is not a verified catalog link.</Text>
++                  <Pressable accessibilityRole="button" accessibilityLabel={`Use possible product spelling: ${possibleProductSpelling.name}`}
++                    accessibilityHint="Selects this unlinked local parent and its reviewed category, not a variant or product link."
++                    disabled={disabled} style={styles.option} onPress={event=>chooseProduct(possibleProductSpelling,ownsWebFocus(event))}>
++                    <Text style={themedText(styles.optionText)}>Did you mean {possibleProductSpelling.name}?</Text>
++                  </Pressable>
++                </>
++              )}
+               {!!nameHandoff && !disabled && (
+                 <Pressable accessibilityRole="button" accessibilityLabel="Use typed product name without catalog link"
+                   accessibilityHint="Copies your typed search to the optional unverified product name. Does not publish."
+diff --git a/lib/localBrandSpellingReview.ts b/lib/localBrandSpellingReview.ts
+index 6d6eb8e1..561f9cc8 100644
+--- a/lib/localBrandSpellingReview.ts
++++ b/lib/localBrandSpellingReview.ts
+@@ -20,7 +20,7 @@ const asciiWord=/^[a-z]+$/;
+ const validInput=/^[\p{Script=Latin}\p{M} -]+$/u;
+ // Bounded adjacent swap or single edit. Four letters allow swaps only;
+ // shorter names, digits and arbitrary identifier-like queries are excluded.
+-function oneSpellingEdit(query:string,target:string){
++export function oneLocalSpellingEdit(query:string,target:string){
+  if(query.length<4||target.length<4||query.length>40||target.length>40||!asciiWord.test(query)||!asciiWord.test(target)||
+     query===target||Math.abs(query.length-target.length)>1)return false;
+  let i=0;while(i<Math.min(query.length,target.length)&&query[i]===target[i])i++;
+@@ -46,7 +46,7 @@ export function uniqueLocalBrandSpelling(
+  // with a similar spelling (even a name-only hint) require abstention.
+  const all=[...new Map([...known,...starter].map(row=>[JSON.stringify([row.slug,row.name]),row])).values()];
+  if(all.some(row=>matchesFoldedStarterBrand(row.name,context.term)))return null;
+- const near=all.filter(row=>oneSpellingEdit(query,compact(row.name)));
++ const near=all.filter(row=>oneLocalSpellingEdit(query,compact(row.name)));
+  if(near.length!==1)return null;
+  const row=near[0];const exact=starter.filter(candidate=>candidate.slug===row.slug&&candidate.name===row.name);
+  return exact.length===1?{id:null,slug:row.slug,name:row.name}:null;
+diff --git a/lib/localProductSpellingReview.ts b/lib/localProductSpellingReview.ts
+new file mode 100644
+index 00000000..3349b502
+--- /dev/null
++++ b/lib/localProductSpellingReview.ts
+@@ -0,0 +1,61 @@
++import {foldedBrandWords} from "./uploadBrandSuggestionRank.ts";
++import {PRODUCT_SUGGESTION_RANK} from "./uploadProductSuggestionRank.ts";
++import {oneLocalSpellingEdit} from "./localBrandSpellingReview.ts";
++import {resolveListingDepartment} from "../constants/categories.ts";
++import catalogBrands from "./uploadCatalogBrands.json" with {type:"json"};
++import catalogProducts from "./uploadCatalogProducts.json" with {type:"json"};
++import foodDrink from "./uploadFoodDrinkCatalog.json" with {type:"json"};
++import type {UploadBrand,UploadProduct} from "./uploadCatalog";
++
++type StarterProduct={brand:string;slug:string;name:string;model:string|null;category:string};
++type State="idle"|"loading"|"ready"|"partial"|"error";
++type Context={term:string;status:State;limited:boolean;ordinaryChoices:number;remoteRows:number;barcodeActive:boolean;manualName:string;enabled:boolean};
++type StarterBrand={slug:string;name:string};
++const literal=/^[\p{Script=Latin}\p{M} -]+$/u;
++const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
++const tokens=(value:string)=>foldedBrandWords(value).split(" ").filter(Boolean);
++const ascii=/^[a-z]+$/;
++function nearNamedPrefix(query:readonly string[],name:string){
++ const candidate=tokens(name);
++ if(candidate.length<query.length)return false;
++ let changes=0;
++ for(let i=0;i<query.length;i++){
++   if(query[i]===candidate[i])continue;
++   if(++changes>1||!oneLocalSpellingEdit(query[i],candidate[i]))return false;
++ }
++ return changes===1;
++}
++/** Manual spelling hint, not fuzzy model or variant identification. A
++ * complete, bounded selected-maker lookup must be empty; any ordinary
++ * result, pending barcode, authored product name or competing local row vetoes. */
++export function uniqueLocalProductSpelling(
++ context:Context,brand:UploadBrand|null,brands:readonly StarterBrand[],products:readonly StarterProduct[],
++):StarterProduct|null{
++ if(!context.enabled||context.status!=="ready"||context.limited||context.ordinaryChoices!==0||context.remoteRows!==0||
++    context.barcodeActive||context.manualName.trim()||!brand||brand.id!==null&&!uuid.test(brand.id)||
++    typeof context.term!=="string"||context.term.length>80||!literal.test(context.term.trim()))return null;
++ const matchingBrand=brands.filter(row=>row.slug===brand.slug&&row.name===brand.name);
++ if(matchingBrand.length!==1)return null;
++ const query=tokens(context.term);if(query.length<2||query.length>8||query.join("").length<7||query.some(token=>!ascii.test(token)))return null;
++ const all=products.filter(row=>row.brand===brand.slug);
++ const norm=query.join(" "),compact=norm.replace(/ /g,"");
++ // Preserve literal/compact local matches even if another consumer
++ // suppressed its display. No fuzzy suggestion can be authoritative.
++ if(all.some(row=>[row.name,row.model??""].some(value=>{
++  const key=foldedBrandWords(value);return key.includes(norm)||key.replace(/ /g,"").includes(compact);
++ })))return null;
++ const near=all.filter(row=>nearNamedPrefix(query,row.name));
++ if(near.length!==1)return null;
++ const row=near[0];
++ // Model-bearing and numeric names are never suggested by fuzzy words,
++ // even when their text seems unique. Keep user confirmation independent
++ // of serials, model codes, quantity, color or variant inference.
++ return row.model===null&&literal.test(row.name)&&!/[0-9]/.test(row.name)?row:null;
++}
++export function uploadLocalProductSpelling(context:Omit<Context,"enabled">,brand:UploadBrand|null,foodDrinkEnabled:boolean,enabled=PRODUCT_SUGGESTION_RANK):UploadProduct|null{
++ const brands=foodDrinkEnabled?[...new Map([...catalogBrands,...foodDrink.brands].map(row=>[row.slug,row])).values()]:catalogBrands;
++ const products=foodDrinkEnabled?[...catalogProducts,...foodDrink.products]:catalogProducts;
++ const row=uniqueLocalProductSpelling({...context,enabled},brand,brands,products);
++ const category=resolveListingDepartment(row?.category)?.id;
++ return row&&category?{id:null,key:row.slug,name:row.name,model:null,category}:null;
++}
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 079ebbc8..04d48f37 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -175,6 +175,9 @@ const suites = Object.freeze({
+   manualProductNameHandoffOldSchema:{PENCHANT_SMOKE_MANUAL_NAME_HANDOFF:"1",PENCHANT_SMOKE_PRODUCT_LABEL_MANUAL:"1",PENCHANT_SMOKE_PRODUCT_LABEL_MISSING_SCHEMA:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   catalogAliasReceiptFence:{PENCHANT_SMOKE_CATALOG_ALIAS_FENCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   catalogAliasReceiptFenceOff:{PENCHANT_SMOKE_CATALOG_ALIAS_FENCE:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  localProductSpellingReviewOn:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1"},
++  localProductSpellingReviewOff:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING:"off"},
++  webkitLocalProductSpellingReviewOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1"},
+   localBrandSpellingReviewOn:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_BRAND_SPELLING:"on",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1"},
+   localBrandSpellingReviewOff:{PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_BRAND_SPELLING:"off"},
+   webkitLocalBrandSpellingReviewOn:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_LOCAL_BRAND_SPELLING:"on",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 312ada91..522a1df7 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13639,7 +13639,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(keurigTypedSource||keurigCreatorJourney||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(keurigTypedSource||keurigCreatorJourney||sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING||process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -14906,6 +14906,43 @@ test(discoveryPhotoRecovery
+         }else{assert.equal(await add.count(),0);assert.equal(await replace.count(),0);}
+         assert.equal(await caption.inputValue(),"Synthetic kitchen brewer photo");assert.equal(await brand.inputValue(),"Keurig");assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING){
++        const on=process.env.PENCHANT_SMOKE_LOCAL_PRODUCT_SPELLING==="on",button=name=>page.getByRole("button",{name,exact:true}),caption=page.getByRole("textbox",{name:"Caption",exact:true});
++        const plus="K-Mini Plus Single Serve Coffee Maker",possible=button("Use possible product spelling: "+plus),retry=button("Retry product suggestions");
++        const id=n=>"7c430000-0000-4000-8000-"+String(n).padStart(12,"0"),maker={id:id(1),slug:"keurig",name:"Keurig"};
++        const remote={id:id(2),brand_id:maker.id,name:"K-Mini Plsu Fixture",model_number:null,catalog_subcategories:{catalog_categories:{slug:"home",name:"Home"}}};
++        let phase=on?"unavailable":"empty",reads=0;
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),r=>{
++          const u=new URL(r.request().url()),q=u.searchParams;assert.equal(r.request().method(),"GET");
++          if(u.pathname==="/rest/v1/catalog_brands"&&q.get("slug")==="eq.keurig")return r.fulfill({json:[maker]});
++          if(u.pathname==="/rest/v1/catalog_products"&&q.get("brand_id")==="eq."+maker.id){
++            reads++;if(phase==="unavailable")return r.fulfill({status:503,json:{message:"Synthetic product catalog unavailable"}});
++            if(phase==="remote"&&q.get("name")==="ilike.%K-Mini Plsu%")return r.fulfill({json:[remote]});
++          }
++          return r.fulfill({json:[]});
++        });
++        await caption.fill("Synthetic product spelling caption");await brand.fill("Keurig");await button("Brand suggestion: Keurig").press("Enter");
++        const finder=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});
++        await finder.fill("K-Mini Plsu");
++        const absent=visibleText("No matching products for Keurig. You can still post.");
++        if(on){
++          await retry.waitFor();assert.equal(await possible.count(),0);assert.equal(await finder.inputValue(),"K-Mini Plsu");
++          phase="empty";await retry.press("Enter");await possible.waitFor();await visibleText("Possible spelling from local products for Keurig. Confirm the exact item; this is not a verified catalog link.").waitFor();
++          assert.equal(await button("Change selected product").count(),0);assert.equal(await finder.inputValue(),"K-Mini Plsu");
++          await finder.fill("K-Mini Plsu Black");await absent.waitFor();assert.equal(await possible.count(),0);
++          await finder.fill("K-Mni");await absent.waitFor();assert.equal(await possible.count(),0);
++          await finder.fill("K-Mini");await button("Product suggestion: K-Mini Single Serve Coffee Maker").waitFor();assert.equal(await possible.count(),0);
++          phase="remote";await finder.fill("K-Mini Plsu");await button("Product suggestion: K-Mini Plsu Fixture").waitFor();assert.equal(await possible.count(),0);
++          phase="empty";await finder.fill("K-Mini");await button("Product suggestion: K-Mini Single Serve Coffee Maker").waitFor();
++          await finder.fill("K-Mini Plsu");await possible.waitFor();assert.equal(await caption.inputValue(),"Synthetic product spelling caption");
++          await possible.press("Enter");
++        }else{
++          await absent.waitFor();assert.equal(await possible.count(),0);await finder.fill("K-Mini Plus");await button("Product suggestion: "+plus).press("Enter");
++        }
++        await visibleText(plus+" · Change").waitFor();await visibleText("Home · Filled from the product").waitFor();
++        await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
++        assert.equal(await brand.inputValue(),"Keurig");assert.equal(await caption.inputValue(),"Synthetic product spelling caption");assert.equal(await page.getByRole("textbox",{name:"Where to find it (optional link)",exact:true}).inputValue(),"");assert.ok(reads>0);assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
++      }
+       if(process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING){
+         const on=process.env.PENCHANT_SMOKE_LOCAL_BRAND_SPELLING==="on",button=name=>page.getByRole("button",{name,exact:true});
+         const caption=page.getByRole("textbox",{name:"Caption",exact:true}),possible=button("Use possible brand spelling: Keurig"),retry=button("Retry brand suggestions");
+diff --git a/scripts/test-local-product-spelling-review.mjs b/scripts/test-local-product-spelling-review.mjs
+new file mode 100644
+index 00000000..98b72eaf
+--- /dev/null
++++ b/scripts/test-local-product-spelling-review.mjs
+@@ -0,0 +1,26 @@
++import test from "node:test";import assert from "node:assert/strict";
++import {uniqueLocalProductSpelling,uploadLocalProductSpelling} from "../lib/localProductSpellingReview.ts";
++const brand={id:null,slug:"keurig",name:"Keurig"};
++const brands=[{slug:"keurig",name:"Keurig"},{slug:"other",name:"Other"}];
++const product=(slug,name,model=null,brand="keurig")=>({brand,slug,name,model,category:"home"});
++const mini=product("mini","K-Mini Single Serve Coffee Maker"),plus=product("plus","K-Mini Plus Single Serve Coffee Maker"),mate=product("mate","K-Mini Mate Coffee Maker");
++const all=[mini,plus,mate,product("other-one","K-Mini Plus Single Serve Coffee Maker",null,"other")];
++const ctx=term=>({term,status:"ready",limited:false,ordinaryChoices:0,remoteRows:0,barcodeActive:false,manualName:"",enabled:true});
++test("one human-confirmed typo in a named parent prefix, restricted to exact selected maker",()=>{
++ assert.deepEqual(uniqueLocalProductSpelling(ctx("K-Mini Plsu"),brand,brands,all),plus);
++ assert.deepEqual(uniqueLocalProductSpelling(ctx("K-Mini Singel"),brand,brands,all),mini);
++ for(const q of ["K-Mini","K-Mini Plus","K-Mni","K-Mini Plus Black","K-Mini Plsu 2","123456","Mini Plsu","K-Mini+Plsu","K-Mn Plsu"])assert.equal(uniqueLocalProductSpelling(ctx(q),brand,brands,all),null,q);
++ for(const wrong of [null,{...brand,name:"Other"},{...brand,id:"invalid-token"},{...brand,slug:"name-hint-keurig"}])assert.equal(uniqueLocalProductSpelling(ctx("K-Mini Plsu"),wrong,brands,all),null);
++});
++test("ordinary/incomplete catalog, barcode, existing manual text, unknown model or ambiguous variant veto",()=>{
++ for(const change of [{enabled:false},{status:"loading"},{status:"partial"},{status:"error"},{limited:true},{ordinaryChoices:1},{remoteRows:1},{barcodeActive:true},{manualName:"Creator's exact label"}])assert.equal(uniqueLocalProductSpelling({...ctx("K-Mini Plsu"),...change},brand,brands,all),null);
++ assert.equal(uniqueLocalProductSpelling(ctx("K-Mini Plsu"),brand,brands,[plus,product("other-version","K-Mini Plus Coffee Maker","X12")]),null);
++ assert.equal(uniqueLocalProductSpelling(ctx("K-Mini Plsu"),brand,brands,[{...plus,model:"1234"}]),null);
++ assert.equal(uniqueLocalProductSpelling(ctx("K-Mini Plsu"),brand,brands,[{...plus,name:"K-Mini Plus 2"}]),null);
++});
++test("actual reviewed products are unlinked and fill category only; no cross-brand or short model guess",()=>{
++ const {enabled,...request}=ctx("K-Mini Plsu");
++ assert.deepEqual(uploadLocalProductSpelling(request,brand,true,enabled),{id:null,key:"keurig-k-mini-plus",name:"K-Mini Plus Single Serve Coffee Maker",model:null,category:"home"});
++ assert.equal(uploadLocalProductSpelling(request,brand,true,false),null);
++ assert.equal(uploadLocalProductSpelling({...request,term:"Navigator Deluxe Uprigth Vacuum"}, {id:null,slug:"shark",name:"Shark"},true,true),null);
++});
