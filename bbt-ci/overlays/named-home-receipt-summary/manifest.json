@@ -1,0 +1,18 @@
+{
+  "baseSource": "48e4a62393d4986e994d5f15916c80c5708a94d8",
+  "candidateSource": "c9e0e683b843c1a627cfe3bb120f42143e3d8307",
+  "baseOverlaySha256": "2f558d02e7b4e69f6a06356aa1c97178e9135cbed73bf6bdfc61f9b75d7a0157",
+  "patchSha256": "3c53f9f7d5aa8e9db25b510003764e202ee7a49fe85a47a2b21f2ac7d81adea2",
+  "files": [
+    {
+      "path": "scripts/build-reviewed-named-home-readiness.mjs",
+      "beforeSha256": "504ad0633415bd271da0cdc52a2a65946513314d836985ec103cee1139ac36d3",
+      "afterSha256": "e33928d88ed3d489399e1e816d549c502cb75502d665f47baa6ae64918a116b3"
+    },
+    {
+      "path": "scripts/test-reviewed-named-home-readiness.mjs",
+      "beforeSha256": "b1d63b75fe28245335563d51fb3e2876906f015c5ba5a9db71669d5f526d4a1a",
+      "afterSha256": "9030f8173625c99cb68b4e56ddb053b394d89f17ee1a77cd8691f83f61ca94ec"
+    }
+  ]
+}

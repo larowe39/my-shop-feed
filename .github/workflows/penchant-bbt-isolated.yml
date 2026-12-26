@@ -22,13 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Keurig creator photo and returning viewer exact Home brewer on and off
-            engine: chromium
-            suites: --suite keurigCreatorViewerOn --suite keurigCreatorViewerOff
-          - group: Linux WebKit Keurig photo posting and returning viewer
-            engine: webkit
-            suites: --suite webkitKeurigCreatorViewerOn
-          - group: Generated read-only public named Home parent metadata proof
+          - group: Bounded reviewed Home metadata receipt and prior private metadata summary
             engine: native
             suites: ""
     steps:
@@ -2792,6 +2786,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 5-file named-home-readiness-keurig-creator overlay.")
           PYOVERLAY
+      - name: Verify exact named-home-receipt-summary overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/named-home-receipt-summary")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="2f558d02e7b4e69f6a06356aa1c97178e9135cbed73bf6bdfc61f9b75d7a0157" and len(m["files"])==2
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="3c53f9f7d5aa8e9db25b510003764e202ee7a49fe85a47a2b21f2ac7d81adea2"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 2-file named-home-receipt-summary overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -2806,7 +2821,7 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/penchant-source"
           node scripts/build-reviewed-named-home-readiness.mjs --check
-          node --experimental-strip-types --test scripts/test-reviewed-named-home-readiness.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-reviewed-named-home-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

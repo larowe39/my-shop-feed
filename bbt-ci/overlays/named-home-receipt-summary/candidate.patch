@@ -1,0 +1,132 @@
+diff --git a/scripts/build-reviewed-named-home-readiness.mjs b/scripts/build-reviewed-named-home-readiness.mjs
+index bc2158f2..92d68953 100644
+--- a/scripts/build-reviewed-named-home-readiness.mjs
++++ b/scripts/build-reviewed-named-home-readiness.mjs
+@@ -1,5 +1,5 @@
+ // Source-only public parent metadata review. Does not connect to any database.
+-import {readFileSync,writeFileSync} from "node:fs";
++import {readFileSync,writeFileSync,openSync,readSync,closeSync,fstatSync} from "node:fs";
+ import {pathToFileURL} from "node:url";
+ import keurig from "../catalog-data/home/keurig.json" with {type:"json"};
+ import taxonomy from "../catalog-data/taxonomy.json" with {type:"json"};
+@@ -10,7 +10,7 @@ const quote=v=>"'"+v.replaceAll("'","''")+"'";
+ const normalize=v=>v.toLowerCase().replace(/[^a-z0-9]/g,"");
+ const noIdentityFields=p=>["modelNumber","releaseYear","upc","gtin","mpn","imageUrl"].every(k=>p[k]==null);
+ const distinct=(rows,key)=>new Set(rows.map(key)).size===rows.length;
+-export function buildNamedHomeReadiness(doc,tree=taxonomy,reviewed=pages){
++export function reviewedNamedHomeExpectedRows(doc,tree=taxonomy,reviewed=pages){
+  const brand=doc?.brand;
+  if(doc?.kind!=="catalog"||doc.category!=="home"||!slug(brand?.slug)||!name(brand?.name)||
+   !Array.isArray(doc.products)||doc.products.length<1||doc.products.length>40||!Array.isArray(doc.families)||!distinct(doc.products,p=>p.slug)||!distinct(doc.families,f=>f.slug))throw Error("Invalid bounded reviewed parent roster");
+@@ -29,6 +29,10 @@ export function buildNamedHomeReadiness(doc,tree=taxonomy,reviewed=pages){
+   return [brand.slug,brand.name,p.slug,p.name,families[0].slug,families[0].name,rootSlug,roots[0].name,leafSlug,leaves[0].name];
+  });
+  if(!distinct(rows,r=>normalize(r[3])))throw Error("Ambiguous normalized parent labels");
++ return rows;
++}
++export function buildNamedHomeReadiness(doc,tree=taxonomy,reviewed=pages){
++ const rows=reviewedNamedHomeExpectedRows(doc,tree,reviewed);
+  const values=rows.map(r=>" ("+r.map(quote).join(",")+")").join(",\n");
+  return `-- Public reviewed named Home parent metadata only; designated Staging
+ -- requires separate authorization. No model, variant, actual photo or device proof.
+@@ -78,11 +82,49 @@ from observed;
+ rollback;
+ `;
+ }
++const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);
++const exactKeys=(value,keys)=>isRecord(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
++const allowedOutcomes=new Set(["missing-parent","ambiguous-identity","identity-mismatch","label-collision","path-family-mismatch","parent-code-or-status","unexpected-variant","exact-parent"]);
++export function summarizeNamedHomeReadiness(input,doc=keurig,tree=taxonomy,reviewed=pages){
++ const expected=reviewedNamedHomeExpectedRows(doc,tree,reviewed),bySlug=new Map(expected.map(row=>[row[2],row]));
++ let receipt=input;
++ if(Array.isArray(receipt)){if(receipt.length!==1)throw Error("Expected one reviewed metadata receipt");receipt=receipt[0];}
++ if(exactKeys(receipt,["named_home_parent_readiness"]))receipt=receipt.named_home_parent_readiness;
++ const fields=["scope","expected_parents","exact_parents","ready","apply_approved","physical_device_tested","parents"];
++ if(!exactKeys(receipt,fields)||receipt.scope!=="reviewed public named Home parent metadata only; no model, color, package, photo or device identity"||receipt.expected_parents!==expected.length||receipt.apply_approved!==false||receipt.physical_device_tested!==false||
++   !Number.isSafeInteger(receipt.exact_parents)||receipt.exact_parents<0||receipt.exact_parents>expected.length||typeof receipt.ready!=="boolean"||!Array.isArray(receipt.parents)||receipt.parents.length!==expected.length)throw Error("Unexpected reviewed Home receipt");
++ const observed=new Map(),counts={};
++ for(const row of receipt.parents){
++  if(!exactKeys(row,["maker_slug","product_slug","product_name","family_slug","root_slug","leaf_slug","outcome"])||!allowedOutcomes.has(row.outcome)||observed.has(row.product_slug))throw Error("Invalid or conflicting reviewed parent receipt");
++  const expected=bySlug.get(row.product_slug);
++  if(!expected||row.maker_slug!==expected[0]||row.product_name!==expected[3]||row.family_slug!==expected[4]||row.root_slug!==expected[6]||row.leaf_slug!==expected[8])throw Error("Unreviewed parent receipt identity");
++  observed.set(row.product_slug,row.outcome);counts[row.outcome]=(counts[row.outcome]??0)+1;
++ }
++ const match=counts["exact-parent"]??0;
++ if(match!==receipt.exact_parents||receipt.ready!==(match===expected.length))throw Error("Contradictory reviewed Home receipt");
++ return {schema:"penchant-private-named-home-parent-summary-v1",maker:doc.brand.slug,expectedProducts:expected.length,exactProducts:match,reportedMetadataMatches:receipt.ready,outcomes:counts,
++  projectVerified:false,functionalAuthorizationVerified:false,physicalDeviceVerified:false,deploymentAuthorized:false,
++  note:"Reported public metadata only. This cannot verify the selected project, photos, accounts, access rules, device behavior or deployment."};
++}
+ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+  const output=new URL("./staging/read-keurig-coffee-readiness.sql",import.meta.url),sql=buildNamedHomeReadiness(keurig);
+- if(process.argv.length!==3)throw Error("Use --check or --write");
++ if(process.argv[2]==="--summarize"&&process.argv.length===4){
++  try{
++   const fd=openSync(process.argv[3],"r");let input;
++   try{
++    if(!fstatSync(fd).isFile())throw Error();
++    const buffer=Buffer.alloc(65537);let size=0,n;
++    while(size<buffer.length&&(n=readSync(fd,buffer,size,buffer.length-size,null))>0)size+=n;
++    if(size>65536)throw Error();input=new TextDecoder("utf-8",{fatal:true}).decode(buffer.subarray(0,size));
++   }finally{closeSync(fd);}
++   console.log(JSON.stringify(summarizeNamedHomeReadiness(JSON.parse(input)),null,2));
++  }
++  catch{console.error("Invalid or unreadable reviewed Home metadata receipt.");process.exitCode=1;}
++ }else{
++ if(process.argv.length!==3)throw Error("Use --check, --write, or --summarize RECEIPT");
+  if(process.argv[2]==="--check"){if(readFileSync(output,"utf8")!==sql)throw Error("Read-only named Home worksheet changed");}
+  else if(process.argv[2]==="--write")writeFileSync(output,sql);
+  else throw Error("Use --check or --write");
+  console.log("Verified bounded named Home parent review, no SQL executed.");
++ }
+ }
+diff --git a/scripts/test-reviewed-named-home-readiness.mjs b/scripts/test-reviewed-named-home-readiness.mjs
+index d1316dcd..743d2259 100644
+--- a/scripts/test-reviewed-named-home-readiness.mjs
++++ b/scripts/test-reviewed-named-home-readiness.mjs
+@@ -1,9 +1,13 @@
+ import {test} from "node:test";
+ import assert from "node:assert/strict";
+-import {readFileSync} from "node:fs";
++import {readFileSync,mkdtempSync,writeFileSync,rmSync} from "node:fs";
++import {tmpdir} from "node:os";
++import {join} from "node:path";
++import {spawnSync} from "node:child_process";
++import {fileURLToPath} from "node:url";
+ import {PGlite} from "@electric-sql/pglite";
+ import doc from "../catalog-data/home/keurig.json" with {type:"json"};
+-import {buildNamedHomeReadiness} from "./build-reviewed-named-home-readiness.mjs";
++import {buildNamedHomeReadiness,summarizeNamedHomeReadiness} from "./build-reviewed-named-home-readiness.mjs";
+ const sql=readFileSync(new URL("./staging/read-keurig-coffee-readiness.sql",import.meta.url),"utf8");
+ test("generator requires exact reviewed parent reference, bounded identity, valid taxonomy and no variant or model",()=>{
+  assert.equal(buildNamedHomeReadiness(doc),sql);
+@@ -22,6 +26,10 @@ test("disposable read-only metadata proof rejects maker, label, family, leaf, co
+  let r=await read();assert.equal(r.exact_parents,0);assert.equal(r.ready,false);
+  for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,1,'active')",[i+1,p.slug,p.name]);
+  r=await read();assert.deepEqual([r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[4,true,false,false]);
++ const complete=structuredClone(r),summary=summarizeNamedHomeReadiness([{named_home_parent_readiness:complete}]);
++ assert.deepEqual([summary.exactProducts,summary.reportedMetadataMatches,summary.projectVerified,summary.functionalAuthorizationVerified,summary.physicalDeviceVerified,summary.deploymentAuthorized],[4,true,false,false,false,false]);
++ for(const bad of [{...complete,exact_parents:3},{...complete,apply_approved:true},{...complete,physical_device_tested:true},{...complete,ready:false},{...complete,parents:[complete.parents[0],complete.parents[0],...complete.parents.slice(2)]},{...complete,parents:[{...complete.parents[0],product_name:"unreviewed"},...complete.parents.slice(1)]},{...complete,parents:[{...complete.parents[0],outcome:"unknown"},...complete.parents.slice(1)]},{...complete,unexpected_actual_row:"fixture"}])assert.throws(()=>summarizeNamedHomeReadiness(bad));
++
+  const outcomes=()=>doc.products.map(p=>r.parents.find(x=>x.product_slug===p.slug).outcome);
+  await db.exec("update catalog_products set model_number='unexpected-model' where id=1;update catalog_products set subcategory_id=3 where id=2;insert into catalog_product_variants values(1,3,'unexpected-variant-name','unexpected-color');update catalog_products set mpn='unexpected-code' where id=4");
+  r=await read();assert.deepEqual(outcomes(),["identity-mismatch","path-family-mismatch","unexpected-variant","parent-code-or-status"]);assert.doesNotMatch(JSON.stringify(r),/unexpected-model|unexpected-color|unexpected-code|unexpected-variant-name/);
+@@ -31,4 +39,18 @@ test("disposable read-only metadata proof rejects maker, label, family, leaf, co
+  r=await read();assert.ok(outcomes().every(x=>x==="ambiguous-identity"));
+  await db.exec("delete from catalog_brands where id=9;insert into catalog_products(id,slug,name,brand_id,status) values(90,'fixture-collision','K MINI SINGLE SERVE COFFEE MAKER',1,'active')");
+  r=await read();assert.deepEqual(outcomes(),["label-collision","exact-parent","exact-parent","exact-parent"]);assert.doesNotMatch(JSON.stringify(r),/fixture-collision/);
++ const partial=summarizeNamedHomeReadiness(r);assert.equal(partial.reportedMetadataMatches,false);assert.equal(partial.exactProducts,3);assert.equal(partial.outcomes["label-collision"],1);assert.doesNotMatch(JSON.stringify(partial),/fixture-collision|unexpected-code/);
++});
++
++test("offline receipt CLI rejects oversized and invalid input without reflecting raw values",t=>{
++ const dir=mkdtempSync(join(tmpdir(),"penchant-named-receipt-"));
++ t.after(()=>rmSync(dir,{recursive:true,force:true}));
++ const file=join(dir,"receipt.json"),script=fileURLToPath(new URL("./build-reviewed-named-home-readiness.mjs",import.meta.url));
++ const run=()=>spawnSync(process.execPath,[script,"--summarize",file],{encoding:"utf8"});
++ writeFileSync(file,JSON.stringify({not_a_receipt:"synthetic-private-marker"}));let r=run();assert.equal(r.status,1);assert.doesNotMatch(r.stdout+r.stderr,/synthetic-private-marker/);
++ writeFileSync(file," ".repeat(65537));r=run();assert.equal(r.status,1);assert.match(r.stderr,/Invalid or unreadable/);
++ writeFileSync(file,Buffer.from([0xc3,0x28]));r=run();assert.equal(r.status,1);
++ const parents=doc.products.map(p=>({maker_slug:doc.brand.slug,product_slug:p.slug,product_name:p.name,family_slug:p.family,root_slug:p.subcategoryPath[0],leaf_slug:p.subcategoryPath[1],outcome:"exact-parent"}));
++ writeFileSync(file,JSON.stringify([{named_home_parent_readiness:{scope:"reviewed public named Home parent metadata only; no model, color, package, photo or device identity",expected_parents:4,exact_parents:4,ready:true,apply_approved:false,physical_device_tested:false,parents}}]));
++ r=run();assert.equal(r.status,0,r.stderr);const summary=JSON.parse(r.stdout);assert.equal(summary.exactProducts,4);assert.equal(summary.projectVerified,false);assert.equal(summary.deploymentAuthorized,false);assert.equal(summary.physicalDeviceVerified,false);
+ });
