@@ -22,10 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: First creator details and exact maker scope
+          - group: Bialetti creator optional source and viewer category
             engine: chromium
-            suites: '--suite creatorDraftContextFirst --suite creatorDraftContextBrand'
-          - group: Cross-engine local maker review evidence gates
+            suites: '--suite bialettiCreatorOn'
+          - group: Bialetti optional source disabled
+            engine: chromium
+            suites: '--suite bialettiCreatorOff'
+          - group: Actual WebKit Bialetti creator to viewer
+            engine: webkit
+            suites: '--suite webkitBialettiCreatorOn'
+          - group: Actual Chromium pinned local kitchen maker raster
+            engine: chromium-worker
+            suites: ''
+          - group: Actual WebKit pinned local kitchen maker raster
+            engine: webkit-worker
+            suites: ''
+          - group: Bialetti reviewed parent metadata and paired native source
             engine: native
             suites: ''
     steps:
@@ -4469,6 +4481,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file maker-draft-evidence overlay.")
           PYOVERLAY
+      - name: Verify exact bialetti-reviewed-coffee-parents overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/bialetti-reviewed-coffee-parents")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="76d190f99c50b5f7d75b945395a0bd4f1b3c82e18fe68467594bf8f24fdd5cfa" and len(m["files"])==19
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="4d8a6903b8f57a574c95d22537a0f58d6919bf17c0367bb6c44703b8f4030628"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 19-file bialetti-reviewed-coffee-parents overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4478,12 +4511,15 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify maker context evidence and fresh physical review gate
+      - name: Verify Bialetti parent choices and private metadata rehearsal
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --test scripts/test-assess-private-pilot-evidence.mjs scripts/test-pilot-regressions.mjs scripts/test-creator-draft-context-review.mjs
+          node --test scripts/test-reviewed-bialetti-parents.mjs scripts/test-reviewed-bialetti-readiness.mjs scripts/test-local-known-printed-brand.mjs scripts/test-reviewed-brand-name-hints.mjs scripts/test-official-product-source.mjs scripts/test-reviewed-home-kitchen-catalog.mjs scripts/test-reviewed-catalog-baseline.mjs scripts/test-pilot-regressions.mjs
+          node scripts/sync-upload-catalog-starter.mjs --check
+          node scripts/build-reviewed-coffee-equipment-readiness.mjs bialetti --check
           npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs --creator-tagged-home-fixture --official-product-source-fixture --creator-photo-tools-fixture 'app/(tabs)/upload.tsx' lib/creatorTaggedFitnessBrowse.ts lib/officialProductSource.ts lib/localKnownPrintedBrand.ts
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit' || matrix.engine == 'webkit-worker'

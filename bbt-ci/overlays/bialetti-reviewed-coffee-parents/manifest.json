@@ -1,0 +1,103 @@
+{
+  "baseSource": "43447d405d18be7c4659bd1511e70ed72bf1d718",
+  "candidateSource": "5c3772b8409e0e93186607fdf1519c5762497172",
+  "baseOverlaySha256": "76d190f99c50b5f7d75b945395a0bd4f1b3c82e18fe68467594bf8f24fdd5cfa",
+  "patchSha256": "4d8a6903b8f57a574c95d22537a0f58d6919bf17c0367bb6c44703b8f4030628",
+  "files": [
+    {
+      "path": "app/(tabs)/upload.tsx",
+      "beforeSha256": "8c86b60072b37b23eb3f344ac109e7e44efd75cb8a960d0351363620de1622f8",
+      "afterSha256": "f73a8bb0b84d6955c40ff5bb536d7323c6d2aa1cf7f6392f2e362b4c08ab624c"
+    },
+    {
+      "path": "catalog-data/home/bialetti.json",
+      "beforeSha256": null,
+      "afterSha256": "1d4f13eefc0459099520b07dd6dfb11d29374bd81028a45e00127a24b75ea3f9"
+    },
+    {
+      "path": "lib/creatorTaggedFitnessBrowse.ts",
+      "beforeSha256": "588a01a566692e47fb0c255a49e06b2e14c1ea1d59e906f47c9b6bb36549aba0",
+      "afterSha256": "70c7f72fd54c1ca97f00a7947ae0a1d3bcf1713f9dde9ff1d21973de048e577c"
+    },
+    {
+      "path": "lib/officialProductSource.ts",
+      "beforeSha256": "13c7144179ef91eb186ce648d14ff226ecea43056934d28058734d6b9860a7fa",
+      "afterSha256": "50fa5751bd8ce3021e70de0ebe7cb79c3a1252063ca75293beffe9c54a2bce12"
+    },
+    {
+      "path": "lib/reviewedOfficialProductPages.json",
+      "beforeSha256": "977585d76f7456669f826a43f8361b5de235f2a741ac33b67dc483ced2dc9899",
+      "afterSha256": "e7cf03450555e4da9d98f4e3f33def8511a20aaa8e3c57bf6821c489821ce125"
+    },
+    {
+      "path": "lib/uploadCatalogBrands.json",
+      "beforeSha256": "0f7bd89a94a0deb4bad0a76d74243d72d7c80be1c2cf6dcbbcccdaca314e39a0",
+      "afterSha256": "f9a4492bab56dd54880c3a077cc6458e0c8f90bd0b4b446269188c4bf26c9e65"
+    },
+    {
+      "path": "lib/uploadCatalogProducts.json",
+      "beforeSha256": "84e1bdf2efa67c848e4e35b3647c966b6a5ca37b8e0480672ed6d3517e7577c2",
+      "afterSha256": "19f29fb77c6361b75c22f43ba68531ddc7982c06b624a4011028adbc84c19cd8"
+    },
+    {
+      "path": "scripts/build-reviewed-coffee-equipment-readiness.mjs",
+      "beforeSha256": "485b9e7a5f07a617c914dff75e327c4bc234b55ddeceadf5e573066e977aa47f",
+      "afterSha256": "b59b00189778de5cf0649bd46b9aee6e931be0ff1f61798a28e8db9056477a6c"
+    },
+    {
+      "path": "scripts/fixtures/reviewed-catalog-baseline.json",
+      "beforeSha256": "1ce93ccfc2ddc2e478c55c8ebd72bcf6d84eb4ca88ba62f313a42b6d911435d8",
+      "afterSha256": "9aed6ad9299a8f5eaf7aea54667a0a4284ea99bb5d2b7bbebaf63c56fb9b9b1c"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "f6a37d5106417dc89853b9f7a6c35c709e8ae93180ddce05a58cac52225225df",
+      "afterSha256": "c27c1d5f1b7599a5254a844b044862a8d07e0235cfe27f2832199a53b14d732f"
+    },
+    {
+      "path": "scripts/staging/read-bialetti-coffee-readiness.sql",
+      "beforeSha256": null,
+      "afterSha256": "02e240ff05681391693f5cbfea579d03e81e3e135cf208e3f17ccd1ddf254ee6"
+    },
+    {
+      "path": "scripts/test-browser-cookware-printed-maker.mjs",
+      "beforeSha256": "3661a06f6214e5804ffd1d9d92d1c12cf95dbea581798d8d24bc296fa1286164",
+      "afterSha256": "180099a3c4d1be657be036684c75aaaf6789fd9c45eada325612abd0fdec08cb"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "da6c3dc0225d1a46857ddee3d5f67d8980192c7f2cecefb43e1d8ca983693e93",
+      "afterSha256": "3703a7fb03efa694c41a05c7b7bf3aef642c31f43d419cc398b33a6ce1438203"
+    },
+    {
+      "path": "scripts/test-local-known-printed-brand.mjs",
+      "beforeSha256": "c86b16ebbe8f66d004d582c9261ba9221dbd3199a39b548d3777d985e6339e3e",
+      "afterSha256": "1e4fdaa7e8752cbb90a2056717e84fada48c485cbbbfcb429371d117baf088f8"
+    },
+    {
+      "path": "scripts/test-official-product-source.mjs",
+      "beforeSha256": "0eeb47d2687970f5512ee66edf546acfe57ce5b2fbbd0be0f4588ec5c211fe8d",
+      "afterSha256": "5191df82623012094d938ec5d912aa3f48a426e6adc51f035fc442fa282c13a0"
+    },
+    {
+      "path": "scripts/test-reviewed-bialetti-parents.mjs",
+      "beforeSha256": null,
+      "afterSha256": "84cb5b1b6268344eb492ebeda1d1cf24ffb43978046a9a0317e22c4f7a269eaf"
+    },
+    {
+      "path": "scripts/test-reviewed-bialetti-readiness.mjs",
+      "beforeSha256": null,
+      "afterSha256": "c4755cf21391af5e596e1ed94c2c6cdb39ac882709a2c8f40534c674cbca8465"
+    },
+    {
+      "path": "scripts/test-reviewed-brand-name-hints.mjs",
+      "beforeSha256": "c3b31167c218d5f4c0d930900e121a9c8a363f60fc5f9d20f87c37d6ad72ec9c",
+      "afterSha256": "761b4756d9407513d99526287c97c4e1dad601e6d5cab79553c2da5cfd02b82f"
+    },
+    {
+      "path": "scripts/test-reviewed-home-kitchen-catalog.mjs",
+      "beforeSha256": "c24a28f008f24977d1c79d2b2b9d71cace53d15d759b5d2cb293590234c2451c",
+      "afterSha256": "d7720fe65f9ae1a1703d2ddf9d4b13e636bcbcfce4f1488ae9fa5c863c923088"
+    }
+  ]
+}
