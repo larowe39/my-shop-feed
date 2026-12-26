@@ -1,0 +1,23 @@
+{
+  "baseSource": "4b5f7093163a583a543fefa199c97d21939bf22e",
+  "candidateSource": "806d57020e93743654845b4c49e7a37267913a62",
+  "baseOverlaySha256": "e28a91755c306baa3e9e4c1a5da43db2274c20a1053b86b9d4eef9aacfc70ac6",
+  "patchSha256": "3c27fe0ff3d811f153aabef0951810eff9b7a138b63133d99a1d5b19d2682f86",
+  "files": [
+    {
+      "path": "scripts/fixtures/private-cloud-collections-browser-db.mjs",
+      "beforeSha256": "e128b2b5e5a01d94bbdaad1e4bacd9057aecb4eee53acaeda258e422609e1c21",
+      "afterSha256": "5313a53a82fb14b9fdb083104f3804cdd3e98163d1c67d2bda3bc6c97dfeb2fd"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "6a0b5fc4af968b06913ebdbf3083f6720f67d5337bf0e6c1acdad8e0ac9880cd",
+      "afterSha256": "d01090b37606bff58e0af3017c756e74a8f2976f81aebb35c1e0dd3ba0af0ba1"
+    },
+    {
+      "path": "scripts/test-private-cloud-collection-http-fixture.mjs",
+      "beforeSha256": null,
+      "afterSha256": "ccda3e0119111cf7ba1c0f3a5c41dec6d9326d427b8852a23688dda72a741d9a"
+    }
+  ]
+}

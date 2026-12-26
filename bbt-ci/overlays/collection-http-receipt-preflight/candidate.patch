@@ -1,0 +1,83 @@
+diff --git a/scripts/fixtures/private-cloud-collections-browser-db.mjs b/scripts/fixtures/private-cloud-collections-browser-db.mjs
+index fa6e14b..7f490e7 100644
+--- a/scripts/fixtures/private-cloud-collections-browser-db.mjs
++++ b/scripts/fixtures/private-cloud-collections-browser-db.mjs
+@@ -3,6 +3,12 @@ import {readFileSync} from "node:fs";
+ import {PGlite} from "@electric-sql/pglite";
+ import {commerceBuyerId,commerceCreatorId} from "./iphone-beta-backend.mjs";
+ const sql=readFileSync(new URL("../../supabase/candidates/private_photo_collection_snapshot_v1.sql",import.meta.url),"utf8");
++// Playwright APIResponse exposes status() (not browser fetch's status field).
++// Read exactly the committed receipt before a fixture deliberately holds delivery.
++export async function readCommittedCollectionFixtureResponse(response,revision){
++ assert.equal(response.status(),200);const body=await response.text(),receipt=JSON.parse(body);
++ assert.equal(receipt.status,"applied");assert.equal(receipt.revision,revision);return body;
++}
+ export async function createCloudCollectionBrowserFixture(){
+  const db=new PGlite();
+  await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key);
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index aa94f69..6ff4c2b 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -10,7 +10,7 @@ import {buildClassicalWorkerAssets} from "./build-classical-local-worker.mjs";
+ import {buildSparseLocalLabelWorker} from "./build-sparse-local-label-worker.mjs";
+ import jpeg from "jpeg-js";
+ import {createHash as sparseFixtureHash} from "node:crypto";
+-import {createCloudCollectionBrowserFixture} from "./fixtures/private-cloud-collections-browser-db.mjs";
++import {createCloudCollectionBrowserFixture,readCommittedCollectionFixtureResponse} from "./fixtures/private-cloud-collections-browser-db.mjs";
+ import {staticVisualFixture} from "./fixtures/static-visual-reference-package.mjs";
+ import {repFitnessCategoryFixture} from "./fixtures/rep-fitness-category-facets.mjs";
+ import {homeKitchenCategoryFixture} from "./fixtures/home-kitchen-category-facets.mjs";
+@@ -13723,7 +13723,7 @@ test(discoveryPhotoRecovery
+           const handler=async route=>{
+             try{
+               assert.equal(route.request().method(),"POST");assert.equal(++writes,1);
+-              const result=await fetchRoute(route),body=await result.text();assert.equal(result.status(),200);const receipt=JSON.parse(body);assert.equal(receipt.status,"applied");assert.equal(receipt.revision,"2");observed({ok:true});
++              const body=await readCommittedCollectionFixtureResponse(await fetchRoute(route),"2");observed({ok:true});
+               await held;return route.fulfill({status:200,contentType:"application/json",body}).catch(()=>{});
+             }catch(error){
+               // Route callback faults must reach the bounded test body, not
+@@ -13940,9 +13940,9 @@ test(discoveryPhotoRecovery
+             assert.equal(cloudCollectionFixture.retriedExactly,false);
+           }else{
+             await page.getByRole("button",{name:"Retry unconfirmed collection change",exact:true}).tap();
+-            assert.equal(cloudCollectionFixture.retriedExactly,true);
+           }
+           await page.getByRole("button",{name:"Retry unconfirmed collection change",exact:true}).waitFor({state:"hidden"});
++          if(process.env.PENCHANT_SMOKE_CLOUD_PROFILE_READ_ONLY!=="1")assert.equal(cloudCollectionFixture.retriedExactly,true);
+           // A fresh browser context has no device-local collection storage.
+           // It signs in independently, opens the same account collection, then
+           // signs into a second account which must see only its own collection.
+diff --git a/scripts/test-private-cloud-collection-http-fixture.mjs b/scripts/test-private-cloud-collection-http-fixture.mjs
+new file mode 100644
+index 0000000..a970cb8
+--- /dev/null
++++ b/scripts/test-private-cloud-collection-http-fixture.mjs
+@@ -0,0 +1,27 @@
++import {test} from "node:test";
++import assert from "node:assert/strict";
++import {createServer} from "node:http";
++import {once} from "node:events";
++import {request} from "playwright-core";
++import {commerceCreatorId,commerceBuyerId,productId} from "./fixtures/iphone-beta-backend.mjs";
++import {createCloudCollectionBrowserFixture,readCommittedCollectionFixtureResponse} from "./fixtures/private-cloud-collections-browser-db.mjs";
++const encode=v=>Buffer.from(JSON.stringify(v)).toString("base64url");
++const token=id=>[encode({alg:"none",typ:"JWT"}),encode({sub:id,role:"authenticated"}),"local-fixture-not-a-signature"].join(".");
++const mutation=n=>"10000000-0000-4000-8000-"+String(n).padStart(12,"0");
++test("real Playwright HTTP receipt accessor confirms exact synthetic committed collection revision",{timeout:20_000},async()=>{
++ const fixture=await createCloudCollectionBrowserFixture();const errors=[];
++ const server=createServer((req,res)=>{void fixture.handle(req,res,new URL(req.url,"http://127.0.0.1")).then(handled=>{if(!handled){res.writeHead(404);res.end();}}).catch(err=>{errors.push(err);if(!res.headersSent)res.writeHead(500);res.end();});});
++ let api;try{
++  server.listen(0,"127.0.0.1");await once(server,"listening");const address=server.address();assert.equal(address.address,"127.0.0.1");
++  api=await request.newContext({baseURL:"http://127.0.0.1:"+address.port,timeout:5000,maxRedirects:0});
++  const headers={Authorization:"Bearer "+token(commerceCreatorId)};
++  const makeWrite=async(rev,i,photoIds)=>api.post("/rest/v1/rpc/write_private_photo_collections_v1",{headers,data:{p_expected_revision:rev,p_mutation_id:mutation(i),p_document:{nextId:2,lists:[{id:1,name:"Fixture Drag List",photoIds}]}}});
++  const read=await api.post("/rest/v1/rpc/read_private_photo_collections_v1",{headers,data:{}});assert.equal(read.status(),200);assert.equal((await read.json()).revision,"0");
++  const first=await makeWrite("0",1,[]);assert.equal(JSON.parse(await readCommittedCollectionFixtureResponse(first,"1")).revision,"1");
++  const second=await makeWrite("1",2,[productId]);const body=JSON.parse(await readCommittedCollectionFixtureResponse(second,"2"));assert.deepEqual(body.document.lists[0].photoIds,[productId]);
++  await assert.rejects(()=>readCommittedCollectionFixtureResponse(second,"1"));
++  await assert.rejects(()=>readCommittedCollectionFixtureResponse({status:200,text:async()=>JSON.stringify(body)},"2"));
++  assert.equal((await fixture.readFor(commerceCreatorId)).revision,"2");assert.equal((await fixture.readFor(commerceBuyerId)).revision,"0");
++  assert.equal(fixture.requests.filter(r=>r.writing).length,2);assert.deepEqual(errors,[]);
++ }finally{await api?.dispose();server.closeAllConnections();if(server.listening)await new Promise(resolve=>server.close(resolve));await fixture.close();}
++});

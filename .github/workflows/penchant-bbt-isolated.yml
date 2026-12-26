@@ -22,25 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Held collection receipt with actual status accessor and read-only recovery
-            engine: chromium
-            suites: '--suite cloudPrivateCollectionPendingCheck'
-          - group: Held collection receipt with deliberate uncertain closure
-            engine: chromium
-            suites: '--suite cloudPrivateCollectionPendingDismiss'
-          - group: Profile collection confirmation using read-only recovery
-            engine: chromium
-            suites: '--suite cloudPrivateCollectionProfileCheck'
-          - group: Existing exact retry and cross-device private collection membership
+          - group: Exact lost collection retry and cross-device membership
             engine: chromium
             suites: '--suite cloudPrivateCollectionsCrossDevice'
-          - group: Explicit local import and stale cloud revision conflict
+          - group: Held collection receipt verified through actual APIResponse and read-only recovery
             engine: chromium
-            suites: '--suite cloudPrivateCollectionsImportConflict'
-          - group: Device-local collection interaction remains independently usable
+            suites: '--suite cloudPrivateCollectionPendingCheck'
+          - group: Held collection receipt verified through actual APIResponse and deliberate closure
             engine: chromium
-            suites: '--suite touchCollectionWithoutSave'
-          - group: Profile collection policy and paired native source exports
+            suites: '--suite cloudPrivateCollectionPendingDismiss'
+          - group: Profile collection read-only confirmation and conflict isolation
+            engine: chromium
+            suites: '--suite cloudPrivateCollectionProfileCheck --suite cloudPrivateCollectionsImportConflict'
+          - group: Local held account isolation and canonical collection cover proof
+            engine: chromium
+            suites: '--suite touchCollectionLocalReadRetirement --suite collectionCanonicalUuidOverview'
+          - group: Real HTTP fixture, disposable database, policies and paired native exports
             engine: native
             suites: ''
     steps:
@@ -4169,6 +4166,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 4-file collection-profile-confirmation-status overlay.")
           PYOVERLAY
+      - name: Verify exact collection-http-receipt-preflight overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/collection-http-receipt-preflight")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="e28a91755c306baa3e9e4c1a5da43db2274c20a1053b86b9d4eef9aacfc70ac6" and len(m["files"])==3
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="3c27fe0ff3d811f153aabef0951810eff9b7a138b63133d99a1d5b19d2682f86"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 3-file collection-http-receipt-preflight overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -4182,7 +4200,7 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/private-collection-drop.test.mjs scripts/test-native-collection-drag.mjs scripts/test-public-collection-receipt.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-pilot-regressions.mjs scripts/test-private-cloud-collection-client.mjs scripts/test-local-collection-scope.mjs scripts/test-collection-member-identity.mjs scripts/test-saved-photo-list-store.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-collection-overview.mjs
+          node --experimental-strip-types --test scripts/private-collection-drop.test.mjs scripts/test-native-collection-drag.mjs scripts/test-public-collection-receipt.mjs scripts/test-reviewed-collection-gesture.mjs scripts/test-pilot-regressions.mjs scripts/test-private-cloud-collection-client.mjs scripts/test-local-collection-scope.mjs scripts/test-collection-member-identity.mjs scripts/test-saved-photo-list-store.mjs scripts/test-collection-confirmation-policy.mjs scripts/test-collection-overview.mjs scripts/test-private-cloud-collection-db.mjs scripts/test-private-cloud-collection-readiness.mjs scripts/test-private-cloud-collection-transport.mjs scripts/test-private-collection-copy.mjs scripts/test-loopback-route-transport.mjs scripts/test-private-cloud-collection-http-fixture.mjs
           npx --no-install tsc --noEmit
           node scripts/check-native-pilot.mjs --retail-barcode-fixture components/SavedListControls.tsx components/ProfileCollections.tsx components/SavedCollection.tsx lib/collectionConfirmationPolicy.ts
       - name: Install pinned Playwright WebKit
