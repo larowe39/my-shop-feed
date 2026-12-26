@@ -1,0 +1,169 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 69adf07..1449c0a 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -416,6 +416,9 @@ const suites = Object.freeze({
+   bowersHeadphoneCreatorOn:{PENCHANT_SMOKE_BOWERS_HEADPHONE_CREATOR:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   bowersHeadphoneCreatorOff:{PENCHANT_SMOKE_BOWERS_HEADPHONE_CREATOR:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitBowersHeadphoneCreatorOn:{PENCHANT_SMOKE_BOWERS_HEADPHONE_CREATOR:"on",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  klipschAudioCreatorOn:{PENCHANT_SMOKE_KLIPSCH_AUDIO_CREATOR:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  klipschAudioCreatorOff:{PENCHANT_SMOKE_KLIPSCH_AUDIO_CREATOR:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitKlipschAudioCreatorOn:{PENCHANT_SMOKE_KLIPSCH_AUDIO_CREATOR:"on",PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   webkitJblHomeAudioCreatorOn:{PENCHANT_SMOKE_JBL_HOME_AUDIO_CREATOR:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off",PENCHANT_SMOKE_WEBKIT_APP:"1"},
+   jblHomeAudioSourceOn:{PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE:"on",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   jblHomeAudioSourceOff:{PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE:"off",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/staging/read-klipsch-home-audio-readiness.sql b/scripts/staging/read-klipsch-home-audio-readiness.sql
+new file mode 100644
+index 0000000..c6a8507
+--- /dev/null
++++ b/scripts/staging/read-klipsch-home-audio-readiness.sql
+@@ -0,0 +1,57 @@
++-- Public reviewed named Electronics parent metadata only; designated Staging
++-- requires separate authorization. No model, variant, actual photo or device proof.
++begin transaction read only;
++set local statement_timeout='5s';
++set local search_path=pg_catalog,public;
++with expected(maker_slug,maker_name,product_slug,product_name,family_slug,family_name,root_slug,root_name,leaf_slug,leaf_name) as (
++ values
++ ('klipsch','Klipsch','klipsch-the-fives','The Fives','heritage-powered','Heritage Powered','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-the-fives-ii','The Fives II','heritage-powered','Heritage Powered','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-the-sevens','The Sevens','heritage-powered','Heritage Powered','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-the-nines','The Nines','heritage-powered','Heritage Powered','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-rp-500m','RP-500M','reference-premiere-bookshelf','Reference Premiere Bookshelf','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-rp-500m-ii','RP-500M II','reference-premiere-bookshelf','Reference Premiere Bookshelf','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-rp-600m-ii','RP-600M II','reference-premiere-bookshelf','Reference Premiere Bookshelf','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-the-sevens-ii','The Sevens II','heritage-powered','Heritage Powered','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-the-nines-ii','The Nines II','heritage-powered','Heritage Powered','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-rp-600m','RP-600M','reference-premiere-bookshelf','Reference Premiere Bookshelf','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-rp-5103m','RP-5103M','reference-premiere-bookshelf','Reference Premiere Bookshelf','audio','Audio','home-audio','Home Audio'),
++ ('klipsch','Klipsch','klipsch-rp-6103m','RP-6103M','reference-premiere-bookshelf','Reference Premiere Bookshelf','audio','Audio','home-audio','Home Audio')
++), counts as (
++ select e.*,
++ (select p.id from public.catalog_products p where p.slug=e.product_slug limit 1) as parent_id,
++ (select count(*) from public.catalog_products p where p.slug=e.product_slug) as slug_count,
++ (select count(*) from public.catalog_brands b where b.slug=e.maker_slug) as maker_count,
++ (select count(*) from public.catalog_products p join public.catalog_brands b on b.id=p.brand_id
++  where b.slug=e.maker_slug and regexp_replace(lower(p.name),'[^a-z0-9]','','g')=regexp_replace(lower(e.product_name),'[^a-z0-9]','','g')) as label_count,
++ (select count(*) from public.catalog_product_families f join public.catalog_brands b on b.id=f.brand_id where b.slug=e.maker_slug and f.slug=e.family_slug) as family_count,
++ (select count(*) from public.catalog_subcategories s join public.catalog_categories c on c.id=s.category_id
++  join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++  where c.slug='electronics' and c.name='Electronics' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null) as path_count,
++ (select count(*) from public.catalog_subcategories root join public.catalog_categories c on c.id=root.category_id where c.slug='electronics' and root.slug=e.root_slug and root.parent_subcategory_id is null) as root_count
++ from expected e
++), observed as (
++ select e.maker_slug,e.product_slug,e.product_name,e.family_slug,e.root_slug,e.leaf_slug,
++ case when e.slug_count=0 then 'missing-parent'
++ when e.slug_count<>1 or e.maker_count<>1 then 'ambiguous-identity'
++ when (b.slug=e.maker_slug and b.name=e.maker_name and p.name=e.product_name and p.model_number is null and p.release_year is null) is not true then 'identity-mismatch'
++ when e.label_count<>1 then 'label-collision'
++ when e.path_count<>1 or e.root_count<>1 or e.family_count<>1 or
++ (c.slug='electronics' and c.name='Electronics' and s.slug=e.leaf_slug and s.name=e.leaf_name and root.slug=e.root_slug and root.name=e.root_name and root.category_id=c.id and root.parent_subcategory_id is null
++  and f.brand_id=p.brand_id and f.slug=e.family_slug and f.name=e.family_name and f.subcategory_id=s.id) is not true then 'path-family-mismatch'
++ when (p.status='active' and p.upc is null and p.gtin is null and p.mpn is null) is not true then 'parent-code-or-status'
++ when exists(select 1 from public.catalog_product_variants v where v.product_id=e.parent_id) then 'unexpected-variant'
++ else 'exact-parent' end as outcome
++ from counts e left join public.catalog_products p on p.id=e.parent_id
++ left join public.catalog_brands b on b.id=p.brand_id
++ left join public.catalog_subcategories s on s.id=p.subcategory_id
++ left join public.catalog_categories c on c.id=s.category_id
++ left join public.catalog_subcategories root on root.id=s.parent_subcategory_id
++ left join public.catalog_product_families f on f.id=p.family_id
++)
++select jsonb_build_object('scope','reviewed public named Electronics parent metadata only; no model, color, package, photo or device identity',
++ 'expected_parents',12,'exact_parents',count(*) filter(where outcome='exact-parent'),
++ 'ready',count(*)=12 and bool_and(outcome='exact-parent'),'apply_approved',false,'physical_device_tested',false,
++ 'parents',jsonb_agg(to_jsonb(observed) order by product_slug)) as named_electronics_parent_readiness
++from observed;
++rollback;
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 51eae4c..4c16f20 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -237,7 +237,8 @@ const powerBlockPrintedMode=process.env.PENCHANT_SMOKE_POWERBLOCK_PRINTED_PARENT
+ const coffeePrintedMode=process.env.PENCHANT_SMOKE_COFFEE_PRINTED_PARENT??(coffeePrintedCreator?"on":undefined);
+ const jblHomeAudioSource=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_SOURCE;
+ const bowersHeadphoneCreator=process.env.PENCHANT_SMOKE_BOWERS_HEADPHONE_CREATOR;
+-const jblHomeAudioCreator=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_CREATOR??bowersHeadphoneCreator;
++const klipschAudioCreator=process.env.PENCHANT_SMOKE_KLIPSCH_AUDIO_CREATOR;
++const jblHomeAudioCreator=process.env.PENCHANT_SMOKE_JBL_HOME_AUDIO_CREATOR??bowersHeadphoneCreator??klipschAudioCreator;
+ const keurigCreatorJourney=process.env.PENCHANT_SMOKE_KEURIG_CREATOR_JOURNEY;
+ const coffeeEquipmentCreator=process.env.PENCHANT_SMOKE_COFFEE_EQUIPMENT_CREATOR??coffeePrintedCreator;
+ const sharkMode=!!sharkSourceJourney;
+@@ -14102,8 +14103,8 @@ test(discoveryPhotoRecovery
+         if(jblHomeAudioCreator){
+           const select=async(bytes,name,change=false)=>{const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button(change?"Change photo":"Photo Library").press("Enter")]);await chooser.setFiles({name,mimeType:"image/png",buffer:bytes});await visibleText("Photo Ready").waitFor();};
+           await select(fixtureAvatarPng,"synthetic-audio-first.png");assert.equal(await brand.inputValue(),"");
+-          const maker=bowersHeadphoneCreator?"Bowers & Wilkins":"JBL",parent=bowersHeadphoneCreator?"Px7 S3":"Cove M1";
+-          await brand.fill(bowersHeadphoneCreator?"Bowers Wilkins":"JBL");await button("Brand suggestion: "+maker).press("Enter");const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(parent);await button("Product suggestion: "+parent).press("Enter");
++          const maker=bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":"JBL",parent=bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":"Cove M1";
++          await brand.fill(bowersHeadphoneCreator?"Bowers Wilkins":klipschAudioCreator?"Klipsch":"JBL");await button("Brand suggestion: "+maker).press("Enter");const search=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await search.fill(parent);await button("Product suggestion: "+parent).press("Enter");
+           publicationPhoto=Buffer.from(await page.evaluate(()=>{const canvas=document.createElement("canvas");canvas.width=400;canvas.height=240;const ctx=canvas.getContext("2d");ctx.fillStyle="#334d51";ctx.fillRect(0,0,400,240);ctx.fillStyle="#d8d3c5";ctx.fillRect(140,34,120,172);ctx.fillStyle="#555";ctx.fillRect(150,48,100,130);return canvas.toDataURL("image/png").split(",")[1];}),"base64");
+           await select(publicationPhoto,"synthetic-audio-replacement.png",true);await visibleText(parent+" · Change").waitFor();await visibleText("Electronics · Filled from the product").waitFor();await visibleText("This starter suggestion fills the category but doesn’t link a catalog product.").waitFor();
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await brand.inputValue(),maker);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+@@ -14369,17 +14370,18 @@ test(discoveryPhotoRecovery
+           assert.equal(publishWrites,0);
+         }
+         if(jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkMode||otterBoxMode||yetiCreatorJourney||vehicleCreatorJourney||partsCreatorJourney||fishingCreatorJourney||watchCreatorJourney||fragranceCreatorJourney){
+-          const maker=coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":jblHomeAudioCreator?"JBL":keurigCreatorJourney?"Keurig":sharkMode?"Shark":otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":jblHomeAudioCreator?"Cove M1":keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?"Navigator Deluxe Upright Vacuum NV360":otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":jblHomeAudioCreator?"Cove P1":keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?"Detect Upright Vacuum LA492":otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":jblHomeAudioCreator?"Home Audio":keurigCreatorJourney?"Coffee Makers":sharkMode?"Upright Vacuums":otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
++          const maker=coffeeEquipmentCreator?"Baratza":bowersHeadphoneCreator?"Bowers & Wilkins":klipschAudioCreator?"Klipsch":jblHomeAudioCreator?"JBL":keurigCreatorJourney?"Keurig":sharkMode?"Shark":otterBoxMode?"OtterBox":yetiCreatorJourney?"YETI":fragranceCreatorJourney?"Le Labo":watchCreatorJourney?"Citizen":fishingCreatorJourney?"Daiwa":snowmobile?"Polaris":kawasaki?"Kawasaki":partsCreatorJourney?"Michelin":"Triumph Motorcycles",parent=coffeePrintedCreator?"Encore ESP":coffeeEquipmentCreator?"Encore":bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":jblHomeAudioCreator?"Cove M1":keurigCreatorJourney?"K-Mini Single Serve Coffee Maker":sharkMode?"Navigator Deluxe Upright Vacuum NV360":otterBoxMode?"iPhone 17 Commuter Series Case":yetiCoolerMode?"Tundra 45 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Stackable Cup":fragranceCreatorJourney?"Santal 33 Eau de Parfum":watchCreatorJourney?"Promaster Tough BN0211-50E":fishingCreatorJourney?"Fuego LT":snowmobile?"2027 INDY 200":kawasaki?"2026 Ninja 500":partsCreatorJourney?"Road 6":"Bonneville T120",otherParent=coffeePrintedCreator?"Encore":coffeeEquipmentCreator?"Encore ESP":bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":jblHomeAudioCreator?"Cove P1":keurigCreatorJourney?"K-Mini Plus Single Serve Coffee Maker":sharkMode?"Detect Upright Vacuum LA492":otterBoxMode?"iPhone 17 Symmetry Series Case":yetiCoolerMode?"Tundra 65 Hard Cooler":yetiCreatorJourney?"Rambler 20 oz Tumbler":fragranceCreatorJourney?"Bergamote 22 Eau de Parfum":watchCreatorJourney?"Tsuyosa NJ0150-56E":fishingCreatorJourney?"Regal LT":snowmobile?"2027 INDY XC":kawasaki?"2026 Ninja 650":partsCreatorJourney?"Road 6 GT":"Bonneville T120 Black",leaf=coffeeEquipmentCreator?"Coffee Grinders":bowersHeadphoneCreator?"Headphones":jblHomeAudioCreator?"Home Audio":keurigCreatorJourney?"Coffee Makers":sharkMode?"Upright Vacuums":otterBoxMode?"Phone Cases":yetiCoolerMode?"Coolers":yetiCreatorJourney?"Drinkware":fragranceCreatorJourney?"Fragrance":watchCreatorJourney?"Sport Watches":fishingCreatorJourney?"Spinning Reels":snowmobile?"Snowmobiles":partsCreatorJourney?"Motorcycle tires":"Motorcycles";
+           // The final starter selection is explicit after changing makers. Its
+           // photo and caption stay independent, and no retailer link is guessed.
+           if(!jblHomeAudioCreator&&!keurigCreatorJourney&&!coffeeEquipmentCreator&&!sharkMode&&!otterBoxMode&&!yetiCoolerMode&&!yetiPrintedMode&&!michelinPrintedMode&&!fishingPrintedMode&&!watchPrintedMode&&!fragrancePrintedMode){const [chooser]=await Promise.all([page.waitForEvent("filechooser"),button("Photo Library").press("Enter")]);
+           await chooser.setFiles({name:"synthetic-vehicle.png",mimeType:"image/png",buffer:publicationPhoto});await visibleText("Photo Ready").waitFor();}
+           assert.equal(await caption.inputValue(),captionText);assert.equal(await link.inputValue(),"");assert.equal(publishWrites,0);
+-          const expectedSource=coffeePrintedCreator==="on"?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":coffeeEquipmentCreator==="on"?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":bowersHeadphoneCreator==="on"?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html":jblHomeAudioCreator==="on"?"https://www.jbl.com/COVE-M1.html":keurigCreatorJourney==="on"?"https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker":sharkSourceJourney==="on"?"https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html":otterBoxSourceJourney==="on"?"https://www.otterbox.com/products/iphone-17-commuter-series-case":yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
++          const expectedSource=coffeePrintedCreator==="on"?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":coffeeEquipmentCreator==="on"?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":bowersHeadphoneCreator==="on"?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s3/301020.html":klipschAudioCreator==="on"?"https://www.klipsch.com/products/the-fives-ii-powered-speakers/":jblHomeAudioCreator==="on"?"https://www.jbl.com/COVE-M1.html":keurigCreatorJourney==="on"?"https://www.keurig.com/Brewers/Compact/K-Mini/p/K-Mini-Coffee-Maker":sharkSourceJourney==="on"?"https://www.sharkninja.com/shark-navigator-lift-away-deluxe-upright-vacuum/NV360.html":otterBoxSourceJourney==="on"?"https://www.otterbox.com/products/iphone-17-commuter-series-case":yetiCoolerMode&&yetiSourceJourney==="on"?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-45.html":yetiSourceJourney==="on"?"https://www.yeti.com/drinkware/tumblers/rambler-stackable-20oz.html":michelinSourceJourney==="on"?"https://www.michelinman.com/motorcycle/tires/michelin-road-6":kawasakiSourceJourney==="on"?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-500/2026-ninja-500":fragranceSourceJourney==="on"?"https://www.lelabofragrances.com/santal-33-147.html":watchSourceJourney==="on"?"https://www.citizenwatch.com/us/en/product/BN0211-50E":fishingSourceJourney==="on"?"https://daiwa.us/products/23-fuego-lt":null;
+           if(jblHomeAudioCreator||keurigCreatorJourney||coffeeEquipmentCreator||sharkSourceJourney||otterBoxSourceJourney||yetiSourceJourney||michelinSourceJourney||kawasakiSourceJourney||fishingSourceJourney||watchSourceJourney||fragranceSourceJourney){
+             const add=button("Add official product page"),replace=button("Replace with current official product page"),change=button("Change selected product");
+             if(expectedSource){
+               if(bowersHeadphoneCreator)await visibleText("Official headphone family page only. Your photo does not establish finish, limited edition or package.").waitFor();
++              else if(klipschAudioCreator)await visibleText("Official speaker family page only. Confirm the exact generation yourself; a photo does not establish finish, pair or package.").waitFor();
+               else if(jblHomeAudioCreator)await visibleText("Official home-audio family page only. Confirm the named speaker or soundbar yourself; a photo does not establish color, package or configuration.").waitFor();
+               if(coffeeEquipmentCreator)await visibleText("Official named coffee equipment page only. Confirm the exact product; the maker may display a default color or configuration. No variant is inferred from your photo.").waitFor();
+               if(keurigCreatorJourney)await visibleText("Official brewer family page only. Confirm the exact named brewer yourself; a photo does not establish the generation, color or bundle.").waitFor();
+@@ -14390,7 +14392,7 @@ test(discoveryPhotoRecovery
+               if(fragranceSourceJourney)await visibleText("Official fragrance format page only. The maker may show a default bottle size; your photo does not establish a size or package.").waitFor();
+               await add.press("Enter");assert.equal(await link.inputValue(),expectedSource);
+               await change.press("Enter");
+-              if(jblHomeAudioCreator){const other=bowersHeadphoneCreator?"Px7 S2e":"Cove P1";await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill(other);await button("Product suggestion: "+other).press("Enter");}
++              if(jblHomeAudioCreator){const other=bowersHeadphoneCreator?"Px7 S2e":klipschAudioCreator?"The Fives":"Cove P1";await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill(other);await button("Product suggestion: "+other).press("Enter");}
+               else if(coffeeEquipmentCreator){const other=coffeePrintedCreator?"Encore":"Encore ESP";await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill(other);await button("Product suggestion: "+other).press("Enter");}
+               else if(keurigCreatorJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("K-Mini Plus");await button("Product suggestion: K-Mini Plus Single Serve Coffee Maker").press("Enter");}
+               else if(sharkMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("LA492");await button("Product suggestion: Detect Upright Vacuum LA492, LA492").press("Enter");}
+@@ -14403,10 +14405,10 @@ test(discoveryPhotoRecovery
+               else if(watchSourceJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("NJ0150-56E");await button("Product suggestion: Tsuyosa NJ0150-56E, NJ0150-56E").press("Enter");}
+               else await button("Product suggestion: Regal LT").press("Enter");
+               assert.equal(await link.inputValue(),expectedSource);await visibleText("This official page may describe a different item. Review or remove it before posting.").waitFor();
+-              await replace.press("Enter");assert.equal(await link.inputValue(),coffeePrintedCreator?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":coffeeEquipmentCreator?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":bowersHeadphoneCreator?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s2e/300866.html":jblHomeAudioCreator?"https://www.jbl.com/COVE-P1.html":keurigCreatorJourney?"https://www.keurig.com/Coffee-Makers/K-Mini-Plus-Single-Serve-Coffee-Maker/p/K-Mini-Plus-Coffee-Maker":sharkMode?"https://www.sharkninja.com/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html":otterBoxMode?"https://www.otterbox.com/products/iphone-17-symmetry-series-case":yetiCoolerMode?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-65.html":yetiSourceJourney?"https://www.yeti.com/drinkware/tumblers/rambler-20oz.html":michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
++              await replace.press("Enter");assert.equal(await link.inputValue(),coffeePrintedCreator?"https://www.baratza.com/en-us/product/encore-coffee-grinder-zcg485":coffeeEquipmentCreator?"https://www.baratza.com/en-us/product/encore-esp-coffee-grinder-zcg495":bowersHeadphoneCreator?"https://www.bowerswilkins.com/en-us/product/over-ear-headphones/px7-s2e/300866.html":klipschAudioCreator?"https://www.klipsch.com/products/the-fives-powered-speakers":jblHomeAudioCreator?"https://www.jbl.com/COVE-P1.html":keurigCreatorJourney?"https://www.keurig.com/Coffee-Makers/K-Mini-Plus-Single-Serve-Coffee-Maker/p/K-Mini-Plus-Coffee-Maker":sharkMode?"https://www.sharkninja.com/shark-detect-lift-away-adv-corded-upright-vacuum/LA492.html":otterBoxMode?"https://www.otterbox.com/products/iphone-17-symmetry-series-case":yetiCoolerMode?"https://www.yeti.com/coolers/hard-coolers/tundra/tundra-65.html":yetiSourceJourney?"https://www.yeti.com/drinkware/tumblers/rambler-20oz.html":michelinSourceJourney?"https://www.michelinman.com/motorcycle/tires/michelin-road-6-gt":kawasakiSourceJourney?"https://www.kawasaki.com/en-us/motorcycle/ninja/sport/ninja-650/2026-ninja-650":fragranceSourceJourney?"https://www.lelabofragrances.com/bergamote-22-131.html":watchSourceJourney?"https://www.citizenwatch.com/us/en/product/NJ0150-56E":"https://daiwa.us/products/24-regal-lt");
+               await link.fill("https://example.invalid/creator-fishing-source");
+               await change.press("Enter");
+-              if(jblHomeAudioCreator){const original=bowersHeadphoneCreator?"Px7 S3":"Cove M1";await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill(original);await button("Product suggestion: "+original).press("Enter");}
++              if(jblHomeAudioCreator){const original=bowersHeadphoneCreator?"Px7 S3":klipschAudioCreator?"The Fives II":"Cove M1";await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill(original);await button("Product suggestion: "+original).press("Enter");}
+               else if(coffeeEquipmentCreator){const original=coffeePrintedCreator?"Encore ESP":"Encore";await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill(original);await button("Product suggestion: "+original).press("Enter");}
+               else if(keurigCreatorJourney){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("K-Mini");await button("Product suggestion: K-Mini Single Serve Coffee Maker").press("Enter");}
+               else if(sharkMode){await page.getByRole("textbox",{name:"Search products for selected brand",exact:true}).fill("NV360");await button("Product suggestion: Navigator Deluxe Upright Vacuum NV360, NV360").press("Enter");}
+diff --git a/scripts/test-reviewed-klipsch-readiness.mjs b/scripts/test-reviewed-klipsch-readiness.mjs
+new file mode 100644
+index 0000000..a95274c
+--- /dev/null
++++ b/scripts/test-reviewed-klipsch-readiness.mjs
+@@ -0,0 +1,18 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {readFileSync} from "node:fs";
++import {PGlite} from "@electric-sql/pglite";
++import doc from "../catalog-data/electronics/klipsch.json" with {type:"json"};
++const sql=readFileSync(new URL("./staging/read-klipsch-home-audio-readiness.sql",import.meta.url),"utf8");
++test("read-only named audio parent worksheet distinguishes exact, absent, edition, path, code or variant without private records",async t=>{
++ assert.match(sql,/begin transaction read only;/);assert.match(sql,/rollback;\s*$/);assert.doesNotMatch(sql,/\b(?:insert|update|delete|alter|create|drop|truncate)\b/i);
++ assert.doesNotMatch(sql,/public\.(?:products|profiles|user_events|feedback_ledger|listing_photos)\b/);
++ const db=new PGlite();t.after(()=>db.close());
++ await db.exec("create table catalog_categories(id int primary key,slug text,name text);create table catalog_subcategories(id int primary key,category_id int,parent_subcategory_id int,slug text,name text);create table catalog_brands(id int primary key,slug text,name text);create table catalog_product_families(id int primary key,brand_id int,subcategory_id int,slug text,name text);create table catalog_products(id int primary key,slug text,name text,brand_id int,subcategory_id int,family_id int,model_number text,status text,release_year int,upc text,gtin text,mpn text);create table catalog_product_variants(id int primary key,product_id int,slug text,name text);insert into catalog_categories values(1,'electronics','Electronics');insert into catalog_subcategories values(1,1,null,'audio','Audio'),(2,1,1,'home-audio','Home Audio'),(3,1,1,'portable-speakers','Portable Speakers');insert into catalog_brands values(1,'klipsch','Klipsch');insert into catalog_product_families values(1,1,2,'heritage-powered','Heritage Powered'),(2,1,2,'reference-premiere-bookshelf','Reference Premiere Bookshelf');");
++ const read=async()=>{const rows=(await db.exec(sql)).flatMap(r=>r.rows??[]);assert.equal(rows.length,1);return rows[0].named_electronics_parent_readiness;};
++ let r=await read();assert.deepEqual([r.expected_parents,r.exact_parents,r.ready],[12,0,false]);
++ for(const [i,p] of doc.products.entries())await db.query("insert into catalog_products(id,slug,name,brand_id,subcategory_id,family_id,status) values($1,$2,$3,1,2,$4,'active')",[i+1,p.slug,p.name,p.family=== "heritage-powered"?1:2]);
++ r=await read();assert.deepEqual([r.exact_parents,r.ready,r.apply_approved,r.physical_device_tested],[12,true,false,false]);
++ await db.exec("update catalog_products set name='unreviewed-edition' where id=1;update catalog_products set subcategory_id=3 where id=2;insert into catalog_product_variants values(1,3,'unreviewed-finish','unreviewed-color');update catalog_products set mpn='unreviewed-code' where id=4");
++ r=await read();assert.deepEqual(doc.products.map(p=>r.parents.find(x=>x.product_slug===p.slug).outcome),["identity-mismatch","path-family-mismatch","unexpected-variant","parent-code-or-status",...Array(8).fill("exact-parent")]);assert.doesNotMatch(JSON.stringify(r),/unreviewed-edition|unreviewed-finish|unreviewed-code/);
++});
