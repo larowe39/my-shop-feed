@@ -1,0 +1,19 @@
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 07b5e5d..1bb87b6 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -1837,6 +1837,14 @@ test(discoveryPhotoRecovery
+         url.pathname==="/public-item"&&url.search==="?ref=one&ref=two"&&route.request().method()==="GET"&&route.request().isNavigationRequest()){
+         return route.fulfill({status:200,contentType:"text/html",body:"<!doctype html><title>Fixture public source</title><h1>Fixture public source</h1>"});
+       }
++      // The browse Ledger journey visits the real Categories tab. Fulfill
++      // only the exact committed decorative cover URLs with fixture pixels,
++      // without forwarding a request or accepting arbitrary external origins.
++      if(process.env.PENCHANT_SMOKE_LEDGER_COLLECTION_TRIAGE==="browse"&&url.origin==="https://images.unsplash.com"&&
++        url.search==="?auto=format&fit=crop&w=800&q=80"&&route.request().method()==="GET"&&route.request().resourceType()==="image"&&
++        ["/photo-1490481651871-ab68de25d43d","/photo-1552346154-21d32810aba3","/photo-1522335789203-aabd1fc54bc9","/photo-1503376780353-7e6692767b70","/photo-1618221195710-dd6b41faaea6","/photo-1505740420928-5e560c06d30e","/photo-1501555088652-021faa106b9b","/photo-1522337360788-8b13dee7a37e","/photo-1517838277536-f5f99be501cd","/photo-1548036328-c9fa89d128fa","/photo-1441986300917-64674bd600d8"].includes(url.pathname)){
++        return route.fulfill({status:200,contentType:"image/png",body:png});
++      }
+       // Screenshot tiles are synthetic here. No requests leave the test host.
+       if ((process.env.PENCHANT_SMOKE_CUMULATIVE_ROOT_CLASSICAL === "1" || process.env.PENCHANT_SMOKE_RECOVERED_CREATOR_CLOTHING || process.env.PENCHANT_SMOKE_RECOVERED_FASHION || appearanceSmoke || phoneTabSymbols || categoryCoverFallback || (centeredCategorySelection && appAccountGateSmoke && feedWordmarkScroll) || workshopFirstCategoryPhoto || stageReturningPhotoHistory || departmentReturnSmoke || followingDiscoverySmoke || searchBrowseSmoke || searchFollowSmoke || guestOnboardingReturnSmoke || taggedGallerySetupSmoke || signupConfirmationSmoke || sellerFirstListing || browseRecoverySmoke || browseBackSmoke || taggedComposer === "food-drink-pilot" || taggedComposer === "food-drink-pilot-off") && url.origin === "https://images.unsplash.com" &&
+           route.request().resourceType() === "image") {

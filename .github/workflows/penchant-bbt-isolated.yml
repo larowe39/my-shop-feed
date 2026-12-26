@@ -22,13 +22,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium private Ledger across discovery route surfaces
+          - group: Chromium share panel light and dark
+            engine: chromium
+            suites: --suite sharePublicPostDarkPanel
+          - group: WebKit share panel light and dark
+            engine: webkit
+            suites: --suite webkitSharePublicPostDarkPanel
+          - group: Chromium replacement photo panel and transfer retry
+            engine: chromium
+            suites: --suite mockReplacementDarkPanel
+          - group: Chromium private Ledger browse cover fixture
             engine: chromium
             suites: --suite ledgerBrowseTriage
-          - group: WebKit private Ledger across discovery route surfaces
+          - group: WebKit private Ledger browse cover fixture
             engine: webkit
             suites: --suite webkitLedgerBrowseTriage
-          - group: Ledger report and isolated suite policy
+          - group: Appearance and exact photo action native source maps
             engine: native
             suites: ""
     steps:
@@ -1805,6 +1814,48 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact 2-file ledger-browse-private-receipts overlay.")
           PYOVERLAY
+      - name: Verify exact readable-photo-action-panels overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/readable-photo-action-panels")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="052392b11905f36629845b6246c55c6dddaf74fb00fa2336ea3cbbd491efe2ed" and len(m["files"])==4
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="b26bb4993d3a73e2fcff655aaaf7bf1707184ec26da3cf5c7dec39a6a7ce1949"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 4-file readable-photo-action-panels overlay.")
+          PYOVERLAY
+      - name: Verify exact ledger-browse-category-artwork overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/ledger-browse-category-artwork")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="b26bb4993d3a73e2fcff655aaaf7bf1707184ec26da3cf5c7dec39a6a7ce1949" and len(m["files"])==1
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="fe68729742dae9c69aa2f57b4292716b4fe461325caa64e91848a274ea076fd0"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact 1-file ledger-browse-category-artwork overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1814,12 +1865,13 @@ jobs:
           cd "$RUNNER_TEMP/penchant-source"
           npm ci --prefix tools/local-label-ocr --ignore-scripts --no-audit --no-fund
           node tools/local-label-ocr/stage-assets.mjs
-      - name: Verify Ledger report and suite policies
+      - name: Verify appearance and photo action native maps
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-summarize-feedback-ledger.mjs scripts/test-pilot-regressions.mjs
+          node --experimental-strip-types --test scripts/test-penchant-appearance.mjs scripts/test-pilot-regressions.mjs scripts/test-summarize-feedback-ledger.mjs scripts/test-loopback-route-transport.mjs
           npx --no-install tsc --noEmit
+          node scripts/check-native-pilot.mjs components/SharePublicPost.tsx components/StagingListingPhotoReplacement.tsx hooks/PenchantAppearance.tsx
 
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6

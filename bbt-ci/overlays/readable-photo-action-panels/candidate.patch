@@ -1,0 +1,317 @@
+diff --git a/components/SharePublicPost.tsx b/components/SharePublicPost.tsx
+index efa4b29..f00a109 100644
+--- a/components/SharePublicPost.tsx
++++ b/components/SharePublicPost.tsx
+@@ -1,5 +1,6 @@
+ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+ import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from "react-native";
++import { useAppearanceStyles } from "../hooks/PenchantAppearance";
+ import { REQUIRE_APP_ACCOUNT } from "../lib/requireAppAccount";
+ import { accountPostShareHref, photoCanBeShared, publicPostShareHref, startGuestPostShareCheck, type PublicPostShareRow } from "../lib/sharePublicPost";
+ 
+@@ -10,6 +11,7 @@ const publicKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
+ type ShareState = "checking" | "ready" | "not_public" | "timed_out" | "copied" | "manual";
+ 
+ export function SharePublicPost({ post }: { post: PublicPostShareRow & { title: string } }) {
++  const {styles,themedText}=useAppearanceStyles(baseStyles);
+   const href = (REQUIRE_APP_ACCOUNT ? accountPostShareHref : publicPostShareHref)(publicOrigin, post.id);
+   const [state, setState] = useState<ShareState | null>(null);
+   const request = useRef<ReturnType<typeof startGuestPostShareCheck> | null>(null);
+@@ -74,26 +76,26 @@ export function SharePublicPost({ post }: { post: PublicPostShareRow & { title:
+       <Pressable ref={checkButton} style={styles.button} accessibilityRole="button" onPress={() => void check()}
+         disabled={state === "checking"} aria-busy={state === "checking"}
+         accessibilityState={{ disabled: state === "checking", busy: state === "checking" }}>
+-        <Text style={styles.buttonText}>{state === "checking" ? "Checking post…" : "Share post"}</Text>
++        <Text style={themedText(styles.buttonText)}>{state === "checking" ? "Checking post…" : "Share post"}</Text>
+       </Pressable>
+-      {state === "timed_out" && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.copy}>
++      {state === "timed_out" && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={themedText(styles.copy)}>
+         Checking this photo took too long. Try Share post again.
+       </Text>}
+-      {state === "not_public" && <Text accessibilityRole="alert" style={styles.copy}>
++      {state === "not_public" && <Text accessibilityRole="alert" style={themedText(styles.copy)}>
+         {REQUIRE_APP_ACCOUNT ? "We couldn’t confirm this post can be shared right now." :
+           "We couldn’t confirm that someone without an account can open this post."}
+       </Text>}
+       {verifiedLink && (
+         <>
+-          <Text accessibilityLiveRegion="polite" style={styles.copy}>
++          <Text accessibilityLiveRegion="polite" style={themedText(styles.copy)}>
+             {state === "copied" ? "PENCHANT post link copied." : REQUIRE_APP_ACCOUNT
+               ? "Anyone with the link needs to sign in to see this PENCHANT photo."
+               : "This link opens the PENCHANT photo, not the product’s store."}
+           </Text>
+           <Pressable style={styles.button} accessibilityRole="button" onPress={() => void share()}>
+-            <Text style={styles.buttonText}>{Platform.OS === "web" ? "Copy or share post link" : "Open share options"}</Text>
++            <Text style={themedText(styles.buttonText)}>{Platform.OS === "web" ? "Copy or share post link" : "Open share options"}</Text>
+           </Pressable>
+-          {state === "manual" && <TextInput accessibilityLabel="PENCHANT post link to copy" style={styles.input}
++          {state === "manual" && <TextInput accessibilityLabel="PENCHANT post link to copy" style={themedText(styles.input)}
+             value={href} readOnly selectTextOnFocus autoCorrect={false} autoCapitalize="none" />}
+         </>
+       )}
+@@ -101,10 +103,10 @@ export function SharePublicPost({ post }: { post: PublicPostShareRow & { title:
+   );
+ }
+ 
+-const styles = StyleSheet.create({
++const baseStyles = StyleSheet.create({
+   actions: { marginTop: 6, alignItems: "flex-start", gap: 3 },
+   button: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, justifyContent: "center" },
+   buttonText: { color: "#28546b", fontSize: 14, fontWeight: "700" },
+   copy: { color: "#414a50", fontSize: 14, lineHeight: 20 },
+-  input: { minHeight: 44, width: "100%", borderWidth: 1, borderColor: "#777", borderRadius: 8, paddingHorizontal: 10 },
++  input: { minHeight: 44, width: "100%", color: "#111", backgroundColor: "#fff", borderWidth: 1, borderColor: "#777", borderRadius: 8, paddingHorizontal: 10 },
+ });
+diff --git a/components/StagingListingPhotoReplacement.tsx b/components/StagingListingPhotoReplacement.tsx
+index 288648e..a5c124c 100644
+--- a/components/StagingListingPhotoReplacement.tsx
++++ b/components/StagingListingPhotoReplacement.tsx
+@@ -2,6 +2,7 @@ import {photoCopy} from "../lib/photoSocialCopy";
+ import * as ImagePicker from "expo-image-picker";
+ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+ import { Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
++import { useAppearanceStyles } from "../hooks/PenchantAppearance";
+ import { useAuth } from "../hooks/AuthContext";
+ import { useProducts, type Product } from "../hooks/ProductsContext";
+ import { getListingPhotoFormat } from "../lib/listingDraft";
+@@ -22,6 +23,7 @@ type Draft = { photo: PickedListingPhoto; expectedPhoto: string | null };
+ export function StagingListingPhotoReplacement({
+   product, disabled, onBusy, onDraft,
+ }: { product: Product; disabled: boolean; onBusy: (busy: boolean) => void; onDraft: (hasDraft: boolean) => void }) {
++  const {styles,themedText,textStyle}=useAppearanceStyles(baseStyles);
+   const { session } = useAuth();
+   const { refresh } = useProducts();
+   const viewerId = session?.user.id;
+@@ -247,33 +249,33 @@ export function StagingListingPhotoReplacement({
+ 
+   if (!eligible) return null;
+   if (product.moderation) {
+-    return <Text style={styles.hint}>This photo has entered review, so it can’t be replaced in the Staging pilot. You can still edit the post’s text.</Text>;
++    return <Text style={themedText(styles.hint)}>This photo has entered review, so it can’t be replaced in the Staging pilot. You can still edit the post’s text.</Text>;
+   }
+   return (
+     <View style={styles.section}>
+-      <Text accessibilityRole="header" style={styles.title}>{photoCopy.replaceTitle}</Text>
+-      <Text style={styles.hint}>The current photo stays until the replacement is saved. This does not save your text edits.</Text>
++      <Text accessibilityRole="header" style={themedText(styles.title)}>{photoCopy.replaceTitle}</Text>
++      <Text style={themedText(styles.hint)}>The current photo stays until the replacement is saved. This does not save your text edits.</Text>
+       <Pressable ref={chooserButton} accessibilityRole="button"
+         disabled={disabled || busy || reopen || choosing} onPress={choose} style={styles.outline}>
+-        <Text>{draft ? "Choose a different photo" : "Choose replacement photo"}</Text>
++        <Text style={textStyle}>{draft ? "Choose a different photo" : "Choose replacement photo"}</Text>
+       </Pressable>
+       {choosing && (
+         <View style={styles.choiceNote}>
+-          <Text accessibilityLiveRegion="polite" aria-live="polite" style={styles.hint}>
++          <Text accessibilityLiveRegion="polite" aria-live="polite" style={themedText(styles.hint)}>
+             Finish choosing before saving a replacement, or keep your current selection.
+           </Text>
+           <Pressable ref={keepChooserButton} accessibilityRole="button" onPress={keepCurrentChoice} style={styles.outline}>
+-            <Text>Keep current selection</Text>
++            <Text style={textStyle}>Keep current selection</Text>
+           </Pressable>
+         </View>
+       )}
+-      {draft && <Text style={styles.hint}>Replacement selected, not yet saved.</Text>}
++      {draft && <Text style={themedText(styles.hint)}>Replacement selected, not yet saved.</Text>}
+       {TAGGED_PHOTO_COMPOSER&&draft&&<>
+-        {previewFailed?<Text accessibilityRole="alert" style={styles.hint}>This device couldn’t preview the selected replacement. Check the photo before saving or choose another.</Text>:
++        {previewFailed?<Text accessibilityRole="alert" style={themedText(styles.hint)}>This device couldn’t preview the selected replacement. Check the photo before saving or choose another.</Text>:
+           <Image source={{uri:draft.photo.uri}} accessible accessibilityLabel="Full selected replacement photo"
+             testID="selected-replacement-photo-frame" resizeMode="contain" style={[styles.replacementPreview,{aspectRatio:composerPhotoAspect(draft.photo.width,draft.photo.height)}]}
+             onError={()=>{if(mounted.current&&currentDraft.current===draft&&liveToken.current===token)setPreviewFailed(true);}}/>}
+-        <Text style={styles.hint}>Check the whole replacement photo for personal details. It has not been saved yet.</Text>
++        <Text style={themedText(styles.hint)}>Check the whole replacement photo for personal details. It has not been saved yet.</Text>
+       </>}
+       {draft && !reopen && (
+         <Pressable accessibilityRole="button" disabled={disabled || busy || choosing} style={styles.outline}
+@@ -284,29 +286,29 @@ export function StagingListingPhotoReplacement({
+             setAlert("");
+             setMessage("Replacement selection cleared. The current photo is unchanged.");
+           }}>
+-          <Text>Clear replacement selection</Text>
++          <Text style={textStyle}>Clear replacement selection</Text>
+         </Pressable>
+       )}
+       {draft && !reopen && (
+         <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: disabled || busy || choosing }}
+           disabled={disabled || busy || choosing} onPress={save} style={styles.primary}>
+-          <Text style={styles.primaryText}>{busy ? "Saving replacement…" : "Save replacement photo"}</Text>
++          <Text style={themedText(styles.primaryText)}>{busy ? "Saving replacement…" : "Save replacement photo"}</Text>
+         </Pressable>
+       )}
+       {awaitingPhoto && (
+         <Pressable accessibilityRole="button" accessibilityLabel="Check replacement photo"
+           accessibilityState={{ busy: checkingPhoto, disabled: disabled || checkingPhoto }}
+           disabled={disabled || checkingPhoto} onPress={checkEarlierReplacement} style={styles.outline}>
+-          <Text>{checkingPhoto ? "Checking replacement photo…" : "Check replacement photo"}</Text>
++          <Text style={textStyle}>{checkingPhoto ? "Checking replacement photo…" : "Check replacement photo"}</Text>
+         </Pressable>
+       )}
+-      {alert ? <Text accessibilityRole="alert" style={styles.alert}>{alert}</Text> : null}
+-      {message ? <Text accessibilityLiveRegion="polite">{message}</Text> : null}
++      {alert ? <Text accessibilityRole="alert" style={themedText(styles.alert)}>{alert}</Text> : null}
++      {message ? <Text accessibilityLiveRegion="polite" style={textStyle}>{message}</Text> : null}
+     </View>
+   );
+ }
+ 
+-const styles = StyleSheet.create({
++const baseStyles = StyleSheet.create({
+   section: { padding: 14, borderWidth: 1, borderColor: "#ddd", borderRadius: 12, gap: 8 },
+   title: { fontSize: 17, fontWeight: "700" },
+   hint: { color: "#555", lineHeight: 19 },
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 844e978..fd5ce7b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -1209,6 +1209,8 @@ const suites = Object.freeze({
+   photoCaptionPilot: { PENCHANT_SMOKE_PHOTO_CAPTION_PILOT: "1" },
+   photoLedPilot: { PENCHANT_SMOKE_PHOTO_LED_PILOT: "1" },
+   sharePublicPost: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1" },
++  sharePublicPostDarkPanel:{PENCHANT_SMOKE_SHARE_PUBLIC_POST:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitSharePublicPostDarkPanel:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_SHARE_PUBLIC_POST:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   sharePublicPostImageProbe: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_POST_IMAGE_PROBE: "1" },
+   sharePublicPostDeadline: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_POST_DEADLINE: "1" },
+   inviteGuestEmptyDiscovery: { PENCHANT_SMOKE_SHARE_PUBLIC_POST: "1", PENCHANT_SMOKE_SHARE_PUBLIC_CAPTION: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_SAVE: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_REVOKED: "1", PENCHANT_SMOKE_GUEST_SHARED_POST_ALTERNATE: "1", PENCHANT_SMOKE_GUEST_EMPTY_DISCOVERY: "1" },
+@@ -1455,6 +1457,7 @@ const suites = Object.freeze({
+   webkitPrivatePhotoAppearanceContrast:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_CONTRAST:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   privatePhotoIgnoredAbortDeadline:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_PRIVATE_PHOTO_DEADLINE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   mockPrivatePhoto: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1" },
++  mockReplacementDarkPanel:{PENCHANT_SMOKE_STAGING_LISTING_PHOTOS:"1",PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT:"1",PENCHANT_SMOKE_ACTION_PANEL_DARK:"1"},
+   mockReplacementLostReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "1" },
+   mockTaggedReplacementHeldReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_HELD_RECEIPT: "1", PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" },
+   mockTaggedReplacementLostReceipt: { PENCHANT_SMOKE_STAGING_LISTING_PHOTOS: "1", PENCHANT_SMOKE_STAGING_PHOTO_REPLACEMENT: "1", PENCHANT_SMOKE_STAGING_REPLACEMENT_LOST_ACK: "1", PENCHANT_SMOKE_TAGGED_REPLACEMENT: "1" },
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index f7cbb28..07b5e5d 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -507,6 +507,7 @@ const feedWordmarkScroll = process.env.PENCHANT_SMOKE_FEED_WORDMARK_SCROLL === "
+ const appAccountHistory = process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "history";
+ const webInstallSmoke=process.env.PENCHANT_SMOKE_WEB_INSTALL_SHELL;
+ const appearanceSmoke = process.env.PENCHANT_SMOKE_APPEARANCE === "1";
++const actionPanelDark=process.env.PENCHANT_SMOKE_ACTION_PANEL_DARK==="1";
+ const appAccountGateSmoke = appearanceSmoke || process.env.PENCHANT_SMOKE_ACCOUNT_GATE === "1" || appAccountHistory;
+ const signOutRetrySmoke = process.env.PENCHANT_SMOKE_SIGN_OUT_RETRY === "1";
+ const passwordSmoke = process.env.PENCHANT_SMOKE_PASSWORD_VISIBILITY === "1";
+@@ -639,7 +640,7 @@ function exportWeb(dir, origin, tempRoot) {
+         EXPO_PUBLIC_PENCHANT_DISCOVER_COLLECTION_HOLD: "1", EXPO_PUBLIC_PENCHANT_INDEPENDENT_PRIVATE_COLLECTIONS: "1",
+         EXPO_PUBLIC_PENCHANT_PROFILE_COLLECTIONS: "1",
+       } : {}),
+-      ...(appearanceSmoke||privatePhotoContrast||process.env.PENCHANT_SMOKE_DISCOVERY_PRACTICE_DARK==="1"||process.env.PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME||process.env.PENCHANT_SMOKE_PHONE_TAB_CONTRAST==="1" ? { EXPO_PUBLIC_PENCHANT_APPEARANCE_PILOT: "1" } : {}),
++      ...(appearanceSmoke||privatePhotoContrast||actionPanelDark||process.env.PENCHANT_SMOKE_DISCOVERY_PRACTICE_DARK==="1"||process.env.PENCHANT_SMOKE_LABEL_CROP_CONTROL_THEME||process.env.PENCHANT_SMOKE_PHONE_TAB_CONTRAST==="1" ? { EXPO_PUBLIC_PENCHANT_APPEARANCE_PILOT: "1" } : {}),
+       ...(process.env.PENCHANT_SMOKE_RICHMOND_BRAND==="1"?{EXPO_PUBLIC_PENCHANT_RICHMOND_BRAND:"1"}:{}),
+       ...(categoryPhotoWall || categoryPhotoGestures ? { EXPO_PUBLIC_PENCHANT_CATEGORY_PHOTO_WALL: "1" } : {}),
+       ...(rootCategoryDirectoryMode&&rootCategoryDirectoryMode!=="off"?{EXPO_PUBLIC_PENCHANT_ROOT_CATEGORY_PHOTO_WALL:"1"}:{}),
+@@ -1855,7 +1856,7 @@ test(discoveryPhotoRecovery
+ 
+     page = await context.newPage();
+     page.setDefaultTimeout(12_000);
+-    if(privatePhotoContrast)await page.emulateMedia({colorScheme:"dark"});
++    if(privatePhotoContrast||actionPanelDark)await page.emulateMedia({colorScheme:"dark"});
+     const rotationWebKit=appWebKit&&process.env.PENCHANT_SMOKE_ORGANIZER_SCOPE_ROTATION==="1";
+     const rotationTrace={failed:[],badResponses:[],pageErrors:[]};
+     let rotationPhase="created page";
+@@ -1872,6 +1873,20 @@ test(discoveryPhotoRecovery
+       if(rotationWebKit)rotationTrace.pageErrors.push({route:fixturePath(),phase:rotationPhase,localModule:error.message.includes("/_expo/static/js/web/")});
+     });
+     const visibleText = (label) => page.getByText(label, { exact: true }).filter({ visible: true });
++    const actionPanelContrast=async(target,label,theme)=>{
++      await target.waitFor();
++      const result=await target.evaluate(el=>{
++        const ink=getComputedStyle(el).color;let node=el,background="";
++        while(node){const bg=getComputedStyle(node).backgroundColor;if(bg!=="transparent"&&bg!=="rgba(0, 0, 0, 0)"){background=bg;break;}node=node.parentElement;}
++        const l=css=>{const m=/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*1)?\)$/.exec(css);if(!m)throw Error("Expected opaque interface colors: "+css);return m.slice(1,4).map(Number).reduce((n,v,i)=>{const x=v/255;return n+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);},0);};
++        const a=l(ink),b=l(background);return {ink,background,backgroundLuminance:b,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
++      });
++      console.log("Synthetic photo action contrast",JSON.stringify({label,theme,...result}));
++      assert.ok(result.ratio>=4.5,label+" "+theme+" contrast "+result.ratio);
++      if(theme==="dark")assert.ok(result.backgroundLuminance<.18,label+" dark background");
++      return result;
++    };
++
+     const signInFromProfile = async () => {
+       await page.goto(origin + "/profile");
+       await page.getByRole("button", { name: "Sign In", exact: true }).click();
+@@ -9892,6 +9907,7 @@ test(discoveryPhotoRecovery
+       await page.goto(origin + listingPath);
+       const postShare = page.getByRole("button", { name: "Share post", exact: true });
+       const copyPost = page.getByRole("button", { name: "Copy or share post link", exact: true });
++      if(actionPanelDark)await actionPanelContrast(postShare.getByText("Share post",{exact:true}),"Share post","dark");
+       if (sharePublicPostDeadline) {
+         try {
+           await postShare.press("Enter");
+@@ -9912,6 +9928,7 @@ test(discoveryPhotoRecovery
+       await postShare.click();
+       await page.getByRole("alert").filter({ hasText: shareAccountPostSmoke ? "can be shared right now" : "without an account" }).waitFor();
+       assert.equal(await copyPost.count(), 0);
++      if(actionPanelDark)await actionPanelContrast(page.getByRole("alert").filter({hasText:shareAccountPostSmoke?"can be shared right now":"without an account"}),"Share unavailable","dark");
+       allowGuest = true;
+       await postShare.click();
+       if (sharePublicPostImageProbe) {
+@@ -9945,8 +9962,26 @@ test(discoveryPhotoRecovery
+         await postShare.click();
+       }
+       if (shareAccountPostSmoke) await visibleText("Anyone with the link needs to sign in to see this PENCHANT photo.").waitFor();
++      if(actionPanelDark){
++        const dark=await actionPanelContrast(copyPost.getByText("Copy or share post link",{exact:true}),"Verified copy action","dark");
++        const count=guestChecks;await page.emulateMedia({colorScheme:"light"});
++        await page.waitForFunction(c=>[...document.querySelectorAll("div,span")].some(el=>el.childElementCount===0&&el.textContent==="Copy or share post link"&&getComputedStyle(el).color!==c),dark.ink);
++        const light=await actionPanelContrast(copyPost.getByText("Copy or share post link",{exact:true}),"Verified copy action","light");
++        assert.notEqual(dark.background,light.background);assert.equal(guestChecks,count);
++        await page.emulateMedia({colorScheme:"dark"});
++        await page.waitForFunction(c=>[...document.querySelectorAll("div,span")].some(el=>el.childElementCount===0&&el.textContent==="Copy or share post link"&&getComputedStyle(el).color!==c),light.ink);
++      }
+       await copyPost.click();
+       await visibleText("PENCHANT post link copied.").waitFor();
++      if(actionPanelDark){
++        await actionPanelContrast(visibleText("PENCHANT post link copied."),"Copied message","dark");
++        const count=guestChecks;
++        await page.evaluate(()=>{Object.defineProperty(navigator,"clipboard",{configurable:true,value:{async writeText(){throw Error("Fixture clipboard unavailable");}}});});
++        await copyPost.click();
++        const manual=page.getByRole("textbox",{name:"PENCHANT post link to copy",exact:true});
++        await actionPanelContrast(manual,"Manual share-link field","dark");assert.ok((await manual.inputValue()).includes(productId));
++        assert.equal(guestChecks,count);
++      }
+       const copied = await page.evaluate(() => window.fixtureCopiedPublicPost);
+       if (shareAccountPostSmoke) {
+         assert.equal(copied, "https://penchant-share-test.example.invalid/sign-in?listing=" + productId);
+@@ -26911,6 +26946,11 @@ test(discoveryPhotoRecovery
+       assert.equal(await page.getByRole("button", { name: "Choose replacement photo", exact: true }).count(), 0);
+       await page.goto(`${origin}/edit/${productId}`);
+       await visibleText("Replace listing photo").waitFor();
++      if(actionPanelDark){
++        await actionPanelContrast(visibleText("Replace listing photo"),"Replacement heading","dark");
++        await actionPanelContrast(visibleText("The current photo stays until the replacement is saved. This does not save your text edits."),"Replacement explanation","dark");
++        await actionPanelContrast(visibleText("Choose replacement photo"),"Replacement picker","dark");
++      }
+       const titleField = page.getByRole("textbox", { name: taggedReplacement ? "Caption" : "Title", exact: true });
+       const choose = async (name) => {
+         const [picker] = await Promise.all([
+@@ -26935,6 +26975,17 @@ test(discoveryPhotoRecovery
+         }else assert.equal(await frame.count(),0);
+       };
+       await choose("Choose replacement photo");
++      if(actionPanelDark){
++        const dark=await actionPanelContrast(visibleText("Replacement selected, not yet saved."),"Selected replacement","dark");
++        await actionPanelContrast(visibleText("Clear replacement selection"),"Clear replacement","dark");
++        await actionPanelContrast(visibleText("Save replacement photo"),"Save replacement","dark");
++        await page.emulateMedia({colorScheme:"light"});
++        await page.waitForFunction(c=>[...document.querySelectorAll("div,span")].some(el=>el.childElementCount===0&&el.textContent==="Replacement selected, not yet saved."&&getComputedStyle(el).color!==c),dark.ink);
++        const light=await actionPanelContrast(visibleText("Replacement selected, not yet saved."),"Selected replacement","light");
++        assert.notEqual(dark.background,light.background);assert.deepEqual(replacementCounts,{uploads:0,requests:0,commits:0});
++        await page.emulateMedia({colorScheme:"dark"});
++        await page.waitForFunction(c=>[...document.querySelectorAll("div,span")].some(el=>el.childElementCount===0&&el.textContent==="Replacement selected, not yet saved."&&getComputedStyle(el).color!==c),light.ink);
++      }
+       const back = page.getByRole("button", { name: /Back$/ });
+       const discard = page.getByRole("heading", { name: "Discard unsaved changes?", exact: true });
+       await back.press("Enter");
+@@ -26973,6 +27024,7 @@ test(discoveryPhotoRecovery
+       const savePhoto = page.getByRole("button", { name: "Save replacement photo", exact: true });
+       await savePhoto.click();
+       await visibleText("Couldn’t upload the replacement. The old photo is still in place. Try again.").waitFor();
++      if(actionPanelDark)await actionPanelContrast(visibleText("Couldn’t upload the replacement. The old photo is still in place. Try again."),"Replacement transfer error","dark");
+       assert.deepEqual(replacementCounts, { uploads: 1, requests: 0, commits: 0 });
+       assert.equal(photoFixture.ownerUrl, oldPhoto);
+       await savePhoto.evaluate((button) => { button.click(); button.click(); });
