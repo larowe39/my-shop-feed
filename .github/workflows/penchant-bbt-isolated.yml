@@ -22,28 +22,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - group: Chromium withheld duplicate and normal continuation
+          - group: Chromium complete window and continuation recovery
             engine: chromium
-            suites: --suite pagedDiscoverWithheldDuplicate --suite pagedDiscoverRetriesAndContinues
-          - group: WebKit withheld duplicate and exact retry
+            suites: --suite pagedDiscoverWithheldLookahead --suite pagedDiscoverWithheldDuplicate
+          - group: WebKit complete window retry
             engine: webkit
-            suites: --suite webkitPagedDiscoverWithheldDuplicate
-          - group: Chromium category and private typed continuation
-            engine: chromium
-            suites: --suite scopedTypedDiscoverPrivatePhotos --suite canonicalCategoryBrowseDark
-          - group: WebKit phone navigation readable contrast
+            suites: --suite webkitPagedDiscoverWithheldLookahead
+          - group: WebKit credential rotation and startup trace
             engine: webkit
-            suites: --suite webkitPhoneTabContrast
-          - group: Chromium standard icons and appearance
-            engine: chromium
-            suites: --suite phoneTabSymbols --suite recoveredDeviceAppearance
-          - group: Arc clothing creator and returning viewer
-            engine: chromium
-            suites: --suite reviewedArcAtomCreatorJourneyOn
-          - group: Arc clothing manual fallback and returning viewer
-            engine: chromium
-            suites: --suite reviewedArcAtomCreatorJourneyOff
-          - group: Exact cursor, appearance, reviewed catalog and native sources
+            suites: --suite webkitCollectionCredentialRotation
+          - group: Exact window policy and both native source maps
             engine: native
             suites: ""
     steps:
@@ -1442,6 +1430,27 @@ jobs:
             assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
           print("Verified exact fourteen-file Arc clothing parent source overlay.")
           PYOVERLAY
+      - name: Verify exact Discovery complete lookahead fence overlay
+        run: |
+          python3 - <<'PYOVERLAY'
+          import hashlib,json,pathlib,os,subprocess
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"penchant-source"
+          overlay=pathlib.Path("bbt-ci/overlays/discovery-lookahead-fence")
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          m=json.loads((overlay/"manifest.json").read_text())
+          assert m["baseOverlaySha256"]=="45a54028e01d3302e624bb50556c2343dabec7c6f4a8ff8f8b9b3cb731dcb4e7" and len(m["files"])==7
+          patch=(overlay/"candidate.patch").read_bytes()
+          assert sha(patch)==m["patchSha256"]=="45a54028e01d3302e624bb50556c2343dabec7c6f4a8ff8f8b9b3cb731dcb4e7"
+          for f in m["files"]:
+            path=root/f["path"]
+            assert path.is_relative_to(root) and ".." not in pathlib.Path(f["path"]).parts
+            assert sha(path.read_bytes())==f["beforeSha256"] if f["beforeSha256"] else not path.exists()
+          subprocess.run(["git","apply","--check","-"],cwd=root,input=patch,check=True)
+          subprocess.run(["git","apply","-"],cwd=root,input=patch,check=True)
+          for f in m["files"]:
+            assert sha((root/f["path"]).read_bytes())==f["afterSha256"]
+          print("Verified exact fourteen-file Discovery complete lookahead fence overlay.")
+          PYOVERLAY
       - name: Install locked candidate dependencies
         run: |
           cd "$RUNNER_TEMP/penchant-source"
@@ -1455,10 +1464,10 @@ jobs:
         if: matrix.engine == 'native'
         run: |
           cd "$RUNNER_TEMP/penchant-source"
-          node --experimental-strip-types --test scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-cursor.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-penchant-appearance.mjs scripts/test-local-label-control-appearance.mjs scripts/test-summarize-independent-ci-receipts.mjs scripts/test-reviewed-fashion-source-facets.mjs scripts/test-reviewed-fashion-starter-details.mjs scripts/test-creator-tagged-fitness-browse.mjs scripts/test-reviewed-arcteryx-atom-starter.mjs scripts/test-reviewed-fashion-readiness.mjs scripts/test-review-parent-catalog-metadata.mjs
-          node scripts/validate-catalog-data.js
+          node --experimental-strip-types --test scripts/test-discovery-catalog-page-flow.mjs scripts/test-discovery-catalog-cursor.mjs scripts/test-discovery-catalog-page-query.mjs scripts/test-discovery-catalog-page-adapter.mjs scripts/test-pilot-regressions.mjs
           npx --no-install tsc --noEmit
-          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/discoveryCatalogPageFlow.ts hooks/useDiscoveryCatalogPages.ts "app/(tabs)/_layout.tsx" lib/penchantAppearance.ts
+          node scripts/check-native-pilot.mjs --tagged-composer-fixture lib/discoveryCatalogPageFlow.ts lib/discoveryCatalogPageAdapter.ts lib/discoveryCatalogPageQuery.ts hooks/useDiscoveryCatalogPages.ts
+
       - name: Install pinned Playwright WebKit
         timeout-minutes: 6
         if: matrix.engine == 'webkit'

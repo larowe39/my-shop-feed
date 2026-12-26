@@ -1,0 +1,216 @@
+diff --git a/lib/discoveryCatalogPageAdapter.ts b/lib/discoveryCatalogPageAdapter.ts
+index cdd438f..ff2ad81 100644
+--- a/lib/discoveryCatalogPageAdapter.ts
++++ b/lib/discoveryCatalogPageAdapter.ts
+@@ -62,7 +62,7 @@ export function makeDiscoveryPageReader<Row extends CatalogReference>(
+     if(typed!==undefined&&data.some(row=>!typedPhotoScopeMatches(row,typed)))throw Error("Couldn’t read more title or brand photos.");
+     const sameViewer = await auth.readSession();
+     if (sameViewer?.viewerId !== viewer || sameViewer.token!==session.token || signal.aborted) throw new Error("This photo request expired.");
+-    return splitDiscoveryCatalogWindow(data as Row[],size);
++    return splitDiscoveryCatalogWindow(data as Row[],size,after);
+   },options.deadlineMs ?? 8_000,ownerSignal);
+   };
+ }
+diff --git a/lib/discoveryCatalogPageFlow.ts b/lib/discoveryCatalogPageFlow.ts
+index 9b6b770..d211dd7 100644
+--- a/lib/discoveryCatalogPageFlow.ts
++++ b/lib/discoveryCatalogPageFlow.ts
+@@ -2,7 +2,7 @@ import { catalogMarker, classifyDiscoveryCatalogPage, type CatalogMarker, type C
+ 
+ type FetchPage<Row extends CatalogReference> = (input: {
+   after?: CatalogMarker; size: number; signal: AbortSignal;
+-}) => Promise<{ rows: readonly Row[]; hasMore?: boolean }>;
++}) => Promise<{ rows: readonly Row[]; hasMore?: boolean; lookahead?:CatalogMarker }>;
+ export type DiscoveryPageDelta<Row> =
+   | { status: "merged"; rows: readonly Row[]; more: boolean }
+   | { status: "retry" | "stale" | "ignored" };
+@@ -51,6 +51,15 @@ export function createDiscoveryPageFlow<Row extends CatalogReference>(
+         if (seen.has(id) || pageIds.has(id)) return {status:"retry"};
+         pageIds.add(id);
+       }
++      // The adapter's lookahead is not consumed. It may be deleted or
++      // moderated before the next request, but cannot repeat any known raw ID.
++      if(page.lookahead){
++        const lookahead=catalogMarker({id:page.lookahead.id,created_at:page.lookahead.createdAt});
++        if(!lookahead||page.hasMore!==true||marker.kind!=="more"||
++          seen.has(lookahead.id)||pageIds.has(lookahead.id)||
++          classifyDiscoveryCatalogPage([{id:lookahead.id,created_at:lookahead.createdAt}],
++            {size:1,after:marker.after,hasMore:false}).kind==="retry")return {status:"retry"};
++      }
+       for (const row of page.rows) {
+         if (canShow(row)) updates.push(row);
+       }
+diff --git a/lib/discoveryCatalogPageQuery.ts b/lib/discoveryCatalogPageQuery.ts
+index 42a0b4d..4ad6a00 100644
+--- a/lib/discoveryCatalogPageQuery.ts
++++ b/lib/discoveryCatalogPageQuery.ts
+@@ -1,4 +1,4 @@
+-import { catalogMarker, type CatalogMarker } from "./discoveryCatalogCursor.ts";
++import { catalogMarker, classifyDiscoveryCatalogPage, type CatalogMarker, type CatalogReference } from "./discoveryCatalogCursor.ts";
+ 
+ const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+ export const MAX_FOLLOWED_CREATOR_PAGE_SCOPE=64;
+@@ -68,8 +68,21 @@ export function discoveryCatalogPageQuery(size: number, after?: CatalogMarker, i
+   return params;
+ }
+ 
+-export function splitDiscoveryCatalogWindow<Row>(window: readonly Row[], size: number) {
++export function splitDiscoveryCatalogWindow<Row extends CatalogReference>(window: readonly Row[], size: number, after?:CatalogMarker) {
+   if (!Number.isInteger(size) || size < 1 || size > 200) throw new RangeError("Invalid discovery page size");
+   if (!Array.isArray(window) || window.length > size + 1) throw new Error("Invalid discovery catalog page");
+-  return { rows: window.slice(0,size), hasMore: window.length > size };
++  // The extra row is evidence that the same ordered query has a continuation.
++  // Validate its identity too, but never render it or move the cursor past it.
++  const ids = new Set(after ? [after.id.toLowerCase()] : []);
++  let previous=after;
++  for (const row of window) {
++    const marker=row && typeof row==="object" ? catalogMarker(row) : null;
++    if (!marker || ids.has(marker.id) ||
++      classifyDiscoveryCatalogPage([row],{size:1,after:previous,hasMore:false}).kind==="retry")
++      throw new Error("Invalid discovery catalog page");
++    ids.add(marker.id);
++    previous=marker;
++  }
++  const hasMore=window.length>size;
++  return {rows:window.slice(0,size),hasMore,...(hasMore&&previous?{lookahead:previous}:{})};
+ }
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index ac82ba5..2b0b797 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -746,6 +746,8 @@ const suites = Object.freeze({
+     PENCHANT_SMOKE_DISCOVER_INTERRUPTED_TAP: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   touchDiscoverDoubleLike: { PENCHANT_SMOKE_DISCOVER_WEB_DOUBLE_TAP_LIKE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+   accountGateBlocksAppRoutesUntilSignIn: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
++  pagedDiscoverWithheldLookahead: { PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_LOOKAHEAD:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
++  webkitPagedDiscoverWithheldLookahead: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_LOOKAHEAD:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   pagedDiscoverWithheldDuplicate: { PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_DUPLICATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   webkitPagedDiscoverWithheldDuplicate: { PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_PAGED_DISCOVER:"1",PENCHANT_SMOKE_PAGED_DISCOVER_WALL:"1",PENCHANT_SMOKE_PAGED_DISCOVER_DUPLICATE:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off" },
+   pagedDiscoverRetriesAndContinues: { PENCHANT_SMOKE_ACCOUNT_GATE: "1", PENCHANT_SMOKE_PAGED_DISCOVER: "1", PENCHANT_SMOKE_ACCOUNT_DELETION: "off" },
+diff --git a/scripts/test-discovery-catalog-page-adapter.mjs b/scripts/test-discovery-catalog-page-adapter.mjs
+index e9f4a19..595a7f9 100644
+--- a/scripts/test-discovery-catalog-page-adapter.mjs
++++ b/scripts/test-discovery-catalog-page-adapter.mjs
+@@ -10,7 +10,7 @@ test("reads a bounded photo-only window using the current viewer and never write
+  const p=makeDiscoveryPageReader(url,"fixture-publishable","a",{readSession:async()=>viewer("a")},async (u,opts)=>{
+    calls.push([u,opts]);return new Response(JSON.stringify([row(5),row(4),row(3)]));
+  });
+- assert.deepEqual(await p({size:2,signal:new AbortController().signal}),{rows:[row(5),row(4)],hasMore:true});
++ assert.deepEqual(await p({size:2,signal:new AbortController().signal}),{rows:[row(5),row(4)],hasMore:true,lookahead:{id:row(3).id,createdAt:row(3).created_at}});
+  assert.equal(calls.length,1);const [u,opts]=calls[0];
+  assert.equal(u.origin,url); assert.equal(u.pathname,"/rest/v1/products");
+  assert.equal(u.searchParams.get("limit"),"3"); assert.equal(opts.method,"GET");
+@@ -132,7 +132,7 @@ test("typed-photo reader refuses an out-of-query lookahead before any partial me
+  },{typedPhotoQuery:"Fixture Spindle"});
+  const signal=new AbortController().signal;
+  await assert.rejects(p({size:2,signal}),/title or brand photos/);foreign=false;
+- assert.deepEqual(await p({size:2,signal}),{rows:[match(5),match(4)],hasMore:true});
++ assert.deepEqual(await p({size:2,signal}),{rows:[match(5),match(4)],hasMore:true,lookahead:{id:row(3).id,createdAt:row(3).created_at}});
+  assert.equal(calls.length,2);assert.equal(calls[0].toString(),calls[1].toString());
+  assert.equal(calls[0].get("and"),"(or(title.ilike.*fixture*,brand.ilike.*fixture*),or(title.ilike.*spindle*,brand.ilike.*spindle*))");
+ });
+@@ -147,3 +147,21 @@ test("typed-photo reader rejects invalid scope, wrong session and late results",
+  await assert.rejects(p({size:2,signal:new AbortController().signal}),/Sign in/);assert.equal(calls,0);
+  active=viewer("a");await assert.rejects(p({size:2,signal:new AbortController().signal}),/expired/);assert.equal(calls,1);
+ });
++
++test("a malformed, out-of-order, or duplicate lookahead rejects the entire window before disclosure",async()=>{
++ const boundary={id:row(7).id,createdAt:row(7).created_at};
++ const invalid=[null,row(6),{...row(5),created_at:"2026-12-20T13:05:12.123456Z"},{...row(7),created_at:"2026-12-20T13:05:12.123456Z"},{...row(3),created_at:"2026-02-30T01:00:00Z"}];
++ let index=0;const calls=[];
++ const read=makeDiscoveryPageReader(url,"fixture-publishable","a",{readSession:async()=>viewer("a")},async(u)=>{
++  calls.push(u.searchParams.toString());return Response.json([row(5),row(4),index<invalid.length?invalid[index++]:row(3)]);
++ });
++ for(const unused of invalid)await assert.rejects(read({size:2,after:boundary,signal:new AbortController().signal}),/Invalid discovery catalog page/);
++ assert.deepEqual(await read({size:2,after:boundary,signal:new AbortController().signal}),{rows:[row(5),row(4)],hasMore:true,lookahead:{id:row(3).id,createdAt:row(3).created_at}});
++ assert.equal(new Set(calls).size,1);
++});
++test("a maximum-size window validates all 201 raw rows, without returning its lookahead",async()=>{
++ const all=Array.from({length:201},(_,i)=>row(201-i));
++ const read=makeDiscoveryPageReader(url,"fixture-publishable","a",{readSession:async()=>viewer("a")},async()=>Response.json(all));
++ const result=await read({size:200,signal:new AbortController().signal});
++ assert.deepEqual(result.rows,all.slice(0,200));assert.equal(result.hasMore,true);assert.equal(result.lookahead.id,row(1).id);
++});
+diff --git a/scripts/test-discovery-catalog-page-flow.mjs b/scripts/test-discovery-catalog-page-flow.mjs
+index 9ddf516..2d05857 100644
+--- a/scripts/test-discovery-catalog-page-flow.mjs
++++ b/scripts/test-discovery-catalog-page-flow.mjs
+@@ -145,3 +145,20 @@ test("a new viewer may legitimately see a previously withheld photo after scope
+  current="b";flow.reset("account-b");
+  assert.deepEqual(await flow.next("account-b"),{status:"merged",rows:[row(5)],more:false});
+ });
++
++test("previously withheld photo cannot return as contradictory lookahead or advance the raw cursor",async()=>{
++ const calls=[];let attempts=0;
++ const {catalogMarker}=await import("../lib/discoveryCatalogCursor.ts");
++ const flow=createDiscoveryPageFlow(async({after})=>{
++   calls.push(after);attempts++;
++   if(attempts===1)return {rows:[row(9,true),row(8)],hasMore:true,lookahead:catalogMarker(row(7))};
++   if(attempts===2)return {rows:[row(7),row(6)],hasMore:true,
++     lookahead:catalogMarker({...row(9),created_at:"2020-01-01T00:00:00Z"})};
++   return {rows:[row(7),row(6)],hasMore:true,lookahead:catalogMarker(row(5))};
++ },r=>!r.hidden,2);
++ flow.reset("a");
++ assert.deepEqual((await flow.next("a")).rows,[row(8)]);
++ assert.deepEqual(await flow.next("a"),{status:"retry"});
++ assert.deepEqual((await flow.next("a")).rows,[row(7),row(6)]);
++ assert.deepEqual(calls[1],calls[2]);
++});
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 5315794..9917bf8 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -19930,6 +19930,7 @@ test(discoveryPhotoRecovery
+       }));
+       const verifyDetail = process.env.PENCHANT_SMOKE_PAGED_DISCOVER_DETAIL === "1";
+       const contradictoryOlderPage=process.env.PENCHANT_SMOKE_PAGED_DISCOVER_DUPLICATE==="1";
++      const contradictoryLookahead=process.env.PENCHANT_SMOKE_PAGED_DISCOVER_LOOKAHEAD==="1";
+       let detailReads=0;
+       if (verifyDetail) await page.route((u)=>u.origin===origin && u.pathname==="/rest/v1/products" &&
+         u.searchParams.get("id")==="eq."+entries[120].id, (route)=>{
+@@ -19954,6 +19955,12 @@ test(discoveryPhotoRecovery
+         if(contradictoryOlderPage&&attempts===3)return route.fulfill({json:[
+           entries[120],{...entries[2],title:"Withheld duplicate fixture",created_at:"2026-12-21T08:00:00.011111Z",product_moderation:null},
+         ]});
++        if(contradictoryLookahead&&attempts===3)return route.fulfill({json:[
++          entries[120],...Array.from({length:119},(_,i)=>({...entries[120],
++            id:"90000000-0000-4000-8000-"+String(670-i).padStart(12,"0"),
++            title:"Uncommitted continuation "+i})),
++          {...entries[2],title:"Withheld lookahead fixture",created_at:"2026-12-21T08:00:00.011111Z",product_moderation:null},
++        ]});
+         return route.fulfill({json:[entries[120]]});
+       });
+       await page.goto(origin + "/sign-in");
+@@ -19990,12 +19997,16 @@ test(discoveryPhotoRecovery
+           p.scrollTop=p.scrollHeight;
+         });
+         const older = page.getByRole("button",{name:"Open Paged photo 120",exact:true});
+-        if(contradictoryOlderPage){
++        if(contradictoryOlderPage||contradictoryLookahead){
+           const retry=page.getByRole("button",{name:"Retry more photos",exact:true});
+           await retry.waitFor();
+           assert.equal(await older.count(),0,"no partial page from contradictory continuation");
+           assert.equal(await page.getByRole("button",{name:"Open Withheld duplicate fixture",exact:true}).count(),0);
+           assert.equal(await page.getByRole("button",{name:"Open Paged photo 2",exact:true}).count(),0);
++          if(contradictoryLookahead){
++            assert.equal(await page.getByRole("button",{name:/Open Uncommitted continuation/}).count(),0);
++            assert.equal(await page.getByRole("button",{name:"Open Withheld lookahead fixture",exact:true}).count(),0);
++          }
+           await retry.press("Enter");
+         }
+         await older.waitFor();
+@@ -20067,11 +20078,11 @@ test(discoveryPhotoRecovery
+         await response.finished();
+         await more.waitFor({state:"hidden"});
+       }
+-      assert.equal(nextPaths.length, contradictoryOlderPage?2:1, "retry must retain the exact original continuation boundary");
+-      if(contradictoryOlderPage)assert.equal(nextPaths[1],nextPaths[0]);
++      assert.equal(nextPaths.length, (contradictoryOlderPage||contradictoryLookahead)?2:1, "retry must retain the exact original continuation boundary");
++      if(contradictoryOlderPage||contradictoryLookahead)assert.equal(nextPaths[1],nextPaths[0]);
+       assert.match(nextPaths[0], /created_at\.lt\.2026-12-21T08:00:00\.011112Z/);
+       assert.ok(nextPaths[0].includes("id.lt." + entries[119].id), "same-timestamp rows retain a stable UUID tie-break");
+-      assert.equal(attempts,contradictoryOlderPage?4:3);
++      assert.equal(attempts,(contradictoryOlderPage||contradictoryLookahead)?4:3);
+       assert.equal(state.saveWrites,0);
+       assert.deepEqual(failures,[]);
+       return;

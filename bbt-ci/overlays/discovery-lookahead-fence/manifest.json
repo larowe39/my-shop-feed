@@ -1,0 +1,43 @@
+{
+  "baseSource": "ede5ce54210e9e3d5cd8aabfaeda63cd9bebc2b2",
+  "candidateSource": "fac06b323800235d22c890194d3442ece9e17750",
+  "baseOverlaySha256": "c7a7db8f442f40d7334f4a4ca6b10772ace06606670c8af8547bed0ceb275231",
+  "patchSha256": "45a54028e01d3302e624bb50556c2343dabec7c6f4a8ff8f8b9b3cb731dcb4e7",
+  "files": [
+    {
+      "path": "lib/discoveryCatalogPageAdapter.ts",
+      "beforeSha256": "8b14757510afa4c9d5b75153c8df666b6c299918839ea2c1d9df7d7e31afefb9",
+      "afterSha256": "6744e898751b219b9caf55bd3ce64a45d3f5ccaca832e40360c0c591d84bdb04"
+    },
+    {
+      "path": "lib/discoveryCatalogPageFlow.ts",
+      "beforeSha256": "eeefcd2951b5b46849b16763455944a65e5380549c7ddd62c33f83fc049a5963",
+      "afterSha256": "622d7d5a87edac840d16603b1f66e22f124adc0bcc100e6f22c79664caf27068"
+    },
+    {
+      "path": "lib/discoveryCatalogPageQuery.ts",
+      "beforeSha256": "8a3cfcd2dc544f265b909bae5f82776f1b25471a1b858c043de0c361351400c1",
+      "afterSha256": "a7f31a416715d267c3fdf7da76771e6582a575ee906e52ffed90af9011504e28"
+    },
+    {
+      "path": "scripts/pilot-regressions.mjs",
+      "beforeSha256": "299a67e53cafb20b8cbf63206e34268b064c0d41317902bec06a15e75403c400",
+      "afterSha256": "91f8ed1e0a840c493f86e9bc50c97231c1c3ae8a6d6175cebf04082fac8c711c"
+    },
+    {
+      "path": "scripts/test-discovery-catalog-page-adapter.mjs",
+      "beforeSha256": "885b8631d0001e0e978a6b2100b5043c059c0823366b34da72b47cc6a9f0d2fc",
+      "afterSha256": "b07d90281abb81970b673dfa1d8de552813502b98f9f3568790464310eaa33c8"
+    },
+    {
+      "path": "scripts/test-discovery-catalog-page-flow.mjs",
+      "beforeSha256": "b78fbedea3b4dc40af94593a2f87f085072d178940eb650b2e8ecaf6e09a3284",
+      "afterSha256": "0f322761bc8e0636aac1930bcf851a491a3454d2a997c0986e545e4bef307245"
+    },
+    {
+      "path": "scripts/test-iphone-beta-web.mjs",
+      "beforeSha256": "e857ce96dcfaa3380db70c1ca2a0b4de95a105a24565e08e97c6d88536d15dd0",
+      "afterSha256": "b367fc23c4a60b5ba43eafe97584cfe7054d01e9404043870fd1778a2d032694"
+    }
+  ]
+}
