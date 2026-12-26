@@ -1,0 +1,79 @@
+diff --git a/scripts/pilot-regressions.mjs b/scripts/pilot-regressions.mjs
+index 8ed7f617..4a5cd64b 100644
+--- a/scripts/pilot-regressions.mjs
++++ b/scripts/pilot-regressions.mjs
+@@ -175,6 +175,8 @@ const suites = Object.freeze({
+   manualProductNameHandoffOldSchema:{PENCHANT_SMOKE_MANUAL_NAME_HANDOFF:"1",PENCHANT_SMOKE_PRODUCT_LABEL_MANUAL:"1",PENCHANT_SMOKE_PRODUCT_LABEL_MISSING_SCHEMA:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   catalogAliasReceiptFence:{PENCHANT_SMOKE_CATALOG_ALIAS_FENCE:"on",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   catalogAliasReceiptFenceOff:{PENCHANT_SMOKE_CATALOG_ALIAS_FENCE:"off",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  uploadCatalogSessionRotation:{PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
++  webkitUploadCatalogSessionRotation:{PENCHANT_SMOKE_WEBKIT_APP:"1",PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_PHOTO_PRODUCT_LABEL:"1",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   productReplyCoherence:{PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE:"1",PENCHANT_SMOKE_PRODUCT_SUGGESTION_RANK:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   starterBrandIdentityFence:{PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+   brandSuggestionCoherence:{PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE:"1",PENCHANT_SMOKE_RECOVERED_EXACT_BRAND:"1",PENCHANT_SMOKE_ACCOUNT_GATE:"1",PENCHANT_SMOKE_TAGGED_COMPOSER:"food-drink-pilot",PENCHANT_SMOKE_ACCOUNT_DELETION:"off"},
+diff --git a/scripts/test-iphone-beta-web.mjs b/scripts/test-iphone-beta-web.mjs
+index 97e7c77a..d23034a0 100644
+--- a/scripts/test-iphone-beta-web.mjs
++++ b/scripts/test-iphone-beta-web.mjs
+@@ -13637,7 +13637,7 @@ test(discoveryPhotoRecovery
+         }
+         return route.fallback();
+       });
+-      if(sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
++      if(sharkMode||otterBoxMode||yetiCreatorJourney||process.env.PENCHANT_SMOKE_MALFORMED_LOCAL_RECEIPT==="1"||workshopLabelMode.startsWith("review-knipex")||workshopLabelMode.startsWith("off-knipex")||(knownBrandMode.startsWith("namehint")||knownBrandMode.startsWith("mitutoyo-legacy")||knownBrandMode.startsWith("starrett-manual")||knownBrandMode.startsWith("libbey-manual")||knownBrandMode.startsWith("ikea-manual")||knownBrandMode.startsWith("llbean-manual")||knownBrandMode.startsWith("maker-veto"))||fragranceCreatorJourney||watchCreatorJourney||fishingCreatorJourney||electronicsCreatorJourney||energyCreatorJourney||officialPageMode||manufacturerModelMode.startsWith("stanley-model-")||manufacturerModelMode.startsWith("mitutoyo-model-")||manufacturerModelMode.startsWith("home-model-")||manufacturerModelMode.startsWith("ikea-article-")||(manufacturerModelMode==="home-ninja-on"||manufacturerModelMode==="home-ninja-air-on"||manufacturerModelMode==="home-ninja-collection-on")||process.env.PENCHANT_SMOKE_MOTORCYCLE_STARTER||process.env.PENCHANT_SMOKE_SNOWMOBILE_STARTER||process.env.PENCHANT_SMOKE_DICKIES_STARTER||process.env.PENCHANT_SMOKE_REP_STARTER||process.env.PENCHANT_SMOKE_BRAND_NAME_HINTS||process.env.PENCHANT_SMOKE_SHORT_EXACT_BRAND||process.env.PENCHANT_SMOKE_SHORT_BRAND_PREFIX||process.env.PENCHANT_SMOKE_BRAND_SUGGESTION_COHERENCE||process.env.PENCHANT_SMOKE_BRAND_CROSS_INDEX_CONFLICT||process.env.PENCHANT_SMOKE_STARTER_BRAND_IDENTITY_FENCE||process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION||process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE||process.env.PENCHANT_SMOKE_MAKER_BARCODE_FENCE||process.env.PENCHANT_SMOKE_CATALOG_ALIAS_FENCE||process.env.PENCHANT_SMOKE_REVIEWED_STARTER_PRIVATE==="1"||process.env.PENCHANT_SMOKE_SNACK_TYPED_CATALOG||process.env.PENCHANT_SMOKE_FEVER_TREE_TYPED_CATALOG){
+         await page.goto(origin+(energyColdUpload?"/upload":process.env.PENCHANT_SMOKE_REVIEWED_STARTER_SNACK==="1"?"/":"/sign-in"));
+         if(energyColdUpload){
+           await page.waitForURL(u=>u.pathname==="/sign-in"&&u.searchParams.get("upload")==="1");
+@@ -14865,6 +14865,52 @@ test(discoveryPhotoRecovery
+         assert.deepEqual(brandReads,["in.("+maker.id+")"]);assert.ok(aliasReads.length>0);
+         assert.equal(publishWrites,0);assert.deepEqual(failures,[]);return;
+       }
++      if(process.env.PENCHANT_SMOKE_UPLOAD_CATALOG_SESSION_ROTATION){
++        const id=n=>"7c410000-0000-4000-8000-"+String(n).padStart(12,"0"),oldMaker={id:id(1),slug:"fixture-rotation-retired",name:"Rotation Fixture Maker Retired"},newMaker={id:id(2),slug:"fixture-rotation-current",name:"Rotation Fixture Maker Current"};
++        const oldProduct={id:id(3),brand_id:newMaker.id,name:"Receiver Retired",model_number:null,catalog_subcategories:{catalog_categories:{slug:"electronics",name:"Electronics"}}},newProduct={...oldProduct,id:id(4),name:"Receiver Current"};
++        const btn=name=>page.getByRole("button",{name,exact:true});
++        let generation=1,oldBrandReads=0,newBrandReads=0,oldProductReads=0,newProductReads=0,retiredProductReleased=false,begin,release;
++        const held=new Promise(resolve=>release=resolve),entered=new Promise(resolve=>begin=resolve);testContext.after(()=>release());
++        await page.route(u=>u.origin===origin&&u.pathname==="/rest/v1/rpc/catalog_exact_brand_name_ids_v1",r=>r.fulfill({json:[]}));
++        await page.route(u=>u.origin===origin&&u.pathname.startsWith("/rest/v1/catalog_"),async r=>{
++          const u=new URL(r.request().url()),q=u.searchParams,token=r.request().headers().authorization??"";
++          assert.match(token,/^Bearer .*local-fixture-not-a-signature(?:-reauth-\d+)?$/);
++          const current=token.endsWith("-reauth-3")?3:token.endsWith("-reauth-2")?2:1;
++          if(u.pathname==="/rest/v1/catalog_brands"&&q.get("name")==="ilike.%Rotation Fixture Maker%"){
++            if(current===1){oldBrandReads++;return r.fulfill({json:[oldMaker]});}
++            newBrandReads++;return r.fulfill({json:[newMaker]});
++          }
++          if(u.pathname==="/rest/v1/catalog_products"&&q.get("brand_id")==="eq."+newMaker.id&&q.get("name")==="ilike.%Receiver%"){
++            if(current===2){oldProductReads++;begin();await held;retiredProductReleased=true;return r.fulfill({json:[oldProduct]}).catch(()=>{});}
++            if(current===3){newProductReads++;return r.fulfill({json:[newProduct]});}
++          }
++          return r.fulfill({json:[]});
++        });
++        const rotate=async()=>{
++          await page.evaluate(async({origin,email,password})=>{
++            const key=Object.keys(localStorage).find(k=>/auth-token$/.test(k));if(!key)throw Error("No isolated session");
++            const old=JSON.parse(localStorage.getItem(key));
++            const response=await fetch(origin+"/auth/v1/token?grant_type=password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
++            if(!response.ok)throw Error("Synthetic credential rotation failed");const issued=await response.json();
++            if(issued.user.id!==old.user.id||issued.access_token===old.access_token)throw Error("Expected fresh same-viewer synthetic credential");
++            const next={...issued,expires_at:Math.floor(Date.now()/1000)+issued.expires_in};localStorage.setItem(key,JSON.stringify(next));
++            const channel=new BroadcastChannel(key);channel.postMessage({event:"TOKEN_REFRESHED",session:next});await new Promise(r=>setTimeout(r,30));channel.close();
++          },{origin,email:testerEmail,password:testerPassword});generation++;
++        };
++        const caption=page.getByRole("textbox",{name:"Caption",exact:true});await caption.fill("Synthetic retained draft");
++        await brand.fill("Rotation Fixture Maker");await btn("Brand suggestion: "+oldMaker.name).waitFor();assert.equal(oldBrandReads,1);
++        await rotate();
++        await btn("Brand suggestion: "+newMaker.name).waitFor({timeout:8000});assert.equal(await btn("Brand suggestion: "+oldMaker.name).count(),0);assert.ok(newBrandReads>=1);
++        assert.equal(await brand.inputValue(),"Rotation Fixture Maker");assert.equal(await caption.inputValue(),"Synthetic retained draft");
++        await btn("Brand suggestion: "+newMaker.name).press("Enter");
++        const productSearch=page.getByRole("textbox",{name:"Search products for selected brand",exact:true});await productSearch.fill("Receiver");
++        await Promise.race([entered,new Promise((_,reject)=>setTimeout(()=>reject(Error("Old credential product read did not start")),8000))]);assert.equal(oldProductReads,1);
++        await rotate();await btn("Product suggestion: Receiver Current").waitFor({timeout:8000});assert.ok(newProductReads>=1);release();
++        for(let n=0;n<30&&!retiredProductReleased;n++)await new Promise(r=>setTimeout(r,30));
++        assert.equal(retiredProductReleased,true);assert.equal(await btn("Product suggestion: Receiver Retired").count(),0);
++        await btn("Product suggestion: Receiver Current").press("Enter");await visibleText("Electronics · Filled from the product").waitFor();
++        assert.equal(await brand.inputValue(),newMaker.name);assert.equal(await caption.inputValue(),"Synthetic retained draft");assert.equal(publishWrites,0);assert.equal(generation,3);assert.deepEqual(failures,[]);return;
++      }
+       if(process.env.PENCHANT_SMOKE_PRODUCT_REPLY_COHERENCE){
+         const id=n=>"7c400000-0000-4000-8000-"+String(n).padStart(12,"0");
+         const maker={id:id(1),slug:"fixture-maker",name:"Fixture Maker"};
