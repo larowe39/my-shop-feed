@@ -1,0 +1,167 @@
+diff --git a/components/FeedbackLedger.tsx b/components/FeedbackLedger.tsx
+index cbc2c1f..e084f9f 100644
+--- a/components/FeedbackLedger.tsx
++++ b/components/FeedbackLedger.tsx
+@@ -8,7 +8,7 @@ import { useRouter, useSegments } from "expo-router";
+ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+ import { SafeAreaView } from "react-native-safe-area-context";
+-import { ledgerDraft, ledgerSendWithinDeadline, ledgerSectionLabel, ledgerSurface, ledgerSessionAuthorization, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
++import { ledgerDraft, ledgerSendWithinDeadline, ledgerSectionLabel, ledgerSurface, ledgerPressSessionFence, LEDGER_MAX_LENGTH, type LedgerKind, type LedgerSurface } from "../lib/feedbackLedger";
+ import { supabase } from "../lib/supabase";
+ import { useLedgerEntry, type LedgerDiagnosticInvitation } from "../hooks/LedgerEntryContext";
+ import { useAuth } from "../hooks/AuthContext";
+@@ -27,6 +27,7 @@ export default function FeedbackLedger() {
+ 
+ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+   const { styles, color, textStyle, themedText, placeholder } = useAppearanceStyles(baseStyles);
++  const { session } = useAuth();
+   const canSubmit = Boolean(viewerId);
+   const router = useRouter();
+   const segments = useSegments();
+@@ -140,6 +141,12 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+       setError(draft.error ?? "");
+       return;
+     }
++    const pressSession=ledgerPressSessionFence(viewerId,session);
++    if(!pressSession){
++      setError("Couldn’t start sending your feedback. Your text is still here.");
++      setRetryNeeded(true);
++      return;
++    }
+     lock.current = true;
+     setSending(true);
+     setError("");
+@@ -147,9 +154,10 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+     let attemptedSend = false;
+     try {
+       const result = await ledgerSendWithinDeadline(async (signal) => {
+-        const captured=ledgerSessionAuthorization(viewerId,(await supabase.auth.getSession()).data.session);
++        const actual=(await supabase.auth.getSession()).data.session;
++        const captured=pressSession.authorization;
+         if(signal.aborted||!live.current)return null;
+-        if(!captured)throw Error("Feedback session changed");
++        if(!pressSession.matches(actual))throw Error("Feedback session changed");
+         const draftKey = JSON.stringify(draft.entry);
+         let requestId = pendingRequest.current?.draftKey === draftKey ? pendingRequest.current.id : null;
+         if (!requestId) {
+@@ -160,9 +168,9 @@ function LedgerForm({ viewerId }: { viewerId: string | null }) {
+           pendingRequest.current = { id, draftKey };
+           requestId = id;
+         }
+-        const current=ledgerSessionAuthorization(viewerId,(await supabase.auth.getSession()).data.session);
++        const current=(await supabase.auth.getSession()).data.session;
+         if(signal.aborted||!live.current)return null;
+-        if(current!==captured)throw Error("Feedback session changed");
++        if(!pressSession.matches(current))throw Error("Feedback session changed");
+         attemptedSend = true;
+         return supabase.rpc("accept_ledger_feedback", {
+           p_request_id: requestId, p_surface: draft.entry.surface,
+diff --git a/lib/feedbackLedger.ts b/lib/feedbackLedger.ts
+index 7cbdd9e..649545b 100644
+--- a/lib/feedbackLedger.ts
++++ b/lib/feedbackLedger.ts
+@@ -97,3 +97,12 @@ export function ledgerSessionAuthorization(viewerId:string|null,session:{user?:{
+     token.length>8192||/[\s\u0000-\u001f\u007f]/u.test(token))return null;
+   return "Bearer "+token;
+ }
++
++// Bind the authorization at the user's deliberate press, before any asynchronous
++// SDK lookup. A later refresh or account replacement requires another press.
++export function ledgerPressSessionFence(viewerId:string|null,session:Parameters<typeof ledgerSessionAuthorization>[1]){
++  const authorization=ledgerSessionAuthorization(viewerId,session);
++  if(!authorization)return null;
++  return {authorization,matches:(current:Parameters<typeof ledgerSessionAuthorization>[1])=>
++    ledgerSessionAuthorization(viewerId,current)===authorization};
++}
+diff --git a/lib/feedbackTopics.mjs b/lib/feedbackTopics.mjs
+index ebd0cb7..9cf2255 100644
+--- a/lib/feedbackTopics.mjs
++++ b/lib/feedbackTopics.mjs
+@@ -21,9 +21,11 @@ export function ledgerTopicMentions(body, { surface } = {}) {
+   if (typeof body !== "string") return [];
+   const text = body.normalize("NFKC");
+   const mentions = TOPICS.filter(([, rule]) => rule.test(text)).map(([topic]) => topic);
+-  const externalSource = /\b(check (?:the )?(?:source )?link|external (?:site|links?|source|destination)|(?:store|product|merchant|retailer|source) (?:links?|pages?|destinations?)|retailers?|checkout)\b/i.test(text);
++  const sourceLaunchUnconfirmed = (surface==="feed"||surface==="photo") && /\b(?:couldn[’']t|could not|can[’']t|cannot) confirm (?:that )?(?:the |this )?(?:source )?link opened\b/i.test(text);
++  const externalSource = sourceLaunchUnconfirmed || /\b(check (?:the )?(?:source )?link|external (?:site|links?|source|destination)|(?:store|product|merchant|retailer|source) (?:links?|pages?|destinations?)|retailers?|checkout)\b/i.test(text);
+   const photoSharing = /\b(shar(?:e|es|ed|ing) (?:(?:this|the|a|my|their) )?(?:posts?|photos?)|(?:posts?|photos?) (?:shar(?:e|ing)|links?)|links? to (?:(?:the|this|a|my) )?(?:posts?|photos?)|penchant (?:share|links?))\b/i.test(text);
+   if (externalSource) mentions.push("external-source");
++  if (sourceLaunchUnconfirmed) mentions.push("source-launch-unconfirmed");
+   if (photoSharing) mentions.push("photo-sharing");
+   if (!externalSource && !photoSharing && /\b(links?|shar(?:e|es|ed|ing) (?:button|menu|sheet))\b/i.test(text)) {
+     mentions.push("links-and-sharing");
+diff --git a/scripts/summarize-feedback-ledger.mjs b/scripts/summarize-feedback-ledger.mjs
+index 9353852..f7bfa99 100644
+--- a/scripts/summarize-feedback-ledger.mjs
++++ b/scripts/summarize-feedback-ledger.mjs
+@@ -222,6 +222,7 @@ const TOPIC_LABELS = Object.freeze({
+   "post-local-label-preparation-failed": "Local label reader preparation or execution failure",
+   "photo-source-unavailable": "Optional photo source unavailable",
+   "photo-source-launch-failed": "Optional source did not open",
++  "source-launch-unconfirmed": "Optional source launch unconfirmed",
+   "post-photo-transfer-rejected": "Photo upload rejected",
+   "post-publish-unconfirmed": "Publication awaiting confirmation",
+   "post-publish-reminder-unavailable": "Publish reminder unavailable",
+@@ -349,6 +350,8 @@ const SECTION_NEXT_CHECKS = Object.freeze({
+   "brand:caption-find": "Search inside the same Brand by an approved caption word and make sure unrelated brands don’t appear.",
+   "photo:photo-image-load-failed": "With a disposable viewer, retry only the image on an otherwise open photo page. Do not infer a missing post or a failed upload.",
+   "photo:photo-source-unavailable": "Check the optional source value without opening it. No product link is required; verify the signed-in private report is blank and a deliberate creator correction restores the valid destination.",
++  "feed:source-launch-unconfirmed": "Check the deliberate attempt for a bounded retry; never reopen automatically or count an unconfirmed launch as a verified retailer visit.",
++  "photo:source-launch-unconfirmed": "Check the deliberate attempt for a bounded retry; never reopen automatically or count an unconfirmed launch as a verified retailer visit.",
+   "photo:photo-source-launch-failed": "Check that a deliberate source open attempted the exact current destination; distinguish browser failure from a structurally unavailable link, without treating it as a verified retailer visit.",
+   "photo:photo-page-read-stalled": "With a disposable viewer, retry the photo page before treating it as unavailable. Check that no Saved change was made.",
+   "creator:creator-page-stalled": "With a disposable viewer, retry the creator profile and verify its posts before treating it as empty.",
+@@ -403,6 +406,7 @@ export function markdownLedgerBrief(report) {
+     if (surface === "account" && editorHasSpecificCheck && ["post-and-edit", "availability-and-speed"].includes(topic)) continue;
+     if (surface === "post" && studioHasSpecificCheck && ["post-and-edit", "find-and-browse", "availability-and-speed"].includes(topic)) continue;
+     if (surface==="post"&&careLabelHasSpecificCheck&&topic==="post-recognition-diagnostic") continue;
++    if (["external-source","links-and-sharing"].includes(topic) && priorities.some(row=>row.surface===surface&&row.topic==="source-launch-unconfirmed")) continue;
+     if (checkedTopics.has(checkKey) || !next) continue;
+     checkedTopics.add(checkKey);
+     nextChecks.push(`- ${ledgerSectionLabel(surface)} / ${TOPIC_LABELS[topic]}: ${next}`);
+diff --git a/scripts/test-feedback-ledger.mjs b/scripts/test-feedback-ledger.mjs
+index be3336e..df08820 100644
+--- a/scripts/test-feedback-ledger.mjs
++++ b/scripts/test-feedback-ledger.mjs
+@@ -72,3 +72,16 @@ test("feedback request auth is pinned to the matching captured viewer and reject
+  assert.notEqual(ledgerSessionAuthorization("viewer-a",{...session,access_token:"rotated"}),ledgerSessionAuthorization("viewer-a",session));
+  assert.deepEqual(ledgerDraft("photo","blocked","Fixture text").entry,{surface:"photo",kind:"blocked",body:"Fixture text"});
+ });
++
++test("deliberate feedback press never adopts a later session's authorization",async()=>{
++ const {ledgerPressSessionFence}=await import("../lib/feedbackLedger.ts");
++ const first={user:{id:"viewer-a"},access_token:"synthetic-session-a"};
++ const fence=ledgerPressSessionFence("viewer-a",first);
++ assert.ok(fence);
++ assert.equal(fence.authorization,"Bearer synthetic-session-a");
++ assert.equal(fence.matches(first),true);
++ assert.equal(fence.matches({...first,access_token:"rotated"}),false);
++ assert.equal(fence.matches({...first,user:{id:"viewer-b"}}),false);
++ assert.equal(fence.matches(null),false);
++ assert.equal(ledgerPressSessionFence("viewer-a",null),null);
++});
+diff --git a/scripts/test-summarize-feedback-ledger.mjs b/scripts/test-summarize-feedback-ledger.mjs
+index 698c190..a9d57a8 100644
+--- a/scripts/test-summarize-feedback-ledger.mjs
++++ b/scripts/test-summarize-feedback-ledger.mjs
+@@ -825,3 +825,19 @@ test("typed brand/product missing suggestions produce distinct operator prioriti
+  assert.doesNotMatch(JSON.stringify(result),/PRIVATE_FIXTURE/);
+  assert.equal(ledgerTopicMentions(brand,{surface:"search"}).includes("post-missing-brand-suggestion"),false);
+ });
++
++test("unconfirmed optional source launch is a private scoped report, not failed launch or verified traffic",()=>{
++ const rows=[
++  {...entry(997,"blocked",2,"photo"),body:"Couldn’t confirm the link opened. If it didn’t open, try again. fixture-only@example.invalid"},
++  {...entry(998,"disliked",2,"feed"),body:"Could not confirm the link opened. fixture-only@example.invalid"},
++  {...entry(999,"suggestion",2,"search"),body:"Could not confirm the link opened."},
++ ];
++ const report=summarizeLedger(rows,{expected:rows.length});
++ assert.deepEqual(report.sectionTopicMentions.filter(x=>x.topic==="source-launch-unconfirmed").map(x=>x.surface).sort(),["feed","photo"]);
++ assert.equal(report.sectionTopicMentions.some(x=>x.topic==="photo-source-launch-failed"),false);
++ const cli=new URL("./summarize-feedback-ledger.mjs",import.meta.url);
++ const out=spawnSync(process.execPath,[cli.pathname,"--expected","2","--format","markdown"],{input:JSON.stringify(rows.slice(0,2)),encoding:"utf8"});
++ assert.equal(out.status,0,out.stderr);
++ assert.match(out.stdout,/Optional source launch unconfirmed: .*deliberate attempt.*never reopen automatically.*retailer visit/i);
++ assert.doesNotMatch(out.stdout,/fixture-only|example\.invalid/);
++});

@@ -1,0 +1,38 @@
+{
+  "baseSource": "1eaeea7398a6298d6bdf90c13bfaaf148662c992",
+  "candidateSource": "a67f01cf695d0cb476e1c6553fe639509e9d1cea",
+  "baseOverlaySha256": "7e620cde23f637563f7e1563606b5e2adc3640102f4704c715639ac8673bb51b",
+  "patchSha256": "443ac25165b1ffde2e39188e02bb7341e24cea80efc01a48a7173ee560d76f74",
+  "files": [
+    {
+      "path": "components/FeedbackLedger.tsx",
+      "beforeSha256": "8e9ecc2381d9dc5c61d036c2a4718f57493aef85ad850161961f2c0125b9747d",
+      "afterSha256": "47609182979b4cd563f3903c07a8765800c3e869dab9b3d33983a4de04427ce2"
+    },
+    {
+      "path": "lib/feedbackLedger.ts",
+      "beforeSha256": "d1eaf56dc8f1281b6f65887b0e569fd6d55e63b24e13b61116d29b2e7a5d904b",
+      "afterSha256": "f9852c18f65f7f47062907437ff1ac26067d54a9b8734668b34997f0a8385ae6"
+    },
+    {
+      "path": "lib/feedbackTopics.mjs",
+      "beforeSha256": "6f256145689edc54ef5fd652023c9724860cd272ed1828691fccffc6735892a9",
+      "afterSha256": "7dd9c45e2b329e45ceee66efcab21d6cda15eb78f516ef45bb7df448e95155f9"
+    },
+    {
+      "path": "scripts/summarize-feedback-ledger.mjs",
+      "beforeSha256": "a6e14d4e927e284ccd406db87723fee3b13acf4071f0787d8df1cbb050e5165a",
+      "afterSha256": "c1949398526d9a32b7f26d3b9eae9dbd2a979f2515350f28ed46a0404c9a8888"
+    },
+    {
+      "path": "scripts/test-feedback-ledger.mjs",
+      "beforeSha256": "6f137dcb3bced29a86a4154aa773def928b8ecf9ba5ba41f6e98a93d87b24113",
+      "afterSha256": "ef306e7dd9741defae96c8c960aed693eb255a20dd08a0c645f511b06e981cad"
+    },
+    {
+      "path": "scripts/test-summarize-feedback-ledger.mjs",
+      "beforeSha256": "9e32dc22ec19f60cd4928a4951634efde317e75b0b3e98d4c95980a8767c744f",
+      "afterSha256": "74f337af8a98cbfb1b488db15955f6a8be7765bf2b41d01c4729d393f8eb2acb"
+    }
+  ]
+}
